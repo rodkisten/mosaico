@@ -572,7 +572,7 @@ export function createNetworkInspector(Studio) {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(href), RUNTIME_LIMITS.networkInspector.exportSelectionDelayMs);
+    window.setTimeout(() => URL.revokeObjectURL(href), RUNTIME_LIMITS.networkInspector.exportSelectionDelayMs);
   }
   root.addEventListener("input", (event) => {
     if ((event.target as HTMLElement).matches(RODX_SELECTORS.inspectorFilter)) {
