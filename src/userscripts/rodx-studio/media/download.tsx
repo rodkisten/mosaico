@@ -60,8 +60,12 @@ declare const GM:
 
 // TODO: extract to utils/errors.ts
 function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (typeof error === "string") return error;
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (typeof error === "string") {
+    return error;
+  }
   if (error && typeof error === "object" && "message" in error) {
     return String((error as { message: unknown }).message);
   }
@@ -268,7 +272,9 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
 
     function readCache(key: string): string | null {
       const cached = cache.get(key);
-      if (!cached) return null;
+      if (!cached) {
+        return null;
+      }
 
       if (Date.now() - cached.at >= CACHE_TTL_MS) {
         cache.delete(key);
