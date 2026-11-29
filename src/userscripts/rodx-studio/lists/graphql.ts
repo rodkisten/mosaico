@@ -289,7 +289,10 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
 
   if (isMembers && validListId(sourceId) && foundUsers.size) {
     const previous = await membersFor(sourceId);
-    const known = new Map(previous.map((m: { username: string }) => [m.username.toLowerCase(), m]));
+    type KnownMember = { username: string; name?: string; userId?: string; discoveredAt?: number };
+    const known = new Map<string, KnownMember>(
+      previous.map((m: KnownMember) => [m.username.toLowerCase(), m] as const),
+    );
     const updates = [];
     for (const user of foundUsers.values()) {
       const old = known.get(user.username.toLowerCase());
@@ -475,10 +478,16 @@ export function initializeRodX_lists_158(): void {
 export let bridgeRequest: (
   path: string,
   options: Record<string, unknown>,
-) => Promise<Record<string, unknown>> = (path, options) => Studio.net.request(path, options);
+) => Promise<Record<string, unknown>> = (path, options) => {
+  if (!Studio.net) return Promise.reject(new Error("Ponte de rede indisponível."));
+  return Studio.net.request(path, options);
+};
 
 export function initializeListsBridgeRequest(): void {
-  bridgeRequest = (path, options) => Studio.net.request(path, options);
+  bridgeRequest = (path, options) => {
+    if (!Studio.net) return Promise.reject(new Error("Ponte de rede indisponível."));
+    return Studio.net.request(path, options);
+  };
 }
 
 export function initializeRodX_lists_160(): void {
@@ -490,7 +499,7 @@ export function initializeRodX_lists_161(): void {
 }
 
 export function initializeRodX_lists_162(): void {
-  Studio.net.subscribe(
+  Studio.net?.subscribe(
     (m: { url: string; method: string; body: string }) =>
       recordObservedRequest(m.url, m.method, null, m.body),
     (m: { payload?: unknown; url: string }) => {
