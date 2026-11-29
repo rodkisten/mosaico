@@ -40,15 +40,20 @@ function markRodXAsStarted(win: Window & typeof globalThis): void {
 
 function scheduleDeckInitialization(ctx: ScriptContext): void {
   if (document.readyState === "loading") {
-    ctx.listen(document, "DOMContentLoaded", () => {
-      try {
-        initializeDeck();
-      } catch (error) {
-        delete window[WINDOW_RODX_FLAG];
-        console.error("[RodX bootstrap] deck", error);
-        throw error;
-      }
-    }, { once: true });
+    ctx.listen(
+      document,
+      "DOMContentLoaded",
+      () => {
+        try {
+          initializeDeck();
+        } catch (error) {
+          delete window[WINDOW_RODX_FLAG];
+          console.error("[RodX bootstrap] deck", error);
+          throw error;
+        }
+      },
+      { once: true },
+    );
   } else {
     initializeDeck();
   }
