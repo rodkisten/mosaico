@@ -22,7 +22,7 @@ import { renderRoot } from "../ui/search-workbench.tsx";
 
 export let Relay;
 
-export function initializeDeckRelay() {
+export function initializeDeckRelay(studio) {
   Relay = (() => {
     const KEY = PREFIX + "telegram:";
     const DEFAULT_URL = createDefaults("relay").url;
@@ -1331,4 +1331,5 @@ export function initializeDeckRelay() {
       tokenForTransfer: () => settings.token,
     });
   })();
+  studio.services.relay = Relay;
 }

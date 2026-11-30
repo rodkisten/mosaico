@@ -6,7 +6,6 @@ import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-tweets-publisher-1.css?inline";
 import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-tweets-publisher-2.css?inline";
 import { PREFIX } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
 import { html } from "../shared/text.js";
 import { state } from "../state/deck.js";
 import { gmAvailable, storage } from "../storage/persistence.js";
@@ -16,7 +15,7 @@ import { showRodxToast } from "../ui/runtime.tsx";
 
 export let XRepost;
 
-export function initializeDeckXRepost() {
+export function initializeDeckXRepost(Studio) {
   XRepost = (() => {
     const PREFS_KEY = PREFIX + "x-repost:";
     const MAX_ROWS = RUNTIME_LIMITS.tweetsPublisher.maxRows;
@@ -1158,4 +1157,5 @@ export function initializeDeckXRepost() {
       refresh,
     });
   })();
+  Studio.services.repost = XRepost;
 }

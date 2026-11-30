@@ -1,11 +1,10 @@
 import { DOM_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 import { state } from "../state/deck.js";
 
 export let NativeTranslation;
 
-export function initializeDeckNativeTranslation() {
+export function initializeDeckNativeTranslation(Studio) {
   NativeTranslation = (() => {
     let lastScan = 0,
       lastClick = 0;
@@ -14,26 +13,25 @@ export function initializeDeckNativeTranslation() {
       /^(?:translate(?:\s+(?:post|tweet))?|traduzir(?:\s+(?:post|publica[cç][aã]o|tweet))?|traducir(?:\s+(?:post|publicaci[oó]n|tweet))?)$/i;
     function scan() {
       if (!state.visual.translatePosts || !document.body) {
-return;
-}
+        return;
+      }
       const now = Date.now();
       if (now - lastScan < 1100 || now - lastClick < 800) {
-return;
-}
+        return;
+      }
       lastScan = now;
       for (const article of Studio.dom.nodes(XDOM.tweet)) {
         const r = article.getBoundingClientRect();
         if (r.bottom < 0 || r.top > innerHeight + 160) {
-continue;
-}
+          continue;
+        }
         for (const el of article.querySelectorAll(DOM_SELECTORS.clickableActions)) {
           if (
             attempted.has(el) ||
             !LABEL.test((el.innerText || el.textContent || "").trim().replace(/\s+/g, " "))
-          )
-            {
-continue;
-}
+          ) {
+            continue;
+          }
           attempted.add(el);
           lastClick = now;
           // Use the X-provided translation, not an invented translation overlay.

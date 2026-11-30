@@ -1,6 +1,5 @@
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { PREFIX } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
 import { SearchHistory } from "../search/history.tsx";
 import { state } from "../state/deck.js";
 import { normalizeVisual } from "../state/deck.js";
@@ -13,7 +12,7 @@ import { showRodxToast } from "../ui/runtime.tsx";
 
 export let CloudSync;
 
-export function initializeDeckCloudSync() {
+export function initializeDeckCloudSync(Studio) {
   CloudSync = (() => {
     const STORAGE_KEY = PREFIX + "personal-cloud-v1";
     const API = "https://xtelegram-cf.migos.club/rodx/v1";

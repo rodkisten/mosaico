@@ -8,7 +8,6 @@ import {
   COMPOSITE_SELECTORS,
 } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
 import { currentFullQuery, nativeSearch } from "../feeds/local-limits.js";
 import { compileLocalRule, parseLocalDirectives } from "../feeds/local-rules.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
@@ -104,7 +103,7 @@ export type ResultEnhancerController = ResultEnhancerAPI | undefined;
 
 export let ResultEnhancer: ResultEnhancerController;
 
-export function initializeDeckResultEnhancer(): void {
+export function initializeDeckResultEnhancer(Studio): void {
   ResultEnhancer = (() => {
     let style: HTMLStyleElement | null = null;
     let cachedSig = "";

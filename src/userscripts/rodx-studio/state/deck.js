@@ -1,10 +1,9 @@
 import { DEFAULT_SETTINGS } from "../../../config/defaults.js";
 import { VISUAL_RANGES } from "../../../config/runtime.js";
-import { Studio } from "../core/studio-runtime.js";
 
 export let state;
 
-export function initializeDeckState() {
+export function initializeDeckState(Studio) {
   state = Studio.slice("deck", {
     account: null,
     accountLabel: "",
