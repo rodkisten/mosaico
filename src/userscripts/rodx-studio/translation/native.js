@@ -2,10 +2,8 @@ import { DOM_SELECTORS } from "../../../selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 import { state } from "../state/deck.js";
 
-export let NativeTranslation;
-
 export function initializeDeckNativeTranslation(Studio) {
-  NativeTranslation = (() => {
+  const controller = (() => {
     let lastScan = 0,
       lastClick = 0;
     const attempted = new WeakSet();
@@ -48,4 +46,6 @@ export function initializeDeckNativeTranslation(Studio) {
       scan,
     };
   })();
+  Studio.services.nativeTranslation = controller;
+  return controller;
 }

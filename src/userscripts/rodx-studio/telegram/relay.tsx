@@ -17,7 +17,6 @@ import { state } from "../state/deck.js";
 import { saveState } from "../storage/persistence.js";
 import { gmAvailable, storage } from "../storage/persistence.js";
 import { XRepost } from "../tweets/publisher.tsx";
-import { openPanel } from "../ui/preferences.tsx";
 import { renderRoot } from "../ui/search-workbench.tsx";
 
 export let Relay;
@@ -993,7 +992,7 @@ export function initializeDeckRelay(studio) {
       paintAll(post.key);
       try {
         if (!settings.enabled || !settings.token || !channels().length) {
-          openPanel("relay");
+          studio.services.deck?.open("relay");
           notice("Configure o relay antes de enviar.");
           return;
         }

@@ -1,17 +1,15 @@
 import styles, { css as filterCSS } from "../ui/components.module.css";
+import { useStudioRuntime } from "../core/react.js";
 import { mountView } from "../ui/runtime.tsx";
 import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
 import { currentFullQuery, visibleLimit } from "./local-limits.js";
 import { compileLocalRule, parseLocalDirectives } from "./local-rules.js";
 import { state } from "../state/deck.js";
 import { saveState } from "../storage/persistence.js";
-import { Preferences } from "../ui/preferences.tsx";
 import { showRodxToast } from "../ui/runtime.tsx";
 
-export let FeedFilters;
-
 export function initializeDeckFeedFilters(Studio) {
-  FeedFilters = (() => {
+  const controller = (() => {
     let host,
       shadow,
       key = "",
@@ -225,9 +223,12 @@ export function initializeDeckFeedFilters(Studio) {
       settings,
     };
   })();
+  Studio.services.feedFilters = controller;
+  return controller;
 }
 
 export function FeedFilterButton(props: { summary: string; reposts: boolean; snap: boolean }) {
+  const Studio = useStudioRuntime();
   return (
     <>
       <style>{filterCSS}</style>
@@ -238,7 +239,7 @@ export function FeedFilterButton(props: { summary: string; reposts: boolean; sna
         title="Configurar filtros no RodMenu"
         onClick={(event) => {
           event.stopPropagation();
-          Preferences.filters();
+          Studio.services.preferences?.filters();
         }}
       >
         ⚙ {props.summary}

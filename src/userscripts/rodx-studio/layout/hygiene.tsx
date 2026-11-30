@@ -68,10 +68,8 @@ export interface XInterfaceHygieneAPI {
 
 export type XInterfaceHygieneController = XInterfaceHygieneAPI | undefined;
 
-export let XInterfaceHygiene: XInterfaceHygieneController;
-
-export function initializeDeckXInterfaceHygiene(Studio): void {
-  XInterfaceHygiene = (() => {
+export function initializeDeckXInterfaceHygiene(Studio): XInterfaceHygieneController {
+  const controller = (() => {
     // X frequently changes Grok action testids; its accessible name is
     // more stable than the generated CSS class and works in other locales.
     const expanded = new WeakSet<HTMLElement>();
@@ -214,4 +212,6 @@ export function initializeDeckXInterfaceHygiene(Studio): void {
       scan,
     });
   })();
+  Studio.services.interfaceHygiene = controller;
+  return controller;
 }

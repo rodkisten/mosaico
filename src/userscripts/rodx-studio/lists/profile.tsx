@@ -8,10 +8,8 @@ import { studioListIndex } from "./access.tsx";
 import { state } from "../state/deck.js";
 import { showRodxToast } from "../ui/runtime.tsx";
 
-export let ProfileLists;
-
 export function initializeDeckProfileLists(Studio) {
-  ProfileLists = (() => {
+  const controller = (() => {
     const cache = new Map<any, any>();
     let handle = "",
       account = "",
@@ -346,4 +344,6 @@ export function initializeDeckProfileLists(Studio) {
       scan,
     };
   })();
+  Studio.services.profileLists = controller;
+  return controller;
 }

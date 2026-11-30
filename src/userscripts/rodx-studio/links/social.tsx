@@ -4,10 +4,8 @@ import InstagramIcon from "../../../assets/icons/social-instagram.svg?component"
 import { mountView } from "../ui/runtime.tsx";
 import { RODX_SELECTORS, COMPOSITE_SELECTORS } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-links-social-1.css?inline";
-export let SocialAppLinks;
-
-export function initializeDeckSocialAppLinks() {
-  SocialAppLinks = (() => {
+export function initializeDeckSocialAppLinks(Studio) {
+  const controller = (() => {
     let styled = false;
     function identify(raw) {
       try {
@@ -132,4 +130,6 @@ export function initializeDeckSocialAppLinks() {
       identify,
     });
   })();
+  Studio.services.socialAppLinks = controller;
+  return controller;
 }

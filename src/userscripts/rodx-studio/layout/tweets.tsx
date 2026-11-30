@@ -96,10 +96,8 @@ export interface CompactLayoutAPI {
 
 export type CompactLayoutController = CompactLayoutAPI | undefined;
 
-export let CompactLayout: CompactLayoutController;
-
-export function initializeDeckCompactLayout(Studio): void {
-  CompactLayout = (() => {
+export function initializeDeckCompactLayout(Studio): CompactLayoutController {
+  const controller = (() => {
     let last = 0;
     let profileKey = "";
     const marked = new Set<HTMLElement>();
@@ -580,4 +578,6 @@ export function initializeDeckCompactLayout(Studio): void {
       scan,
     });
   })();
+  Studio.services.compactLayout = controller;
+  return controller;
 }

@@ -77,10 +77,8 @@ export interface ScrollChromeAPI {
 
 export type ScrollChromeController = ScrollChromeAPI | undefined;
 
-export let ScrollChrome: ScrollChromeController;
-
-export function initializeDeckScrollChrome(Studio): void {
-  ScrollChrome = (() => {
+export function initializeDeckScrollChrome(Studio): ScrollChromeController {
+  const controller = (() => {
     let portal: HTMLDivElement | undefined;
     let active: HTMLElement | null = null;
     let previousY = 0;
@@ -431,4 +429,6 @@ export function initializeDeckScrollChrome(Studio): void {
       scan,
     });
   })();
+  Studio.services.scrollChrome = controller;
+  return controller;
 }

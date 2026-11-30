@@ -7,10 +7,8 @@ import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 import { parseQueryBlocks } from "./query-parser.js";
 import { state } from "../state/deck.js";
 
-export let SearchAnchors;
-
 export function initializeDeckSearchAnchors(Studio) {
-  SearchAnchors = (() => {
+  const controller = (() => {
     const storageKey = "rodx:search-return:v2";
     let origin = null,
       dismissed = "",
@@ -433,4 +431,6 @@ export function initializeDeckSearchAnchors(Studio) {
     Studio.on("lists:changed", () => Studio.invalidate("state"));
     return { nativeSearch, scan, positiveListIds };
   })();
+  Studio.services.searchAnchors = controller;
+  return controller;
 }
