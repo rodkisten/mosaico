@@ -5,29 +5,26 @@ export interface QuickRepostState {
   selector: string;
 }
 
-export type QuickRepostController = void;
-
-export let QuickRepost: QuickRepostController | undefined;
-
-export function initializeDeckQuickRepost(): void {
-  QuickRepost = (() => {
+export function initializeDeckQuickRepost(Studio): void {
+  (() => {
     let active: QuickRepostState | null = null;
 
-    document.addEventListener(
+    Studio.ctx.listen(
+      document,
       "click",
       (event: MouseEvent) => {
         // Only actual taps on X's native repost action, never programmatic clicks,
         // quotes, menu actions or interactions with RodX controls.
         if (!event.isTrusted || active) {
-return;
-}
+          return;
+        }
 
         const target = event.target as HTMLElement | null;
         const button = target?.closest?.(NATIVE_X_SELECTORS.retweetToggleButtons) as HTMLElement | null;
 
         if (!button || button.closest(NATIVE_X_SELECTORS.retweetConfirmButtons)) {
-return;
-}
+          return;
+        }
 
         const undo = button.getAttribute("data-testid") === "unretweet";
         const selector = undo ? '[data-testid="unretweetConfirm"]' : '[data-testid="retweetConfirm"]';
@@ -38,8 +35,8 @@ return;
         const stop = (): void => {
           observer?.disconnect();
           if (timeout !== null) {
-clearTimeout(timeout);
-}
+            clearTimeout(timeout);
+          }
           active = null;
         };
 
@@ -51,8 +48,8 @@ clearTimeout(timeout);
           });
 
           if (!visible || !active) {
-return;
-}
+            return;
+          }
           stop();
           visible.click();
         };

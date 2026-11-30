@@ -1,4 +1,4 @@
-import { ImmersiveDownload, type LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
+import type { LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
@@ -438,7 +438,7 @@ function findCloseButton(layer: HTMLElement): HTMLElement | null {
   return null;
 }
 
-function dismissViewer(viewer: LocatedVideoViewer, gestureId: string): void {
+function dismissViewer(Studio, viewer: LocatedVideoViewer, gestureId: string): void {
   const closeButton = findCloseButton(viewer.layer);
   if (closeButton) {
     closeButton.click();
@@ -456,7 +456,7 @@ function dismissViewer(viewer: LocatedVideoViewer, gestureId: string): void {
 
   if (VIDEO_STATUS_ROUTE_PATTERN.test(location.pathname) && history.length > 1) {
     setTimeout(() => {
-      if (ImmersiveDownload.current()?.key === gestureId) {
+      if (Studio.services.immersiveDownload?.current()?.key === gestureId) {
         history.back();
       }
     }, RUNTIME_LIMITS.mediaImmersive.onEndDelayMs);
@@ -472,7 +472,7 @@ export function initializeDeckImmersiveSwipe(Studio): ImmersiveSwipeController {
     let gesture: SwipeGestureState | null = null;
 
     function resolveSwipeableViewer(event: TouchEvent): LocatedVideoViewer | null {
-      const viewer = ImmersiveDownload.current();
+      const viewer = Studio.services.immersiveDownload?.current();
       const touch = event.touches[0];
       if (!viewer?.video || !touch) {
         return null;
@@ -557,7 +557,7 @@ export function initializeDeckImmersiveSwipe(Studio): ImmersiveSwipeController {
         return;
       }
 
-      const viewer = ImmersiveDownload.current();
+      const viewer = Studio.services.immersiveDownload?.current();
       if (!viewer || viewer.key !== currentGesture.id) {
         return;
       }
@@ -567,7 +567,7 @@ export function initializeDeckImmersiveSwipe(Studio): ImmersiveSwipeController {
       }
       event.stopPropagation();
 
-      dismissViewer(viewer, currentGesture.id);
+      dismissViewer(Studio, viewer, currentGesture.id);
     }
 
     function onCancel(): void {

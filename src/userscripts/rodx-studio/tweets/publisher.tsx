@@ -9,14 +9,11 @@ import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { Relay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export let XRepost;
-
 export function initializeDeckXRepost(Studio) {
-  XRepost = (() => {
+  const repost = (() => {
     const PREFS_KEY = PREFIX + "x-repost:";
     const MAX_ROWS = RUNTIME_LIMITS.tweetsPublisher.maxRows;
     const STATUSES = ["queued", "claimed", "posted", "cancelled"];
@@ -133,7 +130,8 @@ export function initializeDeckXRepost(Studio) {
       return new Promise<any>((resolve) => setTimeout(resolve, ms));
     }
     async function call(path, method = "GET", payload = null, options: Record<string, any> = {}) {
-      if (!Relay.configured()) {
+      const relay = Studio.services.relay;
+      if (!relay?.configured()) {
         throw Error("Configure o token do Telegram Relay primeiro.");
       }
       // Writes are never retried automatically: their result might be uncertain.
@@ -142,7 +140,7 @@ export function initializeDeckXRepost(Studio) {
       for (let attempt = 0; attempt <= retries; attempt++) {
         let result;
         try {
-          result = await Relay.transport({ path, method, payload, timeout: options.timeout || 30_000 });
+          result = await relay.transport({ path, method, payload, timeout: options.timeout || 30_000 });
         } catch (cause) {
           last = cause;
           if (attempt === retries) {
@@ -243,7 +241,7 @@ export function initializeDeckXRepost(Studio) {
       }
     }
     async function refresh(force = false) {
-      if (!Relay.configured()) {
+      if (!Studio.services.relay?.configured()) {
         error = "Configure primeiro o token pessoal do Telegram Relay na aba Telegram.";
         requestRefresh();
         return;
@@ -816,7 +814,7 @@ export function initializeDeckXRepost(Studio) {
           url,
           responseType: "arraybuffer",
           timeout: RUNTIME_LIMITS.tweetsPublisher.requestVideoTimeout,
-          headers: privateUrl ? { Authorization: "Bearer " + Relay.tokenForTransfer() } : {},
+          headers: privateUrl ? { Authorization: "Bearer " + Studio.services.relay?.tokenForTransfer() } : {},
           onload(result) {
             const code = Number(result.status);
             const contentType =
@@ -853,7 +851,10 @@ export function initializeDeckXRepost(Studio) {
       }
       const generation = pageEpoch;
       const sources = [
-        { url: Relay.relayUrl() + `/x/repost/queue/${encodeURIComponent(item.id)}/media`, auth: true },
+        {
+          url: Studio.services.relay?.relayUrl() + `/x/repost/queue/${encodeURIComponent(item.id)}/media`,
+          auth: true,
+        },
       ];
       try {
         const remote = new URL(String(item.media_url || ""));
@@ -1157,5 +1158,6 @@ export function initializeDeckXRepost(Studio) {
       refresh,
     });
   })();
-  Studio.services.repost = XRepost;
+  Studio.services.repost = repost;
+  return repost;
 }
