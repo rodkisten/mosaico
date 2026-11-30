@@ -258,7 +258,8 @@ return "";
   const result = await requestInternal(r.path, {
     params: r.params,
   });
-  const id = String(result?.data?.user?.result?.rest_id || result?.data?.user?.result?.legacy?.id_str || "");
+  const response = result as { data?: { user?: { result?: { rest_id?: unknown; legacy?: { id_str?: unknown } } } } } | null;
+  const id = String(response?.data?.user?.result?.rest_id || response?.data?.user?.result?.legacy?.id_str || "");
   return validListId(id) ? id : "";
 }
 
@@ -285,7 +286,7 @@ export async function addMemberInternal(listId, userId, username) {
         queryId,
       },
     });
-    if (!result || !result.data) {
+    if (!result || typeof result !== "object" || !("data" in result) || !result.data) {
 throw new Error("O X não confirmou a inclusão GraphQL.");
 }
     return;
