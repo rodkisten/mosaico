@@ -65,15 +65,16 @@ import { initializeDeckXInterfaceHygiene } from "../layout/hygiene.tsx";
 import { initializeDeckSearchHistory } from "../search/history.tsx";
 import { initializeDeckQuickUI } from "../ui/quick-actions.tsx";
 
-function runInitializers(...initializers) {
+function runInitializers(studio, ...initializers) {
   for (const initialize of initializers) {
-    initialize();
+    initialize(studio);
   }
 }
 
-export function initializeDeck() {
+export function initializeDeck(studio) {
   // Cada fase mantém a ordem histórica de inicialização do Deck.
   runInitializers(
+    studio,
     // Configuração, estado e compilação.
     initializeDeckState,
 

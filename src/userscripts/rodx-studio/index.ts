@@ -1,10 +1,11 @@
 import tokens from "../../styles/tokens.css?inline";
-import { Studio } from "./core/studio-runtime.js";
+import { createElement } from "react";
 import { ScriptContext } from "../../core/runtime";
 import { initializeNetwork } from "./bootstrap/network.js";
 import { initializeDeck } from "./bootstrap/initializeDeck.js";
-import { openPanel, Preferences } from "./ui/preferences.js";
 import { configureSharedMount, disposeAllViews, disposeRodxToast } from "./ui/runtime.tsx";
+import { StudioProvider } from "./core/react.tsx";
+import type { StudioRuntime } from "./core/studio-runtime.js";
 
 // ============================================================================
 // Constantes Semânticas
@@ -37,14 +38,14 @@ function markRodXAsStarted(win: Window & typeof globalThis): void {
   win[WINDOW_RODX_FLAG] = true;
 }
 
-function scheduleDeckInitialization(ctx: ScriptContext): void {
+function scheduleDeckInitialization(ctx: ScriptContext, studio: StudioRuntime): void {
   if (document.readyState === "loading") {
     ctx.listen(
       document,
       "DOMContentLoaded",
       () => {
         try {
-          initializeDeck();
+          initializeDeck(studio);
         } catch (error) {
           delete window[WINDOW_RODX_FLAG];
           console.error("[RodX bootstrap] deck", error);
@@ -54,42 +55,46 @@ function scheduleDeckInitialization(ctx: ScriptContext): void {
       { once: true },
     );
   } else {
-    initializeDeck();
+    initializeDeck(studio);
   }
 }
 
-function registerStudioDockActions(ctx: ScriptContext): void {
+function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): void {
   ctx.dock?.register([
     {
       id: DOCK_ACTIONS.saved.id,
       label: DOCK_ACTIONS.saved.label,
-      run: () => openPanel(DOCK_ACTIONS.saved.panel),
+      run: () => studio.services.deck?.open(DOCK_ACTIONS.saved.panel),
     },
     {
       id: DOCK_ACTIONS.editor.id,
       label: DOCK_ACTIONS.editor.label,
-      run: () => openPanel(DOCK_ACTIONS.editor.panel),
+      run: () => studio.services.deck?.open(DOCK_ACTIONS.editor.panel),
     },
     {
       id: DOCK_ACTIONS.presets.id,
       label: DOCK_ACTIONS.presets.label,
-      run: () => openPanel(DOCK_ACTIONS.presets.panel),
+      run: () => studio.services.deck?.open(DOCK_ACTIONS.presets.panel),
     },
     {
       id: DOCK_ACTIONS.settings.id,
       label: DOCK_ACTIONS.settings.label,
-      run: () => openPanel(DOCK_ACTIONS.settings.panel),
+      run: () => studio.services.deck?.open(DOCK_ACTIONS.settings.panel),
     },
-    { id: DOCK_ACTIONS.filters.id, label: DOCK_ACTIONS.filters.label, run: () => Preferences?.filters() },
+    {
+      id: DOCK_ACTIONS.filters.id,
+      label: DOCK_ACTIONS.filters.label,
+      run: () => studio.services.preferences?.filters(),
+    },
   ]);
 }
 
 // ============================================================================
 // Funções Públicas (Pontos de Referência / Entrada)
 // ============================================================================
-export function startRodX(ctx: ScriptContext): void {
+export function startRodX(ctx: ScriptContext): StudioRuntime | undefined {
   if (hasRodXAlreadyStarted(window)) {
-    return;
+    return undefined;
   }
   if (!ctx.ui) {
     throw new Error("RodX requires the shared UI runtime");
@@ -108,12 +113,15 @@ export function startRodX(ctx: ScriptContext): void {
   let stage = "styles";
   try {
     ui.pageStyle(tokens, { id: "rodx-design-tokens" });
-    stage = "shared mount";
-    configureSharedMount((component, target) => ui.mountReact(component, target));
     stage = "network";
-    initializeNetwork(ctx);
+    const studio = initializeNetwork(ctx);
+    stage = "shared mount";
+    configureSharedMount((component, target) =>
+      ui.mountReact(createElement(StudioProvider, { runtime: studio }, component), target),
+    );
     stage = "deck";
-    scheduleDeckInitialization(ctx);
+    scheduleDeckInitialization(ctx, studio);
+    return studio;
   } catch (error) {
     console.error("[RodX bootstrap]", stage, error);
     cleanup();
@@ -123,7 +131,7 @@ export function startRodX(ctx: ScriptContext): void {
 
 export default {
   init(ctx: ScriptContext): void {
-    registerStudioDockActions(ctx);
-    startRodX(ctx);
+    const studio = startRodX(ctx);
+    if (studio) registerStudioDockActions(ctx, studio);
   },
 };

@@ -1,5 +1,5 @@
 import type { ScriptContext } from "../../../core/runtime.js";
-import { initializeOuterStudio, Studio } from "../core/studio-runtime.js";
+import { initializeOuterStudio } from "../core/studio-runtime.js";
 import { connectStudioNetwork } from "../network/page-bridge.js";
 import { createNetworkInspector } from "../network/inspector.tsx";
 
@@ -101,13 +101,14 @@ export function createStudioMenus(Studio) {
 }
 
 export function initializeNetwork(ctx: ScriptContext) {
-  initializeOuterStudio(ctx);
-  Studio.menu = createStudioMenus(Studio);
+  const studio = initializeOuterStudio(ctx);
+  studio.menu = createStudioMenus(studio);
 
   try {
     sessionStorage.removeItem("rodx:feed:routes");
   } catch {}
 
-  connectStudioNetwork(Studio);
-  createNetworkInspector(Studio);
+  connectStudioNetwork(studio);
+  createNetworkInspector(studio);
+  return studio;
 }

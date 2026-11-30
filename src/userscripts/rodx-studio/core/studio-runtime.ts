@@ -91,6 +91,19 @@ export interface StudioServices extends Record<string, unknown> {
     open: typeof import("../ui/preferences.tsx").openPanel;
     close: typeof import("../ui/preferences.tsx").closePanel;
   };
+  preferences?: {
+    open(): void;
+    filters(): void;
+  };
+  relay?: {
+    settingsHTML(): import("react").ReactNode;
+    [key: string]: unknown;
+  };
+  repost?: {
+    htmlView(): import("react").ReactNode;
+    onOpen(): void;
+    [key: string]: unknown;
+  };
 }
 
 export interface StudioRuntime {
