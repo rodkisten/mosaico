@@ -1401,3 +1401,62 @@ details[data-raw-workbench] > summary {
   font-weight: 500;
   opacity: 0.75;
 }
+
+/* Shared menu embedding and compact dock layout. */
+.dock {
+  flex-wrap: wrap;
+  overflow-x: clip;
+  max-height: 76px;
+  overflow-y: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.dock button {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scrim {
+  display: none;
+}
+.panel {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  height: min(82dvh, 820px);
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.panel-head,
+.head-row > * {
+  min-width: 0;
+}
+.tabs {
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs > * {
+  flex: 0 0 auto;
+}
+@media (max-width: 480px) {
+  .panel {
+    height: min(78dvh, 760px);
+  }
+  .head-row {
+    font-size: var(--rodx-ds-text-12);
+  }
+  .tabs > * {
+    padding-inline: var(--rodx-ds-space-8);
+    font-size: var(--rodx-ds-text-12);
+  }
+}

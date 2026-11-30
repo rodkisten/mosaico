@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 import { componentClasses, searchCSS } from "./primitives.js";
 import { classNames } from "./primitives.js";
 import { mountView } from "./runtime.tsx";
-import workbenchOverrides2 from "../../../styles/workbench-overrides-2.css?inline";
-import workbenchOverrides1 from "../../../styles/workbench-overrides-1.css?inline";
 import { applyComponentStyle } from "../../../core/css.js";
 import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
 import {
@@ -116,13 +114,8 @@ function ensureShadowStyles(root: ShadowRoot, styles: ReadonlyArray<readonly [st
 }
 
 export function ensureWorkbenchStyles(root: ShadowRoot, variant: "workspace" | "dock"): void {
-  ensureShadowStyles(root, [
-    ["search.module", searchCSS],
-    [
-      variant === "workspace" ? "workspace-overrides" : "dock-overrides",
-      variant === "workspace" ? workbenchOverrides2 : workbenchOverrides1,
-    ],
-  ]);
+  root.host.setAttribute("data-rodx-workbench", variant);
+  ensureShadowStyles(root, [["search.module", searchCSS]]);
 }
 
 // ============================================================================
