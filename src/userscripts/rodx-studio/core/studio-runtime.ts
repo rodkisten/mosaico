@@ -97,12 +97,26 @@ export interface StudioServices extends Record<string, unknown> {
   };
   relay?: {
     settingsHTML(): import("react").ReactNode;
-    [key: string]: unknown;
+    [key: string]: any;
   };
+  cloudSync?: {
+    configure(): Promise<void>;
+    onAccountLoaded(account: string, generation: number): Promise<void>;
+    queueSnapshot(payload: Record<string, unknown>): void;
+    recordHistory(account: string, entry: unknown): void;
+    [key: string]: any;
+  };
+  seen?: { flushSoon(): void; [key: string]: any };
+  searchHistory?: { [key: string]: any };
+  nativeQueryTags?: { [key: string]: any };
+  immersiveDownload?: { [key: string]: any };
+  xClientLists?: { [key: string]: any };
+  directLinks?: { scan(): void };
+  foreignTags?: { scan(root: ParentNode): void };
   repost?: {
     htmlView(): import("react").ReactNode;
     onOpen(): void;
-    [key: string]: unknown;
+    [key: string]: any;
   };
   scrollChrome?: { scan(): void };
   interfaceHygiene?: { install(): void; scan(): void };
@@ -651,9 +665,11 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   return runtime;
 }
 
-// ============================================================================
-// Singleton & Outer Studio Initializer
-// ============================================================================
+/**
+ * @deprecated Temporary bridge for the generated lists/persistence subsystem.
+ * Feature controllers and React components must use the instance passed by
+ * bootstrap or StudioProvider instead. Remove with the lists factory cutover.
+ */
 export let Studio: StudioRuntime;
 
 export function initializeOuterStudio(ctx: ScriptContext): StudioRuntime {

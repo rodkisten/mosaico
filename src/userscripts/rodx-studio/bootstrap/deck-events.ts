@@ -1,25 +1,21 @@
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
-import {
-  RODX_SELECTORS,
-  NATIVE_X_SELECTORS,
-  COMPOSITE_SELECTORS,
-  DOM_SELECTORS,
-} from "@/selectors.js";
+import { RODX_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import { createListsModule } from "@/userscripts/rodx-studio/bootstrap/initializeLists.js";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 import { applyPostLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { installRecommendationCleanup } from "@/userscripts/rodx-studio/feeds/recommendations.js";
 import { tick } from "@/userscripts/rodx-studio/identity/navigation.js";
-import { DirectLinks } from "@/userscripts/rodx-studio/links/direct.js";
 import { createListAccess } from "@/userscripts/rodx-studio/lists/access.tsx";
-import { ImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
 import { newDraft } from "@/userscripts/rodx-studio/search/actions.js";
 import { installListTypeahead } from "@/userscripts/rodx-studio/search/list-typeahead.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
-import { saveState, gmAvailable, normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { CloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
-import { Relay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
+import {
+  saveState,
+  gmAvailable,
+  normalizedPreset,
+  normalizedSearch,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
 import { ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
 import { renderDock } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
@@ -157,7 +153,7 @@ export function registerTampermonkeyMenuCommands(Studio: StudioRuntime): void {
   if (typeof win.GM_registerMenuCommand === "function") {
     win.GM_registerMenuCommand(MENU_COMMANDS.openDeck, () => Studio.services.deck?.open("saved"));
     win.GM_registerMenuCommand(MENU_COMMANDS.newSearch, newDraft);
-    win.GM_registerMenuCommand(MENU_COMMANDS.cloudConfig, () => void CloudSync.configure());
+    win.GM_registerMenuCommand(MENU_COMMANDS.cloudConfig, () => void Studio.services.cloudSync?.configure());
   }
 }
 
@@ -170,10 +166,10 @@ export function registerStudioListAccessService(Studio: StudioRuntime): void {
 export function registerStudioCloudSyncService(Studio: StudioRuntime): void {
   Studio.services.cloud = {
     syncNow: async () => {
-      await CloudSync.onAccountLoaded(state.account, state.accountGeneration);
+      await Studio.services.cloudSync?.onAccountLoaded(state.account, state.accountGeneration);
       await saveState();
     },
-    configure: CloudSync.configure,
+    configure: () => Studio.services.cloudSync?.configure(),
   };
 }
 
@@ -293,7 +289,7 @@ export function registerCloudBackgroundSyncJob(Studio: StudioRuntime): void {
       }
       runtime.refreshingCloud = true;
       try {
-        await CloudSync.onAccountLoaded(state.account, state.accountGeneration);
+        await Studio.services.cloudSync?.onAccountLoaded(state.account, state.accountGeneration);
       } finally {
         runtime.refreshingCloud = false;
       }
@@ -365,10 +361,10 @@ export function registerLinksAndTelegramScanJob(Studio: StudioRuntime): void {
   Studio.register(
     STUDIO_JOBS.linksTelegram,
     () => {
-      Relay.scan();
-      ImmersiveDownload.scan();
-      Relay.scanImmersive(ImmersiveDownload.current());
-      DirectLinks.scan();
+      Studio.services.relay?.scan();
+      Studio.services.immersiveDownload?.scan();
+      Studio.services.relay?.scanImmersive(Studio.services.immersiveDownload?.current());
+      Studio.services.directLinks?.scan();
       Studio.services.socialAppLinks?.scan();
     },
     {
