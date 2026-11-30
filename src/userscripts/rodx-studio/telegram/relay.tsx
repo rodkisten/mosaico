@@ -2,27 +2,18 @@ import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS, HTTP_STATUS } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
 import TelegramSendSVGIcon from "@/assets/icons/telegram-send.svg?component";
-import {
-  RODX_SELECTORS,
-  NATIVE_X_SELECTORS,
-  DOM_SELECTORS,
-  COMPOSITE_SELECTORS,
-} from "@/selectors.js";
+import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS, COMPOSITE_SELECTORS } from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-telegram-relay-1.css?inline";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
-import { ImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { XRepost } from "@/userscripts/rodx-studio/tweets/publisher.tsx";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
-export let Relay;
-
 export function initializeDeckRelay(studio) {
-  Relay = (() => {
+  const relay = (() => {
     const KEY = PREFIX + "telegram:";
     const DEFAULT_URL = createDefaults("relay").url;
     const STATUS_TTL = RUNTIME_LIMITS.telegramRelay.statusCacheTtlMs;
@@ -326,7 +317,7 @@ export function initializeDeckRelay(studio) {
         return;
       }
       identity = newId;
-      void XRepost.switchAccount(newId);
+      void studio.services.repost?.switchAccount(newId);
       settings = {
         ...DEFAULTS,
       };
@@ -1258,7 +1249,7 @@ export function initializeDeckRelay(studio) {
           event.preventDefault();
           event.stopPropagation();
           // Query current viewer, never send the previous video after navigation.
-          const actual = ImmersiveDownload.current();
+          const actual = studio.services.immersiveDownload?.current();
           if (!actual || actual.key !== viewerKey) {
             return;
           }
@@ -1330,5 +1321,6 @@ export function initializeDeckRelay(studio) {
       tokenForTransfer: () => settings.token,
     });
   })();
-  studio.services.relay = Relay;
+  studio.services.relay = relay;
+  return relay;
 }

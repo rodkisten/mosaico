@@ -3,10 +3,8 @@ import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { QueryEngine } from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export let NativeQueryTags;
-
 export function initializeDeckNativeQueryTags(Studio) {
-  NativeQueryTags = (() => {
+  const nativeQueryTags = (() => {
     const pending = [];
     const input = () => document.querySelector(NATIVE_X_SELECTORS.nestedNativeSearchInput);
     const current = () => input()?.value || nativeSearch()?.query || "";
@@ -87,7 +85,8 @@ export function initializeDeckNativeQueryTags(Studio) {
         }
       }
     };
-    document.addEventListener(
+    Studio.ctx.listen(
+      document,
       "input",
       (event) => {
         if (event.target === input()) {
@@ -97,7 +96,8 @@ export function initializeDeckNativeQueryTags(Studio) {
       true,
     );
     // Paste auto-composition applies ONLY to hashtag-only sequences, never normal text.
-    document.addEventListener(
+    Studio.ctx.listen(
+      document,
       "paste",
       (event) => {
         const field = input();
@@ -121,4 +121,6 @@ export function initializeDeckNativeQueryTags(Studio) {
       write: set,
     });
   })();
+  Studio.services.nativeQueryTags = nativeQueryTags;
+  return nativeQueryTags;
 }

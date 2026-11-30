@@ -2,32 +2,27 @@ import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { PREFIX } from "../config/search.js";
 import { state } from "../state/deck.js";
 import { storage } from "../storage/persistence.js";
-import { CloudSync } from "../sync/cloud.js";
-
-export let Seen;
-
-export function initializeDeckSeen() {
-  Seen = (() => {
+export function initializeDeckSeen(Studio) {
+  const seen = (() => {
     const key = (account) => PREFIX + "viewed:" + account;
     let savedVersion = 0;
     async function load(account) {
       if (!account) {
-return;
-}
+        return;
+      }
       state.seenAccount = account;
       let value = null;
       try {
         value = await storage.get(key(account));
       } catch (_) {}
-      if (!value)
-        {
-try {
+      if (!value) {
+        try {
           value = JSON.parse(localStorage.getItem(key(account)) || "null");
         } catch (_) {}
-}
+      }
       if (state.account !== account) {
-return;
-}
+        return;
+      }
       state.seen = new Map(
         (Array.isArray(value) ? value : [])
           .filter((a) => Array.isArray(a) && /^\d{5,25}$/.test(a[0]))
@@ -39,8 +34,8 @@ return;
       const version = ++savedVersion;
       state.seenSaveTimer = setTimeout(async () => {
         if (version !== savedVersion || !state.account) {
-return;
-}
+          return;
+        }
         const account = state.account;
         const entries = [...state.seen.entries()].slice(-10000);
         try {
@@ -55,14 +50,14 @@ return;
     }
     function mark(id) {
       if (!state.account || !id || state.seen.has(id)) {
-return;
-}
+        return;
+      }
       const at = Date.now();
       state.seen.set(id, at);
-      CloudSync.markSeen(state.account, id, at);
+      Studio.services.cloudSync?.markSeen(state.account, id, at);
       if (state.seen.size > 10000) {
-state.seen.delete(state.seen.keys().next().value);
-}
+        state.seen.delete(state.seen.keys().next().value);
+      }
       flushSoon();
     }
     return Object.freeze({
@@ -71,4 +66,6 @@ state.seen.delete(state.seen.keys().next().value);
       flushSoon,
     });
   })();
+  Studio.services.seen = seen;
+  return seen;
 }

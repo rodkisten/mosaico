@@ -7,12 +7,8 @@ import { extractIdentity } from "../identity/account.js";
 import { captureCurrent, newDraft } from "./actions.js";
 import { hrefFor } from "./query-compiler.js";
 import { state } from "../state/deck.js";
-import { CloudSync } from "../sync/cloud.js";
-
-export let SearchHistory;
-
-export function initializeDeckSearchHistory() {
-  SearchHistory = (() => {
+export function initializeDeckSearchHistory(Studio) {
+  const searchHistory = (() => {
     const DB_NAME = "RodXSearchDeckHistory";
     const STORE = "queries";
     let opening = null;
@@ -27,12 +23,12 @@ export function initializeDeckSearchHistory() {
     const accountKey = () => state.account || extractIdentity().key || "guest";
     function openDB() {
       if (opening) {
-return opening;
-}
+        return opening;
+      }
       opening = new Promise<any>((resolve, reject) => {
         if (!("indexedDB" in window)) {
-return reject(new Error("IndexedDB indisponível"));
-}
+          return reject(new Error("IndexedDB indisponível"));
+        }
         const request = indexedDB.open(DB_NAME, 1);
         request.onupgradeneeded = () => {
           const db = request.result;
@@ -85,14 +81,13 @@ return reject(new Error("IndexedDB indisponível"));
         .trim()
         .replace(/\s+/gu, " ");
       if (!clean) {
-return Promise.resolve(undefined);
-}
+        return Promise.resolve(undefined);
+      }
       const id = JSON.stringify([account, clean]);
       const previous = lastCapture.get(id) || 0;
-      if (Date.now() - previous < RUNTIME_LIMITS.searchHistory.duplicateWindowMs)
-        {
-return Promise.resolve(undefined);
-}
+      if (Date.now() - previous < RUNTIME_LIMITS.searchHistory.duplicateWindowMs) {
+        return Promise.resolve(undefined);
+      }
       lastCapture.set(id, Date.now());
       const work = async () => {
         const db = await openDB();
@@ -113,7 +108,7 @@ return Promise.resolve(undefined);
               source,
             };
             store.put(entry);
-            CloudSync.recordHistory(account, entry);
+            Studio.services.cloudSync?.recordHistory(account, entry);
           };
           tx.oncomplete = resolve;
           tx.onerror = () => reject(tx.error);
@@ -132,8 +127,8 @@ return Promise.resolve(undefined);
       const full = currentFullQuery() || data.query;
       const key = JSON.stringify([accountKey(), full, data.sort, location.pathname]);
       if (observedKey === key) {
-return;
-}
+        return;
+      }
       observedKey = key;
       void record(full, data.isHashtag ? "hashtag" : "search", data.sort);
     }
@@ -142,17 +137,16 @@ return;
       if (
         !(form instanceof Element) ||
         !form.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput)
-      )
-        {
-return;
-}
+      ) {
+        return;
+      }
       const input = form.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
       void record(input.value, "submit", "live");
     }
     function onKeydown(event) {
       if (event.key !== "Enter" || event.isComposing) {
-return;
-}
+        return;
+      }
       const input = event.target;
       if (input instanceof HTMLInputElement && input.matches(NATIVE_X_SELECTORS.nativeSearchBox)) {
         void record(input.value, "submit", "live");
@@ -170,19 +164,17 @@ return;
         let more = false;
         cursor.onsuccess = () => {
           const result = cursor.result;
-          if (!result)
-            {
-return resolve({
+          if (!result) {
+            return resolve({
               rows,
               more,
             });
-}
+          }
           const row = result.value;
           if (!filter || row.query.toLocaleLowerCase().includes(filter)) {
             if (matched >= offset && rows.length < count) {
-rows.push(row);
-}
-            else if (rows.length >= count) {
+              rows.push(row);
+            } else if (rows.length >= count) {
               more = true;
               return resolve({
                 rows,
@@ -220,8 +212,8 @@ rows.push(row);
     }
     async function importRemote(account, entries) {
       if (!Array.isArray(entries) || !entries.length) {
-return;
-}
+        return;
+      }
       const db = await openDB();
       await new Promise<any>((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");
@@ -229,8 +221,8 @@ return;
         for (const remote of entries) {
           const query = String(remote.query || "").trim();
           if (!query) {
-continue;
-}
+            continue;
+          }
           const id = JSON.stringify([account, query]);
           const get = store.get(id);
           get.onsuccess = () => {
@@ -256,8 +248,8 @@ continue;
       page(account, offset, limit);
     function installStyle() {
       if (document.getElementById("rodx-history-style")) {
-return;
-}
+        return;
+      }
       const sheet = document.createElement("style");
       sheet.id = "rodx-history-style";
       sheet.textContent = extractedCSS1;
@@ -269,8 +261,8 @@ return;
     }
     function placePanel() {
       if (!dialog || !launch) {
-return;
-}
+        return;
+      }
       const rect = launch.getBoundingClientRect();
       dialog.style.setProperty(
         "top",
@@ -318,16 +310,16 @@ return;
     }
     async function renderList() {
       if (!dialog) {
-return;
-}
+        return;
+      }
       const generation = ++renderGeneration;
       const account = accountKey();
       const target = dialog.querySelector(RODX_SELECTORS.recentHistoryRows);
       try {
         const { rows, more } = await page(account, 0, visible, searchTerm);
         if (generation !== renderGeneration || !dialog || account !== accountKey()) {
-return;
-}
+          return;
+        }
         target.replaceChildren();
         if (!rows.length) {
           const empty = document.createElement("p");
@@ -381,11 +373,10 @@ return;
           close();
           const current = nativeSearch();
           if (current) {
-captureCurrent();
-}
-          else {
-newDraft();
-}
+            captureCurrent();
+          } else {
+            newDraft();
+          }
         };
         options.append(edit);
         if (rows.length && !searchTerm) {
@@ -426,11 +417,10 @@ newDraft();
         recent.onclick = (e) => {
           e.stopPropagation();
           if (dialog) {
-close();
-}
-          else {
-createPanel();
-}
+            close();
+          } else {
+            createPanel();
+          }
         };
         const builder = document.createElement("button");
         builder.type = "button";
@@ -442,11 +432,10 @@ createPanel();
           close();
           const c = nativeSearch();
           if (c) {
-captureCurrent();
-}
-          else {
-newDraft();
-}
+            captureCurrent();
+          } else {
+            newDraft();
+          }
         };
         launch.append(recent, builder);
         document.body.append(launch);
@@ -461,12 +450,10 @@ newDraft();
       let x;
       let two = true;
       if (spaceRight >= 82) {
-x = rect.right + 3;
-}
-      else if (spaceLeft >= 82) {
-x = rect.left - 79;
-}
-      else {
+        x = rect.right + 3;
+      } else if (spaceLeft >= 82) {
+        x = rect.left - 79;
+      } else {
         two = false;
         x = spaceRight >= 40 ? rect.right + 2 : Math.max(2, rect.left - 39);
       }
@@ -503,18 +490,19 @@ x = rect.left - 79;
         "important",
       );
       if (dialog) {
-placePanel();
-}
+        placePanel();
+      }
       currentRoute();
     }
-    document.addEventListener("submit", onSubmit, true);
-    document.addEventListener("keydown", onKeydown, true);
-    document.addEventListener(
+    Studio.ctx.listen(document, "submit", onSubmit, true);
+    Studio.ctx.listen(document, "keydown", onKeydown, true);
+    Studio.ctx.listen(
+      document,
       "click",
       (e) => {
         if (dialog && !dialog.contains(e.target) && !launch?.contains(e.target)) {
-close();
-}
+          close();
+        }
       },
       true,
     );
@@ -526,4 +514,6 @@ close();
       exportPage,
     });
   })();
+  Studio.services.searchHistory = searchHistory;
+  return searchHistory;
 }
