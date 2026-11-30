@@ -606,7 +606,7 @@ export function createStudioRuntime(): StudioRuntime {
 }
 
 // ============================================================================
-// Singleton & Outer Studio Initializer (Consolidated from core/studio.js)
+// Singleton & Outer Studio Initializer
 // ============================================================================
 export let Studio: StudioRuntime;
 
