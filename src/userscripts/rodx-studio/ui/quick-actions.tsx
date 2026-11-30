@@ -4,19 +4,16 @@ import { applyComponentStyle } from "../../../core/css.js";
 import { DOM_SELECTORS, RODX_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-ui-quick-actions-1.css?inline";
 import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-ui-quick-actions-2.css?inline";
-import { Studio } from "../core/studio-runtime.js";
+import type { StudioRuntime } from "../core/studio-runtime.js";
 import { extractIdentity } from "../identity/account.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { SearchAnchors } from "../search/anchors.tsx";
 import { diagnosticSpans, highlightWithIssues } from "../search/highlight.tsx";
 import { SearchHistory } from "../search/history.tsx";
 import { state } from "../state/deck.js";
 import { currentSearch, inspectNativeQuery } from "./search-workbench.tsx";
 
-export let QuickUI;
-
-export function initializeDeckQuickUI() {
-  QuickUI = (() => {
+export function initializeDeckQuickUI(Studio: StudioRuntime) {
+  const controller = (() => {
     let floating, listInfo;
     const authorOf = (article) => {
       const identity = article.querySelector(XDOM.author);
@@ -512,7 +509,7 @@ export function initializeDeckQuickUI() {
         const full = input.value.trim();
         handle.close();
         void SearchHistory.record(full, "floating", "live");
-        void SearchAnchors.nativeSearch(full);
+        void Studio.services.searchAnchors?.nativeSearch(full);
       };
       validate();
       void suggestions();
@@ -702,7 +699,8 @@ export function initializeDeckQuickUI() {
           };
           const videos = document.createElement("button");
           videos.textContent = "Ver vídeos";
-          videos.onclick = () => SearchAnchors.nativeSearch("list:" + id + " filter:native_video");
+          videos.onclick = () =>
+            Studio.services.searchAnchors?.nativeSearch("list:" + id + " filter:native_video");
           listInfo.append(name, text, copy, refreshName, videos);
           main.prepend(listInfo);
         }
@@ -737,7 +735,7 @@ export function initializeDeckQuickUI() {
         b.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          void SearchAnchors.nativeSearch("list:" + id + " filter:native_video");
+          void Studio.services.searchAnchors?.nativeSearch("list:" + id + " filter:native_video");
         };
         a.after(b);
       }
@@ -747,4 +745,5 @@ export function initializeDeckQuickUI() {
     });
     return { search };
   })();
+  return controller;
 }

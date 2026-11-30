@@ -1,12 +1,11 @@
 import { NATIVE_X_SELECTORS } from "../../../selectors.js";
 import { nativeSearch } from "../feeds/local-limits.js";
 import { QueryEngine } from "./query-compiler.js";
-import { ResultEnhancer } from "../tweets/enhancer.tsx";
 import { showRodxToast } from "../ui/runtime.tsx";
 
 export let NativeQueryTags;
 
-export function initializeDeckNativeQueryTags() {
+export function initializeDeckNativeQueryTags(Studio) {
   NativeQueryTags = (() => {
     const pending = [];
     const input = () => document.querySelector(NATIVE_X_SELECTORS.nestedNativeSearchInput);
@@ -68,7 +67,7 @@ export function initializeDeckNativeQueryTags() {
         if (next !== current()) {
           set(next);
         }
-        ResultEnhancer.syncTags();
+        Studio.services.resultEnhancer?.syncTags();
         showRodxToast(
           mode === "exclude"
             ? `${values.length} termo(s) excluído(s) da busca`
@@ -92,7 +91,7 @@ export function initializeDeckNativeQueryTags() {
       "input",
       (event) => {
         if (event.target === input()) {
-          ResultEnhancer.syncTags();
+          Studio.services.resultEnhancer?.syncTags();
         }
       },
       true,

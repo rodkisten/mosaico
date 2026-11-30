@@ -7,10 +7,8 @@ import { state } from "../state/deck.js";
 import { saveState } from "../storage/persistence.js";
 import { showRodxToast } from "./runtime.tsx";
 
-export let SelectionPopover;
-
 export function initializeDeckSelectionPopover() {
-  SelectionPopover = (() => {
+  const controller = (() => {
     let picked = "",
       node = null,
       last = 0;
@@ -170,4 +168,5 @@ export function initializeDeckSelectionPopover() {
       close,
     });
   })();
+  return controller;
 }

@@ -1,10 +1,7 @@
 import { applyComponentStyle } from "../../../core/css.js";
 import { RODX_SELECTORS } from "../../../selectors.js";
 import { Studio } from "../core/studio-runtime.js";
-import { FeedFilters } from "../feeds/filters.tsx";
 import { extractIdentity } from "../identity/account.js";
-import { PlayerPreference } from "../media/player.tsx";
-import { VideoTransport } from "../media/transport.tsx";
 import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "../search/actions.js";
 import { compactBlockTree } from "../search/block-editing.js";
 import { findBlockNode, normalizeBlockTree } from "../search/blocks.js";
@@ -25,10 +22,8 @@ import { loadAccount, saveState } from "../storage/persistence.js";
 import { exportJSON, importJSON } from "../storage/backup.tsx";
 import { CloudSync } from "../sync/cloud.js";
 import { Relay } from "../telegram/relay.tsx";
-import { ResultEnhancer } from "../tweets/enhancer.tsx";
 import { XRepost } from "../tweets/publisher.tsx";
 import { repaint } from "./dock.tsx";
-import { openPanel } from "./preferences.tsx";
 import {
   addChips,
   displayPreview,
@@ -69,22 +64,22 @@ export async function performAction(action, id = "") {
       return;
     }
     case "open":
-      return openPanel("saved");
+      return Studio.services.deck?.open("saved");
     case "close":
       state.open = false;
       return renderRoot();
     case "view-saved":
-      return openPanel("saved");
+      return Studio.services.deck?.open("saved");
     case "view-editor":
-      return openPanel("editor");
+      return Studio.services.deck?.open("editor");
     case "view-presets":
-      return openPanel("presets");
+      return Studio.services.deck?.open("presets");
     case "view-data":
-      return openPanel("data");
+      return Studio.services.deck?.open("data");
     case "view-relay":
-      return openPanel("relay");
+      return Studio.services.deck?.open("relay");
     case "view-xrepost":
-      return openPanel("xrepost");
+      return Studio.services.deck?.open("xrepost");
     case "xrepost-refresh":
     case "xrepost-next":
     case "xrepost-tab":
@@ -100,7 +95,7 @@ export async function performAction(action, id = "") {
       queueMicrotask(() => Studio.services.networkInspector?.open());
       return;
     case "view-visual":
-      return openPanel("visual");
+      return Studio.services.deck?.open("visual");
     case "cloud-configure":
       return CloudSync.configure();
     case "relay-save":
@@ -355,13 +350,13 @@ export function onFieldChange(event) {
       });
     }
     if (name === "playerMode" && Studio.enabled("media")) {
-      PlayerPreference.scan();
-      if (PlayerPreference.needsRodX()) {
-        VideoTransport.scan();
+      Studio.services.playerPreference?.scan();
+      if (Studio.services.playerPreference?.needsRodX()) {
+        Studio.services.videoTransport?.scan();
       }
     }
-    FeedFilters.publish();
-    ResultEnhancer.scan(true);
+    Studio.services.feedFilters?.publish();
+    Studio.services.resultEnhancer?.scan(true);
     return;
   }
   if (!state.draft) {

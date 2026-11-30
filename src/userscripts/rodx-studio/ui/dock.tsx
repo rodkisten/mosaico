@@ -7,7 +7,6 @@ import { Studio } from "../core/studio-runtime.js";
 import { applyPostLimit } from "../feeds/local-limits.js";
 import { state } from "../state/deck.js";
 import { saveState } from "../storage/persistence.js";
-import { ResultEnhancer } from "../tweets/enhancer.tsx";
 import { studioListIndex } from "../lists/access.tsx";
 import { onClick, performAction } from "./events.tsx";
 import { renderDock, renderRoot } from "./search-workbench.tsx";
@@ -179,7 +178,7 @@ export function ensureDock() {
       mode: "open",
     });
     shadow.addEventListener("click", onClick);
-    DragDock.attach(shadow);
+    Studio.services.dragDock?.attach(shadow);
     state.dockHost = host;
     state.dockShadow = shadow;
   }
@@ -227,15 +226,11 @@ export function repaint() {
   renderDock();
   // Busca global antiga desativada: usar somente o botão flutuante configurável.
   applyPostLimit();
-  ResultEnhancer.scan();
+  Studio.services.resultEnhancer?.scan();
 }
 
-// Consolidated DragDock controller
-export let DragDock: any;
-
-
-export function initializeDeckDragDock() {
-  DragDock = (() => {
+export function initializeDeckDragDock(Studio) {
+  const controller = (() => {
     let active = null,
       swallowUntil = 0;
     const point = (event) => event.touches?.[0] || event.changedTouches?.[0] || event;
@@ -507,4 +502,6 @@ export function initializeDeckDragDock() {
       attach,
     });
   })();
+  Studio.services.dragDock = controller;
+  return controller;
 }

@@ -15,7 +15,6 @@ import {
   SORTS,
   VERSION,
 } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
 import { useStudioRuntime } from "../core/react.js";
 import { nativeSearch } from "../feeds/local-limits.js";
 import { parseLocalDirectives } from "../feeds/local-rules.js";
@@ -40,7 +39,6 @@ import { analyzeDraft } from "../search/validation.js";
 import { state } from "../state/deck.js";
 import { useDeckSnapshot, useDeckStore, useStudioSnapshot } from "../state/react.js";
 import { gmAvailable } from "../storage/persistence.js";
-import { closePanel } from "./preferences.tsx";
 import { onClick, onFieldChange, onFileChange, onGroupToggle } from "./events.tsx";
 
 const cx = (value: string) => classNames(componentClasses, value);
@@ -1677,12 +1675,7 @@ export function renderRoot(): void {
   mountView(root, () => (state.open ? <Workspace /> : ""));
   ensureWorkbenchStyles(root, "workspace");
 
-  if (state.open) {
-    applyComponentStyle(state.rootHost, "rx-search-workbench-rootHost", false);
-    Studio.menu.panel("workspace", "RodX Studio", state.rootHost, closePanel);
-  } else {
-    Studio.menu.close("workspace");
-  }
+  if (state.open) applyComponentStyle(state.rootHost, "rx-search-workbench-rootHost", false);
 
   if (restoreScroll) {
     const body = root.querySelector<HTMLElement>(RODX_SELECTORS.workspaceScrollArea);
