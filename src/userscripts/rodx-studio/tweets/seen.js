@@ -1,7 +1,7 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { PREFIX } from "../config/search.js";
-import { state } from "../state/deck.js";
-import { storage } from "../storage/persistence.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { storage } from "@/userscripts/rodx-studio/storage/persistence.js";
 export function initializeDeckSeen(Studio) {
   const seen = (() => {
     const key = (account) => PREFIX + "viewed:" + account;

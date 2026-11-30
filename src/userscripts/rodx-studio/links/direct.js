@@ -1,5 +1,5 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { NATIVE_X_SELECTORS } from "../../../selectors.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { NATIVE_X_SELECTORS } from "@/selectors.js";
 export function initializeDeckDirectLinks(Studio) {
   const directLinks = (() => {
     const cache = new Map();

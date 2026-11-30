@@ -1,12 +1,12 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-search-history-1.css?inline";
-import { currentFullQuery, nativeSearch } from "../feeds/local-limits.js";
-import { extractIdentity } from "../identity/account.js";
-import { captureCurrent, newDraft } from "./actions.js";
-import { hrefFor } from "./query-compiler.js";
-import { state } from "../state/deck.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-search-history-1.css?inline";
+import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
+import { captureCurrent, newDraft } from "@/userscripts/rodx-studio/search/actions.js";
+import { hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 export function initializeDeckSearchHistory(Studio) {
   const searchHistory = (() => {
     const DB_NAME = "RodXSearchDeckHistory";

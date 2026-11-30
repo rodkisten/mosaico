@@ -1,9 +1,9 @@
 import React from "react";
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import DownloadSVGIcon from "../../../assets/icons/download.svg?component";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-download-1.css?inline";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import DownloadSVGIcon from "@/assets/icons/download.svg?component";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-download-1.css?inline";
 
 // TODO: extract to types/immersive-download.ts
 export interface LocatedVideoViewer {
