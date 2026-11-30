@@ -88,8 +88,8 @@ export interface StudioServices extends Record<string, unknown> {
     stats(): { entries: number; bytes: number; dropped: number };
   };
   deck?: {
-    open: typeof import("../ui/preferences.tsx").openPanel;
-    close: typeof import("../ui/preferences.tsx").closePanel;
+    open(view?: string): void;
+    close(): void;
   };
   preferences?: {
     open(): void;
@@ -104,6 +104,33 @@ export interface StudioServices extends Record<string, unknown> {
     onOpen(): void;
     [key: string]: unknown;
   };
+  scrollChrome?: { scan(): void };
+  interfaceHygiene?: { install(): void; scan(): void };
+  compactLayout?: { scan(): void };
+  profileLists?: { scan(): void };
+  viewportPlayback?: { scan(): void };
+  immersiveSwipe?: { scan(): void };
+  seekPreviews?: { scan(): void };
+  socialAppLinks?: { scan(): void };
+  nativeTranslation?: { scan(): void };
+  feedFilters?: {
+    scan(): void;
+    publish(): void;
+    scope(): string;
+    settings(): Record<string, unknown>;
+  };
+  videoExperience?: {
+    scan(): void;
+    enableAudio(video: HTMLVideoElement, audible: boolean): void;
+  };
+  playerPreference?: { scan(): void; needsRodX(): boolean };
+  videoTransport?: { scan(): void };
+  searchAnchors?: {
+    scan(): void;
+    nativeSearch(query: string, href?: string): Promise<void>;
+  };
+  resultEnhancer?: { scan(force?: boolean): void; syncTags(): void };
+  dragDock?: { attach(root: ShadowRoot): void };
 }
 
 export interface StudioRuntime {

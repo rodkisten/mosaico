@@ -8,35 +8,20 @@ import {
 import { createListsModule } from "../bootstrap/initializeLists.js";
 import { PREFIX } from "../config/search.js";
 import type { StudioRuntime } from "../core/studio-runtime.js";
-import { FeedFilters } from "../feeds/filters.tsx";
 import { applyPostLimit } from "../feeds/local-limits.js";
 import { installRecommendationCleanup } from "../feeds/recommendations.js";
 import { tick } from "../identity/navigation.js";
-import { ScrollChrome } from "../layout/chrome.tsx";
-import { XInterfaceHygiene } from "../layout/hygiene.tsx";
-import { CompactLayout } from "../layout/tweets.tsx";
 import { DirectLinks } from "../links/direct.js";
-import { SocialAppLinks } from "../links/social.tsx";
 import { createListAccess } from "../lists/access.tsx";
-import { ProfileLists } from "../lists/profile.tsx";
 import { ImmersiveDownload } from "../media/download.tsx";
-import { VideoExperience, ViewportPlayback } from "../media/playback.js";
-import { ImmersiveSwipe } from "../media/gestures.tsx";
-import { PlayerPreference } from "../media/player.tsx";
-import { SeekPreviews } from "../media/seek-preview.tsx";
-import { VideoTransport } from "../media/transport.tsx";
 import { newDraft } from "../search/actions.js";
-import { SearchAnchors } from "../search/anchors.tsx";
 import { installListTypeahead } from "../search/list-typeahead.tsx";
 import { state } from "../state/deck.js";
 import { saveState, gmAvailable, normalizedPreset, normalizedSearch } from "../storage/persistence.js";
 import { CloudSync } from "../sync/cloud.js";
 import { Relay } from "../telegram/relay.tsx";
-import { NativeTranslation } from "../translation/native.js";
-import { ResultEnhancer } from "../tweets/enhancer.tsx";
 import { ensureDock, repaint } from "../ui/dock.tsx";
 import { performAction } from "../ui/events.tsx";
-import { closePanel, openPanel } from "../ui/preferences.tsx";
 import { renderDock } from "../ui/search-workbench.tsx";
 
 // ============================================================================
@@ -165,19 +150,21 @@ export function handleGlobalKeyboardShortcuts(event: KeyboardEvent): void {
   }
 }
 
-export function registerTampermonkeyMenuCommands(): void {
+export function registerTampermonkeyMenuCommands(Studio: StudioRuntime): void {
   const win = window as Window & {
     GM_registerMenuCommand?: (name: string, fn: () => void) => void;
   };
   if (typeof win.GM_registerMenuCommand === "function") {
-    win.GM_registerMenuCommand(MENU_COMMANDS.openDeck, () => openPanel("saved"));
+    win.GM_registerMenuCommand(MENU_COMMANDS.openDeck, () => Studio.services.deck?.open("saved"));
     win.GM_registerMenuCommand(MENU_COMMANDS.newSearch, newDraft);
     win.GM_registerMenuCommand(MENU_COMMANDS.cloudConfig, () => void CloudSync.configure());
   }
 }
 
 export function registerStudioListAccessService(Studio: StudioRuntime): void {
-  Studio.services.listAccess = createListAccess(Studio, (q: string) => SearchAnchors.nativeSearch(q));
+  Studio.services.listAccess = createListAccess(Studio, (q: string) =>
+    Studio.services.searchAnchors?.nativeSearch(q),
+  );
 }
 
 export function registerStudioCloudSyncService(Studio: StudioRuntime): void {
@@ -187,13 +174,6 @@ export function registerStudioCloudSyncService(Studio: StudioRuntime): void {
       await saveState();
     },
     configure: CloudSync.configure,
-  };
-}
-
-export function registerStudioDeckPanelService(Studio: StudioRuntime): void {
-  Studio.services.deck = {
-    close: closePanel,
-    open: openPanel,
   };
 }
 
@@ -269,7 +249,7 @@ export function bindListsSettingsEventEmitter(Studio: StudioRuntime): void {
         ...state.visual.feedFilters,
         [scope]: config,
       };
-      FeedFilters.publish();
+      Studio.services.feedFilters?.publish();
       Studio.queue(STUDIO_JOBS.feedsFilters);
     },
   );
@@ -277,7 +257,7 @@ export function bindListsSettingsEventEmitter(Studio: StudioRuntime): void {
 
 export function setupInterfaceHygieneModule(Studio: StudioRuntime): void {
   if (Studio.enabled(STUDIO_GROUPS.hygiene)) {
-    XInterfaceHygiene.install();
+    Studio.services.interfaceHygiene?.install();
   }
 }
 
@@ -350,19 +330,19 @@ export function registerDockRenderJob(Studio: StudioRuntime): void {
 }
 
 export function registerFeedFiltersScanJob(Studio: StudioRuntime): void {
-  Studio.register(STUDIO_JOBS.feedsFilters, FeedFilters.scan, {
+  Studio.register(STUDIO_JOBS.feedsFilters, () => Studio.services.feedFilters?.scan(), {
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.feedFilterScanIntervalMs,
   });
 }
 
 export function registerSearchNavigationScanJob(Studio: StudioRuntime): void {
-  Studio.register(STUDIO_JOBS.searchNavigation, SearchAnchors.scan, {
+  Studio.register(STUDIO_JOBS.searchNavigation, () => Studio.services.searchAnchors?.scan(), {
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.searchNavigationIntervalMs,
   });
 }
 
 export function registerProfileListsScanJob(Studio: StudioRuntime): void {
-  Studio.register(STUDIO_JOBS.profileLists, ProfileLists.scan, {
+  Studio.register(STUDIO_JOBS.profileLists, () => Studio.services.profileLists?.scan(), {
     group: STUDIO_GROUPS.profile,
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.profileListsScanIntervalMs,
   });
@@ -373,7 +353,7 @@ export function registerTweetEnhancementScanJob(Studio: StudioRuntime): void {
     STUDIO_JOBS.tweetsEnhance,
     () => {
       applyPostLimit();
-      ResultEnhancer?.scan();
+      Studio.services.resultEnhancer?.scan();
     },
     {
       minMs: RUNTIME_LIMITS.bootstrapDeckEvents.tweetEnhancementIntervalMs,
@@ -389,7 +369,7 @@ export function registerLinksAndTelegramScanJob(Studio: StudioRuntime): void {
       ImmersiveDownload.scan();
       Relay.scanImmersive(ImmersiveDownload.current());
       DirectLinks.scan();
-      SocialAppLinks.scan();
+      Studio.services.socialAppLinks?.scan();
     },
     {
       group: STUDIO_GROUPS.links,
@@ -399,7 +379,7 @@ export function registerLinksAndTelegramScanJob(Studio: StudioRuntime): void {
 }
 
 export function registerNativeTranslationScanJob(Studio: StudioRuntime): void {
-  Studio.register(STUDIO_JOBS.translationNative, NativeTranslation.scan, {
+  Studio.register(STUDIO_JOBS.translationNative, () => Studio.services.nativeTranslation?.scan(), {
     group: STUDIO_GROUPS.translation,
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.nativeTranslationIntervalMs,
   });
@@ -409,14 +389,14 @@ export function registerMediaExperienceSetupJob(Studio: StudioRuntime): void {
   Studio.register(
     STUDIO_JOBS.mediaSetup,
     () => {
-      SeekPreviews.scan();
-      VideoExperience.scan();
-      PlayerPreference.scan();
-      if (PlayerPreference.needsRodX()) {
-        VideoTransport.scan();
+      Studio.services.seekPreviews?.scan();
+      Studio.services.videoExperience?.scan();
+      Studio.services.playerPreference?.scan();
+      if (Studio.services.playerPreference?.needsRodX()) {
+        Studio.services.videoTransport?.scan();
       }
-      ViewportPlayback.scan();
-      ImmersiveSwipe.scan();
+      Studio.services.viewportPlayback?.scan();
+      Studio.services.immersiveSwipe?.scan();
     },
     {
       group: STUDIO_GROUPS.media,
@@ -430,8 +410,8 @@ export function registerLayoutTweetsAndChromeScanJob(Studio: StudioRuntime): voi
   Studio.register(
     STUDIO_JOBS.layoutTweets,
     () => {
-      CompactLayout.scan();
-      ScrollChrome.scan();
+      Studio.services.compactLayout?.scan();
+      Studio.services.scrollChrome?.scan();
     },
     {
       group: STUDIO_GROUPS.layout,
