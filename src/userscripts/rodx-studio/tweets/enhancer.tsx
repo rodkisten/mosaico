@@ -1,21 +1,21 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import BookmarkSVGIcon from "../../../assets/icons/bookmark.svg?component";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import BookmarkSVGIcon from "@/assets/icons/bookmark.svg?component";
 import {
   DOM_SELECTORS,
   NATIVE_X_SELECTORS,
   RODX_SELECTORS,
   COMPOSITE_SELECTORS,
-} from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
-import { currentFullQuery, nativeSearch } from "../feeds/local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "../feeds/local-rules.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { NativeQueryTags } from "../search/native-tags.js";
-import { state } from "../state/deck.js";
-import { ForeignTags } from "../translation/foreign-tags.tsx";
-import { Seen } from "./seen.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+} from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
+import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { NativeQueryTags } from "@/userscripts/rodx-studio/search/native-tags.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { ForeignTags } from "@/userscripts/rodx-studio/translation/foreign-tags.tsx";
+import { Seen } from "@/userscripts/rodx-studio/tweets/seen.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens

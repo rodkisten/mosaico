@@ -1,8 +1,8 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { state } from "../state/deck.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-seek-preview-1.css?inline";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-seek-preview-1.css?inline";
 export function createSeekPreviews(Studio, getOptions) {
   const entries = new Map(),
     sources = Studio.state.mediaSources || (Studio.state.mediaSources = new Map());

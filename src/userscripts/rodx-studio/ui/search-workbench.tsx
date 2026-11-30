@@ -1,9 +1,9 @@
 import { useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { componentClasses, searchCSS } from "./primitives.js";
-import { classNames } from "./primitives.js";
-import { mountView } from "./runtime.tsx";
-import { applyComponentStyle } from "../../../core/css.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
+import { componentClasses, searchCSS } from "@/userscripts/rodx-studio/ui/primitives.js";
+import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { applyComponentStyle } from "@/core/css.js";
+import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import {
   BLOCK_MEDIA,
   BLOCK_TYPES,
@@ -14,14 +14,14 @@ import {
   MAX_VISIBLE,
   SORTS,
   VERSION,
-} from "../config/search.js";
-import { useStudioRuntime } from "../core/react.js";
-import { nativeSearch } from "../feeds/local-limits.js";
-import { parseLocalDirectives } from "../feeds/local-rules.js";
-import { identityLabel } from "../identity/account.js";
-import { studioListIndex } from "../lists/access.tsx";
-import { captureCurrent } from "../search/actions.js";
-import { compactBlockTree, tray } from "../search/block-editing.js";
+} from "@/userscripts/rodx-studio/config/search.js";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
+import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
+import { captureCurrent } from "@/userscripts/rodx-studio/search/actions.js";
+import { compactBlockTree, tray } from "@/userscripts/rodx-studio/search/block-editing.js";
 import {
   blockStats,
   copyFields,
@@ -31,15 +31,15 @@ import {
   newBlock,
   newBlockGroup,
   normalizeBlockTree,
-} from "../search/blocks.js";
-import { diagnosticSpans, highlightQuery, highlightWithIssues } from "../search/highlight.tsx";
-import { QueryEngine, compileQuery } from "../search/query-compiler.js";
-import { parseQueryBlocks } from "../search/query-parser.js";
-import { analyzeDraft } from "../search/validation.js";
-import { state } from "../state/deck.js";
-import { useDeckSnapshot, useDeckStore, useStudioSnapshot } from "../state/react.js";
-import { gmAvailable } from "../storage/persistence.js";
-import { onClick, onFieldChange, onFileChange, onGroupToggle } from "./events.tsx";
+} from "@/userscripts/rodx-studio/search/blocks.js";
+import { diagnosticSpans, highlightQuery, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
+import { analyzeDraft } from "@/userscripts/rodx-studio/search/validation.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { useDeckSnapshot, useDeckStore, useStudioSnapshot } from "@/userscripts/rodx-studio/state/react.js";
+import { gmAvailable } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { onClick, onFieldChange, onFileChange, onGroupToggle } from "@/userscripts/rodx-studio/ui/events.tsx";
 
 const cx = (value: string) => classNames(componentClasses, value);
 const rootShadow = (): ShadowRoot | null => state.rootShadow as ShadowRoot | null;

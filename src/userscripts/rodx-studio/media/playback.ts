@@ -1,6 +1,6 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
 // TODO: extract to types/video-experience.ts
 export interface VideoExperienceController {

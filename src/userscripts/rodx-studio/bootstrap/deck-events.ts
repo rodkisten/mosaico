@@ -1,28 +1,28 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import {
   RODX_SELECTORS,
   NATIVE_X_SELECTORS,
   COMPOSITE_SELECTORS,
   DOM_SELECTORS,
-} from "../../../selectors.js";
-import { createListsModule } from "../bootstrap/initializeLists.js";
-import { PREFIX } from "../config/search.js";
-import type { StudioRuntime } from "../core/studio-runtime.js";
-import { applyPostLimit } from "../feeds/local-limits.js";
-import { installRecommendationCleanup } from "../feeds/recommendations.js";
-import { tick } from "../identity/navigation.js";
-import { DirectLinks } from "../links/direct.js";
-import { createListAccess } from "../lists/access.tsx";
-import { ImmersiveDownload } from "../media/download.tsx";
-import { newDraft } from "../search/actions.js";
-import { installListTypeahead } from "../search/list-typeahead.tsx";
-import { state } from "../state/deck.js";
-import { saveState, gmAvailable, normalizedPreset, normalizedSearch } from "../storage/persistence.js";
-import { CloudSync } from "../sync/cloud.js";
-import { Relay } from "../telegram/relay.tsx";
-import { ensureDock, repaint } from "../ui/dock.tsx";
-import { performAction } from "../ui/events.tsx";
-import { renderDock } from "../ui/search-workbench.tsx";
+} from "@/selectors.js";
+import { createListsModule } from "@/userscripts/rodx-studio/bootstrap/initializeLists.js";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
+import { applyPostLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { installRecommendationCleanup } from "@/userscripts/rodx-studio/feeds/recommendations.js";
+import { tick } from "@/userscripts/rodx-studio/identity/navigation.js";
+import { DirectLinks } from "@/userscripts/rodx-studio/links/direct.js";
+import { createListAccess } from "@/userscripts/rodx-studio/lists/access.tsx";
+import { ImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
+import { newDraft } from "@/userscripts/rodx-studio/search/actions.js";
+import { installListTypeahead } from "@/userscripts/rodx-studio/search/list-typeahead.tsx";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState, gmAvailable, normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { CloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
+import { Relay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
+import { ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
+import { performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
+import { renderDock } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens

@@ -1,12 +1,12 @@
-import styles, { css as filterCSS } from "../ui/components.module.css";
-import { useStudioRuntime } from "../core/react.js";
-import { mountView } from "../ui/runtime.tsx";
-import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import { currentFullQuery, visibleLimit } from "./local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "./local-rules.js";
-import { state } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+import styles, { css as filterCSS } from "@/userscripts/rodx-studio/ui/components.module.css";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import { currentFullQuery, visibleLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckFeedFilters(Studio) {
   const controller = (() => {

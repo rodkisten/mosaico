@@ -1,17 +1,17 @@
-import type { Signal } from "../../../runtime/broto/types.js";
-import type { Store } from "../../../runtime/broto/store.js";
+import type { Signal } from "@/runtime/broto/types.js";
+import type { Store } from "@/runtime/broto/store.js";
 import {
   createStoreFacade,
   createStoreSlice,
   getRuntimeStore,
   type RuntimeStore,
-} from "../../../runtime/broto/runtime-store.js";
-import type { ScriptContext } from "../../../core/runtime.js";
-import { readLegacyPageJSON } from "../../../runtime/modular/features/legacy-storage.js";
-import { RUNTIME_LIMITS, STUDIO_RANGES } from "../../../config/runtime.js";
-import { createDefaults } from "../../../config/defaults.js";
-import type { StudioConfig as DefaultStudioConfig } from "../../../config/defaults.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
+} from "@/runtime/broto/runtime-store.js";
+import type { ScriptContext } from "@/core/runtime.js";
+import { readLegacyPageJSON } from "@/runtime/modular/features/legacy-storage.js";
+import { RUNTIME_LIMITS, STUDIO_RANGES } from "@/config/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import type { StudioConfig as DefaultStudioConfig } from "@/config/defaults.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 
 // ============================================================================
 // Tipos e Interfaces
@@ -80,8 +80,8 @@ export interface DiagnosticInfo {
 }
 
 export interface StudioServices extends Record<string, unknown> {
-  lists?: ReturnType<typeof import("../lists/render.tsx").createListsService>;
-  listAccess?: ReturnType<typeof import("../lists/access.tsx").createListAccess>;
+  lists?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/render.tsx").createListsService>;
+  listAccess?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/access.tsx").createListAccess>;
   networkInspector?: {
     open(): void;
     close(): void;
@@ -151,7 +151,7 @@ export interface StudioRuntime {
   configure(patch: Partial<StudioConfig>): void;
   diagnostics(): DiagnosticInfo;
   services: StudioServices;
-  menu: ReturnType<typeof import("../bootstrap/network.ts").createStudioMenus>;
+  menu: ReturnType<typeof import("@/userscripts/rodx-studio/bootstrap/network.ts").createStudioMenus>;
   navigate(href: string): void;
   net?: {
     request(path: string, options?: Record<string, unknown>): Promise<Record<string, unknown>>;

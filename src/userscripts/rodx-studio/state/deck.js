@@ -1,5 +1,5 @@
-import { DEFAULT_SETTINGS } from "../../../config/defaults.js";
-import { VISUAL_RANGES } from "../../../config/runtime.js";
+import { DEFAULT_SETTINGS } from "@/config/defaults.js";
+import { VISUAL_RANGES } from "@/config/runtime.js";
 
 export let state;
 

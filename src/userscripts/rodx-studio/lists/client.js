@@ -1,10 +1,10 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import scope0, {
   css as extractedCSS1,
-} from "../../../styles/extracted/userscripts-rodx-studio-lists-view-1.module.css";
-import { gmRequest } from "../shared/gm-http.js";
-import { refresh } from "./render.tsx";
+} from "@/styles/extracted/userscripts-rodx-studio-lists-view-1.module.css";
+import { gmRequest } from "@/userscripts/rodx-studio/shared/gm-http.js";
+import { refresh } from "@/userscripts/rodx-studio/lists/render.tsx";
 
 export let XClientLists;
 

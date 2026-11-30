@@ -1,32 +1,32 @@
-import { initializeDeckState } from "../state/deck.js";
-import { initializeDeckCloudSync } from "../sync/cloud.js";
-import { initializeDeckImmersiveDownload } from "../media/download.tsx";
-import { initializeDeckRelay } from "../telegram/relay.tsx";
-import { initializeDeckXRepost } from "../tweets/publisher.tsx";
-import { initializeDeckXClientLists } from "../lists/client.js";
-import { initializeDeckProfileLists } from "../lists/profile.tsx";
-import { initializeDeckFeedFilters } from "../feeds/filters.tsx";
-import { initializeDeckScrollChrome } from "../layout/chrome.tsx";
-import { initializeDeckCompactLayout } from "../layout/tweets.tsx";
-import { initializeDeckPreferences } from "../ui/preferences.tsx";
-import { initializeDeckDirectLinks } from "../links/direct.js";
-import { initializeDeckSocialAppLinks } from "../links/social.tsx";
-import { initializeDeckVideoTapGuard } from "../media/gestures.tsx";
-import { initializeDeckQuickRepost } from "../tweets/quick-repost.js";
-import { initializeDeckSeen } from "../tweets/seen.js";
-import { initializeDeckNativeTranslation } from "../translation/native.js";
-import { initializeDeckForeignTags } from "../translation/foreign-tags.tsx";
-import { initializeDeckVideoExperience } from "../media/playback.js";
-import { initializeDeckSeekPreviews } from "../media/seek-preview.tsx";
-import { initializeDeckPlayerPreference } from "../media/player.tsx";
-import { initializeDeckSearchAnchors } from "../search/anchors.tsx";
-import { initializeDeckVideoTransport } from "../media/transport.tsx";
-import { initializeDeckViewportPlayback } from "../media/playback.js";
-import { initializeDeckImmersiveSwipe } from "../media/gestures.tsx";
-import { initializeDeckNativeQueryTags } from "../search/native-tags.js";
-import { initializeDeckResultEnhancer } from "../tweets/enhancer.tsx";
-import { initializeDeckRodxToastTimer } from "../ui/runtime.tsx";
-import { initializeDeckDragDock } from "../ui/dock.tsx";
+import { initializeDeckState } from "@/userscripts/rodx-studio/state/deck.js";
+import { initializeDeckCloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
+import { initializeDeckImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
+import { initializeDeckRelay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
+import { initializeDeckXRepost } from "@/userscripts/rodx-studio/tweets/publisher.tsx";
+import { initializeDeckXClientLists } from "@/userscripts/rodx-studio/lists/client.js";
+import { initializeDeckProfileLists } from "@/userscripts/rodx-studio/lists/profile.tsx";
+import { initializeDeckFeedFilters } from "@/userscripts/rodx-studio/feeds/filters.tsx";
+import { initializeDeckScrollChrome } from "@/userscripts/rodx-studio/layout/chrome.tsx";
+import { initializeDeckCompactLayout } from "@/userscripts/rodx-studio/layout/tweets.tsx";
+import { initializeDeckPreferences } from "@/userscripts/rodx-studio/ui/preferences.tsx";
+import { initializeDeckDirectLinks } from "@/userscripts/rodx-studio/links/direct.js";
+import { initializeDeckSocialAppLinks } from "@/userscripts/rodx-studio/links/social.tsx";
+import { initializeDeckVideoTapGuard } from "@/userscripts/rodx-studio/media/gestures.tsx";
+import { initializeDeckQuickRepost } from "@/userscripts/rodx-studio/tweets/quick-repost.js";
+import { initializeDeckSeen } from "@/userscripts/rodx-studio/tweets/seen.js";
+import { initializeDeckNativeTranslation } from "@/userscripts/rodx-studio/translation/native.js";
+import { initializeDeckForeignTags } from "@/userscripts/rodx-studio/translation/foreign-tags.tsx";
+import { initializeDeckVideoExperience } from "@/userscripts/rodx-studio/media/playback.js";
+import { initializeDeckSeekPreviews } from "@/userscripts/rodx-studio/media/seek-preview.tsx";
+import { initializeDeckPlayerPreference } from "@/userscripts/rodx-studio/media/player.tsx";
+import { initializeDeckSearchAnchors } from "@/userscripts/rodx-studio/search/anchors.tsx";
+import { initializeDeckVideoTransport } from "@/userscripts/rodx-studio/media/transport.tsx";
+import { initializeDeckViewportPlayback } from "@/userscripts/rodx-studio/media/playback.js";
+import { initializeDeckImmersiveSwipe } from "@/userscripts/rodx-studio/media/gestures.tsx";
+import { initializeDeckNativeQueryTags } from "@/userscripts/rodx-studio/search/native-tags.js";
+import { initializeDeckResultEnhancer } from "@/userscripts/rodx-studio/tweets/enhancer.tsx";
+import { initializeDeckRodxToastTimer } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { initializeDeckDragDock } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import {
   bindTweetOpenGuard,
   bindCrossTabStorage,
@@ -58,11 +58,11 @@ import {
   registerLayoutTweetsAndChromeScanJob,
   executeInitialIdentityTick,
   startStudioRuntimeEngine,
-} from "./deck-events.js";
-import { initializeDeckSelectionPopover } from "../ui/selection.tsx";
-import { initializeDeckXInterfaceHygiene } from "../layout/hygiene.tsx";
-import { initializeDeckSearchHistory } from "../search/history.tsx";
-import { initializeDeckQuickUI } from "../ui/quick-actions.tsx";
+} from "@/userscripts/rodx-studio/bootstrap/deck-events.js";
+import { initializeDeckSelectionPopover } from "@/userscripts/rodx-studio/ui/selection.tsx";
+import { initializeDeckXInterfaceHygiene } from "@/userscripts/rodx-studio/layout/hygiene.tsx";
+import { initializeDeckSearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
+import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-actions.tsx";
 
 function runInitializers(studio, ...initializers) {
   for (const initialize of initializers) {

@@ -1,11 +1,11 @@
-import tokens from "../../styles/tokens.css?inline";
+import tokens from "@/styles/tokens.css?inline";
 import { createElement } from "react";
-import { ScriptContext } from "../../core/runtime";
-import { initializeNetwork } from "./bootstrap/network.js";
-import { initializeDeck } from "./bootstrap/initializeDeck.js";
-import { configureSharedMount, disposeAllViews, disposeRodxToast } from "./ui/runtime.tsx";
-import { StudioProvider } from "./core/react.tsx";
-import type { StudioRuntime } from "./core/studio-runtime.js";
+import { ScriptContext } from "@/core/runtime";
+import { initializeNetwork } from "@/userscripts/rodx-studio/bootstrap/network.js";
+import { initializeDeck } from "@/userscripts/rodx-studio/bootstrap/initializeDeck.js";
+import { configureSharedMount, disposeAllViews, disposeRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { StudioProvider } from "@/userscripts/rodx-studio/core/react.tsx";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 // ============================================================================
 // Constantes Semânticas

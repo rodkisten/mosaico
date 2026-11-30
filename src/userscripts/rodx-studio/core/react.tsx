@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { StudioRuntime } from "./studio-runtime.js";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 const StudioScope = createContext<StudioRuntime | undefined>(undefined);
 

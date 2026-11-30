@@ -1,9 +1,9 @@
-import { createDefaults } from "../../../config/defaults.js";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { blankDraft, renderRoot } from "./search-workbench.tsx";
-import { showRodxToast } from "./runtime.tsx";
+import { createDefaults } from "@/config/defaults.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { blankDraft, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function buildStudioPreferences(Studio, deck) {
   const { state } = deck;

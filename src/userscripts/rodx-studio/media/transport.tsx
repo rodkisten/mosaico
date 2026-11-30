@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { mountView, disposeView } from "../ui/runtime.tsx";
-import VolumeMutedIcon from "../../../assets/icons/volume-muted.svg?component";
-import VolumeOnIcon from "../../../assets/icons/volume-on.svg?component";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import transportCSS from "../../../styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
-import styles, { css } from "../ui/components.module.css";
-import { useStudioRuntime } from "../core/react.js";
-import type { StudioRuntime } from "../core/studio-runtime.js";
+import { mountView, disposeView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import VolumeMutedIcon from "@/assets/icons/volume-muted.svg?component";
+import VolumeOnIcon from "@/assets/icons/volume-on.svg?component";
+import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import transportCSS from "@/styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
+import styles, { css } from "@/userscripts/rodx-studio/ui/components.module.css";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 export interface VideoControlsProps {
   video: HTMLVideoElement;

@@ -1,8 +1,8 @@
-import { ImmersiveDownload, type LocatedVideoViewer } from "./download.tsx";
-import { state } from "../state/deck.js";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-gestures-1.css?inline";
+import { ImmersiveDownload, type LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-gestures-1.css?inline";
 // TODO: inject context to use state, storage and events
 export function initializeDeckVideoTapGuard() {
   const controller = (() => {

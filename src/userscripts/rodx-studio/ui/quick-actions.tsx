@@ -1,16 +1,16 @@
-import { mountView } from "./runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, RODX_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-ui-quick-actions-1.css?inline";
-import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-ui-quick-actions-2.css?inline";
-import type { StudioRuntime } from "../core/studio-runtime.js";
-import { extractIdentity } from "../identity/account.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { diagnosticSpans, highlightWithIssues } from "../search/highlight.tsx";
-import { SearchHistory } from "../search/history.tsx";
-import { state } from "../state/deck.js";
-import { currentSearch, inspectNativeQuery } from "./search-workbench.tsx";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, RODX_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-ui-quick-actions-1.css?inline";
+import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-ui-quick-actions-2.css?inline";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
+import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { diagnosticSpans, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import { SearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { currentSearch, inspectNativeQuery } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function initializeDeckQuickUI(Studio: StudioRuntime) {
   const controller = (() => {

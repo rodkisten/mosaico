@@ -1,6 +1,6 @@
-import { useRuntime } from "../../../core/runtime-context-react.js";
-import type { Store } from "../../../runtime/broto/store.js";
-import type { StudioState } from "../core/studio-runtime.js";
+import { useRuntime } from "@/core/runtime-context-react.js";
+import type { Store } from "@/runtime/broto/store.js";
+import type { StudioState } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 export type DeckState = Record<string, any>;
 

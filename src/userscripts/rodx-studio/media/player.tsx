@@ -1,5 +1,5 @@
-import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
 export interface PlayerPreferenceController {
   scan: () => void;

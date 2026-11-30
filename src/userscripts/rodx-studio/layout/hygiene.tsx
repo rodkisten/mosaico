@@ -1,15 +1,15 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import GrokReplacementSVGIcon from "../../../assets/icons/grok-replacement.svg?component";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import GrokReplacementSVGIcon from "@/assets/icons/grok-replacement.svg?component";
 import {
   DOM_SELECTORS,
   NATIVE_X_SELECTORS,
   COMPOSITE_SELECTORS,
   RODX_SELECTORS,
-} from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+} from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens

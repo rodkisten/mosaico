@@ -1,7 +1,7 @@
-import type { ScriptContext } from "../../../core/runtime.js";
-import { initializeOuterStudio } from "../core/studio-runtime.js";
-import { connectStudioNetwork } from "../network/page-bridge.js";
-import { createNetworkInspector } from "../network/inspector.tsx";
+import type { ScriptContext } from "@/core/runtime.js";
+import { initializeOuterStudio } from "@/userscripts/rodx-studio/core/studio-runtime.js";
+import { connectStudioNetwork } from "@/userscripts/rodx-studio/network/page-bridge.js";
+import { createNetworkInspector } from "@/userscripts/rodx-studio/network/inspector.tsx";
 
 export function createStudioMenus(Studio) {
   let api;

@@ -1,17 +1,17 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { createDefaults } from "../../../config/defaults.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-tweets-publisher-1.css?inline";
-import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-tweets-publisher-2.css?inline";
-import { PREFIX } from "../config/search.js";
-import { html } from "../shared/text.js";
-import { state } from "../state/deck.js";
-import { gmAvailable, storage } from "../storage/persistence.js";
-import { Relay } from "../telegram/relay.tsx";
-import { renderRoot } from "../ui/search-workbench.tsx";
-import { showRodxToast } from "../ui/runtime.tsx";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-publisher-1.css?inline";
+import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-tweets-publisher-2.css?inline";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import { html } from "@/userscripts/rodx-studio/shared/text.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { Relay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
+import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export let XRepost;
 

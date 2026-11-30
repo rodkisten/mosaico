@@ -1,14 +1,14 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { PREFIX } from "../config/search.js";
-import { SearchHistory } from "../search/history.tsx";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { gmAvailable, recoveryWrite, storage } from "../storage/persistence.js";
-import { normalizedPreset, normalizedSearch } from "../storage/persistence.js";
-import { Relay } from "../telegram/relay.tsx";
-import { Seen } from "../tweets/seen.js";
-import { repaint } from "../ui/dock.tsx";
-import { showRodxToast } from "../ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import { SearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { gmAvailable, recoveryWrite, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { Relay } from "@/userscripts/rodx-studio/telegram/relay.tsx";
+import { Seen } from "@/userscripts/rodx-studio/tweets/seen.js";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export let CloudSync;
 

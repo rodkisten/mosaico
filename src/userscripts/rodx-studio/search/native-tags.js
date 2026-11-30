@@ -1,7 +1,7 @@
-import { NATIVE_X_SELECTORS } from "../../../selectors.js";
-import { nativeSearch } from "../feeds/local-limits.js";
-import { QueryEngine } from "./query-compiler.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+import { NATIVE_X_SELECTORS } from "@/selectors.js";
+import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { QueryEngine } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export let NativeQueryTags;
 
