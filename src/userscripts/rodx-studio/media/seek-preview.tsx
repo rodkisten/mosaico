@@ -310,8 +310,8 @@ export function createSeekPreviews(Studio, getOptions) {
   };
 }
 
-export let SeekPreviews;
-
 export function initializeDeckSeekPreviews(Studio) {
-  SeekPreviews = createSeekPreviews(Studio, () => state.visual);
+  const controller = createSeekPreviews(Studio, () => state.visual);
+  Studio.services.seekPreviews = controller;
+  return controller;
 }

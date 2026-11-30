@@ -6,13 +6,11 @@ export interface PlayerPreferenceController {
   needsRodX: () => boolean;
 }
 
-export let PlayerPreference: PlayerPreferenceController;
-
 // Keep native video ownership until the installed VideoJS API has a verified
 // adapter for existing X media elements. The RodX transport is the fallback.
-export function initializeDeckPlayerPreference(): PlayerPreferenceController {
+export function initializeDeckPlayerPreference(Studio): PlayerPreferenceController {
   const needsRodX = () => state.visual.playerMode === "rodx" || state.visual.playerMode === "videojs";
-  PlayerPreference = {
+  const controller = {
     needsRodX,
     scan() {
       for (const video of document.querySelectorAll<HTMLVideoElement>(NATIVE_X_SELECTORS.visiblePageVideos)) {
@@ -23,5 +21,6 @@ export function initializeDeckPlayerPreference(): PlayerPreferenceController {
       }
     },
   };
-  return PlayerPreference;
+  Studio.services.playerPreference = controller;
+  return controller;
 }

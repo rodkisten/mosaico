@@ -14,8 +14,6 @@ const MUTE_LABEL_PATTERN =
 
 let globalListenersController: AbortController | null = null;
 
-export let VideoExperience: VideoExperienceController;
-
 export function initializeDeckVideoExperience(Studio): VideoExperienceController {
   // Evita listeners globais duplicados caso initialize seja chamado novamente
   globalListenersController?.abort();
@@ -140,20 +138,19 @@ export function initializeDeckVideoExperience(Studio): VideoExperienceController
     video.muted = !audible;
   }
 
-  VideoExperience = Object.freeze({
+  const controller = Object.freeze({
     scan,
     enableAudio,
   });
 
-  return VideoExperience;
+  Studio.services.videoExperience = controller;
+  return controller;
 }
 
 // Consolidated ViewportPlayback
 
-export let ViewportPlayback;
-
 export function initializeDeckViewportPlayback(Studio) {
-  ViewportPlayback = (() => {
+  const controller = (() => {
     const info = new WeakMap();
     let raf = 0,
       installed = false;
@@ -316,4 +313,6 @@ export function initializeDeckViewportPlayback(Studio) {
       scan,
     };
   })();
+  Studio.services.viewportPlayback = controller;
+  return controller;
 }

@@ -3,11 +3,9 @@ import { state } from "../state/deck.js";
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-gestures-1.css?inline";
-export let VideoTapGuard;
-
 // TODO: inject context to use state, storage and events
 export function initializeDeckVideoTapGuard() {
-  VideoTapGuard = (() => {
+  const controller = (() => {
     const DOUBLE_TAP_MS = RUNTIME_LIMITS.mediaGestures.doubleTapMs;
     const TOUCH_CLICK_MS = RUNTIME_LIMITS.mediaGestures.touchClickMs;
     const MOVE_LIMIT = RUNTIME_LIMITS.mediaGestures.moveLimit;
@@ -63,28 +61,28 @@ export function initializeDeckVideoTapGuard() {
     let nextId = 0;
     function identity(article) {
       if (!identities.has(article)) {
-identities.set(article, `article-${++nextId}`);
-}
+        identities.set(article, `article-${++nextId}`);
+      }
       return identities.get(article);
     }
     function mediaContext(target) {
       const el = target?.nodeType === 1 ? target : target?.parentElement;
       if (!el?.closest || el.closest(COMPOSITE_SELECTORS.immersiveActionRoots)) {
-return null;
-}
+        return null;
+      }
       const article = el.closest(NATIVE_X_SELECTORS.tweetArticleContainers);
       if (!article) {
-return null;
-}
+        return null;
+      }
       const hit = el.closest(PLAYER);
       if (!hit || !article.contains(hit)) {
-return null;
-}
+        return null;
+      }
       // tweetPhoto can wrap an image: never intercept images just because the
       // article also contains a video somewhere else (e.g. a media carousel).
       if (!hit.matches(VIDEO) && !hit.querySelector(VIDEO)) {
-return null;
-}
+        return null;
+      }
       // Sliders can be wrapped in divs rather than actual input elements.
       // Ignore the entire control hitbox, not just the slider thumb.
       const control = el.closest(CONTROL);
@@ -100,8 +98,8 @@ return null;
           .filter(Boolean)
           .join(" ");
         if (!isPlayerSurface || CONTROL_LABEL.test(label)) {
-return null;
-}
+          return null;
+        }
       }
       // The player can expose an unlabelled draggable timeline. Do not
       // interpret horizontal scrubbing as a request to open the viewer.
@@ -113,10 +111,9 @@ return null;
             .filter(Boolean)
             .join(" "),
         )
-      )
-        {
-return null;
-}
+      ) {
+        return null;
+      }
       const player =
         el.closest(NATIVE_X_SELECTORS.videoPlayerWrappers) ||
         (hit.matches(DOM_SELECTORS.videos) ? hit : hit.querySelector(DOM_SELECTORS.videos)) ||
@@ -141,18 +138,18 @@ return null;
     }
     function onSeekStrip(event, context) {
       if (!context || !event) {
-return false;
-}
+        return false;
+      }
       const video = context.player.matches?.(DOM_SELECTORS.videos)
         ? context.player
         : context.player.querySelector?.(DOM_SELECTORS.videos);
       if (!video) {
-return false;
-}
+        return false;
+      }
       const rect = video.getBoundingClientRect();
       if (!rect.width || !rect.height) {
-return false;
-}
+        return false;
+      }
       const p = point(event);
       // An X player may only expose its progress bar when tapped. The final
       // 54px (max. 32% of a short video) must be free for native seek actions.
@@ -176,8 +173,8 @@ return false;
       // Prevent link navigation as well as React's delegated onClick.
       // Does not alter playback state or call preventDefault on touchend.
       if (event.cancelable && event.type === "click") {
-event.preventDefault();
-}
+        event.preventDefault();
+      }
       event.stopImmediatePropagation();
     }
     function onTouchStart(event) {
@@ -208,37 +205,37 @@ event.preventDefault();
     }
     function onTouchMove(event) {
       if (!touch) {
-return;
-}
+        return;
+      }
       const p = point(event);
       if (Math.abs(touch.x - p.x) > MOVE_LIMIT || Math.abs(touch.y - p.y) > MOVE_LIMIT) {
-touch.moved = true;
-}
+        touch.moved = true;
+      }
     }
     function onPointerUp(event) {
       // Some X player implementations listen to pointerup in addition to click.
       // Only guard a genuine touch gesture; mouse clicks go through onClick.
       if (event.pointerType !== "touch" || !touch || touch.double || touch.moved) {
-return;
-}
+        return;
+      }
       const ctx = mediaContext(event.target);
       if (ctx?.key === touch.key && !onSeekStrip(event, ctx)) {
-event.stopImmediatePropagation();
-}
+        event.stopImmediatePropagation();
+      }
     }
     function onTouchEnd(event) {
       if (!touch) {
-return;
-}
+        return;
+      }
       const gesture = touch;
       touch = null;
       if (gesture.moved || event.changedTouches?.length !== 1) {
-return;
-}
+        return;
+      }
       const ctx = mediaContext(event.target);
       if (!ctx || ctx.key !== gesture.key || onSeekStrip(event, ctx)) {
-return;
-}
+        return;
+      }
       const p = point(event),
         now = Date.now();
       const double =
@@ -252,17 +249,15 @@ return;
           now,
         );
       if (double) {
-recent = null;
-}
-      else
-        {
-recent = {
+        recent = null;
+      } else {
+        recent = {
           key: ctx.key,
           x: p.x,
           y: p.y,
           at: now,
         };
-}
+      }
       // The synthetic click follows touchend. Use this verdict for that click,
       // rather than incorrectly counting it as a new tap.
       syntheticClick = {
@@ -273,8 +268,8 @@ recent = {
         allow: double,
       };
       if (!double) {
-event.stopImmediatePropagation();
-}
+        event.stopImmediatePropagation();
+      }
     }
     function onClick(event) {
       const ctx = mediaContext(event.target);
@@ -295,8 +290,8 @@ event.stopImmediatePropagation();
         const allow = syntheticClick.allow;
         syntheticClick = null;
         if (!allow) {
-cancel(event);
-}
+          cancel(event);
+        }
         return;
       }
       syntheticClick = null;
@@ -351,8 +346,8 @@ cancel(event);
     install();
     return Object.freeze({});
   })();
+  return controller;
 }
-
 
 // Consolidated ImmersiveSwipe
 
@@ -411,29 +406,19 @@ function hasInteractiveControlInPath(event: TouchEvent): boolean {
   return false;
 }
 
-function isTargetInsidePlayer(
-  event: TouchEvent,
-  viewer: LocatedVideoViewer,
-): boolean {
+function isTargetInsidePlayer(event: TouchEvent, viewer: LocatedVideoViewer): boolean {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) {
     return false;
   }
 
   const player = viewer.video.closest(NATIVE_X_SELECTORS.nativeVideoPlayerContainer);
-  if (
-    target === viewer.video ||
-    viewer.video.contains(target) ||
-    player?.contains(target)
-  ) {
+  if (target === viewer.video || viewer.video.contains(target) || player?.contains(target)) {
     return true;
   }
 
   const path = event.composedPath();
-  return (
-    path.includes(viewer.video) ||
-    (player !== null && path.includes(player))
-  );
+  return path.includes(viewer.video) || (player !== null && path.includes(player));
 }
 
 function findCloseButton(layer: HTMLElement): HTMLElement | null {
@@ -442,11 +427,7 @@ function findCloseButton(layer: HTMLElement): HTMLElement | null {
     if (el.getClientRects().length === 0) {
       continue;
     }
-    const label = [
-      el.getAttribute("aria-label"),
-      el.getAttribute("title"),
-      el.dataset.testid,
-    ]
+    const label = [el.getAttribute("aria-label"), el.getAttribute("title"), el.dataset.testid]
       .filter(Boolean)
       .join(" ");
 
@@ -482,13 +463,11 @@ function dismissViewer(viewer: LocatedVideoViewer, gestureId: string): void {
   }
 }
 
-export let ImmersiveSwipe: ImmersiveSwipeController;
-
-export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
+export function initializeDeckImmersiveSwipe(Studio): ImmersiveSwipeController {
   swipeListenersController?.abort();
   swipeListenersController = null;
 
-  ImmersiveSwipe = (() => {
+  const controller = (() => {
     let installed = false;
     let gesture: SwipeGestureState | null = null;
 
@@ -505,10 +484,7 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
 
       const rect = viewer.video.getBoundingClientRect();
       if (rect.height > 0) {
-        const deadZone = Math.min(
-          BOTTOM_SCRUB_DEADZONE_MAX_PX,
-          rect.height * BOTTOM_SCRUB_DEADZONE_RATIO,
-        );
+        const deadZone = Math.min(BOTTOM_SCRUB_DEADZONE_MAX_PX, rect.height * BOTTOM_SCRUB_DEADZONE_RATIO);
         if (touch.clientY >= rect.bottom - deadZone) {
           return null;
         }
@@ -552,9 +528,7 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
         if (event.cancelable) {
           event.preventDefault();
         }
-      } else if (
-        Math.abs(dx) > Math.max(HORIZONTAL_CANCEL_MIN_DX, Math.abs(dy) * HORIZONTAL_CANCEL_RATIO)
-      ) {
+      } else if (Math.abs(dx) > Math.max(HORIZONTAL_CANCEL_MIN_DX, Math.abs(dy) * HORIZONTAL_CANCEL_RATIO)) {
         gesture = null;
       }
     }
@@ -635,5 +609,6 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
     });
   })();
 
-  return ImmersiveSwipe;
+  Studio.services.immersiveSwipe = controller;
+  return controller;
 }

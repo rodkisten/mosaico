@@ -101,10 +101,8 @@ export interface ResultEnhancerAPI {
 
 export type ResultEnhancerController = ResultEnhancerAPI | undefined;
 
-export let ResultEnhancer: ResultEnhancerController;
-
-export function initializeDeckResultEnhancer(Studio): void {
-  ResultEnhancer = (() => {
+export function initializeDeckResultEnhancer(Studio): ResultEnhancerController {
+  const controller = (() => {
     let style: HTMLStyleElement | null = null;
     let cachedSig = "";
     let rules: unknown[] = [];
@@ -797,4 +795,6 @@ export function initializeDeckResultEnhancer(Studio): void {
       syncTags: refreshAllHashtagStates,
     });
   })();
+  Studio.services.resultEnhancer = controller;
+  return controller;
 }

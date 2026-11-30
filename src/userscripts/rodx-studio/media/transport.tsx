@@ -7,7 +7,6 @@ import transportCSS from "../../../styles/extracted/userscripts-rodx-studio-medi
 import styles, { css } from "../ui/components.module.css";
 import { useStudioRuntime } from "../core/react.js";
 import type { StudioRuntime } from "../core/studio-runtime.js";
-import { VideoExperience } from "./playback.js";
 
 export interface VideoControlsProps {
   video: HTMLVideoElement;
@@ -174,7 +173,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
       const shouldEnable = video.muted || video.volume === 0;
-      VideoExperience.enableAudio(video, shouldEnable);
+      Studio.services.videoExperience?.enableAudio(video, shouldEnable);
       sync();
     },
     [video, sync],
@@ -242,8 +241,6 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
   );
 };
 
-export let VideoTransport: VideoTransportController;
-
 export function initializeDeckVideoTransport(Studio: StudioRuntime): VideoTransportController {
   const installed = new Map<HTMLVideoElement, HTMLElement>();
 
@@ -254,7 +251,7 @@ export function initializeDeckVideoTransport(Studio: StudioRuntime): VideoTransp
     }
     installed.clear();
   });
-  VideoTransport = Object.freeze({
+  const controller = Object.freeze({
     scan(): void {
       ensureTransportStyles(Studio);
       for (const [video, host] of installed) {
@@ -298,5 +295,6 @@ export function initializeDeckVideoTransport(Studio: StudioRuntime): VideoTransp
     },
   });
 
-  return VideoTransport;
+  Studio.services.videoTransport = controller;
+  return controller;
 }
