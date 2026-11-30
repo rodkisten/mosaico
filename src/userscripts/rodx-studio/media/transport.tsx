@@ -5,7 +5,8 @@ import VolumeOnIcon from "../../../assets/icons/volume-on.svg?component";
 import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
 import transportCSS from "../../../styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
 import styles, { css } from "../ui/components.module.css";
-import { Studio } from "../core/studio-runtime.js";
+import { useStudioRuntime } from "../core/react.js";
+import type { StudioRuntime } from "../core/studio-runtime.js";
 import { VideoExperience } from "./playback.js";
 
 export interface VideoControlsProps {
@@ -65,7 +66,7 @@ function getSeekableDuration(video: HTMLVideoElement): number {
   return 0;
 }
 
-function ensureTransportStyles(): void {
+function ensureTransportStyles(Studio: StudioRuntime): void {
   if (document.getElementById(TRANSPORT_STYLE_ID)) {
     return;
   }
@@ -73,6 +74,7 @@ function ensureTransportStyles(): void {
 }
 
 export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
+  const Studio = useStudioRuntime();
   const [playback, setPlayback] = useState<PlaybackSnapshot>(() => ({
     duration: 0,
     time: 0,
@@ -106,7 +108,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
   }, [video]);
 
   useEffect(() => {
-    ensureTransportStyles();
+    ensureTransportStyles(Studio);
     const controller = new AbortController();
 
     for (const eventName of VIDEO_SYNC_EVENTS) {
@@ -117,7 +119,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     return () => {
       controller.abort();
     };
-  }, [video, sync]);
+  }, [Studio, video, sync]);
 
   const startSeek = useCallback(() => {
     scrubbingRef.current = true;
@@ -242,7 +244,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
 
 export let VideoTransport: VideoTransportController;
 
-export function initializeDeckVideoTransport(): VideoTransportController {
+export function initializeDeckVideoTransport(Studio: StudioRuntime): VideoTransportController {
   const installed = new Map<HTMLVideoElement, HTMLElement>();
 
   Studio.ctx?.onDispose(() => {
@@ -254,7 +256,7 @@ export function initializeDeckVideoTransport(): VideoTransportController {
   });
   VideoTransport = Object.freeze({
     scan(): void {
-      ensureTransportStyles();
+      ensureTransportStyles(Studio);
       for (const [video, host] of installed) {
         if (!video.isConnected || !host.isConnected) {
           disposeView(host);

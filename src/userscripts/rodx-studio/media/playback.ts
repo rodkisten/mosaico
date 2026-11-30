@@ -1,6 +1,5 @@
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
 import { state } from "../state/deck.js";
 
 // TODO: extract to types/video-experience.ts
@@ -17,7 +16,7 @@ let globalListenersController: AbortController | null = null;
 
 export let VideoExperience: VideoExperienceController;
 
-export function initializeDeckVideoExperience(): VideoExperienceController {
+export function initializeDeckVideoExperience(Studio): VideoExperienceController {
   // Evita listeners globais duplicados caso initialize seja chamado novamente
   globalListenersController?.abort();
   globalListenersController = new AbortController();
@@ -153,7 +152,7 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
 
 export let ViewportPlayback;
 
-export function initializeDeckViewportPlayback() {
+export function initializeDeckViewportPlayback(Studio) {
   ViewportPlayback = (() => {
     const info = new WeakMap();
     let raf = 0,

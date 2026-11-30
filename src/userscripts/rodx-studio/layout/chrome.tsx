@@ -2,7 +2,6 @@ import { mountView } from "../ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { applyComponentStyle } from "../../../core/css.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 import { state } from "../state/deck.js";
 
@@ -80,7 +79,7 @@ export type ScrollChromeController = ScrollChromeAPI | undefined;
 
 export let ScrollChrome: ScrollChromeController;
 
-export function initializeDeckScrollChrome(): void {
+export function initializeDeckScrollChrome(Studio): void {
   ScrollChrome = (() => {
     let portal: HTMLDivElement | undefined;
     let active: HTMLElement | null = null;

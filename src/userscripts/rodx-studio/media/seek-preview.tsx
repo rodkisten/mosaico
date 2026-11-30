@@ -1,5 +1,4 @@
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { Studio } from "../core/studio-runtime.js";
 import { state } from "../state/deck.js";
 import { applyComponentStyle } from "../../../core/css.js";
 import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "../../../selectors.js";
@@ -244,7 +243,10 @@ export function createSeekPreviews(Studio, getOptions) {
       }
       const time = Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * video.duration;
       clearTimeout(timer);
-      timer = window.setTimeout(() => void capture(item, time), RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs);
+      timer = window.setTimeout(
+        () => void capture(item, time),
+        RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs,
+      );
     };
     slider.addEventListener("pointerdown", schedule, {
       passive: true,
@@ -310,6 +312,6 @@ export function createSeekPreviews(Studio, getOptions) {
 
 export let SeekPreviews;
 
-export function initializeDeckSeekPreviews() {
+export function initializeDeckSeekPreviews(Studio) {
   SeekPreviews = createSeekPreviews(Studio, () => state.visual);
 }

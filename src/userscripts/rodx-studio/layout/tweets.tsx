@@ -1,7 +1,6 @@
 import { applyComponentStyle } from "../../../core/css.js";
 import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-layout-tweets-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 
 // ============================================================================
@@ -99,7 +98,7 @@ export type CompactLayoutController = CompactLayoutAPI | undefined;
 
 export let CompactLayout: CompactLayoutController;
 
-export function initializeDeckCompactLayout(): void {
+export function initializeDeckCompactLayout(Studio): void {
   CompactLayout = (() => {
     let last = 0;
     let profileKey = "";

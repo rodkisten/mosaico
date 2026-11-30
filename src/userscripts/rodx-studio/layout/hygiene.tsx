@@ -8,7 +8,6 @@ import {
   RODX_SELECTORS,
 } from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
 import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
 import { showRodxToast } from "../ui/runtime.tsx";
 
@@ -71,7 +70,7 @@ export type XInterfaceHygieneController = XInterfaceHygieneAPI | undefined;
 
 export let XInterfaceHygiene: XInterfaceHygieneController;
 
-export function initializeDeckXInterfaceHygiene(): void {
+export function initializeDeckXInterfaceHygiene(Studio): void {
   XInterfaceHygiene = (() => {
     // X frequently changes Grok action testids; its accessible name is
     // more stable than the generated CSS class and works in other locales.

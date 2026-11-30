@@ -3,13 +3,12 @@ import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
 import scope0, {
   css as extractedCSS1,
 } from "../../../styles/extracted/userscripts-rodx-studio-lists-view-1.module.css";
-import { Studio } from "../core/studio-runtime.js";
 import { gmRequest } from "../shared/gm-http.js";
 import { refresh } from "./render.tsx";
 
 export let XClientLists;
 
-export function initializeDeckXClientLists() {
+export function initializeDeckXClientLists(Studio) {
   XClientLists = (() => {
     let clientPromise;
 
@@ -40,17 +39,14 @@ export function initializeDeckXClientLists() {
           .map((s) => s.src)
           .filter(
             (src) =>
-              /^https:\/\/abs\.twimg\.com\/responsive-web\//.test(src) &&
-              /\/main\.[^/]+\.js/.test(src),
+              /^https:\/\/abs\.twimg\.com\/responsive-web\//.test(src) && /\/main\.[^/]+\.js/.test(src),
           );
         if (!urls.length) {
           throw Error("Bundle principal do X não encontrado.");
         }
         const text = await source(urls[0]);
         const operations = new Map();
-        for (const match of text.matchAll(
-          /queryId:["']([^"']+)["'],operationName:["']([^"']+)["']/g,
-        )) {
+        for (const match of text.matchAll(/queryId:["']([^"']+)["'],operationName:["']([^"']+)["']/g)) {
           const context = text.slice(match.index, match.index + 5000);
           const featureText = context.match(/featureSwitches:\[([^\]]*)\]/)?.[1] || "";
           const features = Object.fromEntries(
@@ -145,9 +141,7 @@ export function initializeDeckXClientLists() {
           if (node.cursorType === "Bottom") {
             next = node.value;
           }
-          Object.values(node).forEach((value) =>
-            Array.isArray(value) ? value.forEach(walk) : walk(value),
-          );
+          Object.values(node).forEach((value) => (Array.isArray(value) ? value.forEach(walk) : walk(value)));
         }
         walk(response);
         if (!next || next === cursor) {
@@ -285,9 +279,7 @@ export function discoverListNames(document, href, clean) {
       .replace(/\s+/g, " ")
       .trim();
     if (title) {
-      text = text
-        .replace(/^\(\d+\)\s*/, "")
-        .replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
+      text = text.replace(/^\(\d+\)\s*/, "").replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
       const quoted = text.match(/[“"]([^”"]+)[”"]/);
       if (quoted) {
         text = quoted[1];
@@ -348,12 +340,8 @@ export function discoverListNames(document, href, clean) {
     const primary =
       document.querySelector(NATIVE_X_SELECTORS.primaryColumn) ||
       document.querySelector(DOM_SELECTORS.mainElement);
-    const headings = [
-      ...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || []),
-    ].filter(
-      (el) =>
-        !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) &&
-        !el.closest(NATIVE_X_SELECTORS.listLinks),
+    const headings = [...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || [])].filter(
+      (el) => !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) && !el.closest(NATIVE_X_SELECTORS.listLinks),
     );
     const heading = headings.map((el) => name(el.textContent)).find(Boolean) || "";
     const canonical = document.querySelector(DOM_SELECTORS.canonicalLink)?.href;
