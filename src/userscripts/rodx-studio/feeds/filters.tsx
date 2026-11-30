@@ -1,7 +1,6 @@
 import styles, { css as filterCSS } from "../ui/components.module.css";
 import { mountView } from "../ui/runtime.tsx";
 import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
 import { currentFullQuery, visibleLimit } from "./local-limits.js";
 import { compileLocalRule, parseLocalDirectives } from "./local-rules.js";
 import { state } from "../state/deck.js";
@@ -11,7 +10,7 @@ import { showRodxToast } from "../ui/runtime.tsx";
 
 export let FeedFilters;
 
-export function initializeDeckFeedFilters() {
+export function initializeDeckFeedFilters(Studio) {
   FeedFilters = (() => {
     let host,
       shadow,

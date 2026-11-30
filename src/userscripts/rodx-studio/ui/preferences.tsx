@@ -360,8 +360,8 @@ export function buildStudioPreferences(Studio, deck) {
 
 export let Preferences;
 
-export function initializeDeckPreferences() {
-  Preferences = buildStudioPreferences(Studio, {
+export function initializeDeckPreferences(studio = Studio) {
+  Preferences = buildStudioPreferences(studio, {
     state,
     normalizeVisual,
     saveState,
@@ -370,6 +370,7 @@ export function initializeDeckPreferences() {
     feedSettings: () => FeedFilters.settings(),
     toast: showRodxToast,
   });
+  studio.services.preferences = Preferences;
 }
 
 export function closePanel() {
