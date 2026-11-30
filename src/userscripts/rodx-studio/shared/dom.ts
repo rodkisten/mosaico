@@ -16,9 +16,13 @@ export function closestAcrossShadow<T extends Element = Element>(
 ): T | null {
   for (const node of event.composedPath()) {
     if (node instanceof Element) {
-      if (node.matches(selector)) return node as T;
+      if (node.matches(selector)) {
+        return node as T;
+      }
       const found = node.closest<T>(selector);
-      if (found) return found;
+      if (found) {
+        return found;
+      }
     }
   }
   return null;

@@ -107,6 +107,13 @@ export interface StudioRuntime {
   services: StudioServices;
   menu: ReturnType<typeof import("../bootstrap/network.ts").createStudioMenus>;
   navigate(href: string): void;
+  net?: {
+    request(path: string, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    subscribe(
+      request: (message: { url: string; method: string; body: string }) => void,
+      response: (message: { url: string; payload?: unknown }) => void,
+    ): void;
+  };
   ctx?: ScriptContext;
 }
 

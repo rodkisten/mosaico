@@ -40,7 +40,20 @@ function markRodXAsStarted(win: Window & typeof globalThis): void {
 
 function scheduleDeckInitialization(ctx: ScriptContext): void {
   if (document.readyState === "loading") {
-    ctx.listen(document, "DOMContentLoaded", initializeDeck, { once: true });
+    ctx.listen(
+      document,
+      "DOMContentLoaded",
+      () => {
+        try {
+          initializeDeck();
+        } catch (error) {
+          delete window[WINDOW_RODX_FLAG];
+          console.error("[RodX bootstrap] deck", error);
+          throw error;
+        }
+      },
+      { once: true },
+    );
   } else {
     initializeDeck();
   }
@@ -79,23 +92,36 @@ export function startRodX(ctx: ScriptContext): void {
   if (hasRodXAlreadyStarted(window)) {
     return;
   }
-  markRodXAsStarted(window);
   if (!ctx.ui) {
     throw new Error("RodX requires the shared UI runtime");
   }
   const ui = ctx.ui;
-  ui.pageStyle(tokens, { id: "rodx-design-tokens" });
-  configureSharedMount((component, target) => ui.mountReact(component, target));
-
-  initializeNetwork();
-  Studio.ctx = ctx;
-  scheduleDeckInitialization(ctx);
-  // Release the startup guard when the script context is disposed (SPA navigation).
-  ctx.onDispose(() => {
-    disposeRodxToast();
-    disposeAllViews();
+  markRodXAsStarted(window);
+  const cleanup = () => {
     delete window[WINDOW_RODX_FLAG];
-  });
+    try {
+      disposeRodxToast();
+    } finally {
+      disposeAllViews();
+    }
+  };
+  ctx.onDispose(cleanup);
+  let stage = "styles";
+  try {
+    ui.pageStyle(tokens, { id: "rodx-design-tokens" });
+    stage = "shared mount";
+    configureSharedMount((component, target) => ui.mountReact(component, target));
+    stage = "context";
+    Studio.ctx = ctx;
+    stage = "network";
+    initializeNetwork();
+    stage = "deck";
+    scheduleDeckInitialization(ctx);
+  } catch (error) {
+    console.error("[RodX bootstrap]", stage, error);
+    cleanup();
+    throw error;
+  }
 }
 
 export default {

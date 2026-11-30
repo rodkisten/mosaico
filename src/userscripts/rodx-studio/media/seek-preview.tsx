@@ -83,7 +83,7 @@ export function createSeekPreviews(Studio, getOptions) {
       const done = () => end(),
         fail = () => end(Error("Prévia indisponível")),
         abort = () => end(new DOMException("Abortado", "AbortError"));
-      const t = setTimeout(fail, timeout);
+      const t = window.setTimeout(fail, timeout);
       target.addEventListener(type, done, {
         once: true,
       });
@@ -244,7 +244,7 @@ export function createSeekPreviews(Studio, getOptions) {
       }
       const time = Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * video.duration;
       clearTimeout(timer);
-      timer = setTimeout(() => void capture(item, time), RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs);
+      timer = window.setTimeout(() => void capture(item, time), RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs);
     };
     slider.addEventListener("pointerdown", schedule, {
       passive: true,
