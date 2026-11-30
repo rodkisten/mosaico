@@ -1,5 +1,11 @@
-import { signal } from "../../../runtime/broto/reactivity.js";
 import type { Signal } from "../../../runtime/broto/types.js";
+import type { Store } from "../../../runtime/broto/store.js";
+import {
+  createStoreFacade,
+  createStoreSlice,
+  getRuntimeStore,
+  type RuntimeStore,
+} from "../../../runtime/broto/runtime-store.js";
 import type { ScriptContext } from "../../../core/runtime.js";
 import { readLegacyPageJSON } from "../../../runtime/modular/features/legacy-storage.js";
 import { RUNTIME_LIMITS, STUDIO_RANGES } from "../../../config/runtime.js";
@@ -93,7 +99,7 @@ export interface StudioRuntime {
   config: StudioConfig;
   on(type: string, fn: EventCallback): () => void;
   emit(type: string, data?: unknown): void;
-  slice<T>(name: string, value: T): T;
+  slice<T extends Record<string, unknown>>(name: string, value: T): T;
   register(id: string, fn: JobFunction, options?: RegisterOptions): () => void;
   invalidate(reason?: string): void;
   queue(id: string): void;
@@ -114,7 +120,8 @@ export interface StudioRuntime {
       response: (message: { url: string; payload?: unknown }) => void,
     ): void;
   };
-  ctx?: ScriptContext;
+  readonly ctx: ScriptContext;
+  readonly runtimeStore: RuntimeStore;
 }
 
 // ============================================================================
@@ -141,12 +148,11 @@ const OWN_SELECTOR = [
   "[data-rodx-list-video]",
 ].join(",");
 
-// TODO: create useRuntime() ou useContext() pra usar isso certo
-export function createStudioRuntime(): StudioRuntime {
+export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   const defaults = createDefaults(STUDIO_SECTION_NAME);
   const saved: Record<string, unknown> = {};
 
-  const config: StudioConfig = {
+  const initialConfig: StudioConfig = {
     ...defaults,
     ...saved,
     feedDefaults: {
@@ -175,21 +181,23 @@ export function createStudioRuntime(): StudioRuntime {
     ),
   };
 
-  const routeSignal = signal(location.pathname + location.search);
-  const state: StudioState = {
-    config,
-    network: {
-      ready: false,
-      authReady: false,
-      error: "",
+  const runtimeStore = getRuntimeStore(ctx, "rodx-studio");
+  runtimeStore.patch(
+    {
+      config: initialConfig,
+      network: {
+        ready: false,
+        authReady: false,
+        error: "",
+      },
+      route: location.pathname + location.search,
     },
-    get route() {
-      return routeSignal();
-    },
-    set route(value: string) {
-      routeSignal.set(value);
-    },
-  };
+    { cause: "rodx:initialize" },
+  );
+
+  const state = createStoreFacade(runtimeStore as Store<StudioState>);
+  const config = state.config;
+  const routeSignal = runtimeStore.get("route") as Signal<string>;
 
   const listeners = new Map<string, Set<EventCallback>>();
   const jobs = new Map<string, JobDefinition>();
@@ -224,12 +232,8 @@ export function createStudioRuntime(): StudioRuntime {
     }
   }
 
-  function slice<T>(name: string, value: T): T {
-    if (state[name] !== undefined) {
-      return state[name] as T;
-    }
-    state[name] = value;
-    return value;
+  function slice<T extends Record<string, unknown>>(name: string, value: T): T {
+    return createStoreFacade(createStoreSlice(runtimeStore, name, value));
   }
 
   function enabled(group: string): boolean {
@@ -592,6 +596,8 @@ export function createStudioRuntime(): StudioRuntime {
     configure,
     diagnostics,
     services: {},
+    ctx,
+    runtimeStore,
     get menu(): StudioRuntime["menu"] {
       throw new Error("Studio menu not initialized");
     },
@@ -610,7 +616,7 @@ export function createStudioRuntime(): StudioRuntime {
 // ============================================================================
 export let Studio: StudioRuntime;
 
-export function initializeOuterStudio(): StudioRuntime {
-  Studio = createStudioRuntime();
+export function initializeOuterStudio(ctx: ScriptContext): StudioRuntime {
+  Studio = createStudioRuntime(ctx);
   return Studio;
 }

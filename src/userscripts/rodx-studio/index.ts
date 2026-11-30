@@ -110,10 +110,8 @@ export function startRodX(ctx: ScriptContext): void {
     ui.pageStyle(tokens, { id: "rodx-design-tokens" });
     stage = "shared mount";
     configureSharedMount((component, target) => ui.mountReact(component, target));
-    stage = "context";
-    Studio.ctx = ctx;
     stage = "network";
-    initializeNetwork();
+    initializeNetwork(ctx);
     stage = "deck";
     scheduleDeckInitialization(ctx);
   } catch (error) {

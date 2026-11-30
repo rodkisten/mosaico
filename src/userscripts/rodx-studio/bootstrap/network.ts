@@ -1,3 +1,4 @@
+import type { ScriptContext } from "../../../core/runtime.js";
 import { initializeOuterStudio, Studio } from "../core/studio-runtime.js";
 import { connectStudioNetwork } from "../network/page-bridge.js";
 import { createNetworkInspector } from "../network/inspector.tsx";
@@ -99,8 +100,8 @@ export function createStudioMenus(Studio) {
   };
 }
 
-export function initializeNetwork() {
-  initializeOuterStudio();
+export function initializeNetwork(ctx: ScriptContext) {
+  initializeOuterStudio(ctx);
   Studio.menu = createStudioMenus(Studio);
 
   try {
