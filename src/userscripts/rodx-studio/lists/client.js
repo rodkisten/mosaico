@@ -6,10 +6,8 @@ import scope0, {
 import { gmRequest } from "@/userscripts/rodx-studio/shared/gm-http.js";
 import { refresh } from "@/userscripts/rodx-studio/lists/render.tsx";
 
-export let XClientLists;
-
 export function initializeDeckXClientLists(Studio) {
-  XClientLists = (() => {
+  const xClientLists = (() => {
     let clientPromise;
 
     async function source(url) {
@@ -204,6 +202,8 @@ export function initializeDeckXClientLists(Studio) {
       memberships: read,
     };
   })();
+  Studio.services.xClientLists = xClientLists;
+  return xClientLists;
 }
 
 // ============================================================================

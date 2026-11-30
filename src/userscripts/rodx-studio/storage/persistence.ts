@@ -7,9 +7,6 @@ import { copyFields, normalizeBlockTree } from "../search/blocks.js";
 import { QueryEngine, compileQuery } from "../search/query-compiler.js";
 import { uid } from "../shared/text.js";
 import { state, normalizeVisual } from "../state/deck.js";
-import { CloudSync } from "../sync/cloud.js";
-import { Relay } from "../telegram/relay.tsx";
-import { Seen } from "../tweets/seen.js";
 import { repaint } from "../ui/dock.tsx";
 
 type ChangeListener = (key: string, previous: unknown, value: unknown, remote: boolean) => void;
@@ -169,7 +166,7 @@ export async function loadAccount(identity) {
   if (keyId) {
     state.lastIdentifiedAccount = keyId;
   }
-  void Relay.switchAccount(keyId || "");
+  void Studio.services.relay?.switchAccount(keyId || "");
   state.accountLabel = identity.label;
   state.accountSource = identity.source;
   state.searches = [];
@@ -281,9 +278,9 @@ export async function loadAccount(identity) {
       repaint();
     });
   }
-  await Seen.load(keyId);
+  await Studio.services.seen?.load(keyId);
   repaint();
-  void CloudSync.onAccountLoaded(keyId, generation);
+  void Studio.services.cloudSync?.onAccountLoaded(keyId, generation);
 }
 
 export async function saveState() {
@@ -308,7 +305,7 @@ export async function saveState() {
     })),
     visual: state.visual,
     selectionList: state.selectionList.slice(0, 150),
-    relayPreferences: Relay.exportPreferences(),
+    relayPreferences: Studio.services.relay?.exportPreferences(),
     studioDatabase: await Studio.services.lists?.exportDatabase(),
     runtimePreferences: { ...Studio.config },
   };
@@ -334,6 +331,6 @@ export async function saveState() {
       }
     });
   await state.pendingWrites;
-  CloudSync.queueSnapshot(payload);
+  Studio.services.cloudSync?.queueSnapshot(payload);
   repaint();
 }

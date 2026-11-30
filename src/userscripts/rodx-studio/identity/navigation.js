@@ -2,7 +2,6 @@ import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { RODX_SELECTORS } from "../../../selectors.js";
 import { Studio } from "../core/studio-runtime.js";
 import { extractIdentity } from "./account.js";
-import { SearchHistory } from "../search/history.tsx";
 import { state } from "../state/deck.js";
 import { loadAccount } from "../storage/persistence.js";
 import { ensureDock, repaint } from "../ui/dock.tsx";
@@ -16,7 +15,7 @@ export function tick() {
     initializeRoot();
   }
   const route = `${location.pathname}${location.search}`;
-  SearchHistory.currentRoute();
+  Studio.services.searchHistory?.currentRoute();
   if (route !== state.lastUrl) {
     state.lastUrl = route;
     // Never modify the native search box or install an overlay on it.

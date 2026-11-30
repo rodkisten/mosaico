@@ -3,7 +3,6 @@ import { applyComponentStyle } from "@/core/css.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-profile-1.css?inline";
 import { VERSION } from "@/userscripts/rodx-studio/config/search.js";
-import { XClientLists } from "@/userscripts/rodx-studio/lists/client.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -214,7 +213,7 @@ export function initializeDeckProfileLists(Studio) {
       const controller = requestController;
       const timeout = setTimeout(() => controller.abort(), RUNTIME_LIMITS.listsProfile.loadDelayMs);
       try {
-        const loaded = await XClientLists.memberships(handle, controller.signal);
+        const loaded = await Studio.services.xClientLists?.memberships(handle, controller.signal);
         if (
           handle !== expectedHandle ||
           account !== expectedAccount ||

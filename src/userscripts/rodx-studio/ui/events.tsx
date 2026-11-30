@@ -5,7 +5,6 @@ import { extractIdentity } from "../identity/account.js";
 import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "../search/actions.js";
 import { compactBlockTree } from "../search/block-editing.js";
 import { findBlockNode, normalizeBlockTree } from "../search/blocks.js";
-import { NativeQueryTags } from "../search/native-tags.js";
 import {
   applyRawBlocks,
   chipAction,
@@ -20,9 +19,6 @@ import { state } from "../state/deck.js";
 import { normalizeVisual } from "../state/deck.js";
 import { loadAccount, saveState } from "../storage/persistence.js";
 import { exportJSON, importJSON } from "../storage/backup.tsx";
-import { CloudSync } from "../sync/cloud.js";
-import { Relay } from "../telegram/relay.tsx";
-import { XRepost } from "../tweets/publisher.tsx";
 import { repaint } from "./dock.tsx";
 import {
   addChips,
@@ -88,7 +84,7 @@ export async function performAction(action, id = "") {
     case "xrepost-delay":
     case "xrepost-copy":
     case "xrepost-save":
-      return XRepost.action(action, id);
+      return Studio.services.repost?.action(action, id);
     case "view-network":
       state.open = false;
       renderRoot();
@@ -97,13 +93,13 @@ export async function performAction(action, id = "") {
     case "view-visual":
       return Studio.services.deck?.open("visual");
     case "cloud-configure":
-      return CloudSync.configure();
+      return Studio.services.cloudSync?.configure();
     case "relay-save":
     case "relay-health":
     case "relay-refresh":
     case "relay-cancel":
     case "relay-force":
-      return await Relay.action(action);
+      return await Studio.services.relay?.action(action);
     case "new":
       return newDraft();
     case "capture":
@@ -273,12 +269,15 @@ export function onClick(event) {
         void saveState().catch((e) => showRodxToast(e.message, "error"));
         renderRoot();
       } else if (term.startsWith("#")) {
-        NativeQueryTags.modify(term, selectionButton.dataset.act === "selection-exclude" ? "exclude" : "add");
+        Studio.services.nativeQueryTags?.modify(
+          term,
+          selectionButton.dataset.act === "selection-exclude" ? "exclude" : "add",
+        );
       } else {
-        const old = NativeQueryTags.current(),
+        const old = Studio.services.nativeQueryTags?.current() || "",
           mode = selectionButton.dataset.act === "selection-exclude";
         const updated = QueryEngine.termChange(old, term, mode ? "exclude" : "add");
-        if (!NativeQueryTags.write(updated)) {
+        if (!Studio.services.nativeQueryTags?.write(updated)) {
           showRodxToast("Abra a busca nativa do X.");
         }
       }

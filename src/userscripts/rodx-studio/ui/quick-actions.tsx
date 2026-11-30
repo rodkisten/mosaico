@@ -8,7 +8,6 @@ import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtim
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { diagnosticSpans, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
-import { SearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { currentSearch, inspectNativeQuery } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
@@ -291,7 +290,7 @@ export function initializeDeckQuickUI(Studio: StudioRuntime) {
         try {
           // A bounded, read-only IndexedDB query. No full-history scan on every keypress.
           const account = state.account || extractIdentity().key || "guest";
-          const page = await SearchHistory.exportPage(account, 0, 60);
+          const page = await Studio.services.searchHistory?.exportPage(account, 0, 60);
           if (stamp !== sequence || closed) {
             return;
           }
@@ -508,7 +507,7 @@ export function initializeDeckQuickUI(Studio: StudioRuntime) {
         }
         const full = input.value.trim();
         handle.close();
-        void SearchHistory.record(full, "floating", "live");
+        void Studio.services.searchHistory?.record(full, "floating", "live");
         void Studio.services.searchAnchors?.nativeSearch(full);
       };
       validate();
