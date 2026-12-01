@@ -1,3 +1,4 @@
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { applyComponentStyle } from "@/core/css.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS } from "@/selectors.js";
@@ -131,9 +132,15 @@ function syncSharedDock(force = false) {
       run: () => useRuntime().navigate(`${studioListIndex(useRuntime())}/${list.id}`),
     });
   }
+  // The shared launcher invokes these actions outside the RodX owner.
+  const ownedActions = actions.map((action) => ({
+    ...action,
+    run: bindRuntimeCallback(action.run, context),
+    ...(action.reorder ? { reorder: bindRuntimeCallback(action.reorder, context) } : {}),
+  }));
   document.dispatchEvent(
     new CustomEvent("rod-dock:registry", {
-      detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions } },
+      detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions: ownedActions } },
     }),
   );
   sharedDockSignatures.set(context, signature);
