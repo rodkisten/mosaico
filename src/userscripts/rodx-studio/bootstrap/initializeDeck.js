@@ -65,6 +65,12 @@ import { initializeDeckXInterfaceHygiene } from "@/userscripts/rodx-studio/layou
 import { initializeDeckSearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
 import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-actions.tsx";
 
+// Only leaf controllers with no required bootstrap dependents are recoverable.
+const optionalInitializers = new Set([
+  initializeDeckDirectLinks,
+  initializeDeckNativeTranslation,
+]);
+
 function runInitializers(...initializers) {
   for (const initialize of initializers) {
     const source = "deck." + (initialize.name || "anonymous");
@@ -90,7 +96,11 @@ function runInitializers(...initializers) {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
       });
-      throw error;
+      if (!optionalInitializers.has(initialize)) throw error;
+      emitRuntimeDiagnostic(document, {
+        kind: "warning", script: "rodx-studio", source,
+        message: "Optional initializer failed; continuing deck startup",
+      });
     }
   }
 }
