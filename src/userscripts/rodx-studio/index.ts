@@ -1,6 +1,6 @@
 import tokens from "@/styles/tokens.css?inline";
 import { ScriptContext } from "@/core/runtime";
-import { useRuntime } from "@/core/runtime-scope.js";
+import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
 import { initializeNetwork } from "@/userscripts/rodx-studio/bootstrap/network.js";
 import { initializeDeck } from "@/userscripts/rodx-studio/bootstrap/initializeDeck.js";
 import {
@@ -47,14 +47,14 @@ function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
     return Promise.resolve();
   }
   return new Promise<void>((resolve, reject) => {
-    ctx.listen(document, "DOMContentLoaded", () => {
+    ctx.listen(document, "DOMContentLoaded", bindRuntimeCallback(() => {
       try {
         initializeDeck();
         resolve();
       } catch (error) {
         reject(error);
       }
-    }, { once: true });
+    }, ctx), { once: true });
     ctx.onDispose(() => reject(new Error("RodX disposed before deck initialization")));
   });
 }
