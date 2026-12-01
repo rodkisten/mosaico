@@ -15,7 +15,8 @@ export function tick() {
     initializeRoot();
   }
   const route = `${location.pathname}${location.search}`;
-  useRuntime().services.searchHistory?.currentRoute();
+  const Studio = useRuntime();
+  Studio.services.searchHistory?.currentRoute();
   if (route !== state.lastUrl) {
     state.lastUrl = route;
     // Never modify the native search box or install an overlay on it.
@@ -37,10 +38,7 @@ export function tick() {
     if (detected.key !== state.accountCandidate) {
       state.accountCandidate = detected.key;
       state.accountCandidateSince = now;
-      setTimeout(
-        () => useRuntime().queue("identity.navigation"),
-        RUNTIME_LIMITS.identityNavigation.tickDelayMs,
-      );
+      setTimeout(() => Studio.queue("identity.navigation"), RUNTIME_LIMITS.identityNavigation.tickDelayMs);
     }
     // A numeric ID is stable even while X is updating its desktop/mobile menu.
     // Fallback handles require a short stable interval to avoid stale-account reads.

@@ -136,18 +136,6 @@ function syncSharedDock(force = false) {
   );
 }
 
-function unregisterSharedDock() {
-  if (!sharedDockSignature) {
-    return;
-  }
-  sharedDockSignature = "";
-  document.dispatchEvent(
-    new CustomEvent("rod-dock:registry", {
-      detail: { type: "unregister", id: "rodx-studio" },
-    }),
-  );
-}
-
 // Re-register after the shared Dock mounts, even if the RodX state did not change.
 document.addEventListener("rod-dock:ready", () => {
   if (sharedDockSignature) {
@@ -156,15 +144,17 @@ document.addEventListener("rod-dock:ready", () => {
 });
 
 export function ensureDock() {
+  // The shared launcher is independent from X's current route and DOM shape.
+  // Keep its RodX actions registered even while the native timeline is absent.
+  syncSharedDock();
   // The native search header is sticky and has its own flex layout. Never
   // insert a dock between its input and tabs (which broke mobile layouts).
   const path = location.pathname;
   const onHome = path === "/home";
   const onSearch = /^\/(?:search(?:\/|$)|hashtag\/)/.test(path);
   const primary =
-    onHome || onSearch ? document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primaryColumn) : null;
+    onHome || onSearch ? useRuntime().ctx.dom.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primary) : null;
   if (!primary) {
-    unregisterSharedDock();
     state.dockHost?.remove();
     state.dockHost = null;
     state.dockShadow = null;
@@ -216,7 +206,6 @@ export function ensureDock() {
     state.dockRoute = routeName;
     renderDock();
   }
-  syncSharedDock();
 }
 
 export function repaint() {
