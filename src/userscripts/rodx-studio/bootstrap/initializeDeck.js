@@ -1,3 +1,4 @@
+import { emitRuntimeDiagnostic } from "@/runtime/diagnostic-events.js";
 import { initializeDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { initializeDeckCloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
 import { initializeDeckImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
@@ -66,7 +67,15 @@ import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-action
 
 function runInitializers(...initializers) {
   for (const initialize of initializers) {
-    initialize();
+    const source = "deck." + (initialize.name || "anonymous");
+    emitRuntimeDiagnostic(document, { kind: "lifecycle", script: "rodx-studio", source, message: "Starting initializer" });
+    try {
+      initialize();
+      emitRuntimeDiagnostic(document, { kind: "lifecycle", script: "rodx-studio", source, message: "Initializer returned" });
+    } catch (error) {
+      emitRuntimeDiagnostic(document, { kind: "error", script: "rodx-studio", source, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : undefined });
+      throw error;
+    }
   }
 }
 
