@@ -7,6 +7,8 @@ import {
   type RuntimeStore,
 } from "@/runtime/broto/runtime-store.js";
 import type { ScriptContext } from "@/core/runtime.js";
+import { reportCaught } from "@/runtime/ast-diagnostics.js";
+import { emitRuntimeDiagnostic } from "@/runtime/diagnostic-events.js";
 import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { readLegacyPageJSON } from "@/runtime/modular/features/legacy-storage.js";
 import { RUNTIME_LIMITS, STUDIO_RANGES } from "@/config/runtime.js";
@@ -407,6 +409,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
           Promise.resolve(result)
             .catch((error) => {
               metric.errors++;
+              reportCaught(error, "rodx-studio", `job.${id}`, "error");
               console.warn(STUDIO_LOGGER_TAG, id, error);
             })
             .finally(finish);
@@ -417,7 +420,8 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
         metric.errors++;
         metric.ms += performance.now() - at;
         finish();
-        console.warn(STUDIO_LOGGER_TAG, id, error);
+        reportCaught(error, "rodx-studio", `job.${id}`, "error");
+              console.warn(STUDIO_LOGGER_TAG, id, error);
       }
 
       if (performance.now() - begin >= config.budgetMs) {
@@ -453,16 +457,16 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     node?.nodeType === 1 && Boolean((node as Element).closest?.(OWN_SELECTOR));
 
   function start(): void {
-    if (started || !document.body) {
-      return;
+    if (started) return;
+    if (!document.body) {
+      throw new Error("RodX runtime cannot start before document.body exists");
     }
     started = true;
 
     const context = runtime.ctx;
     if (!context) {
       started = false;
-      console.warn("[RodX] ScriptContext unavailable; delaying runtime startup");
-      return;
+      throw new Error("RodX runtime cannot start without ScriptContext");
     }
     // Hydrate the runtime configuration without blocking DOM startup.
     // User changes made before hydration completes always take precedence.
@@ -591,6 +595,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       }
     });
     invalidate("dom");
+    emitRuntimeDiagnostic(document, { kind: "lifecycle", script: "rodx-studio", source: "engine.started", message: `Registered jobs: ${jobs.size}` });
   }
 
   function configure(patch: Partial<StudioConfig>): void {
