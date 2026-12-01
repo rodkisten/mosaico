@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
@@ -355,7 +356,8 @@ export function buildStudioPreferences(Studio, deck) {
   };
 }
 
-export function initializeDeckPreferences(studio) {
+export function initializeDeckPreferences() {
+  const studio = useRuntime();
   const preferences = buildStudioPreferences(studio, {
     state,
     normalizeVisual,

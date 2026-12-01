@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
@@ -11,7 +12,8 @@ import { diagnosticSpans, highlightWithIssues } from "@/userscripts/rodx-studio/
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { currentSearch, inspectNativeQuery } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
-export function initializeDeckQuickUI(Studio: StudioRuntime) {
+export function initializeDeckQuickUI() {
+  const Studio = useRuntime();
   const controller = (() => {
     let floating, listInfo;
     const authorOf = (article) => {

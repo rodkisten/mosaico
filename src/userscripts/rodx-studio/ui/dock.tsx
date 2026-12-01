@@ -3,7 +3,7 @@ import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS } from "@/selectors.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import { IDENT } from "@/userscripts/rodx-studio/config/search.js";
-import { Studio } from "@/userscripts/rodx-studio/core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { applyPostLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
@@ -67,12 +67,12 @@ let sharedDockSignature = "";
 
 function syncSharedDock(force = false) {
   const pinned = state.searches.filter((search) => search.pinned);
-  const quickLists = Studio.services.lists?.quickLists() ?? [];
+  const quickLists = useRuntime().services.lists?.quickLists() ?? [];
   const signature = JSON.stringify({
     account: state.account,
     route: state.dockRoute,
     pinned: pinned.map((search) => [search.id, search.name, search.icon, search.query, search.sort]),
-    lists: quickLists.map((list) => [list.id, Studio.services.lists.displayName(list)]),
+    lists: quickLists.map((list) => [list.id, useRuntime().services.lists.displayName(list)]),
   });
   if (!force && signature === sharedDockSignature) {
     return;
@@ -125,8 +125,8 @@ function syncSharedDock(force = false) {
   for (const list of quickLists) {
     actions.push({
       id: `list:${list.id}`,
-      label: Studio.services.lists.displayName(list),
-      run: () => Studio.navigate(`${studioListIndex(Studio)}/${list.id}`),
+      label: useRuntime().services.lists.displayName(list),
+      run: () => useRuntime().navigate(`${studioListIndex(useRuntime())}/${list.id}`),
     });
   }
   document.dispatchEvent(
@@ -178,7 +178,7 @@ export function ensureDock() {
       mode: "open",
     });
     shadow.addEventListener("click", onClick);
-    Studio.services.dragDock?.attach(shadow);
+    useRuntime().services.dragDock?.attach(shadow);
     state.dockHost = host;
     state.dockShadow = shadow;
   }
@@ -220,16 +220,17 @@ export function ensureDock() {
 }
 
 export function repaint() {
-  Studio.invalidate("state");
+  useRuntime().invalidate("state");
   renderRoot();
   ensureDock();
   renderDock();
   // Busca global antiga desativada: usar somente o botão flutuante configurável.
   applyPostLimit();
-  Studio.services.resultEnhancer?.scan();
+  useRuntime().services.resultEnhancer?.scan();
 }
 
-export function initializeDeckDragDock(Studio) {
+export function initializeDeckDragDock() {
+  const Studio = useRuntime();
   const controller = (() => {
     let active = null,
       swallowUntil = 0;
@@ -502,6 +503,6 @@ export function initializeDeckDragDock(Studio) {
       attach,
     });
   })();
-  Studio.services.dragDock = controller;
+  useRuntime().services.dragDock = controller;
   return controller;
 }

@@ -4,7 +4,7 @@ const cx = (value: string) => classNames(componentClasses, value);
 import { mountView } from "../ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   cleanHandle,
   displayListName,
@@ -177,18 +177,18 @@ export function initializeRodX_lists_89() {
 
 export function toggle(open) {
   if (open) {
-    Studio.services.deck?.close();
+    useRuntime().services.deck?.close();
   }
   state.visible = open;
   overlay.classList.toggle("open", open);
   if (open) {
-    Studio.menu.panel("lists", "Listas e membros", host, () => {
+    useRuntime().menu.panel("lists", "Listas e membros", host, () => {
       state.visible = false;
       overlay.classList.remove("open");
     });
     refresh();
   } else {
-    Studio.menu.close("lists");
+    useRuntime().menu.close("lists");
   }
 }
 

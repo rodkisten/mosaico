@@ -1,5 +1,5 @@
 import { RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { captureVisibleLists, drawHomeBar, startScan } from "./dom-capture.tsx";
 import { refreshPendingListNames, showListNameDialog, tryAutoRead } from "./graphql.js";
 import { applyRepostFilter, downloadBlob, exportJSON, makeQueue, runQueue } from "./queue.tsx";
@@ -326,7 +326,7 @@ export function initializeRodX_lists_227() {
         return;
       }
       if (action === "open-lists-page") {
-        Studio.navigate(studioListIndex(Studio));
+        useRuntime().navigate(studioListIndex(Studio));
         return;
       }
       if (action === "goto-list") {

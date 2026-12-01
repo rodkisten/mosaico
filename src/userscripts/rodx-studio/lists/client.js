@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import scope0, {
@@ -6,7 +7,8 @@ import scope0, {
 import { gmRequest } from "@/userscripts/rodx-studio/shared/gm-http.js";
 import { refresh } from "@/userscripts/rodx-studio/lists/render.tsx";
 
-export function initializeDeckXClientLists(Studio) {
+export function initializeDeckXClientLists() {
+  const Studio = useRuntime();
   const xClientLists = (() => {
     let clientPromise;
 

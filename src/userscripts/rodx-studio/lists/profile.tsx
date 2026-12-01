@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
@@ -7,7 +8,8 @@ import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export function initializeDeckProfileLists(Studio) {
+export function initializeDeckProfileLists() {
+  const Studio = useRuntime();
   const controller = (() => {
     const cache = new Map<any, any>();
     let handle = "",
