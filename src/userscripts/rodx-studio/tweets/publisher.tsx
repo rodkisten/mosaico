@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
@@ -12,7 +13,8 @@ import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persiste
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export function initializeDeckXRepost(Studio) {
+export function initializeDeckXRepost() {
+  const Studio = useRuntime();
   const repost = (() => {
     const PREFS_KEY = PREFIX + "x-repost:";
     const MAX_ROWS = RUNTIME_LIMITS.tweetsPublisher.maxRows;

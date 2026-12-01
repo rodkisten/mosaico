@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { mountView, disposeView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import VolumeMutedIcon from "@/assets/icons/volume-muted.svg?component";
@@ -241,7 +242,8 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
   );
 };
 
-export function initializeDeckVideoTransport(Studio: StudioRuntime): VideoTransportController {
+export function initializeDeckVideoTransport(): VideoTransportController {
+  const Studio = useRuntime();
   const installed = new Map<HTMLVideoElement, HTMLElement>();
 
   Studio.ctx?.onDispose(() => {

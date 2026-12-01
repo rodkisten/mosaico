@@ -1,9 +1,11 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { NATIVE_X_SELECTORS } from "@/selectors.js";
 import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { QueryEngine } from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export function initializeDeckNativeQueryTags(Studio) {
+export function initializeDeckNativeQueryTags() {
+  const Studio = useRuntime();
   const nativeQueryTags = (() => {
     const pending = [];
     const input = () => document.querySelector(NATIVE_X_SELECTORS.nestedNativeSearchInput);

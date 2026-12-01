@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS, HTTP_STATUS } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
@@ -12,7 +13,8 @@ import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
-export function initializeDeckRelay(studio) {
+export function initializeDeckRelay() {
+  const studio = useRuntime();
   const relay = (() => {
     const KEY = PREFIX + "telegram:";
     const DEFAULT_URL = createDefaults("relay").url;

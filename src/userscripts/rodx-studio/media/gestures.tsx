@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import type { LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
@@ -463,7 +464,8 @@ function dismissViewer(Studio, viewer: LocatedVideoViewer, gestureId: string): v
   }
 }
 
-export function initializeDeckImmersiveSwipe(Studio): ImmersiveSwipeController {
+export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
+  const Studio = useRuntime();
   swipeListenersController?.abort();
   swipeListenersController = null;
 

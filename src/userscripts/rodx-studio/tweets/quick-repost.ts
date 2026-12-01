@@ -1,11 +1,13 @@
-import { RUNTIME_LIMITS } from "@/config/runtime.js";
-import { NATIVE_X_SELECTORS } from "@/selectors.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { RUNTIME_LIMITS } from "../../../config/runtime.js";
+import { NATIVE_X_SELECTORS } from "../../../selectors.js";
 
 export interface QuickRepostState {
   selector: string;
 }
 
-export function initializeDeckQuickRepost(Studio): void {
+export function initializeDeckQuickRepost(): void {
+  const Studio = useRuntime();
   (() => {
     let active: QuickRepostState | null = null;
 

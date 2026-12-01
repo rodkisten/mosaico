@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
@@ -7,7 +8,8 @@ import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
-export function initializeDeckSearchAnchors(Studio) {
+export function initializeDeckSearchAnchors() {
+  const Studio = useRuntime();
   const controller = (() => {
     const storageKey = "rodx:search-return:v2";
     let origin = null,

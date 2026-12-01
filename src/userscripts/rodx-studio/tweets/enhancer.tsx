@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import BookmarkSVGIcon from "@/assets/icons/bookmark.svg?component";
@@ -93,7 +94,8 @@ export interface ResultEnhancerAPI {
 
 export type ResultEnhancerController = ResultEnhancerAPI | undefined;
 
-export function initializeDeckResultEnhancer(Studio): ResultEnhancerController {
+export function initializeDeckResultEnhancer(): ResultEnhancerController {
+  const Studio = useRuntime();
   const controller = (() => {
     let style: HTMLStyleElement | null = null;
     let cachedSig = "";

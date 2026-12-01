@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { applyComponentStyle } from "@/core/css.js";
@@ -310,7 +311,8 @@ export function createSeekPreviews(Studio, getOptions) {
   };
 }
 
-export function initializeDeckSeekPreviews(Studio) {
+export function initializeDeckSeekPreviews() {
+  const Studio = useRuntime();
   const controller = createSeekPreviews(Studio, () => state.visual);
   Studio.services.seekPreviews = controller;
   return controller;

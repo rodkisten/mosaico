@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
@@ -8,7 +9,8 @@ export interface PlayerPreferenceController {
 
 // Keep native video ownership until the installed VideoJS API has a verified
 // adapter for existing X media elements. The RodX transport is the fallback.
-export function initializeDeckPlayerPreference(Studio): PlayerPreferenceController {
+export function initializeDeckPlayerPreference(): PlayerPreferenceController {
+  const Studio = useRuntime();
   const needsRodX = () => state.visual.playerMode === "rodx" || state.visual.playerMode === "videojs";
   const controller = {
     needsRodX,
