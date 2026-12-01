@@ -17,7 +17,7 @@ import {
   normalizedPreset,
   normalizedSearch,
 } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
+import { bindSharedDockReady, ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
 import { renderDock } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
@@ -331,6 +331,7 @@ export function registerIdentityNavigationJob(): void {
 
 export function registerDockRenderJob(): void {
   const Studio = useRuntime();
+  bindSharedDockReady();
   Studio.register(
     STUDIO_JOBS.uiDock,
     () => {
