@@ -421,7 +421,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
         metric.ms += performance.now() - at;
         finish();
         reportCaught(error, "rodx-studio", `job.${id}`, "error");
-              console.warn(STUDIO_LOGGER_TAG, id, error);
+        console.warn(STUDIO_LOGGER_TAG, id, error);
       }
 
       if (performance.now() - begin >= config.budgetMs) {
@@ -595,7 +595,12 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       }
     });
     invalidate("dom");
-    emitRuntimeDiagnostic(document, { kind: "lifecycle", script: "rodx-studio", source: "engine.started", message: `Registered jobs: ${jobs.size}` });
+    emitRuntimeDiagnostic(document, {
+      kind: "lifecycle",
+      script: "rodx-studio",
+      source: "engine.started",
+      message: `Registered jobs: ${jobs.size}`,
+    });
   }
 
   function configure(patch: Partial<StudioConfig>): void {
