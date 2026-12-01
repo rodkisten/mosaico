@@ -63,9 +63,11 @@ async function reorderPinnedSearch(sourceId: string, targetId: string) {
 }
 
 /** Keep the shared Dock registry in sync without emitting on every SPA repaint. */
-let sharedDockSignature = "";
+const sharedDockSignatures = new WeakMap<object, string>();
 
 function syncSharedDock(force = false) {
+  const context = useRuntime().ctx;
+  if (!context) return;
   const pinned = state.searches.filter((search) => search.pinned);
   const quickLists = useRuntime().services.lists?.quickLists() ?? [];
   const signature = JSON.stringify({
@@ -74,10 +76,10 @@ function syncSharedDock(force = false) {
     pinned: pinned.map((search) => [search.id, search.name, search.icon, search.query, search.sort]),
     lists: quickLists.map((list) => [list.id, useRuntime().services.lists.displayName(list)]),
   });
-  if (!force && signature === sharedDockSignature) {
+  if (!force && signature === sharedDockSignatures.get(context)) {
     return;
   }
-  sharedDockSignature = signature;
+
 
   const actions: { id: string; label: string; run: () => void; reorder?: (targetId: string) => void }[] = [
     { id: "home", label: "Início", action: "home" },
@@ -134,14 +136,14 @@ function syncSharedDock(force = false) {
       detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions } },
     }),
   );
+  sharedDockSignatures.set(context, signature);
 }
 
 // Re-register after the shared Dock mounts, even if the RodX state did not change.
-document.addEventListener("rod-dock:ready", () => {
-  if (sharedDockSignature) {
-    syncSharedDock(true);
-  }
-});
+export function bindSharedDockReady() {
+  const context = useRuntime().ctx;
+  context?.listen(document, "rod-dock:ready", () => syncSharedDock(true));
+}
 
 export function ensureDock() {
   // The shared launcher is independent from X's current route and DOM shape.
