@@ -2,7 +2,13 @@ import { applyComponentStyle } from "@/core/css.js";
 import { RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
-import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "@/userscripts/rodx-studio/search/actions.js";
+import {
+  actionForSearch,
+  captureCurrent,
+  getPreviewQuery,
+  newDraft,
+  saveDraft,
+} from "@/userscripts/rodx-studio/search/actions.js";
 import { compactBlockTree } from "@/userscripts/rodx-studio/search/block-editing.js";
 import { findBlockNode, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
 import {

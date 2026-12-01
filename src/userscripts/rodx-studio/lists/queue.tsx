@@ -1,7 +1,11 @@
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { requestInternal, requestTemplates, templateRequest } from "@/userscripts/rodx-studio/lists/graphql.js";
+import {
+  requestInternal,
+  requestTemplates,
+  templateRequest,
+} from "@/userscripts/rodx-studio/lists/graphql.js";
 import { currentList, notice, toggle } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   APP,

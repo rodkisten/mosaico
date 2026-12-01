@@ -32,7 +32,11 @@ import {
   newBlockGroup,
   normalizeBlockTree,
 } from "@/userscripts/rodx-studio/search/blocks.js";
-import { diagnosticSpans, highlightQuery, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import {
+  diagnosticSpans,
+  highlightQuery,
+  highlightWithIssues,
+} from "@/userscripts/rodx-studio/search/highlight.tsx";
 import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
 import { analyzeDraft } from "@/userscripts/rodx-studio/search/validation.js";

@@ -7,8 +7,18 @@ import { createDefaults } from "@/config/defaults.js";
 import { applyComponentStyle } from "@/core/css.js";
 import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { attachMemberPickers, captureMembers, captureVisibleLists, drawHomeBar } from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
-import { refreshListName, scheduleNameRefresh, showListNameDialog, tryAutoRead } from "@/userscripts/rodx-studio/lists/graphql.js";
+import {
+  attachMemberPickers,
+  captureMembers,
+  captureVisibleLists,
+  drawHomeBar,
+} from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
+import {
+  refreshListName,
+  scheduleNameRefresh,
+  showListNameDialog,
+  tryAutoRead,
+} from "@/userscripts/rodx-studio/lists/graphql.js";
 import {
   addMemberInternal,
   disableRepostsInternal,
