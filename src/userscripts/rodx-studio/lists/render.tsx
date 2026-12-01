@@ -1,21 +1,21 @@
-import { componentClasses } from "./client.js";
-import { classNames } from "../ui/primitives.js";
+import { componentClasses } from "@/userscripts/rodx-studio/lists/client.js";
+import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
 const cx = (value: string) => classNames(componentClasses, value);
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { createDefaults } from "../../../config/defaults.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { attachMemberPickers, captureMembers, captureVisibleLists, drawHomeBar } from "./dom-capture.tsx";
-import { refreshListName, scheduleNameRefresh, showListNameDialog, tryAutoRead } from "./graphql.js";
+import { attachMemberPickers, captureMembers, captureVisibleLists, drawHomeBar } from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
+import { refreshListName, scheduleNameRefresh, showListNameDialog, tryAutoRead } from "@/userscripts/rodx-studio/lists/graphql.js";
 import {
   addMemberInternal,
   disableRepostsInternal,
   followInternal,
   reserveWrite,
   resolveUserId,
-} from "./queue.tsx";
+} from "@/userscripts/rodx-studio/lists/queue.tsx";
 import {
   body,
   closeQuickPicker,
@@ -33,15 +33,15 @@ import {
   refreshQuickPickerIfOpen,
   tabArea,
   toggle,
-} from "./quick-picker.tsx";
-import { studioListIndex } from "./access.tsx";
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
+import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import {
   ensureEmbeddedTimeline,
   removeEmbeddedTimeline,
   renderTimelineCards,
   timeline,
-} from "./timeline.tsx";
-import { host, scheduleRefresh, shadow } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/timeline.tsx";
+import { host, scheduleRefresh, shadow } from "@/userscripts/rodx-studio/lists/client.js";
 
 export let APP;
 

@@ -1,10 +1,10 @@
-import { applyComponentStyle } from "../../../core/css.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { extractIdentity } from "../identity/account.js";
-import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "../search/actions.js";
-import { compactBlockTree } from "../search/block-editing.js";
-import { findBlockNode, normalizeBlockTree } from "../search/blocks.js";
+import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
+import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "@/userscripts/rodx-studio/search/actions.js";
+import { compactBlockTree } from "@/userscripts/rodx-studio/search/block-editing.js";
+import { findBlockNode, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
 import {
   applyRawBlocks,
   chipAction,
@@ -13,13 +13,13 @@ import {
   insertPreset,
   savePreset,
   toggleBlockOperator,
-} from "../search/presets.js";
-import { QueryEngine, hrefFor } from "../search/query-compiler.js";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { loadAccount, saveState } from "../storage/persistence.js";
-import { exportJSON, importJSON } from "../storage/backup.tsx";
-import { repaint } from "./dock.tsx";
+} from "@/userscripts/rodx-studio/search/presets.js";
+import { QueryEngine, hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { loadAccount, saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { exportJSON, importJSON } from "@/userscripts/rodx-studio/storage/backup.tsx";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import {
   addChips,
   displayPreview,
@@ -29,8 +29,8 @@ import {
   renderBlockEditor,
   renderRoot,
   validateRawWorkbench,
-} from "./search-workbench.tsx";
-import { showRodxToast } from "./runtime.tsx";
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export async function performAction(action, id = "") {
   const Studio = useRuntime();

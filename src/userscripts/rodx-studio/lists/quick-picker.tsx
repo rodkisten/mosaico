@@ -1,9 +1,9 @@
-import { componentClasses } from "./client.js";
-import { classNames } from "../ui/primitives.js";
+import { componentClasses } from "@/userscripts/rodx-studio/lists/client.js";
+import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
 const cx = (value: string) => classNames(componentClasses, value);
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   cleanHandle,
@@ -19,8 +19,8 @@ import {
   state,
   usageStat,
   validHandle,
-} from "./render.tsx";
-import { host, shadow, style } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
+import { host, shadow, style } from "@/userscripts/rodx-studio/lists/client.js";
 
 export function initializeRodX_lists_78() {
   shadow.appendChild(style);

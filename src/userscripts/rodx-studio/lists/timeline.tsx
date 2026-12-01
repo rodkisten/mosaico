@@ -1,7 +1,7 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-lists-timeline-1.css?inline";
-import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-lists-timeline-2.css?inline";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-timeline-1.css?inline";
+import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-lists-timeline-2.css?inline";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   bottomCursor,
@@ -12,8 +12,8 @@ import {
   responseListId,
   sessionAuth,
   templateRequest,
-} from "./graphql.js";
-import { toggle } from "./quick-picker.tsx";
+} from "@/userscripts/rodx-studio/lists/graphql.js";
+import { toggle } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   APP,
   LIST_PRESETS_KEY,
@@ -33,8 +33,8 @@ import {
   timeText,
   validHandle,
   validListId,
-} from "./render.tsx";
-import { shadow } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
+import { shadow } from "@/userscripts/rodx-studio/lists/client.js";
 
 export let timeline;
 

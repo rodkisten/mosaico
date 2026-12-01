@@ -1,8 +1,8 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-network-inspector-1.css?inline";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-network-inspector-1.css?inline";
 export function createNetworkInspector() {
   const Studio = useRuntime();
   const records = new Map<any, any>();

@@ -1,13 +1,13 @@
-import { createGMStorage } from "../../../runtime/gm-storage.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { PREFIX, SORTS } from "../config/search.js";
+import { createGMStorage } from "@/runtime/gm-storage.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { PREFIX, SORTS } from "@/userscripts/rodx-studio/config/search.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { normalizeLimit } from "../feeds/local-limits.js";
-import { copyFields, normalizeBlockTree } from "../search/blocks.js";
-import { QueryEngine, compileQuery } from "../search/query-compiler.js";
-import { uid } from "../shared/text.js";
-import { state, normalizeVisual } from "../state/deck.js";
-import { repaint } from "../ui/dock.tsx";
+import { normalizeLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { copyFields, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
+import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { uid } from "@/userscripts/rodx-studio/shared/text.js";
+import { state, normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 
 type ChangeListener = (key: string, previous: unknown, value: unknown, remote: boolean) => void;
 declare const GM_addValueChangeListener: undefined | ((key: string, listener: ChangeListener) => number);

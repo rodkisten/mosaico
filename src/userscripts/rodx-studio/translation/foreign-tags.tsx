@@ -1,8 +1,8 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { createHttpClient } from "../../../runtime/http-client.js";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { createHttpClient } from "@/runtime/http-client.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
 const http = createHttpClient({ ttlMs: 24 * 60 * 60_000 });
 

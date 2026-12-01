@@ -1,6 +1,6 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { DEFAULT_SETTINGS } from "../../../config/defaults.js";
-import { DOM_SELECTORS } from "../../../selectors.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { DEFAULT_SETTINGS } from "@/config/defaults.js";
+import { DOM_SELECTORS } from "@/selectors.js";
 export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) {
   "use strict";
 
