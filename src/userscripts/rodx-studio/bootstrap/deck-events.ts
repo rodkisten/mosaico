@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import { createListsModule } from "@/userscripts/rodx-studio/bootstrap/initializeLists.js";
@@ -146,7 +147,8 @@ export function handleGlobalKeyboardShortcuts(event: KeyboardEvent): void {
   }
 }
 
-export function registerTampermonkeyMenuCommands(Studio: StudioRuntime): void {
+export function registerTampermonkeyMenuCommands(): void {
+  const Studio = useRuntime();
   const win = window as Window & {
     GM_registerMenuCommand?: (name: string, fn: () => void) => void;
   };
@@ -157,13 +159,15 @@ export function registerTampermonkeyMenuCommands(Studio: StudioRuntime): void {
   }
 }
 
-export function registerStudioListAccessService(Studio: StudioRuntime): void {
+export function registerStudioListAccessService(): void {
+  const Studio = useRuntime();
   Studio.services.listAccess = createListAccess(Studio, (q: string) =>
     Studio.services.searchAnchors?.nativeSearch(q),
   );
 }
 
-export function registerStudioCloudSyncService(Studio: StudioRuntime): void {
+export function registerStudioCloudSyncService(): void {
+  const Studio = useRuntime();
   Studio.services.cloud = {
     syncNow: async () => {
       await Studio.services.cloudSync?.onAccountLoaded(state.account, state.accountGeneration);
@@ -173,7 +177,8 @@ export function registerStudioCloudSyncService(Studio: StudioRuntime): void {
   };
 }
 
-export function configureStudioSpaNavigation(Studio: StudioRuntime): void {
+export function configureStudioSpaNavigation(): void {
+  const Studio = useRuntime();
   Studio.navigate = (href: string) => {
     const target = new URL(href, location.origin);
     const anchor = Array.from(document.querySelectorAll<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref)).find(
@@ -190,25 +195,30 @@ export function configureStudioSpaNavigation(Studio: StudioRuntime): void {
   };
 }
 
-export function initializeStudioListsModule(Studio: StudioRuntime): void {
+export function initializeStudioListsModule(): void {
+  const Studio = useRuntime();
   if (Studio.enabled("lists")) {
     createListsModule();
   }
 }
 
-export function setupStudioListTypeahead(Studio: StudioRuntime): void {
+export function setupStudioListTypeahead(): void {
+  const Studio = useRuntime();
   installListTypeahead(Studio);
 }
 
-export function setupStudioRecommendationCleanup(Studio: StudioRuntime): void {
+export function setupStudioRecommendationCleanup(): void {
+  const Studio = useRuntime();
   installRecommendationCleanup(Studio);
 }
 
-export function bindListsDockEventEmitter(Studio: StudioRuntime): void {
+export function bindListsDockEventEmitter(): void {
+  const Studio = useRuntime();
   Studio.on("lists:dock", () => Studio.queue(STUDIO_JOBS.uiDock));
 }
 
-export function bindListsChangeEventEmitter(Studio: StudioRuntime): void {
+export function bindListsChangeEventEmitter(): void {
+  const Studio = useRuntime();
   Studio.on("lists:changed", () => {
     Studio.queue(STUDIO_JOBS.uiDock);
     Studio.queue(STUDIO_JOBS.uiQuickActions);
@@ -216,7 +226,8 @@ export function bindListsChangeEventEmitter(Studio: StudioRuntime): void {
   });
 }
 
-export function bindListsSettingsEventEmitter(Studio: StudioRuntime): void {
+export function bindListsSettingsEventEmitter(): void {
+  const Studio = useRuntime();
   Studio.on(
     "lists:settings",
     ({ id, settings }: { id?: string; settings: { hideReposts?: boolean; media?: string } }) => {
@@ -251,21 +262,24 @@ export function bindListsSettingsEventEmitter(Studio: StudioRuntime): void {
   );
 }
 
-export function setupInterfaceHygieneModule(Studio: StudioRuntime): void {
+export function setupInterfaceHygieneModule(): void {
+  const Studio = useRuntime();
   if (Studio.enabled(STUDIO_GROUPS.hygiene)) {
     Studio.services.interfaceHygiene?.install();
   }
 }
 
-export function resetDatabaseState(Studio: StudioRuntime): void {
+export function resetDatabaseState(): void {
+  const Studio = useRuntime();
   const state = lifecycle(Studio);
   clearTimeout(state.databaseSaveTimer);
   bootstrapLifecycle.delete(Studio);
 }
 
-export function setupDatabaseDirtyAutoSaveWatcher(Studio: StudioRuntime): void {
+export function setupDatabaseDirtyAutoSaveWatcher(): void {
+  const Studio = useRuntime();
   const runtime = lifecycle(Studio);
-  Studio.ctx?.onDispose(() => resetDatabaseState(Studio));
+  Studio.ctx?.onDispose(() => resetDatabaseState());
   Studio.on("database:dirty", () => {
     if (runtime.refreshingCloud) {
       return;
@@ -279,7 +293,8 @@ export function setupDatabaseDirtyAutoSaveWatcher(Studio: StudioRuntime): void {
   });
 }
 
-export function registerCloudBackgroundSyncJob(Studio: StudioRuntime): void {
+export function registerCloudBackgroundSyncJob(): void {
+  const Studio = useRuntime();
   const runtime = lifecycle(Studio);
   Studio.register(
     STUDIO_JOBS.cloudRefresh,
@@ -298,7 +313,8 @@ export function registerCloudBackgroundSyncJob(Studio: StudioRuntime): void {
   );
 }
 
-export function setupVisibilityChangeCloudSyncTrigger(Studio: StudioRuntime): void {
+export function setupVisibilityChangeCloudSyncTrigger(): void {
+  const Studio = useRuntime();
   Studio.ctx?.listen(document, "visibilitychange", () => {
     if (!document.hidden) {
       Studio.queue(STUDIO_JOBS.cloudRefresh);
@@ -306,13 +322,15 @@ export function setupVisibilityChangeCloudSyncTrigger(Studio: StudioRuntime): vo
   });
 }
 
-export function registerIdentityNavigationJob(Studio: StudioRuntime): void {
+export function registerIdentityNavigationJob(): void {
+  const Studio = useRuntime();
   Studio.register(STUDIO_JOBS.identityNavigation, tick, {
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.identityNavigationIntervalMs,
   });
 }
 
-export function registerDockRenderJob(Studio: StudioRuntime): void {
+export function registerDockRenderJob(): void {
+  const Studio = useRuntime();
   Studio.register(
     STUDIO_JOBS.uiDock,
     () => {
@@ -325,26 +343,30 @@ export function registerDockRenderJob(Studio: StudioRuntime): void {
   );
 }
 
-export function registerFeedFiltersScanJob(Studio: StudioRuntime): void {
+export function registerFeedFiltersScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(STUDIO_JOBS.feedsFilters, () => Studio.services.feedFilters?.scan(), {
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.feedFilterScanIntervalMs,
   });
 }
 
-export function registerSearchNavigationScanJob(Studio: StudioRuntime): void {
+export function registerSearchNavigationScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(STUDIO_JOBS.searchNavigation, () => Studio.services.searchAnchors?.scan(), {
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.searchNavigationIntervalMs,
   });
 }
 
-export function registerProfileListsScanJob(Studio: StudioRuntime): void {
+export function registerProfileListsScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(STUDIO_JOBS.profileLists, () => Studio.services.profileLists?.scan(), {
     group: STUDIO_GROUPS.profile,
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.profileListsScanIntervalMs,
   });
 }
 
-export function registerTweetEnhancementScanJob(Studio: StudioRuntime): void {
+export function registerTweetEnhancementScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(
     STUDIO_JOBS.tweetsEnhance,
     () => {
@@ -357,7 +379,8 @@ export function registerTweetEnhancementScanJob(Studio: StudioRuntime): void {
   );
 }
 
-export function registerLinksAndTelegramScanJob(Studio: StudioRuntime): void {
+export function registerLinksAndTelegramScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(
     STUDIO_JOBS.linksTelegram,
     () => {
@@ -374,14 +397,16 @@ export function registerLinksAndTelegramScanJob(Studio: StudioRuntime): void {
   );
 }
 
-export function registerNativeTranslationScanJob(Studio: StudioRuntime): void {
+export function registerNativeTranslationScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(STUDIO_JOBS.translationNative, () => Studio.services.nativeTranslation?.scan(), {
     group: STUDIO_GROUPS.translation,
     minMs: RUNTIME_LIMITS.bootstrapDeckEvents.nativeTranslationIntervalMs,
   });
 }
 
-export function registerMediaExperienceSetupJob(Studio: StudioRuntime): void {
+export function registerMediaExperienceSetupJob(): void {
+  const Studio = useRuntime();
   Studio.register(
     STUDIO_JOBS.mediaSetup,
     () => {
@@ -402,7 +427,8 @@ export function registerMediaExperienceSetupJob(Studio: StudioRuntime): void {
   );
 }
 
-export function registerLayoutTweetsAndChromeScanJob(Studio: StudioRuntime): void {
+export function registerLayoutTweetsAndChromeScanJob(): void {
+  const Studio = useRuntime();
   Studio.register(
     STUDIO_JOBS.layoutTweets,
     () => {
@@ -420,7 +446,8 @@ export function executeInitialIdentityTick(): void {
   tick();
 }
 
-export function startStudioRuntimeEngine(Studio: StudioRuntime): void {
+export function startStudioRuntimeEngine(): void {
+  const Studio = useRuntime();
   Studio.start();
 }
 
@@ -428,14 +455,17 @@ export function startStudioRuntimeEngine(Studio: StudioRuntime): void {
 // Funções de Inicialização (Referências Limpas)
 // ============================================================================
 
-export function bindTweetOpenGuard(Studio: StudioRuntime): void {
+export function bindTweetOpenGuard(): void {
+  const Studio = useRuntime();
   Studio.ctx?.listen(document, "click", blockNativeTweetOpenOnClicks as EventListener, true);
 }
 
-export function bindCrossTabStorage(Studio: StudioRuntime): void {
+export function bindCrossTabStorage(): void {
+  const Studio = useRuntime();
   Studio.ctx?.listen(window, "storage", handleCrossTabStorageSynchronization as EventListener);
 }
 
-export function bindKeyboardShortcuts(Studio: StudioRuntime): void {
+export function bindKeyboardShortcuts(): void {
+  const Studio = useRuntime();
   Studio.ctx?.listen(window, "keydown", handleGlobalKeyboardShortcuts as EventListener);
 }

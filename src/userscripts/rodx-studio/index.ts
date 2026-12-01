@@ -1,10 +1,13 @@
 import tokens from "@/styles/tokens.css?inline";
-import { createElement } from "react";
 import { ScriptContext } from "@/core/runtime";
+import { useRuntime } from "@/core/runtime-scope.js";
 import { initializeNetwork } from "@/userscripts/rodx-studio/bootstrap/network.js";
 import { initializeDeck } from "@/userscripts/rodx-studio/bootstrap/initializeDeck.js";
-import { configureSharedMount, disposeAllViews, disposeRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
-import { StudioProvider } from "@/userscripts/rodx-studio/core/react.tsx";
+import {
+  configureSharedMount,
+  disposeAllViews,
+  disposeRodxToast,
+} from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 // ============================================================================
@@ -38,14 +41,14 @@ function markRodXAsStarted(win: Window & typeof globalThis): void {
   win[WINDOW_RODX_FLAG] = true;
 }
 
-function scheduleDeckInitialization(ctx: ScriptContext, studio: StudioRuntime): void {
+function scheduleDeckInitialization(ctx: ScriptContext): void {
   if (document.readyState === "loading") {
     ctx.listen(
       document,
       "DOMContentLoaded",
       () => {
         try {
-          initializeDeck(studio);
+          initializeDeck();
         } catch (error) {
           delete window[WINDOW_RODX_FLAG];
           console.error("[RodX bootstrap] deck", error);
@@ -55,7 +58,7 @@ function scheduleDeckInitialization(ctx: ScriptContext, studio: StudioRuntime): 
       { once: true },
     );
   } else {
-    initializeDeck(studio);
+    initializeDeck();
   }
 }
 
@@ -92,7 +95,8 @@ function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): v
 // ============================================================================
 // Funções Públicas (Pontos de Referência / Entrada)
 // ============================================================================
-export function startRodX(ctx: ScriptContext): StudioRuntime | undefined {
+export function startRodX(): StudioRuntime | undefined {
+  const ctx = useRuntime();
   if (hasRodXAlreadyStarted(window)) {
     return undefined;
   }
@@ -114,13 +118,11 @@ export function startRodX(ctx: ScriptContext): StudioRuntime | undefined {
   try {
     ui.pageStyle(tokens, { id: "rodx-design-tokens" });
     stage = "network";
-    const studio = initializeNetwork(ctx);
+    const studio = initializeNetwork();
     stage = "shared mount";
-    configureSharedMount((component, target) =>
-      ui.mountReact(createElement(StudioProvider, { runtime: studio }, component), target),
-    );
+    configureSharedMount((component, target) => ui.mountReact(component, target));
     stage = "deck";
-    scheduleDeckInitialization(ctx, studio);
+    scheduleDeckInitialization(ctx);
     return studio;
   } catch (error) {
     console.error("[RodX bootstrap]", stage, error);
@@ -130,8 +132,11 @@ export function startRodX(ctx: ScriptContext): StudioRuntime | undefined {
 }
 
 export default {
-  init(ctx: ScriptContext): void {
-    const studio = startRodX(ctx);
-    if (studio) registerStudioDockActions(ctx, studio);
+  init(): void {
+    const ctx = useRuntime();
+    const studio = startRodX();
+    if (studio) {
+      registerStudioDockActions(ctx, studio);
+    }
   },
 };

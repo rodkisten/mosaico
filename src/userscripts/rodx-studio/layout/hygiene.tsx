@@ -1,12 +1,8 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import GrokReplacementSVGIcon from "@/assets/icons/grok-replacement.svg?component";
-import {
-  DOM_SELECTORS,
-  NATIVE_X_SELECTORS,
-  COMPOSITE_SELECTORS,
-  RODX_SELECTORS,
-} from "@/selectors.js";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -68,7 +64,8 @@ export interface XInterfaceHygieneAPI {
 
 export type XInterfaceHygieneController = XInterfaceHygieneAPI | undefined;
 
-export function initializeDeckXInterfaceHygiene(Studio): XInterfaceHygieneController {
+export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
+  const Studio = useRuntime();
   const controller = (() => {
     // X frequently changes Grok action testids; its accessible name is
     // more stable than the generated CSS class and works in other locales.

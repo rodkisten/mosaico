@@ -7,6 +7,7 @@ import {
   type RuntimeStore,
 } from "@/runtime/broto/runtime-store.js";
 import type { ScriptContext } from "@/core/runtime.js";
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { readLegacyPageJSON } from "@/runtime/modular/features/legacy-storage.js";
 import { RUNTIME_LIMITS, STUDIO_RANGES } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
@@ -270,9 +271,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     if (!listeners.has(type)) {
       listeners.set(type, new Set());
     }
-    listeners.get(type)!.add(fn);
+    const listener = bindRuntimeCallback(fn, ctx);
+    listeners.get(type)!.add(listener);
     return () => {
-      listeners.get(type)?.delete(fn);
+      listeners.get(type)?.delete(listener);
     };
   }
 
@@ -327,7 +329,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     }
 
     jobs.set(id, {
-      fn,
+      fn: bindRuntimeCallback(fn, ctx),
       events,
       group,
       minMs,
@@ -649,7 +651,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     start,
     configure,
     diagnostics,
-    services: {},
+    services: ctx.services as StudioServices,
     ctx,
     runtimeStore,
     get menu(): StudioRuntime["menu"] {
@@ -665,14 +667,6 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   return runtime;
 }
 
-/**
- * @deprecated Temporary bridge for the generated lists/persistence subsystem.
- * Feature controllers and React components must use the instance passed by
- * bootstrap or StudioProvider instead. Remove with the lists factory cutover.
- */
-export let Studio: StudioRuntime;
-
 export function initializeOuterStudio(ctx: ScriptContext): StudioRuntime {
-  Studio = createStudioRuntime(ctx);
-  return Studio;
+  return createStudioRuntime(ctx);
 }

@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import styles, { css as filterCSS } from "@/userscripts/rodx-studio/ui/components.module.css";
 import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -8,7 +9,8 @@ import { state } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
-export function initializeDeckFeedFilters(Studio) {
+export function initializeDeckFeedFilters() {
+  const Studio = useRuntime();
   const controller = (() => {
     let host,
       shadow,

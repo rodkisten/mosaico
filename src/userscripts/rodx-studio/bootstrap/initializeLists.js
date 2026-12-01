@@ -1,4 +1,4 @@
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   initializeListsAPP,
   initializeListsDB_NAME,
@@ -297,5 +297,5 @@ export function initializeLists() {
 
 export function createListsModule() {
   initializeLists();
-  return Studio.services.lists;
+  return useRuntime().services.lists;
 }

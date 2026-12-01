@@ -64,16 +64,15 @@ import { initializeDeckXInterfaceHygiene } from "@/userscripts/rodx-studio/layou
 import { initializeDeckSearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
 import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-actions.tsx";
 
-function runInitializers(studio, ...initializers) {
+function runInitializers(...initializers) {
   for (const initialize of initializers) {
-    initialize(studio);
+    initialize();
   }
 }
 
-export function initializeDeck(studio) {
+export function initializeDeck() {
   // Cada fase mantém a ordem histórica de inicialização do Deck.
   runInitializers(
-    studio,
     // Configuração, estado e compilação.
     initializeDeckState,
 

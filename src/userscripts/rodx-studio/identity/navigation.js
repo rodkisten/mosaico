@@ -1,6 +1,6 @@
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import { RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { extractIdentity } from "./account.js";
 import { state } from "../state/deck.js";
 import { loadAccount } from "../storage/persistence.js";
@@ -15,7 +15,7 @@ export function tick() {
     initializeRoot();
   }
   const route = `${location.pathname}${location.search}`;
-  Studio.services.searchHistory?.currentRoute();
+  useRuntime().services.searchHistory?.currentRoute();
   if (route !== state.lastUrl) {
     state.lastUrl = route;
     // Never modify the native search box or install an overlay on it.
@@ -37,7 +37,10 @@ export function tick() {
     if (detected.key !== state.accountCandidate) {
       state.accountCandidate = detected.key;
       state.accountCandidateSince = now;
-      setTimeout(() => Studio.queue("identity.navigation"), RUNTIME_LIMITS.identityNavigation.tickDelayMs);
+      setTimeout(
+        () => useRuntime().queue("identity.navigation"),
+        RUNTIME_LIMITS.identityNavigation.tickDelayMs,
+      );
     }
     // A numeric ID is stable even while X is updating its desktop/mobile menu.
     // Fallback handles require a short stable interval to avoid stale-account reads.

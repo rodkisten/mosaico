@@ -1,9 +1,11 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { DEFAULT_SETTINGS } from "@/config/defaults.js";
 import { VISUAL_RANGES } from "@/config/runtime.js";
 
 export let state;
 
-export function initializeDeckState(Studio) {
+export function initializeDeckState() {
+  const Studio = useRuntime();
   state = Studio.slice("deck", {
     account: null,
     accountLabel: "",

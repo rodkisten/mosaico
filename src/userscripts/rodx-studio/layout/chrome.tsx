@@ -1,3 +1,4 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
@@ -77,7 +78,8 @@ export interface ScrollChromeAPI {
 
 export type ScrollChromeController = ScrollChromeAPI | undefined;
 
-export function initializeDeckScrollChrome(Studio): ScrollChromeController {
+export function initializeDeckScrollChrome(): ScrollChromeController {
+  const Studio = useRuntime();
   const controller = (() => {
     let portal: HTMLDivElement | undefined;
     let active: HTMLElement | null = null;

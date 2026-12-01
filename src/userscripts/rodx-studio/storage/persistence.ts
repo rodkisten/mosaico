@@ -1,7 +1,7 @@
 import { createGMStorage } from "../../../runtime/gm-storage.js";
 import { RODX_SELECTORS } from "../../../selectors.js";
 import { PREFIX, SORTS } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { normalizeLimit } from "../feeds/local-limits.js";
 import { copyFields, normalizeBlockTree } from "../search/blocks.js";
 import { QueryEngine, compileQuery } from "../search/query-compiler.js";
@@ -162,11 +162,11 @@ export async function loadAccount(identity) {
   const previousId = state.account?.startsWith("uid-") ? state.account : "";
   const keyId = identity.key;
   state.account = keyId || null;
-  Studio.state.account = state.account;
+  useRuntime().state.account = state.account;
   if (keyId) {
     state.lastIdentifiedAccount = keyId;
   }
-  void Studio.services.relay?.switchAccount(keyId || "");
+  void useRuntime().services.relay?.switchAccount(keyId || "");
   state.accountLabel = identity.label;
   state.accountSource = identity.source;
   state.searches = [];
@@ -278,9 +278,9 @@ export async function loadAccount(identity) {
       repaint();
     });
   }
-  await Studio.services.seen?.load(keyId);
+  await useRuntime().services.seen?.load(keyId);
   repaint();
-  void Studio.services.cloudSync?.onAccountLoaded(keyId, generation);
+  void useRuntime().services.cloudSync?.onAccountLoaded(keyId, generation);
 }
 
 export async function saveState() {
@@ -305,9 +305,9 @@ export async function saveState() {
     })),
     visual: state.visual,
     selectionList: state.selectionList.slice(0, 150),
-    relayPreferences: Studio.services.relay?.exportPreferences(),
-    studioDatabase: await Studio.services.lists?.exportDatabase(),
-    runtimePreferences: { ...Studio.config },
+    relayPreferences: useRuntime().services.relay?.exportPreferences(),
+    studioDatabase: await useRuntime().services.lists?.exportDatabase(),
+    runtimePreferences: { ...useRuntime().config },
   };
   // Persist a snapshot, and verify round-trip before reporting success.
   // Keep a local recovery copy if the GM bridge fails (common on iOS).
@@ -331,6 +331,6 @@ export async function saveState() {
       }
     });
   await state.pendingWrites;
-  Studio.services.cloudSync?.queueSnapshot(payload);
+  useRuntime().services.cloudSync?.queueSnapshot(payload);
   repaint();
 }
