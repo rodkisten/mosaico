@@ -47,14 +47,19 @@ function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
     return Promise.resolve();
   }
   return new Promise<void>((resolve, reject) => {
-    ctx.listen(document, "DOMContentLoaded", bindRuntimeCallback(() => {
-      try {
-        initializeDeck();
-        resolve();
-      } catch (error) {
-        reject(error);
-      }
-    }, ctx), { once: true });
+    ctx.listen(
+      document,
+      "DOMContentLoaded",
+      bindRuntimeCallback(() => {
+        try {
+          initializeDeck();
+          resolve();
+        } catch (error) {
+          reject(error);
+        }
+      }, ctx),
+      { once: true },
+    );
     ctx.onDispose(() => reject(new Error("RodX disposed before deck initialization")));
   });
 }
