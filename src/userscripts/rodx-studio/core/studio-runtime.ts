@@ -1,17 +1,18 @@
-import type { Signal } from "../../../runtime/broto/types.js";
-import type { Store } from "../../../runtime/broto/store.js";
+import type { Signal } from "@/runtime/broto/types.js";
+import type { Store } from "@/runtime/broto/store.js";
 import {
   createStoreFacade,
   createStoreSlice,
   getRuntimeStore,
   type RuntimeStore,
-} from "../../../runtime/broto/runtime-store.js";
-import type { ScriptContext } from "../../../core/runtime.js";
-import { readLegacyPageJSON } from "../../../runtime/modular/features/legacy-storage.js";
-import { RUNTIME_LIMITS, STUDIO_RANGES } from "../../../config/runtime.js";
-import { createDefaults } from "../../../config/defaults.js";
-import type { StudioConfig as DefaultStudioConfig } from "../../../config/defaults.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
+} from "@/runtime/broto/runtime-store.js";
+import type { ScriptContext } from "@/core/runtime.js";
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
+import { readLegacyPageJSON } from "@/runtime/modular/features/legacy-storage.js";
+import { RUNTIME_LIMITS, STUDIO_RANGES } from "@/config/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import type { StudioConfig as DefaultStudioConfig } from "@/config/defaults.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 
 // ============================================================================
 // Tipos e Interfaces
@@ -80,17 +81,71 @@ export interface DiagnosticInfo {
 }
 
 export interface StudioServices extends Record<string, unknown> {
-  lists?: ReturnType<typeof import("../lists/render.tsx").createListsService>;
-  listAccess?: ReturnType<typeof import("../lists/access.tsx").createListAccess>;
+  lists?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/render.tsx").createListsService>;
+  listAccess?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/access.tsx").createListAccess>;
   networkInspector?: {
     open(): void;
     close(): void;
     stats(): { entries: number; bytes: number; dropped: number };
   };
   deck?: {
-    open: typeof import("../ui/preferences.tsx").openPanel;
-    close: typeof import("../ui/preferences.tsx").closePanel;
+    open(view?: string): void;
+    close(): void;
   };
+  preferences?: {
+    open(): void;
+    filters(): void;
+  };
+  relay?: {
+    settingsHTML(): import("react").ReactNode;
+    [key: string]: any;
+  };
+  cloudSync?: {
+    configure(): Promise<void>;
+    onAccountLoaded(account: string, generation: number): Promise<void>;
+    queueSnapshot(payload: Record<string, unknown>): void;
+    recordHistory(account: string, entry: unknown): void;
+    [key: string]: any;
+  };
+  seen?: { flushSoon(): void; [key: string]: any };
+  searchHistory?: { [key: string]: any };
+  nativeQueryTags?: { [key: string]: any };
+  immersiveDownload?: { [key: string]: any };
+  xClientLists?: { [key: string]: any };
+  directLinks?: { scan(): void };
+  foreignTags?: { scan(root: ParentNode): void };
+  repost?: {
+    htmlView(): import("react").ReactNode;
+    onOpen(): void;
+    [key: string]: any;
+  };
+  scrollChrome?: { scan(): void };
+  interfaceHygiene?: { install(): void; scan(): void };
+  compactLayout?: { scan(): void };
+  profileLists?: { scan(): void };
+  viewportPlayback?: { scan(): void };
+  immersiveSwipe?: { scan(): void };
+  seekPreviews?: { scan(): void };
+  socialAppLinks?: { scan(): void };
+  nativeTranslation?: { scan(): void };
+  feedFilters?: {
+    scan(): void;
+    publish(): void;
+    scope(): string;
+    settings(): Record<string, unknown>;
+  };
+  videoExperience?: {
+    scan(): void;
+    enableAudio(video: HTMLVideoElement, audible: boolean): void;
+  };
+  playerPreference?: { scan(): void; needsRodX(): boolean };
+  videoTransport?: { scan(): void };
+  searchAnchors?: {
+    scan(): void;
+    nativeSearch(query: string, href?: string): Promise<void>;
+  };
+  resultEnhancer?: { scan(force?: boolean): void; syncTags(): void };
+  dragDock?: { attach(root: ShadowRoot): void };
 }
 
 export interface StudioRuntime {
@@ -111,7 +166,7 @@ export interface StudioRuntime {
   configure(patch: Partial<StudioConfig>): void;
   diagnostics(): DiagnosticInfo;
   services: StudioServices;
-  menu: ReturnType<typeof import("../bootstrap/network.ts").createStudioMenus>;
+  menu: ReturnType<typeof import("@/userscripts/rodx-studio/bootstrap/network.ts").createStudioMenus>;
   navigate(href: string): void;
   net?: {
     request(path: string, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
@@ -216,9 +271,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     if (!listeners.has(type)) {
       listeners.set(type, new Set());
     }
-    listeners.get(type)!.add(fn);
+    const listener = bindRuntimeCallback(fn, ctx);
+    listeners.get(type)!.add(listener);
     return () => {
-      listeners.get(type)?.delete(fn);
+      listeners.get(type)?.delete(listener);
     };
   }
 
@@ -273,7 +329,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     }
 
     jobs.set(id, {
-      fn,
+      fn: bindRuntimeCallback(fn, ctx),
       events,
       group,
       minMs,
@@ -595,7 +651,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     start,
     configure,
     diagnostics,
-    services: {},
+    services: ctx.services as StudioServices,
     ctx,
     runtimeStore,
     get menu(): StudioRuntime["menu"] {
@@ -611,12 +667,6 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   return runtime;
 }
 
-// ============================================================================
-// Singleton & Outer Studio Initializer
-// ============================================================================
-export let Studio: StudioRuntime;
-
 export function initializeOuterStudio(ctx: ScriptContext): StudioRuntime {
-  Studio = createStudioRuntime(ctx);
-  return Studio;
+  return createStudioRuntime(ctx);
 }

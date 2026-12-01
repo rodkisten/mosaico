@@ -1,16 +1,15 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { NATIVE_X_SELECTORS } from "../../../selectors.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { NativeQueryTags } from "../search/native-tags.js";
-import { QueryEngine } from "../search/query-compiler.js";
-import { state } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { showRodxToast } from "./runtime.tsx";
-
-export let SelectionPopover;
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { NATIVE_X_SELECTORS } from "@/selectors.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { QueryEngine } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckSelectionPopover() {
-  SelectionPopover = (() => {
+  const Studio = useRuntime();
+  const controller = (() => {
     let picked = "",
       node = null,
       last = 0;
@@ -96,9 +95,9 @@ export function initializeDeckSelectionPopover() {
             }
             showRodxToast("Seleção guardada nesta conta.");
           } else if (term.startsWith("#")) {
-            NativeQueryTags.modify(term, act === "exclude" ? "exclude" : "add");
+            Studio.services.nativeQueryTags?.modify(term, act === "exclude" ? "exclude" : "add");
           } else {
-            const raw = NativeQueryTags.current();
+            const raw = Studio.services.nativeQueryTags?.current() || "";
             const without = raw.trim();
             let changed;
             try {
@@ -109,7 +108,7 @@ export function initializeDeckSelectionPopover() {
             }
             const native = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
             if (native) {
-              NativeQueryTags.write(QueryEngine.normalized(changed));
+              Studio.services.nativeQueryTags?.write(QueryEngine.normalized(changed));
             } else {
               showRodxToast("Abra a busca para adicionar a palavra.");
             }
@@ -170,4 +169,5 @@ export function initializeDeckSelectionPopover() {
       close,
     });
   })();
+  return controller;
 }

@@ -1,10 +1,10 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens
@@ -78,10 +78,9 @@ export interface ScrollChromeAPI {
 
 export type ScrollChromeController = ScrollChromeAPI | undefined;
 
-export let ScrollChrome: ScrollChromeController;
-
-export function initializeDeckScrollChrome(): void {
-  ScrollChrome = (() => {
+export function initializeDeckScrollChrome(): ScrollChromeController {
+  const Studio = useRuntime();
+  const controller = (() => {
     let portal: HTMLDivElement | undefined;
     let active: HTMLElement | null = null;
     let previousY = 0;
@@ -432,4 +431,6 @@ export function initializeDeckScrollChrome(): void {
       scan,
     });
   })();
+  Studio.services.scrollChrome = controller;
+  return controller;
 }

@@ -1,9 +1,9 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { Studio } from "../core/studio-runtime.js";
-import { state } from "../state/deck.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-seek-preview-1.css?inline";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-seek-preview-1.css?inline";
 export function createSeekPreviews(Studio, getOptions) {
   const entries = new Map(),
     sources = Studio.state.mediaSources || (Studio.state.mediaSources = new Map());
@@ -244,7 +244,10 @@ export function createSeekPreviews(Studio, getOptions) {
       }
       const time = Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * video.duration;
       clearTimeout(timer);
-      timer = window.setTimeout(() => void capture(item, time), RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs);
+      timer = window.setTimeout(
+        () => void capture(item, time),
+        RUNTIME_LIMITS.mediaSeekPreview.attachDelayMs,
+      );
     };
     slider.addEventListener("pointerdown", schedule, {
       passive: true,
@@ -308,8 +311,9 @@ export function createSeekPreviews(Studio, getOptions) {
   };
 }
 
-export let SeekPreviews;
-
 export function initializeDeckSeekPreviews() {
-  SeekPreviews = createSeekPreviews(Studio, () => state.visual);
+  const Studio = useRuntime();
+  const controller = createSeekPreviews(Studio, () => state.visual);
+  Studio.services.seekPreviews = controller;
+  return controller;
 }

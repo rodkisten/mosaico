@@ -1,14 +1,14 @@
-import { createHttpClient } from "../../../runtime/http-client.js";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { createHttpClient } from "@/runtime/http-client.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
 const http = createHttpClient({ ttlMs: 24 * 60 * 60_000 });
 
-export let ForeignTags;
-
 export function initializeDeckForeignTags() {
-  ForeignTags = (() => {
+  const Studio = useRuntime();
+  const foreignTags = (() => {
     const cache = new Map<any, any>(),
       waiting = new Map<any, any>();
     let active = 0,
@@ -38,10 +38,9 @@ export function initializeDeckForeignTags() {
         languageAllowed.has(lang) ||
         !translated ||
         translated.toLocaleLowerCase() === text.toLocaleLowerCase()
-      )
-        {
-return null;
-}
+      ) {
+        return null;
+      }
       return {
         translation: translated,
         lang,
@@ -54,10 +53,9 @@ return null;
           String(item.dataset.tag || "")
             .replace(/^#/, "")
             .toLocaleLowerCase() !== key
-        )
-          {
-continue;
-}
+        ) {
+          continue;
+        }
         item.querySelector<HTMLElement>(RODX_SELECTORS.tagTranslation)?.remove();
         // All hashtag actions live in OUR tray. Keep original tags visible here;
         // only add parenthesized translation for languages outside PT/ES/EN.
@@ -73,8 +71,8 @@ continue;
     };
     function scan(tray) {
       if (!state.visual.translateForeignTags) {
-return;
-}
+        return;
+      }
       for (const item of tray.querySelectorAll(RODX_SELECTORS.hashtagItems)) {
         const key = String(item.dataset.tag || "")
           .replace(/^#/, "")
@@ -90,16 +88,16 @@ return;
         // Keep both + and minus available even before optional translation resolves.
         item.hidden = false;
         if (waiting.has(key) || active >= 2 || started >= MAX) {
-continue;
-}
+          continue;
+        }
         active++;
         started++;
         const promise = translate(item.dataset.tag)
           .then((value) => {
             cache.set(key, value);
             if (cache.size > 450) {
-cache.delete(cache.keys().next().value);
-}
+              cache.delete(cache.keys().next().value);
+            }
             apply(key);
           })
           .catch(() => {
@@ -119,4 +117,6 @@ cache.delete(cache.keys().next().value);
       scan,
     });
   })();
+  Studio.services.foreignTags = foreignTags;
+  return foreignTags;
 }

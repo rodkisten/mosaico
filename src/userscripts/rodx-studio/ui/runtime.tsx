@@ -115,7 +115,7 @@ type ToastState = { message: string; kind: ToastKind };
 let toastHost: HTMLDivElement | undefined;
 let toastContainer: HTMLDivElement | undefined;
 let currentToast: ToastState = { message: "", kind: "info" };
-export let rodxToastTimer: ReturnType<typeof setTimeout> | undefined;
+let rodxToastTimer: ReturnType<typeof setTimeout> | undefined;
 
 export function initializeDeckRodxToastTimer() {
   disposeRodxToast();

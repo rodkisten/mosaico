@@ -1,12 +1,13 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { mountView, disposeView } from "../ui/runtime.tsx";
-import VolumeMutedIcon from "../../../assets/icons/volume-muted.svg?component";
-import VolumeOnIcon from "../../../assets/icons/volume-on.svg?component";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import transportCSS from "../../../styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
-import styles, { css } from "../ui/components.module.css";
-import { Studio } from "../core/studio-runtime.js";
-import { VideoExperience } from "./playback.js";
+import { mountView, disposeView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import VolumeMutedIcon from "@/assets/icons/volume-muted.svg?component";
+import VolumeOnIcon from "@/assets/icons/volume-on.svg?component";
+import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import transportCSS from "@/styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
+import styles, { css } from "@/userscripts/rodx-studio/ui/components.module.css";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
 export interface VideoControlsProps {
   video: HTMLVideoElement;
@@ -65,7 +66,7 @@ function getSeekableDuration(video: HTMLVideoElement): number {
   return 0;
 }
 
-function ensureTransportStyles(): void {
+function ensureTransportStyles(Studio: StudioRuntime): void {
   if (document.getElementById(TRANSPORT_STYLE_ID)) {
     return;
   }
@@ -73,6 +74,7 @@ function ensureTransportStyles(): void {
 }
 
 export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
+  const Studio = useStudioRuntime();
   const [playback, setPlayback] = useState<PlaybackSnapshot>(() => ({
     duration: 0,
     time: 0,
@@ -106,7 +108,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
   }, [video]);
 
   useEffect(() => {
-    ensureTransportStyles();
+    ensureTransportStyles(Studio);
     const controller = new AbortController();
 
     for (const eventName of VIDEO_SYNC_EVENTS) {
@@ -117,7 +119,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     return () => {
       controller.abort();
     };
-  }, [video, sync]);
+  }, [Studio, video, sync]);
 
   const startSeek = useCallback(() => {
     scrubbingRef.current = true;
@@ -172,7 +174,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.preventDefault();
       const shouldEnable = video.muted || video.volume === 0;
-      VideoExperience.enableAudio(video, shouldEnable);
+      Studio.services.videoExperience?.enableAudio(video, shouldEnable);
       sync();
     },
     [video, sync],
@@ -240,9 +242,8 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
   );
 };
 
-export let VideoTransport: VideoTransportController;
-
 export function initializeDeckVideoTransport(): VideoTransportController {
+  const Studio = useRuntime();
   const installed = new Map<HTMLVideoElement, HTMLElement>();
 
   Studio.ctx?.onDispose(() => {
@@ -252,9 +253,9 @@ export function initializeDeckVideoTransport(): VideoTransportController {
     }
     installed.clear();
   });
-  VideoTransport = Object.freeze({
+  const controller = Object.freeze({
     scan(): void {
-      ensureTransportStyles();
+      ensureTransportStyles(Studio);
       for (const [video, host] of installed) {
         if (!video.isConnected || !host.isConnected) {
           disposeView(host);
@@ -296,5 +297,6 @@ export function initializeDeckVideoTransport(): VideoTransportController {
     },
   });
 
-  return VideoTransport;
+  Studio.services.videoTransport = controller;
+  return controller;
 }

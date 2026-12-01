@@ -1,14 +1,16 @@
-import { applyComponentStyle } from "../../../core/css.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
-import { FeedFilters } from "../feeds/filters.tsx";
-import { extractIdentity } from "../identity/account.js";
-import { PlayerPreference } from "../media/player.tsx";
-import { VideoTransport } from "../media/transport.tsx";
-import { actionForSearch, captureCurrent, getPreviewQuery, newDraft, saveDraft } from "../search/actions.js";
-import { compactBlockTree } from "../search/block-editing.js";
-import { findBlockNode, normalizeBlockTree } from "../search/blocks.js";
-import { NativeQueryTags } from "../search/native-tags.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
+import {
+  actionForSearch,
+  captureCurrent,
+  getPreviewQuery,
+  newDraft,
+  saveDraft,
+} from "@/userscripts/rodx-studio/search/actions.js";
+import { compactBlockTree } from "@/userscripts/rodx-studio/search/block-editing.js";
+import { findBlockNode, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
 import {
   applyRawBlocks,
   chipAction,
@@ -17,18 +19,13 @@ import {
   insertPreset,
   savePreset,
   toggleBlockOperator,
-} from "../search/presets.js";
-import { QueryEngine, hrefFor } from "../search/query-compiler.js";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { loadAccount, saveState } from "../storage/persistence.js";
-import { exportJSON, importJSON } from "../storage/backup.tsx";
-import { CloudSync } from "../sync/cloud.js";
-import { Relay } from "../telegram/relay.tsx";
-import { ResultEnhancer } from "../tweets/enhancer.tsx";
-import { XRepost } from "../tweets/publisher.tsx";
-import { repaint } from "./dock.tsx";
-import { openPanel } from "./preferences.tsx";
+} from "@/userscripts/rodx-studio/search/presets.js";
+import { QueryEngine, hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { loadAccount, saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { exportJSON, importJSON } from "@/userscripts/rodx-studio/storage/backup.tsx";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import {
   addChips,
   displayPreview,
@@ -38,22 +35,23 @@ import {
   renderBlockEditor,
   renderRoot,
   validateRawWorkbench,
-} from "./search-workbench.tsx";
-import { showRodxToast } from "./runtime.tsx";
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export async function performAction(action, id = "") {
+  const Studio = useRuntime();
   switch (action) {
     case "lists-studio":
-      return Studio.services.lists?.open();
+      return useRuntime().services.lists?.open();
     case "runtime-apply": {
       const root = state.rootShadow;
       const modules = {
-        ...Studio.config.modules,
+        ...useRuntime().config.modules,
       };
       root
         .querySelectorAll(RODX_SELECTORS.studioModuleSetting)
         .forEach((input) => (modules[input.dataset.studioModule] = input.checked));
-      Studio.configure({
+      useRuntime().configure({
         modules,
         budgetMs: Number(root.querySelector(RODX_SELECTORS.studioBudgetSetting).value),
         scanDelayMs: Number(root.querySelector(RODX_SELECTORS.studioDelaySetting).value),
@@ -63,28 +61,28 @@ export async function performAction(action, id = "") {
       return;
     }
     case "runtime-diagnostics": {
-      const data = JSON.stringify(Studio.diagnostics(), null, 2);
+      const data = JSON.stringify(useRuntime().diagnostics(), null, 2);
       await navigator.clipboard.writeText(data);
       showRodxToast("Diagnóstico copiado (sem tokens ou pesquisas).");
       return;
     }
     case "open":
-      return openPanel("saved");
+      return useRuntime().services.deck?.open("saved");
     case "close":
       state.open = false;
       return renderRoot();
     case "view-saved":
-      return openPanel("saved");
+      return useRuntime().services.deck?.open("saved");
     case "view-editor":
-      return openPanel("editor");
+      return useRuntime().services.deck?.open("editor");
     case "view-presets":
-      return openPanel("presets");
+      return useRuntime().services.deck?.open("presets");
     case "view-data":
-      return openPanel("data");
+      return useRuntime().services.deck?.open("data");
     case "view-relay":
-      return openPanel("relay");
+      return useRuntime().services.deck?.open("relay");
     case "view-xrepost":
-      return openPanel("xrepost");
+      return useRuntime().services.deck?.open("xrepost");
     case "xrepost-refresh":
     case "xrepost-next":
     case "xrepost-tab":
@@ -93,22 +91,22 @@ export async function performAction(action, id = "") {
     case "xrepost-delay":
     case "xrepost-copy":
     case "xrepost-save":
-      return XRepost.action(action, id);
+      return useRuntime().services.repost?.action(action, id);
     case "view-network":
       state.open = false;
       renderRoot();
       queueMicrotask(() => Studio.services.networkInspector?.open());
       return;
     case "view-visual":
-      return openPanel("visual");
+      return useRuntime().services.deck?.open("visual");
     case "cloud-configure":
-      return CloudSync.configure();
+      return useRuntime().services.cloudSync?.configure();
     case "relay-save":
     case "relay-health":
     case "relay-refresh":
     case "relay-cancel":
     case "relay-force":
-      return await Relay.action(action);
+      return await useRuntime().services.relay?.action(action);
     case "new":
       return newDraft();
     case "capture":
@@ -278,12 +276,15 @@ export function onClick(event) {
         void saveState().catch((e) => showRodxToast(e.message, "error"));
         renderRoot();
       } else if (term.startsWith("#")) {
-        NativeQueryTags.modify(term, selectionButton.dataset.act === "selection-exclude" ? "exclude" : "add");
+        useRuntime().services.nativeQueryTags?.modify(
+          term,
+          selectionButton.dataset.act === "selection-exclude" ? "exclude" : "add",
+        );
       } else {
-        const old = NativeQueryTags.current(),
+        const old = useRuntime().services.nativeQueryTags?.current() || "",
           mode = selectionButton.dataset.act === "selection-exclude";
         const updated = QueryEngine.termChange(old, term, mode ? "exclude" : "add");
-        if (!NativeQueryTags.write(updated)) {
+        if (!useRuntime().services.nativeQueryTags?.write(updated)) {
           showRodxToast("Abra a busca nativa do X.");
         }
       }
@@ -308,17 +309,15 @@ export function onClick(event) {
     renderRoot();
     return;
   }
-  Promise.resolve()
-    .then(() => performAction(el.dataset.act, el.dataset.id))
-    .catch((err) => {
-      console.error("[RodX]", err);
-      state.message = err?.message || String(err);
-      if (["save", "preset-save", "preset-save-new"].includes(el.dataset.act)) {
-        state.saveError = state.message;
-      }
-      state.open = true;
-      renderRoot();
-    });
+  void performAction(el.dataset.act, el.dataset.id).catch((err) => {
+    console.error("[RodX]", err);
+    state.message = err?.message || String(err);
+    if (["save", "preset-save", "preset-save-new"].includes(el.dataset.act)) {
+      state.saveError = state.message;
+    }
+    state.open = true;
+    renderRoot();
+  });
 }
 
 export function onFieldChange(event) {
@@ -354,14 +353,14 @@ export function onFieldChange(event) {
         renderRoot();
       });
     }
-    if (name === "playerMode" && Studio.enabled("media")) {
-      PlayerPreference.scan();
-      if (PlayerPreference.needsRodX()) {
-        VideoTransport.scan();
+    if (name === "playerMode" && useRuntime().enabled("media")) {
+      useRuntime().services.playerPreference?.scan();
+      if (useRuntime().services.playerPreference?.needsRodX()) {
+        useRuntime().services.videoTransport?.scan();
       }
     }
-    FeedFilters.publish();
-    ResultEnhancer.scan(true);
+    useRuntime().services.feedFilters?.publish();
+    useRuntime().services.resultEnhancer?.scan(true);
     return;
   }
   if (!state.draft) {

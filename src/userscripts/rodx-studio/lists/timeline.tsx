@@ -1,8 +1,8 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-lists-timeline-1.css?inline";
-import extractedCSS2 from "../../../styles/extracted/userscripts-rodx-studio-lists-timeline-2.css?inline";
-import { Studio } from "../core/studio-runtime.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-timeline-1.css?inline";
+import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-lists-timeline-2.css?inline";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   bottomCursor,
   csrfCookie,
@@ -12,8 +12,8 @@ import {
   responseListId,
   sessionAuth,
   templateRequest,
-} from "./graphql.js";
-import { toggle } from "./quick-picker.tsx";
+} from "@/userscripts/rodx-studio/lists/graphql.js";
+import { toggle } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   APP,
   LIST_PRESETS_KEY,
@@ -33,13 +33,13 @@ import {
   timeText,
   validHandle,
   validListId,
-} from "./render.tsx";
-import { shadow } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
+import { shadow } from "@/userscripts/rodx-studio/lists/client.js";
 
 export let timeline;
 
 export function initializeListsTimeline() {
-  timeline = Studio.slice("listTimeline", {
+  timeline = useRuntime().slice("listTimeline", {
     listId: "",
     query: "",
     queryKey: "",
@@ -500,7 +500,7 @@ export function timelineRequest(mode, id, query, cursor = "") {
   const tmpl = requestTemplates[op];
   if (!tmpl || tmpl.method !== "GET") {
     throw new Error(
-      `Ainda não observei ${op}. Abra uma vez a ${mode === "search" ? "busca nativa" : "lista"} normalmente no X; depois use Timeline Studio.`,
+      `Ainda não observei ${op}. Abra uma vez a ${mode === "search" ? "busca nativa" : "lista"} normalmente no X; depois use Timeline useRuntime().`,
     );
   }
   let existing = {};

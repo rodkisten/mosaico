@@ -1,21 +1,31 @@
-import { componentClasses } from "./client.js";
-import { classNames } from "../ui/primitives.js";
+import { componentClasses } from "@/userscripts/rodx-studio/lists/client.js";
+import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
 const cx = (value: string) => classNames(componentClasses, value);
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { createDefaults } from "../../../config/defaults.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
-import { attachMemberPickers, captureMembers, captureVisibleLists, drawHomeBar } from "./dom-capture.tsx";
-import { refreshListName, scheduleNameRefresh, showListNameDialog, tryAutoRead } from "./graphql.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import {
+  attachMemberPickers,
+  captureMembers,
+  captureVisibleLists,
+  drawHomeBar,
+} from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
+import {
+  refreshListName,
+  scheduleNameRefresh,
+  showListNameDialog,
+  tryAutoRead,
+} from "@/userscripts/rodx-studio/lists/graphql.js";
 import {
   addMemberInternal,
   disableRepostsInternal,
   followInternal,
   reserveWrite,
   resolveUserId,
-} from "./queue.tsx";
+} from "@/userscripts/rodx-studio/lists/queue.tsx";
 import {
   body,
   closeQuickPicker,
@@ -33,15 +43,15 @@ import {
   refreshQuickPickerIfOpen,
   tabArea,
   toggle,
-} from "./quick-picker.tsx";
-import { studioListIndex } from "./access.tsx";
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
+import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import {
   ensureEmbeddedTimeline,
   removeEmbeddedTimeline,
   renderTimelineCards,
   timeline,
-} from "./timeline.tsx";
-import { host, scheduleRefresh, shadow } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/timeline.tsx";
+import { host, scheduleRefresh, shadow } from "@/userscripts/rodx-studio/lists/client.js";
 
 export let APP;
 
@@ -230,7 +240,7 @@ export function initializeListsIsListPage() {
 export let listUrl;
 
 export function initializeListsListUrl() {
-  listUrl = (id) => `${location.origin}${studioListIndex(Studio)}/${encodeURIComponent(id)}`;
+  listUrl = (id) => `${location.origin}${studioListIndex(useRuntime())}/${encodeURIComponent(id)}`;
 }
 
 export let validListId;
@@ -269,7 +279,7 @@ export function initializeListsLoadJSON() {
 export let settings;
 
 export function initializeListsSettings() {
-  settings = Studio.slice("listSettings", {
+  settings = useRuntime().slice("listSettings", {
     ...DEFAULTS,
     ...loadJSON(SETTINGS_KEY, {}),
   });
@@ -278,7 +288,7 @@ export function initializeListsSettings() {
 export let listPresets;
 
 export function initializeListsListPresets() {
-  listPresets = Studio.slice("listPresets", loadJSON(LIST_PRESETS_KEY, {}));
+  listPresets = useRuntime().slice("listPresets", loadJSON(LIST_PRESETS_KEY, {}));
 }
 
 export function applyListPreset(id) {
@@ -314,19 +324,19 @@ export function initializeListsSaveSettings() {
   saveSettings = ({ publish = true } = {}) => {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     if (publish) {
-      Studio.emit("lists:settings", {
+      useRuntime().emit("lists:settings", {
         id: routeListId() || state.listId,
         settings,
       });
     }
-    Studio.invalidate("state");
+    useRuntime().invalidate("state");
   };
 }
 
 export let state;
 
 export function initializeListsState() {
-  state = Studio.slice("lists", {
+  state = useRuntime().slice("lists", {
     visible: false,
     tab: "listas",
     listId: routeListId() || settings.lastListId,
@@ -379,11 +389,11 @@ export function initializeRodX_lists_42() {
 }
 
 export function halfLifeMs() {
-  return Math.max(1, Math.min(180, Number(Studio.config.frecencyHalfLifeDays) || 14)) * 86400000;
+  return Math.max(1, Math.min(180, Number(useRuntime().config.frecencyHalfLifeDays) || 14)) * 86400000;
 }
 
 export function usageAccount() {
-  return String(Studio.state.account || "local-unknown");
+  return String(useRuntime().state.account || "local-unknown");
 }
 
 export function statsForAccount() {
@@ -446,7 +456,7 @@ export function markListUsed(id, operationId) {
   listUsage.lastId = String(id);
   listUsage.stats = account.stats;
   localStorage.setItem(LIST_USAGE_KEY, JSON.stringify(listUsage));
-  Studio.emit("database:dirty");
+  useRuntime().emit("database:dirty");
   return true;
 }
 
@@ -558,7 +568,7 @@ export async function dbOp(store, mode, operation) {
     }
     tx.oncomplete = () => {
       if (mode === "readwrite") {
-        Studio.emit("database:dirty");
+        useRuntime().emit("database:dirty");
       }
       resolve(result);
     };
@@ -595,7 +605,7 @@ export async function putMany(store, values) {
     const obj = tx.objectStore(store);
     values.forEach((v) => obj.put(v));
     tx.oncomplete = () => {
-      Studio.emit("database:dirty");
+      useRuntime().emit("database:dirty");
       resolve(undefined);
     };
     tx.onerror = () => reject(tx.error);
@@ -848,9 +858,9 @@ export async function writeListRecord(id, patch: Record<string, any> = {}) {
       discoveredAt: old?.discoveredAt || now(),
       syncedAt: now(),
     });
-    Studio.emit("lists:changed", { id, alias });
-    Studio.emit("lists:names-ready");
-    Studio.emit("database:dirty");
+    useRuntime().emit("lists:changed", { id, alias });
+    useRuntime().emit("lists:names-ready");
+    useRuntime().emit("database:dirty");
     return true;
   }
   const oldName = cleanListName(old?.name);
@@ -903,7 +913,7 @@ export async function writeListRecord(id, patch: Record<string, any> = {}) {
     return false;
   }
   await put("lists", next);
-  Studio.emit("lists:changed", next);
+  useRuntime().emit("lists:changed", next);
   return true;
 }
 
@@ -942,7 +952,7 @@ export async function refresh() {
       render();
     }
     drawHomeBar();
-    Studio.emit("lists:names-ready");
+    useRuntime().emit("lists:names-ready");
     refreshQuickPickerIfOpen();
   } catch (error) {
     notice(`Banco local indisponível: ${error.message}`, "error");
@@ -1664,12 +1674,12 @@ export function renderBackup() {
 
 export function readQueue() {
   const value = loadJSON(QUEUE_KEY, null);
-  Studio.state.listQueue = value;
+  useRuntime().state.listQueue = value;
   return value;
 }
 
 export function saveQueue(queue) {
-  Studio.state.listQueue = queue;
+  useRuntime().state.listQueue = queue;
   localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
   render();
 }
@@ -1825,7 +1835,7 @@ export function drawListToolbar() {
     removeEmbeddedTimeline();
     return;
   }
-  if (!Studio.enabled("customTimeline") || !listPresets[id]?.customTimeline) {
+  if (!useRuntime().enabled("customTimeline") || !listPresets[id]?.customTimeline) {
     listToolbar?.remove();
     listToolbar = null;
     removeEmbeddedTimeline();
@@ -1906,14 +1916,14 @@ export async function scan() {
 }
 
 export function initializeRodX_lists_234() {
-  Studio.register("lists.repository", scan, {
+  useRuntime().register("lists.repository", scan, {
     group: "lists",
     minMs: RUNTIME_LIMITS.listsRender.repositoryScanIntervalMs,
   });
 }
 
 export function initializeRodX_lists_235() {
-  Studio.register(
+  useRuntime().register(
     "lists.metadata",
     () => {
       if (settings.autoSyncApi) {
@@ -2055,7 +2065,7 @@ export function createListsService() {
         ? (settings.homeAll
             ? state.lists
             : state.lists.filter((x) => (settings.homeIds || []).includes(x.id))
-          ).slice(0, Studio.config.homeListLimit)
+          ).slice(0, useRuntime().config.homeListLimit)
         : [],
     displayName: displayListName,
     refreshName: refreshListName,
@@ -2066,12 +2076,12 @@ export function createListsService() {
 }
 
 export function initializeRodX_lists_236() {
-  Studio.services.lists = createListsService();
+  useRuntime().services.lists = createListsService();
 }
 
 export function initializeRodX_lists_237() {
   if (document.head) {
-    new MutationObserver(() => Studio.queue("lists.repository")).observe(document.head, {
+    new MutationObserver(() => useRuntime().queue("lists.repository")).observe(document.head, {
       childList: true,
       subtree: true,
       characterData: true,
@@ -2094,7 +2104,7 @@ export function initializeRodX_lists_240() {
     .then(async () => {
       await migrateManualAliases();
       await refresh();
-      Studio.invalidate("state");
+      useRuntime().invalidate("state");
       const queued = readQueue();
       if (queued?.status === "running") {
         queued.status = "paused";
@@ -2106,5 +2116,5 @@ export function initializeRodX_lists_240() {
 }
 
 export function initializeRodX_lists_241() {
-  return Studio.services.lists;
+  return useRuntime().services.lists;
 }

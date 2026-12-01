@@ -1,16 +1,13 @@
-import { createGMStorage } from "../../../runtime/gm-storage.js";
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { PREFIX, SORTS } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
-import { normalizeLimit } from "../feeds/local-limits.js";
-import { copyFields, normalizeBlockTree } from "../search/blocks.js";
-import { QueryEngine, compileQuery } from "../search/query-compiler.js";
-import { uid } from "../shared/text.js";
-import { state, normalizeVisual } from "../state/deck.js";
-import { CloudSync } from "../sync/cloud.js";
-import { Relay } from "../telegram/relay.tsx";
-import { Seen } from "../tweets/seen.js";
-import { repaint } from "../ui/dock.tsx";
+import { createGMStorage } from "@/runtime/gm-storage.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { PREFIX, SORTS } from "@/userscripts/rodx-studio/config/search.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { normalizeLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { copyFields, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
+import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { uid } from "@/userscripts/rodx-studio/shared/text.js";
+import { state, normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 
 type ChangeListener = (key: string, previous: unknown, value: unknown, remote: boolean) => void;
 declare const GM_addValueChangeListener: undefined | ((key: string, listener: ChangeListener) => number);
@@ -165,11 +162,11 @@ export async function loadAccount(identity) {
   const previousId = state.account?.startsWith("uid-") ? state.account : "";
   const keyId = identity.key;
   state.account = keyId || null;
-  Studio.state.account = state.account;
+  useRuntime().state.account = state.account;
   if (keyId) {
     state.lastIdentifiedAccount = keyId;
   }
-  void Relay.switchAccount(keyId || "");
+  void useRuntime().services.relay?.switchAccount(keyId || "");
   state.accountLabel = identity.label;
   state.accountSource = identity.source;
   state.searches = [];
@@ -281,9 +278,9 @@ export async function loadAccount(identity) {
       repaint();
     });
   }
-  await Seen.load(keyId);
+  await useRuntime().services.seen?.load(keyId);
   repaint();
-  void CloudSync.onAccountLoaded(keyId, generation);
+  void useRuntime().services.cloudSync?.onAccountLoaded(keyId, generation);
 }
 
 export async function saveState() {
@@ -308,9 +305,9 @@ export async function saveState() {
     })),
     visual: state.visual,
     selectionList: state.selectionList.slice(0, 150),
-    relayPreferences: Relay.exportPreferences(),
-    studioDatabase: await Studio.services.lists?.exportDatabase(),
-    runtimePreferences: { ...Studio.config },
+    relayPreferences: useRuntime().services.relay?.exportPreferences(),
+    studioDatabase: await useRuntime().services.lists?.exportDatabase(),
+    runtimePreferences: { ...useRuntime().config },
   };
   // Persist a snapshot, and verify round-trip before reporting success.
   // Keep a local recovery copy if the GM bridge fails (common on iOS).
@@ -334,6 +331,6 @@ export async function saveState() {
       }
     });
   await state.pendingWrites;
-  CloudSync.queueSnapshot(payload);
+  useRuntime().services.cloudSync?.queueSnapshot(payload);
   repaint();
 }

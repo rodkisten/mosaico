@@ -1,8 +1,8 @@
-import { applyComponentStyle } from "../../../core/css.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-layout-tweets-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-tweets-1.css?inline";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens
@@ -97,10 +97,9 @@ export interface CompactLayoutAPI {
 
 export type CompactLayoutController = CompactLayoutAPI | undefined;
 
-export let CompactLayout: CompactLayoutController;
-
-export function initializeDeckCompactLayout(): void {
-  CompactLayout = (() => {
+export function initializeDeckCompactLayout(): CompactLayoutController {
+  const Studio = useRuntime();
+  const controller = (() => {
     let last = 0;
     let profileKey = "";
     const marked = new Set<HTMLElement>();
@@ -581,4 +580,6 @@ export function initializeDeckCompactLayout(): void {
       scan,
     });
   })();
+  Studio.services.compactLayout = controller;
+  return controller;
 }

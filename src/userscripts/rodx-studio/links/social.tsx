@@ -1,13 +1,13 @@
-import TelegramIcon from "../../../assets/icons/social-telegram.svg?component";
-import WhatsappIcon from "../../../assets/icons/social-whatsapp.svg?component";
-import InstagramIcon from "../../../assets/icons/social-instagram.svg?component";
-import { mountView } from "../ui/runtime.tsx";
-import { RODX_SELECTORS, COMPOSITE_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-links-social-1.css?inline";
-export let SocialAppLinks;
-
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import TelegramIcon from "@/assets/icons/social-telegram.svg?component";
+import WhatsappIcon from "@/assets/icons/social-whatsapp.svg?component";
+import InstagramIcon from "@/assets/icons/social-instagram.svg?component";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RODX_SELECTORS, COMPOSITE_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-links-social-1.css?inline";
 export function initializeDeckSocialAppLinks() {
-  SocialAppLinks = (() => {
+  const Studio = useRuntime();
+  const controller = (() => {
     let styled = false;
     function identify(raw) {
       try {
@@ -132,4 +132,6 @@ export function initializeDeckSocialAppLinks() {
       identify,
     });
   })();
+  Studio.services.socialAppLinks = controller;
+  return controller;
 }

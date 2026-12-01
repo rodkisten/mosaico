@@ -1,10 +1,10 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
-import { scheduleNameRefresh, syncListMembersApi } from "./graphql.js";
-import { discoverListNames } from "./client.js";
-import { notice, openQuickPicker, quickToast } from "./quick-picker.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { scheduleNameRefresh, syncListMembersApi } from "@/userscripts/rodx-studio/lists/graphql.js";
+import { discoverListNames } from "@/userscripts/rodx-studio/lists/client.js";
+import { notice, openQuickPicker, quickToast } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   LIST_URL_RE,
   cleanListName,
@@ -23,11 +23,11 @@ import {
   upsertList,
   validHandle,
   validListId,
-} from "./render.tsx";
-import { host, scheduleRefresh } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
+import { host, scheduleRefresh } from "@/userscripts/rodx-studio/lists/client.js";
 
 export function drawHomeBar() {
-  Studio.emit("lists:dock");
+  useRuntime().emit("lists:dock");
 }
 
 export let captureRunning;
@@ -118,7 +118,7 @@ export async function captureVisibleLists() {
     if (needsRetry && !nameRetry) {
       nameRetry = setTimeout(() => {
         nameRetry = null;
-        Studio.queue("lists.repository");
+        useRuntime().queue("lists.repository");
       }, RUNTIME_LIMITS.listsDomCapture.captureVisibleListsDelayMs);
     }
     if (ids.size) {

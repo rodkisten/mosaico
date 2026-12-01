@@ -1,18 +1,16 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { applyComponentStyle } from "../../../core/css.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-lists-profile-1.css?inline";
-import { VERSION } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
-import { XClientLists } from "./client.js";
-import { studioListIndex } from "./access.tsx";
-import { state } from "../state/deck.js";
-import { showRodxToast } from "../ui/runtime.tsx";
-
-export let ProfileLists;
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { applyComponentStyle } from "@/core/css.js";
+import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-profile-1.css?inline";
+import { VERSION } from "@/userscripts/rodx-studio/config/search.js";
+import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckProfileLists() {
-  ProfileLists = (() => {
+  const Studio = useRuntime();
+  const controller = (() => {
     const cache = new Map<any, any>();
     let handle = "",
       account = "",
@@ -217,7 +215,7 @@ export function initializeDeckProfileLists() {
       const controller = requestController;
       const timeout = setTimeout(() => controller.abort(), RUNTIME_LIMITS.listsProfile.loadDelayMs);
       try {
-        const loaded = await XClientLists.memberships(handle, controller.signal);
+        const loaded = await Studio.services.xClientLists?.memberships(handle, controller.signal);
         if (
           handle !== expectedHandle ||
           account !== expectedAccount ||
@@ -347,4 +345,6 @@ export function initializeDeckProfileLists() {
       scan,
     };
   })();
+  Studio.services.profileLists = controller;
+  return controller;
 }

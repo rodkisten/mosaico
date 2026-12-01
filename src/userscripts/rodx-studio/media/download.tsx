@@ -1,9 +1,10 @@
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import React from "react";
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import DownloadSVGIcon from "../../../assets/icons/download.svg?component";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-media-download-1.css?inline";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import DownloadSVGIcon from "@/assets/icons/download.svg?component";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-download-1.css?inline";
 
 // TODO: extract to types/immersive-download.ts
 export interface LocatedVideoViewer {
@@ -45,12 +46,8 @@ const CACHE_TTL_MS = 600_000;
 const CACHE_MAX_ENTRIES = 100;
 const SCAN_THROTTLE_MS = 500;
 
-declare const GM_xmlhttpRequest:
-  | ((details: Record<string, unknown>) => unknown)
-  | undefined;
-declare const GM_download:
-  | ((details: Record<string, unknown>) => Promise<void> | void)
-  | undefined;
+declare const GM_xmlhttpRequest: ((details: Record<string, unknown>) => unknown) | undefined;
+declare const GM_download: ((details: Record<string, unknown>) => Promise<void> | void) | undefined;
 declare const GM:
   | {
       xmlHttpRequest?: (details: Record<string, unknown>) => unknown;
@@ -165,10 +162,9 @@ const DownloadButtonContent: React.FC<{ label: string }> = ({ label }) => (
   </>
 );
 
-export let ImmersiveDownload: ImmersiveDownloadController;
-
 export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
-  ImmersiveDownload = (() => {
+  const Studio = useRuntime();
+  const immersiveDownload = (() => {
     let button: HTMLButtonElement | null = null;
     let activeKey = "";
     let busy = false;
@@ -220,9 +216,7 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         return null;
       }
 
-      const isViewer = Boolean(
-        layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.mediaViewerRoots()),
-      );
+      const isViewer = Boolean(layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.mediaViewerRoots()));
       const route = location.pathname.match(/\/status\/(\d{8,25})(?:\/|$)/);
       const isVideoRoute = /\/status\/\d+\/video\/\d+/.test(location.pathname);
       const nativePlayerInStatus = Boolean(
@@ -244,8 +238,7 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         related.querySelector<HTMLElement>(NATIVE_X_SELECTORS.statusLinks) ||
         layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.statusLinks);
 
-      const id =
-        route?.[1] || link?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] || "";
+      const id = route?.[1] || link?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] || "";
       if (!id) {
         return null;
       }
@@ -255,10 +248,7 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/status\//)?.[1];
       const author = owner && !["i", "web"].includes(owner) ? owner : "i";
       const url = `https://x.com/${author}/status/${id}`;
-      const videoIndex = Math.max(
-        0,
-        Number(location.pathname.match(/\/video\/(\d+)/)?.[1] || 1) - 1,
-      );
+      const videoIndex = Math.max(0, Number(location.pathname.match(/\/video\/(\d+)/)?.[1] || 1) - 1);
 
       return {
         layer,
@@ -460,9 +450,7 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         // A visible link lets Safari users save through the iOS Share menu,
         // rather than pretending the content was downloaded.
         const message = getErrorMessage(error);
-        const shouldOpen = window.confirm(
-          `${message}\nAbrir MP4 em uma aba para salvar pelo Safari?`,
-        );
+        const shouldOpen = window.confirm(`${message}\nAbrir MP4 em uma aba para salvar pelo Safari?`);
 
         if (shouldOpen) {
           const tab = window.open(url, "_blank", "noopener,noreferrer");
@@ -499,10 +487,7 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
           throw new Error("O vídeo aberto mudou durante a preparação.");
         }
 
-        const outcome = await downloadMedia(
-          mp4Url,
-          `X-${current.id}-${current.videoIndex + 1}.mp4`,
-        );
+        const outcome = await downloadMedia(mp4Url, `X-${current.id}-${current.videoIndex + 1}.mp4`);
         setLabel(outcome === "opened" ? "MP4 aberto" : "Baixado ✓");
 
         await new Promise<void>((resolve) =>
@@ -563,5 +548,6 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
     });
   })();
 
-  return ImmersiveDownload;
+  Studio.services.immersiveDownload = immersiveDownload;
+  return immersiveDownload;
 }

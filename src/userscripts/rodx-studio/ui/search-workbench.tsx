@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
-import { componentClasses, searchCSS } from "./primitives.js";
-import { classNames } from "./primitives.js";
-import { mountView } from "./runtime.tsx";
-import { applyComponentStyle } from "../../../core/css.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
+import { useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { componentClasses, searchCSS } from "@/userscripts/rodx-studio/ui/primitives.js";
+import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { applyComponentStyle } from "@/core/css.js";
+import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import {
   BLOCK_MEDIA,
   BLOCK_TYPES,
@@ -14,14 +14,14 @@ import {
   MAX_VISIBLE,
   SORTS,
   VERSION,
-} from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
-import { nativeSearch } from "../feeds/local-limits.js";
-import { parseLocalDirectives } from "../feeds/local-rules.js";
-import { identityLabel } from "../identity/account.js";
-import { studioListIndex } from "../lists/access.tsx";
-import { captureCurrent } from "../search/actions.js";
-import { compactBlockTree, migrateLegacyTags, tray } from "../search/block-editing.js";
+} from "@/userscripts/rodx-studio/config/search.js";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
+import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
+import { captureCurrent } from "@/userscripts/rodx-studio/search/actions.js";
+import { compactBlockTree, tray } from "@/userscripts/rodx-studio/search/block-editing.js";
 import {
   blockStats,
   copyFields,
@@ -31,17 +31,19 @@ import {
   newBlock,
   newBlockGroup,
   normalizeBlockTree,
-} from "../search/blocks.js";
-import { diagnosticSpans, highlightQuery, highlightWithIssues } from "../search/highlight.tsx";
-import { QueryEngine, compileQuery } from "../search/query-compiler.js";
-import { parseQueryBlocks } from "../search/query-parser.js";
-import { analyzeDraft } from "../search/validation.js";
-import { state } from "../state/deck.js";
-import { gmAvailable } from "../storage/persistence.js";
-import { Relay } from "../telegram/relay.tsx";
-import { XRepost } from "../tweets/publisher.tsx";
-import { closePanel } from "./preferences.tsx";
-import { onClick, onFieldChange, onFileChange, onGroupToggle } from "./events.tsx";
+} from "@/userscripts/rodx-studio/search/blocks.js";
+import {
+  diagnosticSpans,
+  highlightQuery,
+  highlightWithIssues,
+} from "@/userscripts/rodx-studio/search/highlight.tsx";
+import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
+import { analyzeDraft } from "@/userscripts/rodx-studio/search/validation.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { useDeckSnapshot, useDeckStore, useStudioSnapshot } from "@/userscripts/rodx-studio/state/react.js";
+import { gmAvailable } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { onClick, onFieldChange, onFileChange, onGroupToggle } from "@/userscripts/rodx-studio/ui/events.tsx";
 
 const cx = (value: string) => classNames(componentClasses, value);
 const rootShadow = (): ShadowRoot | null => state.rootShadow as ShadowRoot | null;
@@ -488,8 +490,8 @@ export function renderField([key, title, type, data]: [string, string, string, a
 }
 
 export function TagTray() {
-  migrateLegacyTags(state.draft);
-  const target = tray();
+  const state = useDeckSnapshot();
+  const target = tray(state.draft);
   const issues = analyzeDraft(state.draft);
   const bad = new Set(issues.filter((i) => i.level === "error").flatMap((i) => i.ids));
   const icons: Record<string, string> = { hashtag: "＃", keyword: "⌕", phrase: "“”" };
@@ -562,6 +564,7 @@ export function renderTags(): void {
 // ============================================================================
 
 export function SelectionList() {
+  const state = useDeckSnapshot();
   return (
     <section className={cx("rodx-selection-list rx-search-workbench-rodx-selection-list")}>
       <div className={cx("row rx-search-workbench-row-align-items")}>
@@ -613,6 +616,7 @@ export function SelectionList() {
 }
 
 export function Presets() {
+  const state = useDeckSnapshot();
   return (
     <>
       <SelectionList />
@@ -664,6 +668,7 @@ export function Presets() {
 }
 
 export function PresetShelf() {
+  const state = useDeckSnapshot();
   return (
     <section className={cx("preset-shelf")}>
       <h3>✦ Inserir presets</h3>
@@ -885,6 +890,7 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
 }
 
 export function BlockBuilder() {
+  const state = useDeckSnapshot();
   return (
     <section className={cx("builder")} aria-label="Construtor de busca por blocos">
       <div className={cx("builder-header")}>
@@ -935,8 +941,8 @@ export function renderBlockEditor(): void {
 // ============================================================================
 
 export function SearchEditor() {
+  const state = useDeckSnapshot();
   const draft = state.draft;
-  migrateLegacyTags(draft);
 
   return (
     <>
@@ -1087,6 +1093,7 @@ export function SearchEditor() {
 }
 
 export function SavedSearches() {
+  const state = useDeckSnapshot();
   if (!state.searches.length) {
     return (
       <div className={cx("empty")}>
@@ -1171,6 +1178,7 @@ export function SavedSearches() {
 }
 
 export function DataSettings() {
+  const state = useDeckSnapshot();
   return (
     <div className={cx("stack")}>
       <div className={cx("banner")}>
@@ -1267,6 +1275,8 @@ export function DataSettings() {
 }
 
 export function VisualSettings() {
+  const state = useDeckSnapshot();
+  const studio = useStudioSnapshot();
   const v = state.visual;
   const studioModules = {
     lists: "Listas, membros e fila",
@@ -1283,15 +1293,15 @@ export function VisualSettings() {
     <section className={cx("rodx-visual")} aria-label="Personalização da interface">
       <h2 className={cx("hero-title")}>RodX Studio · módulos e desempenho</h2>
       <p className={cx("muted")}>
-        {Studio.state.network.ready
+        {studio.network.ready
           ? "Ponte única de rede ativa"
-          : Studio.state.network.error || "Aguardando ponte de rede"}
+          : studio.network.error || "Aguardando ponte de rede"}
       </p>
 
       <div className={cx("grp")}>
         {Object.entries(studioModules).map(([key, label]) => (
           <label key={key} className={cx("tog")}>
-            <input type="checkbox" data-studio-module={key} checked={Boolean(Studio.config.modules[key])} />
+            <input type="checkbox" data-studio-module={key} checked={Boolean(studio.config.modules[key])} />
             {label}
           </label>
         ))}
@@ -1299,12 +1309,12 @@ export function VisualSettings() {
 
       <div className={cx("field")}>
         <label>Orçamento entre módulos (ms)</label>
-        <input type="number" min="3" max="12" data-studio-budget="" value={Studio.config.budgetMs} />
+        <input type="number" min="3" max="12" data-studio-budget="" value={studio.config.budgetMs} />
       </div>
 
       <div className={cx("field")}>
         <label>Agrupar atualizações do DOM (ms)</label>
-        <input type="number" min="60" max="500" data-studio-delay="" value={Studio.config.scanDelayMs} />
+        <input type="number" min="60" max="500" data-studio-delay="" value={studio.config.scanDelayMs} />
       </div>
 
       <div className={cx("field")}>
@@ -1314,7 +1324,7 @@ export function VisualSettings() {
           min="1"
           max="180"
           data-studio-half-life=""
-          value={Studio.config.frecencyHalfLifeDays || 14}
+          value={studio.config.frecencyHalfLifeDays || 14}
         />
       </div>
 
@@ -1483,10 +1493,15 @@ export function VisualSettings() {
 // ============================================================================
 
 export function Workspace() {
+  const deck = useDeckStore();
+  const state = useDeckSnapshot();
+  const studio = useStudioRuntime();
   const disabled = !state.account;
-  if (state.view === "editor" && !state.draft) {
-    state.draft = blankDraft();
-  }
+  useEffect(() => {
+    if (state.view === "editor" && !state.draft) {
+      deck.setPath("draft", blankDraft(), { cause: "rodx:editor:initialize" });
+    }
+  }, [deck, state.draft, state.view]);
 
   const tabs: Array<{ act: string; label: string; view?: string }> = [
     { act: "view-saved", label: `Salvas (${state.searches.length})`, view: "saved" },
@@ -1505,13 +1520,13 @@ export function Workspace() {
       case "saved":
         return <SavedSearches />;
       case "editor":
-        return <SearchEditor />;
+        return state.draft ? <SearchEditor /> : null;
       case "presets":
         return <Presets />;
       case "relay":
-        return Relay.settingsHTML();
+        return studio.services.relay?.settingsHTML() ?? null;
       case "xrepost":
-        return XRepost.htmlView();
+        return studio.services.repost?.htmlView() ?? null;
       case "visual":
         return <VisualSettings />;
       default:
@@ -1648,8 +1663,6 @@ export function Workspace() {
 // 9. EXTRAÇÃO: dock-and-lifecycle.tsx (Mount, Shadow DOM e Dock de navegação)
 // ============================================================================
 
-const boundDockShadows = new WeakSet<ShadowRoot>();
-
 export function renderRoot(): void {
   const root = rootShadow();
   if (!root) {
@@ -1666,12 +1679,7 @@ export function renderRoot(): void {
   mountView(root, () => (state.open ? <Workspace /> : ""));
   ensureWorkbenchStyles(root, "workspace");
 
-  if (state.open) {
-    applyComponentStyle(state.rootHost, "rx-search-workbench-rootHost", false);
-    Studio.menu.panel("workspace", "RodX Studio", state.rootHost, closePanel);
-  } else {
-    Studio.menu.close("workspace");
-  }
+  if (state.open) applyComponentStyle(state.rootHost, "rx-search-workbench-rootHost", false);
 
   if (restoreScroll) {
     const body = root.querySelector<HTMLElement>(RODX_SELECTORS.workspaceScrollArea);
@@ -1686,34 +1694,23 @@ export function renderRoot(): void {
   }
 }
 
-export function renderDock(): void {
-  const dock = state.dockShadow as ShadowRoot | null;
-  if (!dock) {
-    return;
-  }
-
-  // Delegação única para listas do Studio (evita reatribuir onclick a cada render)
-  if (!boundDockShadows.has(dock)) {
-    boundDockShadows.add(dock);
-    dock.addEventListener("click", (event) => {
-      const btn = (event.target as HTMLElement).closest<HTMLElement>(RODX_SELECTORS.studioListButtons);
-      if (btn?.dataset.studioList) {
-        Studio.navigate(`${studioListIndex(Studio)}/${btn.dataset.studioList}`);
-      }
-    });
-  }
-
-  applyXTheme(state.dockHost);
-  const active = currentSearch();
+function DockNavigation({ active, onSearch }: { active: any; onSearch: boolean }) {
+  const state = useDeckSnapshot();
+  const studio = useStudioRuntime();
   const pinned = state.searches.filter((search: any) => search.pinned);
-  const onSearch = /^\/(?:search(?:\/|$)|hashtag\/)/.test(location.pathname);
-  const horizontalScroll = dock.querySelector<HTMLElement>(RODX_SELECTORS.searchDock)?.scrollLeft || 0;
+  const openStudioList = (event: ReactMouseEvent<HTMLElement>) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>(RODX_SELECTORS.studioListButtons);
+    if (button?.dataset.studioList) {
+      studio.navigate(`${studioListIndex(studio)}/${button.dataset.studioList}`);
+    }
+  };
 
-  mountView(dock, () => (
+  return (
     <nav
       className={cx("dock")}
       data-route={onSearch ? "search" : "home"}
       aria-label="Timelines personalizadas"
+      onClick={openStudioList}
     >
       <span className={cx("dock-caption")}>{onSearch ? "Pesquisas" : "Minha Home"}</span>
       <button data-act="home" className={cx(location.pathname === "/home" ? "active" : "")}>
@@ -1742,9 +1739,9 @@ export function renderDock(): void {
         </span>
       ))}
 
-      {(Studio.services.lists?.quickLists() || []).map((list: any) => (
-        <button key={list.id} data-studio-list={list.id} title={Studio.services.lists.displayName(list)}>
-          ☷ {Studio.services.lists.displayName(list)}
+      {(studio.services.lists?.quickLists() || []).map((list: any) => (
+        <button key={list.id} data-studio-list={list.id} title={studio.services.lists.displayName(list)}>
+          ☷ {studio.services.lists.displayName(list)}
         </button>
       ))}
 
@@ -1756,7 +1753,21 @@ export function renderDock(): void {
         ⚙
       </button>
     </nav>
-  ));
+  );
+}
+
+export function renderDock(): void {
+  const dock = state.dockShadow as ShadowRoot | null;
+  if (!dock) {
+    return;
+  }
+
+  applyXTheme(state.dockHost);
+  const active = currentSearch();
+  const onSearch = /^\/(?:search(?:\/|$)|hashtag\/)/.test(location.pathname);
+  const horizontalScroll = dock.querySelector<HTMLElement>(RODX_SELECTORS.searchDock)?.scrollLeft || 0;
+
+  mountView(dock, () => <DockNavigation active={active} onSearch={onSearch} />);
 
   ensureWorkbenchStyles(dock, "dock");
 

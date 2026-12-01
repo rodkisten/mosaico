@@ -1,16 +1,11 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import GrokReplacementSVGIcon from "../../../assets/icons/grok-replacement.svg?component";
-import {
-  DOM_SELECTORS,
-  NATIVE_X_SELECTORS,
-  COMPOSITE_SELECTORS,
-  RODX_SELECTORS,
-} from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import GrokReplacementSVGIcon from "@/assets/icons/grok-replacement.svg?component";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens
@@ -69,10 +64,9 @@ export interface XInterfaceHygieneAPI {
 
 export type XInterfaceHygieneController = XInterfaceHygieneAPI | undefined;
 
-export let XInterfaceHygiene: XInterfaceHygieneController;
-
-export function initializeDeckXInterfaceHygiene(): void {
-  XInterfaceHygiene = (() => {
+export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
+  const Studio = useRuntime();
+  const controller = (() => {
     // X frequently changes Grok action testids; its accessible name is
     // more stable than the generated CSS class and works in other locales.
     const expanded = new WeakSet<HTMLElement>();
@@ -215,4 +209,6 @@ export function initializeDeckXInterfaceHygiene(): void {
       scan,
     });
   })();
+  Studio.services.interfaceHygiene = controller;
+  return controller;
 }

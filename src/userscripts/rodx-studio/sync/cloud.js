@@ -1,20 +1,16 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { PREFIX } from "../config/search.js";
-import { Studio } from "../core/studio-runtime.js";
-import { SearchHistory } from "../search/history.tsx";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { gmAvailable, recoveryWrite, storage } from "../storage/persistence.js";
-import { normalizedPreset, normalizedSearch } from "../storage/persistence.js";
-import { Relay } from "../telegram/relay.tsx";
-import { Seen } from "../tweets/seen.js";
-import { repaint } from "../ui/dock.tsx";
-import { showRodxToast } from "../ui/runtime.tsx";
-
-export let CloudSync;
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { gmAvailable, recoveryWrite, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckCloudSync() {
-  CloudSync = (() => {
+  const Studio = useRuntime();
+  const cloudSync = (() => {
     const STORAGE_KEY = PREFIX + "personal-cloud-v1";
     const API = "https://xtelegram-cf.migos.club/rodx/v1";
     let configPromise = null;
@@ -196,7 +192,8 @@ export function initializeDeckCloudSync() {
       }
     }
     async function reconcileHistory(account) {
-      if (!SearchHistory?.importRemote) {
+      const searchHistory = Studio.services.searchHistory;
+      if (!searchHistory?.importRemote) {
         return;
       }
       let offset = 0;
@@ -208,7 +205,7 @@ export function initializeDeckCloudSync() {
         if (!remote) {
           return;
         }
-        await SearchHistory.importRemote(account, remote.entries || []);
+        await searchHistory.importRemote(account, remote.entries || []);
         if (!remote.hasMore) {
           break;
         }
@@ -217,7 +214,7 @@ export function initializeDeckCloudSync() {
       // Upload current local history after remote merge. Batched, idempotent.
       offset = 0;
       for (let i = 0; i < 1000; i++) {
-        const local = await SearchHistory.exportPage(account, offset, 100);
+        const local = await searchHistory.exportPage(account, offset, 100);
         if (!local.rows.length) {
           break;
         }
@@ -252,7 +249,7 @@ export function initializeDeckCloudSync() {
         }
         offset += entries.length;
       }
-      Seen.flushSoon();
+      Studio.services.seen?.flushSoon();
       const local = [...state.seen.entries()];
       for (let i = 0; i < local.length; i += 100) {
         await request("POST", "/seen", {
@@ -298,7 +295,7 @@ export function initializeDeckCloudSync() {
             }
             state.selectionList = (remote.data.selectionList || []).slice(0, 150);
             if (remote.data.relayPreferences) {
-              await Relay.applyPreferences(account, remote.data.relayPreferences);
+              await Studio.services.relay?.applyPreferences(account, remote.data.relayPreferences);
             }
             await storage.set(PREFIX + account, remote.data);
             recoveryWrite(PREFIX + account, remote.data);
@@ -344,4 +341,6 @@ export function initializeDeckCloudSync() {
       markSeen,
     });
   })();
+  Studio.services.cloudSync = cloudSync;
+  return cloudSync;
 }

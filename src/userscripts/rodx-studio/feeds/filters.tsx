@@ -1,18 +1,17 @@
-import styles, { css as filterCSS } from "../ui/components.module.css";
-import { mountView } from "../ui/runtime.tsx";
-import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "../../../selectors.js";
-import { Studio } from "../core/studio-runtime.js";
-import { currentFullQuery, visibleLimit } from "./local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "./local-rules.js";
-import { state } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { Preferences } from "../ui/preferences.tsx";
-import { showRodxToast } from "../ui/runtime.tsx";
-
-export let FeedFilters;
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import styles, { css as filterCSS } from "@/userscripts/rodx-studio/ui/components.module.css";
+import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import { currentFullQuery, visibleLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckFeedFilters() {
-  FeedFilters = (() => {
+  const Studio = useRuntime();
+  const controller = (() => {
     let host,
       shadow,
       key = "",
@@ -226,9 +225,12 @@ export function initializeDeckFeedFilters() {
       settings,
     };
   })();
+  Studio.services.feedFilters = controller;
+  return controller;
 }
 
 export function FeedFilterButton(props: { summary: string; reposts: boolean; snap: boolean }) {
+  const Studio = useStudioRuntime();
   return (
     <>
       <style>{filterCSS}</style>
@@ -239,7 +241,7 @@ export function FeedFilterButton(props: { summary: string; reposts: boolean; sna
         title="Configurar filtros no RodMenu"
         onClick={(event) => {
           event.stopPropagation();
-          Preferences.filters();
+          Studio.services.preferences?.filters();
         }}
       >
         ⚙ {props.summary}

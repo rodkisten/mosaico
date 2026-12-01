@@ -1,6 +1,6 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { Studio } from "../core/studio-runtime.js";
-import { queueRunning } from "./queue.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { queueRunning } from "@/userscripts/rodx-studio/lists/queue.tsx";
 import {
   API_TEMPLATES_KEY,
   APP,
@@ -25,9 +25,9 @@ import {
   upsertList,
   validHandle,
   validListId,
-} from "./render.tsx";
-import { ingestObservedTimeline } from "./timeline.tsx";
-import { scheduleRefresh } from "./client.js";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
+import { ingestObservedTimeline } from "@/userscripts/rodx-studio/lists/timeline.tsx";
+import { scheduleRefresh } from "@/userscripts/rodx-studio/lists/client.js";
 
 // TODO(extract): Move pure GraphQL/URL parsers (`listOperation`, `responseListId`, `operationName`,
 // `parseApiListObject`, `bottomCursor`, `walkGraphqlObjects`) into a pure `lib/graphql-list-parser.ts`
@@ -154,10 +154,7 @@ export function listOperation(url: string): boolean {
   if (!/\/(?:i\/api\/)?(?:graphql|2\/lists|1\.1\/lists)/i.test(url)) {
     return false;
   }
-  return (
-    /list/i.test(url) ||
-    (operationName(url) === "SearchTimeline" && Boolean(responseListId(url)))
-  );
+  return /list/i.test(url) || (operationName(url) === "SearchTimeline" && Boolean(responseListId(url)));
 }
 
 export function responseListId(url: string): string {
@@ -183,11 +180,7 @@ export function responseListId(url: string): string {
   }
 }
 
-export function parseApiListObject(
-  obj: unknown,
-  parentKey = "",
-  path = "",
-): ParsedListSummary | null {
+export function parseApiListObject(obj: unknown, parentKey = "", path = ""): ParsedListSummary | null {
   if (!isRecord(obj)) {
     return null;
   }
@@ -248,10 +241,7 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
   const isMembers = /listmembers|list_members|membersoflist/i.test(url);
   const sourceId = responseListId(url) || (isMembers ? routeListId() : "");
   const foundLists = new Map<string, ParsedListSummary>();
-  const foundUsers = new Map<
-    string,
-    { username: string; name: string; userId: string }
-  >();
+  const foundUsers = new Map<string, { username: string; name: string; userId: string }>();
 
   for (const [obj, parentKey, path] of walkGraphqlObjects(data)) {
     const result = parseApiListObject(obj, parentKey, path);
@@ -263,10 +253,7 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
     if (isMembers && validListId(sourceId)) {
       const username = obj.screen_name || legacy.screen_name || core.screen_name;
       const type = String(obj.__typename || "");
-      if (
-        validHandle(username) &&
-        (/^User$/i.test(type) || "legacy" in obj || "screen_name" in obj)
-      ) {
+      if (validHandle(username) && (/^User$/i.test(type) || "legacy" in obj || "screen_name" in obj)) {
         const userId = String(obj.rest_id || obj.id_str || legacy.id_str || "");
         const normalizedUsername = String(username).toLowerCase();
         const previous = foundUsers.get(normalizedUsername);
@@ -296,11 +283,7 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
     const updates = [];
     for (const user of foundUsers.values()) {
       const old = known.get(user.username.toLowerCase());
-      if (
-        !old ||
-        (user.name && old.name !== user.name) ||
-        (user.userId && old.userId !== user.userId)
-      ) {
+      if (!old || (user.name && old.name !== user.name) || (user.userId && old.userId !== user.userId)) {
         updates.push({
           key: `${sourceId}:${user.username.toLowerCase()}`,
           listId: sourceId,
@@ -333,7 +316,7 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
 export let requestTemplates: Record<string, RequestTemplate> = {};
 
 export function initializeListsRequestTemplates(): void {
-  requestTemplates = Studio.slice("apiTemplates", loadJSON(API_TEMPLATES_KEY, {}));
+  requestTemplates = useRuntime().slice("apiTemplates", loadJSON(API_TEMPLATES_KEY, {}));
 }
 
 export let sessionAuth: SessionAuthState = {
@@ -368,9 +351,7 @@ export function csrfCookie(): string {
 
 export function operationName(url: string): string {
   try {
-    return (
-      new URL(url, location.origin).pathname.match(/\/graphql\/[^/]+\/([A-Za-z0-9_]+)$/)?.[1] || ""
-    );
+    return new URL(url, location.origin).pathname.match(/\/graphql\/[^/]+\/([A-Za-z0-9_]+)$/)?.[1] || "";
   } catch {
     return "";
   }
@@ -383,8 +364,7 @@ export function rememberTemplate(url: string, method = "GET", body = ""): void {
   }
   try {
     const u = new URL(url, location.origin);
-    const jsonBody =
-      typeof body === "string" && body.startsWith("{") ? safeParseJsonObject(body) : null;
+    const jsonBody = typeof body === "string" && body.startsWith("{") ? safeParseJsonObject(body) : null;
     const safeParams = redactSensitiveParams(Object.fromEntries(u.searchParams));
 
     // Do not persist user search queries or pagination cursors when learning request shapes.
@@ -434,12 +414,7 @@ export function rememberTemplate(url: string, method = "GET", body = ""): void {
   }
 }
 
-export function recordObservedRequest(
-  url: string,
-  method: string,
-  _headers: unknown,
-  body: string,
-): void {
+export function recordObservedRequest(url: string, method: string, _headers: unknown, body: string): void {
   const pathname = (() => {
     try {
       return new URL(url, location.origin).pathname;
@@ -462,16 +437,16 @@ export function initializeListsIngestQueue(): void {
 export let bridgeReady = false;
 
 export function initializeListsBridgeReady(): void {
-  bridgeReady = Boolean(Studio.state.network.ready);
+  bridgeReady = Boolean(useRuntime().state.network.ready);
 }
 
 export function initializeRodX_lists_158(): void {
-  Studio.on("state", () => {
-    bridgeReady = Boolean(Studio.state.network.ready);
-    state.authReady = Studio.state.network.authReady;
+  useRuntime().on("state", () => {
+    bridgeReady = Boolean(useRuntime().state.network.ready);
+    state.authReady = useRuntime().state.network.authReady;
     state.bridgeStatus = bridgeReady
       ? "Ponte única ativa"
-      : Studio.state.network.error || "Conectando ponte única";
+      : useRuntime().state.network.error || "Conectando ponte única";
   });
 }
 
@@ -479,14 +454,18 @@ export let bridgeRequest: (
   path: string,
   options: Record<string, unknown>,
 ) => Promise<Record<string, unknown>> = (path, options) => {
-  if (!Studio.net) return Promise.reject(new Error("Ponte de rede indisponível."));
-  return Studio.net.request(path, options);
+  if (!useRuntime().net) {
+    return Promise.reject(new Error("Ponte de rede indisponível."));
+  }
+  return useRuntime().net.request(path, options);
 };
 
 export function initializeListsBridgeRequest(): void {
   bridgeRequest = (path, options) => {
-    if (!Studio.net) return Promise.reject(new Error("Ponte de rede indisponível."));
-    return Studio.net.request(path, options);
+    if (!useRuntime().net) {
+      return Promise.reject(new Error("Ponte de rede indisponível."));
+    }
+    return useRuntime().net.request(path, options);
   };
 }
 
@@ -495,11 +474,11 @@ export function initializeRodX_lists_160(): void {
 }
 
 export function initializeRodX_lists_161(): void {
-  state.authReady = Studio.state.network.authReady;
+  state.authReady = useRuntime().state.network.authReady;
 }
 
 export function initializeRodX_lists_162(): void {
-  Studio.net?.subscribe(
+  useRuntime().net?.subscribe(
     (m: { url: string; method: string; body: string }) =>
       recordObservedRequest(m.url, m.method, null, m.body),
     (m: { payload?: unknown; url: string }) => {
@@ -547,7 +526,7 @@ export async function requestInternal(
     form?: unknown;
   } = {},
 ): Promise<unknown> {
-  bridgeReady = Boolean(Studio.state.network.ready);
+  bridgeReady = Boolean(useRuntime().state.network.ready);
   if (!bridgeReady) {
     throw new InternalAPIError("Ponte de rede indisponível. Recarregue o X.");
   }
@@ -582,10 +561,7 @@ export async function requestInternal(
     throw new InternalAPIError("HTTP 429: limite do X atingido. Fila pausada.", 429, cooldown);
   }
   if (status === 401 || status === 403) {
-    throw new InternalAPIError(
-      `HTTP ${status}: sessão/permissão do X impede a ação.`,
-      status,
-    );
+    throw new InternalAPIError(`HTTP ${status}: sessão/permissão do X impede a ação.`, status);
   }
   if (!status) {
     throw new InternalAPIError(String(result.error || "Erro de conexão na ponte de requests."));
@@ -601,10 +577,7 @@ export async function requestInternal(
   }
   if (result.remaining !== null && result.remaining !== undefined && Number(result.remaining) <= 1) {
     const reset = Number(result.reset || 0);
-    sessionStorage.setItem(
-      `${APP}:rate-low-until`,
-      String(reset ? reset * 1000 : Date.now() + 900_000),
-    );
+    sessionStorage.setItem(`${APP}:rate-low-until`, String(reset ? reset * 1000 : Date.now() + 900_000));
   }
   return result.data;
 }
@@ -787,7 +760,7 @@ export async function refreshListName(id: string) {
           const current = await getOne("lists", normalizedId);
           await put("lists", { ...current, apiName: evidence.name, nameVerifiedAt: now() });
           updated = true;
-          Studio.emit("lists:names-ready");
+          useRuntime().emit("lists:names-ready");
         } else {
           error = "A resposta não contém nome válido associado ao ID desta lista.";
         }
@@ -808,7 +781,7 @@ export async function refreshListName(id: string) {
   return task;
 }
 
-// TODO(extract): Migrate `showListNameDialog` from imperative `Studio.menu.open` fields/actions
+// TODO(extract): Migrate `showListNameDialog` from imperative `useRuntime().menu.open` fields/actions
 // to a shadcn/Radix Dialog or Vaul Drawer inside the Shadow DOM UI once the shared modal
 // primitive is wired into this script (Rules 1, 4, 5 & Section 10).
 export async function showListNameDialog(id: string, refreshFirst = true): Promise<void> {
@@ -828,7 +801,7 @@ export async function showListNameDialog(id: string, refreshFirst = true): Promi
   const label = `${displayListName(row)} · ID ${id}`;
   const source = row.alias ? "Alias local" : String(row.nameSource || "pendente");
 
-  Studio.menu.open({
+  useRuntime().menu.open({
     id: `rodx-list-name-${id}`,
     title: outcome.updated ? "Nome atualizado no X" : "Nome da lista",
     description:
@@ -865,7 +838,7 @@ export async function showListNameDialog(id: string, refreshFirst = true): Promi
           const record = await getOne("lists", id);
           await put("lists", { ...record, alias: "", aliasAt: now(), syncedAt: now() });
           await refresh();
-          Studio.emit("lists:names-ready");
+          useRuntime().emit("lists:names-ready");
         },
       },
       { id: "close", label: "Fechar", role: "cancel" },
@@ -970,10 +943,7 @@ export async function refreshPendingListNames(): Promise<void> {
     if (status === 429 || status === 401 || status === 403) {
       return;
     }
-    console.debug(
-      "[X Lists Studio] List metadata unavailable:",
-      err instanceof Error ? err.message : err,
-    );
+    console.debug("[X Lists Studio] List metadata unavailable:", err instanceof Error ? err.message : err);
   } finally {
     nameRefreshBusy = false;
     if (!document.hidden) {
@@ -1026,10 +996,7 @@ export async function tryAutoRead(): Promise<void> {
       await syncListMembersApi(id, { maxPages: 2 });
     }
   } catch (err) {
-    console.debug(
-      "[X Lists Studio] Leitura interna indisponível:",
-      err instanceof Error ? err.message : err,
-    );
+    console.debug("[X Lists Studio] Leitura interna indisponível:", err instanceof Error ? err.message : err);
   } finally {
     autoSyncBusy = false;
   }

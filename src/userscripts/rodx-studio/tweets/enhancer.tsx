@@ -1,22 +1,14 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import BookmarkSVGIcon from "../../../assets/icons/bookmark.svg?component";
-import {
-  DOM_SELECTORS,
-  NATIVE_X_SELECTORS,
-  RODX_SELECTORS,
-  COMPOSITE_SELECTORS,
-} from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
-import { Studio } from "../core/studio-runtime.js";
-import { currentFullQuery, nativeSearch } from "../feeds/local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "../feeds/local-rules.js";
-import { NATIVE_X_SELECTORS as XDOM } from "../../../selectors.js";
-import { NativeQueryTags } from "../search/native-tags.js";
-import { state } from "../state/deck.js";
-import { ForeignTags } from "../translation/foreign-tags.tsx";
-import { Seen } from "./seen.js";
-import { showRodxToast } from "../ui/runtime.tsx";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import BookmarkSVGIcon from "@/assets/icons/bookmark.svg?component";
+import { DOM_SELECTORS, NATIVE_X_SELECTORS, RODX_SELECTORS, COMPOSITE_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
+import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens
@@ -102,10 +94,9 @@ export interface ResultEnhancerAPI {
 
 export type ResultEnhancerController = ResultEnhancerAPI | undefined;
 
-export let ResultEnhancer: ResultEnhancerController;
-
-export function initializeDeckResultEnhancer(): void {
-  ResultEnhancer = (() => {
+export function initializeDeckResultEnhancer(): ResultEnhancerController {
+  const Studio = useRuntime();
+  const controller = (() => {
     let style: HTMLStyleElement | null = null;
     let cachedSig = "";
     let rules: unknown[] = [];
@@ -184,12 +175,12 @@ export function initializeDeckResultEnhancer(): void {
     }
 
     function appendToNativeSearch(tag: string, mode: "add" | "exclude" = "add"): boolean {
-      NativeQueryTags.modify(tag, mode);
+      Studio.services.nativeQueryTags?.modify(tag, mode);
       return true;
     }
 
     function flushPendingNativeTags(): void {
-      NativeQueryTags.flush();
+      Studio.services.nativeQueryTags?.flush();
     }
 
     function findActions(article: HTMLElement): HTMLElement | null {
@@ -427,7 +418,7 @@ export function initializeDeckResultEnhancer(): void {
       }
 
       if (state.visual.translateForeignTags) {
-        ForeignTags.scan(tray);
+        Studio.services.foreignTags?.scan(tray);
       } else {
         for (const item of tray.querySelectorAll<HTMLElement>(RODX_SELECTORS.hashtagItems)) {
           item.hidden = false;
@@ -597,7 +588,7 @@ export function initializeDeckResultEnhancer(): void {
             const rect = entry.boundingClientRect;
             if (!entry.isIntersecting && fullyOutside(rect)) {
               if (progress.qualified) {
-                Seen.mark(id);
+                Studio.services.seen?.mark(id);
                 setSeen(article, id);
               }
               pause(article, progress);
@@ -759,7 +750,7 @@ export function initializeDeckResultEnhancer(): void {
             } else {
               state.seen.set(id, Date.now());
             }
-            Seen.flushSoon?.();
+            Studio.services.seen?.flushSoon?.();
             setSeen(article, id);
           });
           actions.append(expand, read);
@@ -798,4 +789,6 @@ export function initializeDeckResultEnhancer(): void {
       syncTags: refreshAllHashtagStates,
     });
   })();
+  Studio.services.resultEnhancer = controller;
+  return controller;
 }

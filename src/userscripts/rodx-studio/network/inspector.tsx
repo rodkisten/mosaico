@@ -1,8 +1,10 @@
-import { mountView } from "../ui/runtime.tsx";
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { DOM_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
-import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-network-inspector-1.css?inline";
-export function createNetworkInspector(Studio) {
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-network-inspector-1.css?inline";
+export function createNetworkInspector() {
+  const Studio = useRuntime();
   const records = new Map<any, any>();
   const order = [];
   const settings = {
@@ -10,7 +12,7 @@ export function createNetworkInspector(Studio) {
     maxBytes: 12_000_000,
     ttlMs: 30 * 60000,
     bodyLimit: 1_500_000,
-    ...(Studio.config.networkInspector || {}),
+    ...((Studio.config.networkInspector as Record<string, number> | undefined) || {}),
   };
   const configureCapture = () => {
     Studio.configure({ networkInspector: { ...settings } });
@@ -131,7 +133,8 @@ export function createNetworkInspector(Studio) {
       renderDetail();
     }, RUNTIME_LIMITS.networkInspector.refreshSoonDelayMs);
   }
-  Studio.on("network:inspect", (event) => {
+  Studio.on("network:inspect", (payload) => {
+    const event = payload as Record<string, any>;
     if (!state.capture) {
       return;
     }
@@ -141,7 +144,7 @@ export function createNetworkInspector(Studio) {
       if (old) {
         return;
       }
-      const record = {
+      const record: Record<string, any> = {
         ...event,
         id,
         operation: (() => {
@@ -572,7 +575,10 @@ export function createNetworkInspector(Studio) {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(href), RUNTIME_LIMITS.networkInspector.exportSelectionDelayMs);
+    window.setTimeout(
+      () => URL.revokeObjectURL(href),
+      RUNTIME_LIMITS.networkInspector.exportSelectionDelayMs,
+    );
   }
   root.addEventListener("input", (event) => {
     if ((event.target as HTMLElement).matches(RODX_SELECTORS.inspectorFilter)) {

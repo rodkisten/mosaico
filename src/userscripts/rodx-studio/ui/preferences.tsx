@@ -1,12 +1,10 @@
-import { createDefaults } from "../../../config/defaults.js";
-import { Studio } from "../core/studio-runtime.js";
-import { FeedFilters } from "../feeds/filters.tsx";
-import { state } from "../state/deck.js";
-import { normalizeVisual } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { XRepost } from "../tweets/publisher.tsx";
-import { blankDraft, renderRoot } from "./search-workbench.tsx";
-import { showRodxToast } from "./runtime.tsx";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { createDefaults } from "@/config/defaults.js";
+import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { blankDraft, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function buildStudioPreferences(Studio, deck) {
   const { state } = deck;
@@ -275,7 +273,7 @@ export function buildStudioPreferences(Studio, deck) {
           id: "relay-settings",
           label: "Configurar Telegram Relay",
           validate: false,
-          handler: () => openPanel("relay"),
+          handler: () => Studio.services.deck?.open("relay"),
         },
         {
           id: "sync",
@@ -358,42 +356,45 @@ export function buildStudioPreferences(Studio, deck) {
   };
 }
 
-export let Preferences;
-
 export function initializeDeckPreferences() {
-  Preferences = buildStudioPreferences(Studio, {
+  const studio = useRuntime();
+  const preferences = buildStudioPreferences(studio, {
     state,
     normalizeVisual,
     saveState,
-    publish: () => FeedFilters.publish(),
-    scope: () => FeedFilters.scope(),
-    feedSettings: () => FeedFilters.settings(),
+    publish: () => studio.services.feedFilters?.publish(),
+    scope: () => studio.services.feedFilters?.scope(),
+    feedSettings: () => studio.services.feedFilters?.settings(),
     toast: showRodxToast,
   });
-}
-
-export function closePanel() {
-  state.open = false;
-  renderRoot();
-}
-
-export function openPanel(view = "saved") {
-  if (view === "visual") {
-    Studio.services.lists?.close();
+  const close = () => {
     state.open = false;
     renderRoot();
-    Preferences.open();
-    return;
-  }
-  Studio.services.lists?.close();
-  state.view = view;
-  state.open = true;
-  state.message = "";
-  if (view === "editor" && !state.draft) {
-    state.draft = blankDraft();
-  }
-  renderRoot();
-  if (view === "xrepost") {
-    XRepost.onOpen();
-  }
+    studio.menu.close("workspace");
+  };
+  const open = (view = "saved") => {
+    if (view === "visual") {
+      studio.services.lists?.close();
+      state.open = false;
+      renderRoot();
+      preferences.open();
+      return;
+    }
+    studio.services.lists?.close();
+    state.view = view;
+    state.open = true;
+    state.message = "";
+    if (view === "editor" && !state.draft) {
+      state.draft = blankDraft();
+    }
+    renderRoot();
+    studio.menu.panel("workspace", "RodX Studio", state.rootHost, close);
+    if (view === "xrepost") {
+      studio.services.repost?.onOpen();
+    }
+  };
+
+  studio.services.preferences = preferences;
+  studio.services.deck = { open, close };
+  return studio.services.deck;
 }

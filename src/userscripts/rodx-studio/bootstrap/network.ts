@@ -1,9 +1,13 @@
-import type { ScriptContext } from "../../../core/runtime.js";
-import { initializeOuterStudio, Studio } from "../core/studio-runtime.js";
-import { connectStudioNetwork } from "../network/page-bridge.js";
-import { createNetworkInspector } from "../network/inspector.tsx";
+import type { ScriptContext } from "@/core/runtime.js";
+import { useRuntime as useScriptRuntime } from "@/core/runtime-scope.js";
+import { initializeOuterStudio } from "@/userscripts/rodx-studio/core/studio-runtime.js";
+import { provideRodXRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
+import { connectStudioNetwork } from "@/userscripts/rodx-studio/network/page-bridge.js";
+import { createNetworkInspector } from "@/userscripts/rodx-studio/network/inspector.tsx";
 
-export function createStudioMenus(Studio) {
+export function createStudioMenus() {
+  const Studio = useRuntime();
   let api;
   const panels = new Map();
   function library() {
@@ -100,14 +104,16 @@ export function createStudioMenus(Studio) {
   };
 }
 
-export function initializeNetwork(ctx: ScriptContext) {
-  initializeOuterStudio(ctx);
-  Studio.menu = createStudioMenus(Studio);
+export function initializeNetwork() {
+  const ctx = useScriptRuntime() as ScriptContext;
+  const studio = provideRodXRuntime(initializeOuterStudio(ctx));
+  studio.menu = createStudioMenus();
 
   try {
     sessionStorage.removeItem("rodx:feed:routes");
   } catch {}
 
-  connectStudioNetwork(Studio);
-  createNetworkInspector(Studio);
+  connectStudioNetwork();
+  createNetworkInspector();
+  return studio;
 }

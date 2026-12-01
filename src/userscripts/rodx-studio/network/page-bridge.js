@@ -1,6 +1,6 @@
-import { RUNTIME_LIMITS } from "../../../config/runtime.js";
-import { DEFAULT_SETTINGS } from "../../../config/defaults.js";
-import { DOM_SELECTORS } from "../../../selectors.js";
+import { RUNTIME_LIMITS } from "@/config/runtime.js";
+import { DEFAULT_SETTINGS } from "@/config/defaults.js";
+import { DOM_SELECTORS } from "@/selectors.js";
 export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) {
   "use strict";
 
@@ -48,17 +48,16 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     const path = location.pathname,
       raw = doc.documentElement?.getAttribute("data-rodx-feed-config") || "";
     if (raw === cachedRaw && path === cachedRoute) {
-return cachedConfig;
-}
+      return cachedConfig;
+    }
     cachedRaw = raw;
     cachedRoute = path;
     let active = {};
     try {
       active = JSON.parse(raw || "{}");
-      if (active.route !== path)
-        {
-active = JSON.parse(page.sessionStorage.getItem("rodx:feed:routes") || "{}")[path] || {};
-}
+      if (active.route !== path) {
+        active = JSON.parse(page.sessionStorage.getItem("rodx:feed:routes") || "{}")[path] || {};
+      }
     } catch {}
     let defaults = { ...defaultSettings.feed };
     try {
@@ -73,15 +72,14 @@ active = JSON.parse(page.sessionStorage.getItem("rodx:feed:routes") || "{}")[pat
     };
     active._seen = new Set(active.seen || []);
     active._patterns = [];
-    for (const p of active.patterns || [])
-      {
-try {
+    for (const p of active.patterns || []) {
+      try {
         active._patterns.push({
           ...p,
           re: new RegExp(p.source, p.flags === "i" ? "i" : ""),
         });
       } catch {}
-}
+    }
     cachedConfig = active;
     return active;
   }
@@ -89,8 +87,8 @@ try {
     try {
       const h = new Headers(input || {});
       if (override) {
-new Headers(override).forEach((v, k) => h.set(k, v));
-}
+        new Headers(override).forEach((v, k) => h.set(k, v));
+      }
       const allow = [
         "authorization",
         "x-csrf-token",
@@ -103,8 +101,8 @@ new Headers(override).forEach((v, k) => h.set(k, v));
       for (const key of allow) {
         const value = h.get(key);
         if (value) {
-headers.set(key, value);
-}
+          headers.set(key, value);
+        }
       }
       const ready = Boolean(headers.get("authorization"));
       if (ready !== sessionReady) {
@@ -139,14 +137,13 @@ headers.set(key, value);
       /^(who to follow|quem seguir|a quién seguir|sugerid[oa]s?|suggested(?: for you)?|recomendad[oa]s?|recommended(?: for you)?|you might like|talvez você curta)$/i.test(
         String(heading).trim(),
       )
-    )
-      {
-return false;
-}
+    ) {
+      return false;
+    }
     const t = tweet(entry);
     if (!t?.legacy) {
-return true;
-}
+      return true;
+    }
     const legacy = t.legacy;
     const repost = !!(
       legacy.retweeted_status_result ||
@@ -154,30 +151,30 @@ return true;
       legacy.retweeted_status
     );
     if (settings.reposts === false && repost) {
-return false;
-}
+      return false;
+    }
     const actual = unwrap(legacy.retweeted_status_result?.result) || t;
     const media = actual.legacy?.extended_entities?.media || actual.legacy?.entities?.media || [];
-    if (settings.media === "media" && !media.some((m) => ["photo", "video", "animated_gif"].includes(m.type)))
-      {
-return false;
-}
-    if (settings.media === "video" && !media.some((m) => m.type === "video" || m.type === "animated_gif"))
-      {
-return false;
-}
+    if (
+      settings.media === "media" &&
+      !media.some((m) => ["photo", "video", "animated_gif"].includes(m.type))
+    ) {
+      return false;
+    }
+    if (settings.media === "video" && !media.some((m) => m.type === "video" || m.type === "animated_gif")) {
+      return false;
+    }
     if (
       settings.media === "image" &&
       (!media.some((m) => m.type === "photo") ||
         media.some((m) => m.type === "video" || m.type === "animated_gif"))
-    )
-      {
-return false;
-}
+    ) {
+      return false;
+    }
     const id = String(t.rest_id || legacy.id_str || "");
     if (settings._seen?.has(id) || settings._seen?.has(String(actual.rest_id || ""))) {
-return false;
-}
+      return false;
+    }
     const words = actual.note_tweet?.note_tweet_results?.result?.text || actual.legacy?.full_text || "";
     const urls = (actual.legacy?.entities?.urls || []).flatMap((u) =>
       [u.expanded_url, u.unwound_url, u.url].filter(Boolean),
@@ -187,21 +184,20 @@ return false;
         rule.kind === "textre"
           ? !rule.re.test(words.slice(0, runtimeLimits.maxPatternCharacters))
           : !urls.some((url) => rule.re.test(String(url).slice(0, runtimeLimits.maxPatternCharacters)))
-      )
-        {
-return false;
-}
+      ) {
+        return false;
+      }
     }
     if (settings.limit > 0 && id) {
       if (!accepted.has(id)) {
         if (accepted.size > runtimeLimits.maxAcceptedPostIds) {
-return false;
-}
+          return false;
+        }
         accepted.set(id, accepted.size);
       }
       if (accepted.get(id) >= settings.limit) {
-return false;
-}
+        return false;
+      }
     }
     return true;
   }
@@ -209,8 +205,8 @@ return false;
     let changed = false;
     function walk(node) {
       if (!node || typeof node !== "object") {
-return;
-}
+        return;
+      }
       for (const key of Object.keys(node)) {
         const value = node[key];
         if (Array.isArray(value)) {
@@ -223,8 +219,8 @@ return;
           }
           node[key].forEach(walk);
         } else {
-walk(value);
-}
+          walk(value);
+        }
       }
     }
     walk(data);
@@ -238,8 +234,8 @@ walk(value);
     }
     function order(node) {
       if (!node || typeof node !== "object") {
-return;
-}
+        return;
+      }
       for (const value of Object.values(node)) {
         if (Array.isArray(value)) {
           const slots = value.map((v, i) => (listNode(v) ? i : -1)).filter((i) => i >= 0);
@@ -255,15 +251,15 @@ return;
               );
             slots.forEach((slot, i) => {
               if (value[slot] !== sorted[i]) {
-changed = true;
-}
+                changed = true;
+              }
               value[slot] = sorted[i];
             });
           }
           value.forEach(order);
         } else {
-order(value);
-}
+          order(value);
+        }
       }
     }
     order(data);
@@ -271,12 +267,12 @@ order(value);
   }
   function transform(url, body, parsed) {
     if (!allowed.test(String(url))) {
-return body;
-}
+      return body;
+    }
     const settings = config(url);
     if (settings.route && settings.route !== page.location.pathname) {
-return body;
-}
+      return body;
+    }
     const scope =
       (settings.route || "") +
       (settings.query || "") +
@@ -294,8 +290,8 @@ return body;
   // Parse at most once, inspect the unfiltered payload and transform before React reads it.
   function process(url, raw) {
     if (raw.length > runtimeLimits.maxFilterResponseCharacters) {
-return raw;
-}
+      return raw;
+    }
     const payload = JSON.parse(raw);
     if (allowed.test(url)) {
       const items = [],
@@ -304,8 +300,8 @@ return raw;
       while (stack.length && visited++ < runtimeLimits.maxTraversalNodes) {
         const node = stack.pop();
         if (!node || typeof node !== "object") {
-continue;
-}
+          continue;
+        }
         if (node.rest_id && node.legacy) {
           const actual =
             node.legacy.retweeted_status_result?.result?.tweet ||
@@ -324,37 +320,34 @@ continue;
                 poster: m.media_url_https || "",
               };
             });
-          if (media.length)
-            {
-items.push({
+          if (media.length) {
+            items.push({
               id: String(node.rest_id),
               media,
             });
-}
+          }
         }
         for (const value of Object.values(node)) {
-if (value && typeof value === "object") {
-stack.push(value);
-}
-}
+          if (value && typeof value === "object") {
+            stack.push(value);
+          }
+        }
       }
-      if (items.length)
-        {
-emit("media", {
+      if (items.length) {
+        emit("media", {
           items: items.slice(0, runtimeLimits.maxCapturedMediaItems),
         });
-}
+      }
     }
     if (
       relevant(url) &&
       (!/\/SearchTimeline(?:\?|$)/.test(url) || /list(?::|%3A)/i.test(decodeURIComponent(url)))
-    )
-      {
-emit("response", {
+    ) {
+      emit("response", {
         url,
         payload,
       });
-}
+    }
     return allowed.test(url) ? transform(url, raw, payload) : raw;
   }
   // One MAIN-world interceptor owns the raw GraphQL inspector and feed transformation.
@@ -392,17 +385,16 @@ emit("response", {
       for (const line of String(xhr.getAllResponseHeaders() || "").split(/\r?\n/)) {
         const i = line.indexOf(":");
         if (i > 0) {
-result[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
-}
+          result[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+        }
       }
     } catch {}
     return result;
   };
   function traceBegin(kind, url, method, requestHeaders, body, origin = "page") {
-    if (!graphqlRequest(url) || doc.documentElement?.getAttribute("data-rodx-inspect-paused") === "true")
-      {
-return null;
-}
+    if (!graphqlRequest(url) || doc.documentElement?.getAttribute("data-rodx-inspect-paused") === "true") {
+      return null;
+    }
     const id = ++traceSequence;
     const start = performance.now();
     const target = new URL(String(url), location.href);
@@ -416,13 +408,12 @@ return null;
         const parsed = JSON.parse(body);
         const operations = Array.isArray(parsed) ? parsed : [parsed];
         batchCount = Array.isArray(parsed) ? parsed.length : 0;
-        if (!operationName)
-          {
-operationName = operations
+        if (!operationName) {
+          operationName = operations
             .map((value) => String(value?.operationName || "").trim())
             .filter(Boolean)
             .join(", ");
-}
+        }
       } catch {}
     }
     const content = traceClip(typeof body === "string" ? body : body == null ? "" : null);
@@ -452,8 +443,8 @@ operationName = operations
   }
   function traceFinish(trace, details) {
     if (!trace) {
-return;
-}
+      return;
+    }
     emit("inspect", {
       phase: "response",
       id: trace.id,
@@ -464,12 +455,12 @@ return;
   }
   function traceClip(raw, bytesLimit = traceBodyLimit()) {
     if (typeof raw !== "string") {
-return { raw: "", retained: false, size: null };
-}
+      return { raw: "", retained: false, size: null };
+    }
     const bytes = new page.TextEncoder().encode(raw);
     if (bytes.byteLength <= bytesLimit) {
-return { raw, retained: true, size: bytes.byteLength };
-}
+      return { raw, retained: true, size: bytes.byteLength };
+    }
     const truncated = new page.TextDecoder().decode(bytes.subarray(0, bytesLimit));
     return { raw: truncated, retained: false, size: bytes.byteLength };
   }
@@ -490,8 +481,8 @@ return { raw, retained: true, size: bytes.byteLength };
   }
   async function traceReadStream(stream) {
     if (!stream) {
-return { raw: "", retained: true, size: 0, note: "" };
-}
+      return { raw: "", retained: true, size: 0, note: "" };
+    }
     const reader = stream.getReader();
     const chunks = [];
     const limit = traceBodyLimit();
@@ -510,13 +501,13 @@ return { raw: "", retained: true, size: 0, note: "" };
           break;
         }
         if (part.done) {
-break;
-}
+          break;
+        }
         const remaining = limit - total;
         if (part.value.byteLength > remaining) {
           if (remaining) {
-chunks.push(part.value.subarray(0, remaining));
-}
+            chunks.push(part.value.subarray(0, remaining));
+          }
           total = limit;
           truncated = true;
           break;
@@ -527,11 +518,10 @@ chunks.push(part.value.subarray(0, remaining));
     } finally {
       clearTimeout(timer);
       if (truncated) {
-void reader.cancel().catch(() => {});
-}
-      else {
-reader.releaseLock();
-}
+        void reader.cancel().catch(() => {});
+      } else {
+        reader.releaseLock();
+      }
     }
     const bytes = new Uint8Array(total);
     let offset = 0;
@@ -552,8 +542,8 @@ reader.releaseLock();
   }
   async function tracePassiveResponse(trace, response) {
     if (!trace) {
-return;
-}
+      return;
+    }
     const type = response.headers.get("content-type") || "";
     if (/event-stream|octet-stream|video|audio/i.test(type) || !response.body) {
       traceFinishText(
@@ -598,14 +588,13 @@ return;
       const u = new URL(url, location.href);
       if (u.origin === location.origin && u.pathname.startsWith("/i/api/")) {
         capture(input?.headers, init?.headers);
-        if (relevant(url))
-          {
-emit("request", {
+        if (relevant(url)) {
+          emit("request", {
             url,
             method: init?.method || input?.method || "GET",
             body: typeof init?.body === "string" ? init.body : "",
           });
-}
+        }
       }
     } catch {}
     const method = init?.method || input?.method || "GET";
@@ -618,9 +607,8 @@ emit("request", {
         requestCopy = input.clone();
       } catch {}
     }
-    if (requestCopy)
-      {
-void (async () => {
+    if (requestCopy) {
+      void (async () => {
         try {
           const content = await traceReadStream(requestCopy.body);
           emit("inspect", {
@@ -632,11 +620,11 @@ void (async () => {
             requestNote: content.note,
           });
           if (relevant(url)) {
-emit("request", { url, method, body: content.raw });
-}
+            emit("request", { url, method, body: content.raw });
+          }
         } catch {}
       })();
-}
+    }
     let result;
     try {
       result = Reflect.apply(originalFetch, this, arguments);
@@ -645,15 +633,14 @@ emit("request", { url, method, body: content.raw });
       throw error;
     }
     if (!allowed.test(url) && !relevant(url)) {
-      if (trace)
-        {
-result
+      if (trace) {
+        result
           .then(
             (response) => void tracePassiveResponse(trace, response),
             (error) => traceError(trace, error),
           )
           .catch(() => {});
-}
+      }
       return result;
     }
     const requestRoute = location.pathname + location.search;
@@ -661,16 +648,16 @@ result
       async (response) => {
         if (!response.ok) {
           if (trace) {
-void tracePassiveResponse(trace, response);
-}
+            void tracePassiveResponse(trace, response);
+          }
           return response;
         }
         try {
           const contentType = response.headers.get("content-type") || "";
           if (/event-stream|multipart/i.test(contentType)) {
             if (trace) {
-void tracePassiveResponse(trace, response);
-}
+              void tracePassiveResponse(trace, response);
+            }
             return response;
           }
           const raw = await response.clone().text();
@@ -678,8 +665,8 @@ void tracePassiveResponse(trace, response);
           const body = requestRoute === location.pathname + location.search ? process(url, raw) : raw;
           traceFinishText(trace, response, raw, body);
           if (body === raw) {
-return response;
-}
+            return response;
+          }
           const h = new page.Headers(response.headers);
           h.delete("content-length");
           h.delete("content-encoding");
@@ -688,26 +675,24 @@ return response;
             statusText: response.statusText,
             headers: h,
           });
-          for (const key of ["url", "redirected", "type"])
-            {
-try {
+          for (const key of ["url", "redirected", "type"]) {
+            try {
               Object.defineProperty(next, key, {
                 value: response[key],
               });
             } catch {}
-}
+          }
           return next;
         } catch (error) {
-          if (trace)
-            {
-traceFinishText(
+          if (trace) {
+            traceFinishText(
               trace,
               response,
               null,
               null,
               "Falha ao ler o clone: " + String(error?.message || error),
             );
-}
+          }
           return response;
         }
       },
@@ -727,17 +712,17 @@ traceFinishText(
       // Reused XHR instances must not retain a response override or old listeners.
       const old = meta.get(this);
       if (old?.listener) {
-this.removeEventListener("readystatechange", old.listener);
-}
+        this.removeEventListener("readystatechange", old.listener);
+      }
       if (old?.traceListener) {
-this.removeEventListener("loadend", old.traceListener);
-}
+        this.removeEventListener("loadend", old.traceListener);
+      }
       if (old?.abortListener) {
-this.removeEventListener("abort", old.abortListener);
-}
+        this.removeEventListener("abort", old.abortListener);
+      }
       if (old?.errorListener) {
-this.removeEventListener("error", old.errorListener);
-}
+        this.removeEventListener("error", old.errorListener);
+      }
       try {
         delete this.response;
         delete this.responseText;
@@ -757,15 +742,14 @@ this.removeEventListener("error", old.errorListener);
           this.status >= runtimeLimits.successStatusExclusiveMaximum ||
           m.route !== location.pathname + location.search ||
           (!allowed.test(m.url) && !relevant(m.url))
-        )
-          {
-return;
-}
+        ) {
+          return;
+        }
         try {
           const json = this.responseType === "json";
           if (!json && this.responseType && this.responseType !== "text") {
-return;
-}
+            return;
+          }
           const raw = json ? JSON.stringify(this.response) : this.responseText,
             body = process(m.url, raw);
           m.traceOriginal = raw;
@@ -775,13 +759,12 @@ return;
               configurable: true,
               value: json ? JSON.parse(body) : body,
             });
-            if (!json)
-              {
-Object.defineProperty(this, "responseText", {
+            if (!json) {
+              Object.defineProperty(this, "responseText", {
                 configurable: true,
                 value: body,
               });
-}
+            }
           }
         } catch {}
       };
@@ -789,8 +772,8 @@ Object.defineProperty(this, "responseText", {
       m.traceListener = () => {
         const trace = m.trace;
         if (!trace || m.traceFinished) {
-return;
-}
+          return;
+        }
         m.traceFinished = true;
         let raw = m.traceOriginal;
         if (raw == null) {
@@ -843,14 +826,13 @@ return;
       if (m) {
         capture(m.headers);
         m.trace = traceBegin("xhr", m.url, m.method, m.headers, body, "page");
-        if (relevant(m.url))
-          {
-emit("request", {
+        if (relevant(m.url)) {
+          emit("request", {
             url: m.url,
             method: m.method,
             body: typeof body === "string" ? body : "",
           });
-}
+        }
       }
       return Reflect.apply(send, this, arguments);
     };
@@ -869,54 +851,49 @@ emit("request", {
       return;
     }
     if (!call || typeof call.id !== "number" || !call.path) {
-return;
-}
+      return;
+    }
     let scriptTrace = null;
     try {
       const url = new URL(call.path, location.origin);
       if (url.origin !== location.origin || !url.pathname.startsWith("/i/api/")) {
-throw Error("URL inválida");
-}
+        throw Error("URL inválida");
+      }
       const method = String(call.method || "GET").toUpperCase();
       if (!["GET", "POST"].includes(method)) {
-throw Error("Método não permitido");
-}
-      if (call.params)
-        {
-for (const [k, v] of Object.entries(call.params)) {
-          if (v !== null && v !== undefined)
-            {
-url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
-}
+        throw Error("Método não permitido");
+      }
+      if (call.params) {
+        for (const [k, v] of Object.entries(call.params)) {
+          if (v !== null && v !== undefined) {
+            url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+          }
         }
-}
-      if (!sessionReady || !headers.get("authorization"))
-        {
-throw Error("O X ainda não enviou uma requisição autenticada nesta sessão.");
-}
+      }
+      if (!sessionReady || !headers.get("authorization")) {
+        throw Error("O X ainda não enviou uma requisição autenticada nesta sessão.");
+      }
       const reqHeaders = new Headers(headers);
       const csrf = decodeURIComponent(document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1] || "");
       if (csrf) {
-reqHeaders.set("x-csrf-token", csrf);
-}
+        reqHeaders.set("x-csrf-token", csrf);
+      }
       reqHeaders.set("accept", "*/*");
       if (call.form) {
-reqHeaders.set("content-type", "application/x-www-form-urlencoded;charset=UTF-8");
-}
-      else if (method === "POST") {
-reqHeaders.set("content-type", "application/json");
-}
+        reqHeaders.set("content-type", "application/x-www-form-urlencoded;charset=UTF-8");
+      } else if (method === "POST") {
+        reqHeaders.set("content-type", "application/json");
+      }
       let body;
       if (call.form) {
-body = new URLSearchParams(call.form).toString();
-}
-      else if (call.payload !== undefined && call.payload !== null) {
-body = JSON.stringify(call.payload);
-}
+        body = new URLSearchParams(call.form).toString();
+      } else if (call.payload !== undefined && call.payload !== null) {
+        body = JSON.stringify(call.payload);
+      }
       const controller = new AbortController();
       if (method === "GET") {
-controllers.set(call.id, controller);
-}
+        controllers.set(call.id, controller);
+      }
       scriptTrace = traceBegin("fetch", url.toString(), method, reqHeaders, body, "script");
       const r = await nativeFetch(url.toString(), {
         method,
@@ -928,8 +905,8 @@ controllers.set(call.id, controller);
       });
       const raw = await r.text();
       if (scriptTrace) {
-traceFinishText(scriptTrace, r, raw);
-}
+        traceFinishText(scriptTrace, r, raw);
+      }
       let data = null;
       if (raw.length < runtimeLimits.maxResponsePreviewCharacters) {
         try {
@@ -947,8 +924,8 @@ traceFinishText(scriptTrace, r, raw);
       emit("result", result);
     } catch (error) {
       if (scriptTrace) {
-traceError(scriptTrace, error);
-}
+        traceError(scriptTrace, error);
+      }
       emit("result", {
         id: call.id,
         status: 0,
@@ -1019,10 +996,10 @@ traceError(scriptTrace, error);
   });
 }
 
-
 // Consolidated Studio Network Bridge
 
-export function connectStudioNetwork(Studio) {
+export function connectStudioNetwork() {
+  const Studio = useRuntime();
   const channel =
     "rodx-studio-" + Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join("");
   const pending = new Map(),
@@ -1036,9 +1013,8 @@ export function connectStudioNetwork(Studio) {
         detail: JSON.stringify(data),
       }),
     );
-  for (const type of ["status", "request", "response", "media", "result", "inspect"])
-    {
-document.addEventListener(channel + ":" + type, (event) => {
+  for (const type of ["status", "request", "response", "media", "result", "inspect"]) {
+    document.addEventListener(channel + ":" + type, (event) => {
       let data;
       try {
         data = JSON.parse(event.detail);
@@ -1063,8 +1039,8 @@ document.addEventListener(channel + ":" + type, (event) => {
         for (const item of data.items || []) {
           cache.set(item.id, item.media);
           if (cache.size > 160) {
-cache.delete(cache.keys().next().value);
-}
+            cache.delete(cache.keys().next().value);
+          }
         }
         Studio.emit("network:media", data);
       } else {
@@ -1074,41 +1050,40 @@ cache.delete(cache.keys().next().value);
             buffer.push([type, data, bytes]);
             bufferBytes += bytes;
             while (buffer.length > 6 || bufferBytes > 2_000_000) {
-bufferBytes -= buffer.shift()[2];
-}
+              bufferBytes -= buffer.shift()[2];
+            }
           }
         }
         Studio.emit("network:" + type, data);
       }
     });
-}
+  }
   Studio.net = {
     subscribe(request, response) {
       hasConsumer = true;
       Studio.on("network:request", request);
       Studio.on("network:response", response);
       for (const [type, data] of buffer.splice(0)) {
-(type === "request" ? request : response)(data);
-}
+        (type === "request" ? request : response)(data);
+      }
       bufferBytes = 0;
     },
     request(path, options = {}) {
-      if (!Studio.state.network.ready)
-        {
-return Promise.reject(Error("Ponte de rede indisponível. Recarregue o X."));
-}
+      if (!Studio.state.network.ready) {
+        return Promise.reject(Error("Ponte de rede indisponível. Recarregue o X."));
+      }
       const { signal, ...safe } = options;
       if (signal?.aborted) {
-return Promise.reject(new DOMException("Abortado", "AbortError"));
-}
+        return Promise.reject(new DOMException("Abortado", "AbortError"));
+      }
       return new Promise((resolve, reject) => {
         const number = ++id,
           cleanup = () => signal?.removeEventListener("abort", abort);
         const abort = () => {
           const task = pending.get(number);
           if (!task) {
-return;
-}
+            return;
+          }
           clearTimeout(task.timer);
           cleanup();
           pending.delete(number);
@@ -1120,12 +1095,11 @@ return;
         const timer = setTimeout(() => {
           cleanup();
           pending.delete(number);
-          if ((safe.method || "GET") === "GET")
-            {
-call("cancel", {
+          if ((safe.method || "GET") === "GET") {
+            call("cancel", {
               id: number,
             });
-}
+          }
           reject(Error("Tempo esgotado na ponte. Verifique a ação antes de repetir."));
         }, RUNTIME_LIMITS.networkBridge.connectStudioNetworkDelayMs);
         pending.set(number, {
@@ -1146,10 +1120,9 @@ call("cancel", {
     },
   };
   try {
-    if (typeof unsafeWindow !== "undefined")
-      {
-studioPageBridge(unsafeWindow, channel, DEFAULT_SETTINGS, RUNTIME_LIMITS.networkPageBridge);
-}
+    if (typeof unsafeWindow !== "undefined") {
+      studioPageBridge(unsafeWindow, channel, DEFAULT_SETTINGS, RUNTIME_LIMITS.networkPageBridge);
+    }
   } catch {}
   const tried = new Set();
   let observer, timeout;
@@ -1161,18 +1134,18 @@ studioPageBridge(unsafeWindow, channel, DEFAULT_SETTINGS, RUNTIME_LIMITS.network
     }
     const root = document.documentElement;
     if (!root) {
-return;
-}
+      return;
+    }
     const nonce = document.querySelector(DOM_SELECTORS.nonceScript)?.nonce || "";
     if (tried.has(nonce)) {
-return;
-}
+      return;
+    }
     tried.add(nonce);
     try {
       const script = document.createElement("script");
       if (nonce) {
-script.nonce = nonce;
-}
+        script.nonce = nonce;
+      }
       script.textContent =
         ";(" +
         studioPageBridge.toString() +
@@ -1204,3 +1177,4 @@ script.nonce = nonce;
     }, 16000);
   }
 }
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";

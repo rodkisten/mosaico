@@ -1,4 +1,4 @@
-import { Studio } from "../core/studio-runtime.js";
+import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import {
   initializeListsAPP,
   initializeListsDB_NAME,
@@ -65,7 +65,7 @@ import {
   initializeRodX_lists_239,
   initializeRodX_lists_240,
   initializeRodX_lists_241,
-} from "../lists/render.tsx";
+} from "@/userscripts/rodx-studio/lists/render.tsx";
 import {
   initializeListsRefreshScheduled,
   initializeListsHost,
@@ -73,7 +73,7 @@ import {
   initializeListsShadow,
   initializeListsStyle,
   initializeRodX_lists_77,
-} from "../lists/client.js";
+} from "@/userscripts/rodx-studio/lists/client.js";
 import {
   initializeRodX_lists_78,
   initializeListsShell,
@@ -104,7 +104,7 @@ import {
   initializeRodX_lists_112,
   initializeRodX_lists_113,
   initializeRodX_lists_114,
-} from "../lists/quick-picker.tsx";
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   initializeListsCaptureRunning,
   initializeListsLastListCaptures,
@@ -112,7 +112,7 @@ import {
   initializeListsNameRetry,
   initializeListsNON_PROFILE_PATHS,
   initializeListsMemberCaptureRunning,
-} from "../lists/dom-capture.tsx";
+} from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
 import {
   initializeListsRequestTemplates,
   initializeListsSessionAuth,
@@ -131,7 +131,7 @@ import {
   initializeListsNameRefreshBusy,
   initializeListsAutoReadTimes,
   initializeListsAutoSyncBusy,
-} from "../lists/graphql.js";
+} from "@/userscripts/rodx-studio/lists/graphql.js";
 import {
   initializeListsTimeline,
   initializeListsEmbeddedTimeline,
@@ -139,7 +139,7 @@ import {
   initializeListsLastAutoPageAt,
   initializeListsScrollObserver,
   initializeListsTimelineQueryKey,
-} from "../lists/timeline.tsx";
+} from "@/userscripts/rodx-studio/lists/timeline.tsx";
 import {
   initializeListsMAX_WRITES_HOUR,
   initializeListsMAX_WRITES_DAY,
@@ -147,12 +147,12 @@ import {
   initializeListsQueueWait,
   initializeListsDEFAULT_MUTATION_FEATURES,
   initializeListsQueueRunning,
-} from "../lists/queue.tsx";
+} from "@/userscripts/rodx-studio/lists/queue.tsx";
 import {
   initializeRodX_lists_227,
   initializeRodX_lists_228,
   initializeRodX_lists_229,
-} from "../lists/import-export.js";
+} from "@/userscripts/rodx-studio/lists/import-export.js";
 
 export function initializeLists() {
   initializeListsAPP();
@@ -297,5 +297,5 @@ export function initializeLists() {
 
 export function createListsModule() {
   initializeLists();
-  return Studio.services.lists;
+  return useRuntime().services.lists;
 }
