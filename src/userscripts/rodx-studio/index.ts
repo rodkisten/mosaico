@@ -41,25 +41,22 @@ function markRodXAsStarted(win: Window & typeof globalThis): void {
   win[WINDOW_RODX_FLAG] = true;
 }
 
-function scheduleDeckInitialization(ctx: ScriptContext): void {
-  if (document.readyState === "loading") {
-    ctx.listen(
-      document,
-      "DOMContentLoaded",
-      () => {
-        try {
-          initializeDeck();
-        } catch (error) {
-          delete window[WINDOW_RODX_FLAG];
-          console.error("[RodX bootstrap] deck", error);
-          throw error;
-        }
-      },
-      { once: true },
-    );
-  } else {
+function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
+  if (document.readyState !== "loading") {
     initializeDeck();
+    return Promise.resolve();
   }
+  return new Promise<void>((resolve, reject) => {
+    ctx.listen(document, "DOMContentLoaded", () => {
+      try {
+        initializeDeck();
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    }, { once: true });
+    ctx.onDispose(() => reject(new Error("RodX disposed before deck initialization")));
+  });
 }
 
 function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): void {
@@ -95,7 +92,7 @@ function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): v
 // ============================================================================
 // Funções Públicas (Pontos de Referência / Entrada)
 // ============================================================================
-export function startRodX(): StudioRuntime | undefined {
+export async function startRodX(): Promise<StudioRuntime | undefined> {
   const ctx = useRuntime();
   if (hasRodXAlreadyStarted(window)) {
     return undefined;
@@ -122,7 +119,7 @@ export function startRodX(): StudioRuntime | undefined {
     stage = "shared mount";
     configureSharedMount((component, target) => ui.mountReact(component, target));
     stage = "deck";
-    scheduleDeckInitialization(ctx);
+    await scheduleDeckInitialization(ctx);
     return studio;
   } catch (error) {
     console.error("[RodX bootstrap]", stage, error);
@@ -132,9 +129,9 @@ export function startRodX(): StudioRuntime | undefined {
 }
 
 export default {
-  init(): void {
+  async init(): Promise<void> {
     const ctx = useRuntime();
-    const studio = startRodX();
+    const studio = await startRodX();
     if (studio) {
       registerStudioDockActions(ctx, studio);
     }
