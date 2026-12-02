@@ -1,4 +1,5 @@
 import tokens from "@/styles/tokens.css?inline";
+import { captureDiagnostic } from "@/runtime/diagnostics.js";
 import { ScriptContext } from "@/core/runtime";
 import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
 import { initializeNetwork } from "@/userscripts/rodx-studio/bootstrap/network.js";
@@ -137,6 +138,7 @@ export async function startRodX(): Promise<StudioRuntime | undefined> {
     }
     return studio;
   } catch (error) {
+    captureDiagnostic(error, `rodx.bootstrap.${stage}`, "rodx-studio");
     console.error("[RodX bootstrap]", stage, error);
     cleanup();
     throw error;
