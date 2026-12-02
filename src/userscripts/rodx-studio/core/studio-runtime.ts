@@ -275,7 +275,9 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       listeners.set(type, new Set());
     }
     const bound = bindRuntimeCallback(fn, ctx);
-    const listener: EventCallback = (data) => { if (!ctx.signal.aborted) bound(data); };
+    const listener: EventCallback = (data) => {
+      if (!ctx.signal.aborted) bound(data);
+    };
     listeners.get(type)!.add(listener);
     return () => {
       listeners.get(type)?.delete(listener);
