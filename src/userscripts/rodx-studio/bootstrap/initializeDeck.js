@@ -78,10 +78,14 @@ async function runInitializers(...initializers) {
       kind: event.phase === "failed" ? "error" : "lifecycle",
       script: "rodx-studio",
       source: "broto." + event.id,
-      message: event.phase + (event.durationMs === undefined ? "" : " (" + event.durationMs.toFixed(1) + " ms)"),
+      message:
+        event.phase + (event.durationMs === undefined ? "" : " (" + event.durationMs.toFixed(1) + " ms)"),
     });
   });
-  ctx.onDispose(() => { registry.dispose(); unsubscribe(); });
+  ctx.onDispose(() => {
+    registry.dispose();
+    unsubscribe();
+  });
   let batchStarted = performance.now();
   for (const initialize of initializers) {
     if (ctx.signal.aborted) {
