@@ -6,9 +6,10 @@ import { DOM_SELECTORS, NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.j
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-search-anchors-1.css?inline";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function initializeDeckSearchAnchors() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     const storageKey = "rodx:search-return:v2";

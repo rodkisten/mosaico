@@ -1,10 +1,10 @@
-import { compileLocalRule, parseLocalDirectives } from "../feeds/local-rules.js";
-import { compactBlockTree, signature } from "./block-editing.js";
-import { compileBlockTerm, compileBlockTree, copyFields, emptyBlockTree } from "./blocks.js";
-import { diagnosticSpans } from "./highlight.tsx";
-import { QueryEngine, compileQuery } from "./query-compiler.js";
-import { parseQueryBlocks } from "./query-parser.js";
-import { state } from "../state/deck.js";
+import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { compactBlockTree, signature } from "@/userscripts/rodx-studio/search/block-editing.js";
+import { compileBlockTerm, compileBlockTree, copyFields, emptyBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
+import { diagnosticSpans } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function canonicalizeQuery(source) {
   const raw = String(source || "").trim();
@@ -43,6 +43,7 @@ throw new Error("A query ficou vazia após normalização.");
 }
 
 export function synchronizeDraftForSave() {
+  const state = getDeckState();
   if (!state.draft) {
 throw new Error("Nenhuma pesquisa em edição.");
 }

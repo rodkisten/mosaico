@@ -1,3 +1,4 @@
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
@@ -10,7 +11,7 @@ import { tick } from "@/userscripts/rodx-studio/identity/navigation.js";
 import { createListAccess } from "@/userscripts/rodx-studio/lists/access.tsx";
 import { newDraft } from "@/userscripts/rodx-studio/search/actions.js";
 import { installListTypeahead } from "@/userscripts/rodx-studio/search/list-typeahead.tsx";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import {
   saveState,
   gmAvailable,
@@ -92,6 +93,7 @@ function lifecycle(Studio: StudioRuntime): BootstrapLifecycle {
 // ============================================================================
 
 export function blockNativeTweetOpenOnClicks(event: MouseEvent): void {
+  const state = getDeckState();
   const el = event.target instanceof Element ? event.target : null;
   if (!el || el.closest(RODX_SELECTORS.studioSelectionRoots)) {
     return;
@@ -123,6 +125,7 @@ export function blockNativeTweetOpenOnClicks(event: MouseEvent): void {
 }
 
 export function handleCrossTabStorageSynchronization(event: StorageEvent): void {
+  const state = getDeckState();
   if (gmAvailable || event.key !== PREFIX + state.account) {
     return;
   }
@@ -138,6 +141,7 @@ export function handleCrossTabStorageSynchronization(event: StorageEvent): void 
 }
 
 export function handleGlobalKeyboardShortcuts(event: KeyboardEvent): void {
+  const state = getDeckState();
   if (event.altKey && event.shiftKey && event.code === HOTKEYS.keyS) {
     event.preventDefault();
     state.open ? performAction("close") : performAction("open");
@@ -167,6 +171,7 @@ export function registerStudioListAccessService(): void {
 }
 
 export function registerStudioCloudSyncService(): void {
+  const state = getDeckState();
   const Studio = useRuntime();
   Studio.services.cloud = {
     syncNow: async () => {
@@ -227,6 +232,7 @@ export function bindListsChangeEventEmitter(): void {
 }
 
 export function bindListsSettingsEventEmitter(): void {
+  const state = getDeckState();
   const Studio = useRuntime();
   Studio.on(
     "lists:settings",
@@ -277,23 +283,29 @@ export function resetDatabaseState(): void {
 }
 
 export function setupDatabaseDirtyAutoSaveWatcher(): void {
+  const state = getDeckState();
   const Studio = useRuntime();
   const runtime = lifecycle(Studio);
-  Studio.ctx?.onDispose(() => resetDatabaseState());
+  const save = bindRuntimeCallback(saveState, Studio.ctx);
+  Studio.ctx.onDispose(() => {
+    clearTimeout(runtime.databaseSaveTimer);
+    bootstrapLifecycle.delete(Studio);
+  });
   Studio.on("database:dirty", () => {
     if (runtime.refreshingCloud) {
       return;
     }
     clearTimeout(runtime.databaseSaveTimer);
     runtime.databaseSaveTimer = setTimeout(() => {
-      if (state.account) {
-        void saveState().catch(console.warn);
+      if (!Studio.ctx.signal.aborted && state.account) {
+        void save().catch(console.warn);
       }
     }, RUNTIME_LIMITS.bootstrapDeckEvents.databaseSaveDebounceMs);
   });
 }
 
 export function registerCloudBackgroundSyncJob(): void {
+  const state = getDeckState();
   const Studio = useRuntime();
   const runtime = lifecycle(Studio);
   Studio.register(

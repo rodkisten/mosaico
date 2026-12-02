@@ -2,11 +2,18 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { DEFAULT_SETTINGS } from "@/config/defaults.js";
 import { VISUAL_RANGES } from "@/config/runtime.js";
 
-export let state;
+/** Resolve the deck facade from its owning Broto runtime, never a module singleton. */
+export function getDeckState() {
+  const deck = useRuntime().runtimeStore.get("deck");
+  if (!deck) {
+    throw new Error("RodX deck state has not been initialized");
+  }
+  return /** @type {any} */ (useRuntime().slice("deck", {}));
+}
 
 export function initializeDeckState() {
   const Studio = useRuntime();
-  state = Studio.slice("deck", {
+  Studio.slice("deck", {
     account: null,
     accountLabel: "",
     accountSource: "",

@@ -1,6 +1,6 @@
-import { compileBlockTerm, newBlock, newBlockGroup } from "./blocks.js";
-import { tokens, uid } from "../shared/text.js";
-import { state } from "../state/deck.js";
+import { compileBlockTerm, newBlock, newBlockGroup } from "@/userscripts/rodx-studio/search/blocks.js";
+import { tokens, uid } from "@/userscripts/rodx-studio/shared/text.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function cloneTree(node) {
   const cloned =
@@ -15,7 +15,7 @@ export function cloneTree(node) {
   return cloned;
 }
 
-export function tray(draft = state.draft, create = true) {
+export function tray(draft = getDeckState().draft, create = true) {
   if (!draft) {
     return null;
   }
@@ -29,7 +29,7 @@ export function tray(draft = state.draft, create = true) {
   return found;
 }
 
-export function adoptTagGroup(draft = state.draft) {
+export function adoptTagGroup(draft = getDeckState().draft) {
   if (!draft?.blocks || tray(draft, false)) {
     return;
   }

@@ -8,12 +8,13 @@ import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-pub
 import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-tweets-publisher-2.css?inline";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckXRepost() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const repost = (() => {
     const PREFS_KEY = PREFIX + "x-repost:";

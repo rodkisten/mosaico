@@ -21,7 +21,7 @@ import {
   toggleBlockOperator,
 } from "@/userscripts/rodx-studio/search/presets.js";
 import { QueryEngine, hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
 import { loadAccount, saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { exportJSON, importJSON } from "@/userscripts/rodx-studio/storage/backup.tsx";
@@ -39,6 +39,7 @@ import {
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export async function performAction(action, id = "") {
+  const state = getDeckState();
   const Studio = useRuntime();
   switch (action) {
     case "lists-studio":
@@ -265,6 +266,7 @@ export async function performAction(action, id = "") {
 }
 
 export function onClick(event) {
+  const state = getDeckState();
   const selectionButton = event.target.closest?.(RODX_SELECTORS.selectionActions);
   if (selectionButton) {
     event.preventDefault();
@@ -321,6 +323,7 @@ export function onClick(event) {
 }
 
 export function onFieldChange(event) {
+  const state = getDeckState();
   const target = event.target;
   if (target.matches?.(RODX_SELECTORS.visualSettings)) {
     const name = target.dataset.visual;
@@ -441,6 +444,7 @@ export function onFieldChange(event) {
 }
 
 export function onGroupToggle(event) {
+  const state = getDeckState();
   const node = event.target;
   if (!node.matches?.(RODX_SELECTORS.settingsGroups)) {
     return;
@@ -453,6 +457,7 @@ export function onGroupToggle(event) {
 }
 
 export async function onFileChange(event) {
+  const state = getDeckState();
   if (!event.target.matches?.(RODX_SELECTORS.importFileInput)) {
     return;
   }

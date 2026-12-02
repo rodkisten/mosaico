@@ -1,6 +1,6 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { blankDraft, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
@@ -357,6 +357,7 @@ export function buildStudioPreferences(Studio, deck) {
 }
 
 export function initializeDeckPreferences() {
+  const state = getDeckState();
   const studio = useRuntime();
   const preferences = buildStudioPreferences(studio, {
     state,

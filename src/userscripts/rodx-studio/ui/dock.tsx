@@ -6,7 +6,7 @@ import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import { IDENT } from "@/userscripts/rodx-studio/config/search.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { applyPostLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import { onClick, performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
@@ -15,6 +15,7 @@ import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 /** Move among pinned searches only; unpinned searches must retain their positions. */
 async function movePinnedSearch(id: string, direction: -1 | 1) {
+  const state = getDeckState();
   const pinned = state.searches.filter((search) => search.pinned);
   const position = pinned.findIndex((search) => String(search.id) === id);
   const neighbor = pinned[position + direction];
@@ -42,6 +43,7 @@ async function movePinnedSearch(id: string, direction: -1 | 1) {
 
 /** Persist pointer reordering without disturbing unpinned searches. */
 async function reorderPinnedSearch(sourceId: string, targetId: string) {
+  const state = getDeckState();
   const from = state.searches.findIndex((search) => String(search.id) === sourceId && search.pinned);
   const to = state.searches.findIndex((search) => String(search.id) === targetId && search.pinned);
   if (from < 0 || to < 0 || from === to) {
@@ -67,6 +69,7 @@ async function reorderPinnedSearch(sourceId: string, targetId: string) {
 const sharedDockSignatures = new WeakMap<object, string>();
 
 function syncSharedDock(force = false) {
+  const state = getDeckState();
   const context = useRuntime().ctx;
   if (!context) {
     return;
@@ -154,6 +157,7 @@ export function bindSharedDockReady() {
 }
 
 export function ensureDock() {
+  const state = getDeckState();
   // The shared launcher is independent from X's current route and DOM shape.
   // Keep its RodX actions registered even while the native timeline is absent.
   syncSharedDock();
@@ -229,6 +233,7 @@ export function repaint() {
 }
 
 export function initializeDeckDragDock() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     let active = null,

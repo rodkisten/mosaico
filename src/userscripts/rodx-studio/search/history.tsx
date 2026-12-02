@@ -7,8 +7,9 @@ import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
 import { captureCurrent, newDraft } from "@/userscripts/rodx-studio/search/actions.js";
 import { hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 export function initializeDeckSearchHistory() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const searchHistory = (() => {
     const DB_NAME = "RodXSearchDeckHistory";

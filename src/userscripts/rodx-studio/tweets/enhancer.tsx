@@ -7,7 +7,7 @@ import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-enh
 import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 // ============================================================================
@@ -95,6 +95,7 @@ export interface ResultEnhancerAPI {
 export type ResultEnhancerController = ResultEnhancerAPI | undefined;
 
 export function initializeDeckResultEnhancer(): ResultEnhancerController {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     let style: HTMLStyleElement | null = null;

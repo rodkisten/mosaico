@@ -1,7 +1,8 @@
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
 import { gmAvailable, recoveryWrite, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
@@ -9,7 +10,10 @@ import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckCloudSync() {
+  const state = getDeckState();
   const Studio = useRuntime();
+  const notify = bindRuntimeCallback(showRodxToast, Studio.ctx);
+  const render = bindRuntimeCallback(repaint, Studio.ctx);
   const cloudSync = (() => {
     const STORAGE_KEY = PREFIX + "personal-cloud-v1";
     const API = "https://xtelegram-cf.migos.club/rodx/v1";
@@ -17,6 +21,12 @@ export function initializeDeckCloudSync() {
     let revision = new Map();
     let timers = new Map();
     let running = new Map();
+    const signal = Studio.ctx.signal;
+    Studio.ctx.onDispose(() => {
+      timers.forEach(clearTimeout);
+      timers.clear();
+      running.clear();
+    });
     const config = () => {
       if (!configPromise) {
         configPromise = gmAvailable ? storage.get(STORAGE_KEY).catch(() => null) : Promise.resolve(null);
@@ -25,6 +35,9 @@ export function initializeDeckCloudSync() {
     };
     async function request(method, path, body) {
       const cfg = await config();
+      if (signal.aborted) {
+        throw new DOMException("Runtime disposed", "AbortError");
+      }
       if (!cfg?.token) {
         return null;
       }
@@ -38,48 +51,79 @@ export function initializeDeckCloudSync() {
         throw new Error("GM_xmlhttpRequest indisponível para sincronização");
       }
       return new Promise((resolve, reject) => {
-        gm({
-          method,
-          url: API + path,
-          headers: {
-            Authorization: "Bearer " + cfg.token,
-            "Content-Type": "application/json",
-          },
-          data: body == null ? undefined : JSON.stringify(body),
-          timeout: RUNTIME_LIMITS.syncCloud.requestTimeout,
-          onload: (response) => {
-            let data;
-            try {
-              data = JSON.parse(response.responseText || "{}");
-            } catch (_) {
-              return reject(new Error("Resposta não JSON do relay"));
-            }
-            if (response.status >= 200 && response.status < 300) {
-              resolve(data);
-            } else {
-              const error = new Error(data.error || `Relay HTTP ${response.status}`);
-              error.status = response.status;
-              error.remote = data;
-              reject(error);
-            }
-          },
-          onerror: () => reject(new Error("Sem conexão com o relay")),
-          ontimeout: () => reject(new Error("Tempo limite de sincronização excedido")),
-        });
+        let handle;
+        let settled = false;
+        const finish = (callback, value) => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          signal.removeEventListener("abort", abort);
+          callback(value);
+        };
+        const abort = () => {
+          finish(reject, new DOMException("Runtime disposed", "AbortError"));
+          handle?.abort?.();
+        };
+        if (signal.aborted) {
+          abort();
+          return;
+        }
+        signal.addEventListener("abort", abort, { once: true });
+        try {
+          handle = gm({
+            method,
+            url: API + path,
+            headers: {
+              Authorization: "Bearer " + cfg.token,
+              "Content-Type": "application/json",
+            },
+            data: body == null ? undefined : JSON.stringify(body),
+            timeout: RUNTIME_LIMITS.syncCloud.requestTimeout,
+            onload: (response) => {
+              let data;
+              try {
+                data = JSON.parse(response.responseText || "{}");
+              } catch (_) {
+                finish(reject, new Error("Resposta não JSON do relay"));
+                return;
+              }
+              if (response.status >= 200 && response.status < 300) {
+                finish(resolve, data);
+              } else {
+                const error = new Error(data.error || `Relay HTTP ${response.status}`);
+                error.status = response.status;
+                error.remote = data;
+                finish(reject, error);
+              }
+            },
+            onerror: () => finish(reject, new Error("Sem conexão com o relay")),
+            ontimeout: () => finish(reject, new Error("Tempo limite de sincronização excedido")),
+            onabort: () => finish(reject, new DOMException("Request aborted", "AbortError")),
+          });
+          if (signal.aborted) {
+            handle?.abort?.();
+          }
+        } catch (error) {
+          finish(reject, error);
+        }
       });
     }
     async function configure() {
       if (!gmAvailable) {
-        showRodxToast("Ative o GM Storage para usar a nuvem", "error");
+        notify("Ative o GM Storage para usar a nuvem", "error");
         return;
       }
       const cfg = await config();
+      if (signal.aborted) {
+        return;
+      }
       const token = prompt("Chave pessoal RodX (rodx_…); deixe vazio para desativar", cfg?.token || "");
       if (token == null) {
         return;
       }
       if (token.trim() && !/^rodx_[A-Za-z0-9_-]{30,}$/.test(token.trim())) {
-        showRodxToast("A chave pessoal deve começar com rodx_", "error");
+        notify("A chave pessoal deve começar com rodx_", "error");
         return;
       }
       const old = configPromise;
@@ -102,18 +146,24 @@ export function initializeDeckCloudSync() {
               }
             : null,
         );
+        if (signal.aborted) {
+          return;
+        }
         revision.clear();
-        showRodxToast(token.trim() ? "Nuvem pessoal conectada" : "Nuvem desativada");
+        notify(token.trim() ? "Nuvem pessoal conectada" : "Nuvem desativada");
         if (token.trim() && state.account) {
           void onAccountLoaded(state.account, state.accountGeneration);
         }
       } catch (error) {
         configPromise = old;
-        showRodxToast(`Falha de autenticação: ${error.message}`, "error");
+        if (signal.aborted) {
+          return;
+        }
+        notify(`Falha de autenticação: ${error.message}`, "error");
       }
     }
     function queueSnapshot(payload) {
-      if (!payload?.account) {
+      if (signal.aborted || !payload?.account) {
         return;
       }
       const account = payload.account;
@@ -122,7 +172,13 @@ export function initializeDeckCloudSync() {
         account,
         setTimeout(() => {
           timers.delete(account);
+          if (signal.aborted) {
+            return;
+          }
           void sendSnapshot(account, payload).catch((error) => {
+            if (signal.aborted) {
+              return;
+            }
             console.warn("[RodX cloud] Backup local preservado:", error);
             state.storageWarning = `Sincronização não concluída: ${error.message}. Dados locais preservados.`;
           });
@@ -131,27 +187,36 @@ export function initializeDeckCloudSync() {
     }
     async function sendSnapshot(account, payload) {
       const cfg = await config();
-      if (!cfg?.token) {
+      if (signal.aborted || !cfg?.token) {
         return;
       }
       const prev = running.get(account) || Promise.resolve();
       const next = prev
         .catch(() => {})
         .then(async () => {
+          if (signal.aborted) {
+            return;
+          }
           if (!revision.has(account)) {
             // Never overwrite a remote snapshot before observing its revision.
             await onAccountLoaded(account, state.accountGeneration);
           }
-          if (!revision.has(account)) {
+          if (signal.aborted || !revision.has(account)) {
             return;
           }
           try {
             const database = await Studio.services.lists?.exportDatabase();
+            if (signal.aborted) {
+              return;
+            }
             const result = await request("PUT", "/snapshot", {
               account,
               baseRevision: revision.get(account),
               data: { ...payload, studioDatabase: database, runtimePreferences: { ...Studio.config } },
             });
+            if (signal.aborted || !result) {
+              return;
+            }
             revision.set(account, result.revision);
             const verified = await request("GET", `/snapshot?account=${encodeURIComponent(account)}`);
             if (
@@ -175,8 +240,8 @@ export function initializeDeckCloudSync() {
                   }),
                 );
               } catch (_) {}
-              if (state.account === account) {
-                showRodxToast("Conflito na nuvem: cópia local preservada", "error");
+              if (!signal.aborted && state.account === account) {
+                notify("Conflito na nuvem: cópia local preservada", "error");
               }
             }
             throw error;
@@ -197,12 +262,12 @@ export function initializeDeckCloudSync() {
         return;
       }
       let offset = 0;
-      for (let i = 0; i < 1000; i++) {
+      for (let i = 0; i < 1000 && !signal.aborted && state.account === account; i++) {
         const remote = await request(
           "GET",
           `/history?account=${encodeURIComponent(account)}&limit=500&offset=${offset}`,
         );
-        if (!remote) {
+        if (signal.aborted || state.account !== account || !remote) {
           return;
         }
         await searchHistory.importRemote(account, remote.entries || []);
@@ -213,9 +278,9 @@ export function initializeDeckCloudSync() {
       }
       // Upload current local history after remote merge. Batched, idempotent.
       offset = 0;
-      for (let i = 0; i < 1000; i++) {
+      for (let i = 0; i < 1000 && !signal.aborted && state.account === account; i++) {
         const local = await searchHistory.exportPage(account, offset, 100);
-        if (!local.rows.length) {
+        if (signal.aborted || state.account !== account || !local.rows.length) {
           break;
         }
         await request("POST", "/history", {
@@ -230,13 +295,16 @@ export function initializeDeckCloudSync() {
     }
     async function reconcileSeen(account) {
       let offset = 0;
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 100 && !signal.aborted && state.account === account; i++) {
         const result = await request(
           "GET",
           `/seen?account=${encodeURIComponent(account)}&limit=1000&offset=${offset}`,
         );
-        const entries = result?.entries || [];
-        if (state.account !== account) {
+        if (signal.aborted || state.account !== account || !result) {
+          return;
+        }
+        const entries = result.entries || [];
+        if (signal.aborted || state.account !== account) {
           return;
         }
         for (const row of entries) {
@@ -251,7 +319,7 @@ export function initializeDeckCloudSync() {
       }
       Studio.services.seen?.flushSoon();
       const local = [...state.seen.entries()];
-      for (let i = 0; i < local.length; i += 100) {
+      for (let i = 0; i < local.length && !signal.aborted && state.account === account; i += 100) {
         await request("POST", "/seen", {
           account,
           entries: local.slice(i, i + 100).map(([id, at]) => ({
@@ -267,11 +335,19 @@ export function initializeDeckCloudSync() {
       }
       try {
         const remote = await request("GET", `/snapshot?account=${encodeURIComponent(account)}`);
-        if (!remote || state.account !== account || state.accountGeneration !== generation) {
+        if (
+          signal.aborted ||
+          !remote ||
+          state.account !== account ||
+          state.accountGeneration !== generation
+        ) {
           return;
         }
         revision.set(account, remote.revision);
         const local = await storage.get(PREFIX + account).catch(() => null);
+        if (signal.aborted || state.account !== account || state.accountGeneration !== generation) {
+          return;
+        }
         if (remote.data) {
           const remoteTime = Date.parse(remote.data.updatedAt || "") || 0;
           const localTime = Date.parse(local?.updatedAt || "") || 0;
@@ -290,6 +366,9 @@ export function initializeDeckCloudSync() {
             if (remote.data.studioDatabase) {
               await Studio.services.lists?.importDatabase(remote.data.studioDatabase);
             }
+            if (signal.aborted || state.account !== account || state.accountGeneration !== generation) {
+              return;
+            }
             if (remote.data.runtimePreferences) {
               Studio.configure(remote.data.runtimePreferences);
             }
@@ -299,7 +378,9 @@ export function initializeDeckCloudSync() {
             }
             await storage.set(PREFIX + account, remote.data);
             recoveryWrite(PREFIX + account, remote.data);
-            repaint();
+            if (!signal.aborted && state.account === account && state.accountGeneration === generation) {
+              render();
+            }
           } else if (local && localTime > remoteTime) {
             queueSnapshot(local);
           }
@@ -310,6 +391,9 @@ export function initializeDeckCloudSync() {
         void reconcileHistory(account).catch((err) => console.warn("[RodX cloud history]", err));
         void reconcileSeen(account).catch((err) => console.warn("[RodX cloud seen]", err));
       } catch (error) {
+        if (signal.aborted) {
+          return;
+        }
         console.warn("[RodX cloud] Sem conexão; usando dados locais:", error);
         if (state.account === account) {
           state.storageWarning = `Nuvem indisponível: ${error.message}`;

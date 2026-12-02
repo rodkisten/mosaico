@@ -126,7 +126,7 @@ export interface StudioServices extends Record<string, unknown> {
   compactLayout?: { scan(): void };
   profileLists?: { scan(): void };
   viewportPlayback?: { scan(): void };
-  immersiveSwipe?: { scan(): void };
+  immersiveSwipe?: { scan(): void; dispose(): void };
   seekPreviews?: { scan(): void };
   socialAppLinks?: { scan(): void };
   nativeTranslation?: { scan(): void };
@@ -138,6 +138,7 @@ export interface StudioServices extends Record<string, unknown> {
   };
   videoExperience?: {
     scan(): void;
+    dispose(): void;
     enableAudio(video: HTMLVideoElement, audible: boolean): void;
   };
   playerPreference?: { scan(): void; needsRodX(): boolean };

@@ -8,12 +8,13 @@ import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-telegram-r
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function initializeDeckRelay() {
+  const state = getDeckState();
   const studio = useRuntime();
   const relay = (() => {
     const KEY = PREFIX + "telegram:";

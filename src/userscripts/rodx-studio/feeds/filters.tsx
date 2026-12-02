@@ -5,11 +5,12 @@ import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
 import { currentFullQuery, visibleLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckFeedFilters() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     let host,

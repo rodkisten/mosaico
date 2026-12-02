@@ -1,8 +1,8 @@
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { MAX_BLOCK_DEPTH, MAX_BLOCK_NODES } from "../config/search.js";
-import { parseLocalDirectives } from "../feeds/local-rules.js";
-import { identityLabel } from "../identity/account.js";
-import { adoptTagGroup, cloneTree, compactBlockTree, migrateLegacyTags, tray } from "./block-editing.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { MAX_BLOCK_DEPTH, MAX_BLOCK_NODES } from "@/userscripts/rodx-studio/config/search.js";
+import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
+import { adoptTagGroup, cloneTree, compactBlockTree, migrateLegacyTags, tray } from "@/userscripts/rodx-studio/search/block-editing.js";
 import {
   blockStats,
   copyFields,
@@ -10,17 +10,27 @@ import {
   findBlockNode,
   newBlockGroup,
   normalizeBlockTree,
-} from "./blocks.js";
-import { diagnosticSpans } from "./highlight.tsx";
-import { parseQueryBlocks } from "./query-parser.js";
-import { analyzeDraft, canonicalizeQuery, synchronizeDraftForSave } from "./validation.js";
-import { uid } from "../shared/text.js";
-import { state } from "../state/deck.js";
-import { saveState } from "../storage/persistence.js";
-import { normalizedPreset } from "../storage/persistence.js";
-import { blankDraft, renderBlockEditor, renderRoot, renderTags } from "../ui/search-workbench.tsx";
+} from "@/userscripts/rodx-studio/search/blocks.js";
+import { diagnosticSpans } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
+import {
+  analyzeDraft,
+  canonicalizeQuery,
+  synchronizeDraftForSave,
+} from "@/userscripts/rodx-studio/search/validation.js";
+import { uid } from "@/userscripts/rodx-studio/shared/text.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
+import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
+import { normalizedPreset } from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  blankDraft,
+  renderBlockEditor,
+  renderRoot,
+  renderTags,
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function resolvePreset(id) {
+  const state = getDeckState();
   const found = state.presets.find((p) => p.id === id);
   if (!found) {
 throw new Error("Preset não encontrado nesta conta.");
@@ -29,6 +39,7 @@ throw new Error("Preset não encontrado nesta conta.");
 }
 
 export async function savePreset(asNew = false) {
+  const state = getDeckState();
   if (!state.account) {
 throw new Error("Conta não identificada.");
 }
@@ -77,6 +88,7 @@ state.presets.push(record);
 }
 
 export function insertPreset(id, replace = false) {
+  const state = getDeckState();
   const preset = resolvePreset(id);
   if (!state.draft || replace) {
     state.editingId = null;
@@ -124,6 +136,7 @@ return depth;
 }
 
 export function editPreset(id) {
+  const state = getDeckState();
   const preset = resolvePreset(id);
   const normalized = canonicalizeQuery(preset.query);
   state.editingId = null;
@@ -144,6 +157,7 @@ export function editPreset(id) {
 }
 
 export async function deletePreset(id) {
+  const state = getDeckState();
   const preset = resolvePreset(id);
   if (!confirm(`Excluir o preset “${preset.name}”? As buscas que usam cópias dele não serão alteradas.`))
     {
@@ -164,6 +178,7 @@ state.presetEditingId = null;
 }
 
 export function toggleBlockOperator(id) {
+  const state = getDeckState();
   const node = findBlockNode(state.draft.blocks, id)?.node;
   if (!node || node.kind !== "group") {
 return;
@@ -174,6 +189,7 @@ return;
 }
 
 export function applyRawBlocks() {
+  const state = getDeckState();
   const value = state.rootShadow?.querySelector(RODX_SELECTORS.rawQueryField)?.value || "";
   if (!value.trim()) {
 throw new Error("Informe uma query para converter.");
@@ -204,6 +220,7 @@ throw new Error(errors[0].message);
 }
 
 export function chipAction(action, id) {
+  const state = getDeckState();
   const group = tray();
   if (action === "toggle-tray") {
 return toggleBlockOperator(group.id);

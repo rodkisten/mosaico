@@ -1,9 +1,9 @@
-import { PREFIX } from "../config/search.js";
-import { parseLocalDirectives } from "../feeds/local-rules.js";
-import { compileBlockTree, copyFields, emptyBlockTree, newBlock, newBlockGroup } from "./blocks.js";
-import { parseQueryBlocks } from "./query-parser.js";
-import { dateUTCPlusOne, numberFilter, requireAccountTokens, tokens } from "../shared/text.js";
-import { state } from "../state/deck.js";
+import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
+import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { compileBlockTree, copyFields, emptyBlockTree, newBlock, newBlockGroup } from "@/userscripts/rodx-studio/search/blocks.js";
+import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
+import { dateUTCPlusOne, numberFilter, requireAccountTokens, tokens } from "@/userscripts/rodx-studio/shared/text.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export const QueryEngine = (() => {
   const tagId = (value) =>
@@ -504,7 +504,7 @@ export function hrefFor(query, sort = "live") {
   // Temporary searches retain their local rules across the immediate X navigation.
   try {
     sessionStorage.setItem(
-      PREFIX + "active-local:" + (state.account || "guest"),
+      PREFIX + "active-local:" + (getDeckState().account || "guest"),
       JSON.stringify({
         query: parts.native,
         full: query,

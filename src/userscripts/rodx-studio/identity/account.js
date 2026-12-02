@@ -1,5 +1,5 @@
-import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "../../../selectors.js";
-import { state } from "../state/deck.js";
+import { NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function readAccountCookie() {
   // We only read the numeric user id. Never read or store credentials/tokens.
@@ -114,6 +114,7 @@ return {
       source: "Perfil conectado",
     };
 }
+  const state = getDeckState();
   if (state.manualAccount)
     {
 return {
@@ -134,5 +135,6 @@ return {
 }
 
 export function identityLabel() {
+  const state = getDeckState();
   return state.accountLabel || "Conta não identificada";
 }

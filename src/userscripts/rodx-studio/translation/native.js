@@ -1,10 +1,11 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { DOM_SELECTORS } from "@/selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function initializeDeckNativeTranslation(signal) {
   const Studio = useRuntime();
+  const state = getDeckState();
   const controller = (() => {
     let lastScan = 0,
       lastClick = 0;

@@ -2,12 +2,13 @@ import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { loadAccount } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { initializeRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function tick() {
+  const state = getDeckState();
   if (!document.body) {
     return;
   }

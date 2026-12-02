@@ -4,7 +4,7 @@ import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 // ============================================================================
 // Constantes Semânticas e Mensagens
@@ -79,6 +79,7 @@ export interface ScrollChromeAPI {
 export type ScrollChromeController = ScrollChromeAPI | undefined;
 
 export function initializeDeckScrollChrome(): ScrollChromeController {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     let portal: HTMLDivElement | undefined;

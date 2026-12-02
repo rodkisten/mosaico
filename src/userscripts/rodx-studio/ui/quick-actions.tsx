@@ -9,11 +9,12 @@ import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtim
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { diagnosticSpans, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { currentSearch, inspectNativeQuery } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function initializeDeckQuickUI() {
   const Studio = useRuntime();
+  const state = getDeckState();
   const controller = (() => {
     let floating, listInfo;
     const authorOf = (article) => {

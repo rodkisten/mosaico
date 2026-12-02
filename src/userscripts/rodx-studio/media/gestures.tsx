@@ -1,11 +1,13 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import type { LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-gestures-1.css?inline";
 // TODO: inject context to use state, storage and events
 export function initializeDeckVideoTapGuard() {
+  const Studio = useRuntime();
+  const signal = Studio.ctx.signal;
   const controller = (() => {
     const DOUBLE_TAP_MS = RUNTIME_LIMITS.mediaGestures.doubleTapMs;
     const TOUCH_CLICK_MS = RUNTIME_LIMITS.mediaGestures.touchClickMs;
@@ -316,18 +318,22 @@ export function initializeDeckVideoTapGuard() {
       css.id = "rodx-video-tap-guard-css";
       css.textContent = extractedCSS1;
       (document.head || document.documentElement).append(css);
+      Studio.ctx.onDispose(() => css.remove());
       document.addEventListener("touchstart", onTouchStart, {
         capture: true,
         passive: true,
+        signal,
       });
       document.addEventListener("touchmove", onTouchMove, {
         capture: true,
         passive: true,
+        signal,
       });
-      document.addEventListener("pointerup", onPointerUp, true);
+      document.addEventListener("pointerup", onPointerUp, { capture: true, signal });
       document.addEventListener("touchend", onTouchEnd, {
         capture: true,
         passive: true,
+        signal,
       });
       document.addEventListener(
         "touchcancel",
@@ -335,14 +341,14 @@ export function initializeDeckVideoTapGuard() {
           touch = null;
           syntheticClick = null;
         },
-        true,
+        { capture: true, signal },
       );
-      document.addEventListener("click", onClick, true);
+      document.addEventListener("click", onClick, { capture: true, signal });
       window.addEventListener("blur", () => {
         recent = null;
         touch = null;
         syntheticClick = null;
-      });
+      }, { signal });
     }
     install();
     return Object.freeze({});
@@ -354,6 +360,7 @@ export function initializeDeckVideoTapGuard() {
 
 // TODO: extract to types/immersive-swipe.ts
 export interface ImmersiveSwipeController {
+  dispose: () => void;
   scan: () => void;
 }
 
@@ -394,8 +401,6 @@ const HORIZONTAL_CANCEL_MIN_DX = 45;
 const HORIZONTAL_CANCEL_RATIO = 1.5;
 const BOTTOM_SCRUB_DEADZONE_MAX_PX = 54;
 const BOTTOM_SCRUB_DEADZONE_RATIO = 0.32;
-
-let swipeListenersController: AbortController | null = null;
 
 // TODO: extract to utils/dom-target.ts
 function hasInteractiveControlInPath(event: TouchEvent): boolean {
@@ -465,9 +470,12 @@ function dismissViewer(Studio, viewer: LocatedVideoViewer, gestureId: string): v
 }
 
 export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
+  const state = getDeckState();
   const Studio = useRuntime();
-  swipeListenersController?.abort();
-  swipeListenersController = null;
+  Studio.services.immersiveSwipe?.dispose?.();
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  Studio.ctx.onDispose(() => listeners.abort());
 
   const controller = (() => {
     let installed = false;
@@ -582,9 +590,6 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
       }
       installed = true;
 
-      swipeListenersController = new AbortController();
-      const { signal } = swipeListenersController;
-
       document.addEventListener("touchstart", onStart, {
         capture: true,
         passive: true,
@@ -608,6 +613,7 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
 
     return Object.freeze({
       scan,
+      dispose: () => listeners.abort(),
     });
   })();
 

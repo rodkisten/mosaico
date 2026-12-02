@@ -1,11 +1,12 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 // TODO: extract to types/video-experience.ts
 export interface VideoExperienceController {
   scan: () => void;
+  dispose: () => void;
   enableAudio: (video: HTMLVideoElement, audible: boolean) => void;
 }
 
@@ -13,14 +14,13 @@ export interface VideoExperienceController {
 const MUTE_LABEL_PATTERN =
   /(?:^|\W)(?:mute|unmute|volume|sound|som|áudio|audio|silenciar|ativar som|desativar som)(?:\W|$)/i;
 
-let globalListenersController: AbortController | null = null;
-
 export function initializeDeckVideoExperience(): VideoExperienceController {
+  const state = getDeckState();
   const Studio = useRuntime();
-  // Evita listeners globais duplicados caso initialize seja chamado novamente
-  globalListenersController?.abort();
-  globalListenersController = new AbortController();
-  const { signal } = globalListenersController;
+  Studio.services.videoExperience?.dispose?.();
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  Studio.ctx.onDispose(() => listeners.abort());
 
   const initialized = new WeakSet<HTMLVideoElement>();
   const soundEnabled = new WeakSet<HTMLVideoElement>();
@@ -88,7 +88,9 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
     // No evento de click (pós-ação nativa), sincroniza se o usuário mutou ou desmutou
     if (event.type === "click") {
       queueMicrotask(() => {
-        setAudioPreference(video, !video.muted && video.volume > 0);
+        if (!signal.aborted) {
+          setAudioPreference(video, !video.muted && video.volume > 0);
+        }
       });
     } else {
       setAudioPreference(video, true);
@@ -104,17 +106,20 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
     }
     initialized.add(video);
 
-    video.addEventListener("play", () => enforceMutePolicy(video));
-    video.addEventListener("volumechange", () => enforceMutePolicy(video));
+    video.addEventListener("play", () => enforceMutePolicy(video), { signal });
+    video.addEventListener("volumechange", () => enforceMutePolicy(video), { signal });
     video.addEventListener("loadstart", () => {
       if (video.dataset.rodxUserUnmuted !== "1") {
         soundEnabled.delete(video);
       }
       enforceMutePolicy(video);
-    });
+    }, { signal });
   }
 
   function scan(): void {
+    if (signal.aborted) {
+      return;
+    }
     // Quality UI intentionally disabled: the X-managed HLS/MSE player must
     // own its adaptive resolution and progress timeline.
     document.querySelectorAll(RODX_SELECTORS.videoQualityControl).forEach((el) => el.remove());
@@ -127,6 +132,9 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
   }
 
   function enableAudio(video: HTMLVideoElement, audible: boolean): void {
+    if (signal.aborted) {
+      return;
+    }
     setAudioPreference(video, audible);
 
     if (audible) {
@@ -143,6 +151,7 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
   const controller = Object.freeze({
     scan,
     enableAudio,
+    dispose: () => listeners.abort(),
   });
 
   Studio.services.videoExperience = controller;
@@ -152,7 +161,9 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
 // Consolidated ViewportPlayback
 
 export function initializeDeckViewportPlayback() {
+  const state = getDeckState();
   const Studio = useRuntime();
+  const signal = Studio.ctx.signal;
   const controller = (() => {
     const info = new WeakMap();
     let raf = 0,
@@ -180,7 +191,7 @@ export function initializeDeckViewportPlayback() {
     }
     function update() {
       raf = 0;
-      if (document.visibilityState !== "visible") {
+      if (signal.aborted || document.visibilityState !== "visible") {
         return;
       }
       const start = state.visual.autoPlayEnterPercent / 100;
@@ -252,7 +263,7 @@ export function initializeDeckViewportPlayback() {
       }
     }
     function request() {
-      if (!raf) {
+      if (!signal.aborted && !raf) {
         raf = requestAnimationFrame(update);
       }
     }
@@ -262,15 +273,19 @@ export function initializeDeckViewportPlayback() {
         window.addEventListener("scroll", request, {
           passive: true,
           capture: true,
+          signal,
         });
         window.visualViewport?.addEventListener("scroll", request, {
           passive: true,
+          signal,
         });
         window.visualViewport?.addEventListener("resize", request, {
           passive: true,
+          signal,
         });
         window.addEventListener("resize", request, {
           passive: true,
+          signal,
         });
         // A deliberate click on a native pause/play control temporarily
         // suppresses RodX resume attempts for that particular video.
@@ -295,7 +310,7 @@ export function initializeDeckViewportPlayback() {
                 performance.now() + RUNTIME_LIMITS.videoPlayback.manualPauseDurationMs;
             }
           },
-          true,
+          { capture: true, signal },
         );
         document.addEventListener("visibilitychange", () => {
           // Safari and X decide whether background video can play. Do not
@@ -303,10 +318,16 @@ export function initializeDeckViewportPlayback() {
           if (document.visibilityState === "visible") {
             request();
           }
-        });
+        }, { signal });
       }
       request();
     }
+    Studio.ctx.onDispose(() => {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
     Studio.register("media.playback-clock", request, {
       group: "media",
       events: ["media"],

@@ -3,12 +3,13 @@ import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { NATIVE_X_SELECTORS } from "@/selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { QueryEngine } from "@/userscripts/rodx-studio/search/query-compiler.js";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckSelectionPopover() {
   const Studio = useRuntime();
+  const state = getDeckState();
   const controller = (() => {
     let picked = "",
       node = null,

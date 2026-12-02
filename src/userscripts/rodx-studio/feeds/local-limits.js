@@ -1,7 +1,7 @@
-import { RODX_SELECTORS } from "../../../selectors.js";
-import { MAX_VISIBLE, PREFIX, SORTS } from "../config/search.js";
-import { parseLocalDirectives } from "./local-rules.js";
-import { state } from "../state/deck.js";
+import { RODX_SELECTORS } from "@/selectors.js";
+import { MAX_VISIBLE, PREFIX, SORTS } from "@/userscripts/rodx-studio/config/search.js";
+import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function normalizeLimit(value) {
   const n = Number(value ?? 0);
@@ -41,6 +41,7 @@ return null;
 }
 
 export function activeSearchRecord() {
+  const state = getDeckState();
   const current = nativeSearch();
   return current
     ? state.searches.find(
@@ -50,6 +51,7 @@ export function activeSearchRecord() {
 }
 
 export function currentFullQuery() {
+  const state = getDeckState();
   const current = nativeSearch();
   if (!current) {
 return "";
@@ -70,6 +72,7 @@ return entry.full;
 }
 
 export function visibleLimit() {
+  const state = getDeckState();
   const current = nativeSearch();
   if (!current) {
 return 0;

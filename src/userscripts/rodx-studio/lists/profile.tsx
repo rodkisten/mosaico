@@ -5,10 +5,11 @@ import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.j
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-profile-1.css?inline";
 import { VERSION } from "@/userscripts/rodx-studio/config/search.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
-import { state } from "@/userscripts/rodx-studio/state/deck.js";
+import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function initializeDeckProfileLists() {
+  const state = getDeckState();
   const Studio = useRuntime();
   const controller = (() => {
     const cache = new Map<any, any>();
