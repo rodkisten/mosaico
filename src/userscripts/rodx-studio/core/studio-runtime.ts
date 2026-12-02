@@ -274,7 +274,8 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     if (!listeners.has(type)) {
       listeners.set(type, new Set());
     }
-    const listener = bindRuntimeCallback(fn, ctx);
+    const bound = bindRuntimeCallback(fn, ctx);
+    const listener: EventCallback = (data) => { if (!ctx.signal.aborted) bound(data); };
     listeners.get(type)!.add(listener);
     return () => {
       listeners.get(type)?.delete(listener);
@@ -282,6 +283,7 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   }
 
   function emit(type: string, data?: unknown): void {
+    if (ctx.signal.aborted) return;
     for (const fn of listeners.get(type) || []) {
       try {
         fn(data);
