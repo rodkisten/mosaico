@@ -1,7 +1,7 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { NATIVE_X_SELECTORS } from "@/selectors.js";
-export function initializeDeckDirectLinks() {
+export function initializeDeckDirectLinks(signal) {
   const Studio = useRuntime();
   const directLinks = (() => {
     const cache = new Map();
@@ -90,7 +90,7 @@ export function initializeDeckDirectLinks() {
       return expanded;
     }
     function scan() {
-      if (++scans % 3 !== 0) {
+      if (signal?.aborted || ++scans % 3 !== 0) {
         return;
       }
       const anchors = [...document.querySelectorAll(NATIVE_X_SELECTORS.tweetContentLinks)].filter((a) =>
@@ -113,7 +113,7 @@ export function initializeDeckDirectLinks() {
         inProgress.add(short);
         void resolve(short)
           .then((link) => {
-            if (link && anchor.isConnected && anchor.href === short) {
+            if (!signal?.aborted && link && anchor.isConnected && anchor.href === short) {
               show(anchor, link);
             }
           })
