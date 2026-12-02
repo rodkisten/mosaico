@@ -105,7 +105,9 @@ async function runInitializers(...initializers) {
             const service = initialize(feature.signal);
             const key = initialize === initializeDeckDirectLinks ? "directLinks" : "nativeTranslation";
             feature.onDispose(() => {
-              if (ctx.services[key] === service) delete ctx.services[key];
+              if (ctx.services[key] === service) {
+                delete ctx.services[key];
+              }
             });
           },
         });
