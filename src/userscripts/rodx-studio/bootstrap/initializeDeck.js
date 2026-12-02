@@ -93,7 +93,9 @@ function runInitializers(...initializers) {
         message: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
       });
-      if (!optionalInitializers.has(initialize)) throw error;
+      if (!optionalInitializers.has(initialize)) {
+        throw error;
+      }
       emitRuntimeDiagnostic(document, {
         kind: "warning",
         script: "rodx-studio",

@@ -68,7 +68,9 @@ const sharedDockSignatures = new WeakMap<object, string>();
 
 function syncSharedDock(force = false) {
   const context = useRuntime().ctx;
-  if (!context) return;
+  if (!context) {
+    return;
+  }
   const pinned = state.searches.filter((search) => search.pinned);
   const quickLists = useRuntime().services.lists?.quickLists() ?? [];
   const signature = JSON.stringify({

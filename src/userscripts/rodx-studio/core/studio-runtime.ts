@@ -457,7 +457,9 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     node?.nodeType === 1 && Boolean((node as Element).closest?.(OWN_SELECTOR));
 
   function start(): void {
-    if (started) return;
+    if (started) {
+      return;
+    }
     if (!document.body) {
       throw new Error("RodX runtime cannot start before document.body exists");
     }

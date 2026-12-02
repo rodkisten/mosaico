@@ -112,7 +112,9 @@ export async function startRodX(): Promise<StudioRuntime | undefined> {
   const ui = ctx.ui;
   const lease = markRodXAsStarted(window, ctx);
   const cleanup = () => {
-    if (window[WINDOW_RODX_FLAG] !== lease) return;
+    if (window[WINDOW_RODX_FLAG] !== lease) {
+      return;
+    }
     delete window[WINDOW_RODX_FLAG];
     try {
       disposeRodxToast();
