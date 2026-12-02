@@ -3,7 +3,7 @@ import { DOM_SELECTORS } from "@/selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { state } from "@/userscripts/rodx-studio/state/deck.js";
 
-export function initializeDeckNativeTranslation() {
+export function initializeDeckNativeTranslation(signal) {
   const Studio = useRuntime();
   const controller = (() => {
     let lastScan = 0,
@@ -12,7 +12,7 @@ export function initializeDeckNativeTranslation() {
     const LABEL =
       /^(?:translate(?:\s+(?:post|tweet))?|traduzir(?:\s+(?:post|publica[cç][aã]o|tweet))?|traducir(?:\s+(?:post|publicaci[oó]n|tweet))?)$/i;
     function scan() {
-      if (!state.visual.translatePosts || !document.body) {
+      if (signal?.aborted || !state.visual.translatePosts || !document.body) {
         return;
       }
       const now = Date.now();

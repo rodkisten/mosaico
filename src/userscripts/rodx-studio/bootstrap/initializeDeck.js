@@ -1,4 +1,5 @@
 import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
+import { FeatureRegistry } from "@/runtime/broto/lifecycle.js";
 import { emitRuntimeDiagnostic } from "@/runtime/diagnostic-events.js";
 import { initializeDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { initializeDeckCloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
@@ -71,6 +72,20 @@ const optionalInitializers = new Set([initializeDeckDirectLinks, initializeDeckN
 
 async function runInitializers(...initializers) {
   const ctx = useRuntime();
+  const registry = new FeatureRegistry();
+  const unsubscribe = registry.diagnostics.subscribe((event) => {
+    emitRuntimeDiagnostic(document, {
+      kind: event.phase === "failed" ? "error" : "lifecycle",
+      script: "rodx-studio",
+      source: "broto." + event.id,
+      message:
+        event.phase + (event.durationMs === undefined ? "" : " (" + event.durationMs.toFixed(1) + " ms)"),
+    });
+  });
+  ctx.onDispose(() => {
+    registry.dispose();
+    unsubscribe();
+  });
   let batchStarted = performance.now();
   for (const initialize of initializers) {
     if (ctx.signal.aborted) {
@@ -84,7 +99,26 @@ async function runInitializers(...initializers) {
       message: "Starting initializer",
     });
     try {
-      bindRuntimeCallback(initialize, ctx)();
+      if (optionalInitializers.has(initialize)) {
+        const id = initialize.name;
+        registry.register({
+          id,
+          scope: "global",
+          priority: "interactive",
+          setup(feature) {
+            const service = initialize(feature.signal);
+            const key = initialize === initializeDeckDirectLinks ? "directLinks" : "nativeTranslation";
+            feature.onDispose(() => {
+              if (ctx.services[key] === service) {
+                delete ctx.services[key];
+              }
+            });
+          },
+        });
+        await registry.activate(id);
+      } else {
+        bindRuntimeCallback(initialize, ctx)();
+      }
       emitRuntimeDiagnostic(document, {
         kind: "lifecycle",
         script: "rodx-studio",
