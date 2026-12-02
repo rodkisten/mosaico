@@ -48,8 +48,7 @@ function markRodXAsStarted(win: Window & typeof globalThis, ctx: ScriptContext):
 
 function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
   if (document.readyState !== "loading") {
-    initializeDeck();
-    return Promise.resolve();
+    return initializeDeck();
   }
   return new Promise<void>((resolve, reject) => {
     ctx.listen(
@@ -57,8 +56,7 @@ function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
       "DOMContentLoaded",
       bindRuntimeCallback(() => {
         try {
-          initializeDeck();
-          resolve();
+          void initializeDeck().then(resolve, reject);
         } catch (error) {
           reject(error);
         }

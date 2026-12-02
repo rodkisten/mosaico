@@ -1,3 +1,4 @@
+import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
 import { emitRuntimeDiagnostic } from "@/runtime/diagnostic-events.js";
 import { initializeDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { initializeDeckCloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
@@ -68,8 +69,13 @@ import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-action
 // Only leaf controllers with no required bootstrap dependents are recoverable.
 const optionalInitializers = new Set([initializeDeckDirectLinks, initializeDeckNativeTranslation]);
 
-function runInitializers(...initializers) {
+async function runInitializers(...initializers) {
+  const ctx = useRuntime();
+  let batchStarted = performance.now();
   for (const initialize of initializers) {
+    if (ctx.signal.aborted) {
+      throw new Error("RodX bootstrap disposed");
+    }
     const source = "deck." + (initialize.name || "anonymous");
     emitRuntimeDiagnostic(document, {
       kind: "lifecycle",
@@ -78,7 +84,7 @@ function runInitializers(...initializers) {
       message: "Starting initializer",
     });
     try {
-      initialize();
+      bindRuntimeCallback(initialize, ctx)();
       emitRuntimeDiagnostic(document, {
         kind: "lifecycle",
         script: "rodx-studio",
@@ -103,12 +109,16 @@ function runInitializers(...initializers) {
         message: "Optional initializer failed; continuing deck startup",
       });
     }
+    if (performance.now() - batchStarted >= 8) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      batchStarted = performance.now();
+    }
   }
 }
 
 export function initializeDeck() {
   // Cada fase mantém a ordem histórica de inicialização do Deck.
-  runInitializers(
+  return runInitializers(
     // Configuração, estado e compilação.
     initializeDeckState,
 
