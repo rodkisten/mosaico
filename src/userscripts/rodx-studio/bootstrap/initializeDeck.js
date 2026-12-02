@@ -1,3 +1,5 @@
+import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
+import { emitRuntimeDiagnostic } from "@/runtime/diagnostic-events.js";
 import { initializeDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { initializeDeckCloudSync } from "@/userscripts/rodx-studio/sync/cloud.js";
 import { initializeDeckImmersiveDownload } from "@/userscripts/rodx-studio/media/download.tsx";
@@ -64,15 +66,59 @@ import { initializeDeckXInterfaceHygiene } from "@/userscripts/rodx-studio/layou
 import { initializeDeckSearchHistory } from "@/userscripts/rodx-studio/search/history.tsx";
 import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-actions.tsx";
 
-function runInitializers(...initializers) {
+// Only leaf controllers with no required bootstrap dependents are recoverable.
+const optionalInitializers = new Set([initializeDeckDirectLinks, initializeDeckNativeTranslation]);
+
+async function runInitializers(...initializers) {
+  const ctx = useRuntime();
+  let batchStarted = performance.now();
   for (const initialize of initializers) {
-    initialize();
+    if (ctx.signal.aborted) {
+      throw new Error("RodX bootstrap disposed");
+    }
+    const source = "deck." + (initialize.name || "anonymous");
+    emitRuntimeDiagnostic(document, {
+      kind: "lifecycle",
+      script: "rodx-studio",
+      source,
+      message: "Starting initializer",
+    });
+    try {
+      bindRuntimeCallback(initialize, ctx)();
+      emitRuntimeDiagnostic(document, {
+        kind: "lifecycle",
+        script: "rodx-studio",
+        source,
+        message: "Initializer returned",
+      });
+    } catch (error) {
+      emitRuntimeDiagnostic(document, {
+        kind: "error",
+        script: "rodx-studio",
+        source,
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      });
+      if (!optionalInitializers.has(initialize)) {
+        throw error;
+      }
+      emitRuntimeDiagnostic(document, {
+        kind: "warning",
+        script: "rodx-studio",
+        source,
+        message: "Optional initializer failed; continuing deck startup",
+      });
+    }
+    if (performance.now() - batchStarted >= 8) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      batchStarted = performance.now();
+    }
   }
 }
 
 export function initializeDeck() {
   // Cada fase mantém a ordem histórica de inicialização do Deck.
-  runInitializers(
+  return runInitializers(
     // Configuração, estado e compilação.
     initializeDeckState,
 

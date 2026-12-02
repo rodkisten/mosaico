@@ -1,6 +1,7 @@
 import tokens from "@/styles/tokens.css?inline";
+import { captureDiagnostic } from "@/runtime/diagnostics.js";
 import { ScriptContext } from "@/core/runtime";
-import { useRuntime } from "@/core/runtime-scope.js";
+import { bindRuntimeCallback, useRuntime } from "@/core/runtime-scope.js";
 import { initializeNetwork } from "@/userscripts/rodx-studio/bootstrap/network.js";
 import { initializeDeck } from "@/userscripts/rodx-studio/bootstrap/initializeDeck.js";
 import {
@@ -14,6 +15,7 @@ import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtim
 // Constantes Semânticas
 // ============================================================================
 const WINDOW_RODX_FLAG = "__rodxStudioV3";
+type RodXLease = { readonly signal: AbortSignal };
 
 const DOCK_ACTIONS = {
   saved: { id: "saved", label: "Pesquisas", panel: "saved" as const },
@@ -26,7 +28,7 @@ const DOCK_ACTIONS = {
 // Tipagem global estrita para window
 declare global {
   interface Window {
-    [WINDOW_RODX_FLAG]?: boolean;
+    [WINDOW_RODX_FLAG]?: boolean | RodXLease;
   }
 }
 
@@ -34,32 +36,35 @@ declare global {
 // Funções Auxiliares Semânticas
 // ============================================================================
 function hasRodXAlreadyStarted(win: Window & typeof globalThis): boolean {
-  return Boolean(win[WINDOW_RODX_FLAG]);
+  const lease = win[WINDOW_RODX_FLAG];
+  return lease === true || (typeof lease === "object" && lease !== null && !lease.signal.aborted);
 }
 
-function markRodXAsStarted(win: Window & typeof globalThis): void {
-  win[WINDOW_RODX_FLAG] = true;
+function markRodXAsStarted(win: Window & typeof globalThis, ctx: ScriptContext): RodXLease {
+  const lease = { signal: ctx.signal };
+  win[WINDOW_RODX_FLAG] = lease;
+  return lease;
 }
 
-function scheduleDeckInitialization(ctx: ScriptContext): void {
-  if (document.readyState === "loading") {
+function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
+  if (document.readyState !== "loading") {
+    return initializeDeck();
+  }
+  return new Promise<void>((resolve, reject) => {
     ctx.listen(
       document,
       "DOMContentLoaded",
-      () => {
+      bindRuntimeCallback(() => {
         try {
-          initializeDeck();
+          void initializeDeck().then(resolve, reject);
         } catch (error) {
-          delete window[WINDOW_RODX_FLAG];
-          console.error("[RodX bootstrap] deck", error);
-          throw error;
+          reject(error);
         }
-      },
+      }, ctx),
       { once: true },
     );
-  } else {
-    initializeDeck();
-  }
+    ctx.onDispose(() => reject(new Error("RodX disposed before deck initialization")));
+  });
 }
 
 function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): void {
@@ -95,7 +100,7 @@ function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): v
 // ============================================================================
 // Funções Públicas (Pontos de Referência / Entrada)
 // ============================================================================
-export function startRodX(): StudioRuntime | undefined {
+export async function startRodX(): Promise<StudioRuntime | undefined> {
   const ctx = useRuntime();
   if (hasRodXAlreadyStarted(window)) {
     return undefined;
@@ -104,8 +109,11 @@ export function startRodX(): StudioRuntime | undefined {
     throw new Error("RodX requires the shared UI runtime");
   }
   const ui = ctx.ui;
-  markRodXAsStarted(window);
+  const lease = markRodXAsStarted(window, ctx);
   const cleanup = () => {
+    if (window[WINDOW_RODX_FLAG] !== lease) {
+      return;
+    }
     delete window[WINDOW_RODX_FLAG];
     try {
       disposeRodxToast();
@@ -122,9 +130,13 @@ export function startRodX(): StudioRuntime | undefined {
     stage = "shared mount";
     configureSharedMount((component, target) => ui.mountReact(component, target));
     stage = "deck";
-    scheduleDeckInitialization(ctx);
+    await scheduleDeckInitialization(ctx);
+    if (ctx.signal.aborted || window[WINDOW_RODX_FLAG] !== lease) {
+      throw new Error("RodX bootstrap lost its runtime lease");
+    }
     return studio;
   } catch (error) {
+    captureDiagnostic(error, `rodx.bootstrap.${stage}`, "rodx-studio");
     console.error("[RodX bootstrap]", stage, error);
     cleanup();
     throw error;
@@ -132,9 +144,9 @@ export function startRodX(): StudioRuntime | undefined {
 }
 
 export default {
-  init(): void {
+  async init(): Promise<void> {
     const ctx = useRuntime();
-    const studio = startRodX();
+    const studio = await startRodX();
     if (studio) {
       registerStudioDockActions(ctx, studio);
     }

@@ -1,3 +1,4 @@
+import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { applyComponentStyle } from "@/core/css.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { RODX_SELECTORS } from "@/selectors.js";
@@ -63,9 +64,13 @@ async function reorderPinnedSearch(sourceId: string, targetId: string) {
 }
 
 /** Keep the shared Dock registry in sync without emitting on every SPA repaint. */
-let sharedDockSignature = "";
+const sharedDockSignatures = new WeakMap<object, string>();
 
 function syncSharedDock(force = false) {
+  const context = useRuntime().ctx;
+  if (!context) {
+    return;
+  }
   const pinned = state.searches.filter((search) => search.pinned);
   const quickLists = useRuntime().services.lists?.quickLists() ?? [];
   const signature = JSON.stringify({
@@ -74,10 +79,9 @@ function syncSharedDock(force = false) {
     pinned: pinned.map((search) => [search.id, search.name, search.icon, search.query, search.sort]),
     lists: quickLists.map((list) => [list.id, useRuntime().services.lists.displayName(list)]),
   });
-  if (!force && signature === sharedDockSignature) {
+  if (!force && signature === sharedDockSignatures.get(context)) {
     return;
   }
-  sharedDockSignature = signature;
 
   const actions: { id: string; label: string; run: () => void; reorder?: (targetId: string) => void }[] = [
     { id: "home", label: "Início", action: "home" },
@@ -129,19 +133,25 @@ function syncSharedDock(force = false) {
       run: () => useRuntime().navigate(`${studioListIndex(useRuntime())}/${list.id}`),
     });
   }
+  // The shared launcher invokes these actions outside the RodX owner.
+  const ownedActions = actions.map((action) => ({
+    ...action,
+    run: bindRuntimeCallback(action.run, context),
+    ...(action.reorder ? { reorder: bindRuntimeCallback(action.reorder, context) } : {}),
+  }));
   document.dispatchEvent(
     new CustomEvent("rod-dock:registry", {
-      detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions } },
+      detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions: ownedActions } },
     }),
   );
+  sharedDockSignatures.set(context, signature);
 }
 
 // Re-register after the shared Dock mounts, even if the RodX state did not change.
-document.addEventListener("rod-dock:ready", () => {
-  if (sharedDockSignature) {
-    syncSharedDock(true);
-  }
-});
+export function bindSharedDockReady() {
+  const context = useRuntime().ctx;
+  context?.listen(document, "rod-dock:ready", () => syncSharedDock(true));
+}
 
 export function ensureDock() {
   // The shared launcher is independent from X's current route and DOM shape.
