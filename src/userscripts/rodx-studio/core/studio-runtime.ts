@@ -276,7 +276,9 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     }
     const bound = bindRuntimeCallback(fn, ctx);
     const listener: EventCallback = (data) => {
-      if (!ctx.signal.aborted) bound(data);
+      if (!ctx.signal.aborted) {
+        bound(data);
+      }
     };
     listeners.get(type)!.add(listener);
     return () => {
@@ -285,7 +287,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   }
 
   function emit(type: string, data?: unknown): void {
-    if (ctx.signal.aborted) return;
+    if (ctx.signal.aborted) {
+      return;
+    }
+
     for (const fn of listeners.get(type) || []) {
       try {
         fn(data);
