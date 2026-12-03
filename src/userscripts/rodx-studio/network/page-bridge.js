@@ -1,3 +1,7 @@
+/* @rod-diag-serialized
+ * studioPageBridge is injected with Function#toString into the X page world.
+ * Build-time instrumentation must not add imports or closure-only helpers here.
+ */
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { DEFAULT_SETTINGS } from "@/config/defaults.js";
 import { DOM_SELECTORS } from "@/selectors.js";
