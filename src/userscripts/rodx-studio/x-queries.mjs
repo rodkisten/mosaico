@@ -126,7 +126,9 @@ async function* parsedPages(rawPages, parser, { limit = -1, accept = null } = {}
     for await (const rep of rawPages) {
       const seenIds = new Set(firstIds);
       for (const windowSet of recentIds) {
-        for (const id of windowSet) seenIds.add(id);
+        for (const id of windowSet) {
+seenIds.add(id);
+}
       }
 
       const pageIds = new Set();
@@ -142,7 +144,9 @@ async function* parsedPages(rawPages, parser, { limit = -1, accept = null } = {}
 
       if (firstIds.size > 0) {
         recentIds.push(pageIds);
-        if (recentIds.length > 10) recentIds.shift();
+        if (recentIds.length > 10) {
+recentIds.shift();
+}
       } else {
         firstIds = pageIds;
       }
@@ -227,7 +231,9 @@ export class API {
     }
 
     seen.clear();
-    for (const k of keys) seen.add(k);
+    for (const k of keys) {
+seen.add(k);
+}
     return false;
   }
 
@@ -284,7 +290,9 @@ export class API {
         const rep = await client.get(`${GQL_URL}/${op}`, {
           params: encodeParams(params),
         });
-        if (!rep) return;
+        if (!rep) {
+return;
+}
 
         const obj = typeof rep.json === "function" ? await rep.json() : rep;
         const entries = this.#extractEntries(obj);
