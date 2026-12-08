@@ -1,5 +1,7 @@
 /** @userscript RodX Studio — X/Twitter mobile-first */
 export default {
+  // Temporarily disabled while features migrate to X2.
+  enabled: false,
   name: "RodX Studio — X/Twitter mobile-first",
   namespace: "https://rodx.local/userscripts",
   world: "sandbox",
