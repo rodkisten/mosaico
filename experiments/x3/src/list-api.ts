@@ -25,6 +25,10 @@ async function bootstrap(){
  if(!bearer)throw Error('Cliente X indisponível');
  return {bearer,ops};
 }
+function validateResponse(data:Obj,name:string){
+ if(!data.data||Array.isArray(data.errors)&&data.errors.length)throw Error('X não confirmou '+name);
+ return data;
+}
 async function request(name:string,variables:Obj,signal:AbortSignal,write=false){
  const account=accountId();if(!account)throw Error('Sessão indisponível');
  const client=await(pending??=bootstrap().catch(e=>{pending=undefined;throw e;}));
@@ -35,7 +39,7 @@ async function request(name:string,variables:Obj,signal:AbortSignal,write=false)
  if(!write){url.searchParams.set('variables',JSON.stringify(variables));url.searchParams.set('features',JSON.stringify(op.features));}
  const response=await fetch(url,{method:write?'POST':'GET',credentials:'same-origin',signal,headers:{authorization:'Bearer '+client.bearer,'x-csrf-token':decodeURIComponent(csrf),'x-twitter-active-user':'yes','x-twitter-auth-type':'OAuth2Session','content-type':'application/json'},...(write?{body:JSON.stringify({variables,features:op.features,queryId:op.id})}:{})});
  if(!response.ok)throw Error('X HTTP '+response.status);
- const data=obj(await response.json());if(!data.data||Array.isArray(data.errors)&&data.errors.length)throw Error('X não confirmou '+name);
+ const data=validateResponse(obj(await response.json()),name);
  if(account!==accountId())throw Error('Conta alterada');return data;
 }
 async function* pages(name:string,variables:Obj,signal:AbortSignal){
