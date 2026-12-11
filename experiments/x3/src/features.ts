@@ -10,7 +10,7 @@ export function reconcileGrok(enabled: boolean) {
     if(e.matches(grok)||/\bgrok\b/i.test(e.textContent??'')) e.setAttribute(marker,'');
   });
 }
-export function reconcileLists(enabled: boolean) {
+export function reconcileLists(enabled: boolean, open?: () => void) {
   document.querySelectorAll<HTMLAnchorElement>('[data-x3-lists]').forEach(e=>{
     if(!enabled || e.parentElement?.querySelector('a[href$="/lists"]:not([data-x3-lists])')) e.remove();
   });
@@ -27,6 +27,7 @@ export function reconcileLists(enabled: boolean) {
     if(svg){svg.setAttribute('viewBox','0 0 24 24');svg.innerHTML='<path fill="currentColor" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h14V5H5zm2 3h10v2H7zm0 4h10v2H7zm0 4h7v2H7z"/>';}
     const walker=document.createTreeWalker(link,NodeFilter.SHOW_TEXT);
     while(walker.nextNode()) if(walker.currentNode.textContent?.trim()) walker.currentNode.textContent='Lists';
+    if(open)link.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();open();}});
     if(slot){slot.after(link);}else{let item:Element=home;while(item.parentElement && item.parentElement!==nav && item.parentElement.children.length===1)item=item.parentElement;item.after(link);}
   });
 }
