@@ -24,7 +24,7 @@ function App(){
  useEffect(()=>{
   GM_setValue('grok',grok);GM_setValue('lists',lists);GM_setValue('discovery',discovery);GM_setValue('manager',manager);GM_setValue('capture',capture);GM_setValue('timeline',timeline);GM_setValue('copy',copyEnabled);GM_setValue('quick-add',quick);GM_setValue('recent-add',recent);
   let frame=0;
-  const run=()=>{frame=0;reconcileGrok(grok);reconcileLists(lists,()=>{setHandle('');setTab('lists');if(!dialog.current?.open)dialog.current?.showModal();});reconcileQuickAdd(quick,h=>{setHandle(h);dialog.current?.showModal();});hideDiscovery(discovery);};
+  const run=()=>{frame=0;reconcileGrok(grok);reconcileLists(lists,()=>{setHandle('');setTab('lists');if(!dialog.current?.open)dialog.current?.showModal();});reconcileQuickAdd(quick,h=>{setHandle(h);if(!dialog.current?.open)dialog.current?.showModal();},recent);hideDiscovery(discovery);};
   const observer=new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(run);});
   observer.observe(document.body,{childList:true,subtree:true});run();
   return ()=>{observer.disconnect();cancelAnimationFrame(frame);};
