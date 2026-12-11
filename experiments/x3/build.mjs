@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 import {readFile,writeFile} from 'node:fs/promises';
 const file='x3.user.js';
 const old=await readFile(file,'utf8').catch(()=> '');
-const result=await build({entryPoints:['src/main.tsx'],bundle:true,write:false,minify:true,format:'iife',target:'es2022',define:{'process.env.NODE_ENV':'"production"'},legalComments:'inline'});
+const result=await build({entryPoints:['src/main.tsx'],bundle:true,loader:{'.css':'text'},write:false,minify:true,format:'iife',target:'es2022',define:{'process.env.NODE_ENV':'"production"'},legalComments:'inline'});
 const body=result.outputFiles[0].text;
 const end='// ==/UserScript==\n';
 if(old.slice(old.indexOf(end)+end.length)===body && old.includes(end)) process.exit(0);
