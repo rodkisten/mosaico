@@ -1,51 +1,100 @@
-export type List = {id:string;name:string};
-export type Member = {handle:string;name:string;listId:string;userId?:string;avatar?:string};
-export function accountId(){return document.cookie.match(/(?:^|;\s*)twid=(?:u%3D|u=)(\d+)/)?.[1]??'';}
-function database(){return new Promise<IDBDatabase>((resolve,reject)=>{
- const req=indexedDB.open('x3-lists',1);
- req.onupgradeneeded=()=>req.result.createObjectStore('cache');
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-});}
-export async function read<T>(key:string,fallback:T,account=accountId()):Promise<T>{
- if(!account)return fallback;
- const db=await database();try{return await new Promise<T>((resolve,reject)=>{
- const req=db.transaction('cache').objectStore('cache').get(account+':'+key);
- req.onsuccess=()=>resolve(req.result??fallback);req.onerror=()=>reject(req.error);
- });}finally{db.close();}
+export type List = { id: string; name: string };
+export type Member = {
+  handle: string;
+  name: string;
+  listId: string;
+  userId?: string;
+  avatar?: string;
+};
+export function accountId() {
+  return document.cookie.match(/(?:^|;\s*)twid=(?:u%3D|u=)(\d+)/)?.[1] ?? '';
 }
-export async function save<T>(key:string,value:T,account=accountId()){
- if(!account)return;
- const db=await database();try{if(account!==accountId())throw Error('Conta alterada');await new Promise<void>((resolve,reject)=>{
- const tx=db.transaction('cache','readwrite');tx.objectStore('cache').put(value,account+':'+key);
- tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
- });}finally{db.close();}
+function database() {
+  return new Promise<IDBDatabase>((resolve, reject) => {
+    const req = indexedDB.open('x3-lists', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('cache');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
 }
-export function discover():List[]{
- const heading=[...document.querySelectorAll('h2')].find(e=>/^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim()??''));
- const section=heading?.closest('li');if(!section)return [];
- const result=new Map<string,List>();
- for(const a of section.querySelectorAll<HTMLAnchorElement>('a[href*="/lists/"]')){
- const id=a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
- const row=a.closest('[role="link"][data-href]');
- const name=(row?.querySelector('.x-middot-group > div:first-child')?.textContent??a.textContent??'').trim();
- if(id&&name&&name.length<90)result.set(id,{id,name});
- }return [...result.values()];
+export async function read<T>(key: string, fallback: T, account = accountId()): Promise<T> {
+  if (!account) return fallback;
+  const db = await database();
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const req = db
+        .transaction('cache')
+        .objectStore('cache')
+        .get(account + ':' + key);
+      req.onsuccess = () => resolve(req.result ?? fallback);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
 }
-export function visibleMembers():Member[]{
- const listId=location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];if(!listId)return [];
- const result=new Map<string,Member>();
- for(const cell of document.querySelectorAll('[data-testid="UserCell"]')){
- const handle=cell.textContent?.match(/@([a-zA-Z0-9_]{1,15})\b/)?.[1];
- if(handle)result.set(handle.toLowerCase(),{handle,name:handle,listId});
- }return [...result.values()];
+export async function save<T>(key: string, value: T, account = accountId()) {
+  if (!account) return;
+  const db = await database();
+  try {
+    if (account !== accountId()) throw Error('Conta alterada');
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('cache', 'readwrite');
+      tx.objectStore('cache').put(value, account + ':' + key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
-export function hideDiscovery(enabled:boolean){
- const marker='data-x3-discovery';
- if(!enabled){document.querySelectorAll('['+marker+']').forEach(e=>e.removeAttribute(marker));return;}
- if(!/\/lists\/?$/.test(location.pathname))return;
- for(const h of document.querySelectorAll('h2')){
- if(/^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim()??'')){
- const section=h.closest('li');if(section)section.setAttribute(marker,'');
- }}
+export function discover(): List[] {
+  const heading = [...document.querySelectorAll('h2')].find((e) =>
+    /^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim() ?? ''),
+  );
+  const section = heading?.closest('li');
+  if (!section) return [];
+  const result = new Map<string, List>();
+  for (const a of section.querySelectorAll<HTMLAnchorElement>('a[href*="/lists/"]')) {
+    const id = a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
+    const row = a.closest('[role="link"][data-href]');
+    const name = (
+      row?.querySelector('.x-middot-group > div:first-child')?.textContent ??
+      a.textContent ??
+      ''
+    ).trim();
+    if (id && name && name.length < 90) result.set(id, { id, name });
+  }
+  return [...result.values()];
 }
-export function videoTimeline(id:string){return '/search?'+new URLSearchParams({q:'filter:native_video list:'+id,src:'typed_query',f:'live'});}
+export function visibleMembers(): Member[] {
+  const listId = location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];
+  if (!listId) return [];
+  const result = new Map<string, Member>();
+  for (const cell of document.querySelectorAll('[data-testid="UserCell"]')) {
+    const handle = cell.textContent?.match(/@([a-zA-Z0-9_]{1,15})\b/)?.[1];
+    if (handle) result.set(handle.toLowerCase(), { handle, name: handle, listId });
+  }
+  return [...result.values()];
+}
+export function hideDiscovery(enabled: boolean) {
+  const marker = 'data-x3-discovery';
+  if (!enabled) {
+    document.querySelectorAll('[' + marker + ']').forEach((e) => e.removeAttribute(marker));
+    return;
+  }
+  if (!/\/lists\/?$/.test(location.pathname)) return;
+  for (const h of document.querySelectorAll('h2')) {
+    if (/^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim() ?? '')) {
+      const section = h.closest('li');
+      if (section) section.setAttribute(marker, '');
+    }
+  }
+}
+export function videoTimeline(id: string) {
+  return (
+    '/search?' +
+    new URLSearchParams({ q: 'filter:native_video list:' + id, src: 'typed_query', f: 'live' })
+  );
+}
