@@ -16,11 +16,11 @@ async function bootstrap(){
  const texts=await Promise.all(urls.slice(i,i+4).map(async u=>{try{const r=await fetch(u,{credentials:'omit',signal:AbortSignal.timeout(8000)});return r.ok?await r.text():'';}catch{return '';}}));
  for(const code of texts){
  bearer ||= code.match(/AAAA[A-Za-z0-9%_-]{70,250}/)?.[0]??'';
- for(const m of code.matchAll(/["']?queryId["']?\s*:\s*["']([\w-]{8,64})["']\s*,\s*["']?operationName["']?\s*:\s*["'](ListMembers|ListsManagementPageTimeline|ListAddMember)["']/g)){
+ for(const m of code.matchAll(/["']?queryId["']?\s*:\s*["']([\w-]{8,64})["']\s*,\s*["']?operationName["']?\s*:\s*["'](ListMembers|ListsManagementPageTimeline|ListAddMember|UserByScreenName)["']/g)){
  const flags=code.slice(m.index,m.index+5000).match(/["']?featureSwitches["']?\s*:\s*\[([^\]]*)\]/)?.[1]??'';
  ops.set(m[2],{id:m[1],features:Object.fromEntries([...flags.matchAll(/["']([^"']+)["']/g)].map(x=>[x[1],false]))});
  }}
- if(bearer&&ops.size===3)break;
+ if(bearer&&ops.size===4)break;
  }
  if(!bearer)throw Error('Cliente X indisponível');
  return {bearer,ops};
@@ -72,3 +72,5 @@ export async function addMember(listId:string,userId:string,signal:AbortSignal){
  const result=await request('ListAddMember',{listId,userId},signal,true);
  const list=obj(obj(result.data).list);if((list.rest_id??list.id_str)!==listId)throw Error('Inclusão não confirmada; verifique antes de repetir');
 }
+
+export async function resolveUser(handle:string,signal:AbortSignal){if(!/^[a-zA-Z0-9_]{1,15}$/.test(handle))throw Error('Usuário inválido');const raw=await request('UserByScreenName',{screen_name:handle},signal);const user=obj(obj(obj(raw.data).user).result);const name=obj(user.core).screen_name??obj(user.legacy).screen_name;if(typeof name!=='string'||name.toLowerCase()!==handle.toLowerCase()||typeof user.rest_id!=='string'||!/^\d+$/.test(user.rest_id))throw Error('Identidade não confirmada');return user.rest_id;}
