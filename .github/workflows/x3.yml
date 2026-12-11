@@ -10,29 +10,55 @@ on:
       - '.github/workflows/x3.yml'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: x3-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || !endsWith(github.actor, '[bot]')
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: experiments/x3
     steps:
+      - name: 🔑 Rod GitHub App
+        id: app-token
+        uses: rodkisten/github/app-token@main
+        with:
+          app-id: ${{ secrets.BOT_APP_ID || vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
+      - name: 🎨 Oxfmt
+        working-directory: .
+        run: |
+          npx --yes oxfmt@0.54.0 experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json --ignore-pattern '**/*.user.js' --ignore-pattern '**/generated.css'
+      - name: 🔍 Oxlint · GitHub annotations
+        working-directory: .
+        continue-on-error: true
+        run: npx --yes oxlint@1.96.0 --format github experiments/x3/src --ignore-pattern '**/*.user.js'
+      - name: 💾 Commit formatting
+        env:
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "${BOT_SLUG}[bot]"
+          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
+          git add -u -- src build.mjs package.json tsconfig.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'style(x3): format sources [skip ci]'
+          git push origin HEAD:"${GITHUB_REF_NAME}"
       - run: npm install --no-audit --no-fund --package-lock=false
       - run: npm run typecheck
       - run: npm run build
-      - name: Commit bundle
+      - name: 📦 Commit bundle
         run: |
           git add x3.user.js
           git diff --cached --quiet && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'chore(x3): publish userscript [skip ci]'
           git push origin HEAD:"${GITHUB_REF_NAME}"
