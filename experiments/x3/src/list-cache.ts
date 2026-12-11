@@ -1,5 +1,5 @@
 export type List = {id:string;name:string};
-export type Member = {handle:string;name:string;listId:string};
+export type Member = {handle:string;name:string;listId:string;userId?:string};
 export function accountId(){return document.cookie.match(/(?:^|;\s*)twid=(?:u%3D|u=)(\d+)/)?.[1]??'';}
 function database(){return new Promise<IDBDatabase>((resolve,reject)=>{
  const req=indexedDB.open('x3-lists',1);
