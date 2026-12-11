@@ -1,0 +1,38 @@
+name: 🧪 X3
+on:
+  push:
+    branches: [main, feat/x3]
+    paths:
+      - 'experiments/x3/src/**'
+      - 'experiments/x3/package.json'
+      - 'experiments/x3/build.mjs'
+      - 'experiments/x3/tsconfig.json'
+      - '.github/workflows/x3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: x3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/x3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --package-lock=false
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Commit bundle
+        run: |
+          git add x3.user.js
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(x3): publish userscript [skip ci]'
+          git push origin HEAD:"${GITHUB_REF_NAME}"
