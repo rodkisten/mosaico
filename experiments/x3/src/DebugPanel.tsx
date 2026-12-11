@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { snapshot, clearDebug } from './debug';
-export function DebugPanel() {
+export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   const [rows, setRows] = useState(snapshot);
   const [filter, setFilter] = useState('');
   useEffect(() => {
@@ -13,6 +13,7 @@ export function DebugPanel() {
   return (
     <div className="flex flex-col gap-3 py-3">
       <div className="flex gap-2">
+        <button onClick={onInspect}>Inspecionar elemento</button>
         <button
           onClick={() => {
             clearDebug();

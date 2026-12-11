@@ -1,3 +1,4 @@
+import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
 import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
@@ -118,7 +119,17 @@ function App({ initial }: { initial: Settings }) {
                   Debug
                 </button>
               </nav>
-              {tab === 'debug' && <DebugPanel />}
+              {tab === 'debug' && (
+                <DebugPanel
+                  onInspect={() => {
+                    dialog.current?.close();
+                    inspectNext(() => {
+                      setTab('debug');
+                      if (!dialog.current?.open) dialog.current?.showModal();
+                    });
+                  }}
+                />
+              )}
               {(tab === 'settings' || (tab === 'lists' && !manager)) && (
                 <>
                   <label>

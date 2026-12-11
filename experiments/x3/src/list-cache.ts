@@ -88,6 +88,8 @@ export function visibleMembers(): Member[] {
   const cells = [
     ...new Set(
       [
+        'main [role="listitem"]',
+        'main [role="link"]',
         '[data-testid="UserCell"]',
         '[data-testid="primaryColumn"] [data-testid="User-Name"]',
         '[data-testid="primaryColumn"] [data-testid="UserName"]',

@@ -81,6 +81,10 @@ export function reconcileQuickAdd(
   )?.[1];
   if (profile && !reserved.test(profile)) {
     const selectors = [
+      'main [role="button"][aria-label^="Follow"]',
+      'main button[aria-label^="Seguir"]',
+      'main button[aria-label^="Following"]',
+      'main [role="button"][aria-label="More user actions"]',
       '[data-testid="UserName"]',
       '[data-testid="userActions"]',
       '[data-testid="placementTracking"] [data-testid="userActions"]',
@@ -93,7 +97,7 @@ export function reconcileQuickAdd(
       );
       if (!name) continue;
       const target =
-        selector.includes('follow') || selector.includes('userActions') ? name.parentElement : name;
+        /follow|seguir|userActions|user actions/i.test(selector) ? name.parentElement : name;
       if (target) {
         mount(target, profile);
         debug('profile-add', 'ok', selector, 'mounted');
