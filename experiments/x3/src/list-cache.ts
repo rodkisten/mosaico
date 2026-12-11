@@ -1,21 +1,21 @@
 export type List = {id:string;name:string};
-export type Member = {handle:string;name:string;listId:string;userId?:string};
+export type Member = {handle:string;name:string;listId:string;userId?:string;avatar?:string};
 export function accountId(){return document.cookie.match(/(?:^|;\s*)twid=(?:u%3D|u=)(\d+)/)?.[1]??'';}
 function database(){return new Promise<IDBDatabase>((resolve,reject)=>{
  const req=indexedDB.open('x3-lists',1);
  req.onupgradeneeded=()=>req.result.createObjectStore('cache');
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });}
-export async function read<T>(key:string,fallback:T):Promise<T>{
- const account=accountId();if(!account)return fallback;
+export async function read<T>(key:string,fallback:T,account=accountId()):Promise<T>{
+ if(!account)return fallback;
  const db=await database();try{return await new Promise<T>((resolve,reject)=>{
  const req=db.transaction('cache').objectStore('cache').get(account+':'+key);
  req.onsuccess=()=>resolve(req.result??fallback);req.onerror=()=>reject(req.error);
  });}finally{db.close();}
 }
-export async function save<T>(key:string,value:T){
- const account=accountId();if(!account)return;
- const db=await database();try{await new Promise<void>((resolve,reject)=>{
+export async function save<T>(key:string,value:T,account=accountId()){
+ if(!account)return;
+ const db=await database();try{if(account!==accountId())throw Error('Conta alterada');await new Promise<void>((resolve,reject)=>{
  const tx=db.transaction('cache','readwrite');tx.objectStore('cache').put(value,account+':'+key);
  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
  });}finally{db.close();}
