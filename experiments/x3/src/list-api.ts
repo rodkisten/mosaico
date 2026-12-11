@@ -1,0 +1,74 @@
+import {accountId,type List,type Member} from './list-cache';
+type Obj=Record<string,unknown>;
+const obj=(v:unknown):Obj=>v&&typeof v==='object'&&!Array.isArray(v)?v as Obj:{};
+function* objects(root:unknown):Generator<Obj>{
+ const queue=[root];for(let i=0;i<queue.length&&i<30000;i++){
+ const v=queue[i];if(!v||typeof v!=='object')continue;
+ if(!Array.isArray(v))yield obj(v);
+ for(const child of Object.values(v))if(child&&typeof child==='object'&&queue.length<30000)queue.push(child);
+ }}
+type Operation={id:string;features:Record<string,boolean>};
+let pending:Promise<{bearer:string;ops:Map<string,Operation>}>|undefined;
+async function bootstrap(){
+ const urls=[...new Set([...Array.from(document.scripts,s=>s.src),...performance.getEntriesByType('resource').map(e=>e.name)])].filter(s=>{try{const u=new URL(s);return u.origin==='https://abs.twimg.com'&&/\.m?js$/.test(u.pathname)&&!u.search&&!u.hash;}catch{return false;}}).sort((a,b)=>Number(b.includes('/main.'))-Number(a.includes('/main.'))).slice(0,48);
+ const ops=new Map<string,Operation>();let bearer='';
+ for(let i=0;i<urls.length;i+=4){
+ const texts=await Promise.all(urls.slice(i,i+4).map(async u=>{try{const r=await fetch(u,{credentials:'omit',signal:AbortSignal.timeout(8000)});return r.ok?await r.text():'';}catch{return '';}}));
+ for(const code of texts){
+ bearer ||= code.match(/AAAA[A-Za-z0-9%_-]{70,250}/)?.[0]??'';
+ for(const m of code.matchAll(/["']?queryId["']?\s*:\s*["']([\w-]{8,64})["']\s*,\s*["']?operationName["']?\s*:\s*["'](ListMembers|ListsManagementPageTimeline|ListAddMember)["']/g)){
+ const flags=code.slice(m.index,m.index+5000).match(/["']?featureSwitches["']?\s*:\s*\[([^\]]*)\]/)?.[1]??'';
+ ops.set(m[2],{id:m[1],features:Object.fromEntries([...flags.matchAll(/["']([^"']+)["']/g)].map(x=>[x[1],false]))});
+ }}
+ if(bearer&&ops.size===3)break;
+ }
+ if(!bearer)throw Error('Cliente X indisponível');
+ return {bearer,ops};
+}
+async function request(name:string,variables:Obj,signal:AbortSignal,write=false){
+ const account=accountId();if(!account)throw Error('Sessão indisponível');
+ const client=await(pending??=bootstrap().catch(e=>{pending=undefined;throw e;}));
+ signal.throwIfAborted();if(account!==accountId())throw Error('Conta alterada');
+ const op=client.ops.get(name);if(!op){pending=undefined;throw Error('Operação indisponível: '+name);}
+ const csrf=document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];if(!csrf)throw Error('Sessão indisponível');
+ const url=new URL('/i/api/graphql/'+op.id+'/'+name,location.origin);
+ if(!write){url.searchParams.set('variables',JSON.stringify(variables));url.searchParams.set('features',JSON.stringify(op.features));}
+ const response=await fetch(url,{method:write?'POST':'GET',credentials:'same-origin',signal,headers:{authorization:'Bearer '+client.bearer,'x-csrf-token':decodeURIComponent(csrf),'x-twitter-active-user':'yes','x-twitter-auth-type':'OAuth2Session','content-type':'application/json'},...(write?{body:JSON.stringify({variables,features:op.features,queryId:op.id})}:{})});
+ if(!response.ok)throw Error('X HTTP '+response.status);
+ const data=obj(await response.json());if(!data.data||Array.isArray(data.errors)&&data.errors.length)throw Error('X não confirmou '+name);
+ if(account!==accountId())throw Error('Conta alterada');return data;
+}
+async function* pages(name:string,variables:Obj,signal:AbortSignal){
+ const seen=new Set<string>();let cursor='';
+ for(let i=0;i<40;i++){
+ const data=await request(name,{...variables,...(cursor?{cursor}:{})},signal);yield data;
+ const next=[...objects(data)].find(x=>x.cursorType==='Bottom'&&typeof x.value==='string')?.value;
+ if(typeof next!=='string'||!next)return;if(seen.has(next))throw Error('Cursor repetido');seen.add(next);cursor=next;
+ }throw Error('Limite de páginas atingido');
+}
+export async function ownedLists(signal:AbortSignal):Promise<List[]>{
+ const account=accountId();const found=new Map<string,List>();
+ for await(const page of pages('ListsManagementPageTimeline',{count:100},signal)){
+ for(const node of objects(page)){
+ const id=node.rest_id??node.id_str;
+ const owner=node.user_id_str??obj(obj(obj(node.user_results).result).legacy).id_str??obj(obj(node.user_results).result).rest_id;
+ if(owner===account&&typeof id==='string'&&/^\d+$/.test(id)&&typeof node.name==='string')found.set(id,{id,name:node.name});
+ }}
+ return [...found.values()];
+}
+export async function fetchMembers(listId:string,signal:AbortSignal):Promise<Member[]>{
+ if(!/^\d+$/.test(listId))throw Error('Lista inválida');
+ const found=new Map<string,Member>();
+ for await(const page of pages('ListMembers',{listId,count:100},signal)){
+ for(const node of objects(page)){
+ if(node.__typename!=='User')continue;
+ const core=obj(node.core),legacy=obj(node.legacy),handle=core.screen_name??legacy.screen_name,id=node.rest_id;
+ if(typeof handle==='string'&&/^[a-zA-Z0-9_]{1,15}$/.test(handle)&&typeof id==='string'&&/^\d+$/.test(id))found.set(id,{listId,handle,name:String(core.name??legacy.name??handle),userId:id});
+ }}
+ return [...found.values()];
+}
+export async function addMember(listId:string,userId:string,signal:AbortSignal){
+ if(!/^\d+$/.test(listId)||!/^\d+$/.test(userId))throw Error('ID inválido');
+ const result=await request('ListAddMember',{listId,userId},signal,true);
+ const list=obj(obj(result.data).list);if((list.rest_id??list.id_str)!==listId)throw Error('Inclusão não confirmada; verifique antes de repetir');
+}
