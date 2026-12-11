@@ -1,0 +1,32 @@
+import {useEffect,useState,type ReactNode} from 'react';
+import {accountId,discover,visibleMembers,read,save,videoTimeline,type List,type Member} from './list-cache';
+export function FeatureToggle({title,description,checked,onChange}:{title:string;description:string;checked:boolean;onChange:(value:boolean)=>void}){
+ return <label><span>{title}<small>{description}</small></span><input type="checkbox" role="switch" checked={checked} onChange={e=>onChange(e.target.checked)}/></label>;
+}
+export function NativeAction({href,children}:{href:string;children:ReactNode}){
+ return <a className="native-action" href={href}>{children}</a>;
+}
+export function ListPanel({capture,timeline}:{capture:boolean;timeline:boolean}){
+ const [lists,setLists]=useState<List[]>([]);const [members,setMembers]=useState<Member[]>([]);
+ const [selected,setSelected]=useState('');const [error,setError]=useState('');
+ useEffect(()=>{
+ let active=true;let busy=false;const account=accountId();
+ async function sync(){
+ if(busy||!active||!account||accountId()!==account)return;busy=true;
+ try{
+ const cached=await read<List[]>('lists',[]);
+ const next=[...new Map([...cached,...discover()].map(l=>[l.id,l])).values()];
+ const old=await read<Member[]>('members',[]);
+ const visible=capture?visibleMembers().filter(m=>next.some(l=>l.id===m.listId)):[];
+ const all=[...new Map([...old,...visible].map(m=>[m.listId+':'+m.handle.toLowerCase(),m])).values()];
+ if(!active||accountId()!==account)return;
+ if(JSON.stringify(next)!==JSON.stringify(cached))await save('lists',next);
+ if(JSON.stringify(all)!==JSON.stringify(old))await save('members',all);
+ if(active){setLists(next);setMembers(all);}
+ }catch(e){if(active)setError(String(e));}finally{busy=false;}
+ }
+ void sync();const timer=setInterval(()=>void sync(),1500);
+ return()=>{active=false;clearInterval(timer);};
+ },[capture]);
+ return <div className="flex flex-col gap-3"><h3>Suas listas detectadas</h3>{error&&<small role="alert">{error}</small>}{!lists.length&&<small>Abra Suas listas no X para detectar as listas. A propriedade ainda precisa ser confirmada pela API.</small>}{lists.map(l=><div className="list-row" key={l.id}><button onClick={()=>setSelected(selected===l.id?'':l.id)}>{l.name} · {members.filter(m=>m.listId===l.id).length} membros locais</button><NativeAction href={'/i/lists/'+l.id+'/members'}>Membros</NativeAction>{timeline&&<NativeAction href={videoTimeline(l.id)}>Ver timeline da lista</NativeAction>}{selected===l.id&&members.filter(m=>m.listId===l.id).map(m=><NativeAction key={m.handle} href={'/'+m.handle}>@{m.handle}</NativeAction>)}</div>)}</div>;
+}
