@@ -1,0 +1,22 @@
+import {build} from 'esbuild';
+import {readFile,writeFile} from 'node:fs/promises';
+const file='x3.user.js';
+const old=await readFile(file,'utf8').catch(()=> '');
+const result=await build({entryPoints:['src/main.tsx'],bundle:true,write:false,minify:true,format:'iife',target:'es2022',define:{'process.env.NODE_ENV':'"production"'},legalComments:'inline'});
+const body=result.outputFiles[0].text;
+const end='// ==/UserScript==\n';
+if(old.slice(old.indexOf(end)+end.length)===body && old.includes(end)) process.exit(0);
+const previous=old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
+const version=previous?previous[1]+'.'+previous[2]+'.'+(Number(previous[3])+1):'0.1.0';
+await writeFile(file,`// ==UserScript==
+// @name X3
+// @namespace club.migos.x3
+// @version ${version}
+// @match https://x.com/*
+// @match https://twitter.com/*
+// @grant GM_getValue
+// @grant GM_setValue
+// @run-at document-idle
+// @updateURL https://raw.githubusercontent.com/rodkisten/userscripts-cf/main/experiments/x3/x3.user.js
+// @downloadURL https://raw.githubusercontent.com/rodkisten/userscripts-cf/main/experiments/x3/x3.user.js
+`+end+body);
