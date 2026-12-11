@@ -1,3 +1,4 @@
+import { debug, scan } from './debug';
 export type List = { id: string; name: string };
 export type Member = {
   handle: string;
@@ -18,7 +19,10 @@ function database() {
   });
 }
 export async function read<T>(key: string, fallback: T, account = accountId()): Promise<T> {
-  if (!account) return fallback;
+  if (!account) {
+    debug('indexeddb', 'miss', 'read:' + key, 'account unavailable');
+    return fallback;
+  }
   const db = await database();
   try {
     return await new Promise<T>((resolve, reject) => {
@@ -34,14 +38,20 @@ export async function read<T>(key: string, fallback: T, account = accountId()): 
   }
 }
 export async function save<T>(key: string, value: T, account = accountId()) {
-  if (!account) return;
+  if (!account) {
+    debug('indexeddb', 'miss', 'save:' + key, 'account unavailable');
+    return;
+  }
   const db = await database();
   try {
     if (account !== accountId()) throw Error('Conta alterada');
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction('cache', 'readwrite');
       tx.objectStore('cache').put(value, account + ':' + key);
-      tx.oncomplete = () => resolve();
+      tx.oncomplete = () => {
+        debug('indexeddb', 'ok', 'save:' + key);
+        resolve();
+      };
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
@@ -50,11 +60,14 @@ export async function save<T>(key: string, value: T, account = accountId()) {
   }
 }
 export function discover(): List[] {
-  const heading = [...document.querySelectorAll('h2')].find((e) =>
+  const heading = [...scan(document, 'list-discovery', 'h2')].find((e) =>
     /^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim() ?? ''),
   );
   const section = heading?.closest('li');
-  if (!section) return [];
+  if (!section) {
+    debug('list-discovery', 'miss', 'heading.closest(li)', 'owned section missing');
+    return [];
+  }
   const result = new Map<string, List>();
   for (const a of section.querySelectorAll<HTMLAnchorElement>('a[href*="/lists/"]')) {
     const id = a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
@@ -72,10 +85,20 @@ export function visibleMembers(): Member[] {
   const listId = location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];
   if (!listId) return [];
   const result = new Map<string, Member>();
-  for (const cell of document.querySelectorAll('[data-testid="UserCell"]')) {
+  const cells = [
+    ...new Set(
+      [
+        '[data-testid="UserCell"]',
+        '[data-testid="primaryColumn"] [data-testid="User-Name"]',
+        '[data-testid="primaryColumn"] [data-testid="UserName"]',
+      ].flatMap((selector) => scan(document, 'members-dom', selector)),
+    ),
+  ];
+  for (const cell of cells) {
     const handle = cell.textContent?.match(/@([a-zA-Z0-9_]{1,15})\b/)?.[1];
     if (handle) result.set(handle.toLowerCase(), { handle, name: handle, listId });
   }
+  debug('members-dom', result.size ? 'ok' : 'miss', 'extract @handle', String(result.size));
   return [...result.values()];
 }
 export function hideDiscovery(enabled: boolean) {

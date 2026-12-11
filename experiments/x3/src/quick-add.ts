@@ -1,3 +1,4 @@
+import { debug, scan } from './debug';
 import { accountId, read, save } from './list-cache';
 import { ownedLists, resolveUser, addMember } from './list-api';
 export function reconcileQuickAdd(
@@ -64,6 +65,7 @@ export function reconcileQuickAdd(
           quick.textContent = '✓';
           quick.title = 'Inclusão confirmada';
         } catch (e) {
+          debug('recent-add', 'error', 'addMember', String(e));
           quick.textContent = '!';
           quick.title = String(e);
           quick.setAttribute('aria-label', String(e));
@@ -77,8 +79,28 @@ export function reconcileQuickAdd(
   const profile = location.pathname.match(
     /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights))?\/?$/,
   )?.[1];
-  const name = document.querySelector('[data-testid="UserName"]');
-  if (profile && name && !name.closest('article')) mount(name, profile);
+  if (profile && !reserved.test(profile)) {
+    const selectors = [
+      '[data-testid="UserName"]',
+      '[data-testid="userActions"]',
+      '[data-testid="placementTracking"] [data-testid="userActions"]',
+      '[data-testid="primaryColumn"] [data-testid$="-follow"]',
+      '[data-testid="primaryColumn"] [data-testid$="-unfollow"]',
+    ];
+    for (const selector of selectors) {
+      const name = scan(document, 'profile-add', selector).find(
+        (e) => !e.closest('article') && !e.closest('[data-testid="UserCell"]'),
+      );
+      if (!name) continue;
+      const target =
+        selector.includes('follow') || selector.includes('userActions') ? name.parentElement : name;
+      if (target) {
+        mount(target, profile);
+        debug('profile-add', 'ok', selector, 'mounted');
+        break;
+      }
+    }
+  }
   for (const tweet of document.querySelectorAll('article[data-testid="tweet"]')) {
     const author = tweet.querySelector('[data-testid="User-Name"]');
     const link = author?.querySelector<HTMLAnchorElement>('a[href]');

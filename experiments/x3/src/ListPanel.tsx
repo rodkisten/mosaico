@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { ownedLists, fetchMembers, addMember } from './list-api';
 import { useEffect, useState, useRef, type ReactNode } from 'react';
 import {
@@ -84,6 +85,7 @@ export function ListPanel({
         setMembers(next);
       }
     } catch (e) {
+      debug('lists', 'error', 'sync/copy', String(e));
       setError(String(e));
     } finally {
       lock.current = false;
@@ -110,6 +112,7 @@ export function ListPanel({
       await save('recent-list', target);
       setChosen([]);
     } catch (e) {
+      debug('lists', 'error', 'sync/copy', String(e));
       setError(done + ' inclusões confirmadas. ' + String(e));
     } finally {
       lock.current = false;
@@ -133,7 +136,7 @@ export function ListPanel({
         const key = 'sync:' + (id ?? 'lists');
         const last = await read(key, 0, account);
         if (Date.now() - last < 300000) return;
-        await save(key, Date.now(), account);
+
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
         const own = await ownedLists(signal);
         signal.throwIfAborted();
@@ -150,7 +153,9 @@ export function ListPanel({
           await save('members', next, account);
           if (active) setMembers(next);
         }
+        await save(key, Date.now(), account);
       } catch (e) {
+        debug('lists', 'error', 'sync/copy', String(e));
         if (active) setError(String(e));
       } finally {
         lock.current = false;
@@ -191,6 +196,7 @@ export function ListPanel({
           setMembers(all);
         }
       } catch (e) {
+        debug('lists', 'error', 'sync/copy', String(e));
         if (active) setError(String(e));
       } finally {
         busy = false;

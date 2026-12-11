@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { accountId, type List, type Member } from './list-cache';
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj =>
@@ -40,8 +41,10 @@ async function bootstrap() {
       urls.slice(i, i + 4).map(async (u) => {
         try {
           const r = await fetch(u, { credentials: 'omit', signal: AbortSignal.timeout(8000) });
+          debug('graphql-bootstrap', r.ok ? 'ok' : 'error', u, 'HTTP ' + r.status);
           return r.ok ? await r.text() : '';
-        } catch {
+        } catch (e) {
+          debug('graphql-bootstrap', 'error', u, String(e));
           return '';
         }
       }),
@@ -65,6 +68,12 @@ async function bootstrap() {
     }
     if (bearer && ops.size === 4) break;
   }
+  debug(
+    'graphql-bootstrap',
+    ops.size ? 'ok' : 'miss',
+    'operation discovery',
+    [...ops.keys()].join(', '),
+  );
   if (!bearer) throw Error('Cliente X indisponível');
   return { bearer, ops };
 }
@@ -94,6 +103,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     url.searchParams.set('variables', JSON.stringify(variables));
     url.searchParams.set('features', JSON.stringify(op.features));
   }
+  debug('graphql', 'attempt', url.pathname, write ? 'POST' : 'GET');
   const response = await fetch(url, {
     method: write ? 'POST' : 'GET',
     credentials: 'same-origin',
@@ -109,6 +119,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       ? { body: JSON.stringify({ variables, features: op.features, queryId: op.id }) }
       : {}),
   });
+  debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
   if (!response.ok) throw Error('X HTTP ' + response.status);
   const data = validateResponse(obj(await response.json()), name);
   if (account !== accountId()) throw Error('Conta alterada');
@@ -149,6 +160,7 @@ export async function ownedLists(signal: AbortSignal): Promise<List[]> {
         found.set(id, { id, name: node.name });
     }
   }
+  debug('graphql', found.size ? 'ok' : 'miss', 'parse results', String(found.size));
   return [...found.values()];
 }
 export async function fetchMembers(listId: string, signal: AbortSignal): Promise<Member[]> {

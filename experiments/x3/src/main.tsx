@@ -1,3 +1,5 @@
+import { DebugPanel } from './DebugPanel';
+import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
 import { reconcileQuickAdd } from './quick-add';
 import { installQuickRepost } from './quick-repost';
@@ -23,7 +25,7 @@ function App({ initial }: { initial: Settings }) {
   const [capture, setCapture] = bind('capture');
   const [timeline, setTimeline] = bind('timeline');
   const [copyEnabled, setCopyEnabled] = bind('copy');
-  const [tab, setTab] = useState<'settings' | 'lists'>('settings');
+  const [tab, setTab] = useState<'settings' | 'lists' | 'debug'>('settings');
   const [quick, setQuick] = bind('quick-add');
   const [recent, setRecent] = bind('recent-add');
   const [handle, setHandle] = useState('');
@@ -32,21 +34,21 @@ function App({ initial }: { initial: Settings }) {
     let frame = 0;
     const run = () => {
       frame = 0;
-      reconcileGrok(grok);
-      reconcileLists(lists, () => {
+      guarded('grok', () => reconcileGrok(grok));
+      guarded('navigation', () => reconcileLists(lists, () => {
         setHandle('');
         setTab('lists');
         if (!dialog.current?.open) dialog.current?.showModal();
-      });
-      reconcileQuickAdd(
+      }));
+      guarded('quick-add', () => reconcileQuickAdd(
         quick,
         (h) => {
           setHandle(h);
           if (!dialog.current?.open) dialog.current?.showModal();
         },
         recent,
-      );
-      hideDiscovery(discovery);
+      ));
+      guarded('discovery', () => hideDiscovery(discovery));
     };
     const observer = new MutationObserver(() => {
       if (!frame) frame = requestAnimationFrame(run);
@@ -108,8 +110,16 @@ function App({ initial }: { initial: Settings }) {
                     Listas
                   </button>
                 )}
+                <button
+                  className="flex-1 py-3"
+                  aria-pressed={tab === 'debug'}
+                  onClick={() => setTab('debug')}
+                >
+                  Debug
+                </button>
               </nav>
-              {(tab === 'settings' || !manager) && (
+              {tab === 'debug' && <DebugPanel />}
+              {(tab === 'settings' || (tab === 'lists' && !manager)) && (
                 <>
                   <label>
                     <span>
@@ -207,6 +217,7 @@ function App({ initial }: { initial: Settings }) {
   );
 }
 if (!document.getElementById('x3-root')) {
+  installDebug();
   const style = document.createElement('style');
   style.textContent = '[data-x3-hidden],[data-x3-discovery]{display:none!important}';
   document.head.append(style);
@@ -229,7 +240,10 @@ if (!document.getElementById('x3-root')) {
   });
   const root = document.createElement('div');
   shadow.append(css, root);
-  const app = createRoot(root);
+  const app = createRoot(root, {
+    onUncaughtError: (e) => debug('react', 'error', 'uncaught', String(e)),
+    onRecoverableError: (e) => debug('react', 'error', 'recoverable', String(e)),
+  });
   void loadSettings()
     .then((initial) => app.render(<App initial={initial} />))
     .catch((e) =>
