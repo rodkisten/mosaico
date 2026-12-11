@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  packages: read
 concurrency:
   group: x3-${{ github.ref }}
   cancel-in-progress: true
@@ -35,14 +36,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: 📦 Install central standards
+        uses: rodkisten/github/execute@main
+        with:
+          node-version: '24'
+          package-manager: pnpm
+          install: auto
+          script: ':'
       - name: 🎨 Oxfmt
         working-directory: .
-        run: |
-          npx --yes oxfmt@0.54.0 experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json --ignore-pattern '**/*.user.js' --ignore-pattern '**/generated.css'
+        run: pnpm exec rod-standards format -c node_modules/@rodkisten/code-standards/oxfmt.json experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json
       - name: 🔍 Oxlint · GitHub annotations
         working-directory: .
         continue-on-error: true
-        run: npx --yes oxlint@1.96.0 --format github experiments/x3/src --ignore-pattern '**/*.user.js'
+        run: pnpm exec rod-standards lint --format github experiments/x3/src
       - name: 💾 Commit formatting
         env:
           BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
