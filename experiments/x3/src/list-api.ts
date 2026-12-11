@@ -63,7 +63,7 @@ export async function fetchMembers(listId:string,signal:AbortSignal):Promise<Mem
  for(const node of objects(page)){
  if(node.__typename!=='User')continue;
  const core=obj(node.core),legacy=obj(node.legacy),handle=core.screen_name??legacy.screen_name,id=node.rest_id;
- if(typeof handle==='string'&&/^[a-zA-Z0-9_]{1,15}$/.test(handle)&&typeof id==='string'&&/^\d+$/.test(id))found.set(id,{listId,handle,name:String(core.name??legacy.name??handle),userId:id});
+ if(typeof handle==='string'&&/^[a-zA-Z0-9_]{1,15}$/.test(handle)&&typeof id==='string'&&/^\d+$/.test(id))found.set(id,{listId,handle,name:String(core.name??legacy.name??handle),userId:id,avatar:typeof obj(node.avatar).image_url==='string'?String(obj(node.avatar).image_url):typeof legacy.profile_image_url_https==='string'?legacy.profile_image_url_https:undefined});
  }}
  return [...found.values()];
 }
