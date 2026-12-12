@@ -176,7 +176,12 @@ export function installNetwork() {
     const open = proto.open;
     const send = proto.send;
     const pending = new WeakMap<XMLHttpRequest, { url: string; method: string }>();
-    proto.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
+    proto.open = function (
+      this: XMLHttpRequest,
+      method: string,
+      url: string | URL,
+      ...rest: unknown[]
+    ) {
       pending.set(this, { url: String(url), method });
       return Reflect.apply(open, this, [method, url, ...rest]);
     } as typeof open;
