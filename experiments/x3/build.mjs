@@ -28,9 +28,10 @@ await writeFile(
 // @version ${version}
 // @match https://x.com/*
 // @match https://twitter.com/*
+// @grant unsafeWindow
 // @grant GM_getValue
 // @grant GM_setValue
-// @run-at document-idle
+// @run-at document-start
 // @updateURL https://raw.githubusercontent.com/rodkisten/userscripts-cf/main/experiments/x3/x3.user.js
 // @downloadURL https://raw.githubusercontent.com/rodkisten/userscripts-cf/main/experiments/x3/x3.user.js
 ` +

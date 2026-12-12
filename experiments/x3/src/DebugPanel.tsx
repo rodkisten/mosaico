@@ -1,6 +1,8 @@
+import { NetworkPanel } from './NetworkPanel';
 import { useEffect, useState } from 'react';
 import { snapshot, clearDebug } from './debug';
 export function DebugPanel({ onInspect }: { onInspect: () => void }) {
+  const [network, setNetwork] = useState(false);
   const [rows, setRows] = useState(snapshot);
   const [filter, setFilter] = useState('');
   useEffect(() => {
@@ -12,6 +14,8 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   );
   return (
     <div className="flex flex-col gap-3 py-3">
+<button onClick={()=>setNetwork(!network)}>{network ? "DOM / erros" : "Network"}</button>
+{network ? <NetworkPanel/> : <>
       <div className="flex gap-2">
         <button onClick={onInspect}>Inspecionar elemento</button>
         <button
@@ -44,6 +48,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
           <small className="break-all">{e.detail}</small>
         </div>
       ))}
+      </>}
     </div>
   );
 }

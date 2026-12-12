@@ -1,3 +1,4 @@
+import { installNetwork } from './network';
 import { SearchPanel } from './SearchPanel';
 import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
@@ -249,6 +250,8 @@ function App({ initial }: { initial: Settings }) {
     </>
   );
 }
+installNetwork();
+function mountApp() {
 if (!document.getElementById('x3-root')) {
   installDebug();
   const style = document.createElement('style');
@@ -287,3 +290,8 @@ if (!document.getElementById('x3-root')) {
       ),
     );
 }
+
+}
+if (document.readyState === 'loading')
+  document.addEventListener('DOMContentLoaded', mountApp, { once: true });
+else mountApp();
