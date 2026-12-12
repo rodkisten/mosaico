@@ -144,7 +144,7 @@ export function installNetwork() {
     const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
     mode = page === window ? 'window' : 'unsafeWindow';
     const original = page.fetch;
-    page.fetch = function (input, init) {
+    page.fetch = function (this: Window, input, init) {
       const req = typeof input === 'object' && 'url' in input ? input : undefined;
       const row = begin(
         req?.url ?? String(input),
@@ -176,11 +176,11 @@ export function installNetwork() {
     const open = proto.open;
     const send = proto.send;
     const pending = new WeakMap<XMLHttpRequest, { url: string; method: string }>();
-    proto.open = function (method: string, url: string | URL, ...rest: unknown[]) {
+    proto.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
       pending.set(this, { url: String(url), method });
       return Reflect.apply(open, this, [method, url, ...rest]);
     } as typeof open;
-    proto.send = function (body) {
+    proto.send = function (this: XMLHttpRequest, body) {
       const p = pending.get(this);
       const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
       if (row)
