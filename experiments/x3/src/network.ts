@@ -786,4 +786,13 @@ export function installNetwork() {
           );
         try {
           return send.call(this, body);
+        } catch (error) {
+          finish(row, 0, 'synchronous XHR failure');
+          throw error;
         }
+      };
+    }
+  } catch {
+    mode += ' + hook-failed';
+  }
+}
