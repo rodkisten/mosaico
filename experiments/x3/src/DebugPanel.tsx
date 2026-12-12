@@ -15,7 +15,15 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   );
   return (
     <div className="x3-debug">
-      <Tabs.Root value={network?'network':'dom'} onValueChange={v=>setNetwork(v==='network')}><Tabs.List className="x3-tabs" aria-label="Diagnóstico"><Tabs.Trigger value="dom">Eventos</Tabs.Trigger><Tabs.Trigger value="network">Rede</Tabs.Trigger></Tabs.List></Tabs.Root>
+      <Tabs.Root
+        value={network ? 'network' : 'dom'}
+        onValueChange={(v) => setNetwork(v === 'network')}
+      >
+        <Tabs.List className="x3-tabs" aria-label="Diagnóstico">
+          <Tabs.Trigger value="dom">Eventos</Tabs.Trigger>
+          <Tabs.Trigger value="network">Rede</Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
       {network ? (
         <NetworkPanel />
       ) : (
@@ -51,7 +59,12 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
               </strong>
               <small>{new Date(e.time).toLocaleTimeString()}</small>
               <div className="break-all font-mono text-xs">{e.query}</div>
-              <small className="break-all">{e.detail}</small><button onClick={()=>void navigator.clipboard.writeText(JSON.stringify(e,null,2))}>Copiar evento</button>
+              <small className="break-all">{e.detail}</small>
+              <button
+                onClick={() => void navigator.clipboard.writeText(JSON.stringify(e, null, 2))}
+              >
+                Copiar evento
+              </button>
             </div>
           ))}
         </>

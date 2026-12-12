@@ -21,7 +21,20 @@ export function NetworkPanel() {
   }
   return (
     <div className="x3-debug">
-      <div className="x3-event"><strong>{report.entries.length} requisições</strong><small>Fetch: {report.hookFetch} · XHR: {report.hookXHR} · Resources: {report.observedResources}</small><small>Performance: {report.resourceObserver}</small></div>{!report.entries.length&&<div className="x3-warning">Nenhuma requisição capturada. Navegue no X e abra uma lista. Se Resources aumentar mas Fetch/XHR permanecerem zerados, o hook está isolado do contexto da página.</div>}<small>
+      <div className="x3-event">
+        <strong>{report.entries.length} requisições</strong>
+        <small>
+          Fetch: {report.hookFetch} · XHR: {report.hookXHR} · Resources: {report.observedResources}
+        </small>
+        <small>Performance: {report.resourceObserver}</small>
+      </div>
+      {!report.entries.length && (
+        <div className="x3-warning">
+          Nenhuma requisição capturada. Navegue no X e abra uma lista. Se Resources aumentar mas
+          Fetch/XHR permanecerem zerados, o hook está isolado do contexto da página.
+        </div>
+      )}
+      <small>
         {report.mode} · {report.storageStatus} · {report.entries.length} requisições ·{' '}
         {report.dropped} descartadas
       </small>
