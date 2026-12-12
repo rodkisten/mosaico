@@ -35,6 +35,7 @@ let observedResources = 0;
 let hookFetch = 0;
 let hookXHR = 0;
 let hookWorker = 0;
+let bypassedSW = 0;
 let resourceObserver = 'not installed';
 
 const seenResources = new Set<string>();
@@ -69,7 +70,6 @@ function scanResources() {
     if (!e.name.includes('/graphql/') && !['fetch', 'xmlhttprequest'].includes(e.initiatorType))
       continue;
 
-    // Evita duplicar requisições já capturadas com payload completo pelos hooks
     if (wasRecentlyCaptured(e.name)) continue;
 
     const row = begin(e.name, 'UNKNOWN', 'performance');
@@ -87,8 +87,6 @@ function checkAccount() {
   const previousAccount = account;
   account = current;
 
-  // Só limpa o buffer se estávamos logados em UMA conta e trocamos para OUTRA.
-  // Se previousAccount era '' (boot da página antes do cookie carregar), preserva o que foi capturado!
   if (previousAccount !== '') {
     rows.length = 0;
     dropped = 0;
@@ -130,6 +128,7 @@ export function networkReport() {
     hookFetch,
     hookXHR,
     hookWorker,
+    bypassedSW,
     resourceObserver,
     entries: rows.map((x) => ({ ...x })),
   };
@@ -150,8 +149,8 @@ function shape(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(
     Object.entries(value)
-      .filter(([k]) => /^[a-zA-Z_][a-zA-Z0-9_]{0,79}$/.test(k))
-      .slice(0, 100)
+      .filter(([k]) => /^[a-zA-Z0-9_.-]{1,120}$/.test(k))
+      .slice(0, 150)
       .map(([k, v]) => [k, Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v]),
   );
 }
@@ -160,8 +159,8 @@ function flags(value: unknown) {
   if (!value || typeof value !== 'object') return {};
   return Object.fromEntries(
     Object.entries(value)
-      .filter(([k, v]) => /^[a-zA-Z_][a-zA-Z0-9_]{0,100}$/.test(k) && typeof v === 'boolean')
-      .slice(0, 200),
+      .filter(([k, v]) => /^[a-zA-Z0-9_.-]{1,120}$/.test(k) && typeof v === 'boolean')
+      .slice(0, 250),
   ) as Record<string, boolean>;
 }
 
@@ -175,14 +174,18 @@ function parse(value: unknown): Record<string, unknown> {
       const parsed = JSON.parse(value);
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
-      // Tenta extrair se vier como query string URL-encoded (ex: variables=...&features=...)
-      if (value.includes('variables=') || value.includes('features=')) {
+      if (value.includes('=')) {
         try {
           const params = new URLSearchParams(value);
-          return {
-            variables: parse(params.get('variables')),
-            features: parse(params.get('features')),
-          };
+          const out: Record<string, unknown> = {};
+          params.forEach((v, k) => {
+            if (k === 'variables' || k === 'features') {
+              out[k] = parse(v);
+            } else {
+              out[k] = v;
+            }
+          });
+          return out;
         } catch {
           return {};
         }
@@ -207,23 +210,39 @@ function extractBodyText(body: unknown): string | undefined {
   return undefined;
 }
 
+function deriveRestOperationName(pathname: string): string {
+  // Extrai o nome legível do endpoint REST (ex: /i/api/1.1/jot/client_event.json -> REST:jot/client_event.json)
+  const clean = pathname
+    .replace(/^\/(?:i\/api|api)\/(?:1\.1|2)\//, '')
+    .replace(/^\/(?:i\/api|api|1\.1|2)\//, '')
+    .replace(/^\//, '');
+  return clean ? `REST:${clean}` : 'REST';
+}
+
 function begin(raw: string, method: string, transport: string, body?: unknown) {
   checkAccount();
   if (paused) return;
   try {
     const u = new URL(raw, location.href);
     if (!['x.com', 'api.x.com', 'twitter.com', 'api.twitter.com'].includes(u.hostname)) return;
+
     const m = u.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/);
-    if (!m && !/\/(?:i\/api|api|1\.1|2)\//.test(u.pathname)) return;
+    const isRest = /\/(?:i\/api|api|1\.1|2)\//.test(u.pathname);
+    if (!m && !isRest) return;
 
     markNetworkCaptured(u.href);
 
     const rawBody = extractBodyText(body);
-    const data = rawBody && rawBody.length < 250000 ? parse(rawBody) : {};
+    const data = rawBody && rawBody.length < 500000 ? parse(rawBody) : {};
 
     const queryVars = parse(u.searchParams.get('variables'));
     const bodyVars = parse(data?.variables);
-    const mergedVars = { ...queryVars, ...bodyVars };
+    // Se for REST e não tiver "variables", mostra o shape do próprio body/query params enviados
+    const restFallbackVars =
+      !m && Object.keys(queryVars).length === 0 && Object.keys(bodyVars).length === 0
+        ? { ...Object.fromEntries(u.searchParams.entries()), ...data }
+        : {};
+    const mergedVars = { ...queryVars, ...bodyVars, ...restFallbackVars };
 
     const queryFeatures = parse(u.searchParams.get('features'));
     const bodyFeatures = parse(data?.features);
@@ -231,14 +250,11 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
 
     const row: Entry = {
       id: ++seq,
-      operation: m?.[2] ?? 'REST',
+      operation: m?.[2] ?? deriveRestOperationName(u.pathname),
       queryId: m?.[1] ?? (typeof data?.queryId === 'string' ? data.queryId : ''),
-      endpoint: u.origin + (m ? u.pathname : '/[REST endpoint redacted]'),
-      parameterKeys: [...u.searchParams.keys()].filter(
-        (k) =>
-          /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k) &&
-          !/(token|secret|password|cookie|authorization)/i.test(k),
-      ),
+      // Sem redacting: mantém o pathname completo e real da requisição REST ou GraphQL
+      endpoint: u.origin + u.pathname,
+      parameterKeys: [...u.searchParams.keys()],
       method: (method || 'GET').toUpperCase(),
       transport,
       at: Date.now(),
@@ -265,10 +281,6 @@ function finish(row: Entry | undefined, status: number, error?: string) {
   }
 }
 
-/**
- * Gera o código JS puro que será injetado diretamente no Main World (Page Context)
- * e também replicado dentro de Web Workers / SharedWorkers.
- */
 function buildPageHookScript(eventName: string): string {
   return `
 (function() {
@@ -281,6 +293,29 @@ function buildPageHookScript(eventName: string): string {
       window.dispatchEvent(new CustomEvent(${JSON.stringify(eventName)}, { detail: detail }));
     } catch (e) {}
   }
+
+  // 0. Força requisições fora do Service Worker (desregistra SWs ativos e neutraliza novos registros)
+  try {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(reg) {
+          reg.unregister().then(function(ok) {
+            if (ok) emit({ type: 'sw_bypassed' });
+          }).catch(function() {});
+        });
+      }).catch(function() {});
+
+      if (navigator.serviceWorker.controller) {
+        emit({ type: 'sw_bypassed' });
+      }
+
+      var origRegister = navigator.serviceWorker.register;
+      navigator.serviceWorker.register = function() {
+        emit({ type: 'sw_bypassed' });
+        return Promise.reject(new DOMException('ServiceWorker disabled for network inspection', 'SecurityError'));
+      };
+    }
+  } catch (e) {}
 
   function decodeBody(b) {
     if (!b) return Promise.resolve(undefined);
@@ -335,7 +370,6 @@ function buildPageHookScript(eventName: string): string {
         try {
           var p = origFetch.apply(this, arguments);
           p.then(function(res) {
-            var shapeData = undefined;
             try {
               var ct = res.headers && res.headers.get('content-type');
               if (ct && /json/i.test(ct)) {
@@ -398,7 +432,7 @@ function buildPageHookScript(eventName: string): string {
               if (selfXhr.responseType === 'json' && selfXhr.response) {
                 emit({ type: 'shape', id: id, response: selfXhr.response });
               } else if ((!selfXhr.responseType || selfXhr.responseType === 'text') &&
-                         selfXhr.responseText && selfXhr.responseText.length < 262144 &&
+                         selfXhr.responseText && selfXhr.responseText.length < 524288 &&
                          /json/i.test(selfXhr.getResponseHeader('content-type') || '')) {
                 emit({ type: 'shape', id: id, response: JSON.parse(selfXhr.responseText) });
               }
@@ -409,7 +443,7 @@ function buildPageHookScript(eventName: string): string {
       };
     }
 
-    // 3. Hook navigator.sendBeacon (métricas/telemetria/eventos)
+    // 3. Hook navigator.sendBeacon
     if (scope.navigator && typeof scope.navigator.sendBeacon === 'function') {
       var origBeacon = scope.navigator.sendBeacon;
       scope.navigator.sendBeacon = function(url, data) {
@@ -425,10 +459,9 @@ function buildPageHookScript(eventName: string): string {
 
   installInScope(window, '');
 
-  // 4. Hook Dedicated Worker & SharedWorker (Onde o X executa boa parte do GraphQL!)
-  function wrapWorkerScript(origUrl, isShared) {
-    var resolved = new URL(origUrl, location.href).href;
-    var workerBootstrap = \`
+  // 4. Patch universal de Worker e SharedWorker (suporta Classic E Module Workers)
+  function buildWorkerPayloadCode() {
+    return \`
       (function() {
         var seq = 0;
         function postToMain(detail) {
@@ -495,30 +528,36 @@ function buildPageHookScript(eventName: string): string {
           };
         }
       })();
-      importScripts(\${JSON.stringify(resolved)});
     \`;
-    var blob = new Blob([workerBootstrap], { type: 'application/javascript' });
+  }
+
+  function wrapWorkerScript(origUrl, isModule) {
+    var resolved = new URL(origUrl, location.href).href;
+    var loader = isModule
+      ? 'import ' + JSON.stringify(resolved) + ';'
+      : 'importScripts(' + JSON.stringify(resolved) + ');';
+    var fullCode = buildWorkerPayloadCode() + '\\n' + loader;
+    var blob = new Blob([fullCode], { type: 'application/javascript' });
     return URL.createObjectURL(blob);
   }
 
   if (typeof window.Worker === 'function') {
     var OrigWorker = window.Worker;
     window.Worker = function(scriptURL, options) {
-      // Só faz wrap em classic workers (module workers não suportam importScripts)
-      if (!options || options.type !== 'module') {
-        try {
-          var wrappedUrl = wrapWorkerScript(scriptURL, false);
-          var w = new OrigWorker(wrappedUrl, options);
-          w.addEventListener('message', function(ev) {
-            if (ev.data && ev.data.__X_WORKER_NET__) {
-              emit(ev.data.detail);
-            }
-          });
-          emit({ type: 'worker_spawn' });
-          return w;
-        } catch (e) {}
+      var isModule = !!(options && options.type === 'module');
+      try {
+        var wrappedUrl = wrapWorkerScript(scriptURL, isModule);
+        var w = new OrigWorker(wrappedUrl, options);
+        w.addEventListener('message', function(ev) {
+          if (ev.data && ev.data.__X_WORKER_NET__) {
+            emit(ev.data.detail);
+          }
+        });
+        emit({ type: 'worker_spawn' });
+        return w;
+      } catch (e) {
+        return new OrigWorker(scriptURL, options);
       }
-      return new OrigWorker(scriptURL, options);
     };
     window.Worker.prototype = OrigWorker.prototype;
   }
@@ -526,22 +565,22 @@ function buildPageHookScript(eventName: string): string {
   if (typeof window.SharedWorker === 'function') {
     var OrigSharedWorker = window.SharedWorker;
     window.SharedWorker = function(scriptURL, options) {
-      if (!options || (typeof options === 'object' && options.type !== 'module')) {
-        try {
-          var wrappedUrl = wrapWorkerScript(scriptURL, true);
-          var sw = new OrigSharedWorker(wrappedUrl, options);
-          if (sw.port) {
-            sw.port.addEventListener('message', function(ev) {
-              if (ev.data && ev.data.__X_WORKER_NET__) {
-                emit(ev.data.detail);
-              }
-            });
-          }
-          emit({ type: 'worker_spawn' });
-          return sw;
-        } catch (e) {}
+      var isModule = !!(options && typeof options === 'object' && options.type === 'module');
+      try {
+        var wrappedUrl = wrapWorkerScript(scriptURL, isModule);
+        var sw = new OrigSharedWorker(wrappedUrl, options);
+        if (sw.port) {
+          sw.port.addEventListener('message', function(ev) {
+            if (ev.data && ev.data.__X_WORKER_NET__) {
+              emit(ev.data.detail);
+            }
+          });
+        }
+        emit({ type: 'worker_spawn' });
+        return sw;
+      } catch (e) {
+        return new OrigSharedWorker(scriptURL, options);
       }
-      return new OrigSharedWorker(scriptURL, options);
     };
     window.SharedWorker.prototype = OrigSharedWorker.prototype;
   }
@@ -552,13 +591,17 @@ function buildPageHookScript(eventName: string): string {
 function injectPageScript(page: Window & typeof globalThis) {
   const scriptContent = buildPageHookScript(BRIDGE_EVENT);
 
-  // Escuta os eventos vindos do Main World (página + workers)
   page.addEventListener(BRIDGE_EVENT, (ev: Event) => {
     const detail = (ev as CustomEvent).detail;
     if (!detail || typeof detail !== 'object') return;
 
     if (detail.type === 'worker_spawn') {
       hookWorker++;
+      return;
+    }
+
+    if (detail.type === 'sw_bypassed') {
+      bypassedSW++;
       return;
     }
 
@@ -569,7 +612,6 @@ function injectPageScript(page: Window & typeof globalThis) {
       const row = begin(detail.url, detail.method, detail.transport, detail.body);
       if (row && detail.id) {
         pendingByBridgeId.set(detail.id, row);
-        // Evita vazamento de memória caso finish nunca dispare
         if (pendingByBridgeId.size > 1000) {
           const oldest = pendingByBridgeId.keys().next().value;
           if (oldest) pendingByBridgeId.delete(oldest);
@@ -597,7 +639,6 @@ function injectPageScript(page: Window & typeof globalThis) {
     }
   });
 
-  // Método A: Injeção direta via <script> no DOM (dribla XrayWrapper/Sandbox do Tampermonkey/Violentmonkey)
   try {
     const doc = page.document || document;
     const script = doc.createElement('script');
@@ -606,7 +647,6 @@ function injectPageScript(page: Window & typeof globalThis) {
     script.remove();
     return true;
   } catch {
-    // Método B: Caso CSP bloqueie inline <script>, tenta via Blob URL
     try {
       const doc = page.document || document;
       const blob = new Blob([scriptContent], { type: 'application/javascript' });
@@ -648,13 +688,11 @@ export function installNetwork() {
     const isSandbox = page !== window;
     mode = isSandbox ? 'unsafeWindow' : 'window';
 
-    // 1. Injeta no Main World (Page Context) para driblar sandbox e interceptar Workers
     const injected = injectPageScript(page);
     if (injected) {
-      mode += ' + page-inject + workers';
+      mode += ' + page-inject + workers + sw-bypass';
     }
 
-    // 2. Fallback direto no contexto do userscript (caso CSP estrita bloqueie <script> inline e blob:)
     if (!injected) {
       const original = page.fetch;
       page.fetch = function (this: Window, input, init) {
@@ -669,7 +707,6 @@ export function installNetwork() {
         const url = req?.url ?? String(input);
         const method = init?.method ?? req?.method ?? 'GET';
 
-        // Se o body estiver dentro do objeto Request, clona e extrai assincronamente
         if (
           init?.body === undefined &&
           req &&
@@ -681,8 +718,7 @@ export function installNetwork() {
             .clone()
             .text()
             .then((textBody) => {
-              const row = begin(url, method, 'fetch:req-clone', textBody);
-              return row;
+              begin(url, method, 'fetch:req-clone', textBody);
             })
             .catch(() => {});
         }
@@ -740,7 +776,7 @@ export function installNetwork() {
                 else if (
                   row &&
                   (!this.responseType || this.responseType === 'text') &&
-                  this.responseText.length < 262144 &&
+                  this.responseText.length < 524288 &&
                   /json/i.test(this.getResponseHeader('content-type') ?? '')
                 )
                   row.responseShape = responseShape(JSON.parse(this.responseText));
@@ -750,13 +786,4 @@ export function installNetwork() {
           );
         try {
           return send.call(this, body);
-        } catch (e) {
-          finish(row, 0, 'synchronous failure');
-          throw e;
         }
-      };
-    }
-  } catch {
-    mode += ' / installation failed';
-  }
-}
