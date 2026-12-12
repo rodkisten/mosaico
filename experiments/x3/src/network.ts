@@ -28,6 +28,10 @@ let mode = 'not installed';
 let account = '';
 let storageStatus = 'initializing';
 let generation = 0;
+let observedResources=0;let hookFetch=0;let hookXHR=0;let resourceObserver='not installed';
+const seenResources=new Set<string>();
+function scanResources(){if(paused)return;for(const item of performance.getEntriesByType('resource')){const e=item as PerformanceResourceTiming;const key=e.name+'|'+e.startTime;if(seenResources.has(key))continue;seenResources.add(key);observedResources++;if(seenResources.size>4000)seenResources.delete(seenResources.values().next().value!);if(!/\\/graphql\\//.test(e.name)&&!['fetch','xmlhttprequest'].includes(e.initiatorType))continue;const row=begin(e.name,'UNKNOWN','performance');if(row){row.ms=Math.round(e.duration);const status=(e as PerformanceResourceTiming & {responseStatus?:number}).responseStatus;if(status)row.status=status;}}}
+
 function checkAccount() {
   const current = accountId();
   if (current === account) return;
@@ -57,7 +61,7 @@ function flush() {
 }
 export function networkReport() {
   checkAccount();
-  return { schema: 2, mode, storageStatus, paused, dropped, entries: rows.map((x) => ({ ...x })) };
+  return { schema: 3, mode, storageStatus, paused, dropped, observedResources, hookFetch, hookXHR, resourceObserver, entries: rows.map((x) => ({ ...x })) };
 }
 export function clearNetwork() {
   rows.length = 0;
@@ -137,6 +141,7 @@ function finish(row: Entry | undefined, status: number, error?: string) {
 export function installNetwork() {
   if (installed) return;
   installed = true;
+try{scanResources();const observer=new PerformanceObserver(scanResources);observer.observe({type:'resource',buffered:true});resourceObserver='active';}catch{resourceObserver='polling';}window.setInterval(scanResources,2000);
   checkAccount();
   window.setInterval(flush, 3000);
   window.addEventListener('pagehide', flush);
@@ -145,6 +150,7 @@ export function installNetwork() {
     mode = page === window ? 'window' : 'unsafeWindow';
     const original = page.fetch;
     page.fetch = function (this: Window, input, init) {
+      hookFetch++;
       const req = typeof input === 'object' && 'url' in input ? input : undefined;
       const row = begin(
         req?.url ?? String(input),
@@ -186,6 +192,7 @@ export function installNetwork() {
       return Reflect.apply(open, this, [method, url, ...rest]);
     } as typeof open;
     proto.send = function (this: XMLHttpRequest, body) {
+      hookXHR++;
       const p = pending.get(this);
       const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
       if (row)

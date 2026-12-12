@@ -1,3 +1,5 @@
+import debugCss from './debug.css';
+import * as Tabs from '@radix-ui/react-tabs';
 import { installNetwork } from './network';
 import { SearchPanel } from './SearchPanel';
 import { inspectNext } from './inspector';
@@ -101,40 +103,7 @@ function App({ initial }: { initial: Settings }) {
             <QuickAddPanel key={handle} handle={handle} onClose={() => setHandle('')} />
           ) : (
             <>
-              <nav className="flex gap-4 border-b border-solid border-[#71767b55]" aria-label="X3">
-                <button
-                  className="flex-1 py-3"
-                  aria-pressed={tab === 'settings'}
-                  onClick={() => setTab('settings')}
-                >
-                  Configurações
-                </button>
-                {search && (
-                  <button
-                    className="flex-1 py-3"
-                    aria-pressed={tab === 'search'}
-                    onClick={() => setTab('search')}
-                  >
-                    Busca
-                  </button>
-                )}
-                {manager && (
-                  <button
-                    className="flex-1 py-3"
-                    aria-pressed={tab === 'lists'}
-                    onClick={() => setTab('lists')}
-                  >
-                    Listas
-                  </button>
-                )}
-                <button
-                  className="flex-1 py-3"
-                  aria-pressed={tab === 'debug'}
-                  onClick={() => setTab('debug')}
-                >
-                  Debug
-                </button>
-              </nav>
+<Tabs.Root value={tab} onValueChange={v=>setTab(v as typeof tab)}><Tabs.List className="x3-tabs" aria-label="X3"><Tabs.Trigger value="settings">Ajustes</Tabs.Trigger>{search&&<Tabs.Trigger value="search">Busca</Tabs.Trigger>}{manager&&<Tabs.Trigger value="lists">Listas</Tabs.Trigger>}<Tabs.Trigger value="debug">Debug</Tabs.Trigger></Tabs.List></Tabs.Root>
               {search && tab === 'search' && <SearchPanel />}
               {tab === 'debug' && (
                 <DebugPanel
@@ -263,7 +232,7 @@ function mountApp() {
     const shadow = host.attachShadow({ mode: 'closed' });
     const css = document.createElement('style');
     css.textContent =
-      tailwind +
+      tailwind + '\n' + debugCss +
       `:host{all:initial;font:15px TwitterChirp,system-ui,sans-serif;color:var(--x3-fg,#e7e9ea)}button,input{cursor:pointer}button{font:inherit;color:inherit;background:transparent;border:0}.launch{position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top));z-index:2147483646;border-radius:999px;background:var(--x3-bg,#000);color:inherit;border:1px solid #71767b66;font-weight:700;padding:8px}dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,600px);max-width:100%;max-height:85dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:24px 24px 0 0;padding:0;background:var(--x3-bg,#000);color:inherit;animation:rise .25s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0008}section{padding:12px 20px calc(24px + env(safe-area-inset-bottom))}.handle{width:36px;height:4px;background:#71767b;border-radius:4px;margin:0 auto 16px}header,label{display:flex;align-items:center;justify-content:space-between;padding:16px 0}header{font-size:20px}label{border-top:1px solid #71767b55;font-weight:600}small{display:block;color:#71767b;font-weight:400;margin-top:4px}input[role=switch]{appearance:none;width:44px;height:24px;background:#536471;border-radius:20px;position:relative}input[role=switch]:checked{background:#1d9bf0}input[role=switch]:before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .2s}input[role=switch]:checked:before{transform:translateX(20px)}.list-row{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-top:1px solid #71767b55}.native-action{color:inherit;text-decoration:none;border:1px solid #71767b66;border-radius:999px;padding:6px 12px}@keyframes rise{from{transform:translateY(100%)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
     const theme = () => {
       host.style.setProperty('--x3-bg', getComputedStyle(document.body).backgroundColor);

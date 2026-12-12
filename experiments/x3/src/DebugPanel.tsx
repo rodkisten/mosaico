@@ -1,3 +1,4 @@
+import * as Tabs from '@radix-ui/react-tabs';
 import { NetworkPanel } from './NetworkPanel';
 import { useEffect, useState } from 'react';
 import { snapshot, clearDebug } from './debug';
@@ -13,8 +14,8 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
     (e) => !filter || JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
   );
   return (
-    <div className="flex flex-col gap-3 py-3">
-      <button onClick={() => setNetwork(!network)}>{network ? 'DOM / erros' : 'Network'}</button>
+    <div className="x3-debug">
+      <Tabs.Root value={network?'network':'dom'} onValueChange={v=>setNetwork(v==='network')}><Tabs.List className="x3-tabs" aria-label="Diagnóstico"><Tabs.Trigger value="dom">Eventos</Tabs.Trigger><Tabs.Trigger value="network">Rede</Tabs.Trigger></Tabs.List></Tabs.Root>
       {network ? (
         <NetworkPanel />
       ) : (
@@ -44,13 +45,13 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
           />
           <small>{visible.length} eventos · sessão atual</small>
           {visible.map((e, i) => (
-            <div key={i} className="border-t border-solid border-[#71767b55] py-2">
+            <div key={i} className="x3-event" data-status={e.status}>
               <strong>
                 {e.status} · {e.feature} ×{e.count}
               </strong>
-              <small>{e.time}</small>
+              <small>{new Date(e.time).toLocaleTimeString()}</small>
               <div className="break-all font-mono text-xs">{e.query}</div>
-              <small className="break-all">{e.detail}</small>
+              <small className="break-all">{e.detail}</small><button onClick={()=>void navigator.clipboard.writeText(JSON.stringify(e,null,2))}>Copiar evento</button>
             </div>
           ))}
         </>
