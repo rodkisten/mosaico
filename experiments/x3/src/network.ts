@@ -1,8 +1,10 @@
 import { responseShape, inspectResponse } from './network-shape';
 import { restoreNetwork, persistNetwork } from './network-storage';
 import { accountId } from './list-cache';
+
 // Passive metadata-only observer. Never retain credentials or raw payloads.
 declare const unsafeWindow: Window & typeof globalThis;
+
 type Entry = {
   id: number;
   operation: string;
@@ -19,6 +21,7 @@ type Entry = {
   responseShape?: Record<string, string>;
   parameterKeys?: string[];
 };
+
 const rows: Entry[] = [];
 let seq = 0;
 let dropped = 0;
@@ -31,8 +34,28 @@ let generation = 0;
 let observedResources = 0;
 let hookFetch = 0;
 let hookXHR = 0;
+let hookWorker = 0;
 let resourceObserver = 'not installed';
+
 const seenResources = new Set<string>();
+const pendingByBridgeId = new Map<string, Entry>();
+const recentNetworkTimestamps = new Map<string, number>();
+
+const BRIDGE_EVENT = '__x_net_obs_' + Math.random().toString(36).slice(2);
+
+function markNetworkCaptured(url: string) {
+  recentNetworkTimestamps.set(url, Date.now());
+  if (recentNetworkTimestamps.size > 1000) {
+    const firstKey = recentNetworkTimestamps.keys().next().value;
+    if (firstKey) recentNetworkTimestamps.delete(firstKey);
+  }
+}
+
+function wasRecentlyCaptured(url: string): boolean {
+  const ts = recentNetworkTimestamps.get(url);
+  return ts !== undefined && Date.now() - ts < 5000;
+}
+
 function scanResources() {
   if (paused) return;
   for (const item of performance.getEntriesByType('resource')) {
@@ -42,8 +65,13 @@ function scanResources() {
     seenResources.add(key);
     observedResources++;
     if (seenResources.size > 4000) seenResources.delete(seenResources.values().next().value!);
+
     if (!e.name.includes('/graphql/') && !['fetch', 'xmlhttprequest'].includes(e.initiatorType))
       continue;
+
+    // Evita duplicar requisições já capturadas com payload completo pelos hooks
+    if (wasRecentlyCaptured(e.name)) continue;
+
     const row = begin(e.name, 'UNKNOWN', 'performance');
     if (row) {
       row.ms = Math.round(e.duration);
@@ -56,11 +84,19 @@ function scanResources() {
 function checkAccount() {
   const current = accountId();
   if (current === account) return;
+  const previousAccount = account;
   account = current;
-  rows.length = 0;
-  dropped = 0;
+
+  // Só limpa o buffer se estávamos logados em UMA conta e trocamos para OUTRA.
+  // Se previousAccount era '' (boot da página antes do cookie carregar), preserva o que foi capturado!
+  if (previousAccount !== '') {
+    rows.length = 0;
+    dropped = 0;
+  }
+
   const epoch = ++generation;
   if (!current) return;
+
   void restoreNetwork<Entry[]>([])
     .then((old) => {
       if (epoch !== generation || accountId() !== current) return;
@@ -73,6 +109,7 @@ function checkAccount() {
       storageStatus = 'unavailable';
     });
 }
+
 function flush() {
   checkAccount();
   if (account)
@@ -80,6 +117,7 @@ function flush() {
       storageStatus = 'write failed';
     });
 }
+
 export function networkReport() {
   checkAccount();
   return {
@@ -91,19 +129,23 @@ export function networkReport() {
     observedResources,
     hookFetch,
     hookXHR,
+    hookWorker,
     resourceObserver,
     entries: rows.map((x) => ({ ...x })),
   };
 }
+
 export function clearNetwork() {
   rows.length = 0;
   dropped = 0;
   generation++;
   flush();
 }
+
 export function pauseNetwork(value: boolean) {
   paused = value;
 }
+
 function shape(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(
@@ -113,6 +155,7 @@ function shape(value: unknown) {
       .map(([k, v]) => [k, Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v]),
   );
 }
+
 function flags(value: unknown) {
   if (!value || typeof value !== 'object') return {};
   return Object.fromEntries(
@@ -121,13 +164,49 @@ function flags(value: unknown) {
       .slice(0, 200),
   ) as Record<string, boolean>;
 }
-function parse(value: string | null) {
-  try {
-    return JSON.parse(value || '{}');
-  } catch {
-    return {};
+
+function parse(value: unknown): Record<string, unknown> {
+  if (!value) return {};
+  if (typeof value === 'object' && !Array.isArray(value)) {
+    return value as Record<string, unknown>;
   }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      // Tenta extrair se vier como query string URL-encoded (ex: variables=...&features=...)
+      if (value.includes('variables=') || value.includes('features=')) {
+        try {
+          const params = new URLSearchParams(value);
+          return {
+            variables: parse(params.get('variables')),
+            features: parse(params.get('features')),
+          };
+        } catch {
+          return {};
+        }
+      }
+      return {};
+    }
+  }
+  return {};
 }
+
+function extractBodyText(body: unknown): string | undefined {
+  if (!body) return undefined;
+  if (typeof body === 'string') return body;
+  if (body instanceof URLSearchParams) return body.toString();
+  if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
+    try {
+      return new TextDecoder().decode(body);
+    } catch {
+      return undefined;
+    }
+  }
+  return undefined;
+}
+
 function begin(raw: string, method: string, transport: string, body?: unknown) {
   checkAccount();
   if (paused) return;
@@ -136,23 +215,37 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
     if (!['x.com', 'api.x.com', 'twitter.com', 'api.twitter.com'].includes(u.hostname)) return;
     const m = u.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/);
     if (!m && !/\/(?:i\/api|api|1\.1|2)\//.test(u.pathname)) return;
-    const data = typeof body === 'string' && body.length < 100000 ? parse(body) : {};
+
+    markNetworkCaptured(u.href);
+
+    const rawBody = extractBodyText(body);
+    const data = rawBody && rawBody.length < 250000 ? parse(rawBody) : {};
+
+    const queryVars = parse(u.searchParams.get('variables'));
+    const bodyVars = parse(data?.variables);
+    const mergedVars = { ...queryVars, ...bodyVars };
+
+    const queryFeatures = parse(u.searchParams.get('features'));
+    const bodyFeatures = parse(data?.features);
+    const mergedFeatures = { ...queryFeatures, ...bodyFeatures };
+
     const row: Entry = {
       id: ++seq,
       operation: m?.[2] ?? 'REST',
-      queryId: m?.[1] ?? '',
+      queryId: m?.[1] ?? (typeof data?.queryId === 'string' ? data.queryId : ''),
       endpoint: u.origin + (m ? u.pathname : '/[REST endpoint redacted]'),
       parameterKeys: [...u.searchParams.keys()].filter(
         (k) =>
           /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k) &&
           !/(token|secret|password|cookie|authorization)/i.test(k),
       ),
-      method,
+      method: (method || 'GET').toUpperCase(),
       transport,
       at: Date.now(),
-      variables: shape(data?.variables ?? parse(u.searchParams.get('variables'))),
-      features: flags(data?.features ?? parse(u.searchParams.get('features'))),
+      variables: shape(mergedVars),
+      features: flags(mergedFeatures),
     };
+
     rows.push(row);
     if (rows.length > 500) {
       rows.shift();
@@ -163,6 +256,7 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
     return;
   }
 }
+
 function finish(row: Entry | undefined, status: number, error?: string) {
   if (row) {
     row.status = status;
@@ -170,9 +264,371 @@ function finish(row: Entry | undefined, status: number, error?: string) {
     row.error = error;
   }
 }
+
+/**
+ * Gera o código JS puro que será injetado diretamente no Main World (Page Context)
+ * e também replicado dentro de Web Workers / SharedWorkers.
+ */
+function buildPageHookScript(eventName: string): string {
+  return `
+(function() {
+  if (window.__X_NET_HOOKED__) return;
+  window.__X_NET_HOOKED__ = true;
+
+  var seq = 0;
+  function emit(detail) {
+    try {
+      window.dispatchEvent(new CustomEvent(${JSON.stringify(eventName)}, { detail: detail }));
+    } catch (e) {}
+  }
+
+  function decodeBody(b) {
+    if (!b) return Promise.resolve(undefined);
+    if (typeof b === 'string') return Promise.resolve(b);
+    if (b instanceof URLSearchParams) return Promise.resolve(b.toString());
+    if (b instanceof ArrayBuffer || ArrayBuffer.isView(b)) {
+      try { return Promise.resolve(new TextDecoder().decode(b)); } catch (e) { return Promise.resolve(undefined); }
+    }
+    if (typeof FormData !== 'undefined' && b instanceof FormData) {
+      var obj = {};
+      b.forEach(function(v, k) { if (typeof v === 'string') obj[k] = v; });
+      return Promise.resolve(JSON.stringify(obj));
+    }
+    return Promise.resolve(undefined);
+  }
+
+  function installInScope(scope, transportPrefix) {
+    if (!scope || scope.__X_SCOPE_HOOKED__) return;
+    scope.__X_SCOPE_HOOKED__ = true;
+
+    // 1. Hook fetch
+    var origFetch = scope.fetch;
+    if (typeof origFetch === 'function') {
+      var hookedFetch = function(input, init) {
+        var id = transportPrefix + '_f_' + (++seq);
+        var url = '';
+        var method = 'GET';
+        var bodyPromise = Promise.resolve(undefined);
+
+        try {
+          if (typeof Request !== 'undefined' && input instanceof Request) {
+            url = input.url;
+            method = (init && init.method) || input.method || 'GET';
+            if (init && init.body !== undefined) {
+              bodyPromise = decodeBody(init.body);
+            } else if (method !== 'GET' && method !== 'HEAD') {
+              bodyPromise = input.clone().text().catch(function() { return undefined; });
+            }
+          } else {
+            url = (input && typeof input === 'object' && 'url' in input) ? input.url : String(input);
+            method = (init && init.method) || 'GET';
+            if (init && init.body !== undefined) {
+              bodyPromise = decodeBody(init.body);
+            }
+          }
+        } catch (e) {}
+
+        bodyPromise.then(function(bodyText) {
+          emit({ type: 'begin', id: id, url: url, method: method, transport: transportPrefix + 'fetch', body: bodyText });
+        });
+
+        try {
+          var p = origFetch.apply(this, arguments);
+          p.then(function(res) {
+            var shapeData = undefined;
+            try {
+              var ct = res.headers && res.headers.get('content-type');
+              if (ct && /json/i.test(ct)) {
+                res.clone().json().then(function(json) {
+                  emit({ type: 'shape', id: id, response: json });
+                }).catch(function() {});
+              }
+            } catch (e) {}
+            emit({ type: 'finish', id: id, status: res.status });
+          }, function() {
+            emit({ type: 'finish', id: id, status: 0, error: 'network rejection' });
+          });
+          return p;
+        } catch (err) {
+          emit({ type: 'finish', id: id, status: 0, error: 'synchronous failure' });
+          throw err;
+        }
+      };
+
+      try {
+        Object.defineProperty(scope, 'fetch', {
+          value: hookedFetch,
+          writable: true,
+          configurable: true
+        });
+      } catch (e) {
+        scope.fetch = hookedFetch;
+      }
+    }
+
+    // 2. Hook XMLHttpRequest
+    if (scope.XMLHttpRequest && scope.XMLHttpRequest.prototype) {
+      var proto = scope.XMLHttpRequest.prototype;
+      var origOpen = proto.open;
+      var origSend = proto.send;
+      var xhrMeta = new WeakMap();
+
+      proto.open = function(method, url) {
+        xhrMeta.set(this, { method: String(method || 'GET'), url: String(url || '') });
+        return origOpen.apply(this, arguments);
+      };
+
+      proto.send = function(body) {
+        var meta = xhrMeta.get(this);
+        if (meta) {
+          var id = transportPrefix + '_x_' + (++seq);
+          var selfXhr = this;
+          decodeBody(body).then(function(bodyText) {
+            emit({ type: 'begin', id: id, url: meta.url, method: meta.method, transport: transportPrefix + 'xhr', body: bodyText });
+          });
+
+          this.addEventListener('loadend', function() {
+            emit({
+              type: 'finish',
+              id: id,
+              status: selfXhr.status,
+              error: selfXhr.status === 0 ? 'network failure or abort' : undefined
+            });
+            try {
+              if (selfXhr.responseType === 'json' && selfXhr.response) {
+                emit({ type: 'shape', id: id, response: selfXhr.response });
+              } else if ((!selfXhr.responseType || selfXhr.responseType === 'text') &&
+                         selfXhr.responseText && selfXhr.responseText.length < 262144 &&
+                         /json/i.test(selfXhr.getResponseHeader('content-type') || '')) {
+                emit({ type: 'shape', id: id, response: JSON.parse(selfXhr.responseText) });
+              }
+            } catch (e) {}
+          }, { once: true });
+        }
+        return origSend.apply(this, arguments);
+      };
+    }
+
+    // 3. Hook navigator.sendBeacon (métricas/telemetria/eventos)
+    if (scope.navigator && typeof scope.navigator.sendBeacon === 'function') {
+      var origBeacon = scope.navigator.sendBeacon;
+      scope.navigator.sendBeacon = function(url, data) {
+        var id = transportPrefix + '_b_' + (++seq);
+        decodeBody(data).then(function(bodyText) {
+          emit({ type: 'begin', id: id, url: String(url), method: 'POST', transport: transportPrefix + 'beacon', body: bodyText });
+          emit({ type: 'finish', id: id, status: 200 });
+        });
+        return origBeacon.apply(this, arguments);
+      };
+    }
+  }
+
+  installInScope(window, '');
+
+  // 4. Hook Dedicated Worker & SharedWorker (Onde o X executa boa parte do GraphQL!)
+  function wrapWorkerScript(origUrl, isShared) {
+    var resolved = new URL(origUrl, location.href).href;
+    var workerBootstrap = \`
+      (function() {
+        var seq = 0;
+        function postToMain(detail) {
+          try {
+            if (typeof postMessage === 'function') {
+              postMessage({ __X_WORKER_NET__: true, detail: detail });
+            }
+          } catch (e) {}
+        }
+        var origFetch = self.fetch;
+        if (typeof origFetch === 'function') {
+          self.fetch = function(input, init) {
+            var id = 'w_f_' + (++seq) + '_' + Math.random().toString(36).slice(2, 6);
+            var url = (typeof Request !== 'undefined' && input instanceof Request) ? input.url : (input && input.url ? input.url : String(input));
+            var method = (init && init.method) || (input && input.method) || 'GET';
+            var bodyPromise = Promise.resolve(undefined);
+            if (init && init.body !== undefined) {
+              if (typeof init.body === 'string') bodyPromise = Promise.resolve(init.body);
+              else if (init.body instanceof URLSearchParams) bodyPromise = Promise.resolve(init.body.toString());
+              else if (init.body instanceof ArrayBuffer || ArrayBuffer.isView(init.body)) {
+                try { bodyPromise = Promise.resolve(new TextDecoder().decode(init.body)); } catch (e) {}
+              }
+            } else if (typeof Request !== 'undefined' && input instanceof Request && method !== 'GET') {
+              bodyPromise = input.clone().text().catch(function() { return undefined; });
+            }
+            bodyPromise.then(function(b) {
+              postToMain({ type: 'begin', id: id, url: url, method: method, transport: 'worker:fetch', body: b });
+            });
+            return origFetch.apply(this, arguments).then(function(res) {
+              postToMain({ type: 'finish', id: id, status: res.status });
+              try {
+                var ct = res.headers && res.headers.get('content-type');
+                if (ct && /json/i.test(ct)) {
+                  res.clone().json().then(function(j) {
+                    postToMain({ type: 'shape', id: id, response: j });
+                  }).catch(function() {});
+                }
+              } catch (e) {}
+              return res;
+            }, function(err) {
+              postToMain({ type: 'finish', id: id, status: 0, error: 'worker rejection' });
+              throw err;
+            });
+          };
+        }
+        if (self.XMLHttpRequest && self.XMLHttpRequest.prototype) {
+          var p = self.XMLHttpRequest.prototype;
+          var oOpen = p.open;
+          var oSend = p.send;
+          var wm = new WeakMap();
+          p.open = function(m, u) { wm.set(this, { method: String(m), url: String(u) }); return oOpen.apply(this, arguments); };
+          p.send = function(b) {
+            var meta = wm.get(this);
+            if (meta) {
+              var id = 'w_x_' + (++seq) + '_' + Math.random().toString(36).slice(2, 6);
+              var bodyStr = typeof b === 'string' ? b : (b instanceof URLSearchParams ? b.toString() : undefined);
+              postToMain({ type: 'begin', id: id, url: meta.url, method: meta.method, transport: 'worker:xhr', body: bodyStr });
+              var xhr = this;
+              this.addEventListener('loadend', function() {
+                postToMain({ type: 'finish', id: id, status: xhr.status });
+              }, { once: true });
+            }
+            return oSend.apply(this, arguments);
+          };
+        }
+      })();
+      importScripts(\${JSON.stringify(resolved)});
+    \`;
+    var blob = new Blob([workerBootstrap], { type: 'application/javascript' });
+    return URL.createObjectURL(blob);
+  }
+
+  if (typeof window.Worker === 'function') {
+    var OrigWorker = window.Worker;
+    window.Worker = function(scriptURL, options) {
+      // Só faz wrap em classic workers (module workers não suportam importScripts)
+      if (!options || options.type !== 'module') {
+        try {
+          var wrappedUrl = wrapWorkerScript(scriptURL, false);
+          var w = new OrigWorker(wrappedUrl, options);
+          w.addEventListener('message', function(ev) {
+            if (ev.data && ev.data.__X_WORKER_NET__) {
+              emit(ev.data.detail);
+            }
+          });
+          emit({ type: 'worker_spawn' });
+          return w;
+        } catch (e) {}
+      }
+      return new OrigWorker(scriptURL, options);
+    };
+    window.Worker.prototype = OrigWorker.prototype;
+  }
+
+  if (typeof window.SharedWorker === 'function') {
+    var OrigSharedWorker = window.SharedWorker;
+    window.SharedWorker = function(scriptURL, options) {
+      if (!options || (typeof options === 'object' && options.type !== 'module')) {
+        try {
+          var wrappedUrl = wrapWorkerScript(scriptURL, true);
+          var sw = new OrigSharedWorker(wrappedUrl, options);
+          if (sw.port) {
+            sw.port.addEventListener('message', function(ev) {
+              if (ev.data && ev.data.__X_WORKER_NET__) {
+                emit(ev.data.detail);
+              }
+            });
+          }
+          emit({ type: 'worker_spawn' });
+          return sw;
+        } catch (e) {}
+      }
+      return new OrigSharedWorker(scriptURL, options);
+    };
+    window.SharedWorker.prototype = OrigSharedWorker.prototype;
+  }
+})();
+`;
+}
+
+function injectPageScript(page: Window & typeof globalThis) {
+  const scriptContent = buildPageHookScript(BRIDGE_EVENT);
+
+  // Escuta os eventos vindos do Main World (página + workers)
+  page.addEventListener(BRIDGE_EVENT, (ev: Event) => {
+    const detail = (ev as CustomEvent).detail;
+    if (!detail || typeof detail !== 'object') return;
+
+    if (detail.type === 'worker_spawn') {
+      hookWorker++;
+      return;
+    }
+
+    if (detail.type === 'begin') {
+      if (detail.transport?.includes('fetch')) hookFetch++;
+      else if (detail.transport?.includes('xhr')) hookXHR++;
+
+      const row = begin(detail.url, detail.method, detail.transport, detail.body);
+      if (row && detail.id) {
+        pendingByBridgeId.set(detail.id, row);
+        // Evita vazamento de memória caso finish nunca dispare
+        if (pendingByBridgeId.size > 1000) {
+          const oldest = pendingByBridgeId.keys().next().value;
+          if (oldest) pendingByBridgeId.delete(oldest);
+        }
+      }
+      return;
+    }
+
+    if (detail.type === 'finish' && detail.id) {
+      const row = pendingByBridgeId.get(detail.id);
+      if (row) {
+        finish(row, detail.status ?? 0, detail.error);
+      }
+      return;
+    }
+
+    if (detail.type === 'shape' && detail.id) {
+      const row = pendingByBridgeId.get(detail.id);
+      if (row && detail.response) {
+        try {
+          row.responseShape = responseShape(detail.response);
+        } catch {}
+        pendingByBridgeId.delete(detail.id);
+      }
+    }
+  });
+
+  // Método A: Injeção direta via <script> no DOM (dribla XrayWrapper/Sandbox do Tampermonkey/Violentmonkey)
+  try {
+    const doc = page.document || document;
+    const script = doc.createElement('script');
+    script.textContent = scriptContent;
+    (doc.head || doc.documentElement).appendChild(script);
+    script.remove();
+    return true;
+  } catch {
+    // Método B: Caso CSP bloqueie inline <script>, tenta via Blob URL
+    try {
+      const doc = page.document || document;
+      const blob = new Blob([scriptContent], { type: 'application/javascript' });
+      const blobUrl = URL.createObjectURL(blob);
+      const script = doc.createElement('script');
+      script.src = blobUrl;
+      script.onload = () => {
+        URL.revokeObjectURL(blobUrl);
+        script.remove();
+      };
+      (doc.head || doc.documentElement).appendChild(script);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
 export function installNetwork() {
   if (installed) return;
   installed = true;
+
   try {
     scanResources();
     const observer = new PerformanceObserver(scanResources);
@@ -181,86 +637,125 @@ export function installNetwork() {
   } catch {
     resourceObserver = 'polling';
   }
+
   window.setInterval(scanResources, 2000);
   checkAccount();
   window.setInterval(flush, 3000);
   window.addEventListener('pagehide', flush);
+
   try {
     const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
-    mode = page === window ? 'window' : 'unsafeWindow';
-    const original = page.fetch;
-    page.fetch = function (this: Window, input, init) {
-      hookFetch++;
-      const req = typeof input === 'object' && 'url' in input ? input : undefined;
-      const row = begin(
-        req?.url ?? String(input),
-        init?.method ?? req?.method ?? 'GET',
-        'fetch',
-        init?.body,
-      );
-      try {
-        const result = original.call(this, input, init);
-        void result.then(
-          (res) => {
-            finish(row, res.status);
-            if (row)
-              void inspectResponse(res)
-                .then((s) => {
-                  if (s) row.responseShape = s;
-                })
-                .catch(() => {});
-          },
-          () => finish(row, 0, 'network rejection'),
-        );
-        return result;
-      } catch (e) {
-        finish(row, 0, 'synchronous failure');
-        throw e;
-      }
-    };
-    const proto = page.XMLHttpRequest.prototype;
-    const open = proto.open;
-    const send = proto.send;
-    const pending = new WeakMap<XMLHttpRequest, { url: string; method: string }>();
-    proto.open = function (
-      this: XMLHttpRequest,
-      method: string,
-      url: string | URL,
-      ...rest: unknown[]
-    ) {
-      pending.set(this, { url: String(url), method });
-      return Reflect.apply(open, this, [method, url, ...rest]);
-    } as typeof open;
-    proto.send = function (this: XMLHttpRequest, body) {
-      hookXHR++;
-      const p = pending.get(this);
-      const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
-      if (row)
-        this.addEventListener(
-          'loadend',
-          () => {
-            finish(row, this.status, this.status === 0 ? 'network failure or abort' : undefined);
-            try {
-              if (row && this.responseType === 'json')
-                row.responseShape = responseShape(this.response);
-              else if (
-                row &&
-                (!this.responseType || this.responseType === 'text') &&
-                this.responseText.length < 262144 &&
-                /json/i.test(this.getResponseHeader('content-type') ?? '')
-              )
-                row.responseShape = responseShape(JSON.parse(this.responseText));
-            } catch {}
-          },
-          { once: true },
-        );
-      try {
-        return send.call(this, body);
-      } catch (e) {
-        finish(row, 0, 'synchronous failure');
-        throw e;
-      }
-    };
+    const isSandbox = page !== window;
+    mode = isSandbox ? 'unsafeWindow' : 'window';
+
+    // 1. Injeta no Main World (Page Context) para driblar sandbox e interceptar Workers
+    const injected = injectPageScript(page);
+    if (injected) {
+      mode += ' + page-inject + workers';
+    }
+
+    // 2. Fallback direto no contexto do userscript (caso CSP estrita bloqueie <script> inline e blob:)
+    if (!injected) {
+      const original = page.fetch;
+      page.fetch = function (this: Window, input, init) {
+        hookFetch++;
+        const req =
+          typeof Request !== 'undefined' && input instanceof Request
+            ? input
+            : typeof input === 'object' && input !== null && 'url' in input
+              ? (input as Request)
+              : undefined;
+
+        const url = req?.url ?? String(input);
+        const method = init?.method ?? req?.method ?? 'GET';
+
+        // Se o body estiver dentro do objeto Request, clona e extrai assincronamente
+        if (
+          init?.body === undefined &&
+          req &&
+          typeof req.clone === 'function' &&
+          method !== 'GET' &&
+          method !== 'HEAD'
+        ) {
+          void req
+            .clone()
+            .text()
+            .then((textBody) => {
+              const row = begin(url, method, 'fetch:req-clone', textBody);
+              return row;
+            })
+            .catch(() => {});
+        }
+
+        const row = begin(url, method, 'fetch', init?.body);
+
+        try {
+          const result = original.call(this, input, init);
+          void result.then(
+            (res) => {
+              finish(row, res.status);
+              if (row)
+                void inspectResponse(res)
+                  .then((s) => {
+                    if (s) row.responseShape = s;
+                  })
+                  .catch(() => {});
+            },
+            () => finish(row, 0, 'network rejection'),
+          );
+          return result;
+        } catch (e) {
+          finish(row, 0, 'synchronous failure');
+          throw e;
+        }
+      };
+
+      const proto = page.XMLHttpRequest.prototype;
+      const open = proto.open;
+      const send = proto.send;
+      const pending = new WeakMap<XMLHttpRequest, { url: string; method: string }>();
+
+      proto.open = function (
+        this: XMLHttpRequest,
+        method: string,
+        url: string | URL,
+        ...rest: unknown[]
+      ) {
+        pending.set(this, { url: String(url), method });
+        return Reflect.apply(open, this, [method, url, ...rest]);
+      } as typeof open;
+
+      proto.send = function (this: XMLHttpRequest, body) {
+        hookXHR++;
+        const p = pending.get(this);
+        const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
+        if (row)
+          this.addEventListener(
+            'loadend',
+            () => {
+              finish(row, this.status, this.status === 0 ? 'network failure or abort' : undefined);
+              try {
+                if (row && this.responseType === 'json')
+                  row.responseShape = responseShape(this.response);
+                else if (
+                  row &&
+                  (!this.responseType || this.responseType === 'text') &&
+                  this.responseText.length < 262144 &&
+                  /json/i.test(this.getResponseHeader('content-type') ?? '')
+                )
+                  row.responseShape = responseShape(JSON.parse(this.responseText));
+              } catch {}
+            },
+            { once: true },
+          );
+        try {
+          return send.call(this, body);
+        } catch (e) {
+          finish(row, 0, 'synchronous failure');
+          throw e;
+        }
+      };
+    }
   } catch {
     mode += ' / installation failed';
   }
