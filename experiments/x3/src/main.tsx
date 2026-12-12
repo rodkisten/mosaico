@@ -1,3 +1,4 @@
+import { SearchPanel } from "./SearchPanel";
 import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
 import { debug, guarded, installDebug } from './debug';
@@ -17,6 +18,7 @@ function App({ initial }: { initial: Settings }) {
   useEffect(() => {
     if (repost) return installQuickRepost();
   }, [repost]);
+  const [search, setSearch] = bind('search');
   const [grok, setGrok] = bind('grok');
   const [lists, setLists] = bind('lists');
   const [discovery, setDiscovery] = bind('discovery');
@@ -26,7 +28,7 @@ function App({ initial }: { initial: Settings }) {
   const [capture, setCapture] = bind('capture');
   const [timeline, setTimeline] = bind('timeline');
   const [copyEnabled, setCopyEnabled] = bind('copy');
-  const [tab, setTab] = useState<'settings' | 'lists' | 'debug'>('settings');
+  const [tab, setTab] = useState<'settings' | 'lists' | 'debug' | 'search'>('settings');
   const [quick, setQuick] = bind('quick-add');
   const [recent, setRecent] = bind('recent-add');
   const [handle, setHandle] = useState('');
@@ -106,6 +108,7 @@ function App({ initial }: { initial: Settings }) {
                 >
                   Configurações
                 </button>
+                {search && <button className="flex-1 py-3" aria-pressed={tab === 'search'} onClick={() => setTab('search')}>Busca</button>}
                 {manager && (
                   <button
                     className="flex-1 py-3"
@@ -123,6 +126,7 @@ function App({ initial }: { initial: Settings }) {
                   Debug
                 </button>
               </nav>
+              {search && tab === 'search' && <SearchPanel />}
               {tab === 'debug' && (
                 <DebugPanel
                   onInspect={() => {
@@ -158,6 +162,7 @@ function App({ initial }: { initial: Settings }) {
                       onChange={(e) => setLists(e.target.checked)}
                     />
                   </label>
+                  <FeatureToggle title="Search Studio" description="Busca avançada" checked={search} onChange={setSearch} />
                   <FeatureToggle
                     title="Remover descoberta"
                     description="Ocultar sugestões de listas"

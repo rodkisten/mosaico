@@ -4,6 +4,12 @@ on:
     branches: [main, feat/x3]
     paths:
       - 'experiments/x3/src/**'
+      - 'src/userscripts/rodx-studio/search/**'
+      - 'src/userscripts/rodx-studio/config/search.js'
+      - 'src/userscripts/rodx-studio/feeds/local-rules.js'
+      - 'src/userscripts/rodx-studio/shared/text.js'
+      - 'src/userscripts/shared/**'
+      - 'src/config/defaults.js'
       - 'experiments/x3/package.json'
       - 'experiments/x3/build.mjs'
       - 'experiments/x3/tsconfig.json'

@@ -3,6 +3,7 @@ declare function GM_getValue(key: string, fallback: boolean): boolean;
 export const defaults = {
   'quick-repost': false,
   grok: true,
+  search: true,
   lists: true,
   discovery: true,
   manager: true,
