@@ -29,8 +29,8 @@ export function NetworkPanel() {
       <div className="x3-event">
         <strong>{report.entries.length} requisições</strong>
         <small>
-          Fetch: {report.hookFetch} · XHR: {report.hookXHR} · Workers: {report.hookWorker ?? 0} ·
-          SW bypass: {report.bypassedSW ?? 0} · Resources: {report.observedResources}
+          Fetch: {report.hookFetch} · XHR: {report.hookXHR} · Workers: {report.hookWorker ?? 0} · SW
+          bypass: {report.bypassedSW ?? 0} · Resources: {report.observedResources}
         </small>
         <small>Performance: {report.resourceObserver}</small>
       </div>
