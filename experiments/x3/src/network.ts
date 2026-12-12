@@ -30,7 +30,7 @@ let storageStatus = 'initializing';
 let generation = 0;
 let observedResources=0;let hookFetch=0;let hookXHR=0;let resourceObserver='not installed';
 const seenResources=new Set<string>();
-function scanResources(){if(paused)return;for(const item of performance.getEntriesByType('resource')){const e=item as PerformanceResourceTiming;const key=e.name+'|'+e.startTime;if(seenResources.has(key))continue;seenResources.add(key);observedResources++;if(seenResources.size>4000)seenResources.delete(seenResources.values().next().value!);if(!/\\/graphql\\//.test(e.name)&&!['fetch','xmlhttprequest'].includes(e.initiatorType))continue;const row=begin(e.name,'UNKNOWN','performance');if(row){row.ms=Math.round(e.duration);const status=(e as PerformanceResourceTiming & {responseStatus?:number}).responseStatus;if(status)row.status=status;}}}
+function scanResources(){if(paused)return;for(const item of performance.getEntriesByType('resource')){const e=item as PerformanceResourceTiming;const key=e.name+'|'+e.startTime;if(seenResources.has(key))continue;seenResources.add(key);observedResources++;if(seenResources.size>4000)seenResources.delete(seenResources.values().next().value!);if(!e.name.includes('/graphql/')&&!['fetch','xmlhttprequest'].includes(e.initiatorType))continue;const row=begin(e.name,'UNKNOWN','performance');if(row){row.ms=Math.round(e.duration);const status=(e as PerformanceResourceTiming & {responseStatus?:number}).responseStatus;if(status)row.status=status;}}}
 
 function checkAccount() {
   const current = accountId();
