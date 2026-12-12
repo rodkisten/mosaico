@@ -17,7 +17,12 @@ const body = result.outputFiles[0].text;
 const branch = process.env.GITHUB_REF_NAME || 'feat/x3';
 const updateUrl = `https://raw.githubusercontent.com/rodkisten/userscripts-cf/${branch}/experiments/x3/x3.user.js`;
 const end = '// ==/UserScript==\n';
-if (old.slice(old.indexOf(end) + end.length) === body && old.includes(end) && old.includes(`@updateURL ${updateUrl}`)) process.exit(0);
+if (
+  old.slice(old.indexOf(end) + end.length) === body &&
+  old.includes(end) &&
+  old.includes(`@updateURL ${updateUrl}`)
+)
+  process.exit(0);
 const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
 const version = previous
   ? previous[1] + '.' + previous[2] + '.' + (Number(previous[3]) + 1)
