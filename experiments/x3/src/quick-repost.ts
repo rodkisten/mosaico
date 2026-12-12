@@ -33,7 +33,7 @@ export function installQuickRepost() {
       active = false;
     }
     function confirm() {
-      if (!active || !button.isConnected) return;
+      if (!active || !button?.isConnected) return;
       const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
         (e) => !existing.has(e) && e.getClientRects().length > 0 && e.closest('[role="menu"]'),
       );

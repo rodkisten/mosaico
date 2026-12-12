@@ -48,14 +48,12 @@ jobs:
         continue-on-error: true
         working-directory: .
         run: | 
-          #pnpm exec rod-standards format -c node_modules/@rodkisten/code-standards/oxfmt.json experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json
-          pnpm fix:safe
-          pnpm format:ox
+          pnpm exec rod-standards format -c node_modules/@rodkisten/code-standards/oxfmt.json experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json
       
       - name: 🔍 Oxlint · GitHub annotations
         working-directory: .
         continue-on-error: true
-        run: pnpm exec rod-standards lint --format github experiments/x3/src
+        run: pnpm exec oxlint --format github experiments/x3/src
      
       - name: 💾 Commit formatting
         continue-on-error: true
