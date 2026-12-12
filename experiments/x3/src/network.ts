@@ -1,3 +1,6 @@
+import { responseShape, inspectResponse } from './network-shape';
+import { restoreNetwork, persistNetwork } from './network-storage';
+import { accountId } from './list-cache';
 // Passive metadata-only observer. Never retain credentials or raw payloads.
 declare const unsafeWindow: Window & typeof globalThis;
 type Entry = {
@@ -13,6 +16,8 @@ type Entry = {
   error?: string;
   variables?: Record<string, string>;
   features?: Record<string, boolean>;
+  responseShape?: Record<string, string>;
+  parameterKeys?: string[];
 };
 const rows: Entry[] = [];
 let seq = 0;
@@ -20,12 +25,45 @@ let dropped = 0;
 let installed = false;
 let paused = false;
 let mode = 'not installed';
+let account = '';
+let storageStatus = 'initializing';
+let generation = 0;
+function checkAccount() {
+  const current = accountId();
+  if (current === account) return;
+  account = current;
+  rows.length = 0;
+  dropped = 0;
+  const epoch = ++generation;
+  if (!current) return;
+  void restoreNetwork<Entry[]>([])
+    .then((old) => {
+      if (epoch !== generation || accountId() !== current) return;
+      const recent = old.filter((e) => Date.now() - e.at < 86400000).slice(-500);
+      rows.unshift(...recent.map((e) => ({ ...e, id: ++seq })));
+      if (rows.length > 500) rows.splice(0, rows.length - 500);
+      storageStatus = 'ready';
+    })
+    .catch(() => {
+      storageStatus = 'unavailable';
+    });
+}
+function flush() {
+  checkAccount();
+  if (account)
+    void persistNetwork(rows.slice(-500)).catch(() => {
+      storageStatus = 'write failed';
+    });
+}
 export function networkReport() {
-  return { schema: 1, mode, paused, dropped, entries: rows.map((x) => ({ ...x })) };
+  checkAccount();
+  return { schema: 2, mode, storageStatus, paused, dropped, entries: rows.map((x) => ({ ...x })) };
 }
 export function clearNetwork() {
   rows.length = 0;
   dropped = 0;
+  generation++;
+  flush();
 }
 export function pauseNetwork(value: boolean) {
   paused = value;
@@ -55,18 +93,24 @@ function parse(value: string | null) {
   }
 }
 function begin(raw: string, method: string, transport: string, body?: unknown) {
+  checkAccount();
   if (paused) return;
   try {
     const u = new URL(raw, location.href);
     if (!['x.com', 'api.x.com', 'twitter.com', 'api.twitter.com'].includes(u.hostname)) return;
     const m = u.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/);
-    if (!m) return;
+    if (!m && !/\/(?:i\/api|api|1\.1|2)\//.test(u.pathname)) return;
     const data = typeof body === 'string' && body.length < 100000 ? parse(body) : {};
     const row: Entry = {
       id: ++seq,
-      operation: m[2],
-      queryId: m[1],
-      endpoint: u.origin + u.pathname,
+      operation: m?.[2] ?? 'REST',
+      queryId: m?.[1] ?? '',
+      endpoint: u.origin + (m ? u.pathname : '/[REST endpoint redacted]'),
+      parameterKeys: [...u.searchParams.keys()].filter(
+        (k) =>
+          /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k) &&
+          !/(token|secret|password|cookie|authorization)/i.test(k),
+      ),
       method,
       transport,
       at: Date.now(),
@@ -93,6 +137,9 @@ function finish(row: Entry | undefined, status: number, error?: string) {
 export function installNetwork() {
   if (installed) return;
   installed = true;
+  checkAccount();
+  window.setInterval(flush, 3000);
+  window.addEventListener('pagehide', flush);
   try {
     const page = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
     mode = page === window ? 'window' : 'unsafeWindow';
@@ -108,7 +155,15 @@ export function installNetwork() {
       try {
         const result = original.call(this, input, init);
         void result.then(
-          (res) => finish(row, res.status),
+          (res) => {
+            finish(row, res.status);
+            if (row)
+              void inspectResponse(res)
+                .then((s) => {
+                  if (s) row.responseShape = s;
+                })
+                .catch(() => {});
+          },
           () => finish(row, 0, 'network rejection'),
         );
         return result;
@@ -131,8 +186,20 @@ export function installNetwork() {
       if (row)
         this.addEventListener(
           'loadend',
-          () =>
-            finish(row, this.status, this.status === 0 ? 'network failure or abort' : undefined),
+          () => {
+            finish(row, this.status, this.status === 0 ? 'network failure or abort' : undefined);
+            try {
+              if (row && this.responseType === 'json')
+                row.responseShape = responseShape(this.response);
+              else if (
+                row &&
+                (!this.responseType || this.responseType === 'text') &&
+                this.responseText.length < 262144 &&
+                /json/i.test(this.getResponseHeader('content-type') ?? '')
+              )
+                row.responseShape = responseShape(JSON.parse(this.responseText));
+            } catch {}
+          },
           { once: true },
         );
       try {

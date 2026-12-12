@@ -22,7 +22,8 @@ export function NetworkPanel() {
   return (
     <div className="flex flex-col gap-3">
       <small>
-        {report.mode} · {report.entries.length} requisições · {report.dropped} descartadas
+        {report.mode} · {report.storageStatus} · {report.entries.length} requisições ·{' '}
+        {report.dropped} descartadas
       </small>
       <div className="flex flex-wrap gap-3">
         <button
@@ -43,6 +44,29 @@ export function NetworkPanel() {
         </button>
         <button onClick={() => void copy(networkReport())}>Copiar tudo</button>
         <button onClick={() => void copy(rows)}>Copiar filtro</button>
+        <button
+          onClick={() =>
+            void copy([
+              ...new Map(
+                report.entries
+                  .filter((e) => e.queryId)
+                  .map((e) => [
+                    e.operation + ':' + e.queryId,
+                    {
+                      operation: e.operation,
+                      queryId: e.queryId,
+                      endpoint: e.endpoint,
+                      variables: e.variables,
+                      features: e.features,
+                      responseShape: e.responseShape,
+                    },
+                  ]),
+              ).values(),
+            ])
+          }
+        >
+          Copiar catálogo GraphQL
+        </button>
       </div>
       <input
         placeholder="Filtrar operação, status ou ID"
@@ -63,6 +87,10 @@ export function NetworkPanel() {
             </small>
             <small className="break-all">{e.queryId}</small>
             <small>{Object.keys(e.variables ?? {}).join(', ')}</small>
+            <details>
+              <summary>Schema e detalhes</summary>
+              <pre className="whitespace-pre-wrap break-all">{JSON.stringify(e, null, 2)}</pre>
+            </details>
             <button onClick={() => void copy(e)}>Copiar requisição</button>
           </div>
         ))}
