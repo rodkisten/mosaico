@@ -36,19 +36,23 @@ function App({ initial }: { initial: Settings }) {
     const run = () => {
       frame = 0;
       guarded('grok', () => reconcileGrok(grok));
-      guarded('navigation', () => reconcileLists(lists, () => {
-        setHandle('');
-        setTab('lists');
-        if (!dialog.current?.open) dialog.current?.showModal();
-      }));
-      guarded('quick-add', () => reconcileQuickAdd(
-        quick,
-        (h) => {
-          setHandle(h);
+      guarded('navigation', () =>
+        reconcileLists(lists, () => {
+          setHandle('');
+          setTab('lists');
           if (!dialog.current?.open) dialog.current?.showModal();
-        },
-        recent,
-      ));
+        }),
+      );
+      guarded('quick-add', () =>
+        reconcileQuickAdd(
+          quick,
+          (h) => {
+            setHandle(h);
+            if (!dialog.current?.open) dialog.current?.showModal();
+          },
+          recent,
+        ),
+      );
       guarded('discovery', () => hideDiscovery(discovery));
     };
     const observer = new MutationObserver(() => {

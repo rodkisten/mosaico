@@ -96,8 +96,9 @@ export function reconcileQuickAdd(
         (e) => !e.closest('article') && !e.closest('[data-testid="UserCell"]'),
       );
       if (!name) continue;
-      const target =
-        /follow|seguir|userActions|user actions/i.test(selector) ? name.parentElement : name;
+      const target = /follow|seguir|userActions|user actions/i.test(selector)
+        ? name.parentElement
+        : name;
       if (target) {
         mount(target, profile);
         debug('profile-add', 'ok', selector, 'mounted');
