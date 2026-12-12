@@ -17,7 +17,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || !endsWith(github.actor, '[bot]')
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,6 +36,7 @@ jobs:
         with:
           node-version: '24'
       - name: 📦 Install central standards
+        continue-on-error: true
         uses: rodkisten/github/execute@main
         with:
           node-version: '24'
@@ -45,6 +45,7 @@ jobs:
           script: ':'
     
       - name: 🎨 Oxfmt
+        continue-on-error: true
         working-directory: .
         run: | 
           #pnpm exec rod-standards format -c node_modules/@rodkisten/code-standards/oxfmt.json experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json
@@ -57,6 +58,7 @@ jobs:
         run: pnpm exec rod-standards lint --format github experiments/x3/src
      
       - name: 💾 Commit formatting
+        continue-on-error: true
         env:
           BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
@@ -66,6 +68,12 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m 'style(x3): format sources [skip ci]'
           git push origin HEAD:"${GITHUB_REF_NAME}"
+      - name: 🔑 Configure publication identity
+        env:
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "${BOT_SLUG}[bot]"
+          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
       - run: npm install --no-audit --no-fund --package-lock=false
       - run: npm run typecheck
       - run: npm run build
