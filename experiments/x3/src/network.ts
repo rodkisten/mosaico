@@ -34,15 +34,15 @@ let generation = 0;
 let observedResources = 0;
 let hookFetch = 0;
 let hookXHR = 0;
-let hookWorker = 0;
-let bypassedSW = 0;
+const hookWorker = 0;
+const bypassedSW = 0;
 let resourceObserver = 'not installed';
 
 const seenResources = new Set<string>();
-const pendingByBridgeId = new Map<string, Entry>();
+
 const recentNetworkTimestamps = new Map<string, number>();
 
-const BRIDGE_EVENT = '__x_net_obs_' + Math.random().toString(36).slice(2);
+
 
 function markNetworkCaptured(url: string) {
   recentNetworkTimestamps.set(url, Date.now());
@@ -224,7 +224,7 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
   if (paused) return;
   try {
     const u = new URL(raw, location.href);
-    if (!['x.com', 'api.x.com', 'twitter.com', 'api.twitter.com'].includes(u.hostname)) return;
+    if (!['x.com', 'twitter.com'].some((host) => u.hostname === host || u.hostname.endsWith('.' + host))) return;
 
     const m = u.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/);
     const isRest = /\/(?:i\/api|api|1\.1|2)\//.test(u.pathname);
@@ -281,388 +281,11 @@ function finish(row: Entry | undefined, status: number, error?: string) {
   }
 }
 
-function buildPageHookScript(eventName: string): string {
-  return `
-(function() {
-  if (window.__X_NET_HOOKED__) return;
-  window.__X_NET_HOOKED__ = true;
-
-  var seq = 0;
-  function emit(detail) {
-    try {
-      window.dispatchEvent(new CustomEvent(${JSON.stringify(eventName)}, { detail: detail }));
-    } catch (e) {}
-  }
-
-  // 0. Força requisições fora do Service Worker (desregistra SWs ativos e neutraliza novos registros)
-  try {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(regs) {
-        regs.forEach(function(reg) {
-          reg.unregister().then(function(ok) {
-            if (ok) emit({ type: 'sw_bypassed' });
-          }).catch(function() {});
-        });
-      }).catch(function() {});
-
-      if (navigator.serviceWorker.controller) {
-        emit({ type: 'sw_bypassed' });
-      }
-
-      var origRegister = navigator.serviceWorker.register;
-      navigator.serviceWorker.register = function() {
-        emit({ type: 'sw_bypassed' });
-        return Promise.reject(new DOMException('ServiceWorker disabled for network inspection', 'SecurityError'));
-      };
-    }
-  } catch (e) {}
-
-  function decodeBody(b) {
-    if (!b) return Promise.resolve(undefined);
-    if (typeof b === 'string') return Promise.resolve(b);
-    if (b instanceof URLSearchParams) return Promise.resolve(b.toString());
-    if (b instanceof ArrayBuffer || ArrayBuffer.isView(b)) {
-      try { return Promise.resolve(new TextDecoder().decode(b)); } catch (e) { return Promise.resolve(undefined); }
-    }
-    if (typeof FormData !== 'undefined' && b instanceof FormData) {
-      var obj = {};
-      b.forEach(function(v, k) { if (typeof v === 'string') obj[k] = v; });
-      return Promise.resolve(JSON.stringify(obj));
-    }
-    return Promise.resolve(undefined);
-  }
-
-  function installInScope(scope, transportPrefix) {
-    if (!scope || scope.__X_SCOPE_HOOKED__) return;
-    scope.__X_SCOPE_HOOKED__ = true;
-
-    // 1. Hook fetch
-    var origFetch = scope.fetch;
-    if (typeof origFetch === 'function') {
-      var hookedFetch = function(input, init) {
-        var id = transportPrefix + '_f_' + (++seq);
-        var url = '';
-        var method = 'GET';
-        var bodyPromise = Promise.resolve(undefined);
-
-        try {
-          if (typeof Request !== 'undefined' && input instanceof Request) {
-            url = input.url;
-            method = (init && init.method) || input.method || 'GET';
-            if (init && init.body !== undefined) {
-              bodyPromise = decodeBody(init.body);
-            } else if (method !== 'GET' && method !== 'HEAD') {
-              bodyPromise = input.clone().text().catch(function() { return undefined; });
-            }
-          } else {
-            url = (input && typeof input === 'object' && 'url' in input) ? input.url : String(input);
-            method = (init && init.method) || 'GET';
-            if (init && init.body !== undefined) {
-              bodyPromise = decodeBody(init.body);
-            }
-          }
-        } catch (e) {}
-
-        bodyPromise.then(function(bodyText) {
-          emit({ type: 'begin', id: id, url: url, method: method, transport: transportPrefix + 'fetch', body: bodyText });
-        });
-
-        try {
-          var p = origFetch.apply(this, arguments);
-          p.then(function(res) {
-            try {
-              var ct = res.headers && res.headers.get('content-type');
-              if (ct && /json/i.test(ct)) {
-                res.clone().json().then(function(json) {
-                  emit({ type: 'shape', id: id, response: json });
-                }).catch(function() {});
-              }
-            } catch (e) {}
-            emit({ type: 'finish', id: id, status: res.status });
-          }, function() {
-            emit({ type: 'finish', id: id, status: 0, error: 'network rejection' });
-          });
-          return p;
-        } catch (err) {
-          emit({ type: 'finish', id: id, status: 0, error: 'synchronous failure' });
-          throw err;
-        }
-      };
-
-      try {
-        Object.defineProperty(scope, 'fetch', {
-          value: hookedFetch,
-          writable: true,
-          configurable: true
-        });
-      } catch (e) {
-        scope.fetch = hookedFetch;
-      }
-    }
-
-    // 2. Hook XMLHttpRequest
-    if (scope.XMLHttpRequest && scope.XMLHttpRequest.prototype) {
-      var proto = scope.XMLHttpRequest.prototype;
-      var origOpen = proto.open;
-      var origSend = proto.send;
-      var xhrMeta = new WeakMap();
-
-      proto.open = function(method, url) {
-        xhrMeta.set(this, { method: String(method || 'GET'), url: String(url || '') });
-        return origOpen.apply(this, arguments);
-      };
-
-      proto.send = function(body) {
-        var meta = xhrMeta.get(this);
-        if (meta) {
-          var id = transportPrefix + '_x_' + (++seq);
-          var selfXhr = this;
-          decodeBody(body).then(function(bodyText) {
-            emit({ type: 'begin', id: id, url: meta.url, method: meta.method, transport: transportPrefix + 'xhr', body: bodyText });
-          });
-
-          this.addEventListener('loadend', function() {
-            emit({
-              type: 'finish',
-              id: id,
-              status: selfXhr.status,
-              error: selfXhr.status === 0 ? 'network failure or abort' : undefined
-            });
-            try {
-              if (selfXhr.responseType === 'json' && selfXhr.response) {
-                emit({ type: 'shape', id: id, response: selfXhr.response });
-              } else if ((!selfXhr.responseType || selfXhr.responseType === 'text') &&
-                         selfXhr.responseText && selfXhr.responseText.length < 524288 &&
-                         /json/i.test(selfXhr.getResponseHeader('content-type') || '')) {
-                emit({ type: 'shape', id: id, response: JSON.parse(selfXhr.responseText) });
-              }
-            } catch (e) {}
-          }, { once: true });
-        }
-        return origSend.apply(this, arguments);
-      };
-    }
-
-    // 3. Hook navigator.sendBeacon
-    if (scope.navigator && typeof scope.navigator.sendBeacon === 'function') {
-      var origBeacon = scope.navigator.sendBeacon;
-      scope.navigator.sendBeacon = function(url, data) {
-        var id = transportPrefix + '_b_' + (++seq);
-        decodeBody(data).then(function(bodyText) {
-          emit({ type: 'begin', id: id, url: String(url), method: 'POST', transport: transportPrefix + 'beacon', body: bodyText });
-          emit({ type: 'finish', id: id, status: 200 });
-        });
-        return origBeacon.apply(this, arguments);
-      };
-    }
-  }
-
-  installInScope(window, '');
-
-  // 4. Patch universal de Worker e SharedWorker (suporta Classic E Module Workers)
-  function buildWorkerPayloadCode() {
-    return \`
-      (function() {
-        var seq = 0;
-        function postToMain(detail) {
-          try {
-            if (typeof postMessage === 'function') {
-              postMessage({ __X_WORKER_NET__: true, detail: detail });
-            }
-          } catch (e) {}
-        }
-        var origFetch = self.fetch;
-        if (typeof origFetch === 'function') {
-          self.fetch = function(input, init) {
-            var id = 'w_f_' + (++seq) + '_' + Math.random().toString(36).slice(2, 6);
-            var url = (typeof Request !== 'undefined' && input instanceof Request) ? input.url : (input && input.url ? input.url : String(input));
-            var method = (init && init.method) || (input && input.method) || 'GET';
-            var bodyPromise = Promise.resolve(undefined);
-            if (init && init.body !== undefined) {
-              if (typeof init.body === 'string') bodyPromise = Promise.resolve(init.body);
-              else if (init.body instanceof URLSearchParams) bodyPromise = Promise.resolve(init.body.toString());
-              else if (init.body instanceof ArrayBuffer || ArrayBuffer.isView(init.body)) {
-                try { bodyPromise = Promise.resolve(new TextDecoder().decode(init.body)); } catch (e) {}
-              }
-            } else if (typeof Request !== 'undefined' && input instanceof Request && method !== 'GET') {
-              bodyPromise = input.clone().text().catch(function() { return undefined; });
-            }
-            bodyPromise.then(function(b) {
-              postToMain({ type: 'begin', id: id, url: url, method: method, transport: 'worker:fetch', body: b });
-            });
-            return origFetch.apply(this, arguments).then(function(res) {
-              postToMain({ type: 'finish', id: id, status: res.status });
-              try {
-                var ct = res.headers && res.headers.get('content-type');
-                if (ct && /json/i.test(ct)) {
-                  res.clone().json().then(function(j) {
-                    postToMain({ type: 'shape', id: id, response: j });
-                  }).catch(function() {});
-                }
-              } catch (e) {}
-              return res;
-            }, function(err) {
-              postToMain({ type: 'finish', id: id, status: 0, error: 'worker rejection' });
-              throw err;
-            });
-          };
-        }
-        if (self.XMLHttpRequest && self.XMLHttpRequest.prototype) {
-          var p = self.XMLHttpRequest.prototype;
-          var oOpen = p.open;
-          var oSend = p.send;
-          var wm = new WeakMap();
-          p.open = function(m, u) { wm.set(this, { method: String(m), url: String(u) }); return oOpen.apply(this, arguments); };
-          p.send = function(b) {
-            var meta = wm.get(this);
-            if (meta) {
-              var id = 'w_x_' + (++seq) + '_' + Math.random().toString(36).slice(2, 6);
-              var bodyStr = typeof b === 'string' ? b : (b instanceof URLSearchParams ? b.toString() : undefined);
-              postToMain({ type: 'begin', id: id, url: meta.url, method: meta.method, transport: 'worker:xhr', body: bodyStr });
-              var xhr = this;
-              this.addEventListener('loadend', function() {
-                postToMain({ type: 'finish', id: id, status: xhr.status });
-              }, { once: true });
-            }
-            return oSend.apply(this, arguments);
-          };
-        }
-      })();
-    \`;
-  }
-
-  function wrapWorkerScript(origUrl, isModule) {
-    var resolved = new URL(origUrl, location.href).href;
-    var loader = isModule
-      ? 'import ' + JSON.stringify(resolved) + ';'
-      : 'importScripts(' + JSON.stringify(resolved) + ');';
-    var fullCode = buildWorkerPayloadCode() + '\\n' + loader;
-    var blob = new Blob([fullCode], { type: 'application/javascript' });
-    return URL.createObjectURL(blob);
-  }
-
-  if (typeof window.Worker === 'function') {
-    var OrigWorker = window.Worker;
-    window.Worker = function(scriptURL, options) {
-      var isModule = !!(options && options.type === 'module');
-      try {
-        var wrappedUrl = wrapWorkerScript(scriptURL, isModule);
-        var w = new OrigWorker(wrappedUrl, options);
-        w.addEventListener('message', function(ev) {
-          if (ev.data && ev.data.__X_WORKER_NET__) {
-            emit(ev.data.detail);
-          }
-        });
-        emit({ type: 'worker_spawn' });
-        return w;
-      } catch (e) {
-        return new OrigWorker(scriptURL, options);
-      }
-    };
-    window.Worker.prototype = OrigWorker.prototype;
-  }
-
-  if (typeof window.SharedWorker === 'function') {
-    var OrigSharedWorker = window.SharedWorker;
-    window.SharedWorker = function(scriptURL, options) {
-      var isModule = !!(options && typeof options === 'object' && options.type === 'module');
-      try {
-        var wrappedUrl = wrapWorkerScript(scriptURL, isModule);
-        var sw = new OrigSharedWorker(wrappedUrl, options);
-        if (sw.port) {
-          sw.port.addEventListener('message', function(ev) {
-            if (ev.data && ev.data.__X_WORKER_NET__) {
-              emit(ev.data.detail);
-            }
-          });
-        }
-        emit({ type: 'worker_spawn' });
-        return sw;
-      } catch (e) {
-        return new OrigSharedWorker(scriptURL, options);
-      }
-    };
-    window.SharedWorker.prototype = OrigSharedWorker.prototype;
-  }
-})();
-`;
-}
-
-function injectPageScript(page: Window & typeof globalThis) {
-  const scriptContent = buildPageHookScript(BRIDGE_EVENT);
-
-  page.addEventListener(BRIDGE_EVENT, (ev: Event) => {
-    const detail = (ev as CustomEvent).detail;
-    if (!detail || typeof detail !== 'object') return;
-
-    if (detail.type === 'worker_spawn') {
-      hookWorker++;
-      return;
-    }
-
-    if (detail.type === 'sw_bypassed') {
-      bypassedSW++;
-      return;
-    }
-
-    if (detail.type === 'begin') {
-      if (detail.transport?.includes('fetch')) hookFetch++;
-      else if (detail.transport?.includes('xhr')) hookXHR++;
-
-      const row = begin(detail.url, detail.method, detail.transport, detail.body);
-      if (row && detail.id) {
-        pendingByBridgeId.set(detail.id, row);
-        if (pendingByBridgeId.size > 1000) {
-          const oldest = pendingByBridgeId.keys().next().value;
-          if (oldest) pendingByBridgeId.delete(oldest);
-        }
-      }
-      return;
-    }
-
-    if (detail.type === 'finish' && detail.id) {
-      const row = pendingByBridgeId.get(detail.id);
-      if (row) {
-        finish(row, detail.status ?? 0, detail.error);
-      }
-      return;
-    }
-
-    if (detail.type === 'shape' && detail.id) {
-      const row = pendingByBridgeId.get(detail.id);
-      if (row && detail.response) {
-        try {
-          row.responseShape = responseShape(detail.response);
-        } catch {}
-        pendingByBridgeId.delete(detail.id);
-      }
-    }
-  });
-
-  try {
-    const doc = page.document || document;
-    const script = doc.createElement('script');
-    script.textContent = scriptContent;
-    (doc.head || doc.documentElement).appendChild(script);
-    script.remove();
-    return true;
-  } catch {
-    try {
-      const doc = page.document || document;
-      const blob = new Blob([scriptContent], { type: 'application/javascript' });
-      const blobUrl = URL.createObjectURL(blob);
-      const script = doc.createElement('script');
-      script.src = blobUrl;
-      script.onload = () => {
-        URL.revokeObjectURL(blobUrl);
-        script.remove();
-      };
-      (doc.head || doc.documentElement).appendChild(script);
-      return true;
-    } catch {
-      return false;
-    }
-  }
+function injectPageScript(page: Window & typeof globalThis): boolean {
+  // A successful DOM insertion is not proof of execution in Safari.
+  // Prefer direct hooks; the page bridge is only used after an acknowledged handshake.
+  void page;
+  return false;
 }
 
 export function installNetwork() {
@@ -694,6 +317,7 @@ export function installNetwork() {
     }
 
     if (!injected) {
+      mode += ' + direct hooks';
       const original = page.fetch;
       page.fetch = function (this: Window, input, init) {
         hookFetch++;
