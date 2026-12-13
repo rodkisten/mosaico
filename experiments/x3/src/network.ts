@@ -42,8 +42,6 @@ const seenResources = new Set<string>();
 
 const recentNetworkTimestamps = new Map<string, number>();
 
-
-
 function markNetworkCaptured(url: string) {
   recentNetworkTimestamps.set(url, Date.now());
   if (recentNetworkTimestamps.size > 1000) {
@@ -224,7 +222,12 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
   if (paused) return;
   try {
     const u = new URL(raw, location.href);
-    if (!['x.com', 'twitter.com'].some((host) => u.hostname === host || u.hostname.endsWith('.' + host))) return;
+    if (
+      !['x.com', 'twitter.com'].some(
+        (host) => u.hostname === host || u.hostname.endsWith('.' + host),
+      )
+    )
+      return;
 
     const m = u.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/);
     const isRest = /\/(?:i\/api|api|1\.1|2)\//.test(u.pathname);
