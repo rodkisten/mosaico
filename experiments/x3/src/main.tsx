@@ -83,10 +83,7 @@ function App({ initial }: { initial: Settings }) {
       >
         ⚙
       </button>
-      <dialog
-        ref={dialog}
-        onClose={() => setHandle('')}
-      >
+      <dialog ref={dialog} onClose={() => setHandle('')}>
         <section>
           <div className="handle" />
           {settingsError && <small role="alert">Falha ao salvar: {settingsError}</small>}
