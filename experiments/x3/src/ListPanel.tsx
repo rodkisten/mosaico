@@ -261,7 +261,10 @@ export function ListPanel({
                     ('@' + m.handle + ' ' + m.name).toLowerCase().includes(query.toLowerCase())),
               )
               .map((m) => (
-                <div className="xthree:flex xthree:w-full xthree:items-center xthree:gap-2" key={m.handle}>
+                <div
+                  className="xthree:flex xthree:w-full xthree:items-center xthree:gap-2"
+                  key={m.handle}
+                >
                   {m.avatar && m.avatar.startsWith('https://pbs.twimg.com/') && (
                     <img
                       className="xthree:size-8 xthree:rounded-full"
