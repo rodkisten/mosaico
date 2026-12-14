@@ -1,4 +1,4 @@
-import { historicalIds, GQL_FEATURES, USER_PROFILE_FEATURES } from './graphql-catalog';
+import { isEnabledOperation, GQL_FEATURES } from './graphql-catalog';
 import { observeOperation, resolveOperation, invalidateOperation } from './graphql-registry';
 import { debug } from './debug';
 import { accountId, type List, type Member } from './list-cache';
@@ -97,6 +97,8 @@ function validateResponse(data: Obj, name: string) {
   return data;
 }
 async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
+  if (!isEnabledOperation(name, write ? 'POST' : 'GET'))
+    throw Error('Operação desativada: ' + name);
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
   const client = await (pending ??= bootstrap().catch((e) => {
@@ -108,16 +110,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
   const op = observed
     ? { id: observed.queryId, features: observed.features }
-    : (client.ops.get(name) ??
-      (!write && historicalIds[name]
-        ? {
-            id: historicalIds[name],
-            features: {
-              ...GQL_FEATURES,
-              ...(name === 'UserByScreenName' ? USER_PROFILE_FEATURES : {}),
-            },
-          }
-        : undefined));
+    : client.ops.get(name);
   if (!op) {
     pending = undefined;
     throw Error('Operação indisponível: ' + name);
