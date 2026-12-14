@@ -139,7 +139,9 @@ export function NetworkPanel() {
             </small>
             <details>
               <summary>Schema e detalhes</summary>
-              <pre className="x3:whitespace-pre-wrap x3:break-all">{JSON.stringify(e, null, 2)}</pre>
+              <pre className="x3:whitespace-pre-wrap x3:break-all">
+                {JSON.stringify(e, null, 2)}
+              </pre>
             </details>
             <button onClick={() => void copy(e)}>Copiar requisição</button>
           </div>

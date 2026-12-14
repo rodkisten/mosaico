@@ -263,7 +263,12 @@ export function ListPanel({
               .map((m) => (
                 <div className="x3:flex x3:w-full x3:items-center x3:gap-2" key={m.handle}>
                   {m.avatar && m.avatar.startsWith('https://pbs.twimg.com/') && (
-                    <img className="x3:size-8 x3:rounded-full" src={m.avatar} alt="" loading="lazy" />
+                    <img
+                      className="x3:size-8 x3:rounded-full"
+                      src={m.avatar}
+                      alt=""
+                      loading="lazy"
+                    />
                   )}
                   {copyEnabled && m.userId && (
                     <input
