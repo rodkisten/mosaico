@@ -284,7 +284,16 @@ function finish(row: Entry | undefined, status: number, error?: string) {
     row.ms = Date.now() - row.at;
     row.error = error;
     if (row.queryId && status >= 200 && status < 300 && ['GET', 'POST'].includes(row.method)) {
-      observeOperation({ operation: row.operation, queryId: row.queryId, method: row.method, features: row.features ?? {}, variables: row.variables, at: row.at, source: 'network', verified: false });
+      observeOperation({
+        operation: row.operation,
+        queryId: row.queryId,
+        method: row.method,
+        features: row.features ?? {},
+        variables: row.variables,
+        at: row.at,
+        source: 'network',
+        verified: false,
+      });
     }
   }
 }

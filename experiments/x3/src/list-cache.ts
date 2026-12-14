@@ -132,6 +132,10 @@ export function hideDiscovery(enabled: boolean) {
 export function videoTimeline(id: string) {
   return (
     '/search?' +
-    new URLSearchParams({ q: 'list:' + id + ' filter:native_video -filter:retweets -filter:replies', src: 'typed_query', f: 'live' })
+    new URLSearchParams({
+      q: 'list:' + id + ' filter:native_video -filter:retweets -filter:replies',
+      src: 'typed_query',
+      f: 'live',
+    })
   );
 }

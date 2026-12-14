@@ -67,7 +67,6 @@ async function bootstrap() {
         });
       }
     }
-
   }
   debug(
     'graphql-bootstrap',
@@ -75,7 +74,16 @@ async function bootstrap() {
     'operation discovery',
     [...ops.keys()].join(', '),
   );
-  for (const [operation, op] of ops) observeOperation({ operation, queryId: op.id, method: 'UNKNOWN', features: op.features, at: Date.now(), source: 'bundle', verified: false });
+  for (const [operation, op] of ops)
+    observeOperation({
+      operation,
+      queryId: op.id,
+      method: 'UNKNOWN',
+      features: op.features,
+      at: Date.now(),
+      source: 'bundle',
+      verified: false,
+    });
   if (!bearer) throw Error('Cliente X indisponível');
   return { bearer, ops };
 }
@@ -94,7 +102,9 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   signal.throwIfAborted();
   if (account !== accountId()) throw Error('Conta alterada');
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
-  const op = observed ? { id: observed.queryId, features: observed.features } : client.ops.get(name);
+  const op = observed
+    ? { id: observed.queryId, features: observed.features }
+    : client.ops.get(name);
   if (!op) {
     pending = undefined;
     throw Error('Operação indisponível: ' + name);
@@ -124,12 +134,23 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   });
   debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
   if (!response.ok) {
-    if ([400, 404, 410].includes(response.status)) { invalidateOperation(name, op.id); pending = undefined; }
+    if ([400, 404, 410].includes(response.status)) {
+      invalidateOperation(name, op.id);
+      pending = undefined;
+    }
     throw Error('X HTTP ' + response.status);
   }
   const data = validateResponse(obj(await response.json()), name);
   if (account !== accountId()) throw Error('Conta alterada');
-  observeOperation({ operation: name, queryId: op.id, method: write ? 'POST' : 'GET', features: op.features, at: Date.now(), source: 'network', verified: true });
+  observeOperation({
+    operation: name,
+    queryId: op.id,
+    method: write ? 'POST' : 'GET',
+    features: op.features,
+    at: Date.now(),
+    source: 'network',
+    verified: true,
+  });
   return data;
 }
 async function* pages(name: string, variables: Obj, signal: AbortSignal) {

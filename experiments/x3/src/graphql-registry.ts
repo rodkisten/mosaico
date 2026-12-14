@@ -20,16 +20,21 @@ function scope() {
   account = current;
   entries.clear();
   dirty = false;
-  ready = current ? read<Operation[]>('graphql-registry', [], current).then(old => {
-    if (account !== current || accountId() !== current) return;
-    for (const op of old) merge(op);
-  }).catch(() => {}) : Promise.resolve();
+  ready = current
+    ? read<Operation[]>('graphql-registry', [], current)
+        .then((old) => {
+          if (account !== current || accountId() !== current) return;
+          for (const op of old) merge(op);
+        })
+        .catch(() => {})
+    : Promise.resolve();
 }
 function merge(op: Operation) {
   if (!/^[\w-]{8,64}$/.test(op.queryId) || !/^\w+$/.test(op.operation)) return;
   const key = op.operation + ':' + op.queryId + ':' + op.method;
   const old = entries.get(key);
-  if (old && (old.verified && !op.verified || old.verified === op.verified && old.at > op.at)) return;
+  if (old && ((old.verified && !op.verified) || (old.verified === op.verified && old.at > op.at)))
+    return;
   entries.set(key, op);
   if (entries.size > 2000) entries.delete(entries.keys().next().value!);
 }
@@ -41,16 +46,19 @@ export function observeOperation(op: Operation) {
 }
 export function catalog() {
   scope();
-  return [...entries.values()].sort((a,b) => b.at - a.at);
+  return [...entries.values()].sort((a, b) => b.at - a.at);
 }
 export async function resolveOperation(name: string, method: string) {
   scope();
   await ready;
-  return catalog().filter(op => op.operation === name && op.method === method && op.verified).sort((a,b) => b.at-a.at)[0];
+  return catalog()
+    .filter((op) => op.operation === name && op.method === method && op.verified)
+    .sort((a, b) => b.at - a.at)[0];
 }
 export function invalidateOperation(name: string, id: string) {
   scope();
-  for (const [key, op] of entries) if (op.operation === name && op.queryId === id) entries.delete(key);
+  for (const [key, op] of entries)
+    if (op.operation === name && op.queryId === id) entries.delete(key);
   dirty = true;
 }
 export async function flushRegistry() {
@@ -59,5 +67,9 @@ export async function flushRegistry() {
   if (!dirty || !account || account !== accountId()) return;
   const owner = account;
   dirty = false;
-  try { await save('graphql-registry', catalog(), owner); } catch { if (account === owner) dirty = true; }
+  try {
+    await save('graphql-registry', catalog(), owner);
+  } catch {
+    if (account === owner) dirty = true;
+  }
 }

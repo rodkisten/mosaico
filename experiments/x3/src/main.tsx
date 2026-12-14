@@ -130,20 +130,29 @@ function App({ initial }: { initial: Settings }) {
                     Debug
                   </Tabs.Trigger>
                 </Tabs.List>
-              {search && <Tabs.Content value="search"><SearchPanel /></Tabs.Content>}
-              <Tabs.Content value="debug">
-                <DebugPanel
-                  onInspect={() => {
-                    dialog.current?.close();
-                    inspectNext(() => {
-                      setTab('debug');
-                      if (!dialog.current?.open) dialog.current?.showModal();
-                    });
-                  }}
-                />
-              </Tabs.Content>
-              <Tabs.Content value="settings">
-                  <FeatureToggle title="Ocultar anúncios" description="Ocultar publicações patrocinadas identificadas pelo X" checked={ads} onChange={setAds} />
+                {search && (
+                  <Tabs.Content value="search">
+                    <SearchPanel />
+                  </Tabs.Content>
+                )}
+                <Tabs.Content value="debug">
+                  <DebugPanel
+                    onInspect={() => {
+                      dialog.current?.close();
+                      inspectNext(() => {
+                        setTab('debug');
+                        if (!dialog.current?.open) dialog.current?.showModal();
+                      });
+                    }}
+                  />
+                </Tabs.Content>
+                <Tabs.Content value="settings">
+                  <FeatureToggle
+                    title="Ocultar anúncios"
+                    description="Ocultar publicações patrocinadas identificadas pelo X"
+                    checked={ads}
+                    onChange={setAds}
+                  />
                   <label>
                     <span>
                       Remove Grok<small>Hide Grok across X</small>
@@ -226,17 +235,17 @@ function App({ initial }: { initial: Settings }) {
                     checked={copyEnabled}
                     onChange={setCopyEnabled}
                   />
-              </Tabs.Content>
-              {manager && (
-                <Tabs.Content value="lists" forceMount hidden={tab !== 'lists'}>
-                  <ListPanel
-                    autoSync={autoSync}
-                    capture={capture}
-                    timeline={timeline}
-                    copyEnabled={copyEnabled}
-                  />
                 </Tabs.Content>
-              )}
+                {manager && (
+                  <Tabs.Content value="lists" forceMount hidden={tab !== 'lists'}>
+                    <ListPanel
+                      autoSync={autoSync}
+                      capture={capture}
+                      timeline={timeline}
+                      copyEnabled={copyEnabled}
+                    />
+                  </Tabs.Content>
+                )}
               </Tabs.Root>
             </>
           )}
