@@ -53,8 +53,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     }
   }
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+    <div className="x3:flex x3:flex-col x3:gap-3">
+      <div className="x3:flex x3:items-center x3:justify-between">
         <strong>Adicionar @{handle}</strong>
         <button onClick={onClose}>Voltar</button>
       </div>
@@ -75,7 +75,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         </label>
       ))}
       <button
-        className="rounded-full bg-[#1d9bf0] px-4 py-3 font-bold text-white"
+        className="x3:rounded-full x3:bg-[#1d9bf0] x3:px-4 x3:py-3 x3:font-bold x3:text-white"
         disabled={busy || !selected.length}
         onClick={() => void submit()}
       >

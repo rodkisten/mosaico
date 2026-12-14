@@ -11,3 +11,7 @@ X3 is the successor to RodX Studio. Migrate incrementally, preserving stored dat
 - Preserve legacy storage until migration is verified.
 
 First extraction: shared text utilities (tokens, account validation, inclusive dates and engagement bounds).
+
+## Light DOM
+
+The React tree mounts directly under `#x3-root`. Tailwind utilities use the `x3:` prefix without Preflight; handwritten UI CSS uses native `@scope (#x3-root)`. The native dialog and Radix tabs remain in the same DOM tree. Future portals must target the X3 container (or the open dialog for modal content). Only intentional X feature markers may affect elements outside the root. Stable test IDs support sctl and Playwright. No storage migration is required.

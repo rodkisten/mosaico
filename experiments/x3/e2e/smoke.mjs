@@ -11,16 +11,10 @@ try {
       // All requests are intercepted. No real account or external mutations.
       await context.route('**/*', async (route) => {
         if (route.request().isNavigationRequest() && route.request().url() === 'https://x.com/home') {
-          await route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head></head><body><main></main></body></html>' });
+          await route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><head></head><body><main><button id="native">Native</button></main></body></html>' });
         } else {
           await route.abort();
         }
-      });
-      await context.addInitScript(() => {
-        const original = Element.prototype.attachShadow;
-        Element.prototype.attachShadow = function (options) {
-          return original.call(this, this.id === 'x3-root' ? { ...options, mode: 'open' } : options);
-        };
       });
       await context.addInitScript({ content: bundle });
       const page = await context.newPage();
@@ -29,9 +23,17 @@ try {
       await page.goto('https://x.com/home');
       const launch = page.getByRole('button', { name: 'X3 settings' });
       await launch.waitFor({ timeout: 15000 });
+      assert.equal(await page.locator('#x3-root').count(), 1);
+      assert.equal(await page.locator('#x3-root').evaluate(el => el.shadowRoot === null && !!el.querySelector('[data-testid=x3-launch]')), true);
+      assert.equal(await page.locator('#native').evaluate(el => getComputedStyle(el).borderTopStyle), 'outset');
       await launch.click();
       await page.getByRole('dialog').waitFor();
-      await page.getByRole('tab', { name: 'Debug' }).click();
+      for (const name of ['Busca', 'Listas', 'Debug', 'Ajustes', 'Debug']) {
+        const tab = page.getByRole('tab', { name, exact: true });
+        await tab.click();
+        assert.equal(await tab.getAttribute('aria-selected'), 'true');
+        assert.equal(await page.getByTestId('x3-dialog').isVisible(), true);
+      }
       assert.equal(
         await page.getByRole('dialog').isVisible(),
         true,
@@ -44,6 +46,9 @@ try {
       assert.equal(await toggle.isChecked(), !initial);
       await page.getByRole('button', { name: 'Close', exact: true }).click();
       assert.equal(await page.getByRole('dialog').isVisible(), false);
+      await launch.click();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.getByTestId('x3-dialog').isVisible(), false);
       assert.deepEqual(errors, []);
       console.log(JSON.stringify({ viewport, status: 'passed', checks: ['mount', 'dialog', 'tabs', 'toggle', 'close', 'page-errors'] }));
     } finally {

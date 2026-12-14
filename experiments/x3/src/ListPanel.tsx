@@ -210,10 +210,10 @@ export function ListPanel({
     };
   }, [capture]);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="x3:flex x3:flex-col x3:gap-3">
       <h3>Suas listas detectadas</h3>
       <input
-        className="rounded-full border border-solid border-[#71767b55] px-4 py-2 bg-transparent text-inherit"
+        className="x3:rounded-full x3:border x3:border-solid x3:border-[#71767b55] x3:px-4 x3:py-2 x3:bg-transparent x3:text-inherit"
         placeholder="Buscar membros"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -232,7 +232,7 @@ export function ListPanel({
       )}
       {lists.map((l) => (
         <div
-          className="flex flex-wrap items-center gap-2 border-t border-solid border-[#71767b55] py-3"
+          className="x3:flex x3:flex-wrap x3:items-center x3:gap-2 x3:border-t x3:border-solid x3:border-[#71767b55] x3:py-3"
           key={l.id}
         >
           <button
@@ -261,9 +261,9 @@ export function ListPanel({
                     ('@' + m.handle + ' ' + m.name).toLowerCase().includes(query.toLowerCase())),
               )
               .map((m) => (
-                <div className="flex w-full items-center gap-2" key={m.handle}>
+                <div className="x3:flex x3:w-full x3:items-center x3:gap-2" key={m.handle}>
                   {m.avatar && m.avatar.startsWith('https://pbs.twimg.com/') && (
-                    <img className="size-8 rounded-full" src={m.avatar} alt="" loading="lazy" />
+                    <img className="x3:size-8 x3:rounded-full" src={m.avatar} alt="" loading="lazy" />
                   )}
                   {copyEnabled && m.userId && (
                     <input

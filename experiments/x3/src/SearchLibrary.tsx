@@ -14,11 +14,11 @@ export function SearchLibrary({
   onFavorite: (query: string) => void;
 }) {
   return (
-    <div className="grid gap-3">
+    <div className="x3:grid x3:gap-3">
       <strong>Favoritos</strong>
       {state.favorites.map((q) => (
-        <div key={q} className="flex gap-2">
-          <button className="flex-1 text-left" onClick={() => onQuery(q)}>
+        <div key={q} className="x3:flex x3:gap-2">
+          <button className="x3:flex-1 x3:text-left" onClick={() => onQuery(q)}>
             {q}
           </button>
           <button aria-label="Remover favorito" onClick={() => onFavorite(q)}>
@@ -34,8 +34,8 @@ export function SearchLibrary({
       ))}
       <strong>Histórico</strong>
       {rankHistory(state.history).map((e) => (
-        <div key={e.query} className="flex gap-2">
-          <button className="flex-1 text-left" onClick={() => onQuery(e.query)}>
+        <div key={e.query} className="x3:flex x3:gap-2">
+          <button className="x3:flex-1 x3:text-left" onClick={() => onQuery(e.query)}>
             {e.query} <small>{e.uses} usos</small>
           </button>
           <button aria-label="Favoritar" onClick={() => onFavorite(e.query)}>

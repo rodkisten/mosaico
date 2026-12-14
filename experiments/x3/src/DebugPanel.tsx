@@ -28,7 +28,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
         <NetworkPanel />
       ) : (
         <>
-          <div className="flex gap-2">
+          <div className="x3:flex x3:gap-2">
             <button onClick={onInspect}>Inspecionar elemento</button>
             <button
               onClick={() => {
@@ -58,8 +58,8 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
                 {e.status} · {e.feature} ×{e.count}
               </strong>
               <small>{new Date(e.time).toLocaleTimeString()}</small>
-              <div className="break-all font-mono text-xs">{e.query}</div>
-              <small className="break-all">{e.detail}</small>
+              <div className="x3:break-all x3:font-mono x3:text-xs">{e.query}</div>
+              <small className="x3:break-all">{e.detail}</small>
               <button
                 onClick={() => void navigator.clipboard.writeText(JSON.stringify(e, null, 2))}
               >

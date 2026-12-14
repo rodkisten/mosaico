@@ -54,13 +54,13 @@ export function SearchPanel() {
   }
   if (!ready) return <p>{storageError || 'Carregando pesquisas da conta…'}</p>;
   return (
-    <div className="grid gap-3 py-4">
+    <div className="x3:grid x3:gap-3 x3:py-4">
       {storageError && <p role="alert">{storageError}</p>}
       {fields.map(([key, title]) => (
-        <div key={key} className="grid gap-1">
+        <div key={key} className="x3:grid x3:gap-1">
           <span>{title}</span>
           <input
-            className="rounded-xl border border-[#71767b66] bg-transparent p-2 text-inherit"
+            className="x3:rounded-xl x3:border x3:border-[#71767b66] x3:bg-transparent x3:p-2 x3:text-inherit"
             aria-label={title}
             type={key === 'since' || key === 'until' ? 'date' : 'text'}
             value={draft[key] ?? ''}
@@ -75,7 +75,7 @@ export function SearchPanel() {
         Gerar consulta
       </button>
       {error && <p role="alert">{error}</p>}
-      {query && <pre className="whitespace-pre-wrap break-all">{query}</pre>}
+      {query && <pre className="x3:whitespace-pre-wrap x3:break-all">{query}</pre>}
       <button
         className="native-action"
         onClick={() => {
@@ -86,7 +86,7 @@ export function SearchPanel() {
         Pesquisar no X
       </button>
       {query && (
-        <div className="flex gap-2">
+        <div className="x3:flex x3:gap-2">
           <button
             className="native-action"
             onClick={() =>
