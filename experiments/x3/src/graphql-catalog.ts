@@ -87,3 +87,55 @@ export const USER_PROFILE_FEATURES = {
   subscriptions_feature_can_gift_premium: false,
   profile_label_improvements_pcf_label_in_post_enabled: false,
 } as const;
+
+/** Documentation only. Historical names and candidates are not live-verified.
+ * Runtime discovery must supply current IDs and feature switches.
+ */
+export const GRAPHQL_OPERATIONS = {
+  ListsManagementPageTimeline: { enabled: true, method: 'GET', variables: "count, cursor", liveVerified: false },
+  ListMembers: { enabled: true, method: 'GET', variables: "listId, count, cursor", liveVerified: false },
+  ListAddMember: { enabled: true, method: 'POST', variables: "listId, userId", liveVerified: false },
+  UserByScreenName: { enabled: true, method: 'GET', variables: "screen_name, withSafetyModeUserFields", liveVerified: false },
+  AboutAccountQuery: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  BlueVerifiedFollowers: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  Bookmarks: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CommunityQuery: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CommunityTweetsTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  Followers: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  Following: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  GenericTimelineById: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListLatestTweetsTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  Retweeters: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  SearchTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  TweetDetail: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserByRestId: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserCreatorSubscriptions: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserMedia: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserTweets: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserTweetsAndReplies: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UsersByRestIds: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  membersSliceTimeline_Query: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  moderatorsSliceTimeline_Query: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListByRestId: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListMemberships: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListRemoveMember: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UpdateList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  HomeTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  HomeLatestTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateRetweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteRetweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  FavoriteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UnfavoriteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateBookmark: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteBookmark: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+} as const;
+
+export function isEnabledOperation(name: string, method: string): boolean {
+  if (!Object.prototype.hasOwnProperty.call(GRAPHQL_OPERATIONS, name)) return false;
+  const op = GRAPHQL_OPERATIONS[name as keyof typeof GRAPHQL_OPERATIONS];
+  return op.enabled && op.method === method;
+}
