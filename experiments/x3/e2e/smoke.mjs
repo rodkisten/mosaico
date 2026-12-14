@@ -6,7 +6,7 @@ const bundle = await readFile(new URL('../x3.user.js', import.meta.url), 'utf8')
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-    const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+    const context = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' });
     try {
       // All requests are intercepted. No real account or external mutations.
       await context.route('**/*', async (route) => {
