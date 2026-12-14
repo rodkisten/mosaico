@@ -48,7 +48,7 @@ export function NetworkPanel() {
         {report.dropped} descartadas
       </small>
 
-      <div className="x3:flex x3:flex-wrap x3:gap-3">
+      <div className="xthree:flex xthree:flex-wrap xthree:gap-3">
         <button
           onClick={() => {
             pauseNetwork(!report.paused);
@@ -133,13 +133,13 @@ export function NetworkPanel() {
             <small>
               {e.status ?? 'pendente'} · {e.ms ?? 0} ms · {e.transport}
             </small>
-            <small className="x3:break-all">{e.queryId || e.endpoint}</small>
+            <small className="xthree:break-all">{e.queryId || e.endpoint}</small>
             <small>
               {Object.keys(e.variables ?? {}).join(', ') || (e.parameterKeys ?? []).join(', ')}
             </small>
             <details>
               <summary>Schema e detalhes</summary>
-              <pre className="x3:whitespace-pre-wrap x3:break-all">
+              <pre className="xthree:whitespace-pre-wrap xthree:break-all">
                 {JSON.stringify(e, null, 2)}
               </pre>
             </details>

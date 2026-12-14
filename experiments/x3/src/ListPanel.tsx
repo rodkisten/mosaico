@@ -210,10 +210,10 @@ export function ListPanel({
     };
   }, [capture]);
   return (
-    <div className="x3:flex x3:flex-col x3:gap-3">
+    <div className="xthree:flex xthree:flex-col xthree:gap-3">
       <h3>Suas listas detectadas</h3>
       <input
-        className="x3:rounded-full x3:border x3:border-solid x3:border-[#71767b55] x3:px-4 x3:py-2 x3:bg-transparent x3:text-inherit"
+        className="xthree:rounded-full xthree:border xthree:border-solid xthree:border-[#71767b55] xthree:px-4 xthree:py-2 xthree:bg-transparent xthree:text-inherit"
         placeholder="Buscar membros"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -232,7 +232,7 @@ export function ListPanel({
       )}
       {lists.map((l) => (
         <div
-          className="x3:flex x3:flex-wrap x3:items-center x3:gap-2 x3:border-t x3:border-solid x3:border-[#71767b55] x3:py-3"
+          className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2 xthree:border-t xthree:border-solid xthree:border-[#71767b55] xthree:py-3"
           key={l.id}
         >
           <button
@@ -261,10 +261,10 @@ export function ListPanel({
                     ('@' + m.handle + ' ' + m.name).toLowerCase().includes(query.toLowerCase())),
               )
               .map((m) => (
-                <div className="x3:flex x3:w-full x3:items-center x3:gap-2" key={m.handle}>
+                <div className="xthree:flex xthree:w-full xthree:items-center xthree:gap-2" key={m.handle}>
                   {m.avatar && m.avatar.startsWith('https://pbs.twimg.com/') && (
                     <img
-                      className="x3:size-8 x3:rounded-full"
+                      className="xthree:size-8 xthree:rounded-full"
                       src={m.avatar}
                       alt=""
                       loading="lazy"
