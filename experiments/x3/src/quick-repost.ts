@@ -42,8 +42,14 @@ export function installQuickRepost() {
       matches[0].click();
     }
     stopPending = stop;
-    observer.observe(document.body, { childList: true, subtree: true });
-    timer = window.setTimeout(stop, 1000);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'role', 'data-testid'],
+    });
+    timer = window.setTimeout(stop, 2500);
+    queueMicrotask(confirm);
   }
   document.addEventListener('click', onClick, true);
   return () => {
