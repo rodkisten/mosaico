@@ -56,6 +56,8 @@ export function ListPanel({
   autoSync: boolean;
 }) {
   const [query, setQuery] = useState('');
+  const [listQuery, setListQuery] = useState('');
+  const [loaded, setLoaded] = useState<string[]>([]);
   const lock = useRef(false);
   const [lists, setLists] = useState<List[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
@@ -83,6 +85,7 @@ export function ListPanel({
         const next = [...old.filter((m) => m.listId !== id), ...fetched];
         await save('members', next);
         setMembers(next);
+        setLoaded((old) => [...new Set([...old, id])]);
       }
     } catch (e) {
       debug('lists', 'error', 'sync/copy', String(e));
@@ -211,9 +214,12 @@ export function ListPanel({
   }, [capture]);
   return (
     <div className="xthree:flex xthree:flex-col xthree:gap-3">
-      <h3>Suas listas detectadas</h3>
+      <h3>Suas listas · {lists.length}</h3>
+      <input aria-label="Buscar listas" placeholder="Buscar listas" value={listQuery} onChange={(e) => setListQuery(e.target.value)} className="xthree:rounded-full xthree:border xthree:px-4 xthree:py-2 xthree:bg-transparent xthree:text-inherit" />
+      <small>{verified.length} listas confirmadas pela API · {members.length} registros de membros locais</small>
       <input
         className="xthree:rounded-full xthree:border xthree:border-solid xthree:border-[#71767b55] xthree:px-4 xthree:py-2 xthree:bg-transparent xthree:text-inherit"
+        aria-label="Buscar membros"
         placeholder="Buscar membros"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -230,7 +236,7 @@ export function ListPanel({
           pela API.
         </small>
       )}
-      {lists.map((l) => (
+      {lists.filter((l) => l.name.toLowerCase().includes(listQuery.trim().toLowerCase())).map((l) => (
         <div
           className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2 xthree:border-t xthree:border-solid xthree:border-[#71767b55] xthree:py-3"
           key={l.id}
@@ -239,7 +245,10 @@ export function ListPanel({
             onClick={() => {
               setSelected(selected === l.id ? '' : l.id);
               setChosen([]);
+              setTarget('');
+              if (selected !== l.id && capture && !loaded.includes(l.id)) void refresh(l.id);
             }}
+            aria-expanded={selected === l.id}
           >
             {l.name} · {members.filter((m) => m.listId === l.id).length} membros locais
           </button>
@@ -252,6 +261,8 @@ export function ListPanel({
           {timeline && (
             <NativeAction href={videoTimeline(l.id)}>Ver timeline da lista</NativeAction>
           )}
+          {selected === l.id && busy && <small role="status">Sincronizando membros…</small>}
+          {selected === l.id && !busy && !members.some((m) => m.listId === l.id) && <small>{loaded.includes(l.id) ? 'Nenhum membro retornado.' : 'Nenhum membro local. Sincronize para carregar.'}</small>}
           {selected === l.id &&
             members
               .filter(
@@ -286,7 +297,7 @@ export function ListPanel({
                       }}
                     />
                   )}
-                  <NativeAction href={'/' + m.handle}>@{m.handle}</NativeAction>
+                  <NativeAction href={'/' + m.handle}><strong>{m.name !== m.handle ? m.name : '@' + m.handle}</strong>{m.name !== m.handle && <small>@{m.handle}</small>}</NativeAction>
                 </div>
               ))}
         </div>

@@ -66,3 +66,14 @@ export function reconcileLists(enabled: boolean, open?: () => void) {
     }
   });
 }
+
+export function reconcileAds(enabled: boolean) {
+  const marker = 'data-x3-ad';
+  document.querySelectorAll('[' + marker + ']').forEach(e => e.removeAttribute(marker));
+  if (!enabled) return;
+  for (const node of document.querySelectorAll('[data-testid="placementTracking"],[data-testid="promotedIndicator"],[data-testid="adBadge"]')) {
+    if (node.closest('#x3-root')) continue;
+    const article = node.closest('article') ?? node.querySelector('article');
+    if (article) (article.closest('[data-testid="cellInnerDiv"]') ?? article).setAttribute(marker, '');
+  }
+}

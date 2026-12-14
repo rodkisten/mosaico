@@ -1,3 +1,4 @@
+import { observeOperation, flushRegistry } from './graphql-registry';
 import { responseShape, inspectResponse } from './network-shape';
 import { restoreNetwork, persistNetwork } from './network-storage';
 import { accountId } from './list-cache';
@@ -108,6 +109,7 @@ function checkAccount() {
 
 function flush() {
   checkAccount();
+  void flushRegistry();
   if (account)
     void persistNetwork(rows.slice(-500)).catch(() => {
       storageStatus = 'write failed';
@@ -281,6 +283,9 @@ function finish(row: Entry | undefined, status: number, error?: string) {
     row.status = status;
     row.ms = Date.now() - row.at;
     row.error = error;
+    if (row.queryId && status >= 200 && status < 300 && ['GET', 'POST'].includes(row.method)) {
+      observeOperation({ operation: row.operation, queryId: row.queryId, method: row.method, features: row.features ?? {}, variables: row.variables, at: row.at, source: 'network', verified: false });
+    }
   }
 }
 

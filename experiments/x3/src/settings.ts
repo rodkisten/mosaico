@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 declare function GM_getValue(key: string, fallback: boolean): boolean;
 
 export const defaults = {
-  'quick-repost': false,
+  'quick-repost': true,
+  ads: true,
   grok: true,
   search: true,
   lists: true,

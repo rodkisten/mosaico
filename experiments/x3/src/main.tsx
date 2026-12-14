@@ -14,7 +14,7 @@ import { useEffect, useState, useRef } from 'react';
 import { ListPanel, FeatureToggle } from './ListPanel';
 import { hideDiscovery } from './list-cache';
 import { createRoot } from 'react-dom/client';
-import { reconcileGrok, reconcileLists } from './features';
+import { reconcileAds, reconcileGrok, reconcileLists } from './features';
 function App({ initial }: { initial: Settings }) {
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind('quick-repost');
@@ -22,6 +22,7 @@ function App({ initial }: { initial: Settings }) {
     if (repost) return installQuickRepost();
   }, [repost]);
   const [search, setSearch] = bind('search');
+  const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
   const [lists, setLists] = bind('lists');
   const [discovery, setDiscovery] = bind('discovery');
@@ -40,6 +41,7 @@ function App({ initial }: { initial: Settings }) {
     let frame = 0;
     const run = () => {
       frame = 0;
+      guarded('ads', () => reconcileAds(ads));
       guarded('grok', () => reconcileGrok(grok));
       guarded('navigation', () =>
         reconcileLists(lists, () => {
@@ -60,7 +62,9 @@ function App({ initial }: { initial: Settings }) {
       );
       guarded('discovery', () => hideDiscovery(discovery));
     };
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
+      if (records.every(({ target }) => document.getElementById('x3-root')?.contains(target)))
+        return;
       if (!frame) frame = requestAnimationFrame(run);
     });
     observer.observe(document.body, { childList: true, subtree: true });
@@ -69,7 +73,7 @@ function App({ initial }: { initial: Settings }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
+  }, [ads, grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
   return (
     <>
       <button
@@ -102,7 +106,12 @@ function App({ initial }: { initial: Settings }) {
             <QuickAddPanel key={handle} handle={handle} onClose={() => setHandle('')} />
           ) : (
             <>
-              <Tabs.Root value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+              <Tabs.Root
+                value={
+                  (tab === 'lists' && !manager) || (tab === 'search' && !search) ? 'settings' : tab
+                }
+                onValueChange={(v) => setTab(v as typeof tab)}
+              >
                 <Tabs.List className="x3-tabs" aria-label="X3">
                   <Tabs.Trigger data-testid="x3-tab-settings" value="settings">
                     Ajustes
@@ -121,9 +130,8 @@ function App({ initial }: { initial: Settings }) {
                     Debug
                   </Tabs.Trigger>
                 </Tabs.List>
-              </Tabs.Root>
-              {search && tab === 'search' && <SearchPanel />}
-              {tab === 'debug' && (
+              {search && <Tabs.Content value="search"><SearchPanel /></Tabs.Content>}
+              <Tabs.Content value="debug">
                 <DebugPanel
                   onInspect={() => {
                     dialog.current?.close();
@@ -133,9 +141,9 @@ function App({ initial }: { initial: Settings }) {
                     });
                   }}
                 />
-              )}
-              {(tab === 'settings' || (tab === 'lists' && !manager)) && (
-                <>
+              </Tabs.Content>
+              <Tabs.Content value="settings">
+                  <FeatureToggle title="Ocultar anúncios" description="Ocultar publicações patrocinadas identificadas pelo X" checked={ads} onChange={setAds} />
                   <label>
                     <span>
                       Remove Grok<small>Hide Grok across X</small>
@@ -218,18 +226,18 @@ function App({ initial }: { initial: Settings }) {
                     checked={copyEnabled}
                     onChange={setCopyEnabled}
                   />
-                </>
-              )}
+              </Tabs.Content>
               {manager && (
-                <div hidden={tab !== 'lists'}>
+                <Tabs.Content value="lists" forceMount hidden={tab !== 'lists'}>
                   <ListPanel
                     autoSync={autoSync}
                     capture={capture}
                     timeline={timeline}
                     copyEnabled={copyEnabled}
                   />
-                </div>
+                </Tabs.Content>
               )}
+              </Tabs.Root>
             </>
           )}
         </section>
@@ -242,7 +250,7 @@ function mountApp() {
   if (!document.getElementById('x3-root')) {
     installDebug();
     const style = document.createElement('style');
-    style.textContent = '[data-x3-hidden],[data-x3-discovery]{display:none!important}';
+    style.textContent = '[data-x3-hidden],[data-x3-discovery],[data-x3-ad]{display:none!important}';
     document.head.append(style);
     const host = document.createElement('div');
     host.id = 'x3-root';

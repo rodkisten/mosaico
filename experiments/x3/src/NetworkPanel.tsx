@@ -1,3 +1,4 @@
+import { catalog } from './graphql-registry';
 import { useEffect, useState } from 'react';
 import { networkReport, clearNetwork, pauseNetwork } from './network';
 
@@ -11,6 +12,7 @@ export function NetworkPanel() {
     return () => clearInterval(t);
   }, []);
 
+  const operations = catalog().filter(op => JSON.stringify(op).toLowerCase().includes(filter.toLowerCase()));
   const rows = report.entries.filter((e) =>
     JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
   );
@@ -121,6 +123,10 @@ export function NetworkPanel() {
         onChange={(e) => setFilter(e.target.value)}
       />
       <small role="status">{notice}</small>
+      <details><summary>GraphQL Registry · {operations.length} operações</summary>
+        <button onClick={() => void copy(catalog())}>Exportar registry JSON</button>
+        {operations.map(op => <div className="x3-event" key={op.operation + op.queryId + op.method}><strong>{op.operation}</strong><small>{op.method} · {op.verified ? 'Verificada' : 'Descoberta'} · {op.source}</small><small>{op.queryId}</small><button onClick={() => void copy(op)}>Copiar operação</button></div>)}
+      </details>
 
       {rows
         .slice()
