@@ -4,6 +4,7 @@ on:
     branches: [main, feat/x3]
     paths:
       - 'experiments/x3/src/**'
+      - 'experiments/x3/e2e/**'
       - 'src/userscripts/rodx-studio/search/**'
       - 'src/userscripts/rodx-studio/config/search.js'
       - 'src/userscripts/rodx-studio/feeds/local-rules.js'
@@ -81,6 +82,12 @@ jobs:
       - run: npm install --no-audit --no-fund --package-lock=false
       - run: npm run typecheck
       - run: npm run build
+      - name: Install isolated browser tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Validate userscript before publication
+        run: node e2e/smoke.mjs
       - name: 📦 Commit bundle
         run: |
           git add x3.user.js

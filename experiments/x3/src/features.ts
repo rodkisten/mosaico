@@ -1,3 +1,5 @@
+import { postTextSelector } from './x-layout';
+
 const grok =
   'a[href="/i/grok"],a[href^="/i/grok/"],a[href^="/i/grok-redirect"],[data-testid="AppTabBar_Grok_Link"],[data-testid="SideNav_Grok_Link"],[data-testid="GrokDrawer"],[data-testid="grok"],[data-testid="grokButton"],[data-testid*="grok" i]:is(button,[role="button"],a),[data-testid="grokImgGen"],[data-testid="grokAction"],[aria-label*="grok" i]:is(button,[role="button"])';
 const marker = 'data-x3-hidden';
@@ -7,7 +9,7 @@ export function reconcileGrok(enabled: boolean) {
     return;
   }
   document.querySelectorAll(grok + ', [role="menuitem"],[role="option"]').forEach((e) => {
-    if (e.closest('[data-testid="tweetText"]')) return;
+    if (e.closest(postTextSelector)) return;
     if (e.matches(grok) || /\bgrok\b/i.test(e.textContent ?? '')) e.setAttribute(marker, '');
   });
 }

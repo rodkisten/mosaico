@@ -1,4 +1,5 @@
 import { debug, scan } from './debug';
+import { postTargets } from './x-layout';
 import { accountId, read, save } from './list-cache';
 import { ownedLists, resolveUser, addMember } from './list-api';
 export function reconcileQuickAdd(
@@ -106,11 +107,5 @@ export function reconcileQuickAdd(
       }
     }
   }
-  for (const tweet of document.querySelectorAll('article[data-testid="tweet"]')) {
-    const author = tweet.querySelector('[data-testid="User-Name"]');
-    const link = author?.querySelector<HTMLAnchorElement>('a[href]');
-    const handle = link?.pathname.match(/^\/([a-zA-Z0-9_]{1,15})$/)?.[1];
-    const group = tweet.querySelector('[role="group"]');
-    if (handle && group) mount(group, handle);
-  }
+  for (const { target, handle } of postTargets()) mount(target, handle);
 }

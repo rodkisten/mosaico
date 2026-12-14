@@ -97,8 +97,20 @@ export function visibleMembers(): Member[] {
     ),
   ];
   for (const cell of cells) {
-    const handle = cell.textContent?.match(/@([a-zA-Z0-9_]{1,15})\b/)?.[1];
-    if (handle) result.set(handle.toLowerCase(), { handle, name: handle, listId });
+    if (cell.closest('article, [role="dialog"]')) continue;
+    for (const link of cell.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+      const handle = link.getAttribute('href')?.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
+      if (!handle) continue;
+      const labels = [...link.querySelectorAll('span, div')];
+      if (
+        !labels.some(
+          (node) => node.textContent?.trim().toLowerCase() === '@' + handle.toLowerCase(),
+        )
+      )
+        continue;
+      result.set(handle.toLowerCase(), { handle, name: handle, listId });
+      break;
+    }
   }
   debug('members-dom', result.size ? 'ok' : 'miss', 'extract @handle', String(result.size));
   return [...result.values()];
