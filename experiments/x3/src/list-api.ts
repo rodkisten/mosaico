@@ -1,3 +1,4 @@
+import { historicalIds, GQL_FEATURES, USER_PROFILE_FEATURES } from './graphql-catalog';
 import { observeOperation, resolveOperation, invalidateOperation } from './graphql-registry';
 import { debug } from './debug';
 import { accountId, type List, type Member } from './list-cache';
@@ -62,7 +63,10 @@ async function bootstrap() {
         ops.set(m[2], {
           id: m[1],
           features: Object.fromEntries(
-            [...flags.matchAll(/["']([^"']+)["']/g)].map((x) => [x[1], false]),
+            [...flags.matchAll(/["']([^"']+)["']/g)].map((x) => [
+              x[1],
+              (GQL_FEATURES as Record<string, boolean>)[x[1]] ?? false,
+            ]),
           ),
         });
       }
@@ -104,7 +108,16 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
   const op = observed
     ? { id: observed.queryId, features: observed.features }
-    : client.ops.get(name);
+    : (client.ops.get(name) ??
+      (!write && historicalIds[name]
+        ? {
+            id: historicalIds[name],
+            features: {
+              ...GQL_FEATURES,
+              ...(name === 'UserByScreenName' ? USER_PROFILE_FEATURES : {}),
+            },
+          }
+        : undefined));
   if (!op) {
     pending = undefined;
     throw Error('Operação indisponível: ' + name);
@@ -173,10 +186,14 @@ export async function ownedLists(signal: AbortSignal): Promise<List[]> {
   const account = accountId();
   const found = new Map<string, List>();
   for await (const page of pages('ListsManagementPageTimeline', { count: 100 }, signal)) {
-    for (const node of objects(page)) {
+    const timeline = obj(obj(obj(obj(page.data).viewer).list_management_timeline).timeline);
+    if (!Array.isArray(timeline.instructions)) throw Error('Formato de listas não reconhecido');
+    for (const node of objects(timeline.instructions)) {
       const id = node.rest_id ?? node.id_str;
       const owner =
         node.user_id_str ??
+        obj(node.user).id_str ??
+        obj(node.user).rest_id ??
         obj(obj(obj(node.user_results).result).legacy).id_str ??
         obj(obj(node.user_results).result).rest_id;
       if (
@@ -233,7 +250,11 @@ export async function addMember(listId: string, userId: string, signal: AbortSig
 
 export async function resolveUser(handle: string, signal: AbortSignal) {
   if (!/^[a-zA-Z0-9_]{1,15}$/.test(handle)) throw Error('Usuário inválido');
-  const raw = await request('UserByScreenName', { screen_name: handle }, signal);
+  const raw = await request(
+    'UserByScreenName',
+    { screen_name: handle, withSafetyModeUserFields: true },
+    signal,
+  );
   const user = obj(obj(obj(raw.data).user).result);
   const name = obj(user.core).screen_name ?? obj(user.legacy).screen_name;
   if (

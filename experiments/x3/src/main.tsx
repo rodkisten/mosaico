@@ -88,7 +88,23 @@ function App({ initial }: { initial: Settings }) {
       >
         ⚙
       </button>
-      <dialog data-testid="x3-dialog" ref={dialog} onClose={() => setHandle('')}>
+      <dialog
+        data-testid="x3-dialog"
+        ref={dialog}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            const r = e.currentTarget.getBoundingClientRect();
+            if (
+              e.clientX < r.left ||
+              e.clientX > r.right ||
+              e.clientY < r.top ||
+              e.clientY > r.bottom
+            )
+              e.currentTarget.close();
+          }
+        }}
+        onClose={() => setHandle('')}
+      >
         <section>
           <div className="handle" />
           {settingsError && <small role="alert">Falha ao salvar: {settingsError}</small>}

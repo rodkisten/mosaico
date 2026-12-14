@@ -52,8 +52,13 @@ export async function resolveOperation(name: string, method: string) {
   scope();
   await ready;
   return catalog()
-    .filter((op) => op.operation === name && op.method === method && op.verified)
-    .sort((a, b) => b.at - a.at)[0];
+    .filter(
+      (op) =>
+        op.operation === name &&
+        op.method === method &&
+        (op.verified || (method === 'GET' && op.source === 'network')),
+    )
+    .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
 }
 export function invalidateOperation(name: string, id: string) {
   scope();
