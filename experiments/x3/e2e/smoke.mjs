@@ -32,6 +32,11 @@ try {
       await launch.click();
       await page.getByRole('dialog').waitFor();
       await page.getByRole('tab', { name: 'Debug' }).click();
+      assert.equal(
+        await page.getByRole('dialog').isVisible(),
+        true,
+        'Debug tab must not dismiss dialog',
+      );
       await page.getByRole('tab', { name: 'Ajustes' }).click();
       const toggle = page.getByRole('switch', { name: /Remove Grok/ });
       const initial = await toggle.isChecked();

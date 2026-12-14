@@ -87,7 +87,7 @@ function App({ initial }: { initial: Settings }) {
         ref={dialog}
         onClose={() => setHandle('')}
         onClick={(e) => {
-          if (e.target === dialog.current) dialog.current?.close();
+          if (e.nativeEvent.composedPath()[0] === dialog.current) dialog.current?.close();
         }}
       >
         <section>
