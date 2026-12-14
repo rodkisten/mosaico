@@ -224,32 +224,180 @@ export function ListPanel({
   const ids = filtered.flatMap((m) => (m.userId ? [m.userId] : []));
   return (
     <div className="xthree:flex xthree:flex-col xthree:gap-3 xthree:py-3">
-      {current ? <>
-        <button className="xthree:self-start xthree:rounded-full xthree:px-3 xthree:py-2" onClick={() => { setSelected(''); setChosen([]); setTarget(''); setError(''); }}>← Todas as listas</button>
-        <h3>{current.name || 'Lista ' + current.id}</h3>
-        <small>{members.filter(m => m.listId === selected).length} membros locais · {loaded.includes(selected) ? 'Sincronizada nesta sessão' : 'Cache local'}</small>
-        <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
-          <button className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50" disabled={busy} onClick={() => void refresh(selected)}>{busy ? 'Carregando…' : 'Buscar membros'}</button>
-          {timeline && <NativeAction href={videoTimeline(selected)}>▶ Vídeos</NativeAction>}
-          <NativeAction href={'/i/lists/' + selected + '/members'}>Abrir no X</NativeAction>
-        </div>
-        <input className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3" placeholder="Buscar nome ou @usuário" aria-label="Buscar membros" value={query} onChange={e => setQuery(e.target.value)} />
-        {copyEnabled && <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2"><button onClick={() => setChosen([...new Set([...chosen,...ids])])}>Selecionar visíveis</button><button onClick={() => setChosen([])}>Limpar seleção</button><small>{chosen.length} selecionados</small></div>}
-        {error && <div role="alert" className="x3-warning">{error}</div>}
-        {!filtered.length && <small>{busy ? 'Consultando GraphQL…' : 'Nenhum membro encontrado. Use Buscar membros ou abra a lista no X para captura local.'}</small>}
-        {filtered.map(m => <div className="xthree:flex xthree:items-center xthree:gap-3 xthree:border-b xthree:border-current/10 xthree:py-3" key={m.handle}>
-          {copyEnabled && m.userId && <input type="checkbox" aria-label={'Selecionar ' + m.handle} checked={chosen.includes(m.userId)} onChange={e => {const id=m.userId!;setChosen(old=>e.target.checked?[...new Set([...old,id])]:old.filter(x=>x!==id));}} />}
-          {m.avatar?.startsWith('https://pbs.twimg.com/') && <img className="xthree:size-10 xthree:rounded-full" src={m.avatar} alt="" loading="lazy" />}
-          <a href={'/'+m.handle}><strong>{m.name}</strong><small>@{m.handle}</small></a>
-        </div>)}
-        {copyEnabled && chosen.length > 0 && <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2"><select aria-label="Lista de destino" value={target} onChange={e=>setTarget(e.target.value)}><option value="">Escolher destino</option>{verified.filter(l=>l.id!==selected).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select><button className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50" disabled={busy||!target} onClick={()=>void copy()}>Copiar {chosen.length}</button>{!verified.length && <button disabled={busy} onClick={()=>void refresh()}>Confirmar listas de destino</button>}</div>}
-      </> : <>
-        <h3>Minhas listas <small>{lists.length} listas · {verified.length} confirmadas</small></h3>
-        <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2"><button className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50" disabled={busy} onClick={()=>void refresh()}>{busy?'Sincronizando…':'Sincronizar listas'}</button><NativeAction href="/i/lists">Abrir listas no X</NativeAction></div>
-        <input className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3" aria-label="Buscar listas" placeholder="Buscar lista…" value={listQuery} onChange={e=>setListQuery(e.target.value)} />
-        {error && <div role="alert" className="x3-warning">{error}</div>}
-        {lists.filter(l=>l.name.toLowerCase().includes(listQuery.trim().toLowerCase())).map(l=><button className="xthree:flex xthree:w-full xthree:items-center xthree:justify-between xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3 xthree:text-left" key={l.id} onClick={()=>{setSelected(l.id);setQuery('');setChosen([]);setTarget('');setError('');if(capture&&!loaded.includes(l.id))void refresh(l.id);}}><span><strong>{l.name||'Lista '+l.id}</strong><small>{members.filter(m=>m.listId===l.id).length} membros locais</small></span><span aria-hidden="true">›</span></button>)}
-      </>}
+      {current ? (
+        <>
+          <button
+            className="xthree:self-start xthree:rounded-full xthree:px-3 xthree:py-2"
+            onClick={() => {
+              setSelected('');
+              setChosen([]);
+              setTarget('');
+              setError('');
+            }}
+          >
+            ← Todas as listas
+          </button>
+          <h3>{current.name || 'Lista ' + current.id}</h3>
+          <small>
+            {members.filter((m) => m.listId === selected).length} membros locais ·{' '}
+            {loaded.includes(selected) ? 'Sincronizada nesta sessão' : 'Cache local'}
+          </small>
+          <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+            <button
+              className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+              disabled={busy}
+              onClick={() => void refresh(selected)}
+            >
+              {busy ? 'Carregando…' : 'Buscar membros'}
+            </button>
+            {timeline && <NativeAction href={videoTimeline(selected)}>▶ Vídeos</NativeAction>}
+            <NativeAction href={'/i/lists/' + selected + '/members'}>Abrir no X</NativeAction>
+          </div>
+          <input
+            className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+            placeholder="Buscar nome ou @usuário"
+            aria-label="Buscar membros"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {copyEnabled && (
+            <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+              <button onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
+                Selecionar visíveis
+              </button>
+              <button onClick={() => setChosen([])}>Limpar seleção</button>
+              <small>{chosen.length} selecionados</small>
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="x3-warning">
+              {error}
+            </div>
+          )}
+          {!filtered.length && (
+            <small>
+              {busy
+                ? 'Consultando GraphQL…'
+                : 'Nenhum membro encontrado. Use Buscar membros ou abra a lista no X para captura local.'}
+            </small>
+          )}
+          {filtered.map((m) => (
+            <div
+              className="xthree:flex xthree:items-center xthree:gap-3 xthree:border-b xthree:border-current/10 xthree:py-3"
+              key={m.handle}
+            >
+              {copyEnabled && m.userId && (
+                <input
+                  type="checkbox"
+                  aria-label={'Selecionar ' + m.handle}
+                  checked={chosen.includes(m.userId)}
+                  onChange={(e) => {
+                    const id = m.userId!;
+                    setChosen((old) =>
+                      e.target.checked ? [...new Set([...old, id])] : old.filter((x) => x !== id),
+                    );
+                  }}
+                />
+              )}
+              {m.avatar?.startsWith('https://pbs.twimg.com/') && (
+                <img
+                  className="xthree:size-10 xthree:rounded-full"
+                  src={m.avatar}
+                  alt=""
+                  loading="lazy"
+                />
+              )}
+              <a href={'/' + m.handle}>
+                <strong>{m.name}</strong>
+                <small>@{m.handle}</small>
+              </a>
+            </div>
+          ))}
+          {copyEnabled && chosen.length > 0 && (
+            <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+              <select
+                aria-label="Lista de destino"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                <option value="">Escolher destino</option>
+                {verified
+                  .filter((l) => l.id !== selected)
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+              <button
+                className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+                disabled={busy || !target}
+                onClick={() => void copy()}
+              >
+                Copiar {chosen.length}
+              </button>
+              {!verified.length && (
+                <button disabled={busy} onClick={() => void refresh()}>
+                  Confirmar listas de destino
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <h3>
+            Minhas listas{' '}
+            <small>
+              {lists.length} listas · {verified.length} confirmadas
+            </small>
+          </h3>
+          <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+            <button
+              className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+              disabled={busy}
+              onClick={() => void refresh()}
+            >
+              {busy ? 'Sincronizando…' : 'Sincronizar listas'}
+            </button>
+            <NativeAction href="/i/lists">Abrir listas no X</NativeAction>
+          </div>
+          <input
+            className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+            aria-label="Buscar listas"
+            placeholder="Buscar lista…"
+            value={listQuery}
+            onChange={(e) => setListQuery(e.target.value)}
+          />
+          {error && (
+            <div role="alert" className="x3-warning">
+              {error}
+            </div>
+          )}
+          {lists
+            .filter((l) => l.name.toLowerCase().includes(listQuery.trim().toLowerCase()))
+            .map((l) => (
+              <button
+                className="xthree:flex xthree:w-full xthree:items-center xthree:justify-between xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3 xthree:text-left"
+                key={l.id}
+                onClick={() => {
+                  setSelected(l.id);
+                  setQuery('');
+                  setChosen([]);
+                  setTarget('');
+                  setError('');
+                  if (capture && !loaded.includes(l.id)) void refresh(l.id);
+                }}
+              >
+                <span>
+                  <strong>{l.name || 'Lista ' + l.id}</strong>
+                  <small>{members.filter((m) => m.listId === l.id).length} membros locais</small>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+            ))}
+        </>
+      )}
     </div>
   );
 }
