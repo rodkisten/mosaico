@@ -11,6 +11,7 @@ export type Operation = {
   verified: boolean;
 };
 const entries = new Map<string, Operation>();
+const MAX_OPERATION_AGE_MS = 24 * 60 * 60 * 1000;
 let account = '';
 let ready: Promise<void> = Promise.resolve();
 let dirty = false;
@@ -50,15 +51,19 @@ export function catalog() {
 }
 export async function resolveOperation(name: string, method: string) {
   scope();
+  const owner = account;
   await ready;
+  if (!owner || owner !== accountId() || owner !== account) return undefined;
+  const cutoff = Date.now() - MAX_OPERATION_AGE_MS;
   return catalog()
     .filter(
       (op) =>
+        op.at >= cutoff &&
         op.operation === name &&
         op.method === method &&
         (op.verified || (method === 'GET' && op.source === 'network')),
     )
-    .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
+    .sort((a, b) => b.at - a.at || Number(b.verified) - Number(a.verified))[0];
 }
 export function invalidateOperation(name: string, id: string) {
   scope();
