@@ -20,7 +20,7 @@ export const Route = createRootRoute({
 
 function Root() {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className="dark">
       <head>
         <HeadContent />
       </head>

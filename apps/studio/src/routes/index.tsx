@@ -2,23 +2,39 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { renderServerComponent } from "@tanstack/react-start/rsc";
 import { Overview } from "../overview";
-import { Counter } from "../counter";
+import { StudioShell } from "../studio-shell";
+
+const sections = ["home", "lists", "profiles", "recent", "collections", "settings"] as const;
+const platforms = ["all", "x", "instagram"] as const;
+
+function validateSearch(raw: Record<string, unknown>) {
+  return {
+    section: sections.find((value) => value === raw.section) ?? "home",
+    platform: platforms.find((value) => value === raw.platform) ?? "all",
+    q: typeof raw.q === "string" ? raw.q : "",
+  };
+}
 
 const getOverview = createServerFn({ method: "GET" }).handler(async () => ({
   overview: await renderServerComponent(<Overview />),
 }));
 
 export const Route = createFileRoute("/")({
+  validateSearch,
   loader: () => getOverview(),
   component: Home,
 });
 
 function Home() {
   const { overview } = Route.useLoaderData();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-12">
+    <StudioShell
+      search={search}
+      onChange={(patch) => void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true })}
+    >
       {overview}
-      <Counter />
-    </main>
+    </StudioShell>
   );
 }
