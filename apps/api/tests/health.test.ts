@@ -25,6 +25,8 @@ describe("health", () => {
     expect(await res.text()).not.toContain("private diagnostic");
   });
   it("rejects unknown routes", async () => {
-    expect((await app.request("/v1/preferences", {}, bindings())).status).toBe(404);
+    expect((await app.request("/v1/preferences", {}, bindings())).status).toBe(
+      404,
+    );
   });
 });

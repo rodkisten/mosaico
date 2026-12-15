@@ -11,7 +11,12 @@ app.get("/health", async (c) => {
   if (!env.success) return c.json({ status: "unavailable" }, 503);
   try {
     await c.env.DB.prepare("SELECT 1").first();
-    return c.json({ service: "mosaico", environment: env.data, status: "ok", database: "ok" });
+    return c.json({
+      service: "mosaico",
+      environment: env.data,
+      status: "ok",
+      database: "ok",
+    });
   } catch {
     return c.json({ service: "mosaico", status: "unavailable" }, 503);
   }

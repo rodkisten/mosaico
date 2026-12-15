@@ -6,10 +6,11 @@
     "test": "pnpm --filter @rodkisten/mosaico-api test",
     "build": "pnpm --filter @rodkisten/mosaico-api build",
     "lint": "oxlint apps",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check ."
+    "format": "oxfmt -c oxfmt.config.mjs .",
+    "format:check": "oxfmt -c oxfmt.config.mjs --check ."
   },
   "devDependencies": {
+    "@rodkisten/code-standards": "0.8.1",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0"
   },
