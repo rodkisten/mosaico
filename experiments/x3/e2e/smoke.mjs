@@ -31,7 +31,15 @@ try {
       for (const name of ['Busca', 'Listas', 'Debug', 'Ajustes', 'Debug']) {
         const tab = page.getByRole('tab', { name, exact: true });
         await tab.click();
-        assert.equal(await tab.getAttribute('aria-selected'), 'true');
+        const state = await page.getByTestId('x3-dialog').evaluate(el => ({
+          open: el.open,
+          tabs: Array.from(el.querySelectorAll('[role=tab]'), t => ({
+            name: t.textContent?.trim(),
+            selected: t.getAttribute('aria-selected'),
+          })),
+        }));
+        assert.equal(state.open, true, JSON.stringify({ viewport, name, state }));
+        assert.equal(await tab.getAttribute('aria-selected', { timeout: 3000 }), 'true', JSON.stringify(state));
         assert.equal(await page.getByTestId('x3-dialog').isVisible(), true);
       }
       assert.equal(
@@ -46,6 +54,9 @@ try {
       assert.equal(await toggle.isChecked(), !initial);
       await page.getByRole('button', { name: 'Close', exact: true }).click();
       assert.equal(await page.getByRole('dialog').isVisible(), false);
+      await launch.click();
+      await page.mouse.click(5, 5);
+      assert.equal(await page.getByTestId('x3-dialog').isVisible(), false, 'Backdrop must dismiss dialog');
       await launch.click();
       await page.keyboard.press('Escape');
       assert.equal(await page.getByTestId('x3-dialog').isVisible(), false);
