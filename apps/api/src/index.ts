@@ -1,23 +1,23 @@
-import { Hono } from 'hono';
-import { z } from 'zod';
+import { Hono } from "hono";
+import { z } from "zod";
 
 type Bindings = { DB: D1Database; ENVIRONMENT: string };
 const app = new Hono<{ Bindings: Bindings }>();
-const environment = z.enum(['production', 'development']);
+const environment = z.enum(["production", "development"]);
 
-app.get('/health', async (c) => {
-  c.header('Cache-Control', 'no-store');
+app.get("/health", async (c) => {
+  c.header("Cache-Control", "no-store");
   const env = environment.safeParse(c.env.ENVIRONMENT);
-  if (!env.success) return c.json({ status: 'unavailable' }, 503);
+  if (!env.success) return c.json({ status: "unavailable" }, 503);
   try {
-    await c.env.DB.prepare('SELECT 1').first();
-    return c.json({ service: 'mosaico', environment: env.data, status: 'ok', database: 'ok' });
+    await c.env.DB.prepare("SELECT 1").first();
+    return c.json({ service: "mosaico", environment: env.data, status: "ok", database: "ok" });
   } catch {
-    return c.json({ service: 'mosaico', status: 'unavailable' }, 503);
+    return c.json({ service: "mosaico", status: "unavailable" }, 503);
   }
 });
 
-app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
-app.onError((_error, c) => c.json({ error: { code: 'INTERNAL_ERROR' } }, 500));
+app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
+app.onError((_error, c) => c.json({ error: { code: "INTERNAL_ERROR" } }, 500));
 
 export default app;
