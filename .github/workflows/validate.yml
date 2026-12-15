@@ -28,8 +28,8 @@ jobs:
           install: "true"
           script: |
             set -euo pipefail
+            pnpm build
             pnpm lint
             pnpm format:check
             pnpm typecheck
             pnpm test
-            pnpm build
