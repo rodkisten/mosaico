@@ -1,0 +1,44 @@
+{
+  "name": "mosaico",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "mosaico.migos.club",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mosaico-db",
+      "database_id": "642792cd-f2f4-4833-9370-21417db0844f"
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "env": {
+    "dev": {
+      "name": "mosaico-dev",
+      "workers_dev": false,
+      "routes": [
+        {
+          "pattern": "dev.mosaico.migos.club",
+          "custom_domain": true
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "mosaico-db-dev",
+          "database_id": "37d249aa-fb44-4f06-bc96-7d043839bb68"
+        }
+      ],
+      "vars": {
+        "ENVIRONMENT": "development"
+      }
+    }
+  }
+}

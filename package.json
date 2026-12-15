@@ -1,0 +1,10 @@
+{
+  "name": "mosaico",
+  "private": true,
+  "packageManager": "pnpm@12.0.0",
+  "scripts": {
+    "typecheck": "pnpm --filter @rodkisten/mosaico-api typecheck",
+    "test": "pnpm --filter @rodkisten/mosaico-api test",
+    "build": "pnpm --filter @rodkisten/mosaico-api build"
+  }
+}
