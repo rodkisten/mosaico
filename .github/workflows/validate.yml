@@ -1,0 +1,34 @@
+name: "🧩 Mosaico · Validate"
+run-name: "🧩 Mosaico · ${{ github.ref_name }} · ${{ github.event_name }}"
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: mosaico-validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate workspace
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
+        with:
+          node-version: '24'
+          package-manager: pnpm
+          package-manager-version: '12.0.0'
+          install: 'true'
+          install-args: --frozen-lockfile
+          script: |
+            set -euo pipefail
+            pnpm typecheck
+            pnpm test
+            pnpm build
