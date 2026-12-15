@@ -6,6 +6,7 @@ import rsc from "@vitejs/plugin-rsc";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  preview: { allowedHosts: ["machine-4173.migos.club"] },
   plugins: [
     tailwind(),
     cloudflare({
