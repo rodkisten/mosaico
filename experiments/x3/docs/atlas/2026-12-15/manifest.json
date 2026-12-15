@@ -1,0 +1,134 @@
+{
+  "README.md": {
+    "bytes": 2578,
+    "sha256": "38e9a7d8253c0cea8d7ff52758faf70e3099672f0ec6afd457790f8879a2372c"
+  },
+  "collector-original.mjs": {
+    "bytes": 7709,
+    "sha256": "483d8fde28fcafae9ef145ac96471d1292393166c044a8e8683d133192e02bac"
+  },
+  "contracts/AudienceMenuCommunitiesQuery.GET.LN1_2kNl4elvVxLqEERgFw.json": {
+    "bytes": 478,
+    "sha256": "9f994bf85d0185aa3253867013d57ec6dca30cd7c9cf47190ef925ed098ddf6e"
+  },
+  "contracts/HomeLatestTimelineQuery.POST.CVZvhREi2oL7lz6SZLrg-w.json": {
+    "bytes": 654260,
+    "sha256": "253187c3548b3d28ab48638490f0f8bb7122065cb233da9ce22354e3b08f27b6"
+  },
+  "contracts/NotificationsTimeline.GET.BL1jLAvsL_XFJa4JB7dTPw.json": {
+    "bytes": 317342,
+    "sha256": "3e9a97c4d82cec37bc8b0267cf4f487623aa8ac32a70c2f267eab256ff60bea4"
+  },
+  "contracts/SearchByRawQuery.GET.JKJbDfeFWFa_bF1tWC3lag.json": {
+    "bytes": 2752297,
+    "sha256": "10188bb77d5f90f74e29bb41ca7f9da851e1d15aaa3d167e1af1929429f0ebc4"
+  },
+  "contracts/TweetDetail.GET.ihAVwY06tGsCRvmznoGmLQ.json": {
+    "bytes": 342894,
+    "sha256": "3dbb3d4175b2413c2b0b6f7c6788d1f4bac392c62c7697bd6aa9d5c7c29b8fb4"
+  },
+  "contracts/UserByScreenName.GET.sKznjHvU34kb0N4nUs6PHw.json": {
+    "bytes": 36608,
+    "sha256": "1dad1b0fa460390ad6b6ff5b995ed34af6326ea2ef097df24c1d75633756a7a4"
+  },
+  "contracts/UserOriginalsTimeline.GET._zdBsNGUEaJro8iltDOEaQ.json": {
+    "bytes": 90314,
+    "sha256": "85fa9eca3b85fc12f0fedb53e11b29dd9e341b6413766cfbacad5f8d5aed35ff"
+  },
+  "contracts/UserSportsProfile.GET.2JTQ4N9GAl5P0eMTR9TD5Q.json": {
+    "bytes": 804,
+    "sha256": "d3795c3cc73399ca22213bf2ae82fdb2bc66e5ab7ab274bb161f6157c8957b46"
+  },
+  "contracts/UserVideoTimeline.GET.bo6YxvqIVVLkicR98OrFRQ.json": {
+    "bytes": 25016,
+    "sha256": "99c68caeb2ed46c1d4d2aecf170dd73837c69728464140ccd97be7635cf6ce7b"
+  },
+  "contracts/earlyActiveUserRequestQuery.GET.eF_trhdiASWp7e54EDSldQ.json": {
+    "bytes": 442,
+    "sha256": "cccfd14ba1690e19f56a80cf810bc2038c39186bdc49478bb812bf4f900ff9b3"
+  },
+  "contracts/exploreSidebarQuery.GET.4OA5wg0cfvX7vRLuOXC_-g.json": {
+    "bytes": 5625,
+    "sha256": "63c56eb7aa4b5ea9324838da3d7e62ed15b76229149bfecbbe374a15c9d188b2"
+  },
+  "contracts/fetchNotificationBadgeCountsQuery.GET.44jSdcLLVhIoTe3bkLZ_zA.json": {
+    "bytes": 917,
+    "sha256": "7b4f78e631129f256127f30f521a40554fc534c54fed8e11f3488f9ad17fe8c3"
+  },
+  "contracts/followersQuery.GET.77o2oeiwNucDwK9os3ZLpQ.json": {
+    "bytes": 16643,
+    "sha256": "2a208eedc688ff4d9cc3a1336c333d3c80a500d860a45a9d331e1af4ec0f8bbb"
+  },
+  "contracts/followingQuery.GET.WPEcyBXb9nEz2OZGoDPsyg.json": {
+    "bytes": 40494,
+    "sha256": "7f554478e358beb71c300a76b0a5a47ebcb789703d876ccb31d3019371c56b80"
+  },
+  "contracts/genericTimelineQuery.GET.v0qVfRKbIqAlVUTpG51lZw.json": {
+    "bytes": 2227,
+    "sha256": "bc4aefe80ebb91060956051dc02c4751d3b5562ee53018a59c3c099cbd43a4a5"
+  },
+  "contracts/grokTabEducationQuery.GET.4fWOBmgRzCRVRSQqYTtB0Q.json": {
+    "bytes": 579,
+    "sha256": "02ad5608ca0c12384083a05a4570f973fc6dc3740dd65f13f6f5b5526977e9b6"
+  },
+  "contracts/listHoverCardBodyQuery.GET.ZNHGabnYFBwMOfJjp6inGw.json": {
+    "bytes": 1746,
+    "sha256": "16abb144d05b30673b81403706f0716e266eb4d4a4aa5e3950188e6c8ef085c1"
+  },
+  "contracts/listMembersQuery.GET.i07GYJnR1Rf4ZX1ApgXZpw.json": {
+    "bytes": 167709,
+    "sha256": "d3425fdb0608920996a47f3cb21dbd5f4c7c3a6255a39d9fb2dadd38aa8fcae1"
+  },
+  "contracts/listSubscribersQuery.GET.BqgsYDQ6__khkiw3depJzw.json": {
+    "bytes": 26243,
+    "sha256": "3bf8a4d214fdc108dc0105a7e95d8284e2cd3f779663a95ddabf6bd5392794c9"
+  },
+  "contracts/listsManagementQuery.GET.3WXu0Ab7894Hzi_RxXKNvg.json": {
+    "bytes": 19875,
+    "sha256": "3dc4fc2fb9355b328e4a201674b8d27107fc5f95bdf7764500907f4bd4f5b7ad"
+  },
+  "contracts/relevantPeopleSidebarUsersQuery.GET.GSXo-ojuDLWw-y4Q9SEicQ.json": {
+    "bytes": 7316,
+    "sha256": "2204302a03137452d02683563da04d13e5b2daee162a5e4e5d2de0896bad0171"
+  },
+  "contracts/sportsRailScoresFollowsQuery.GET.mCx0DCAbLUpUa-1C2RIl8A.json": {
+    "bytes": 1062,
+    "sha256": "b38a5a847f5a0d02b74acecd8c682cdc08b21bf1f66fe49427ae2c73218595fe"
+  },
+  "contracts/threadSidebarUsersQuery.GET.L9b1ZxcR413MGhS1PeTZ6Q.json": {
+    "bytes": 1445,
+    "sha256": "df36f64776e4eed0dd323e435bb6ab31efd8d8f4e2de04dc4061f9c8a52bf25b"
+  },
+  "contracts/usePremiumPaywallOnLoadMutation.POST.r9rnGJU8tm-ScpuvCr7cLw.json": {
+    "bytes": 683,
+    "sha256": "7cfb6f5190c1524cdaf26989baa604e5680fec109fe828a15e73a8ec0f50624d"
+  },
+  "contracts/useReportNotificationsSeenMutation.POST.qjVBYvf1WsIVu0SsR3jW_Q.json": {
+    "bytes": 556,
+    "sha256": "4ec234913e0e3819aac0a2354634d5b2b7f0437c098eae8d753f05b1047907f6"
+  },
+  "contracts/userHoverCardBodyQuery.GET.N4LoBm43gYyNF0YDrzNL9Q.json": {
+    "bytes": 11879,
+    "sha256": "ad739a0ae7cf6909fad8241c5004b2850aa644965e2d7e5a4761085229203285"
+  },
+  "contracts/videoPreferencesQuery.GET.L01JfkMNREhjO68QT8uhkA.json": {
+    "bytes": 450,
+    "sha256": "a5cb76eef226692d926e426f54384e7ffb6a1dd4616d64695511cf2b4a5ab405"
+  },
+  "contracts/whoToFollowListQuery.GET.veV1d9uUf_g0PZeS3oQ06A.json": {
+    "bytes": 15070,
+    "sha256": "e5f44b74b064cc40001b176f3b520ac549cb99b41c3eba388899bb643d50c298"
+  },
+  "fields.json": {
+    "bytes": 453494,
+    "sha256": "f167ffa60f9a85cccc42b48214886b99ffd40fcbdde37b52dd8f76c19bfebdc5"
+  },
+  "operations.json": {
+    "bytes": 35495,
+    "sha256": "9f3ec4a36d4d5b93b231fd4e28530e63a9a757b9f65e252762684fc1713a207f"
+  },
+  "snapshot.json": {
+    "bytes": 4912145,
+    "sha256": "b869958a740c74a09666592e011079a2c3d3a615011850775c70ff5436344b20"
+  }
+}

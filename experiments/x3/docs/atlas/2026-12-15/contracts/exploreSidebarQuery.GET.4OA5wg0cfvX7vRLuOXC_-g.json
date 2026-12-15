@@ -1,0 +1,157 @@
+{
+  "operation": "exploreSidebarQuery",
+  "queryId": "4OA5wg0cfvX7vRLuOXC_-g",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/4OA5wg0cfvX7vRLuOXC_-g/exploreSidebarQuery",
+  "statuses": {
+    "200": 7,
+    "429": 38
+  },
+  "variables": {
+    "trendCount": "number",
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+    "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+    "__relay_internal__pv__composerv2enabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "TimelineClearCache",
+      "TimelineTerminateTimeline",
+      "TimelineAddEntries",
+      "TimelineTimelineModule",
+      "TimelineTimelineItem",
+      "TimelineTrend",
+      "TimelineTimelineCursor"
+    ],
+    "direction": [
+      "Bottom"
+    ],
+    "cursor_type": [
+      "Top"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "explore_sidebar": {
+          "id": "string",
+          "timeline": {
+            "id": "string",
+            "instructions": [
+              {
+                "__typename": "string"
+              },
+              {
+                "__typename": "string",
+                "direction": "string"
+              },
+              {
+                "__typename": "string",
+                "entries": [
+                  {
+                    "content": {
+                      "__typename": "string",
+                      "client_event_info": {
+                        "component": "string"
+                      },
+                      "display_type": "string",
+                      "footer": {
+                        "display_type": "string",
+                        "landing_url": {
+                          "url": "string",
+                          "url_type": "string"
+                        },
+                        "text": "string"
+                      },
+                      "header": {
+                        "text": "string"
+                      },
+                      "items": [
+                        {
+                          "entry_id": "string",
+                          "item": {
+                            "__typename": "string",
+                            "client_event_info": {
+                              "component": "string",
+                              "details": {
+                                "timelines_details": {
+                                  "controller_data": "string"
+                                }
+                              },
+                              "element": "string"
+                            },
+                            "feedback_info": {
+                              "client_event_info": {
+                                "action": "string",
+                                "component": "string",
+                                "element": "string"
+                              },
+                              "feedback_keys": [
+                                "string"
+                              ],
+                              "feedback_metadata": "string"
+                            },
+                            "itemContent": {
+                              "__isTimelineTimelineItemContent": "string",
+                              "__typename": "string",
+                              "name": "string",
+                              "trend_metadata": {
+                                "domain_context": "string"
+                              },
+                              "url": {
+                                "url": "string",
+                                "url_type": "string",
+                                "urt_endpoint_options": {}
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "entry_id": "string",
+                    "sort_index": "string"
+                  },
+                  {
+                    "content": {
+                      "__typename": "string",
+                      "cursor_type": "string",
+                      "value": "string"
+                    },
+                    "entry_id": "string",
+                    "sort_index": "string"
+                  }
+                ]
+              }
+            ],
+            "response_objects": {
+              "feedback_actions": [
+                {
+                  "key": "string",
+                  "value": {
+                    "confirmation": "string",
+                    "feedback_type": "string",
+                    "feedback_url": "string",
+                    "has_undo_action": "boolean",
+                    "prompt": "string"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "requests": 45,
+  "unavailable": 37
+}

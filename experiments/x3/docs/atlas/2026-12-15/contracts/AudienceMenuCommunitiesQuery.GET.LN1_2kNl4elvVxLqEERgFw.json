@@ -1,0 +1,24 @@
+{
+  "operation": "AudienceMenuCommunitiesQuery",
+  "queryId": "LN1_2kNl4elvVxLqEERgFw",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/LN1_2kNl4elvVxLqEERgFw/AudienceMenuCommunitiesQuery",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {},
+  "features": {},
+  "enums": {},
+  "contracts": [
+    {
+      "data": {
+        "viewer_v2": {
+          "has_community_memberships": "boolean"
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

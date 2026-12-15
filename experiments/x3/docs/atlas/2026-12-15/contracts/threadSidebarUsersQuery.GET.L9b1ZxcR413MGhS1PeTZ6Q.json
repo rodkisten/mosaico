@@ -1,0 +1,60 @@
+{
+  "operation": "threadSidebarUsersQuery",
+  "queryId": "L9b1ZxcR413MGhS1PeTZ6Q",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/L9b1ZxcR413MGhS1PeTZ6Q/threadSidebarUsersQuery",
+  "statuses": {
+    "200": 7,
+    "429": 37
+  },
+  "variables": {
+    "participantRestIds": [],
+    "socialProofRestIds": [
+      "string"
+    ],
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "participants": [],
+        "socialProof": [
+          {
+            "id": "string",
+            "result": {
+              "__typename": "string",
+              "avatar": {
+                "image_url": "string"
+              },
+              "core": {
+                "name": "string",
+                "screen_name": "string"
+              },
+              "id": "string",
+              "identity_profile_labels_highlighted_label": {},
+              "privacy": {
+                "protected": "boolean"
+              },
+              "profile_image_outline": "string",
+              "profile_image_shape": "string",
+              "rest_id": "string",
+              "super_followed_by": "boolean",
+              "verification": {
+                "is_blue_verified": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "requests": 44,
+  "unavailable": 36
+}

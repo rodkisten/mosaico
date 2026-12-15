@@ -1,0 +1,51 @@
+{
+  "operation": "sportsRailScoresFollowsQuery",
+  "queryId": "mCx0DCAbLUpUa-1C2RIl8A",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/mCx0DCAbLUpUa-1C2RIl8A/sportsRailScoresFollowsQuery",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {
+    "with_nfl": true,
+    "with_mlb": true,
+    "with_nba": true,
+    "with_nhl": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "viewer_v2": {
+          "user_results": {
+            "id": "string",
+            "result": {
+              "__typename": "string",
+              "id": "string",
+              "mlb": {
+                "is_following": "boolean"
+              },
+              "nba": {
+                "is_following": "boolean"
+              },
+              "nfl": {
+                "is_following": "boolean"
+              },
+              "nhl": {
+                "is_following": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

@@ -1,0 +1,464 @@
+{
+  "operation": "whoToFollowListQuery",
+  "queryId": "veV1d9uUf_g0PZeS3oQ06A",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/veV1d9uUf_g0PZeS3oQ06A/whoToFollowListQuery",
+  "statuses": {
+    "200": 8,
+    "429": 33
+  },
+  "variables": {
+    "profileUserId": "string",
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "sidebar_user_recommendations": [
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean"
+                }
+              }
+            }
+          },
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean",
+                  "verified_type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "sidebar_user_recommendations": [
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean",
+                  "verified_type": "string"
+                }
+              }
+            }
+          },
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean"
+                }
+              }
+            }
+          },
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {
+                  "label": {
+                    "badge": {
+                      "url": "string"
+                    },
+                    "description": "string",
+                    "url": {
+                      "url": "string"
+                    },
+                    "user_label_display_type": "string",
+                    "user_label_type": "string"
+                  }
+                },
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean",
+                  "verified_type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "sidebar_user_recommendations": [
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "sidebar_user_recommendations": [
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {
+                  "label": {
+                    "badge": {
+                      "url": "string"
+                    },
+                    "description": "string",
+                    "url": {
+                      "url": "string"
+                    },
+                    "user_label_display_type": "string",
+                    "user_label_type": "string"
+                  }
+                },
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean",
+                  "verified_type": "string"
+                }
+              }
+            }
+          },
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "sidebar_user_recommendations": [
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean",
+                  "verified_type": "string"
+                }
+              }
+            }
+          },
+          {
+            "token": "string",
+            "user_results": {
+              "id": "string",
+              "result": {
+                "__typename": "string",
+                "avatar": {
+                  "image_url": "string"
+                },
+                "core": {
+                  "name": "string",
+                  "screen_name": "string"
+                },
+                "follow_request_sent": "boolean",
+                "id": "string",
+                "identity_profile_labels_highlighted_label": {},
+                "is_followed_by": "boolean",
+                "is_following": "boolean",
+                "privacy": {
+                  "protected": "boolean"
+                },
+                "profile_image_shape": "string",
+                "relationship_perspectives": {
+                  "blocking": "boolean",
+                  "followed_by": "boolean",
+                  "following": "boolean",
+                  "muting": "boolean"
+                },
+                "rest_id": "string",
+                "super_follow_eligible": "boolean",
+                "super_followed_by": "boolean",
+                "super_following": "boolean",
+                "verification": {
+                  "is_blue_verified": "boolean"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "requests": 41,
+  "unavailable": 32
+}
