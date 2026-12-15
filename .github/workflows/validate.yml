@@ -26,7 +26,6 @@ jobs:
           package-manager: pnpm
           package-manager-version: '12.0.0'
           install: 'true'
-          install-args: --frozen-lockfile
           script: |
             set -euo pipefail
             pnpm typecheck
