@@ -36,18 +36,18 @@ flowchart TD
 
 ## Capabilities
 
-| Module | Planned scope |
-|---|---|
-| Preferences | Per-account toggles, themes, filters, runtime settings |
-| X3 | Native lists, members, quick add, saved searches, native video filters, UI enhancements |
-| Instagram | Existing Manager capabilities, collections, saved media and profile organization, subject to source inventory |
-| Profiles | Stable platform IDs, usernames, avatars, tags and recent visits |
-| Collections | Private cross-platform collections of references to posts and profiles |
-| Search | Global search, removable filter pills, saved queries and URL-backed state |
-| Sync | Offline-first Dexie, persistent outbox, incremental cursors, idempotency, revisions and conflict handling |
-| Studio | Mobile-first dashboard, account switcher, list and collection management, import/export and device management |
-| Inspector | Sanitized operation metadata, query IDs, selector diagnostics and runtime health |
-| Releases | Versioned userscript builds, changelogs and backward-compatible update URLs |
+| Module      | Planned scope                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| Preferences | Per-account toggles, themes, filters, runtime settings                                                        |
+| X3          | Native lists, members, quick add, saved searches, native video filters, UI enhancements                       |
+| Instagram   | Existing Manager capabilities, collections, saved media and profile organization, subject to source inventory |
+| Profiles    | Stable platform IDs, usernames, avatars, tags and recent visits                                               |
+| Collections | Private cross-platform collections of references to posts and profiles                                        |
+| Search      | Global search, removable filter pills, saved queries and URL-backed state                                     |
+| Sync        | Offline-first Dexie, persistent outbox, incremental cursors, idempotency, revisions and conflict handling     |
+| Studio      | Mobile-first dashboard, account switcher, list and collection management, import/export and device management |
+| Inspector   | Sanitized operation metadata, query IDs, selector diagnostics and runtime health                              |
+| Releases    | Versioned userscript builds, changelogs and backward-compatible update URLs                                   |
 
 ## Stack
 
@@ -79,24 +79,24 @@ assets/
 
 ## Infrastructure
 
-| Environment | Worker | Database | URL |
-|---|---|---|---|
-| Production | mosaico | mosaico-db | https://mosaico.migos.club |
+| Environment | Worker      | Database       | URL                            |
+| ----------- | ----------- | -------------- | ------------------------------ |
+| Production  | mosaico     | mosaico-db     | https://mosaico.migos.club     |
 | Development | mosaico-dev | mosaico-db-dev | https://dev.mosaico.migos.club |
 
 One Worker per environment serves API and Studio assets. No KV, R2, Queues or Durable Objects until a concrete requirement justifies them.
 
 ## Ecosystem
 
-| Project | Planned integration |
-|---|---|
-| Orb | Build, deploy, CI and VPS validation |
-| Rustrak | Privacy-safe errors, release metadata and diagnostics |
-| Imagor | Authorized avatar and thumbnail processing |
-| Vinyl | Visual atmosphere and palette integration |
-| Jardim | Explicitly selected collection and post references |
-| Telegram Relay | Opt-in sharing, if supported by existing Manager |
-| Mosaico MCP | Scoped, authenticated access to personal data |
+| Project        | Planned integration                                   |
+| -------------- | ----------------------------------------------------- |
+| Orb            | Build, deploy, CI and VPS validation                  |
+| Rustrak        | Privacy-safe errors, release metadata and diagnostics |
+| Imagor         | Authorized avatar and thumbnail processing            |
+| Vinyl          | Visual atmosphere and palette integration             |
+| Jardim         | Explicitly selected collection and post references    |
+| Telegram Relay | Opt-in sharing, if supported by existing Manager      |
+| Mosaico MCP    | Scoped, authenticated access to personal data         |
 
 ## Security and data ownership
 

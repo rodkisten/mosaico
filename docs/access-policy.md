@@ -3,6 +3,7 @@
 Owner decision, 2026-12-15: the source repository remains public. Studio is protected by Cloudflare Access. Capture and sync API routes are reachable without interactive Access login; this is not authorization to expose private data anonymously.
 
 Proposed route boundaries (implementation pending):
+
 - `/health`: anonymous, minimal readiness only.
 - `/api/v1/capture/*` and `/api/v1/sync/*`: device credentials, account isolation, scoped authorization, rate limits and redacted logs. No interactive Access challenge.
 - Studio and administrative routes: Cloudflare Access with server-side identity verification and application authorization.
