@@ -103,7 +103,12 @@ function App({ initial }: { initial: Settings }) {
           backdropPress.current = false;
           if (!startedOnBackdrop || e.target !== e.currentTarget) return;
           const r = e.currentTarget.getBoundingClientRect();
-          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
             e.currentTarget.close();
         }}
         onClose={() => setHandle('')}
