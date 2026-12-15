@@ -1,4 +1,9 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  HeadContent,
+  Outlet,
+  Scripts,
+} from "@tanstack/react-router";
 import "../app.css";
 
 export const Route = createRootRoute({
@@ -16,7 +21,9 @@ export const Route = createRootRoute({
 function Root() {
   return (
     <html lang="pt-BR">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body className="min-h-dvh bg-zinc-950 text-zinc-100">
         <Outlet />
         <Scripts />

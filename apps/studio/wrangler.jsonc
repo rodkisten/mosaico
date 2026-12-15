@@ -4,10 +4,8 @@
   "compatibility_date": "2026-12-15",
   "workers_dev": false,
   "preview_urls": false,
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
-    "enabled": true
-  }
+    "enabled": true,
+  },
 }

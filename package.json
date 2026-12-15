@@ -2,12 +2,14 @@
   "name": "mosaico",
   "private": true,
   "scripts": {
-    "typecheck": "pnpm --filter @rodkisten/mosaico-api typecheck",
-    "test": "pnpm --filter @rodkisten/mosaico-api test",
-    "build": "pnpm --filter @rodkisten/mosaico-api build",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "build": "pnpm -r --if-present run build",
     "lint": "oxlint apps",
     "format": "oxfmt -c oxfmt.config.mjs .",
-    "format:check": "oxfmt -c oxfmt.config.mjs --check ."
+    "format:check": "oxfmt -c oxfmt.config.mjs --check .",
+    "dev:studio": "pnpm --filter @rodkisten/mosaico-studio dev",
+    "dev:api": "pnpm --filter @rodkisten/mosaico-api dev"
   },
   "devDependencies": {
     "@rodkisten/code-standards": "0.8.1",

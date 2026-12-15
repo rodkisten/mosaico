@@ -9,21 +9,22 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tanstack/react-start": "1.170.1",
     "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-rsc": "0.5.41",
-    "@vitejs/plugin-react": "6.3.1",
-    "vite": "8.3.8",
-    "typescript": "7.0.2",
+    "@cloudflare/vite-plugin": "1.23.1",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.0.0",
     "@types/react": "19.2.13",
     "@types/react-dom": "19.3.0",
-    "@cloudflare/vite-plugin": "2.0.3",
-    "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-rsc": "0.5.41",
     "tailwindcss": "^4.1.0",
-    "@tailwindcss/vite": "^4.1.0"
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "wrangler": "4.173.1"
   }
 }
