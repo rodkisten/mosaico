@@ -37,6 +37,7 @@ function App({ initial }: { initial: Settings }) {
   const [recent, setRecent] = bind('recent-add');
   const [handle, setHandle] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const backdropPress = useRef(false);
   useEffect(() => {
     let frame = 0;
     const run = () => {
@@ -91,17 +92,19 @@ function App({ initial }: { initial: Settings }) {
       <dialog
         data-testid="x3-dialog"
         ref={dialog}
+        onPointerDown={(e) => {
+          backdropPress.current = e.target === e.currentTarget;
+        }}
+        onPointerCancel={() => {
+          backdropPress.current = false;
+        }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) {
-            const r = e.currentTarget.getBoundingClientRect();
-            if (
-              e.clientX < r.left ||
-              e.clientX > r.right ||
-              e.clientY < r.top ||
-              e.clientY > r.bottom
-            )
-              e.currentTarget.close();
-          }
+          const startedOnBackdrop = backdropPress.current;
+          backdropPress.current = false;
+          if (!startedOnBackdrop || e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+            e.currentTarget.close();
         }}
         onClose={() => setHandle('')}
       >
