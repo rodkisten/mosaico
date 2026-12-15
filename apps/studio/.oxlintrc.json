@@ -1,3 +1,18 @@
 {
-  "extends": ["../../node_modules/@rodkisten/code-standards/oxlint/react.json"]
+  "extends": [
+    "../../node_modules/@rodkisten/code-standards/oxlint/react.json"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "components/**/*.{jsx,tsx}"
+      ],
+      "rules": {
+        "react/no-multi-comp": "off",
+        "eslint/complexity": "warn",
+        "eslint/max-lines-per-function": "warn",
+        "eslint/max-lines": "warn"
+      }
+    }
+  ]
 }

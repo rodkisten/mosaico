@@ -318,7 +318,9 @@ export default function SwipeRow({
     setOpen(target === D);
     settle(target, v);
   };
-  live.current = { move, up };
+  useLayoutEffect(() => {
+    live.current = { move, up };
+  });
 
   const act = (a, e) => {
     if (phase !== "idle") return;

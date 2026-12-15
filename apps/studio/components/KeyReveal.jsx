@@ -38,6 +38,12 @@ export default function KeyReveal({
   const pointer = useRef(null);
   const copies = useRef({ serial: 0 });
   const locked = disabled || !value;
+  const [previous, setPrevious] = useState({ value, mode, locked });
+  if (previous.value !== value || previous.mode !== mode || previous.locked !== locked) {
+    setPrevious({ value, mode, locked });
+    setExposed(null);
+    setMessage("");
+  }
   const visible = exposed === value && !locked;
   const hide = () => {
     key.current = null;
@@ -45,8 +51,8 @@ export default function KeyReveal({
     setExposed(null);
   };
   useEffect(() => {
-    hide();
-    setMessage("");
+    key.current = null;
+    pointer.current = null;
     const requests = copies.current;
     window.addEventListener("blur", hide);
     document.addEventListener("visibilitychange", hide);

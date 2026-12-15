@@ -81,9 +81,11 @@ export default function MentionDeck({
     )
       panel.scrollTop = row.offsetTop + row.offsetHeight - panel.clientHeight;
   }, [open, active, term]);
-  useEffect(() => {
+  const [previousDisabled, setPreviousDisabled] = useState(disabled);
+  if (previousDisabled !== disabled) {
+    setPreviousDisabled(disabled);
     if (disabled) setExpanded(false);
-  }, [disabled]);
+  }
   const edit = (text) => {
     setQuery(text);
     setIndex(0);

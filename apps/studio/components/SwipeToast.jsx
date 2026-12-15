@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -76,9 +76,11 @@ export default function SwipeToast({
   const reason = useRef("timeout");
   const leaving = useRef(false);
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
-  const latest = useRef({});
-  latest.current = { onClose, onAction, slideMs, inline };
+  const latest = useRef({ onClose, onAction, slideMs, inline });
+  useLayoutEffect(() => {
+    phaseRef.current = phase;
+    latest.current = { onClose, onAction, slideMs, inline };
+  });
 
   const y = useMotionValue(0);
   const fade = useMotionValue(1);

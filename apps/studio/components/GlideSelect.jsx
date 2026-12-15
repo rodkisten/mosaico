@@ -185,9 +185,19 @@ export default function GlideSelect({
     return () => document.removeEventListener("pointerdown", onDown, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
+  const [previousDisabled, setPreviousDisabled] = useState(disabled);
+  if (previousDisabled !== disabled) {
+    setPreviousDisabled(disabled);
+    if (disabled) {
+      setActive(null);
+      setPhase("closed");
+    }
+  }
   useEffect(() => {
-    if (disabled && phase !== "closed") close("instant");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (disabled) {
+      clearTimeout(closeTimer.current);
+      scrub.current = null;
+    }
   }, [disabled]);
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 

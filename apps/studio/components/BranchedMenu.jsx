@@ -78,8 +78,10 @@ export default function BranchedMenu({
   const navRef = useRef(null);
   const heads = useRef([]);
   const markerRef = useRef(null);
-  const latest = useRef({});
-  latest.current = { onSelect, onToggle };
+  const latest = useRef({ onSelect, onToggle });
+  useLayoutEffect(() => {
+    latest.current = { onSelect, onToggle };
+  });
 
   const activeSection = items.findIndex((it) =>
     it.children?.some((kid) => kid.value === active),
