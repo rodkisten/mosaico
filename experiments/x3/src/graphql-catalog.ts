@@ -163,3 +163,19 @@ export function isEnabledOperation(name: string, method: string): boolean {
   const op = GRAPHQL_OPERATIONS[name as keyof typeof GRAPHQL_OPERATIONS];
   return op.enabled && op.method === method;
 }
+
+// Native Relay contract observed on 2026-12-15.
+// Query IDs must be discovered from current network traffic.
+export const RELAY_LIST_VARIABLES = {
+  count: 20,
+  __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+  __relay_internal__pv__replydownvoteenabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider: true,
+  __relay_internal__pv__composerv2enabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider: true,
+  __relay_internal__pv__timelineuserbioautotranslationrelayprovider: true,
+} as const;

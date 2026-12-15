@@ -1,3 +1,5 @@
+import { parseRelayLists } from './relay-lists';
+import { RELAY_LIST_VARIABLES } from './graphql-catalog';
 import { isEnabledOperation, GQL_FEATURES } from './graphql-catalog';
 import { observeOperation, resolveOperation, invalidateOperation } from './graphql-registry';
 import { debug } from './debug';
@@ -97,7 +99,10 @@ function validateResponse(data: Obj, name: string) {
   return data;
 }
 async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
-  if (!isEnabledOperation(name, write ? 'POST' : 'GET'))
+  if (
+    !(name === 'listsManagementQuery' && !write) &&
+    !isEnabledOperation(name, write ? 'POST' : 'GET')
+  )
     throw Error('Operação desativada: ' + name);
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
@@ -108,6 +113,8 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   signal.throwIfAborted();
   if (account !== accountId()) throw Error('Conta alterada');
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
+  if (name === 'listsManagementQuery' && !observed)
+    throw Error('Abra a página nativa de listas para capturar o contrato Relay');
   const op = observed
     ? { id: observed.queryId, features: observed.features }
     : client.ops.get(name);
@@ -120,7 +127,8 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   const url = new URL('/i/api/graphql/' + op.id + '/' + name, location.origin);
   if (!write) {
     url.searchParams.set('variables', JSON.stringify(variables));
-    url.searchParams.set('features', JSON.stringify(op.features));
+    if (name !== 'listsManagementQuery')
+      url.searchParams.set('features', JSON.stringify(op.features));
   }
   debug('graphql', 'attempt', url.pathname, write ? 'POST' : 'GET');
   const response = await fetch(url, {
@@ -258,4 +266,34 @@ export async function resolveUser(handle: string, signal: AbortSignal) {
   )
     throw Error('Identidade não confirmada');
   return user.rest_id;
+}
+
+export async function relayLists(signal: AbortSignal, initialCursor?: string) {
+  const account = accountId();
+  const found = new Map<string, ReturnType<typeof parseRelayLists>['lists'][number]>();
+  const seen = new Set<string>();
+  let cursor = initialCursor;
+
+  for (let i = 0; i < 40; i++) {
+    signal.throwIfAborted();
+    if (account !== accountId()) throw Error('Conta alterada');
+
+    const raw = await request(
+      'listsManagementQuery',
+      {
+        ...RELAY_LIST_VARIABLES,
+        ...(cursor ? { cursor } : {}),
+      },
+      signal,
+    );
+
+    const page = parseRelayLists(raw, account);
+    for (const list of page.lists) found.set(list.id, list);
+
+    if (page.terminated || !page.cursor) return [...found.values()];
+    if (seen.has(page.cursor)) throw Error('Cursor Relay repetido');
+    seen.add(page.cursor);
+    cursor = page.cursor;
+  }
+  throw Error('Limite de páginas Relay atingido');
 }
