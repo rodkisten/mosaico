@@ -1,13 +1,20 @@
-'use client';
-import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Key01Icon, ViewIcon, ViewOffIcon, Copy01Icon, Tick02Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
-import './KeyReveal.css';
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, AnimatePresence } from "motion/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Key01Icon,
+  ViewIcon,
+  ViewOffIcon,
+  Copy01Icon,
+  Tick02Icon,
+  Cancel01Icon,
+} from "@hugeicons/core-free-icons";
+import "./KeyReveal.css";
 export default function KeyReveal({
-  value = 'rb_demo_9Vx2Lm74',
-  label = 'API key',
-  mode = 'hold',
+  value = "rb_demo_9Vx2Lm74",
+  label = "API key",
+  mode = "hold",
   hideAfter = 5000,
   prefix = 3,
   suffix = 4,
@@ -18,15 +25,15 @@ export default function KeyReveal({
   disabled = false,
   width = 352,
   radius = 18,
-  background = '#19191b',
-  color = '#fafafa',
-  accent = '#91dfbf',
+  background = "#19191b",
+  color = "#fafafa",
+  accent = "#91dfbf",
   stagger = 16,
-  className = ''
+  className = "",
 }) {
   const reduce = useReducedMotion();
   const [exposed, setExposed] = useState(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
   const key = useRef(null);
   const pointer = useRef(null);
   const copies = useRef({ serial: 0 });
@@ -39,66 +46,74 @@ export default function KeyReveal({
   };
   useEffect(() => {
     hide();
-    setMessage('');
+    setMessage("");
     const requests = copies.current;
-    window.addEventListener('blur', hide);
-    document.addEventListener('visibilitychange', hide);
+    window.addEventListener("blur", hide);
+    document.addEventListener("visibilitychange", hide);
     return () => {
       requests.serial++;
-      window.removeEventListener('blur', hide);
-      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener("blur", hide);
+      document.removeEventListener("visibilitychange", hide);
     };
   }, [value, mode, locked]);
   useEffect(() => {
     if (!visible) return;
     const timer = setTimeout(hide, Math.max(300, hideAfter));
-    const escape = e => {
-      if (e.key === 'Escape') hide();
+    const escape = (e) => {
+      if (e.key === "Escape") hide();
     };
-    window.addEventListener('keydown', escape);
+    window.addEventListener("keydown", escape);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener('keydown', escape);
+      window.removeEventListener("keydown", escape);
     };
   }, [visible, hideAfter]);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(''), 1400);
+    const timer = setTimeout(() => setMessage(""), 1400);
     return () => clearTimeout(timer);
   }, [message]);
   const copy = async () => {
     if (locked) return;
     const request = ++copies.current.serial;
-    setMessage('');
+    setMessage("");
     try {
       await navigator.clipboard.writeText(value);
     } catch (error) {
       if (copies.current.serial === request) {
-        setMessage('Copy failed');
+        setMessage("Copy failed");
         onCopyError?.(error);
       }
       return;
     }
     if (copies.current.serial === request) {
-      setMessage('Copied');
+      setMessage("Copied");
       onCopy?.();
     }
   };
   const chars = Array.from(value);
-  const start = Math.min(Math.max(0, Math.floor(prefix)), Math.max(0, chars.length - 1));
-  const end = Math.max(start + 1, chars.length - Math.max(0, Math.floor(suffix)));
-  const title = visible ? 'Hide ' + label : (mode === 'hold' ? 'Hold to reveal ' : 'Reveal ') + label;
+  const start = Math.min(
+    Math.max(0, Math.floor(prefix)),
+    Math.max(0, chars.length - 1),
+  );
+  const end = Math.max(
+    start + 1,
+    chars.length - Math.max(0, Math.floor(suffix)),
+  );
+  const title = visible
+    ? "Hide " + label
+    : (mode === "hold" ? "Hold to reveal " : "Reveal ") + label;
   return (
     <div
-      className={`key-reveal${className ? ` ${className}` : ''}`}
+      className={`key-reveal${className ? ` ${className}` : ""}`}
       data-disabled={locked}
       style={{
         width,
         borderRadius: radius,
         background,
         color,
-        '--kr-accent': accent,
-        '--kr-button': `${Math.max(6, radius - 7)}px`
+        "--kr-accent": accent,
+        "--kr-button": `${Math.max(6, radius - 7)}px`,
       }}
     >
       {showIcon && (
@@ -108,7 +123,7 @@ export default function KeyReveal({
           animate={{
             rotate: visible && !reduce ? -12 : 0,
             color: visible ? accent : color,
-            opacity: visible ? 1 : 0.6
+            opacity: visible ? 1 : 0.6,
           }}
           transition={{ duration: reduce ? 0 : 0.18 }}
         >
@@ -118,7 +133,9 @@ export default function KeyReveal({
       <span className="key-reveal__text" aria-hidden="true">
         {chars.map((char, i) => {
           const secret = i >= start && i < end;
-          const delay = reduce ? 0 : Math.min(0.3, ((i - start) * stagger) / 1000);
+          const delay = reduce
+            ? 0
+            : Math.min(0.3, ((i - start) * stagger) / 1000);
           return (
             <span className="key-reveal__cell" key={i}>
               {!secret ? (
@@ -127,9 +144,17 @@ export default function KeyReveal({
                 <motion.span
                   key="digit"
                   className="key-reveal__digit"
-                  initial={reduce ? false : { opacity: 0, y: 7, filter: 'blur(3px)', color: accent }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)', color }}
-                  transition={{ duration: reduce ? 0 : 0.21, delay, ease: [0.18, 0.85, 0.25, 1] }}
+                  initial={
+                    reduce
+                      ? false
+                      : { opacity: 0, y: 7, filter: "blur(3px)", color: accent }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)", color }}
+                  transition={{
+                    duration: reduce ? 0 : 0.21,
+                    delay,
+                    ease: [0.18, 0.85, 0.25, 1],
+                  }}
                 >
                   {char}
                 </motion.span>
@@ -146,44 +171,48 @@ export default function KeyReveal({
           );
         })}
       </span>
-      <span className="key-reveal__sr">{visible ? `${label}: ${value}` : `${label} hidden`}</span>
+      <span className="key-reveal__sr">
+        {visible ? `${label}: ${value}` : `${label} hidden`}
+      </span>
       <button
         className="key-reveal__button"
         type="button"
         aria-label={title}
         aria-pressed={visible}
         disabled={locked}
-        onPointerDown={e => {
-          if (mode !== 'hold' || e.button !== 0 || !e.isPrimary || key.current) return;
+        onPointerDown={(e) => {
+          if (mode !== "hold" || e.button !== 0 || !e.isPrimary || key.current)
+            return;
           pointer.current = e.pointerId;
           e.currentTarget.setPointerCapture(e.pointerId);
           setExposed(value);
         }}
-        onPointerUp={e => {
+        onPointerUp={(e) => {
           if (pointer.current === e.pointerId) hide();
         }}
         onPointerCancel={hide}
-        onLostPointerCapture={e => {
+        onLostPointerCapture={(e) => {
           if (pointer.current === e.pointerId) hide();
         }}
-        onContextMenu={e => e.preventDefault()}
+        onContextMenu={(e) => e.preventDefault()}
         onBlur={hide}
-        onKeyDown={e => {
-          if (mode !== 'hold' || (e.key !== ' ' && e.key !== 'Enter')) return;
+        onKeyDown={(e) => {
+          if (mode !== "hold" || (e.key !== " " && e.key !== "Enter")) return;
           e.preventDefault();
           if (!e.repeat && pointer.current === null) {
             key.current = e.key;
             setExposed(value);
           }
         }}
-        onKeyUp={e => {
-          if (mode === 'hold' && (e.key === ' ' || e.key === 'Enter')) {
+        onKeyUp={(e) => {
+          if (mode === "hold" && (e.key === " " || e.key === "Enter")) {
             e.preventDefault();
             if (key.current === e.key) hide();
           }
         }}
-        onClick={e => {
-          if (mode === 'toggle' || e.detail === 0) setExposed(v => (v === value ? null : value));
+        onClick={(e) => {
+          if (mode === "toggle" || e.detail === 0)
+            setExposed((v) => (v === value ? null : value));
         }}
       >
         <AnimatePresence initial={false}>
@@ -207,7 +236,10 @@ export default function KeyReveal({
                 strokeWidth="1.5"
                 initial={{ pathLength: 1 }}
                 animate={{ pathLength: 0 }}
-                transition={{ duration: Math.max(0.3, hideAfter / 1000), ease: 'linear' }}
+                transition={{
+                  duration: Math.max(0.3, hideAfter / 1000),
+                  ease: "linear",
+                }}
               />
             </motion.svg>
           )}
@@ -219,7 +251,11 @@ export default function KeyReveal({
           animate={{ scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.16 }}
         >
-          <HugeiconsIcon icon={visible ? ViewOffIcon : ViewIcon} size={18} strokeWidth={1.85} />
+          <HugeiconsIcon
+            icon={visible ? ViewOffIcon : ViewIcon}
+            size={18}
+            strokeWidth={1.85}
+          />
         </motion.span>
       </button>
       {copyable && (
@@ -227,7 +263,7 @@ export default function KeyReveal({
           type="button"
           className="key-reveal__button"
           disabled={locked}
-          aria-label={'Copy ' + label}
+          aria-label={"Copy " + label}
           onClick={copy}
         >
           <motion.span
@@ -236,10 +272,16 @@ export default function KeyReveal({
             initial={reduce ? false : { scale: 0.78, rotate: -12 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ duration: reduce ? 0 : 0.18 }}
-            style={{ color: message === 'Copied' ? accent : undefined }}
+            style={{ color: message === "Copied" ? accent : undefined }}
           >
             <HugeiconsIcon
-              icon={message === 'Copied' ? Tick02Icon : message ? Cancel01Icon : Copy01Icon}
+              icon={
+                message === "Copied"
+                  ? Tick02Icon
+                  : message
+                    ? Cancel01Icon
+                    : Copy01Icon
+              }
               size={17}
               strokeWidth={1.9}
             />

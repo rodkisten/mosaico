@@ -1,67 +1,74 @@
-'use client';
+"use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Delete02Icon } from '@hugeicons/core-free-icons';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 
-import './SwipeRow.css';
+import "./SwipeRow.css";
 
 const HYST = 10;
 const FLICK = 110;
 const DECEL = 0.998;
 const VMAX = 1500;
 const EASE_OUT = [0.23, 1, 0.32, 1];
-const SPRING_UI = { type: 'spring', duration: 0.3, bounce: 0 };
-const DEFAULT_ACTIONS = [{ id: 'delete', label: 'Delete' }];
+const SPRING_UI = { type: "spring", duration: 0.3, bounce: 0 };
+const DEFAULT_ACTIONS = [{ id: "delete", label: "Delete" }];
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const rubber = (o, dim, c) => (o * dim * c) / (dim + c * Math.abs(o));
-const unrubber = (y, dim, c) => (y * dim) / (c * Math.max(1, dim - Math.abs(y)));
-const project = v => ((v / 1000) * DECEL) / (1 - DECEL);
-const velocityOf = hist => {
+const unrubber = (y, dim, c) =>
+  (y * dim) / (c * Math.max(1, dim - Math.abs(y)));
+const project = (v) => ((v / 1000) * DECEL) / (1 - DECEL);
+const velocityOf = (hist) => {
   if (hist.length < 2) return 0;
   const a = hist[0];
   const b = hist[hist.length - 1];
   return ((b[1] - a[1]) / Math.max(1, b[0] - a[0])) * 1000;
 };
-const onColor = hex => {
+const onColor = (hex) => {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#ffffff';
-  const h = m[1].length === 3 ? [...m[1]].map(ch => ch + ch).join('') : m[1];
+  if (!m) return "#ffffff";
+  const h = m[1].length === 3 ? [...m[1]].map((ch) => ch + ch).join("") : m[1];
   const r = parseInt(h.slice(0, 2), 16);
   const g = parseInt(h.slice(2, 4), 16);
   const b = parseInt(h.slice(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 >= 150 ? '#111111' : '#ffffff';
+  return (r * 299 + g * 587 + b * 114) / 1000 >= 150 ? "#111111" : "#ffffff";
 };
-const watchWindow = live => {
-  const onMove = e => {
+const watchWindow = (live) => {
+  const onMove = (e) => {
     if (e.isTrusted) live.current.move(e);
   };
-  const onUp = e => {
+  const onUp = (e) => {
     if (e.isTrusted) live.current.up(e);
   };
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-  window.addEventListener('pointercancel', onUp);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
   return () => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    window.removeEventListener('pointercancel', onUp);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
   };
 };
 
 export default function SwipeRow({
   children,
   actions = DEFAULT_ACTIONS,
-  actionColor = '#e5484d',
-  drawerColor = '#3f3f46',
-  rowColor = '#1c1c1e',
-  textColor = '#fafafa',
+  actionColor = "#e5484d",
+  drawerColor = "#3f3f46",
+  rowColor = "#1c1c1e",
+  textColor = "#fafafa",
   height = 64,
   radius = 16,
   actionWidth = 80,
-  direction = 'left',
+  direction = "left",
   snapBounce = 0.2,
   resistance = 0.55,
   collapseMs = 200,
@@ -74,21 +81,21 @@ export default function SwipeRow({
   onCommit,
   closeOnAction = true,
   haptic = true,
-  label = 'List item',
-  className = '',
-  style
+  label = "List item",
+  className = "",
+  style,
 }) {
   const uid = useId();
   const reduce = useReducedMotion();
-  const s = direction === 'left' ? -1 : 1;
+  const s = direction === "left" ? -1 : 1;
   const A = actionWidth;
   const n = actions.length;
   const D = n * A;
   const c = clamp(resistance, 0.05, 1);
   const primary = actions[0];
   const [openState, setOpenState] = useState(false);
-  const [phase, setPhase] = useState('idle');
-  const [say, setSay] = useState('');
+  const [phase, setPhase] = useState("idle");
+  const [say, setSay] = useState("");
   const open = openProp ?? openState;
 
   const root = useRef(null);
@@ -106,14 +113,23 @@ export default function SwipeRow({
   const landed = useMotionValue(0);
   const commitPoint = () => Math.max(commitAt * w.current, D + A / 2);
   const canCommit = () => fullSwipe && n > 0 && commitPoint() <= w.current;
-  const exposed = useTransform(x, v => s * v);
-  const surfaceXf = useTransform(x, v => `translateX(${v}px)`);
-  const railXf = useTransform(exposed, e => `translateX(${-s * Math.max(0, D - e)}px)`);
-  const shift = useTransform([exposed, spread], ([e, p]) => p * Math.max(0, e - A));
-  const blockXf = useTransform(shift, v => `translateX(${s * v}px)`);
-  const glyphXf = useTransform([shift, landed], ([v, l]) => `translateX(${-s * l * (v - (w.current - A) / 2)}px)`);
+  const exposed = useTransform(x, (v) => s * v);
+  const surfaceXf = useTransform(x, (v) => `translateX(${v}px)`);
+  const railXf = useTransform(
+    exposed,
+    (e) => `translateX(${-s * Math.max(0, D - e)}px)`,
+  );
+  const shift = useTransform(
+    [exposed, spread],
+    ([e, p]) => p * Math.max(0, e - A),
+  );
+  const blockXf = useTransform(shift, (v) => `translateX(${s * v}px)`);
+  const glyphXf = useTransform(
+    [shift, landed],
+    ([v, l]) => `translateX(${-s * l * (v - (w.current - A) / 2)}px)`,
+  );
 
-  const map = raw => {
+  const map = (raw) => {
     const W = w.current;
     if (raw < 0) return rubber(raw, W, c);
     if (raw <= D) return raw;
@@ -122,7 +138,7 @@ export default function SwipeRow({
     const knee = D + (C - D) / c;
     return raw <= knee ? D + c * (raw - D) : C + rubber(raw - knee, W, c);
   };
-  const inv = ex => {
+  const inv = (ex) => {
     const W = w.current;
     if (ex < 0) return unrubber(ex, W, c);
     if (ex <= D) return ex;
@@ -136,7 +152,7 @@ export default function SwipeRow({
     const el = root.current;
     if (!el) return undefined;
     w.current = el.offsetWidth || w.current;
-    const observer = new ResizeObserver(entries => {
+    const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width;
       if (width) w.current = width;
     });
@@ -148,10 +164,10 @@ export default function SwipeRow({
       clearTimeout(foldTimer.current);
       unwatch.current?.();
     },
-    []
+    [],
   );
 
-  const setOpen = next => {
+  const setOpen = (next) => {
     if (next === open) return;
     setOpenState(next);
     onOpenChange?.(next);
@@ -167,14 +183,19 @@ export default function SwipeRow({
       x,
       s * target,
       flick
-        ? { type: 'spring', duration: 0.4, bounce: snapBounce, velocity: s * clamp(v, -VMAX, VMAX) }
-        : { ...SPRING_UI, velocity: s * v }
+        ? {
+            type: "spring",
+            duration: 0.4,
+            bounce: snapBounce,
+            velocity: s * clamp(v, -VMAX, VMAX),
+          }
+        : { ...SPRING_UI, velocity: s * v },
     );
   };
-  const setSpread = on => {
+  const setSpread = (on) => {
     if (spreading.current === on) return;
     spreading.current = on;
-    if (!on) setSay('');
+    if (!on) setSay("");
     if (reduce) spread.set(on ? 1 : 0);
     else animate(spread, on ? 1 : 0, SPRING_UI);
     if (on && primary) {
@@ -184,11 +205,11 @@ export default function SwipeRow({
   };
   const commit = (a, viaKey, v = 0) => {
     const leap = a === primary;
-    setPhase('committing');
+    setPhase("committing");
     setSay(a.label);
     setOpen(false);
     const fold = () => {
-      setPhase('collapsing');
+      setPhase("collapsing");
       foldTimer.current = setTimeout(() => {
         onCommit?.(a);
         a.onSelect?.();
@@ -202,7 +223,8 @@ export default function SwipeRow({
       if (viaKey) {
         x.set(s * w.current);
         fold();
-      } else animate(x, s * w.current, { duration: 0.2, ease: EASE_OUT }).then(fold);
+      } else
+        animate(x, s * w.current, { duration: 0.2, ease: EASE_OUT }).then(fold);
       return;
     }
     if (leap) {
@@ -212,15 +234,22 @@ export default function SwipeRow({
     animate(x, s * w.current, { ...SPRING_UI, velocity: s * v }).then(fold);
   };
   useEffect(() => {
-    if (grip.current || phase !== 'idle') return;
+    if (grip.current || phase !== "idle") return;
     const target = open ? D : 0;
     if (heading.current === s * target) return;
     if (Math.abs(x.get() - s * target) > 0.5) settle(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, D, s]);
 
-  const down = e => {
-    if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return;
+  const down = (e) => {
+    if (
+      disabled ||
+      n === 0 ||
+      phase !== "idle" ||
+      grip.current ||
+      e.button !== 0
+    )
+      return;
     x.stop();
     heading.current = null;
     grip.current = {
@@ -230,7 +259,7 @@ export default function SwipeRow({
       grab: null,
       moved: false,
       hist: [],
-      touch: e.pointerType === 'touch'
+      touch: e.pointerType === "touch",
     };
     try {
       surface.current?.setPointerCapture(e.pointerId);
@@ -238,7 +267,7 @@ export default function SwipeRow({
     unwatch.current?.();
     unwatch.current = watchWindow(live);
   };
-  const move = e => {
+  const move = (e) => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     if (g.grab === null) {
@@ -247,7 +276,7 @@ export default function SwipeRow({
       if (Math.abs(dx) < HYST || Math.abs(dx) < Math.abs(dy)) return;
       g.grab = s * (g.x0 + Math.sign(dx) * HYST) - inv(exposed.get());
       g.moved = true;
-      root.current?.setAttribute('data-dragging', '');
+      root.current?.setAttribute("data-dragging", "");
     }
     const ex = map(s * e.clientX - g.grab);
     x.set(s * ex);
@@ -255,17 +284,17 @@ export default function SwipeRow({
     if (g.hist.length > 4) g.hist.shift();
     setSpread(canCommit() && ex >= commitPoint());
   };
-  const up = e => {
+  const up = (e) => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     grip.current = null;
     unwatch.current?.();
     unwatch.current = null;
-    root.current?.removeAttribute('data-dragging');
+    root.current?.removeAttribute("data-dragging");
     try {
       surface.current?.releasePointerCapture(e.pointerId);
     } catch {}
-    if (e.type === 'pointercancel') {
+    if (e.type === "pointercancel") {
       setSpread(false);
       settle(open ? D : 0);
       return;
@@ -283,7 +312,8 @@ export default function SwipeRow({
       commit(primary, false, v);
       return;
     }
-    const target = Math.abs(v) >= FLICK ? (v > 0 ? D : 0) : ex + project(v) > D / 2 ? D : 0;
+    const target =
+      Math.abs(v) >= FLICK ? (v > 0 ? D : 0) : ex + project(v) > D / 2 ? D : 0;
     setSpread(false);
     setOpen(target === D);
     settle(target, v);
@@ -291,7 +321,7 @@ export default function SwipeRow({
   live.current = { move, up };
 
   const act = (a, e) => {
-    if (phase !== 'idle') return;
+    if (phase !== "idle") return;
     onAction?.(a);
     if (a === primary || a.dismiss) {
       commit(a, e.detail === 0);
@@ -303,13 +333,17 @@ export default function SwipeRow({
     if (e.detail === 0) {
       heading.current = 0;
       x.jump(0);
-      surface.current?.querySelector('button[aria-controls]')?.focus({ preventScroll: true });
+      surface.current
+        ?.querySelector("button[aria-controls]")
+        ?.focus({ preventScroll: true });
     } else settle(0);
   };
   const openNow = () => {
     heading.current = s * D;
     x.jump(s * D);
-    requestAnimationFrame(() => root.current?.querySelector('button')?.focus({ preventScroll: true }));
+    requestAnimationFrame(() =>
+      root.current?.querySelector("button")?.focus({ preventScroll: true }),
+    );
     setOpen(true);
     setSay(`${n} actions revealed`);
   };
@@ -318,24 +352,29 @@ export default function SwipeRow({
     x.jump(0);
     setOpen(false);
   };
-  const onToggleKey = e => {
-    if (disabled || phase !== 'idle' || n === 0) return;
-    const openKey = s < 0 ? 'ArrowLeft' : 'ArrowRight';
-    const closeKey = s < 0 ? 'ArrowRight' : 'ArrowLeft';
-    const toggle = e.key === 'Enter' || e.key === ' ';
+  const onToggleKey = (e) => {
+    if (disabled || phase !== "idle" || n === 0) return;
+    const openKey = s < 0 ? "ArrowLeft" : "ArrowRight";
+    const closeKey = s < 0 ? "ArrowRight" : "ArrowLeft";
+    const toggle = e.key === "Enter" || e.key === " ";
     if (e.key === openKey || (toggle && !open)) {
       e.preventDefault();
       openNow();
-    } else if (e.key === closeKey || e.key === 'Escape' || (toggle && open)) {
+    } else if (e.key === closeKey || e.key === "Escape" || (toggle && open)) {
       e.preventDefault();
       closeNow();
-    } else if ((e.key === 'Delete' || e.key === 'Backspace') && open && primary && canCommit()) {
+    } else if (
+      (e.key === "Delete" || e.key === "Backspace") &&
+      open &&
+      primary &&
+      canCommit()
+    ) {
       e.preventDefault();
       commit(primary, true);
     }
   };
-  const onToggleClick = e => {
-    if (e.detail !== 0 || disabled || phase !== 'idle' || n === 0) return;
+  const onToggleClick = (e) => {
+    if (e.detail !== 0 || disabled || phase !== "idle" || n === 0) return;
     if (open) closeNow();
     else openNow();
   };
@@ -346,35 +385,40 @@ export default function SwipeRow({
       ref={root}
       role="group"
       aria-label={label}
-      className={`swipe-row${className ? ` ${className}` : ''}`}
+      className={`swipe-row${className ? ` ${className}` : ""}`}
       data-direction={direction}
-      data-open={open ? '' : undefined}
+      data-open={open ? "" : undefined}
       data-phase={phase}
-      data-disabled={disabled ? '' : undefined}
+      data-disabled={disabled ? "" : undefined}
       style={{
-        '--sr-h': `${height}px`,
-        '--sr-r': `${radius}px`,
-        '--sr-a': `${A}px`,
-        '--sr-row': rowColor,
-        '--sr-text': textColor,
-        '--sr-drawer': drawerColor,
-        '--sr-on-drawer': onColor(drawerColor),
-        '--sr-action': actionColor,
-        '--sr-on-action': onColor(actionColor),
-        '--sr-collapse': `${collapseMs}ms`,
-        ...style
+        "--sr-h": `${height}px`,
+        "--sr-r": `${radius}px`,
+        "--sr-a": `${A}px`,
+        "--sr-row": rowColor,
+        "--sr-text": textColor,
+        "--sr-drawer": drawerColor,
+        "--sr-on-drawer": onColor(drawerColor),
+        "--sr-action": actionColor,
+        "--sr-on-action": onColor(actionColor),
+        "--sr-collapse": `${collapseMs}ms`,
+        ...style,
       }}
     >
       <div className="swipe-row__clip">
         <motion.div
           id={railId}
-          onKeyDown={e => {
-            if (e.key === 'Escape' || e.key === (s < 0 ? 'ArrowRight' : 'ArrowLeft')) {
+          onKeyDown={(e) => {
+            if (
+              e.key === "Escape" ||
+              e.key === (s < 0 ? "ArrowRight" : "ArrowLeft")
+            ) {
               e.preventDefault();
               e.stopPropagation();
               closeNow();
-              surface.current?.querySelector('button[aria-controls]')?.focus({ preventScroll: true });
-            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+              surface.current
+                ?.querySelector("button[aria-controls]")
+                ?.focus({ preventScroll: true });
+            } else if (e.key === "Delete" || e.key === "Backspace") {
               onToggleKey(e);
             }
           }}
@@ -388,30 +432,49 @@ export default function SwipeRow({
               key={a.id}
               type="button"
               className="swipe-row__action"
-              onClick={e => act(a, e)}
+              onClick={(e) => act(a, e)}
               style={
                 s < 0
-                  ? { right: (i + 1) * A, background: a.color ?? drawerColor, color: onColor(a.color ?? drawerColor) }
-                  : { left: (i + 1) * A, background: a.color ?? drawerColor, color: onColor(a.color ?? drawerColor) }
+                  ? {
+                      right: (i + 1) * A,
+                      background: a.color ?? drawerColor,
+                      color: onColor(a.color ?? drawerColor),
+                    }
+                  : {
+                      left: (i + 1) * A,
+                      background: a.color ?? drawerColor,
+                      color: onColor(a.color ?? drawerColor),
+                    }
               }
             >
               <span className="swipe-row__glyph">
-                {a.icon ? <span className="swipe-row__icon">{a.icon}</span> : null}
+                {a.icon ? (
+                  <span className="swipe-row__icon">{a.icon}</span>
+                ) : null}
                 <span>{a.label}</span>
               </span>
             </button>
           ))}
           {primary ? (
-            <motion.div className="swipe-row__block" style={{ transform: blockXf }}>
+            <motion.div
+              className="swipe-row__block"
+              style={{ transform: blockXf }}
+            >
               <motion.button
                 type="button"
                 className="swipe-row__action swipe-row__action--commit"
                 style={{ transform: glyphXf }}
-                onClick={e => act(primary, e)}
+                onClick={(e) => act(primary, e)}
               >
                 <span className="swipe-row__glyph">
                   <span className="swipe-row__icon">
-                    {primary.icon ?? <HugeiconsIcon icon={Delete02Icon} size={20} strokeWidth={2} />}
+                    {primary.icon ?? (
+                      <HugeiconsIcon
+                        icon={Delete02Icon}
+                        size={20}
+                        strokeWidth={2}
+                      />
+                    )}
                   </span>
                   <span>{primary.label}</span>
                 </span>
@@ -419,7 +482,12 @@ export default function SwipeRow({
             </motion.div>
           ) : null}
         </motion.div>
-        <motion.div ref={surface} className="swipe-row__surface" style={{ transform: surfaceXf }} onPointerDown={down}>
+        <motion.div
+          ref={surface}
+          className="swipe-row__surface"
+          style={{ transform: surfaceXf }}
+          onPointerDown={down}
+        >
           {children}
           <button
             type="button"
@@ -427,11 +495,11 @@ export default function SwipeRow({
             tabIndex={disabled ? -1 : 0}
             aria-expanded={open}
             aria-controls={railId}
-            aria-keyshortcuts={s < 0 ? 'ArrowLeft' : 'ArrowRight'}
+            aria-keyshortcuts={s < 0 ? "ArrowLeft" : "ArrowRight"}
             onKeyDown={onToggleKey}
             onClick={onToggleClick}
           >
-            {n} {n === 1 ? 'action' : 'actions'}
+            {n} {n === 1 ? "action" : "actions"}
           </button>
         </motion.div>
       </div>

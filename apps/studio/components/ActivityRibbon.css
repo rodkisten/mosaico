@@ -45,7 +45,7 @@
   color: light-dark(#bf373a, #ff9093);
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
-.activity-ribbon__delta[data-up='true'] {
+.activity-ribbon__delta[data-up="true"] {
   color: light-dark(#07784e, #64d6a5);
 }
 .activity-ribbon__line {
@@ -73,7 +73,13 @@
   grid-area: 1/1;
   margin: -4px -6px;
   padding: 4px 6px;
-  mask-image: linear-gradient(to bottom, transparent, #000 21%, #000 81%, transparent);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 21%,
+    #000 81%,
+    transparent
+  );
 }
 .activity-ribbon__glyph {
   position: relative;
@@ -129,7 +135,11 @@
   right: 0;
   height: 1px;
   opacity: 0.13;
-  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px);
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 3px,
+    transparent 3px 7px
+  );
 }
 .activity-ribbon__scale {
   display: flex;
@@ -146,7 +156,12 @@
   left: var(--ac-x);
   width: 1px;
   transform: translateX(-50%);
-  background: linear-gradient(transparent, var(--ac-ink) 32%, var(--ac-ink) 68%, transparent);
+  background: linear-gradient(
+    transparent,
+    var(--ac-ink) 32%,
+    var(--ac-ink) 68%,
+    transparent
+  );
   opacity: 0.64;
   pointer-events: none;
 }
@@ -196,7 +211,7 @@
       width 0.18s ease-out,
       height 0.18s ease-out;
   }
-  .activity-ribbon__plot[data-engaged='true'] .activity-ribbon__point {
+  .activity-ribbon__plot[data-engaged="true"] .activity-ribbon__point {
     width: 12px;
     height: 12px;
   }

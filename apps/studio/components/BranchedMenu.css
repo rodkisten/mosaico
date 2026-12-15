@@ -27,14 +27,19 @@
 }
 
 .branched-menu::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 8px;
   bottom: 0;
   left: 0;
   width: 2px;
   border-radius: 1px;
-  background: linear-gradient(to bottom, var(--bm-line) 0%, var(--bm-line) 66%, transparent 100%);
+  background: linear-gradient(
+    to bottom,
+    var(--bm-line) 0%,
+    var(--bm-line) 66%,
+    transparent 100%
+  );
 }
 
 .branched-menu__marker {
@@ -200,7 +205,7 @@
 }
 
 .branched-menu__item::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 1px 0 1px var(--bm-indent);
   border-radius: 8px;

@@ -7,7 +7,7 @@
   line-height: 1.35;
   letter-spacing: -0.02em;
 }
-.mention-deck[data-disabled='true'] {
+.mention-deck[data-disabled="true"] {
   opacity: 0.5;
 }
 .mention-deck__field {
