@@ -8,8 +8,8 @@ This document is normative. Work in phase order; parallelize only independent ta
 - [x] Attach custom domains.
 - [x] Deploy minimal health bootstrap.
 - [x] Create repository and SVG identity.
-- [ ] Confirm repository visibility and access policy with owner.
-- [ ] Verify both HTTPS health endpoints and D1 connectivity externally.
+- [x] Confirm repository visibility and access policy with owner.
+- [x] Verify both HTTPS health endpoints and D1 connectivity externally.
 - [ ] Inventory current Cloudflare configuration and document reproducible resource bindings.
 - [ ] Verify Orb and GitHub access.
 **Gate:** both environments independently healthy; access policy confirmed.
