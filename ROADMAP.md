@@ -15,9 +15,9 @@ This document is normative. Work in phase order; parallelize only independent ta
 **Gate:** both environments independently healthy; access policy confirmed.
 
 ## M1 — Workspace foundation
-- [ ] Scaffold pnpm workspace, TypeScript, Hono API and React/Vite Studio.
+- [ ] Scaffold pnpm workspace, TypeScript 7 latest, Hono API and TanStack Start/Vite Studio with verified React Server Components.
 - [ ] Configure Cloudflare CLI, static assets and separate environment bindings.
-- [ ] Add shared code standards, Oxlint/Oxfmt, Vitest and CI.
+- [ ] Add @rodkisten/code-standards, latest Oxlint/Oxfmt, Vitest and CI using rodkisten/github reusable actions.
 - [ ] Add Orb build/deploy pipeline, branch concurrency protection and rollback procedure.
 - [ ] Add health/readiness checks, structured errors and Rustrak integration.
 - [ ] Document local development and environment variables.
