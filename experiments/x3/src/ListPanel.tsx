@@ -1,3 +1,4 @@
+import { ListCard, ListSkeleton } from './ListCard';
 import { TimelinePanel } from './TimelinePanel';
 import { debug } from './debug';
 import { ownedLists, fetchMembers, addMember, relayLists, fetchRelayUsers } from './list-api';
@@ -422,7 +423,7 @@ export function ListPanel({
           )}
           {filtered.map((m) => (
             <div
-              className="xthree:flex xthree:items-center xthree:gap-3 xthree:border-b xthree:border-current/10 xthree:py-3"
+              className="xthree:flex xthree:items-center xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3 xthree:transition-colors xthree:hover:bg-current/5"
               key={m.handle}
             >
               {copyEnabled && m.userId && (
@@ -516,7 +517,7 @@ export function ListPanel({
         </>
       ) : (
         <>
-          <h3>
+          <h3 className="xthree:text-xl xthree:font-bold xthree:tracking-tight">
             Minhas listas{' '}
             <small>
               {lists.length} listas · {verified.length} confirmadas
@@ -555,28 +556,35 @@ export function ListPanel({
               {error}
             </div>
           )}
+          {busy && !lists.length && (
+            <div role="status" aria-label="Carregando listas"
+              className="xthree:flex xthree:flex-col xthree:gap-2">
+              {[0, 1, 2].map(i => <ListSkeleton key={i} />)}
+            </div>
+          )}
           {lists
             .filter((l) => l.name.toLowerCase().includes(listQuery.trim().toLowerCase()))
             .map((l) => (
-              <button
-                className="xthree:flex xthree:w-full xthree:items-center xthree:justify-between xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3 xthree:text-left"
+              <ListCard
                 key={l.id}
-                onClick={() => {
+                list={l}
+                members={members.filter(m => m.listId === l.id)}
+                verified={verified.some(v => v.id === l.id)}
+                synced={loaded.includes('members:' + l.id)}
+                disabled={busy}
+                onOpen={() => {
                   setSelected(l.id);
                   setKind('members');
                   setQuery('');
                   setChosen([]);
                   setTarget('');
                   setError('');
-                  if (capture && !loaded.includes('members:' + l.id)) void refresh(l.id, 'members');
+                  setCopyStatus('');
+                  setCopyProgress({ total: 0, done: 0, skipped: 0 });
+                  if (capture && !loaded.includes('members:' + l.id))
+                    void refresh(l.id, 'members');
                 }}
-              >
-                <span>
-                  <strong>{l.name || 'Lista ' + l.id}</strong>
-                  <small>{members.filter((m) => m.listId === l.id).length} membros locais</small>
-                </span>
-                <span aria-hidden="true">›</span>
-              </button>
+              />
             ))}
         </>
       )}
