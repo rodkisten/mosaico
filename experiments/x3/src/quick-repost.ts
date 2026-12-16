@@ -23,19 +23,23 @@ export function installQuickRepost() {
       return;
     const selector = '[data-testid="retweetConfirm"]';
     const existing = new Set(document.querySelectorAll(selector));
-    if (existing.size) return;
+    if ([...existing].some((e) => e.getClientRects().length > 0)) return;
     active = true;
     let timer: number;
+    let frame = 0;
+    const route = location.href;
     const observer = new MutationObserver(confirm);
     function stop() {
       observer.disconnect();
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
       active = false;
     }
     function confirm() {
-      if (!active || !button?.isConnected) return;
+      if (!active) return;
+      if (location.href !== route || !button?.isConnected) { stop(); return; }
       const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-        (e) => !existing.has(e) && e.getClientRects().length > 0 && e.closest('[role="menu"]'),
+        (e) => e.getClientRects().length > 0 && !e.closest('[aria-hidden="true"], [inert]') && !e.matches('[aria-disabled="true"], :disabled'),
       );
       if (matches.length !== 1) return;
       stop();
@@ -49,7 +53,11 @@ export function installQuickRepost() {
       attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'role', 'data-testid'],
     });
     timer = window.setTimeout(stop, 2500);
-    queueMicrotask(confirm);
+    function poll() {
+      confirm();
+      if (active) frame = requestAnimationFrame(poll);
+    }
+    frame = requestAnimationFrame(poll);
   }
   document.addEventListener('click', onClick, true);
   return () => {
