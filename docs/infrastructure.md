@@ -2,9 +2,9 @@
 
 Audited 2026-12-15 using Cloudflare API and Orb. No resources were modified.
 
-| Environment | Worker | Domain | D1 binding `DB` |
-| --- | --- | --- | --- |
-| Production | `mosaico` | `mosaico.migos.club` | `642792cd-f2f4-4833-9370-21417db0844f` |
+| Environment | Worker        | Domain                   | D1 binding `DB`                        |
+| ----------- | ------------- | ------------------------ | -------------------------------------- |
+| Production  | `mosaico`     | `mosaico.migos.club`     | `642792cd-f2f4-4833-9370-21417db0844f` |
 | Development | `mosaico-dev` | `dev.mosaico.migos.club` | `37d249aa-fb44-4f06-bc96-7d043839bb68` |
 
 Both custom domains are enabled; compatibility date is 2026-12-15. The D1 IDs match `apps/api/wrangler.jsonc`. Development has the `ENVIRONMENT` binding; production bootstrap does not yet have it. The Studio Worker `mosaico-studio-dev` is configured in Git but Cloudflare returns 404. No Mosaico-specific account-level Access application was found; zone-level and wildcard coverage still require verification. Do not expose private Studio data before authentication is verified.
