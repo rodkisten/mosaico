@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { accountId, read, type List } from './list-cache';
 import { frecency } from './frecency';
+import { rememberMembership } from './profile-lists';
 import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
 import { ownedLists, resolveUser, addMember } from './list-api';
 
@@ -129,6 +130,7 @@ export function QuickAddPanel({
         setProgress({ done, total: targets.length });
 
         await confirmListUsage(id, account);
+        await rememberMembership(account, handle, user, id);
         setRecent(id);
       }
 

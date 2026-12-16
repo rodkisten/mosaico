@@ -16,6 +16,8 @@ export const defaults = {
   copy: true,
   'quick-add': true,
   'recent-add': true,
+  'profile-lists': true,
+  'profile-list-native': false,
 } as const;
 
 export type Setting = keyof typeof defaults;

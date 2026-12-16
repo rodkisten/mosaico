@@ -15,6 +15,7 @@ import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
 import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
+import { reconcileProfileLists } from './profile-lists';
 import { reconcileQuickAdd } from './quick-add';
 import { installQuickRepost } from './quick-repost';
 import { loadSettings, useSettings, type Settings } from './settings';
@@ -45,6 +46,15 @@ function App({ initial }: { initial: Settings }) {
   const setTab = (value: ShellTab) => navigateShell({ tab: value });
   const [quick, setQuick] = bind('quick-add');
   const [recent, setRecent] = bind('recent-add');
+  const [profileLists, setProfileLists] = bind('profile-lists');
+  const [profileNative, setProfileNative] = bind('profile-list-native');
+  useEffect(() => {
+    const run = () => { void reconcileProfileLists(profileLists, profileNative); };
+    const timer = window.setInterval(run, 1500);
+    document.addEventListener('x3:membership-changed', run);
+    run();
+    return () => { clearInterval(timer); document.removeEventListener('x3:membership-changed', run); };
+  }, [profileLists, profileNative]);
   const [handle, setHandle] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef(false);
@@ -287,6 +297,8 @@ function App({ initial }: { initial: Settings }) {
                     checked={quick}
                     onChange={setQuick}
                   />
+                  <FeatureToggle title="Listas no perfil" description="Mostrar listas conhecidas no cache local" checked={profileLists} onChange={setProfileLists} />
+                  <FeatureToggle title="Abrir lista nativa" description="Desativado: abrir timeline de pesquisa" checked={profileNative} onChange={setProfileNative} />
                   <FeatureToggle
                     title="Última lista"
                     description="Atalho de inclusão com um clique"

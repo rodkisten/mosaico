@@ -1,6 +1,7 @@
 import { debug, scan } from './debug';
 import { postTargets } from './x-layout';
 import { accountId, read } from './list-cache';
+import { rememberMembership } from './profile-lists';
 import { confirmListUsage } from './frecency-store';
 import { ownedLists, resolveUser, addMember } from './list-api';
 export function reconcileQuickAdd(
@@ -65,6 +66,7 @@ export function reconcileQuickAdd(
           if (account !== accountId()) throw Error('Conta alterada');
           await addMember(id, user, signal);
           await confirmListUsage(id, account);
+        await rememberMembership(account, handle, user, id);
           quick.textContent = '✓';
           quick.title = 'Inclusão confirmada';
         } catch (e) {
