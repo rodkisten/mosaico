@@ -1,25 +1,20 @@
 # Infrastructure inventory
 
-Configuration source: `apps/api/wrangler.jsonc` at 0edfcf500618fdb9c381576b4fa3d9f55239b456. Wrangler 4.173.1, pnpm 12.0.0. Both environments use binding `DB`, custom domains and disabled workers.dev routes.
+Audited 2026-12-15 using Cloudflare API and Orb. No resources were modified.
 
-| Environment | Worker      | Domain                 | D1 database    | Database ID                          |
-| ----------- | ----------- | ---------------------- | -------------- | ------------------------------------ |
-| Production  | mosaico     | mosaico.migos.club     | mosaico-db     | 642792cd-f2f4-4833-9370-21417db0844f |
-| Development | mosaico-dev | dev.mosaico.migos.club | mosaico-db-dev | 37d249aa-fb44-4f06-bc96-7d043839bb68 |
+| Environment | Worker | Domain | D1 binding `DB` |
+| --- | --- | --- | --- |
+| Production | `mosaico` | `mosaico.migos.club` | `642792cd-f2f4-4833-9370-21417db0844f` |
+| Development | `mosaico-dev` | `dev.mosaico.migos.club` | `37d249aa-fb44-4f06-bc96-7d043839bb68` |
 
-## Reproduce development
+Both custom domains are enabled; compatibility date is 2026-12-15. The D1 IDs match `apps/api/wrangler.jsonc`. Development has the `ENVIRONMENT` binding; production bootstrap does not yet have it. The Studio Worker `mosaico-studio-dev` is configured in Git but Cloudflare returns 404. No Mosaico-specific account-level Access application was found; zone-level and wildcard coverage still require verification. Do not expose private Studio data before authentication is verified.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm --filter @rodkisten/mosaico-api exec wrangler deploy --env dev
-curl -fsS https://dev.mosaico.migos.club/health
-```
+## Reproduction
 
-Use authorized Cloudflare credentials outside Git. Production deploy is deliberately excluded. The dev deployment reported version 91a6dceb-a811-44ff-8b4a-cabe2f80c0ce, 3 passing tests, 135.54 KiB gzip, and database ok. Production bootstrap also reported database ok. Evidence is from owner-provided VPS logs, not an independent live account audit. No schema migration or Access policy has been applied.
+Use the existing Wrangler configuration, with `--env dev` for development and no environment flag for production. Never substitute production D1 IDs into development. Validate Worker settings and custom domains through the Cloudflare API before deployment. Keep credentials outside Git. Deployment and rollback automation remain pending.
 
-## Open gates
+## Evidence
 
-Runner typecheck retry: 8d95292a-b136-4275-8ca3-29d8ed4036ca; completion not yet confirmed. GitHub publication works through Orb. Host Agent command allowlist blocks direct Wrangler deploy and git add. Do not mark isolated Runner validation complete until a successful result is recorded.
+- Orb Host Agent reachable; GitHub repository read/write verified.
+- Workspace validation and RSC build passed on VPS; remote CI passed at `ec783f14a1f3ee33f6f599094db78df217a0ad18`: https://github.com/rodkisten/mosaico/actions/runs/49686234958.
+- Live Studio hydration, Access enforcement and current external health checks remain to be verified. M0 gate remains open.

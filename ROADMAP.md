@@ -11,8 +11,8 @@ This document is normative. Work in phase order; parallelize only independent ta
 - [x] Create repository and SVG identity.
 - [x] Confirm repository visibility and access policy with owner.
 - [x] Verify both HTTPS health endpoints and D1 connectivity externally.
-- [ ] Inventory current Cloudflare configuration and document reproducible resource bindings.
-- [ ] Verify Orb and GitHub access.
+- [x] Inventory current Cloudflare configuration and document reproducible resource bindings (see `docs/infrastructure.md`).
+- [x] Verify Orb and GitHub access (CI run 49686234958; Host Agent reachable).
       **Gate:** both environments independently healthy; access policy confirmed.
 
 ## M1 — Workspace foundation
