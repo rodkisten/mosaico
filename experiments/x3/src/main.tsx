@@ -15,6 +15,7 @@ import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
 import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
+import { installNativeSearch } from './native-search';
 import { reconcileProfileLists } from './profile-lists';
 import { reconcileQuickAdd } from './quick-add';
 import { installQuickRepost } from './quick-repost';
@@ -32,6 +33,7 @@ function App({ initial }: { initial: Settings }) {
     if (repost) return installQuickRepost();
   }, [repost]);
   const [search, setSearch] = bind('search');
+  useEffect(() => search ? installNativeSearch() : undefined, [search]);
   const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
   const [lists, setLists] = bind('lists');
