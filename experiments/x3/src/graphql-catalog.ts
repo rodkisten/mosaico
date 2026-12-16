@@ -66,6 +66,25 @@ export const USER_PROFILE_FEATURES = {
  * Runtime discovery must supply current IDs and feature switches.
  */
 export const GRAPHQL_OPERATIONS = {
+  listsManagementQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'count, cursor, Relay flags',
+    liveVerified: true,
+  },
+  listMembersQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'listId, count, cursor, Relay flags',
+    liveVerified: true,
+  },
+  listSubscribersQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'listId, count, cursor, Relay flags',
+    liveVerified: true,
+  },
+
   ListsManagementPageTimeline: {
     enabled: true,
     method: 'GET',
@@ -167,6 +186,7 @@ export function isEnabledOperation(name: string, method: string): boolean {
 // Native Relay contract observed on 2026-12-15.
 // Query IDs must be discovered from current network traffic.
 export const RELAY_LIST_VARIABLES = {
+  __relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider: false,
   count: 20,
   __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
   __relay_internal__pv__replydownvoteenabledrelayprovider: false,

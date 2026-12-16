@@ -1,5 +1,5 @@
 import { debug } from './debug';
-import { ownedLists, fetchMembers, addMember } from './list-api';
+import { ownedLists, fetchMembers, addMember, relayLists } from './list-api';
 import { useEffect, useState, useRef, type ReactNode } from 'react';
 import {
   accountId,
@@ -73,11 +73,12 @@ export function ListPanel({
     try {
       const signal = AbortSignal.timeout(60000);
       const account = accountId();
-      const own = id ? null : await ownedLists(signal);
+      const discovered = id ? null : await relayLists(signal);
       if (account !== accountId()) throw Error('Conta alterada');
-      if (own) {
+      if (discovered) {
+        const own = discovered.filter((l) => l.ownership === 'owned');
         setVerified(own);
-        const merged = [...new Map([...lists, ...own].map((l) => [l.id, l])).values()];
+        const merged = [...new Map([...lists, ...discovered].map((l) => [l.id, l])).values()];
         await save('lists', merged, account);
         setLists(merged);
       }
@@ -142,16 +143,24 @@ export function ListPanel({
         const key = 'sync:' + (id ?? 'lists');
         const last = await read(key, 0, account);
         if (Date.now() - last < 300000) return;
+        await save(key, Date.now(), account);
 
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
-        const own = await ownedLists(signal);
-        signal.throwIfAborted();
-        await save('lists', own, account);
-        if (active) {
-          setLists(own);
-          setVerified(own);
+        if (!id) {
+          const discovered = await relayLists(signal);
+          const cached = await read<List[]>('lists', [], account);
+          const merged = [...new Map(
+            [...cached, ...discovered].map((l) => [l.id, l])
+          ).values()];
+          signal.throwIfAborted();
+          if (account !== accountId()) throw Error('Conta alterada');
+          await save('lists', merged, account);
+          if (active) {
+            setLists(merged);
+            setVerified(discovered.filter((l) => l.ownership === 'owned'));
+          }
         }
-        if (id && own.some((l) => l.id === id)) {
+        if (id) {
           const fetched = await fetchMembers(id, signal);
           const old = await read<Member[]>('members', [], account);
           signal.throwIfAborted();

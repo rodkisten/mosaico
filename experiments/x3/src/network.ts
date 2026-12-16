@@ -18,6 +18,7 @@ type Entry = {
   ms?: number;
   error?: string;
   variables?: Record<string, string>;
+  relayFlags?: Record<string, boolean>;
   features?: Record<string, boolean>;
   responseShape?: Record<string, string>;
   parameterKeys?: string[];
@@ -264,6 +265,13 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
       transport,
       at: Date.now(),
       variables: shape(mergedVars),
+      relayFlags: flags(
+        Object.fromEntries(
+          Object.entries(mergedVars).filter(
+            ([key]) => key.startsWith('__relay_internal__pv__'),
+          ),
+        ),
+      ),
       features: flags(mergedFeatures),
     };
 
@@ -279,7 +287,8 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
 }
 
 function finish(row: Entry | undefined, status: number, error?: string) {
-  if (row) {
+  checkAccount();
+  if (row && rows.includes(row)) {
     row.status = status;
     row.ms = Date.now() - row.at;
     row.error = error;
@@ -290,6 +299,8 @@ function finish(row: Entry | undefined, status: number, error?: string) {
         method: row.method,
         features: row.features ?? {},
         variables: row.variables,
+        endpoint: row.endpoint,
+        relayFlags: row.relayFlags,
         at: row.at,
         source: 'network',
         verified: false,
