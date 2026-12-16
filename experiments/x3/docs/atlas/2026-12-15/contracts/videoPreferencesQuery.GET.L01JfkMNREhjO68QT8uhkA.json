@@ -1,0 +1,25 @@
+{
+  "operation": "videoPreferencesQuery",
+  "queryId": "L01JfkMNREhjO68QT8uhkA",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/L01JfkMNREhjO68QT8uhkA/videoPreferencesQuery",
+  "statuses": {
+    "200": 10,
+    "429": 37
+  },
+  "variables": {
+    "device_id": "string"
+  },
+  "features": {},
+  "enums": {},
+  "contracts": [
+    {
+      "data": {
+        "viewer": {}
+      }
+    }
+  ],
+  "requests": 47,
+  "unavailable": 36
+}

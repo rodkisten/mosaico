@@ -1,0 +1,32 @@
+{
+  "operation": "usePremiumPaywallOnLoadMutation",
+  "queryId": "r9rnGJU8tm-ScpuvCr7cLw",
+  "method": "POST",
+  "origin": "https://api.x.com",
+  "path": "/graphql/r9rnGJU8tm-ScpuvCr7cLw/usePremiumPaywallOnLoadMutation",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {},
+  "features": {},
+  "enums": {
+    "__typename": [
+      "SubscriptionJourneysToRouteSuccess",
+      "SubscriptionJourneyNoActionConfig"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "journeys_to_route_path": {
+          "__typename": "string",
+          "occurred_moment_config": {
+            "__typename": "string"
+          }
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

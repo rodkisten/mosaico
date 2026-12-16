@@ -1,0 +1,67 @@
+{
+  "operation": "genericTimelineQuery",
+  "queryId": "v0qVfRKbIqAlVUTpG51lZw",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/v0qVfRKbIqAlVUTpG51lZw/genericTimelineQuery",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {
+    "timelineId": "string",
+    "count": "number",
+    "cursor": "string",
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+    "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+    "__relay_internal__pv__composerv2enabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "TimelineAddEntries",
+      "TimelineTimelineCursor"
+    ],
+    "cursor_type": [
+      "Top",
+      "Bottom"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "timeline": {
+          "id": "string",
+          "timeline": {
+            "id": "string",
+            "instructions": [
+              {
+                "__typename": "string",
+                "entries": [
+                  {
+                    "content": {
+                      "__typename": "string",
+                      "cursor_type": "string",
+                      "value": "string"
+                    },
+                    "entry_id": "string",
+                    "sort_index": "string"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

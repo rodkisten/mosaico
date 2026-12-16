@@ -1,0 +1,201 @@
+export const ARTICLE_FIELD_TOGGLES = {
+  withArticleRichContentState: true,
+  withArticlePlainText: false,
+  withArticleSummaryText: true,
+  withArticleVoiceOver: true,
+  withGrokAnalyze: false,
+  withDisallowedReplyControls: false,
+};
+
+export const GQL_FEATURES = {
+  articles_preview_enabled: true,
+  c9s_tweet_anatomy_moderator_badge_enabled: true,
+  communities_web_enable_tweet_community_results_fetch: true,
+  creator_subscriptions_quote_tweet_preview_enabled: false,
+  creator_subscriptions_tweet_preview_api_enabled: true,
+  freedom_of_speech_not_reach_fetch_enabled: true,
+  graphql_is_translatable_rweb_tweet_is_translatable_enabled: true,
+  longform_notetweets_consumption_enabled: true,
+  longform_notetweets_inline_media_enabled: true,
+  longform_notetweets_rich_text_read_enabled: true,
+  responsive_web_edit_tweet_api_enabled: true,
+  responsive_web_enhance_cards_enabled: false,
+  responsive_web_graphql_exclude_directive_enabled: true,
+  responsive_web_graphql_skip_user_profile_image_extensions_enabled: false,
+  responsive_web_grok_community_note_auto_translation_is_enabled: false,
+  responsive_web_graphql_timeline_navigation_enabled: true,
+  responsive_web_grok_imagine_annotation_enabled: false,
+  responsive_web_media_download_video_enabled: false,
+  responsive_web_profile_redirect_enabled: true,
+  responsive_web_twitter_article_tweet_consumption_enabled: true,
+  rweb_tipjar_consumption_enabled: true,
+  rweb_video_timestamps_enabled: true,
+  standardized_nudges_misinfo: true,
+  tweet_awards_web_tipping_enabled: false,
+  tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled: true,
+  tweet_with_visibility_results_prefer_gql_media_interstitial_enabled: false,
+  tweetypie_unmention_optimization_enabled: true,
+  verified_phone_label_enabled: false,
+  view_counts_everywhere_api_enabled: true,
+  responsive_web_grok_analyze_button_fetch_trends_enabled: false,
+  premium_content_api_read_enabled: false,
+  profile_label_improvements_pcf_label_in_post_enabled: false,
+  responsive_web_grok_share_attachment_enabled: false,
+  responsive_web_grok_analyze_post_followups_enabled: false,
+  responsive_web_grok_image_annotation_enabled: false,
+  responsive_web_grok_analysis_button_from_backend: false,
+  responsive_web_jetfuel_frame: false,
+  rweb_video_screen_enabled: true,
+  responsive_web_grok_show_grok_translated_post: true,
+};
+
+/** Feature flags used by the original RodX user lookup. */
+export const USER_PROFILE_FEATURES = {
+  highlights_tweets_tab_ui_enabled: true,
+  hidden_profile_likes_enabled: true,
+  creator_subscriptions_tweet_preview_api_enabled: true,
+  hidden_profile_subscriptions_enabled: true,
+  subscriptions_verification_info_verified_since_enabled: true,
+  subscriptions_verification_info_is_identity_verified_enabled: false,
+  responsive_web_twitter_article_notes_tab_enabled: false,
+  subscriptions_feature_can_gift_premium: false,
+  profile_label_improvements_pcf_label_in_post_enabled: false,
+} as const;
+
+/** Documentation only. Historical names and candidates are not live-verified.
+ * Runtime discovery must supply current IDs and feature switches.
+ */
+export const GRAPHQL_OPERATIONS = {
+  listsManagementQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'count, cursor, Relay flags',
+    liveVerified: true,
+  },
+  listMembersQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'listId, count, cursor, Relay flags',
+    liveVerified: true,
+  },
+  listSubscribersQuery: {
+    enabled: true,
+    method: 'GET',
+    variables: 'listId, count, cursor, Relay flags',
+    liveVerified: true,
+  },
+
+  ListsManagementPageTimeline: {
+    enabled: true,
+    method: 'GET',
+    variables: 'count, cursor',
+    liveVerified: false,
+  },
+  ListMembers: {
+    enabled: true,
+    method: 'GET',
+    variables: 'listId, count, cursor',
+    liveVerified: false,
+  },
+  ListAddMember: {
+    enabled: true,
+    method: 'POST',
+    variables: 'listId, userId',
+    liveVerified: false,
+  },
+  UserByScreenName: {
+    enabled: true,
+    method: 'GET',
+    variables: 'screen_name, withSafetyModeUserFields',
+    liveVerified: false,
+  },
+  AboutAccountQuery: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  BlueVerifiedFollowers: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  Bookmarks: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CommunityQuery: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CommunityTweetsTimeline: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  Followers: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  Following: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  GenericTimelineById: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListLatestTweetsTimeline: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  Retweeters: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  SearchTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  TweetDetail: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserByRestId: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserCreatorSubscriptions: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  UserMedia: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserTweets: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UserTweetsAndReplies: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UsersByRestIds: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  membersSliceTimeline_Query: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  moderatorsSliceTimeline_Query: {
+    enabled: false,
+    method: 'UNKNOWN',
+    variables: null,
+    liveVerified: false,
+  },
+  ListByRestId: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListMemberships: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  ListRemoveMember: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UpdateList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteList: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  HomeTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  HomeLatestTimeline: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateRetweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteRetweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  FavoriteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  UnfavoriteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateBookmark: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteBookmark: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  CreateTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+  DeleteTweet: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
+} as const;
+
+export function isEnabledOperation(name: string, method: string): boolean {
+  if (!Object.prototype.hasOwnProperty.call(GRAPHQL_OPERATIONS, name)) return false;
+  const op = GRAPHQL_OPERATIONS[name as keyof typeof GRAPHQL_OPERATIONS];
+  return op.enabled && op.method === method;
+}
+
+// Native Relay contract observed on 2026-12-15.
+// Query IDs must be discovered from current network traffic.
+export const RELAY_LIST_VARIABLES = {
+  __relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider: false,
+  count: 20,
+  __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+  __relay_internal__pv__replydownvoteenabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider: true,
+  __relay_internal__pv__composerv2enabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider: true,
+  __relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider: true,
+  __relay_internal__pv__timelineuserbioautotranslationrelayprovider: true,
+} as const;

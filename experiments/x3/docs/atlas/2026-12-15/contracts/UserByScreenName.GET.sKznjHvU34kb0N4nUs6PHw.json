@@ -1,0 +1,1173 @@
+{
+  "operation": "UserByScreenName",
+  "queryId": "sKznjHvU34kb0N4nUs6PHw",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/sKznjHvU34kb0N4nUs6PHw/UserByScreenName",
+  "statuses": {
+    "200": 28
+  },
+  "variables": {
+    "screenName": "string",
+    "withIdentity": true,
+    "__relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User",
+      "TimelineUrl"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "core": {
+              "screen_name": "string"
+            },
+            "id": "string",
+            "legacy": {
+              "withheld_scope": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {}
+              }
+            },
+            "profile_image_shape": "string",
+            "relationship_perspectives": {
+              "muting": "boolean"
+            },
+            "rest_id": "string"
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {}
+              }
+            },
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string",
+              "reason": {
+                "description": {
+                  "entities": [
+                    {
+                      "from_index": "number",
+                      "ref": {
+                        "__typename": "string",
+                        "url": "string"
+                      },
+                      "to_index": "number"
+                    }
+                  ],
+                  "text": "string"
+                },
+                "verified_since_msec": "string"
+              }
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {}
+              }
+            },
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string"
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "professional": {
+              "category": [
+                {
+                  "name": "string"
+                }
+              ],
+              "id": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {},
+                "url": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_description_language": "string",
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string"
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {},
+                "url": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string"
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "professional": {
+              "category": [
+                {
+                  "name": "string"
+                }
+              ],
+              "id": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {}
+              }
+            },
+            "profile_description_language": "string",
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string"
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {},
+                "url": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_description_language": "string",
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string"
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "core": {
+              "screen_name": "string"
+            },
+            "id": "string",
+            "legacy": {
+              "withheld_scope": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "indices": [
+                        "number"
+                      ],
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_image_shape": "string",
+            "relationship_perspectives": {
+              "muting": "boolean"
+            },
+            "rest_id": "string"
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "core": {
+              "screen_name": "string"
+            },
+            "id": "string",
+            "legacy": {
+              "withheld_in_countries": [
+                "string"
+              ],
+              "withheld_scope": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "indices": [
+                        "number"
+                      ],
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_image_shape": "string",
+            "relationship_perspectives": {
+              "muting": "boolean"
+            },
+            "rest_id": "string"
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "professional": {
+              "category": [],
+              "id": "string"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "indices": [
+                        "number"
+                      ],
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_description_language": "string",
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string",
+              "reason": {
+                "description": {
+                  "entities": [
+                    {
+                      "from_index": "number",
+                      "ref": {
+                        "__typename": "string",
+                        "url": "string"
+                      },
+                      "to_index": "number"
+                    }
+                  ],
+                  "text": "string"
+                },
+                "verified_since_msec": "string"
+              }
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {
+                  "symbols": [
+                    {
+                      "indices": [
+                        "number"
+                      ],
+                      "text": "string"
+                    }
+                  ],
+                  "urls": [
+                    {
+                      "display_url": "string",
+                      "expanded_url": "string",
+                      "indices": [
+                        "number"
+                      ],
+                      "url": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string",
+              "reason": {
+                "description": {
+                  "entities": [
+                    {
+                      "from_index": "number",
+                      "ref": {
+                        "__typename": "string",
+                        "url": "string"
+                      },
+                      "to_index": "number"
+                    }
+                  ],
+                  "text": "string"
+                },
+                "verified_since_msec": "string"
+              }
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "data": {
+        "user_result_by_screen_name": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "affiliates_highlighted_label": {},
+            "avatar": {
+              "image_url": "string"
+            },
+            "banner": {
+              "image_url": "string"
+            },
+            "business_account": {},
+            "can_view_expanded_profile": "boolean",
+            "core": {
+              "created_at_ms": "number",
+              "name": "string",
+              "screen_name": "string"
+            },
+            "creator_subscriptions_count": "number",
+            "follow_request_sent": "boolean",
+            "grok_translated_bio_with_availability": {
+              "is_available": "boolean"
+            },
+            "has_hidden_subscriptions_on_profile": "boolean",
+            "highlights_info": {
+              "can_highlight_tweets": "boolean",
+              "highlighted_tweets": "string"
+            },
+            "id": "string",
+            "identity_profile_labels_highlighted_label": {},
+            "is_followed_by": "boolean",
+            "is_following": "boolean",
+            "is_profile_translatable": "boolean",
+            "legacy": {
+              "can_dm": "boolean",
+              "notifications": "boolean",
+              "want_retweets": "boolean",
+              "withheld_scope": "string"
+            },
+            "legacy_extended_profile": {},
+            "location": {
+              "location": "string"
+            },
+            "parody_commentary_fan_label": "string",
+            "possibly_sensitive": "boolean",
+            "privacy": {
+              "protected": "boolean"
+            },
+            "profile_bio": {
+              "description": "string",
+              "entities": {
+                "description": {
+                  "hashtags": [
+                    {
+                      "indices": [
+                        "number"
+                      ],
+                      "text": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            "profile_description_language": "string",
+            "profile_image_shape": "string",
+            "profile_metadata": {
+              "profile_interstitial_type": "string"
+            },
+            "profilemodules": {
+              "v1": []
+            },
+            "relationship_counts": {
+              "followers": "number",
+              "following": "number"
+            },
+            "relationship_perspectives": {
+              "blocked_by": "boolean",
+              "blocking": "boolean",
+              "followed_by": "boolean",
+              "following": "boolean",
+              "muting": "boolean"
+            },
+            "rest_id": "string",
+            "subscribers_count": "number",
+            "super_follow_eligible": "boolean",
+            "super_followed_by": "boolean",
+            "super_following": "boolean",
+            "tweet_counts": {
+              "media_tweets": "number",
+              "tweets": "number"
+            },
+            "user_seed_tweet_count": "number",
+            "verification": {
+              "is_blue_verified": "boolean"
+            },
+            "verification_info": {
+              "id": "string",
+              "reason": {
+                "description": {
+                  "entities": [
+                    {
+                      "from_index": "number",
+                      "ref": {
+                        "__typename": "string",
+                        "url": "string"
+                      },
+                      "to_index": "number"
+                    }
+                  ],
+                  "text": "string"
+                },
+                "verified_since_msec": "string"
+              }
+            },
+            "verified_phone_status": "boolean",
+            "work_experience": {
+              "entries": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "requests": 28,
+  "unavailable": 3
+}

@@ -1,0 +1,69 @@
+{
+  "operation": "listHoverCardBodyQuery",
+  "queryId": "ZNHGabnYFBwMOfJjp6inGw",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/ZNHGabnYFBwMOfJjp6inGw/listHoverCardBodyQuery",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {
+    "listId": "string",
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "ApiImage",
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "list_by_rest_id_v2": {
+          "default_banner_media": {
+            "id": "string",
+            "media_info": {
+              "__typename": "string",
+              "original_img_url": "string"
+            }
+          },
+          "description": "string",
+          "following": "boolean",
+          "id": "string",
+          "member_count": "number",
+          "mode": "string",
+          "name": "string",
+          "owner_results": {
+            "id": "string",
+            "result": {
+              "__typename": "string",
+              "avatar": {
+                "image_url": "string"
+              },
+              "core": {
+                "name": "string",
+                "screen_name": "string"
+              },
+              "id": "string",
+              "identity_profile_labels_highlighted_label": {},
+              "privacy": {
+                "protected": "boolean"
+              },
+              "rest_id": "string",
+              "super_followed_by": "boolean",
+              "verification": {
+                "is_blue_verified": "boolean"
+              }
+            }
+          },
+          "rest_id": "string",
+          "subscriber_count": "number"
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}
