@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 type Request = {action:"lists"|"users"|"backup"|"operations"} | {action:"refresh";id:string} | {action:"copy";sourceListId:string;targetListId:string;userIds:string[]};
+function validMembers(value:unknown):value is string[] {
+  return Array.isArray(value)&&value.length>0&&value.length<=80&&value.every(x=>typeof x==="string"&&/^\d{1,30}$/.test(x));
+}
 function validate(value:unknown):Request {
   if (!value || typeof value!=="object") throw new Error("Invalid request");
   const v=value as Record<string,unknown>;
@@ -8,7 +11,7 @@ function validate(value:unknown):Request {
   switch(v.action){
     case "lists":case "users":case "backup":case "operations":return {action:v.action};
     case "refresh":if(isId(v.id))return {action:v.action,id:v.id};break;
-    case "copy":if(isId(v.sourceListId)&&isId(v.targetListId)&&Array.isArray(v.userIds)&&v.userIds.length>0&&v.userIds.length<=80&&v.userIds.every(isId))return {action:v.action,sourceListId:v.sourceListId,targetListId:v.targetListId,userIds:v.userIds};break;
+    case "copy":if(isId(v.sourceListId)&&isId(v.targetListId)&&validMembers(v.userIds))return {action:v.action,sourceListId:v.sourceListId,targetListId:v.targetListId,userIds:v.userIds};break;
   }
   throw new Error("Invalid request");
 }

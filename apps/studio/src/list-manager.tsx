@@ -13,9 +13,8 @@ export function ListManager({query}:{query:string}) {
   const [target,setTarget]=useState("");
   const [selected,setSelected]=useState<string[]>([]);
   const [status,setStatus]=useState("Carregando…");
-  const [busy,setBusy]=useState(false);
+  const [busy,setBusy]=useState(true);
   async function load(){
-    setBusy(true);
     try {
       const [l,u]=await Promise.all([listRequest({data:{action:"lists"}}),listRequest({data:{action:"users"}})]);
       setLists(l as List[]);setUsers(u as User[]);setStatus("");
@@ -43,7 +42,7 @@ export function ListManager({query}:{query:string}) {
       <div className="rounded-3xl border border-white/10 bg-zinc-900 p-5"><p className="text-xs text-zinc-400">Listas</p><p className="text-3xl font-semibold">{lists.length}</p></div>
       <div className="rounded-3xl border border-white/10 bg-zinc-900 p-5"><p className="text-xs text-zinc-400">Usuários</p><p className="text-3xl font-semibold">{users.length}</p></div>
     </div>
-    <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={()=>void load()} variant="outline"><RefreshCw/> Recarregar</Button><Button disabled={busy} onClick={()=>void act("backup")} variant="outline"><Download/> Backup</Button></div>
+    <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={()=>{setBusy(true);void load();}} variant="outline"><RefreshCw/> Recarregar</Button><Button disabled={busy} onClick={()=>void act("backup")} variant="outline"><Download/> Backup</Button></div>
     <p role="status" className="text-sm text-zinc-400">{status}</p>
     <div className="flex flex-wrap gap-2"><Button variant={!active?"secondary":"outline"} onClick={()=>{setActive("");setSelected([]);}}>Todos</Button>{lists.map(l=><Button key={l.id} variant={active===l.id?"secondary":"outline"} onClick={()=>{setActive(l.id);setSelected([]);setTarget("");}}>{l.name} · {l.member_count}</Button>)}</div>
     {active&&<div className="flex flex-wrap items-center gap-2"><Button disabled={busy} onClick={()=>void act("refresh")}><RefreshCw/> Atualizar no X</Button><select aria-label="Lista de destino" className="rounded-xl border border-white/10 bg-zinc-900 p-2" value={target} onChange={e=>setTarget(e.target.value)}><option value="">Destino</option>{lists.filter(l=>l.id!==active).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select><Button disabled={busy||!target||!selected.length||selected.length>80} onClick={()=>void act("copy")}><Copy/> Copiar {selected.length}</Button></div>}
