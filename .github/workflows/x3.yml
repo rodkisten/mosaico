@@ -7,6 +7,8 @@ on:
     paths:
       - 'experiments/x3/src/**'
       - 'experiments/x3/e2e/**'
+      - 'experiments/x3/tests/**'
+      - 'experiments/x3/pnpm-lock.yaml'
       - 'src/userscripts/rodx-studio/search/**'
       - 'src/userscripts/rodx-studio/config/search.js'
       - 'src/userscripts/rodx-studio/feeds/local-rules.js'
@@ -64,17 +66,6 @@ jobs:
         continue-on-error: true
         run: pnpm exec oxlint --format github experiments/x3/src
      
-      - name: 💾 Commit formatting
-        continue-on-error: true
-        env:
-          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
-        run: |
-          git config user.name "${BOT_SLUG}[bot]"
-          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
-          git add -u -- src build.mjs package.json tsconfig.json
-          git diff --cached --quiet && exit 0
-          git commit -m 'style(x3): format sources [skip ci]'
-          git push origin HEAD:"${GITHUB_REF_NAME}"
       - name: 🔑 Configure publication identity
         env:
           BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
@@ -92,6 +83,7 @@ jobs:
         run: node e2e/smoke.mjs
       - name: 📦 Commit bundle
         run: |
+          git add -u -- src build.mjs package.json tsconfig.json
           git add x3.user.js
           git diff --cached --quiet && exit 0
           git commit -m 'chore(x3): publish userscript [skip ci]'
