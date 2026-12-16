@@ -3,7 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { NativePortal, useNativeLocation } from './native-portal';
 import { useQuery } from '@tanstack/react-query';
 import { accountId, read, type List } from './list-cache';
-import { listSelection, replaceList, tokens, tokenColor } from './search-tokens';
+import { listSelection, replaceList, lex, diagnostics, tokenColor } from './search-tokens';
 
 
 function SearchControls({ query, account }: { query: string; account: string }) {
@@ -13,6 +13,7 @@ function SearchControls({ query, account }: { query: string; account: string }) 
   const picker = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const selection = listSelection(query);
+  const issues = diagnostics(query);
   const { data = [] } = useQuery({
     queryKey: ['native-search-lists', account],
     queryFn: () => read<List[]>('lists', [], account),
@@ -37,8 +38,9 @@ function SearchControls({ query, account }: { query: string; account: string }) 
   }
   return <div className="xthree:grid xthree:gap-2 xthree:px-3 xthree:py-2 xthree:text-sm">
     <div aria-label="Query destacada" className="xthree:whitespace-pre-wrap xthree:break-all">
-      {tokens(query).map((token,i)=><span key={i} style={{color:tokenColor(token)}}>{token}</span>)}
+      {lex(query).map(token=>{const issue=issues.find(i=>i.start<token.end&&i.end>token.start);return <span key={token.start} title={issue?.message} style={{color:tokenColor(token.text),textDecoration:issue?'underline wavy '+(issue.severity==='error'?'#f87171':'#fbbf24'):undefined}}>{token.text}</span>;})}
     </div>
+    {issues.length>0 && <div role="status" className="xthree:text-xs">{[...new Set(issues.map(i=>i.message))].join(' · ')}</div>}
     {selection.editable && <div ref={picker} className="xthree:relative">
       <button ref={trigger} type="button" aria-expanded={open} aria-controls="x3-native-list-picker" onClick={()=>setOpen(v=>!v)} className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2">
         {lists.find(l=>l.id===selection.id)?.name ?? 'Lista #'+selection.id} ▾
