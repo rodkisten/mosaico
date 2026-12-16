@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { NativePortal, useNativeLocation } from './native-portal';
+import { useQuery } from '@tanstack/react-query';
 import { accountId, read, type List } from './list-cache';
 import { listSelection, replaceList, tokens, tokenColor } from './search-tokens';
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30000 } } });
 
 function SearchControls({ query, account }: { query: string; account: string }) {
   const [filter, setFilter] = useState('');
@@ -35,31 +34,12 @@ function SearchControls({ query, account }: { query: string; account: string }) 
   </div>;
 }
 
-export function installNativeSearch() {
-  let root: Root | undefined;
-  let host: HTMLDivElement | undefined;
-  let signature = '';
-  function clear() { root?.unmount(); host?.remove(); root=undefined; host=undefined; signature=''; }
-  function reconcile() {
-    const query = new URLSearchParams(location.search).get('q') ?? '';
-    const account = accountId();
-    const input = document.querySelector('[data-testid="primaryColumn"] [data-testid="SearchBox_Search_Input"]');
-    const anchor = input?.closest('form');
-    if (location.pathname !== '/search' || !query || !anchor || !account) { clear(); return; }
-    if (!host?.isConnected || host.previousElementSibling !== anchor) {
-      clear();
-      host=document.createElement('div');
-      host.dataset.x3NativeSearch='';
-      anchor.after(host);
-      root=createRoot(host);
-    }
-    const next=JSON.stringify([query,account]);
-    if(next===signature)return;
-    signature=next;
-    root?.render(<QueryClientProvider client={client}><SearchControls key={account} query={query} account={account}/></QueryClientProvider>);
-  }
-  const timer=window.setInterval(reconcile,500);
-  window.addEventListener('popstate',reconcile);
-  reconcile();
-  return ()=>{clearInterval(timer);window.removeEventListener('popstate',reconcile);clear();};
+export function NativeSearch({ enabled }: { enabled: boolean }) {
+  const url = useNativeLocation();
+  const query = new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? '';
+  const account = accountId();
+  return <NativePortal enabled={Boolean(enabled && url.split('?')[0] === '/search' && query && account)}
+    selector='[data-testid="primaryColumn"] form:has([data-testid="SearchBox_Search_Input"])' name="native-search">
+    <SearchControls key={account} query={query} account={account}/>
+  </NativePortal>;
 }

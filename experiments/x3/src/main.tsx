@@ -15,8 +15,8 @@ import { inspectNext } from './inspector';
 import { DebugPanel } from './DebugPanel';
 import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
-import { installNativeSearch } from './native-search';
-import { reconcileProfileLists } from './profile-lists';
+import { NativeSearch } from './native-search';
+import { ProfileLists } from './ProfileLists';
 import { reconcileQuickAdd } from './quick-add';
 import { installQuickRepost } from './quick-repost';
 import { loadSettings, useSettings, type Settings } from './settings';
@@ -33,7 +33,6 @@ function App({ initial }: { initial: Settings }) {
     if (repost) return installQuickRepost();
   }, [repost]);
   const [search, setSearch] = bind('search');
-  useEffect(() => search ? installNativeSearch() : undefined, [search]);
   const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
   const [lists, setLists] = bind('lists');
@@ -50,13 +49,6 @@ function App({ initial }: { initial: Settings }) {
   const [recent, setRecent] = bind('recent-add');
   const [profileLists, setProfileLists] = bind('profile-lists');
   const [profileNative, setProfileNative] = bind('profile-list-native');
-  useEffect(() => {
-    const run = () => { void reconcileProfileLists(profileLists, profileNative); };
-    const timer = window.setInterval(run, 1500);
-    document.addEventListener('x3:membership-changed', run);
-    run();
-    return () => { clearInterval(timer); document.removeEventListener('x3:membership-changed', run); };
-  }, [profileLists, profileNative]);
   const [handle, setHandle] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef(false);
@@ -125,6 +117,8 @@ function App({ initial }: { initial: Settings }) {
   }, [ads, grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
   return (
     <>
+      <NativeSearch enabled={search} />
+      <ProfileLists enabled={profileLists} native={profileNative} />
       <button
         className="launch"
         aria-label="X3 settings"
