@@ -17,4 +17,3 @@ export function frecency(usage: Usage | undefined, now = Date.now()): number {
   const age = now - usage.lastUsed;
   return usage.weight * decay(age, 14);
 }
-

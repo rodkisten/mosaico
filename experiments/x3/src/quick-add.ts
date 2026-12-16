@@ -1,10 +1,12 @@
 import { scan } from './debug';
 import { postTargets } from './x-layout';
 export function quickAddTargets() {
-  const targets: {target: Element; handle: string}[] = [];
-  const reserved = /^(home|explore|search|i|messages|notifications|settings|lists|compose|login|signup|bookmarks|premium|communities|jobs)$/i;
+  const targets: { target: Element; handle: string }[] = [];
+  const reserved =
+    /^(home|explore|search|i|messages|notifications|settings|lists|compose|login|signup|bookmarks|premium|communities|jobs)$/i;
   function mount(target: Element, handle: string) {
-    if (/^[a-zA-Z0-9_]{1,15}$/.test(handle) && !reserved.test(handle)) targets.push({target,handle});
+    if (/^[a-zA-Z0-9_]{1,15}$/.test(handle) && !reserved.test(handle))
+      targets.push({ target, handle });
   }
   const profile = location.pathname.match(
     /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights))?\/?$/,

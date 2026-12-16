@@ -7,7 +7,9 @@ import { timelineUrl } from './timeline';
 
 export function ProfileLists({ enabled, native }: { enabled: boolean; native: boolean }) {
   const url = useNativeLocation();
-  const handle = url.split('?')[0].match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/i)?.[1];
+  const handle = url
+    .split('?')[0]
+    .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/i)?.[1];
   const account = accountId();
   const client = useQueryClient();
   const active = Boolean(enabled && account && handle);
@@ -21,21 +23,49 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
         read<Member[]>('members', [], account),
         read<Confirmed>('confirmed-memberships', {}, account),
       ]);
-      const ids = new Set([...members, ...Object.values(confirmed)].filter(m => m.handle.toLowerCase() === handle?.toLowerCase()).map(m => m.listId));
-      return lists.filter(l => ids.has(l.id) && l.ownership === 'owned' && /^\d+$/.test(l.id));
+      const ids = new Set(
+        [...members, ...Object.values(confirmed)]
+          .filter((m) => m.handle.toLowerCase() === handle?.toLowerCase())
+          .map((m) => m.listId),
+      );
+      return lists.filter((l) => ids.has(l.id) && l.ownership === 'owned' && /^\d+$/.test(l.id));
     },
   });
   useEffect(() => {
-    const update = () => { void client.invalidateQueries({ queryKey: ['profile-memberships', account] }); };
+    const update = () => {
+      void client.invalidateQueries({ queryKey: ['profile-memberships', account] });
+    };
     document.addEventListener('x3:membership-changed', update);
     return () => document.removeEventListener('x3:membership-changed', update);
   }, [client, account]);
-  return <NativePortal enabled={active && data.length > 0} selector='[data-testid="primaryColumn"] [data-testid="UserName"]' name="profile-lists">
-    <div aria-label="Listas conhecidas do perfil (cache local)" className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2">
-      {data.map(row => <a key={row.id} href={native ? '/i/lists/' + row.id : timelineUrl(row.id)}
-        title="Lista conhecida no cache local"
-        className="xthree:rounded-full xthree:border xthree:border-[#1d9bf0]/40 xthree:px-2.5 xthree:py-1 xthree:text-xs xthree:text-[#1d9bf0]"
-        onClick={e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); location.assign(e.currentTarget.href); } }}>{row.name}</a>)}
-    </div>
-  </NativePortal>;
+  return (
+    <NativePortal
+      enabled={active && data.length > 0}
+      selector='[data-testid="primaryColumn"] [data-testid="UserName"]'
+      name="profile-lists"
+    >
+      <div
+        aria-label="Listas conhecidas do perfil (cache local)"
+        className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2"
+      >
+        {data.map((row) => (
+          <a
+            key={row.id}
+            href={native ? '/i/lists/' + row.id : timelineUrl(row.id)}
+            title="Lista conhecida no cache local"
+            className="xthree:rounded-full xthree:border xthree:border-[#1d9bf0]/40 xthree:px-2.5 xthree:py-1 xthree:text-xs xthree:text-[#1d9bf0]"
+            onClick={(e) => {
+              if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+                e.preventDefault();
+                e.stopPropagation();
+                location.assign(e.currentTarget.href);
+              }
+            }}
+          >
+            {row.name}
+          </a>
+        ))}
+      </div>
+    </NativePortal>
+  );
 }

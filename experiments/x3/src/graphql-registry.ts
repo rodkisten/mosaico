@@ -36,7 +36,11 @@ function merge(op: Operation) {
   if (!/^[\w-]{8,64}$/.test(op.queryId) || !/^\w+$/.test(op.operation)) return;
   const key = op.operation + ':' + op.queryId + ':' + op.method;
   const old = entries.get(key);
-  if (old && ((old.verified && !op.verified && old.at >= op.at) || (old.verified === op.verified && old.at > op.at)))
+  if (
+    old &&
+    ((old.verified && !op.verified && old.at >= op.at) ||
+      (old.verified === op.verified && old.at > op.at))
+  )
     return;
   entries.set(key, op);
   if (entries.size > 2000) entries.delete(entries.keys().next().value!);

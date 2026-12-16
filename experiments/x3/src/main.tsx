@@ -107,7 +107,14 @@ function App({ initial }: { initial: Settings }) {
   }, [ads, grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
   return (
     <>
-      <QuickAddPortals enabled={quick} recent={recent} open={h=>{setHandle(h);if(!dialog.current?.open)dialog.current?.showModal();}} />
+      <QuickAddPortals
+        enabled={quick}
+        recent={recent}
+        open={(h) => {
+          setHandle(h);
+          if (!dialog.current?.open) dialog.current?.showModal();
+        }}
+      />
       <NativeSearch enabled={search} />
       <ProfileLists enabled={profileLists} native={profileNative} />
       <button
@@ -284,8 +291,18 @@ function App({ initial }: { initial: Settings }) {
                     checked={quick}
                     onChange={setQuick}
                   />
-                  <FeatureToggle title="Listas no perfil" description="Mostrar listas conhecidas no cache local" checked={profileLists} onChange={setProfileLists} />
-                  <FeatureToggle title="Abrir lista nativa" description="Desativado: abrir timeline de pesquisa" checked={profileNative} onChange={setProfileNative} />
+                  <FeatureToggle
+                    title="Listas no perfil"
+                    description="Mostrar listas conhecidas no cache local"
+                    checked={profileLists}
+                    onChange={setProfileLists}
+                  />
+                  <FeatureToggle
+                    title="Abrir lista nativa"
+                    description="Desativado: abrir timeline de pesquisa"
+                    checked={profileNative}
+                    onChange={setProfileNative}
+                  />
                   <FeatureToggle
                     title="Última lista"
                     description="Atalho de inclusão com um clique"

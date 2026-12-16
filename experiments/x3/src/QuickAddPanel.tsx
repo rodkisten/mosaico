@@ -6,13 +6,7 @@ import { rememberMembership } from './profile-lists';
 import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
 import { ownedLists, resolveUser, addMember } from './list-api';
 
-export function QuickAddPanel({
-  handle,
-  onClose,
-}: {
-  handle: string;
-  onClose: () => void;
-}) {
+export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: () => void }) {
   const [lists, setLists] = useState<List[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [usage, setUsage] = useState<UsageMap>({});
@@ -50,10 +44,7 @@ export function QuickAddPanel({
       try {
         if (!account) throw Error('Sessão indisponível');
 
-        const signal = AbortSignal.any([
-          c.signal,
-          AbortSignal.timeout(60000),
-        ]);
+        const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
 
         const own = await ownedLists(signal);
         const last = await read('recent-list', '', account);
@@ -63,7 +54,7 @@ export function QuickAddPanel({
 
         setLists(own);
         setUsage(history);
-        setRecent(own.some(l => l.id === last) ? last : '');
+        setRecent(own.some((l) => l.id === last) ? last : '');
         setStatus(own.length ? '' : 'Nenhuma lista própria confirmada');
       } catch (error) {
         if (!c.signal.aborted) setStatus(String(error));
@@ -86,9 +77,7 @@ export function QuickAddPanel({
       return;
     }
 
-    const targets = [...new Set(destinations)].filter(
-      id => !completed.includes(id),
-    );
+    const targets = [...new Set(destinations)].filter((id) => !completed.includes(id));
 
     if (!targets.length) return;
 
@@ -99,16 +88,13 @@ export function QuickAddPanel({
     let done = 0;
 
     try {
-      const signal = AbortSignal.any([
-        c.signal,
-        AbortSignal.timeout(60000),
-      ]);
+      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
 
       setStatus('Verificando destinos…');
 
       const own = await ownedLists(signal);
 
-      if (targets.some(id => !own.some(l => l.id === id)))
+      if (targets.some((id) => !own.some((l) => l.id === id)))
         throw Error('Destino não confirmado');
 
       const user = await resolveUser(handle, signal);
@@ -126,8 +112,8 @@ export function QuickAddPanel({
         if (c.signal.aborted || account !== accountId())
           throw Error('Sessão alterada após inclusão');
 
-        setCompleted(old => [...new Set([...old, id])]);
-        setSelected(old => old.filter(value => value !== id));
+        setCompleted((old) => [...new Set([...old, id])]);
+        setSelected((old) => old.filter((value) => value !== id));
         setProgress({ done, total: targets.length });
 
         await confirmListUsage(id, account);
@@ -137,8 +123,7 @@ export function QuickAddPanel({
 
       setStatus(done + ' inclusões confirmadas');
     } catch (error) {
-      if (!c.signal.aborted)
-        setStatus(done + ' inclusões confirmadas. ' + String(error));
+      if (!c.signal.aborted) setStatus(done + ' inclusões confirmadas. ' + String(error));
     } finally {
       submitting.current = false;
       if (!c.signal.aborted) setBusy(false);
@@ -146,17 +131,28 @@ export function QuickAddPanel({
   }
 
   const filtered = lists
-    .filter(l => l.name.toLowerCase().includes(query.trim().toLowerCase()) || l.id.includes(query.trim()))
+    .filter(
+      (l) =>
+        l.name.toLowerCase().includes(query.trim().toLowerCase()) || l.id.includes(query.trim()),
+    )
     .sort((a, b) => {
-      return frecency(usage[b.id], rankClock) - frecency(usage[a.id], rankClock) ||
+      return (
+        frecency(usage[b.id], rankClock) - frecency(usage[a.id], rankClock) ||
         (usage[b.id]?.lastUsed ?? 0) - (usage[a.id]?.lastUsed ?? 0) ||
         a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }) ||
-        a.id.localeCompare(b.id);
+        a.id.localeCompare(b.id)
+      );
     });
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const virtual = useVirtualizer({ count: filtered.length, getScrollElement: () => scrollRef.current, estimateSize: () => 72, overscan: 6, getItemKey: i => filtered[i].id });
-  const last = lists.find(l => l.id === recent);
+  const virtual = useVirtualizer({
+    count: filtered.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => 72,
+    overscan: 6,
+    getItemKey: (i) => filtered[i].id,
+  });
+  const last = lists.find((l) => l.id === recent);
 
   return (
     <div className="xthree:flex xthree:flex-col xthree:gap-3">
@@ -165,7 +161,9 @@ export function QuickAddPanel({
           <small>Adicionar a listas</small>
           <h3>@{handle}</h3>
         </div>
-        <button onClick={onClose} aria-label="Voltar">×</button>
+        <button onClick={onClose} aria-label="Voltar">
+          ×
+        </button>
       </div>
 
       {last && !completed.includes(last.id) && (
@@ -185,18 +183,24 @@ export function QuickAddPanel({
         aria-label="Buscar listas"
         placeholder="Buscar suas listas…"
         value={query}
-        onChange={e => setQuery(e.target.value)}
+        onChange={(e) => setQuery(e.target.value)}
         className="xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-4 xthree:py-3"
       />
 
       <div className="xthree:flex xthree:items-center xthree:justify-between">
-        <small>{filtered.length} listas · {selected.length} selecionadas</small>
+        <small>
+          {filtered.length} listas · {selected.length} selecionadas
+        </small>
         <button disabled={busy} onClick={() => setSelected([])}>
           Limpar
         </button>
       </div>
 
-      {status && <small role="status" aria-live="polite">{status}</small>}
+      {status && (
+        <small role="status" aria-live="polite">
+          {status}
+        </small>
+      )}
 
       {progress.total > 0 && (
         <div className="xthree:flex xthree:flex-col xthree:gap-1">
@@ -206,51 +210,60 @@ export function QuickAddPanel({
             value={progress.done}
             aria-label="Progresso das inclusões"
           />
-          <small>{progress.done}/{progress.total} confirmadas</small>
+          <small>
+            {progress.done}/{progress.total} confirmadas
+          </small>
         </div>
       )}
 
       <div ref={scrollRef} className="xthree:max-h-[45vh] xthree:overflow-y-auto">
-        <div style={{height:virtual.getTotalSize(),position:"relative"}}>
-        {virtual.getVirtualItems().map(item => {
-          const l = filtered[item.index];
-          const done = completed.includes(l.id);
+        <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
+          {virtual.getVirtualItems().map((item) => {
+            const l = filtered[item.index];
+            const done = completed.includes(l.id);
 
-          return (
-            <label
-              key={l.id} ref={virtual.measureElement} data-index={item.index}
-              style={{position:"absolute",top:0,left:0,width:"100%",transform:`translateY(${item.start}px)`}}
-              className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
-            >
-              <span>
-                <strong>{l.name}</strong>
-                {done ? (
-                  <small>✓ Inclusão confirmada</small>
-                ) : l.id === recent ? (
-                  <small>Usada recentemente</small>
-                ) : (usage[l.id]?.count ?? 0) > 1 ? (
-                  <small>Usada {usage[l.id].count} vezes</small>
-                ) : null}
-              </span>
+            return (
+              <label
+                key={l.id}
+                ref={virtual.measureElement}
+                data-index={item.index}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  transform: `translateY(${item.start}px)`,
+                }}
+                className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
+              >
+                <span>
+                  <strong>{l.name}</strong>
+                  {done ? (
+                    <small>✓ Inclusão confirmada</small>
+                  ) : l.id === recent ? (
+                    <small>Usada recentemente</small>
+                  ) : (usage[l.id]?.count ?? 0) > 1 ? (
+                    <small>Usada {usage[l.id].count} vezes</small>
+                  ) : null}
+                </span>
 
-              <input
-                type="checkbox"
-                disabled={busy || done}
-                checked={done || selected.includes(l.id)}
-                onChange={e => setSelected(old =>
-                  e.target.checked
-                    ? [...new Set([...old, l.id])]
-                    : old.filter(id => id !== l.id)
-                )}
-              />
-            </label>
-          );
-        })}
-
+                <input
+                  type="checkbox"
+                  disabled={busy || done}
+                  checked={done || selected.includes(l.id)}
+                  onChange={(e) =>
+                    setSelected((old) =>
+                      e.target.checked
+                        ? [...new Set([...old, l.id])]
+                        : old.filter((id) => id !== l.id),
+                    )
+                  }
+                />
+              </label>
+            );
+          })}
         </div>
-        {!busy && !filtered.length && (
-          <small>Nenhuma lista encontrada.</small>
-        )}
+        {!busy && !filtered.length && <small>Nenhuma lista encontrada.</small>}
       </div>
 
       <button
