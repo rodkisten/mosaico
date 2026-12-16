@@ -12,7 +12,8 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
     .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/i)?.[1];
   const account = accountId();
   const client = useQueryClient();
-  const active = Boolean(enabled && account && handle);
+  const reserved = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'settings', 'compose', 'i', 'bookmarks', 'lists', 'premium', 'grok']);
+  const active = Boolean(enabled && account && handle && !reserved.has(handle.toLowerCase()));
   const { data = [] } = useQuery({
     queryKey: ['profile-memberships', account, handle],
     enabled: active,
@@ -41,7 +42,7 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
   return (
     <NativePortal
       enabled={active && data.length > 0}
-      selector='[data-testid="primaryColumn"] [data-testid="UserName"]'
+      selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *)'
       name="profile-lists"
     >
       <div
