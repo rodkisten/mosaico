@@ -1,19 +1,12 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Logo } from "./studio-logo";
+import { Navigation, navigation } from "./studio-navigation";
 import { Button } from "@/components/ui/button";
 import {
-  LayoutGrid, List, Users, Clock, Bookmark, Settings, Search, X,
+  Search, X,
 } from "lucide-react";
-
-const navigation = [
-  { id: "home", label: "Início", icon: LayoutGrid },
-  { id: "lists", label: "Listas", icon: List },
-  { id: "profiles", label: "Perfis", icon: Users },
-  { id: "recent", label: "Recentes", icon: Clock },
-  { id: "collections", label: "Coleções", icon: Bookmark },
-  { id: "settings", label: "Ajustes", icon: Settings },
-] as const;
 
 const platforms = [
   { id: "all", label: "Todas" },
@@ -27,34 +20,11 @@ type SearchState = {
   q: string;
 };
 
-type ShellProps = {
+export type ShellProps = {
   search: SearchState;
   onChange: (patch: Partial<SearchState>) => void;
   children: ReactNode;
 };
-
-function Logo() {
-  return (
-    <span className="grid size-8 grid-cols-3 gap-0.5" aria-hidden="true">
-      {["bg-violet-300", "bg-indigo-400", "bg-blue-400", "bg-pink-300", "bg-zinc-100", "bg-cyan-300", "bg-rose-300", "bg-orange-300", "bg-green-300"].map((color) => (
-        <span key={color} className={`rounded-[35%] ${color}`} />
-      ))}
-    </span>
-  );
-}
-
-function Navigation({ search, onChange }: Pick<ShellProps, "search" | "onChange">) {
-  return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-2 bottom-2 z-30 flex justify-around gap-1 rounded-[2rem] border border-white/10 bg-zinc-900/85 p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-xl backdrop-blur-xl md:static md:flex-col md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-      {navigation.map(({ id, label, icon: Icon }) => (
-        <Button key={id} variant={search.section === id ? "secondary" : "ghost"} aria-current={search.section === id ? "page" : undefined} onClick={() => onChange({ section: id })} className="h-auto min-w-0 flex-1 flex-col gap-1 rounded-2xl px-1 py-2 text-[10px] md:flex-row md:justify-start md:px-3 md:text-sm">
-          <Icon className="size-5" />
-          {label}
-        </Button>
-      ))}
-    </nav>
-  );
-}
 
 export function StudioShell({ search, onChange, children }: ShellProps) {
   const section = navigation.find((item) => item.id === search.section);
