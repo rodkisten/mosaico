@@ -110,4 +110,37 @@ lists.post("/refresh/:id/fail", async (c) => {
   ]);
   return result[0]?.meta.changes ? c.json({failed:true}) : c.json({error:"NOT_ACTIVE"},409);
 });
+lists.get("/users", async (c) => {
+  const rows = await c.env.DB.prepare("SELECT user_id, profile, json_group_array(list_id) AS list_ids FROM members GROUP BY user_id ORDER BY user_id LIMIT 1000").all<{user_id:string;profile:string;list_ids:string}>();
+  return c.json(rows.results.map(r=>({id:r.user_id,profile:JSON.parse(r.profile),listIds:JSON.parse(r.list_ids)})));
+});
+lists.get("/backup", async (c) => {
+  const db = c.env.DB;
+  const [catalog, members] = await db.batch([db.prepare("SELECT * FROM lists ORDER BY id"),db.prepare("SELECT * FROM members ORDER BY list_id,user_id")]);
+  return c.json({format:"mosaico-lists",version:1,exportedAt:new Date().toISOString(),lists:catalog?.results ?? [],members:members?.results ?? []});
+});
+lists.post("/operations", async (c) => {
+  const parsed = z.object({sourceListId:id,targetListId:id,userIds:z.array(id).min(1).max(80)}).safeParse(await c.req.json().catch(()=>null));
+  if (!parsed.success || parsed.data.sourceListId===parsed.data.targetListId) return c.json({error:"INVALID_INPUT"},400);
+  const v=parsed.data;
+  const db=c.env.DB;
+  const key=crypto.randomUUID();
+  const result=await db.prepare("INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)").bind(key,JSON.stringify(v),now(),v.sourceListId,v.targetListId).run();
+  return result.meta.changes ? c.json({id:key,status:"pending"},202) : c.json({error:"NOT_FOUND"},404);
+});
+lists.get("/operations", async(c)=>{
+  const rows=await c.env.DB.prepare("SELECT * FROM list_operations ORDER BY created_at DESC LIMIT 100").all();
+  return c.json(rows.results);
+});
+lists.post("/operations/:id/claim",async(c)=>{
+  const result=await c.env.DB.prepare("UPDATE list_operations SET status='running' WHERE id=? AND status='pending' RETURNING *").bind(c.req.param("id")).first();
+  return result?c.json(result):c.json({error:"NOT_PENDING"},409);
+});
+lists.post("/operations/:id/result",async(c)=>{
+  const parsed=z.object({status:z.enum(["complete","failed"]),detail:z.string().max(2000).optional()}).safeParse(await c.req.json().catch(()=>null));
+  if(!parsed.success)return c.json({error:"INVALID_INPUT"},400);
+  const result=await c.env.DB.prepare("UPDATE list_operations SET status=?,detail=? WHERE id=? AND status='running'").bind(parsed.data.status,parsed.data.detail??null,c.req.param("id")).run();
+  return result.meta.changes?c.json({accepted:true}):c.json({error:"NOT_RUNNING"},409);
+});
+
 export default lists;
