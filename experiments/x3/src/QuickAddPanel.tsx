@@ -263,42 +263,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
             );
           })}
         </div>
-      <div className="xthree:flex xthree:max-h-[45vh] xthree:flex-col xthree:gap-1 xthree:overflow-y-auto">
-        {filtered.map((l) => {
-          const done = completed.includes(l.id);
-
-          return (
-            <label
-              key={l.id}
-              className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
-            >
-              <span>
-                <strong>{l.name}</strong>
-                {done ? (
-                  <small>✓ Inclusão confirmada</small>
-                ) : l.id === recent ? (
-                  <small>Usada recentemente</small>
-                ) : null}
-              </span>
-
-              <input
-                type="checkbox"
-                disabled={busy || done}
-                checked={done || selected.includes(l.id)}
-                onChange={(e) =>
-                  setSelected((old) =>
-                    e.target.checked
-                      ? [...new Set([...old, l.id])]
-                      : old.filter((id) => id !== l.id),
-                  )
-                }
-              />
-            </label>
-          );
-        })}
-
-        {!busy && !filtered.length && <small>Nenhuma lista encontrada.</small>}
       </div>
+      {!busy && !filtered.length && <small>Nenhuma lista encontrada.</small>}
 
       <button
         className="xthree:sticky xthree:bottom-0 xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:font-bold xthree:text-white xthree:disabled:opacity-50"
