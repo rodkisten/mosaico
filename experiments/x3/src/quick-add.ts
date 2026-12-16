@@ -1,6 +1,7 @@
 import { debug, scan } from './debug';
 import { postTargets } from './x-layout';
-import { accountId, read, save } from './list-cache';
+import { accountId, read } from './list-cache';
+import { confirmListUsage } from './frecency-store';
 import { ownedLists, resolveUser, addMember } from './list-api';
 export function reconcileQuickAdd(
   enabled: boolean,
@@ -50,7 +51,8 @@ export function reconcileQuickAdd(
         quick.disabled = true;
         const account = accountId();
         try {
-          const id = await read('recent-list', '');
+          if (!account) throw Error('Sessão indisponível');
+          const id = await read('recent-list', '', account);
           if (!id) {
             open(handle);
             return;
@@ -62,7 +64,7 @@ export function reconcileQuickAdd(
           const user = await resolveUser(handle, signal);
           if (account !== accountId()) throw Error('Conta alterada');
           await addMember(id, user, signal);
-          await save('recent-list', id);
+          await confirmListUsage(id, account);
           quick.textContent = '✓';
           quick.title = 'Inclusão confirmada';
         } catch (e) {

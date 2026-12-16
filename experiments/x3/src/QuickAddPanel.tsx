@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
-import { accountId, read, save, type List } from './list-cache';
+import { accountId, read, type List } from './list-cache';
+import { frecency } from './frecency';
+import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
 import { ownedLists, resolveUser, addMember } from './list-api';
 
 export function QuickAddPanel({
@@ -11,6 +13,8 @@ export function QuickAddPanel({
 }) {
   const [lists, setLists] = useState<List[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [usage, setUsage] = useState<UsageMap>({});
+  const [rankClock, setRankClock] = useState(0);
   const [recent, setRecent] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('Carregando listas…');
@@ -33,6 +37,8 @@ export function QuickAddPanel({
     setSelected([]);
     setCompleted([]);
     setRecent('');
+    setUsage({});
+    setRankClock(Date.now());
     setQuery('');
     setProgress({ done: 0, total: 0 });
     setBusy(true);
@@ -49,10 +55,12 @@ export function QuickAddPanel({
 
         const own = await ownedLists(signal);
         const last = await read('recent-list', '', account);
+        const history = await readUsage(account);
 
         if (c.signal.aborted || account !== accountId()) return;
 
         setLists(own);
+        setUsage(history);
         setRecent(own.some(l => l.id === last) ? last : '');
         setStatus(own.length ? '' : 'Nenhuma lista própria confirmada');
       } catch (error) {
@@ -120,7 +128,7 @@ export function QuickAddPanel({
         setSelected(old => old.filter(value => value !== id));
         setProgress({ done, total: targets.length });
 
-        await save('recent-list', id, account);
+        await confirmListUsage(id, account);
         setRecent(id);
       }
 
@@ -135,11 +143,12 @@ export function QuickAddPanel({
   }
 
   const filtered = lists
-    .filter(l => l.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter(l => l.name.toLowerCase().includes(query.trim().toLowerCase()) || l.id.includes(query.trim()))
     .sort((a, b) => {
-      if (a.id === recent) return -1;
-      if (b.id === recent) return 1;
-      return a.name.localeCompare(b.name);
+      return frecency(usage[b.id], rankClock) - frecency(usage[a.id], rankClock) ||
+        (usage[b.id]?.lastUsed ?? 0) - (usage[a.id]?.lastUsed ?? 0) ||
+        a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base', numeric: true }) ||
+        a.id.localeCompare(b.id);
     });
 
   const last = lists.find(l => l.id === recent);
@@ -211,6 +220,8 @@ export function QuickAddPanel({
                   <small>✓ Inclusão confirmada</small>
                 ) : l.id === recent ? (
                   <small>Usada recentemente</small>
+                ) : (usage[l.id]?.count ?? 0) > 1 ? (
+                  <small>Usada {usage[l.id].count} vezes</small>
                 ) : null}
               </span>
 

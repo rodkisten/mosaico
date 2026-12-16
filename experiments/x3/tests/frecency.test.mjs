@@ -18,3 +18,8 @@ test('clock rollback does not amplify usage', () => {
   assert.equal(second.weight, 2);
 });
 
+
+test('matches XStudio fourteen-day half-life', () => {
+  const now = 1_800_000_000_000;
+  assert.equal(frecency(recordUsage(undefined, now), now + 14 * 86400000), 0.5);
+});

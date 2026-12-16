@@ -8,13 +8,13 @@ export function recordUsage(previous: Usage | undefined, now = Date.now()): Usag
   return {
     count: (previous?.count ?? 0) + 1,
     lastUsed: at,
-    weight: (previous ? previous.weight * decay(at - previous.lastUsed, 7) : 0) + 1,
+    weight: (previous ? previous.weight * decay(at - previous.lastUsed, 14) : 0) + 1,
   };
 }
 
 export function frecency(usage: Usage | undefined, now = Date.now()): number {
   if (!usage) return 0;
   const age = now - usage.lastUsed;
-  return usage.weight * decay(age, 7) + 7 * decay(age, 0.5);
+  return usage.weight * decay(age, 14);
 }
 
