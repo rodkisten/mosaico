@@ -12,7 +12,20 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
     .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/i)?.[1];
   const account = accountId();
   const client = useQueryClient();
-  const reserved = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'settings', 'compose', 'i', 'bookmarks', 'lists', 'premium', 'grok']);
+  const reserved = new Set([
+    'home',
+    'explore',
+    'search',
+    'notifications',
+    'messages',
+    'settings',
+    'compose',
+    'i',
+    'bookmarks',
+    'lists',
+    'premium',
+    'grok',
+  ]);
   const active = Boolean(enabled && account && handle && !reserved.has(handle.toLowerCase()));
   const { data = [] } = useQuery({
     queryKey: ['profile-memberships', account, handle],

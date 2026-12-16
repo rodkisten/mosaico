@@ -37,9 +37,15 @@ export function installQuickRepost() {
     }
     function confirm() {
       if (!active) return;
-      if (location.href !== route || !button?.isConnected) { stop(); return; }
+      if (location.href !== route || !button?.isConnected) {
+        stop();
+        return;
+      }
       const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-        (e) => e.getClientRects().length > 0 && !e.closest('[aria-hidden="true"], [inert]') && !e.matches('[aria-disabled="true"], :disabled'),
+        (e) =>
+          e.getClientRects().length > 0 &&
+          !e.closest('[aria-hidden="true"], [inert]') &&
+          !e.matches('[aria-disabled="true"], :disabled'),
       );
       if (matches.length !== 1) return;
       stop();
