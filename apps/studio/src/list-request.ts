@@ -1,17 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
-import { z } from "zod";
-
-const request = z.discriminatedUnion("action", [
-  z.object({action:z.literal("lists")}),
-  z.object({action:z.literal("users")}),
-  z.object({action:z.literal("backup")}),
-  z.object({action:z.literal("operations")}),
-  z.object({action:z.literal("refresh"),id:z.string().regex(/^\d+$/)}),
-  z.object({action:z.literal("copy"),sourceListId:z.string().regex(/^\d+$/),targetListId:z.string().regex(/^\d+$/),userIds:z.array(z.string().regex(/^\d+$/)).min(1).max(80)}),
-]);
+type Request = {action:"lists"|"users"|"backup"|"operations"} | {action:"refresh";id:string} | {action:"copy";sourceListId:string;targetListId:string;userIds:string[]};
+function validate(value:unknown):Request {
+  if (!value || typeof value!=="object") throw new Error("Invalid request");
+  const v=value as Record<string,unknown>;
+  const isId=(x:unknown):x is string=>typeof x==="string"&&/^\d{1,30}$/.test(x);
+  switch(v.action){
+    case "lists":case "users":case "backup":case "operations":return {action:v.action};
+    case "refresh":if(isId(v.id))return {action:v.action,id:v.id};break;
+    case "copy":if(isId(v.sourceListId)&&isId(v.targetListId)&&Array.isArray(v.userIds)&&v.userIds.length>0&&v.userIds.length<=80&&v.userIds.every(isId))return {action:v.action,sourceListId:v.sourceListId,targetListId:v.targetListId,userIds:v.userIds};break;
+  }
+  throw new Error("Invalid request");
+}
 export const listRequest = createServerFn({method:"POST"})
-  .inputValidator((value:unknown)=>request.parse(value))
+  .validator(validate)
   .handler(async ({data})=>{
     const token=(env as unknown as {LISTS_API_TOKEN?:string}).LISTS_API_TOKEN;
     if(!token) throw new Error("List Manager is not configured");
