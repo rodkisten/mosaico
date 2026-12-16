@@ -42,17 +42,15 @@
 - [ ] Distinguish cached, stale and verified data
 - [ ] Provide native navigation fallback
 
-## 03 · Members and subscribers
+## 03 · Members
 
 - [x] Relay member parser
-- [x] Relay subscriber parser
 - [x] Numeric identity validation
 - [x] Cursor extraction and termination
 - [x] Deduplication
 - [x] Member resolver connected to drawer
 - [ ] Validate member requests against live X
 - [ ] Fetch complete member timelines
-- [ ] Add members/subscribers switch
 - [ ] Capture visible native members automatically
 - [ ] Enrich members with IDs, names and avatars
 - [ ] Merge DOM observations with API results

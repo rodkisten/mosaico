@@ -78,12 +78,6 @@ export const GRAPHQL_OPERATIONS = {
     variables: 'listId, count, cursor, Relay flags',
     liveVerified: true,
   },
-  listSubscribersQuery: {
-    enabled: true,
-    method: 'GET',
-    variables: 'listId, count, cursor, Relay flags',
-    liveVerified: true,
-  },
 
   ListsManagementPageTimeline: {
     enabled: true,

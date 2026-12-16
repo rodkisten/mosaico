@@ -1,8 +1,9 @@
+import { profileListsPath } from './profile-resolver';
 import { mergeMembers } from './member-merge';
 import { ListCard, ListSkeleton } from './ListCard';
 import { TimelinePanel } from './TimelinePanel';
 import { debug } from './debug';
-import { ownedLists, fetchMembers, addMember, relayLists, fetchRelayUsers } from './list-api';
+import { ownedLists, fetchMembers, addMember, relayLists } from './list-api';
 import { useEffect, useState, useRef, type ReactNode } from 'react';
 import {
   accountId,
@@ -57,8 +58,6 @@ export function ListPanel({
   copyEnabled: boolean;
   autoSync: boolean;
 }) {
-  const [kind, setKind] = useState<'members' | 'subscribers'>('members');
-  const [subscribers, setSubscribers] = useState<Member[]>([]);
   const [query, setQuery] = useState('');
   const [listQuery, setListQuery] = useState('');
   const [loaded, setLoaded] = useState<string[]>([]);
@@ -77,7 +76,7 @@ export function ListPanel({
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
-  async function refresh(id?: string, mode: 'members' | 'subscribers' = kind) {
+  async function refresh(id?: string) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -95,15 +94,14 @@ export function ListPanel({
         setLists(merged);
       }
       if (id) {
-        const fetched = await fetchRelayUsers(id, mode, signal);
+        const fetched = await fetchMembers(id, signal);
         if (account !== accountId()) throw Error('Conta alterada');
-        const old = await read<Member[]>(mode, [], account);
+        const old = await read<Member[]>('members', [], account);
         const next = [...old.filter((m) => m.listId !== id), ...fetched];
-        await save(mode, next, account);
+        await save('members', next, account);
         if (account !== accountId()) throw Error('Conta alterada');
-        if (mode === 'members') setMembers(next);
-        else setSubscribers(next);
-        setLoaded((old) => [...new Set([...old, mode + ':' + id])]);
+        setMembers(next);
+        setLoaded((old) => [...new Set([...old, 'members:' + id])]);
       }
     } catch (e) {
       debug('lists', 'error', 'sync/copy', String(e));
@@ -127,7 +125,7 @@ export function ListPanel({
     if (!account) return;
 
     const destination = target;
-    const source = kind === 'members' ? members : subscribers;
+    const source = members;
     const allowed = new Set(source.filter((m) => m.listId === selected).map((m) => m.userId));
 
     const queue = [...new Set(chosen)].filter((id) => allowed.has(id) && /^[0-9]+$/.test(id));
@@ -284,6 +282,7 @@ export function ListPanel({
     async function sync() {
       if (lock.current || busy || !active || !account || accountId() !== account) return;
       busy = true;
+      lock.current = true;
       try {
         const cached = await read<List[]>('lists', [], account);
         const next = [...new Map([...cached, ...discover()].map((l) => [l.id, l])).values()];
@@ -304,6 +303,7 @@ export function ListPanel({
         if (active) setError(String(e));
       } finally {
         busy = false;
+        lock.current = false;
       }
     }
     void sync();
@@ -313,24 +313,8 @@ export function ListPanel({
       clearInterval(timer);
     };
   }, [capture]);
-  useEffect(() => {
-    let active = true;
-    const account = accountId();
-    if (account) {
-      void read<Member[]>('subscribers', [], account)
-        .then((data) => {
-          if (active && account === accountId()) setSubscribers(data);
-        })
-        .catch((error) => {
-          if (active) setError(String(error));
-        });
-    }
-    return () => {
-      active = false;
-    };
-  }, []);
 
-  const people = kind === 'members' ? members : subscribers;
+  const people = members;
   const current = lists.find((l) => l.id === selected);
   const filtered = people.filter(
     (m) =>
@@ -355,33 +339,10 @@ export function ListPanel({
             ← Todas as listas
           </button>
           <h3>{current.name || 'Lista ' + current.id}</h3>
-          <div
-            role="group"
-            aria-label="Tipo de usuários"
-            className="xthree:flex xthree:gap-1 xthree:rounded-full xthree:bg-current/5 xthree:p-1"
-          >
-            {(['members', 'subscribers'] as const).map((mode) => (
-              <button
-                key={mode}
-                disabled={busy}
-                aria-pressed={kind === mode}
-                className="xthree:flex-1 xthree:rounded-full xthree:px-3 xthree:py-2 xthree:aria-pressed:bg-[#1d9bf0] xthree:aria-pressed:text-white"
-                onClick={() => {
-                  setKind(mode);
-                  setQuery('');
-                  setChosen([]);
-                  setTarget('');
-                  setError('');
-                }}
-              >
-                {mode === 'members' ? 'Membros' : 'Inscritos'}
-              </button>
-            ))}
-          </div>
+
           <small>
-            {people.filter((m) => m.listId === selected).length}{' '}
-            {kind === 'members' ? 'membros' : 'inscritos'} ·{' '}
-            {loaded.includes(kind + ':' + selected) ? 'Sincronizada nesta sessão' : 'Cache local'}
+            {people.filter((m) => m.listId === selected).length} {'membros'} ·{' '}
+            {loaded.includes('members:' + selected) ? 'Sincronizada nesta sessão' : 'Cache local'}
           </small>
           <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
             <button
@@ -389,16 +350,16 @@ export function ListPanel({
               disabled={busy}
               onClick={() => void refresh(selected)}
             >
-              {busy ? 'Carregando…' : kind === 'members' ? 'Buscar membros' : 'Buscar inscritos'}
+              {busy ? 'Carregando' : 'Buscar membros'}
             </button>
 
-            <NativeAction href={'/i/lists/' + selected + '/' + kind}>Abrir no X</NativeAction>
+            <NativeAction href={'/i/lists/' + selected + '/members'}>Abrir no X</NativeAction>
           </div>
           {timeline && <TimelinePanel key={selected} id={selected} />}
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
             placeholder="Buscar nome ou @usuário"
-            aria-label={kind === 'members' ? 'Buscar membros' : 'Buscar inscritos'}
+            aria-label={'Buscar membros'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -537,19 +498,7 @@ export function ListPanel({
             >
               {busy ? 'Sincronizando…' : 'Sincronizar listas'}
             </button>
-            <NativeAction
-              href={(() => {
-                const profile = document.querySelector<HTMLAnchorElement>(
-                  'a[data-testid="AppTabBar_Profile_Link"]',
-                );
-                const handle = profile?.pathname.split('/').filter(Boolean);
-                return handle?.length === 1 && /^[A-Za-z0-9_]{1,15}$/.test(handle[0])
-                  ? '/' + handle[0] + '/lists'
-                  : '/i/lists';
-              })()}
-            >
-              Abrir listas no X
-            </NativeAction>
+            <NativeAction href={profileListsPath()}>Abrir listas no X</NativeAction>
           </div>
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
@@ -586,14 +535,14 @@ export function ListPanel({
                 disabled={busy}
                 onOpen={() => {
                   setSelected(l.id);
-                  setKind('members');
+
                   setQuery('');
                   setChosen([]);
                   setTarget('');
                   setError('');
                   setCopyStatus('');
                   setCopyProgress({ total: 0, done: 0, skipped: 0 });
-                  if (capture && !loaded.includes('members:' + l.id)) void refresh(l.id, 'members');
+                  if (capture && !loaded.includes('members:' + l.id)) void refresh(l.id);
                 }}
               />
             ))}

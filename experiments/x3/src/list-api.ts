@@ -1,3 +1,4 @@
+import { profileHandle } from './profile-resolver';
 import { parseRelayUsers } from './relay-users';
 import { parseRelayLists } from './relay-lists';
 import { RELAY_LIST_VARIABLES } from './graphql-catalog';
@@ -24,8 +25,7 @@ let cooldownUntil = 0;
 function assertRateLimit() {
   const remaining = cooldownUntil - Date.now();
   if (remaining > 0)
-    throw Error('X temporariamente limitado. Aguarde ' +
-      Math.ceil(remaining / 1000) + ' segundos');
+    throw Error('X temporariamente limitado. Aguarde ' + Math.ceil(remaining / 1000) + ' segundos');
 }
 
 let pending: Promise<{ bearer: string; ops: Map<string, Operation> }> | undefined;
@@ -111,9 +111,7 @@ function validateResponse(data: Obj, name: string) {
 async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
   signal.throwIfAborted();
   assertRateLimit();
-  if (
-    !isEnabledOperation(name, write ? 'POST' : 'GET')
-  )
+  if (!isEnabledOperation(name, write ? 'POST' : 'GET'))
     throw Error('Operação desativada: ' + name);
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
@@ -135,10 +133,8 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   }
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error('Sessão indisponível');
-  const relay = name === 'listsManagementQuery'
-    || name === 'listMembersQuery'
-    || name === 'listSubscribersQuery'
-    || name === 'UserByScreenName';
+  const relay =
+    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName';
 
   if (write && (!observed?.endpoint || observed.source !== 'network'))
     throw Error('Mutação nativa ainda não descoberta');
@@ -157,17 +153,17 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     'https://api.twitter.com',
   ]);
 
-  const allowedPaths = [
-    '/graphql/' + op.id + '/' + name,
-    '/i/api/graphql/' + op.id + '/' + name,
-  ];
+  const allowedPaths = ['/graphql/' + op.id + '/' + name, '/i/api/graphql/' + op.id + '/' + name];
 
   if (
     !allowedOrigins.has(url.origin) ||
     !allowedPaths.includes(url.pathname) ||
-    url.username || url.password ||
-    url.search || url.hash
-  ) throw Error('Endpoint GraphQL inválido');
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error('Endpoint GraphQL inválido');
 
   if (relay) {
     variables = {
@@ -180,16 +176,13 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   if (account !== accountId()) throw Error('Conta alterada');
   if (!write) {
     url.searchParams.set('variables', JSON.stringify(variables));
-    if (!relay)
-      url.searchParams.set('features', JSON.stringify(op.features));
+    if (!relay) url.searchParams.set('features', JSON.stringify(op.features));
   }
   debug('graphql', 'attempt', url.pathname, write ? 'POST' : 'GET');
   assertRateLimit();
   const response = await fetch(url, {
     method: write ? 'POST' : 'GET',
-    credentials: url.origin === location.origin
-      ? 'same-origin'
-      : 'include',
+    credentials: url.origin === location.origin ? 'same-origin' : 'include',
     redirect: 'error',
     signal,
     headers: {
@@ -206,16 +199,16 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
   if (response.status === 429) {
     const retry = response.headers.get('Retry-After');
-    const seconds = retry && /^\d+$/.test(retry)
-      ? Number(retry) * 1000
-      : retry ? Date.parse(retry) - Date.now() : 0;
+    const seconds =
+      retry && /^\d+$/.test(retry)
+        ? Number(retry) * 1000
+        : retry
+          ? Date.parse(retry) - Date.now()
+          : 0;
 
     cooldownUntil = Math.max(
       cooldownUntil,
-      Date.now() + Math.max(
-        300000,
-        Number.isFinite(seconds) ? seconds : 0,
-      ),
+      Date.now() + Math.max(300000, Number.isFinite(seconds) ? seconds : 0),
     );
 
     assertRateLimit();
@@ -259,20 +252,13 @@ async function* pages(name: string, variables: Obj, signal: AbortSignal) {
   }
   throw Error('Limite de páginas atingido');
 }
-export async function ownedLists(
-  signal: AbortSignal,
-): Promise<List[]> {
+export async function ownedLists(signal: AbortSignal): Promise<List[]> {
   const lists = await relayLists(signal);
-  return lists
-    .filter((list) => list.ownership === 'owned')
-    .map(({ id, name }) => ({ id, name }));
+  return lists.filter((list) => list.ownership === 'owned').map(({ id, name }) => ({ id, name }));
 }
 
-export async function fetchMembers(
-  listId: string,
-  signal: AbortSignal,
-): Promise<Member[]> {
-  return fetchRelayUsers(listId, 'members', signal);
+export async function fetchMembers(listId: string, signal: AbortSignal): Promise<Member[]> {
+  return fetchRelayUsers(listId, signal);
 }
 
 export async function addMember(listId: string, userId: string, signal: AbortSignal) {
@@ -334,23 +320,13 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
       const lists = [...found.values()];
 
       // Resolve only the current account, never every external owner.
-      const profile = document.querySelector<HTMLAnchorElement>(
-        'a[data-testid="AppTabBar_Profile_Link"]'
-      );
-
-      const segments = profile
-        ? new URL(profile.href, location.origin).pathname.split('/').filter(Boolean)
-        : [];
-
-      const handle = segments.length === 1 &&
-        /^[A-Za-z0-9_]{1,15}$/.test(segments[0])
-          ? segments[0]
-          : undefined;
+      const handle = profileHandle();
 
       if (
         handle &&
-        lists.some(l => l.ownership === 'unknown' &&
-          l.ownerHandle?.toLowerCase() === handle.toLowerCase())
+        lists.some(
+          (l) => l.ownership === 'unknown' && l.ownerHandle?.toLowerCase() === handle.toLowerCase(),
+        )
       ) {
         let identity: string | undefined;
 
@@ -386,21 +362,14 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
   throw Error('Limite de páginas Relay atingido');
 }
 
-
 // Read only the explicit Relay user timeline contract.
-export async function fetchRelayUsers(
-  listId: string,
-  kind: 'members' | 'subscribers',
-  signal: AbortSignal,
-): Promise<Member[]> {
+export async function fetchRelayUsers(listId: string, signal: AbortSignal): Promise<Member[]> {
   if (!/^\d+$/.test(listId)) throw Error('Lista inválida');
 
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
 
-  const operation = kind === 'members'
-    ? 'listMembersQuery'
-    : 'listSubscribersQuery';
+  const operation = 'listMembersQuery';
 
   const found = new Map<string, Member>();
   const seen = new Set<string>();
@@ -410,22 +379,23 @@ export async function fetchRelayUsers(
     signal.throwIfAborted();
     if (account !== accountId()) throw Error('Conta alterada');
 
-    const raw = await request(operation, {
-      ...RELAY_LIST_VARIABLES,
-      listId,
-      ...(cursor ? { cursor } : {}),
-    }, signal);
+    const raw = await request(
+      operation,
+      {
+        ...RELAY_LIST_VARIABLES,
+        listId,
+        ...(cursor ? { cursor } : {}),
+      },
+      signal,
+    );
 
-    const result = parseRelayUsers(raw, listId, kind);
+    const result = parseRelayUsers(raw, listId);
 
-    for (const member of result.members)
-      found.set(member.userId!, member);
+    for (const member of result.members) found.set(member.userId!, member);
 
-    if (result.terminated || !result.cursor)
-      return [...found.values()];
+    if (result.terminated || !result.cursor) return [...found.values()];
 
-    if (seen.has(result.cursor))
-      throw Error('Cursor Relay repetido');
+    if (seen.has(result.cursor)) throw Error('Cursor Relay repetido');
 
     seen.add(result.cursor);
     cursor = result.cursor;
