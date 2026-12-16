@@ -19,6 +19,15 @@ function* objects(root: unknown): Generator<Obj> {
   }
 }
 type Operation = { id: string; features: Record<string, boolean> };
+let cooldownUntil = 0;
+
+function assertRateLimit() {
+  const remaining = cooldownUntil - Date.now();
+  if (remaining > 0)
+    throw Error('X temporariamente limitado. Aguarde ' +
+      Math.ceil(remaining / 1000) + ' segundos');
+}
+
 let pending: Promise<{ bearer: string; ops: Map<string, Operation> }> | undefined;
 async function bootstrap() {
   const urls = [
@@ -100,6 +109,8 @@ function validateResponse(data: Obj, name: string) {
   return data;
 }
 async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
+  signal.throwIfAborted();
+  assertRateLimit();
   if (
     !isEnabledOperation(name, write ? 'POST' : 'GET')
   )
@@ -126,7 +137,11 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   if (!csrf) throw Error('Sessão indisponível');
   const relay = name === 'listsManagementQuery'
     || name === 'listMembersQuery'
-    || name === 'listSubscribersQuery';
+    || name === 'listSubscribersQuery'
+    || name === 'UserByScreenName';
+
+  if (write && (!observed?.endpoint || observed.source !== 'network'))
+    throw Error('Mutação nativa ainda não descoberta');
 
   if (relay && !observed?.endpoint)
     throw Error('Abra a página nativa para descobrir o endpoint Relay');
@@ -169,6 +184,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       url.searchParams.set('features', JSON.stringify(op.features));
   }
   debug('graphql', 'attempt', url.pathname, write ? 'POST' : 'GET');
+  assertRateLimit();
   const response = await fetch(url, {
     method: write ? 'POST' : 'GET',
     credentials: url.origin === location.origin
@@ -188,6 +204,23 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       : {}),
   });
   debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
+  if (response.status === 429) {
+    const retry = response.headers.get('Retry-After');
+    const seconds = retry && /^\d+$/.test(retry)
+      ? Number(retry) * 1000
+      : retry ? Date.parse(retry) - Date.now() : 0;
+
+    cooldownUntil = Math.max(
+      cooldownUntil,
+      Date.now() + Math.max(
+        300000,
+        Number.isFinite(seconds) ? seconds : 0,
+      ),
+    );
+
+    assertRateLimit();
+  }
+
   if (!response.ok) {
     if ([400, 404, 410].includes(response.status)) {
       invalidateOperation(name, op.id);
@@ -254,10 +287,15 @@ export async function resolveUser(handle: string, signal: AbortSignal) {
   if (!/^[a-zA-Z0-9_]{1,15}$/.test(handle)) throw Error('Usuário inválido');
   const raw = await request(
     'UserByScreenName',
-    { screen_name: handle, withSafetyModeUserFields: true },
+    {
+      screenName: handle,
+      withIdentity: true,
+      __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false,
+      __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+    },
     signal,
   );
-  const user = obj(obj(obj(raw.data).user).result);
+  const user = obj(obj(obj(raw.data).user_result_by_screen_name).result);
   const name = obj(user.core).screen_name ?? obj(user.legacy).screen_name;
   if (
     typeof name !== 'string' ||
@@ -271,6 +309,7 @@ export async function resolveUser(handle: string, signal: AbortSignal) {
 
 export async function relayLists(signal: AbortSignal, initialCursor?: string) {
   const account = accountId();
+  if (!account) throw Error('Sessão indisponível');
   const found = new Map<string, ReturnType<typeof parseRelayLists>['lists'][number]>();
   const seen = new Set<string>();
   let cursor = initialCursor;
@@ -291,7 +330,55 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
     const page = parseRelayLists(raw, account);
     for (const list of page.lists) found.set(list.id, list);
 
-    if (page.terminated || !page.cursor) return [...found.values()];
+    if (page.terminated || !page.cursor) {
+      const lists = [...found.values()];
+
+      // Resolve only the current account, never every external owner.
+      const profile = document.querySelector<HTMLAnchorElement>(
+        'a[data-testid="AppTabBar_Profile_Link"]'
+      );
+
+      const segments = profile
+        ? new URL(profile.href, location.origin).pathname.split('/').filter(Boolean)
+        : [];
+
+      const handle = segments.length === 1 &&
+        /^[A-Za-z0-9_]{1,15}$/.test(segments[0])
+          ? segments[0]
+          : undefined;
+
+      if (
+        handle &&
+        lists.some(l => l.ownership === 'unknown' &&
+          l.ownerHandle?.toLowerCase() === handle.toLowerCase())
+      ) {
+        let identity: string | undefined;
+
+        try {
+          identity = await resolveUser(handle, signal);
+        } catch (error) {
+          signal.throwIfAborted();
+          debug('lists', 'error', 'owner verification', String(error));
+        }
+
+        signal.throwIfAborted();
+        if (account !== accountId()) throw Error('Conta alterada');
+
+        if (identity === account) {
+          for (const list of lists) {
+            if (
+              list.ownership === 'unknown' &&
+              list.ownerHandle?.toLowerCase() === handle.toLowerCase()
+            ) {
+              list.ownership = 'owned';
+              list.ownerId = account;
+            }
+          }
+        }
+      }
+
+      return lists;
+    }
     if (seen.has(page.cursor)) throw Error('Cursor Relay repetido');
     seen.add(page.cursor);
     cursor = page.cursor;
