@@ -1,3 +1,11 @@
+import { MosaicoPanel } from './MosaicoPanel';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false, refetchOnWindowFocus: false },
+    mutations: { retry: false },
+  },
+});
 import { navigateShell, useShellRoute, type ShellTab } from './shell-router';
 import debugCss from './debug.css';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -178,6 +186,7 @@ function App({ initial }: { initial: Settings }) {
                       Listas
                     </Tabs.Trigger>
                   )}
+                  <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
                   <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
                     Debug
                   </Tabs.Trigger>
@@ -187,6 +196,9 @@ function App({ initial }: { initial: Settings }) {
                     <SearchPanel />
                   </Tabs.Content>
                 )}
+                <Tabs.Content value="mosaico">
+                  <MosaicoPanel />
+                </Tabs.Content>
                 <Tabs.Content value="debug" forceMount hidden={tab !== 'debug'}>
                   <DebugPanel
                     onInspect={() => {
@@ -342,7 +354,13 @@ function mountApp() {
       onRecoverableError: (e) => debug('react', 'error', 'recoverable', String(e)),
     });
     void loadSettings()
-      .then((initial) => app.render(<App initial={initial} />))
+      .then((initial) =>
+        app.render(
+          <QueryClientProvider client={queryClient}>
+            <App initial={initial} />
+          </QueryClientProvider>,
+        ),
+      )
       .catch((e) =>
         app.render(
           <button className="launch" onClick={() => location.reload()} title={String(e)}>

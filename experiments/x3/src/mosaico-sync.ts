@@ -1,0 +1,31 @@
+import { accountId } from './list-cache';
+import { relayLists, fetchMembers } from './list-api';
+import { uploadSnapshot } from './mosaico-refresh';
+
+export async function syncMosaicoList(
+  listId: string,
+  progress: (done: number, total: number) => void,
+  signal: AbortSignal,
+) {
+  const account = accountId();
+  if (!account) throw Error('Sessão indisponível');
+  const lists = await relayLists(signal);
+  const list = lists.find((l) => l.id === listId);
+  if (!list?.ownerId) throw Error('Proprietário numérico não confirmado');
+  const members = await fetchMembers(listId, signal);
+  signal.throwIfAborted();
+  if (account !== accountId()) throw Error('Conta alterada');
+  await uploadSnapshot(
+    account,
+    {
+      listId,
+      name: list.name,
+      ownerId: list.ownerId,
+      members: members.map((m) => {
+        if (!m.userId) throw Error('Membro sem identidade numérica');
+        return { id: m.userId, username: m.handle, name: m.name, avatarUrl: m.avatar };
+      }),
+    },
+    progress,
+  );
+}

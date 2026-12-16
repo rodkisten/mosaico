@@ -134,14 +134,6 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
 
   signal.throwIfAborted();
 
-  const needsNativeContract =
-    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName';
-
-  if (needsNativeContract && !observed?.endpoint) {
-    debug('graphql', 'miss', name, 'native Relay endpoint unavailable');
-    throw Error('Abra a página nativa para descobrir o endpoint Relay');
-  }
-
   if (write && (!observed?.endpoint || observed.source !== 'network')) {
     throw Error('Mutação nativa ainda não descoberta');
   }
@@ -184,12 +176,11 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   if (write && (!observed?.endpoint || observed.source !== 'network'))
     throw Error('Mutação nativa ainda não descoberta');
 
-  if (relay && !observed?.endpoint)
-    throw Error('Abra a página nativa para descobrir o endpoint Relay');
-
   const url = observed?.endpoint
     ? new URL(observed.endpoint)
-    : new URL('/i/api/graphql/' + op.id + '/' + name, location.origin);
+    : relay
+      ? new URL('/graphql/' + op.id + '/' + name, 'https://api.x.com')
+      : new URL('/i/api/graphql/' + op.id + '/' + name, location.origin);
 
   const allowedOrigins = new Set([
     'https://x.com',
@@ -361,7 +352,8 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
     const page = parseRelayLists(raw, account);
     for (const list of page.lists) found.set(list.id, list);
 
-    if (page.terminated || !page.cursor) {
+    if (!page.terminated && !page.cursor) throw Error('Paginação de listas incompleta');
+    if (page.terminated) {
       const lists = [...found.values()];
 
       // Resolve only the current account, never every external owner.
@@ -400,6 +392,7 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
 
       return lists;
     }
+    if (!page.cursor) throw Error('Cursor ausente');
     if (seen.has(page.cursor)) throw Error('Cursor Relay repetido');
     seen.add(page.cursor);
     cursor = page.cursor;

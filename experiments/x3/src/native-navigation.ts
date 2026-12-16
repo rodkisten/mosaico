@@ -15,6 +15,17 @@ export function nativePath(value: string, origin: string): string {
   return url.pathname + url.search + url.hash;
 }
 
+// Native router experiment retained below for reference.
+// React internals were unstable and navigation failed in the live X client.
+// Use browser navigation; shell state is restored separately after reload.
+export async function navigateNative(value: string): Promise<void> {
+  const path = nativePath(value, location.origin);
+  if (path === location.pathname + location.search + location.hash) return;
+  debug('navigation', 'attempt', 'location.assign');
+  location.assign(path);
+}
+
+/*
 type NativeRouter = {
   navigate: (options: { href: string }) => Promise<unknown>;
   buildLocation: (...args: unknown[]) => unknown;
@@ -125,3 +136,5 @@ export async function navigateNative(value: string): Promise<void> {
 
   throw Error('Router nativo indisponível. Navegação preservada sem reload.');
 }
+
+*/

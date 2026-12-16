@@ -1,0 +1,90 @@
+import { accountId, read, save } from './list-cache';
+import { mosaicoRequest } from './mosaico-client';
+
+export type MosaicoMember = { id: string; username: string; name?: string; avatarUrl?: string };
+export type Snapshot = {
+  listId: string;
+  name: string;
+  ownerId: string;
+  description?: string;
+  members: MosaicoMember[];
+};
+type Refresh = {
+  id: string;
+  status: string;
+  cursor: string | null;
+  terminal: number;
+  page_count: number;
+};
+type Pending = { snapshot: Snapshot; refreshId?: string };
+
+export async function uploadSnapshot(
+  account: string,
+  snapshot: Snapshot,
+  progress: (done: number, total: number) => void,
+) {
+  if (!account || account !== accountId()) throw Error('Conta alterada');
+  if (
+    ![snapshot.listId, snapshot.ownerId, ...snapshot.members.map((m) => m.id)].every((id) =>
+      /^\d{1,30}$/.test(id),
+    )
+  )
+    throw Error('Identidade numérica obrigatória');
+  if (!navigator.locks) throw Error('Web Locks indisponível');
+  return navigator.locks.request('x3:mosaico:' + account + ':' + snapshot.listId, async () => {
+    const key = 'mosaico:pending:' + snapshot.listId;
+    const existing = await read<Pending | null>(key, null, account);
+    const pending: Pending = existing ?? {
+      snapshot: {
+        ...snapshot,
+        members: [...new Map(snapshot.members.map((m) => [m.id, m])).values()],
+      },
+    };
+    const data = pending.snapshot;
+    const request = <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown) => {
+      if (account !== accountId()) throw Error('Conta alterada');
+      return mosaicoRequest<T>(account, method, path, body);
+    };
+    await save(key, pending, account);
+    await request('PUT', '/lists/' + data.listId, {
+      name: data.name,
+      ownerId: data.ownerId,
+      description: data.description ?? '',
+    });
+    if (!pending.refreshId) {
+      const created = await request<Refresh>('POST', '/lists/' + data.listId + '/refresh');
+      if (created.page_count !== 0 || created.terminal || created.cursor !== null)
+        throw Error('Refresh remoto já iniciado; não sobrescrever staging');
+      pending.refreshId = created.id;
+      await save(key, pending, account);
+    }
+    const path = '/refresh/' + pending.refreshId;
+    let state = await request<Refresh>('GET', path);
+    const total = Math.max(1, Math.ceil(data.members.length / 80));
+    if (state.status === 'failed') throw Error('Refresh remoto falhou');
+    if (state.status !== 'complete') {
+      while (!state.terminal) {
+        const index = state.page_count;
+        if (
+          !Number.isInteger(index) ||
+          index < 0 ||
+          index >= total ||
+          state.cursor !== (index === 0 ? null : 'x3-' + index)
+        )
+          throw Error('Cursor remoto incompatível');
+        await request('POST', path + '/pages', {
+          cursor: state.cursor,
+          nextCursor: index + 1 === total ? null : 'x3-' + (index + 1),
+          members: data.members.slice(index * 80, (index + 1) * 80),
+        });
+        state = await request<Refresh>('GET', path);
+        if (state.page_count !== index + 1) throw Error('Progresso remoto inesperado');
+        progress(Math.min(state.page_count * 80, data.members.length), data.members.length);
+      }
+      if (state.page_count !== total) throw Error('Staging incompleto');
+      await request('POST', path + '/complete');
+    }
+    await save(key, null, account);
+    progress(data.members.length, data.members.length);
+  });
+}

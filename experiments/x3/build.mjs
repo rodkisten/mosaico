@@ -38,6 +38,8 @@ await writeFile(
 // @grant unsafeWindow
 // @grant GM_getValue
 // @grant GM_setValue
+// @grant GM_xmlhttpRequest
+// @connect dev.mosaico.migos.club
 // @run-at document-start
 // @updateURL ${updateUrl}
 // @downloadURL ${updateUrl}

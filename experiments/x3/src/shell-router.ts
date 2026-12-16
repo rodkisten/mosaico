@@ -1,77 +1,48 @@
+import { createMemoryHistory } from '@tanstack/react-router';
 import { useSyncExternalStore } from 'react';
 
-export type ShellTab = 'settings' | 'lists' | 'debug' | 'search';
-
-export type ShellRoute = {
-  tab: ShellTab;
-  listId: string;
-};
-
-const initial: ShellRoute = {
-  tab: 'settings',
-  listId: '',
-};
-
-const listeners = new Set<() => void>();
-
+export type ShellTab = 'settings' | 'lists' | 'debug' | 'search' | 'mosaico';
+export type ShellRoute = { tab: ShellTab; listId: string };
+const tabs = ['settings', 'lists', 'debug', 'search', 'mosaico'];
 function normalize(value: unknown): ShellRoute {
-  if (!value || typeof value !== 'object') return initial;
-  const route = value as Partial<ShellRoute>;
-
+  const r = (value && typeof value === 'object' ? value : {}) as Partial<ShellRoute>;
   return {
-    tab: ['settings', 'lists', 'debug', 'search'].includes(route.tab ?? '')
-      ? route.tab!
-      : 'settings',
-    listId: typeof route.listId === 'string' && /^\d+$/.test(route.listId) ? route.listId : '',
+    tab: tabs.includes(r.tab ?? '') ? r.tab! : 'settings',
+    listId: typeof r.listId === 'string' && /^\d+$/.test(r.listId) ? r.listId : '',
   };
 }
-
-function restore(): ShellRoute {
+function restore() {
   try {
     return normalize(JSON.parse(sessionStorage.getItem('x3:shell-route') ?? 'null'));
   } catch {
-    return initial;
+    return normalize(null);
   }
 }
-
-let current = history.state?.__x3 ? normalize(history.state.__x3) : restore();
-
-function persist() {
+const path = (r: ShellRoute) => '/' + r.tab + (r.listId ? '?listId=' + r.listId : '');
+let current = restore();
+export const shellHistory = createMemoryHistory({ initialEntries: [path(current)] });
+const listeners = new Set<() => void>();
+shellHistory.subscribe(() => {
+  const loc = shellHistory.location;
+  current = normalize({
+    tab: loc.pathname.slice(1),
+    listId: new URLSearchParams(loc.search).get('listId'),
+  });
   try {
     sessionStorage.setItem('x3:shell-route', JSON.stringify(current));
   } catch {}
-}
-
-function emit() {
   for (const listener of listeners) listener();
-}
-
-window.addEventListener('popstate', () => {
-  if (!history.state?.__x3) return;
-  current = normalize(history.state.__x3);
-  persist();
-  emit();
 });
-
 export function navigateShell(patch: Partial<ShellRoute>) {
   const next = normalize({ ...current, ...patch });
-
-  if (next.tab === current.tab && next.listId === current.listId) return;
-
-  history.pushState({ ...(history.state ?? {}), __x3: next }, '');
-
-  current = next;
-  persist();
-  emit();
+  if (path(next) !== path(current)) shellHistory.push(path(next));
 }
-
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
-
 export function useShellRoute() {
   return useSyncExternalStore(subscribe, () => current);
 }
