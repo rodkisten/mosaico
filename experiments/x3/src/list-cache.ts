@@ -1,3 +1,4 @@
+import { timelineUrl } from './timeline';
 import { debug, scan } from './debug';
 export type List = { id: string; name: string };
 export type Member = {
@@ -130,12 +131,5 @@ export function hideDiscovery(enabled: boolean) {
   }
 }
 export function videoTimeline(id: string) {
-  return (
-    '/search?' +
-    new URLSearchParams({
-      q: 'list:' + id + ' filter:native_video -filter:retweets -filter:replies',
-      src: 'typed_query',
-      f: 'live',
-    })
-  );
+  return timelineUrl(id);
 }

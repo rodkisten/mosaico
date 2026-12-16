@@ -1,3 +1,4 @@
+import { TimelinePanel } from './TimelinePanel';
 import { debug } from './debug';
 import { ownedLists, fetchMembers, addMember, relayLists, fetchRelayUsers } from './list-api';
 import { useEffect, useState, useRef, type ReactNode } from 'react';
@@ -7,7 +8,6 @@ import {
   visibleMembers,
   read,
   save,
-  videoTimeline,
   type List,
   type Member,
 } from './list-cache';
@@ -388,9 +388,10 @@ export function ListPanel({
             >
               {busy ? 'Carregando…' : kind === 'members' ? 'Buscar membros' : 'Buscar inscritos'}
             </button>
-            {timeline && <NativeAction href={videoTimeline(selected)}>▶ Vídeos</NativeAction>}
+
             <NativeAction href={'/i/lists/' + selected + '/' + kind}>Abrir no X</NativeAction>
           </div>
+          {timeline && <TimelinePanel key={selected} id={selected} />}
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
             placeholder="Buscar nome ou @usuário"
