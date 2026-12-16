@@ -85,35 +85,75 @@ export function discover(): List[] {
 export function visibleMembers(): Member[] {
   const listId = location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];
   if (!listId) return [];
+
   const result = new Map<string, Member>();
-  const cells = [
-    ...new Set(
-      [
-        'main [role="listitem"]',
-        'main [role="link"]',
-        '[data-testid="UserCell"]',
-        '[data-testid="primaryColumn"] [data-testid="User-Name"]',
-        '[data-testid="primaryColumn"] [data-testid="UserName"]',
-      ].flatMap((selector) => scan(document, 'members-dom', selector)),
-    ),
-  ];
+  const cells = new Set(
+    [
+      'main ul > li > [role="link"]',
+      'main [role="listitem"]',
+      'main [role="link"]',
+      'main [data-testid="UserCell"]',
+      'main [data-testid="User-Name"]',
+      'main [data-testid="UserName"]',
+    ].flatMap((selector) => scan(document, 'members-dom', selector)),
+  );
+
   for (const cell of cells) {
-    if (cell.closest('article, [role="dialog"]')) continue;
-    for (const link of cell.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    if (cell.closest('article, dialog, [role="dialog"], #x3-root')) continue;
+
+    const links = [...cell.querySelectorAll<HTMLAnchorElement>('a[href]')];
+
+    for (const link of links) {
       const handle = link.getAttribute('href')?.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
-      if (!handle) continue;
-      const labels = [...link.querySelectorAll('span, div')];
-      if (
-        !labels.some(
-          (node) => node.textContent?.trim().toLowerCase() === '@' + handle.toLowerCase(),
+      if (!handle || link.origin !== location.origin) continue;
+
+      const key = handle.toLowerCase();
+      const label = link.textContent?.trim().toLowerCase();
+
+      if (label !== '@' + key) continue;
+
+      const matching = links.filter(
+        (a) =>
+          a.origin === location.origin && a.pathname.replace(/\/$/, '').toLowerCase() === '/' + key,
+      );
+
+      const name =
+        matching
+          .map((a) => a.textContent?.trim() ?? '')
+          .find((text) => text && text.toLowerCase() !== '@' + key && text.length <= 100) ?? handle;
+
+      const image = matching.map((a) => a.querySelector('img')).find(Boolean);
+
+      let avatar: string | undefined;
+
+      try {
+        const url = new URL(image?.currentSrc || image?.src || '');
+        if (
+          url.protocol === 'https:' &&
+          url.hostname === 'pbs.twimg.com' &&
+          url.pathname.startsWith('/profile_images/')
         )
-      )
-        continue;
-      result.set(handle.toLowerCase(), { handle, name: handle, listId });
+          avatar = url.href;
+      } catch {}
+
+      const member = { handle, name, listId, avatar };
+      const previous = result.get(key);
+
+      if (!previous || (!previous.avatar && avatar)) {
+        result.set(key, member);
+      }
+
       break;
     }
   }
-  debug('members-dom', result.size ? 'ok' : 'miss', 'extract @handle', String(result.size));
+
+  debug(
+    'members-dom',
+    result.size ? 'ok' : 'miss',
+    'structural member extraction',
+    String(result.size),
+  );
+
   return [...result.values()];
 }
 export function hideDiscovery(enabled: boolean) {

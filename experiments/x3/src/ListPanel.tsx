@@ -1,3 +1,4 @@
+import { mergeMembers } from './member-merge';
 import { ListCard, ListSkeleton } from './ListCard';
 import { TimelinePanel } from './TimelinePanel';
 import { debug } from './debug';
@@ -114,31 +115,28 @@ export function ListPanel({
   }
   async function copy() {
     if (
-      lock.current || !target || !chosen.length ||
+      lock.current ||
+      !target ||
+      !chosen.length ||
       target === selected ||
-      !verified.some(l => l.id === target)
-    ) return;
+      !verified.some((l) => l.id === target)
+    )
+      return;
 
     const account = accountId();
     if (!account) return;
 
     const destination = target;
     const source = kind === 'members' ? members : subscribers;
-    const allowed = new Set(
-      source.filter(m => m.listId === selected).map(m => m.userId)
-    );
+    const allowed = new Set(source.filter((m) => m.listId === selected).map((m) => m.userId));
 
-    const queue = [...new Set(chosen)].filter(
-      id => allowed.has(id) && /^[0-9]+$/.test(id)
-    );
+    const queue = [...new Set(chosen)].filter((id) => allowed.has(id) && /^[0-9]+$/.test(id));
 
     if (!queue.length) return;
 
-    const destinationName = verified.find(l => l.id === destination)?.name;
+    const destinationName = verified.find((l) => l.id === destination)?.name;
 
-    if (!confirm(
-      'Copiar ' + queue.length + ' usuários para ' + destinationName + '?'
-    )) return;
+    if (!confirm('Copiar ' + queue.length + ' usuários para ' + destinationName + '?')) return;
 
     lock.current = true;
     cancelCopy.current = false;
@@ -156,15 +154,14 @@ export function ListPanel({
       const signal = AbortSignal.timeout(120000);
       const own = await ownedLists(signal);
 
-      if (!own.some(l => l.id === destination))
-        throw Error('Destino não confirmado');
+      if (!own.some((l) => l.id === destination)) throw Error('Destino não confirmado');
 
       if (account !== accountId()) throw Error('Conta alterada');
 
       setCopyStatus('Verificando membros existentes…');
 
       const existing = await fetchMembers(destination, signal);
-      const present = new Set(existing.map(m => m.userId));
+      const present = new Set(existing.map((m) => m.userId));
 
       for (const id of queue) {
         if (cancelCopy.current) break;
@@ -185,7 +182,7 @@ export function ListPanel({
           done++;
         }
 
-        setChosen(old => old.filter(value => value !== id));
+        setChosen((old) => old.filter((value) => value !== id));
         setCopyProgress({ total: queue.length, done, skipped });
       }
 
@@ -195,25 +192,28 @@ export function ListPanel({
 
       setCopyStatus(
         (cancelCopy.current ? 'Cancelada. ' : 'Concluída. ') +
-        done + ' inclusões confirmadas · ' +
-        skipped + ' já presentes'
+          done +
+          ' inclusões confirmadas · ' +
+          skipped +
+          ' já presentes',
       );
-
     } catch (error) {
       debug('lists', 'error', 'copy', String(error));
 
       setError(
-        done + ' inclusões confirmadas · ' +
-        skipped + ' já presentes. ' + String(error) +
-        (attempted ? ' Verifique o destino antes de repetir a última inclusão.' : '')
+        done +
+          ' inclusões confirmadas · ' +
+          skipped +
+          ' já presentes. ' +
+          String(error) +
+          (attempted ? ' Verifique o destino antes de repetir a última inclusão.' : ''),
       );
 
       setCopyStatus('Operação interrompida');
-
     } finally {
       // Invalidate destination freshness after any attempted mutation.
       if (done || attempted) {
-        setLoaded(old => old.filter(key => key !== 'members:' + destination));
+        setLoaded((old) => old.filter((key) => key !== 'members:' + destination));
       }
 
       lock.current = false;
@@ -244,9 +244,7 @@ export function ListPanel({
         if (!id) {
           const discovered = await relayLists(signal);
           const cached = await read<List[]>('lists', [], account);
-          const merged = [...new Map(
-            [...cached, ...discovered].map((l) => [l.id, l])
-          ).values()];
+          const merged = [...new Map([...cached, ...discovered].map((l) => [l.id, l])).values()];
           signal.throwIfAborted();
           if (account !== accountId()) throw Error('Conta alterada');
           await save('lists', merged, account);
@@ -287,20 +285,16 @@ export function ListPanel({
       if (lock.current || busy || !active || !account || accountId() !== account) return;
       busy = true;
       try {
-        const cached = await read<List[]>('lists', []);
+        const cached = await read<List[]>('lists', [], account);
         const next = [...new Map([...cached, ...discover()].map((l) => [l.id, l])).values()];
-        const old = await read<Member[]>('members', []);
+        const old = await read<Member[]>('members', [], account);
         const visible = capture
           ? visibleMembers().filter((m) => next.some((l) => l.id === m.listId))
           : [];
-        const all = [
-          ...new Map(
-            [...visible, ...old].map((m) => [m.listId + ':' + m.handle.toLowerCase(), m]),
-          ).values(),
-        ];
+        const all = mergeMembers(old, visible);
         if (!active || accountId() !== account) return;
-        if (JSON.stringify(next) !== JSON.stringify(cached)) await save('lists', next);
-        if (JSON.stringify(all) !== JSON.stringify(old)) await save('members', all);
+        if (JSON.stringify(next) !== JSON.stringify(cached)) await save('lists', next, account);
+        if (JSON.stringify(all) !== JSON.stringify(old)) await save('members', all, account);
         if (active) {
           setLists(next);
           setMembers(all);
@@ -323,13 +317,17 @@ export function ListPanel({
     let active = true;
     const account = accountId();
     if (account) {
-      void read<Member[]>('subscribers', [], account).then(data => {
-        if (active && account === accountId()) setSubscribers(data);
-      }).catch(error => {
-        if (active) setError(String(error));
-      });
+      void read<Member[]>('subscribers', [], account)
+        .then((data) => {
+          if (active && account === accountId()) setSubscribers(data);
+        })
+        .catch((error) => {
+          if (active) setError(String(error));
+        });
     }
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const people = kind === 'members' ? members : subscribers;
@@ -357,9 +355,12 @@ export function ListPanel({
             ← Todas as listas
           </button>
           <h3>{current.name || 'Lista ' + current.id}</h3>
-          <div role="group" aria-label="Tipo de usuários"
-            className="xthree:flex xthree:gap-1 xthree:rounded-full xthree:bg-current/5 xthree:p-1">
-            {(['members', 'subscribers'] as const).map(mode => (
+          <div
+            role="group"
+            aria-label="Tipo de usuários"
+            className="xthree:flex xthree:gap-1 xthree:rounded-full xthree:bg-current/5 xthree:p-1"
+          >
+            {(['members', 'subscribers'] as const).map((mode) => (
               <button
                 key={mode}
                 disabled={busy}
@@ -378,7 +379,8 @@ export function ListPanel({
             ))}
           </div>
           <small>
-            {people.filter((m) => m.listId === selected).length} {kind === 'members' ? 'membros' : 'inscritos'} ·{' '}
+            {people.filter((m) => m.listId === selected).length}{' '}
+            {kind === 'members' ? 'membros' : 'inscritos'} ·{' '}
             {loaded.includes(kind + ':' + selected) ? 'Sincronizada nesta sessão' : 'Cache local'}
           </small>
           <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
@@ -396,7 +398,7 @@ export function ListPanel({
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
             placeholder="Buscar nome ou @usuário"
-            aria-label={kind === "members" ? "Buscar membros" : "Buscar inscritos"}
+            aria-label={kind === 'members' ? 'Buscar membros' : 'Buscar inscritos'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -405,7 +407,9 @@ export function ListPanel({
               <button disabled={busy} onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
                 Selecionar visíveis
               </button>
-              <button disabled={busy} onClick={() => setChosen([])}>Limpar seleção</button>
+              <button disabled={busy} onClick={() => setChosen([])}>
+                Limpar seleção
+              </button>
               <small>{chosen.length} selecionados</small>
             </div>
           )}
@@ -416,9 +420,7 @@ export function ListPanel({
           )}
           {!filtered.length && (
             <small>
-              {busy
-                ? 'Consultando GraphQL…'
-                : 'Nenhum resultado. Sincronize ou abra a lista no X.'}
+              {busy ? 'Consultando GraphQL…' : 'Nenhum resultado. Sincronize ou abra a lista no X.'}
             </small>
           )}
           {filtered.map((m) => (
@@ -458,7 +460,9 @@ export function ListPanel({
             <div className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4">
               <div className="xthree:flex xthree:items-center xthree:justify-between">
                 <strong>Copiar usuários</strong>
-                <small>{copyProgress.done + copyProgress.skipped}/{copyProgress.total}</small>
+                <small>
+                  {copyProgress.done + copyProgress.skipped}/{copyProgress.total}
+                </small>
               </div>
               <progress
                 className="xthree:my-3 xthree:w-full xthree:accent-[#1d9bf0]"
@@ -466,7 +470,9 @@ export function ListPanel({
                 value={copyProgress.done + copyProgress.skipped}
                 aria-label="Progresso da cópia"
               />
-              <small role="status" aria-live="polite">{copyStatus}</small>
+              <small role="status" aria-live="polite">
+                {copyStatus}
+              </small>
               <small>
                 {copyProgress.done} adicionados · {copyProgress.skipped} já presentes
               </small>
@@ -531,18 +537,19 @@ export function ListPanel({
             >
               {busy ? 'Sincronizando…' : 'Sincronizar listas'}
             </button>
-            <NativeAction href={
-              (() => {
+            <NativeAction
+              href={(() => {
                 const profile = document.querySelector<HTMLAnchorElement>(
-                  'a[data-testid="AppTabBar_Profile_Link"]'
+                  'a[data-testid="AppTabBar_Profile_Link"]',
                 );
                 const handle = profile?.pathname.split('/').filter(Boolean);
-                return handle?.length === 1 &&
-                  /^[A-Za-z0-9_]{1,15}$/.test(handle[0])
+                return handle?.length === 1 && /^[A-Za-z0-9_]{1,15}$/.test(handle[0])
                   ? '/' + handle[0] + '/lists'
                   : '/i/lists';
-              })()
-            }>Abrir listas no X</NativeAction>
+              })()}
+            >
+              Abrir listas no X
+            </NativeAction>
           </div>
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
@@ -557,9 +564,14 @@ export function ListPanel({
             </div>
           )}
           {busy && !lists.length && (
-            <div role="status" aria-label="Carregando listas"
-              className="xthree:flex xthree:flex-col xthree:gap-2">
-              {[0, 1, 2].map(i => <ListSkeleton key={i} />)}
+            <div
+              role="status"
+              aria-label="Carregando listas"
+              className="xthree:flex xthree:flex-col xthree:gap-2"
+            >
+              {[0, 1, 2].map((i) => (
+                <ListSkeleton key={i} />
+              ))}
             </div>
           )}
           {lists
@@ -568,8 +580,8 @@ export function ListPanel({
               <ListCard
                 key={l.id}
                 list={l}
-                members={members.filter(m => m.listId === l.id)}
-                verified={verified.some(v => v.id === l.id)}
+                members={members.filter((m) => m.listId === l.id)}
+                verified={verified.some((v) => v.id === l.id)}
                 synced={loaded.includes('members:' + l.id)}
                 disabled={busy}
                 onOpen={() => {
@@ -581,8 +593,7 @@ export function ListPanel({
                   setError('');
                   setCopyStatus('');
                   setCopyProgress({ total: 0, done: 0, skipped: 0 });
-                  if (capture && !loaded.includes('members:' + l.id))
-                    void refresh(l.id, 'members');
+                  if (capture && !loaded.includes('members:' + l.id)) void refresh(l.id, 'members');
                 }}
               />
             ))}

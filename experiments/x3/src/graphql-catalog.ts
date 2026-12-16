@@ -186,6 +186,7 @@ export function isEnabledOperation(name: string, method: string): boolean {
 // Native Relay contract observed on 2026-12-15.
 // Query IDs must be discovered from current network traffic.
 export const RELAY_LIST_VARIABLES = {
+  __relay_internal__pv__brandpartnerlabelenabledrelayprovider: false,
   __relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider: false,
   count: 20,
   __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
