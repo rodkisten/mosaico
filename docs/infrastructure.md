@@ -9,6 +9,10 @@ Audited 2026-12-15 using Cloudflare API and Orb. No resources were modified.
 
 Both custom domains are enabled; compatibility date is 2026-12-15. The D1 IDs match `apps/api/wrangler.jsonc`. Development has the `ENVIRONMENT` binding; production bootstrap does not yet have it. The Studio Worker `mosaico-studio-dev` is configured in Git but Cloudflare returns 404. No Mosaico-specific account-level Access application was found; zone-level and wildcard coverage still require verification. Do not expose private Studio data before authentication is verified.
 
+## Studio Access
+
+The development hostname `studio-dev.mosaico.migos.club` has a dedicated Access application (`e892c7b5-5b79-4671-a10b-fe57b5c75e12`) with an owner-only allow policy and 24-hour session. The Studio Wrangler configuration targets this hostname with public preview URLs disabled. Deployment and anonymous denial smoke tests are still pending. API hostnames remain separate.
+
 ## Reproduction
 
 Use the existing Wrangler configuration, with `--env dev` for development and no environment flag for production. Never substitute production D1 IDs into development. Validate Worker settings and custom domains through the Cloudflare API before deployment. Keep credentials outside Git. Deployment and rollback automation remain pending.

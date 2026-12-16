@@ -4,6 +4,12 @@
   "compatibility_date": "2026-12-15",
   "workers_dev": false,
   "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "studio-dev.mosaico.migos.club",
+      "custom_domain": true,
+    },
+  ],
   "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
