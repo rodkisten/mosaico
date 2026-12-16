@@ -1,3 +1,4 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useState, useRef } from 'react';
 import { accountId, read, type List } from './list-cache';
 import { frecency } from './frecency';
@@ -153,6 +154,8 @@ export function QuickAddPanel({
         a.id.localeCompare(b.id);
     });
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const virtual = useVirtualizer({ count: filtered.length, getScrollElement: () => scrollRef.current, estimateSize: () => 72, overscan: 6, getItemKey: i => filtered[i].id });
   const last = lists.find(l => l.id === recent);
 
   return (
@@ -207,13 +210,16 @@ export function QuickAddPanel({
         </div>
       )}
 
-      <div className="xthree:flex xthree:max-h-[45vh] xthree:flex-col xthree:gap-1 xthree:overflow-y-auto">
-        {filtered.map(l => {
+      <div ref={scrollRef} className="xthree:max-h-[45vh] xthree:overflow-y-auto">
+        <div style={{height:virtual.getTotalSize(),position:"relative"}}>
+        {virtual.getVirtualItems().map(item => {
+          const l = filtered[item.index];
           const done = completed.includes(l.id);
 
           return (
             <label
-              key={l.id}
+              key={l.id} ref={virtual.measureElement} data-index={item.index}
+              style={{position:"absolute",top:0,left:0,width:"100%",transform:`translateY(${item.start}px)`}}
               className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
             >
               <span>
@@ -241,6 +247,7 @@ export function QuickAddPanel({
           );
         })}
 
+        </div>
         {!busy && !filtered.length && (
           <small>Nenhuma lista encontrada.</small>
         )}

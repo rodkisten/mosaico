@@ -1,85 +1,10 @@
-import { debug, scan } from './debug';
+import { scan } from './debug';
 import { postTargets } from './x-layout';
-import { accountId, read } from './list-cache';
-import { rememberMembership } from './profile-lists';
-import { confirmListUsage } from './frecency-store';
-import { ownedLists, resolveUser, addMember } from './list-api';
-export function reconcileQuickAdd(
-  enabled: boolean,
-  open: (handle: string) => void,
-  recentEnabled: boolean,
-) {
-  if (!enabled) {
-    document.querySelectorAll('[data-x3-add],[data-x3-recent]').forEach((e) => e.remove());
-    return;
-  }
-  const reserved =
-    /^(home|explore|search|i|messages|notifications|settings|lists|compose|login|signup|bookmarks|premium|communities|jobs)$/i;
+export function quickAddTargets() {
+  const targets: {target: Element; handle: string}[] = [];
+  const reserved = /^(home|explore|search|i|messages|notifications|settings|lists|compose|login|signup|bookmarks|premium|communities|jobs)$/i;
   function mount(target: Element, handle: string) {
-    if (!/^[a-zA-Z0-9_]{1,15}$/.test(handle) || reserved.test(handle)) return;
-    const existing = target.querySelector<HTMLButtonElement>('[data-x3-add]');
-    if (existing?.dataset.x3Add === handle && existing.dataset.recent === String(recentEnabled))
-      return;
-    existing?.remove();
-    target.querySelector('[data-x3-recent]')?.remove();
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.x3Add = handle;
-    button.dataset.recent = String(recentEnabled);
-    button.setAttribute('aria-label', 'Adicionar @' + handle + ' a listas');
-    button.title = 'Adicionar a listas';
-    button.style.cssText =
-      'display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer;padding:8px';
-    button.innerHTML =
-      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h12M4 12h9M4 18h9M19 10v8m-4-4h8"/></svg>';
-    button.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      open(handle);
-    });
-    target.append(button);
-    if (recentEnabled) {
-      const quick = button.cloneNode(false) as HTMLButtonElement;
-      delete quick.dataset.x3Add;
-      quick.dataset.x3Recent = '';
-      quick.textContent = '＋';
-      quick.title = 'Adicionar à última lista';
-      quick.setAttribute('aria-label', quick.title);
-      quick.addEventListener('click', async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (quick.disabled) return;
-        quick.disabled = true;
-        const account = accountId();
-        try {
-          if (!account) throw Error('Sessão indisponível');
-          const id = await read('recent-list', '', account);
-          if (!id) {
-            open(handle);
-            return;
-          }
-          const signal = AbortSignal.timeout(60000);
-          const own = await ownedLists(signal);
-          if (account !== accountId() || !own.some((l) => l.id === id))
-            throw Error('Lista não confirmada');
-          const user = await resolveUser(handle, signal);
-          if (account !== accountId()) throw Error('Conta alterada');
-          await addMember(id, user, signal);
-          await confirmListUsage(id, account);
-        await rememberMembership(account, handle, user, id);
-          quick.textContent = '✓';
-          quick.title = 'Inclusão confirmada';
-        } catch (e) {
-          debug('recent-add', 'error', 'addMember', String(e));
-          quick.textContent = '!';
-          quick.title = String(e);
-          quick.setAttribute('aria-label', String(e));
-        } finally {
-          quick.disabled = false;
-        }
-      });
-      target.append(quick);
-    }
+    if (/^[a-zA-Z0-9_]{1,15}$/.test(handle) && !reserved.test(handle)) targets.push({target,handle});
   }
   const profile = location.pathname.match(
     /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights))?\/?$/,
@@ -106,10 +31,10 @@ export function reconcileQuickAdd(
         : name;
       if (target) {
         mount(target, profile);
-        debug('profile-add', 'ok', selector, 'mounted');
         break;
       }
     }
   }
   for (const { target, handle } of postTargets()) mount(target, handle);
+  return targets;
 }

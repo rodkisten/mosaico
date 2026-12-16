@@ -17,7 +17,7 @@ import { debug, guarded, installDebug } from './debug';
 import { QuickAddPanel } from './QuickAddPanel';
 import { NativeSearch } from './native-search';
 import { ProfileLists } from './ProfileLists';
-import { reconcileQuickAdd } from './quick-add';
+import { QuickAddPortals } from './QuickAddPortals';
 import { installQuickRepost } from './quick-repost';
 import { loadSettings, useSettings, type Settings } from './settings';
 import tailwind from './generated.css';
@@ -91,16 +91,6 @@ function App({ initial }: { initial: Settings }) {
           if (!dialog.current?.open) dialog.current?.showModal();
         }),
       );
-      guarded('quick-add', () =>
-        reconcileQuickAdd(
-          quick,
-          (h) => {
-            setHandle(h);
-            if (!dialog.current?.open) dialog.current?.showModal();
-          },
-          recent,
-        ),
-      );
       guarded('discovery', () => hideDiscovery(discovery));
     };
     const observer = new MutationObserver((records) => {
@@ -117,6 +107,7 @@ function App({ initial }: { initial: Settings }) {
   }, [ads, grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
   return (
     <>
+      <QuickAddPortals enabled={quick} recent={recent} open={h=>{setHandle(h);if(!dialog.current?.open)dialog.current?.showModal();}} />
       <NativeSearch enabled={search} />
       <ProfileLists enabled={profileLists} native={profileNative} />
       <button
