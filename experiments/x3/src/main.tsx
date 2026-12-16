@@ -1,3 +1,12 @@
+import { MosaicoPanel } from './MosaicoPanel';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false, refetchOnWindowFocus: false },
+    mutations: { retry: false },
+  },
+});
+import { navigateShell, useShellRoute, type ShellTab } from './shell-router';
 import debugCss from './debug.css';
 import * as Tabs from '@radix-ui/react-tabs';
 import { installNetwork } from './network';
@@ -32,12 +41,39 @@ function App({ initial }: { initial: Settings }) {
   const [capture, setCapture] = bind('capture');
   const [timeline, setTimeline] = bind('timeline');
   const [copyEnabled, setCopyEnabled] = bind('copy');
-  const [tab, setTab] = useState<'settings' | 'lists' | 'debug' | 'search'>('settings');
+  const { tab } = useShellRoute();
+  const setTab = (value: ShellTab) => navigateShell({ tab: value });
   const [quick, setQuick] = bind('quick-add');
   const [recent, setRecent] = bind('recent-add');
   const [handle, setHandle] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef(false);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+
+    const key = 'x3:drawer-open';
+
+    try {
+      if (sessionStorage.getItem(key) === '1' && !element.open) {
+        element.showModal();
+      }
+    } catch {}
+
+    const observer = new MutationObserver(() => {
+      try {
+        sessionStorage.setItem(key, element.open ? '1' : '0');
+      } catch {}
+    });
+
+    observer.observe(element, {
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     let frame = 0;
     const run = () => {
@@ -150,16 +186,20 @@ function App({ initial }: { initial: Settings }) {
                       Listas
                     </Tabs.Trigger>
                   )}
+                  <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
                   <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
                     Debug
                   </Tabs.Trigger>
                 </Tabs.List>
                 {search && (
-                  <Tabs.Content value="search">
+                  <Tabs.Content value="search" forceMount hidden={tab !== 'search'}>
                     <SearchPanel />
                   </Tabs.Content>
                 )}
-                <Tabs.Content value="debug">
+                <Tabs.Content value="mosaico">
+                  <MosaicoPanel />
+                </Tabs.Content>
+                <Tabs.Content value="debug" forceMount hidden={tab !== 'debug'}>
                   <DebugPanel
                     onInspect={() => {
                       dialog.current?.close();
@@ -170,7 +210,7 @@ function App({ initial }: { initial: Settings }) {
                     }}
                   />
                 </Tabs.Content>
-                <Tabs.Content value="settings">
+                <Tabs.Content value="settings" forceMount hidden={tab !== 'settings'}>
                   <FeatureToggle
                     title="Ocultar anúncios"
                     description="Ocultar publicações patrocinadas identificadas pelo X"
@@ -314,7 +354,13 @@ function mountApp() {
       onRecoverableError: (e) => debug('react', 'error', 'recoverable', String(e)),
     });
     void loadSettings()
-      .then((initial) => app.render(<App initial={initial} />))
+      .then((initial) =>
+        app.render(
+          <QueryClientProvider client={queryClient}>
+            <App initial={initial} />
+          </QueryClientProvider>,
+        ),
+      )
       .catch((e) =>
         app.render(
           <button className="launch" onClick={() => location.reload()} title={String(e)}>

@@ -1,3 +1,4 @@
+import { profileHandle } from './profile-resolver';
 import { parseRelayUsers } from './relay-users';
 import { parseRelayLists } from './relay-lists';
 import { RELAY_LIST_VARIABLES } from './graphql-catalog';
@@ -19,8 +20,22 @@ function* objects(root: unknown): Generator<Obj> {
   }
 }
 type Operation = { id: string; features: Record<string, boolean> };
-let pending: Promise<{ bearer: string; ops: Map<string, Operation> }> | undefined;
-async function bootstrap() {
+let cooldownUntil = 0;
+
+function assertRateLimit() {
+  const remaining = cooldownUntil - Date.now();
+  if (remaining > 0)
+    throw Error('X temporariamente limitado. Aguarde ' + Math.ceil(remaining / 1000) + ' segundos');
+}
+
+let cachedClient:
+  | {
+      bearer: string;
+      ops: Map<string, Operation>;
+    }
+  | undefined;
+async function bootstrap(requiredOperation: string | undefined, signal: AbortSignal) {
+  signal.throwIfAborted();
   const urls = [
     ...new Set([
       ...Array.from(document.scripts, (s) => s.src),
@@ -42,10 +57,14 @@ async function bootstrap() {
   const ops = new Map<string, Operation>();
   let bearer = '';
   for (let i = 0; i < urls.length; i += 4) {
+    signal.throwIfAborted();
     const texts = await Promise.all(
       urls.slice(i, i + 4).map(async (u) => {
         try {
-          const r = await fetch(u, { credentials: 'omit', signal: AbortSignal.timeout(8000) });
+          const r = await fetch(u, {
+            credentials: 'omit',
+            signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+          });
           debug('graphql-bootstrap', r.ok ? 'ok' : 'error', u, 'HTTP ' + r.status);
           return r.ok ? await r.text() : '';
         } catch (e) {
@@ -74,6 +93,11 @@ async function bootstrap() {
         });
       }
     }
+    signal.throwIfAborted();
+
+    if (bearer && (!requiredOperation || ops.has(requiredOperation))) {
+      break;
+    }
   }
   debug(
     'graphql-bootstrap',
@@ -100,40 +124,63 @@ function validateResponse(data: Obj, name: string) {
   return data;
 }
 async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
-  if (
-    !isEnabledOperation(name, write ? 'POST' : 'GET')
-  )
+  signal.throwIfAborted();
+  assertRateLimit();
+  if (!isEnabledOperation(name, write ? 'POST' : 'GET'))
     throw Error('Operação desativada: ' + name);
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
-  const client = await (pending ??= bootstrap().catch((e) => {
-    pending = undefined;
-    throw e;
-  }));
-  signal.throwIfAborted();
-  if (account !== accountId()) throw Error('Conta alterada');
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
-  if (name === 'listsManagementQuery' && !observed)
-    throw Error('Abra a página nativa de listas para capturar o contrato Relay');
+
+  signal.throwIfAborted();
+
+  if (write && (!observed?.endpoint || observed.source !== 'network')) {
+    throw Error('Mutação nativa ainda não descoberta');
+  }
+
+  let client = cachedClient;
+
+  if (!client || (!observed && !client.ops.has(name))) {
+    const discovered = await bootstrap(observed ? undefined : name, signal);
+
+    signal.throwIfAborted();
+
+    if (account !== accountId()) throw Error('Conta alterada');
+
+    client = {
+      bearer: discovered.bearer,
+      ops: new Map([...(cachedClient?.ops ?? []), ...discovered.ops]),
+    };
+
+    cachedClient = client;
+  }
+
+  signal.throwIfAborted();
+
+  if (account !== accountId()) throw Error('Conta alterada');
+
   const op = observed
     ? { id: observed.queryId, features: observed.features }
     : client.ops.get(name);
+
   if (!op) {
-    pending = undefined;
+    cachedClient = undefined;
     throw Error('Operação indisponível: ' + name);
   }
+
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error('Sessão indisponível');
-  const relay = name === 'listsManagementQuery'
-    || name === 'listMembersQuery'
-    || name === 'listSubscribersQuery';
+  const relay =
+    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName';
 
-  if (relay && !observed?.endpoint)
-    throw Error('Abra a página nativa para descobrir o endpoint Relay');
+  if (write && (!observed?.endpoint || observed.source !== 'network'))
+    throw Error('Mutação nativa ainda não descoberta');
 
   const url = observed?.endpoint
     ? new URL(observed.endpoint)
-    : new URL('/i/api/graphql/' + op.id + '/' + name, location.origin);
+    : relay
+      ? new URL('/graphql/' + op.id + '/' + name, 'https://api.x.com')
+      : new URL('/i/api/graphql/' + op.id + '/' + name, location.origin);
 
   const allowedOrigins = new Set([
     'https://x.com',
@@ -142,17 +189,17 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     'https://api.twitter.com',
   ]);
 
-  const allowedPaths = [
-    '/graphql/' + op.id + '/' + name,
-    '/i/api/graphql/' + op.id + '/' + name,
-  ];
+  const allowedPaths = ['/graphql/' + op.id + '/' + name, '/i/api/graphql/' + op.id + '/' + name];
 
   if (
     !allowedOrigins.has(url.origin) ||
     !allowedPaths.includes(url.pathname) ||
-    url.username || url.password ||
-    url.search || url.hash
-  ) throw Error('Endpoint GraphQL inválido');
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  )
+    throw Error('Endpoint GraphQL inválido');
 
   if (relay) {
     variables = {
@@ -165,15 +212,13 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   if (account !== accountId()) throw Error('Conta alterada');
   if (!write) {
     url.searchParams.set('variables', JSON.stringify(variables));
-    if (!relay)
-      url.searchParams.set('features', JSON.stringify(op.features));
+    if (!relay) url.searchParams.set('features', JSON.stringify(op.features));
   }
   debug('graphql', 'attempt', url.pathname, write ? 'POST' : 'GET');
+  assertRateLimit();
   const response = await fetch(url, {
     method: write ? 'POST' : 'GET',
-    credentials: url.origin === location.origin
-      ? 'same-origin'
-      : 'include',
+    credentials: url.origin === location.origin ? 'same-origin' : 'include',
     redirect: 'error',
     signal,
     headers: {
@@ -188,10 +233,27 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       : {}),
   });
   debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
+  if (response.status === 429) {
+    const retry = response.headers.get('Retry-After');
+    const seconds =
+      retry && /^\d+$/.test(retry)
+        ? Number(retry) * 1000
+        : retry
+          ? Date.parse(retry) - Date.now()
+          : 0;
+
+    cooldownUntil = Math.max(
+      cooldownUntil,
+      Date.now() + Math.max(300000, Number.isFinite(seconds) ? seconds : 0),
+    );
+
+    assertRateLimit();
+  }
+
   if (!response.ok) {
     if ([400, 404, 410].includes(response.status)) {
       invalidateOperation(name, op.id);
-      pending = undefined;
+      cachedClient = undefined;
     }
     throw Error('X HTTP ' + response.status);
   }
@@ -226,20 +288,13 @@ async function* pages(name: string, variables: Obj, signal: AbortSignal) {
   }
   throw Error('Limite de páginas atingido');
 }
-export async function ownedLists(
-  signal: AbortSignal,
-): Promise<List[]> {
+export async function ownedLists(signal: AbortSignal): Promise<List[]> {
   const lists = await relayLists(signal);
-  return lists
-    .filter((list) => list.ownership === 'owned')
-    .map(({ id, name }) => ({ id, name }));
+  return lists.filter((list) => list.ownership === 'owned').map(({ id, name }) => ({ id, name }));
 }
 
-export async function fetchMembers(
-  listId: string,
-  signal: AbortSignal,
-): Promise<Member[]> {
-  return fetchRelayUsers(listId, 'members', signal);
+export async function fetchMembers(listId: string, signal: AbortSignal): Promise<Member[]> {
+  return fetchRelayUsers(listId, signal);
 }
 
 export async function addMember(listId: string, userId: string, signal: AbortSignal) {
@@ -254,10 +309,15 @@ export async function resolveUser(handle: string, signal: AbortSignal) {
   if (!/^[a-zA-Z0-9_]{1,15}$/.test(handle)) throw Error('Usuário inválido');
   const raw = await request(
     'UserByScreenName',
-    { screen_name: handle, withSafetyModeUserFields: true },
+    {
+      screenName: handle,
+      withIdentity: true,
+      __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false,
+      __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+    },
     signal,
   );
-  const user = obj(obj(obj(raw.data).user).result);
+  const user = obj(obj(obj(raw.data).user_result_by_screen_name).result);
   const name = obj(user.core).screen_name ?? obj(user.legacy).screen_name;
   if (
     typeof name !== 'string' ||
@@ -271,6 +331,7 @@ export async function resolveUser(handle: string, signal: AbortSignal) {
 
 export async function relayLists(signal: AbortSignal, initialCursor?: string) {
   const account = accountId();
+  if (!account) throw Error('Sessão indisponível');
   const found = new Map<string, ReturnType<typeof parseRelayLists>['lists'][number]>();
   const seen = new Set<string>();
   let cursor = initialCursor;
@@ -291,7 +352,47 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
     const page = parseRelayLists(raw, account);
     for (const list of page.lists) found.set(list.id, list);
 
-    if (page.terminated || !page.cursor) return [...found.values()];
+    if (!page.terminated && !page.cursor) throw Error('Paginação de listas incompleta');
+    if (page.terminated) {
+      const lists = [...found.values()];
+
+      // Resolve only the current account, never every external owner.
+      const handle = profileHandle();
+
+      if (
+        handle &&
+        lists.some(
+          (l) => l.ownership === 'unknown' && l.ownerHandle?.toLowerCase() === handle.toLowerCase(),
+        )
+      ) {
+        let identity: string | undefined;
+
+        try {
+          identity = await resolveUser(handle, signal);
+        } catch (error) {
+          signal.throwIfAborted();
+          debug('lists', 'error', 'owner verification', String(error));
+        }
+
+        signal.throwIfAborted();
+        if (account !== accountId()) throw Error('Conta alterada');
+
+        if (identity === account) {
+          for (const list of lists) {
+            if (
+              list.ownership === 'unknown' &&
+              list.ownerHandle?.toLowerCase() === handle.toLowerCase()
+            ) {
+              list.ownership = 'owned';
+              list.ownerId = account;
+            }
+          }
+        }
+      }
+
+      return lists;
+    }
+    if (!page.cursor) throw Error('Cursor ausente');
     if (seen.has(page.cursor)) throw Error('Cursor Relay repetido');
     seen.add(page.cursor);
     cursor = page.cursor;
@@ -299,21 +400,14 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
   throw Error('Limite de páginas Relay atingido');
 }
 
-
 // Read only the explicit Relay user timeline contract.
-export async function fetchRelayUsers(
-  listId: string,
-  kind: 'members' | 'subscribers',
-  signal: AbortSignal,
-): Promise<Member[]> {
+export async function fetchRelayUsers(listId: string, signal: AbortSignal): Promise<Member[]> {
   if (!/^\d+$/.test(listId)) throw Error('Lista inválida');
 
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
 
-  const operation = kind === 'members'
-    ? 'listMembersQuery'
-    : 'listSubscribersQuery';
+  const operation = 'listMembersQuery';
 
   const found = new Map<string, Member>();
   const seen = new Set<string>();
@@ -323,22 +417,27 @@ export async function fetchRelayUsers(
     signal.throwIfAborted();
     if (account !== accountId()) throw Error('Conta alterada');
 
-    const raw = await request(operation, {
-      ...RELAY_LIST_VARIABLES,
-      listId,
-      ...(cursor ? { cursor } : {}),
-    }, signal);
+    const raw = await request(
+      operation,
+      {
+        ...RELAY_LIST_VARIABLES,
+        listId,
+        ...(cursor ? { cursor } : {}),
+      },
+      signal,
+    );
 
-    const result = parseRelayUsers(raw, listId, kind);
+    const result = parseRelayUsers(raw, listId);
 
-    for (const member of result.members)
-      found.set(member.userId!, member);
+    for (const member of result.members) found.set(member.userId!, member);
 
-    if (result.terminated || !result.cursor)
-      return [...found.values()];
+    if (result.terminated) return [...found.values()];
 
-    if (seen.has(result.cursor))
-      throw Error('Cursor Relay repetido');
+    if (!result.cursor) {
+      throw Error('Paginação Relay incompleta: encerramento não confirmado');
+    }
+
+    if (seen.has(result.cursor)) throw Error('Cursor Relay repetido');
 
     seen.add(result.cursor);
     cursor = result.cursor;

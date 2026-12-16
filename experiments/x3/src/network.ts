@@ -267,9 +267,7 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
       variables: shape(mergedVars),
       relayFlags: flags(
         Object.fromEntries(
-          Object.entries(mergedVars).filter(
-            ([key]) => key.startsWith('__relay_internal__pv__'),
-          ),
+          Object.entries(mergedVars).filter(([key]) => key.startsWith('__relay_internal__pv__')),
         ),
       ),
       features: flags(mergedFeatures),
@@ -348,54 +346,50 @@ export function installNetwork() {
       mode += ' + direct hooks';
       const original = page.fetch;
       page.fetch = function (this: Window, input, init) {
-        hookFetch++;
-        const req =
-          typeof Request !== 'undefined' && input instanceof Request
-            ? input
-            : typeof input === 'object' && input !== null && 'url' in input
+        // Native execution always takes precedence over diagnostics.
+        const result = Reflect.apply(original, page, arguments) as Promise<Response>;
+
+        try {
+          hookFetch++;
+
+          const req =
+            typeof input === 'object' && input !== null && 'url' in input
               ? (input as Request)
               : undefined;
 
-        const url = req?.url ?? String(input);
-        const method = init?.method ?? req?.method ?? 'GET';
+          const url = req?.url ?? String(input);
+          const method = init?.method ?? req?.method ?? 'GET';
+          const row = begin(url, method, 'fetch', init?.body);
 
-        if (
-          init?.body === undefined &&
-          req &&
-          typeof req.clone === 'function' &&
-          method !== 'GET' &&
-          method !== 'HEAD'
-        ) {
-          void req
-            .clone()
-            .text()
-            .then((textBody) => {
-              begin(url, method, 'fetch:req-clone', textBody);
-            })
+          void result
+            .then(
+              (res) => {
+                try {
+                  finish(row, res.status);
+
+                  if (row) {
+                    void inspectResponse(res)
+                      .then((shape) => {
+                        if (shape) row.responseShape = shape;
+                      })
+                      .catch(() => {});
+                  }
+                } catch {
+                  // Observer failures must not affect native consumers.
+                }
+              },
+              () => {
+                try {
+                  finish(row, 0, 'network rejection');
+                } catch {}
+              },
+            )
             .catch(() => {});
+        } catch {
+          // Preserve the original native promise in every case.
         }
 
-        const row = begin(url, method, 'fetch', init?.body);
-
-        try {
-          const result = original.call(this, input, init);
-          void result.then(
-            (res) => {
-              finish(row, res.status);
-              if (row)
-                void inspectResponse(res)
-                  .then((s) => {
-                    if (s) row.responseShape = s;
-                  })
-                  .catch(() => {});
-            },
-            () => finish(row, 0, 'network rejection'),
-          );
-          return result;
-        } catch (e) {
-          finish(row, 0, 'synchronous failure');
-          throw e;
-        }
+        return result;
       };
 
       const proto = page.XMLHttpRequest.prototype;

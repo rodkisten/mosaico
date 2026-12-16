@@ -1,5 +1,17 @@
+import { profileHandle } from './profile-resolver';
+import { ownerCandidate, classifyOwner } from './list-identity';
+import { validListImage } from './list-image';
+import { timelineUrl } from './timeline';
 import { debug, scan } from './debug';
-export type List = { id: string; name: string };
+export type List = {
+  id: string;
+  name: string;
+  image?: string;
+  ownerId?: string;
+  ownerHandle?: string;
+  followed?: boolean;
+  ownership?: 'owned' | 'external' | 'unknown';
+};
 export type Member = {
   handle: string;
   name: string;
@@ -59,6 +71,29 @@ export async function save<T>(key: string, value: T, account = accountId()) {
     db.close();
   }
 }
+export function mergeLists(previous: List[], incoming: List[]): List[] {
+  const result = new Map(previous.map((list) => [list.id, list]));
+
+  for (const list of incoming) {
+    const old = result.get(list.id);
+
+    result.set(list.id, {
+      ...old,
+      ...list,
+      image: validListImage(list.image) ? list.image : old?.image,
+      ownerHandle: list.ownerHandle ?? old?.ownerHandle,
+      ownership:
+        list.ownership && list.ownership !== 'unknown'
+          ? list.ownership
+          : (old?.ownership ?? 'unknown'),
+      followed: list.followed ?? old?.followed,
+      ownerId: list.ownerId ?? old?.ownerId,
+    });
+  }
+
+  return [...result.values()];
+}
+
 export function discover(): List[] {
   const heading = [...scan(document, 'list-discovery', 'h2')].find((e) =>
     /^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim() ?? ''),
@@ -69,73 +104,146 @@ export function discover(): List[] {
     return [];
   }
   const result = new Map<string, List>();
+  const viewer = profileHandle();
   for (const a of section.querySelectorAll<HTMLAnchorElement>('a[href*="/lists/"]')) {
     const id = a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
-    const row = a.closest('[role="link"][data-href]');
+    const row = a.closest<HTMLElement>('[role="link"]');
     const name = (
       row?.querySelector('.x-middot-group > div:first-child')?.textContent ??
       a.textContent ??
       ''
     ).trim();
-    if (id && name && name.length < 90) result.set(id, { id, name });
+    if (id && name && name.length < 90 && row && a.origin === location.origin) {
+      const images = [...(row ?? a).querySelectorAll('img')];
+      const image = images
+        .map((img) => img.currentSrc || img.src)
+        .find((value) => validListImage(value));
+
+      const ownerHandle = ownerCandidate(row.innerText);
+      const ownership = classifyOwner(ownerHandle, viewer);
+
+      result.set(id, {
+        id,
+        name,
+        image,
+        ownerHandle,
+        ownership,
+      });
+    }
   }
   return [...result.values()];
 }
 export function visibleMembers(): Member[] {
   const listId = location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];
   if (!listId) return [];
+
   const result = new Map<string, Member>();
-  const cells = [
-    ...new Set(
-      [
-        'main [role="listitem"]',
-        'main [role="link"]',
-        '[data-testid="UserCell"]',
-        '[data-testid="primaryColumn"] [data-testid="User-Name"]',
-        '[data-testid="primaryColumn"] [data-testid="UserName"]',
-      ].flatMap((selector) => scan(document, 'members-dom', selector)),
-    ),
-  ];
+  const cells = new Set(
+    [
+      'main ul > li > [role="link"]',
+      'main [role="listitem"]',
+      'main [role="link"]',
+      'main [data-testid="UserCell"]',
+      'main [data-testid="User-Name"]',
+      'main [data-testid="UserName"]',
+    ].flatMap((selector) => scan(document, 'members-dom', selector)),
+  );
+
   for (const cell of cells) {
-    if (cell.closest('article, [role="dialog"]')) continue;
-    for (const link of cell.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    if (cell.closest('article, dialog, [role="dialog"], #x3-root')) continue;
+
+    const links = [...cell.querySelectorAll<HTMLAnchorElement>('a[href]')];
+
+    for (const link of links) {
       const handle = link.getAttribute('href')?.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
-      if (!handle) continue;
-      const labels = [...link.querySelectorAll('span, div')];
-      if (
-        !labels.some(
-          (node) => node.textContent?.trim().toLowerCase() === '@' + handle.toLowerCase(),
+      if (!handle || link.origin !== location.origin) continue;
+
+      const key = handle.toLowerCase();
+      const label = link.textContent?.trim().toLowerCase();
+
+      if (label !== '@' + key) continue;
+
+      const matching = links.filter(
+        (a) =>
+          a.origin === location.origin && a.pathname.replace(/\/$/, '').toLowerCase() === '/' + key,
+      );
+
+      const name =
+        matching
+          .map((a) => a.textContent?.trim() ?? '')
+          .find((text) => text && text.toLowerCase() !== '@' + key && text.length <= 100) ?? handle;
+
+      const image = matching.map((a) => a.querySelector('img')).find(Boolean);
+
+      let avatar: string | undefined;
+
+      try {
+        const url = new URL(image?.currentSrc || image?.src || '');
+        if (
+          url.protocol === 'https:' &&
+          url.hostname === 'pbs.twimg.com' &&
+          url.pathname.startsWith('/profile_images/')
         )
-      )
-        continue;
-      result.set(handle.toLowerCase(), { handle, name: handle, listId });
+          avatar = url.href;
+      } catch {}
+
+      const member = { handle, name, listId, avatar };
+      const previous = result.get(key);
+
+      if (!previous || (!previous.avatar && avatar)) {
+        result.set(key, member);
+      }
+
       break;
     }
   }
-  debug('members-dom', result.size ? 'ok' : 'miss', 'extract @handle', String(result.size));
+
+  debug(
+    'members-dom',
+    result.size ? 'ok' : 'miss',
+    'structural member extraction',
+    String(result.size),
+  );
+
   return [...result.values()];
 }
 export function hideDiscovery(enabled: boolean) {
   const marker = 'data-x3-discovery';
-  if (!enabled) {
-    document.querySelectorAll('[' + marker + ']').forEach((e) => e.removeAttribute(marker));
-    return;
+
+  const headings = [...document.querySelectorAll('main h2')];
+  const discovery = headings.filter((h) =>
+    /^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim() ?? ''),
+  );
+
+  const targets = new Set<Element>();
+
+  if (enabled && /\/lists\/?$/.test(location.pathname)) {
+    for (const heading of discovery) {
+      const section = heading.closest('li');
+
+      if (!section || section.closest('#x3-root')) continue;
+      if (section.matches('main, nav, [role="main"]')) continue;
+      if (section.querySelector('main, nav, [role="main"]')) continue;
+
+      const nestedHeadings = [...section.querySelectorAll('h2')];
+
+      if (nestedHeadings.length !== 1) continue;
+      if (nestedHeadings[0] !== heading) continue;
+
+      targets.add(section);
+    }
   }
-  if (!/\/lists\/?$/.test(location.pathname)) return;
-  for (const h of document.querySelectorAll('h2')) {
-    if (/^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim() ?? '')) {
-      const section = h.closest('li');
-      if (section) section.setAttribute(marker, '');
+
+  document.querySelectorAll('[' + marker + ']').forEach((node) => {
+    if (!targets.has(node)) node.removeAttribute(marker);
+  });
+
+  for (const target of targets) {
+    if (!target.hasAttribute(marker)) {
+      target.setAttribute(marker, '');
     }
   }
 }
 export function videoTimeline(id: string) {
-  return (
-    '/search?' +
-    new URLSearchParams({
-      q: 'list:' + id + ' filter:native_video -filter:retweets -filter:replies',
-      src: 'typed_query',
-      f: 'live',
-    })
-  );
+  return timelineUrl(id);
 }
