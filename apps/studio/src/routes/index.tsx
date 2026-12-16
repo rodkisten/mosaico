@@ -4,7 +4,14 @@ import { renderServerComponent } from "@tanstack/react-start/rsc";
 import { Overview } from "../overview";
 import { StudioShell } from "../studio-shell";
 
-const sections = ["home", "lists", "profiles", "recent", "collections", "settings"] as const;
+const sections = [
+  "home",
+  "lists",
+  "profiles",
+  "recent",
+  "collections",
+  "settings",
+] as const;
 const platforms = ["all", "x", "instagram"] as const;
 
 function validateSearch(raw: Record<string, unknown>) {
@@ -32,7 +39,12 @@ function Home() {
   return (
     <StudioShell
       search={search}
-      onChange={(patch) => void navigate({ search: (previous) => ({ ...previous, ...patch }), replace: true })}
+      onChange={(patch) =>
+        void navigate({
+          search: (previous) => ({ ...previous, ...patch }),
+          replace: true,
+        })
+      }
     >
       {overview}
     </StudioShell>

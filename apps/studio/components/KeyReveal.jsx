@@ -39,7 +39,11 @@ export default function KeyReveal({
   const copies = useRef({ serial: 0 });
   const locked = disabled || !value;
   const [previous, setPrevious] = useState({ value, mode, locked });
-  if (previous.value !== value || previous.mode !== mode || previous.locked !== locked) {
+  if (
+    previous.value !== value ||
+    previous.mode !== mode ||
+    previous.locked !== locked
+  ) {
     setPrevious({ value, mode, locked });
     setExposed(null);
     setMessage("");
