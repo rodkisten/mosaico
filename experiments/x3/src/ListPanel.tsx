@@ -61,6 +61,14 @@ export function ListPanel({
   const [listQuery, setListQuery] = useState('');
   const [loaded, setLoaded] = useState<string[]>([]);
   const lock = useRef(false);
+  const cancelCopy = useRef(false);
+  const [copying, setCopying] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const [copyProgress, setCopyProgress] = useState({
+    total: 0,
+    done: 0,
+    skipped: 0,
+  });
   const [lists, setLists] = useState<List[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [verified, setVerified] = useState<List[]>([]);
@@ -104,30 +112,112 @@ export function ListPanel({
     }
   }
   async function copy() {
-    if (lock.current || !target || !chosen.length || !verified.some((l) => l.id === target)) return;
-    if (!confirm('Copiar ' + chosen.length + ' membros para a lista selecionada?')) return;
+    if (
+      lock.current || !target || !chosen.length ||
+      target === selected ||
+      !verified.some(l => l.id === target)
+    ) return;
+
+    const account = accountId();
+    if (!account) return;
+
+    const destination = target;
+    const source = kind === 'members' ? members : subscribers;
+    const allowed = new Set(
+      source.filter(m => m.listId === selected).map(m => m.userId)
+    );
+
+    const queue = [...new Set(chosen)].filter(
+      id => allowed.has(id) && /^[0-9]+$/.test(id)
+    );
+
+    if (!queue.length) return;
+
+    const destinationName = verified.find(l => l.id === destination)?.name;
+
+    if (!confirm(
+      'Copiar ' + queue.length + ' usuários para ' + destinationName + '?'
+    )) return;
+
     lock.current = true;
+    cancelCopy.current = false;
     setBusy(true);
+    setCopying(true);
     setError('');
+    setCopyStatus('Confirmando destino…');
+    setCopyProgress({ total: queue.length, done: 0, skipped: 0 });
+
     let done = 0;
+    let skipped = 0;
+    let attempted: string | undefined;
+
     try {
-      const signal = AbortSignal.timeout(60000);
-      const account = accountId();
+      const signal = AbortSignal.timeout(120000);
       const own = await ownedLists(signal);
-      if (!own.some((l) => l.id === target)) throw Error('Destino não confirmado');
-      for (const id of chosen) {
+
+      if (!own.some(l => l.id === destination))
+        throw Error('Destino não confirmado');
+
+      if (account !== accountId()) throw Error('Conta alterada');
+
+      setCopyStatus('Verificando membros existentes…');
+
+      const existing = await fetchMembers(destination, signal);
+      const present = new Set(existing.map(m => m.userId));
+
+      for (const id of queue) {
+        if (cancelCopy.current) break;
+
+        signal.throwIfAborted();
         if (account !== accountId()) throw Error('Conta alterada');
-        await addMember(target, id, signal);
-        done++;
+
+        if (present.has(id)) {
+          skipped++;
+        } else {
+          setCopyStatus('Copiando ' + (done + skipped + 1) + '/' + queue.length);
+          attempted = id;
+
+          await addMember(destination, id, signal);
+
+          attempted = undefined;
+          present.add(id);
+          done++;
+        }
+
+        setChosen(old => old.filter(value => value !== id));
+        setCopyProgress({ total: queue.length, done, skipped });
       }
-      await save('recent-list', target);
-      setChosen([]);
-    } catch (e) {
-      debug('lists', 'error', 'sync/copy', String(e));
-      setError(done + ' inclusões confirmadas. ' + String(e));
+
+      if (account !== accountId()) throw Error('Conta alterada');
+
+      if (done) await save('recent-list', destination, account);
+
+      setCopyStatus(
+        (cancelCopy.current ? 'Cancelada. ' : 'Concluída. ') +
+        done + ' inclusões confirmadas · ' +
+        skipped + ' já presentes'
+      );
+
+    } catch (error) {
+      debug('lists', 'error', 'copy', String(error));
+
+      setError(
+        done + ' inclusões confirmadas · ' +
+        skipped + ' já presentes. ' + String(error) +
+        (attempted ? ' Verifique o destino antes de repetir a última inclusão.' : '')
+      );
+
+      setCopyStatus('Operação interrompida');
+
     } finally {
+      // Invalidate destination freshness after any attempted mutation.
+      if (done || attempted) {
+        setLoaded(old => old.filter(key => key !== 'members:' + destination));
+      }
+
       lock.current = false;
       setBusy(false);
+      setCopying(false);
     }
   }
   const [selected, setSelected] = useState('');
@@ -255,6 +345,7 @@ export function ListPanel({
         <>
           <button
             className="xthree:self-start xthree:rounded-full xthree:px-3 xthree:py-2"
+            disabled={busy}
             onClick={() => {
               setSelected('');
               setChosen([]);
@@ -309,10 +400,10 @@ export function ListPanel({
           />
           {copyEnabled && (
             <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
-              <button onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
+              <button disabled={busy} onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
                 Selecionar visíveis
               </button>
-              <button onClick={() => setChosen([])}>Limpar seleção</button>
+              <button disabled={busy} onClick={() => setChosen([])}>Limpar seleção</button>
               <small>{chosen.length} selecionados</small>
             </div>
           )}
@@ -337,6 +428,7 @@ export function ListPanel({
                 <input
                   type="checkbox"
                   aria-label={'Selecionar ' + m.handle}
+                  disabled={busy}
                   checked={chosen.includes(m.userId)}
                   onChange={(e) => {
                     const id = m.userId!;
@@ -360,10 +452,40 @@ export function ListPanel({
               </a>
             </div>
           ))}
+          {copyProgress.total > 0 && (
+            <div className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4">
+              <div className="xthree:flex xthree:items-center xthree:justify-between">
+                <strong>Copiar usuários</strong>
+                <small>{copyProgress.done + copyProgress.skipped}/{copyProgress.total}</small>
+              </div>
+              <progress
+                className="xthree:my-3 xthree:w-full xthree:accent-[#1d9bf0]"
+                max={copyProgress.total}
+                value={copyProgress.done + copyProgress.skipped}
+                aria-label="Progresso da cópia"
+              />
+              <small role="status" aria-live="polite">{copyStatus}</small>
+              <small>
+                {copyProgress.done} adicionados · {copyProgress.skipped} já presentes
+              </small>
+              {copying && (
+                <button
+                  className="xthree:mt-3 xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-2"
+                  onClick={() => {
+                    cancelCopy.current = true;
+                    setCopyStatus('Cancelando após a operação atual…');
+                  }}
+                >
+                  Cancelar
+                </button>
+              )}
+            </div>
+          )}
           {copyEnabled && chosen.length > 0 && (
             <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
               <select
                 aria-label="Lista de destino"
+                disabled={busy}
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
               >
