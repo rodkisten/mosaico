@@ -1,3 +1,4 @@
+import { NativeLink } from './NativeLink';
 import { useEffect, useRef, useState } from 'react';
 import { accountId, read, save } from './list-cache';
 import {
@@ -28,16 +29,18 @@ export function TimelinePanel({ id }: { id: string }) {
     setError('');
 
     void read('timeline:' + id, DEFAULT_TIMELINE, account)
-      .then(value => {
+      .then((value) => {
         if (!active || account !== accountId()) return;
         setFilters(normalizeTimeline(value));
         setReady(true);
       })
-      .catch(error => {
+      .catch((error) => {
         if (active) setError(String(error));
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   function update(next: TimelineFilters) {
@@ -50,7 +53,7 @@ export function TimelinePanel({ id }: { id: string }) {
     writes.current = writes.current
       .catch(() => {})
       .then(() => save('timeline:' + id, next, account))
-      .catch(error => setError(String(error)));
+      .catch((error) => setError(String(error)));
   }
 
   const pills = [
@@ -63,10 +66,7 @@ export function TimelinePanel({ id }: { id: string }) {
     <section className="xthree:flex xthree:flex-col xthree:gap-3 xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-3">
       <div className="xthree:flex xthree:items-center xthree:justify-between">
         <strong>▶ Timeline da lista</strong>
-        <button
-          aria-expanded={expanded}
-          onClick={() => setExpanded(v => !v)}
-        >
+        <button aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
           {expanded ? 'Recolher' : 'Filtros'}
         </button>
       </div>
@@ -74,15 +74,17 @@ export function TimelinePanel({ id }: { id: string }) {
       {expanded && (
         <>
           <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
-            {pills.map(pill => (
+            {pills.map((pill) => (
               <button
                 key={pill.key}
                 disabled={!ready}
                 aria-pressed={pill.active}
-                onClick={() => update({
-                  ...filters,
-                  [pill.key]: !filters[pill.key],
-                })}
+                onClick={() =>
+                  update({
+                    ...filters,
+                    [pill.key]: !filters[pill.key],
+                  })
+                }
                 className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2 xthree:text-xs xthree:aria-pressed:border-[#1d9bf0] xthree:aria-pressed:bg-[#1d9bf0]/10"
               >
                 {pill.label} {pill.active ? '×' : '+'}
@@ -90,9 +92,12 @@ export function TimelinePanel({ id }: { id: string }) {
             ))}
           </div>
 
-          <div role="group" aria-label="Ordenação da timeline"
-            className="xthree:flex xthree:rounded-full xthree:bg-current/5 xthree:p-1">
-            {[true, false].map(latest => (
+          <div
+            role="group"
+            aria-label="Ordenação da timeline"
+            className="xthree:flex xthree:rounded-full xthree:bg-current/5 xthree:p-1"
+          >
+            {[true, false].map((latest) => (
               <button
                 key={String(latest)}
                 disabled={!ready}
@@ -113,14 +118,16 @@ export function TimelinePanel({ id }: { id: string }) {
             <button disabled={!ready} onClick={() => update(DEFAULT_TIMELINE)}>
               Restaurar padrão
             </button>
-            <button onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(timelineQuery(id, filters));
-                setCopied(true);
-              } catch (error) {
-                setError(String(error));
-              }
-            }}>
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(timelineQuery(id, filters));
+                  setCopied(true);
+                } catch (error) {
+                  setError(String(error));
+                }
+              }}
+            >
               {copied ? '✓ Copiada' : 'Copiar query'}
             </button>
           </div>
@@ -130,12 +137,12 @@ export function TimelinePanel({ id }: { id: string }) {
       {error && <small role="alert">{error}</small>}
 
       {ready && (
-        <a
+        <NativeLink
           href={timelineUrl(id, filters)}
           className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:text-center xthree:font-semibold xthree:text-white"
         >
           Ver timeline da lista ↗
-        </a>
+        </NativeLink>
       )}
     </section>
   );

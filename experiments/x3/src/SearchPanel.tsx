@@ -1,3 +1,4 @@
+import { navigateNative } from './native-navigation';
 import { useState } from 'react';
 import { compileQuery } from '../../../src/userscripts/rodx-studio/search/compiler-core.js';
 import { debug } from './debug';
@@ -32,10 +33,22 @@ export function SearchPanel() {
     void change((old) => ({ ...old, draft: update(old.draft) }));
   }
   async function navigate(value: string) {
-    if (value && (await change((old) => recordSearch(old, value))))
-      location.assign(
-        '/search?' + new URLSearchParams({ q: value, f: 'live', src: 'typed_query' }),
-      );
+    if (!value) return;
+
+    try {
+      if (await change((old) => recordSearch(old, value))) {
+        await navigateNative(
+          '/search?' +
+            new URLSearchParams({
+              q: value,
+              f: 'live',
+              src: 'typed_query',
+            }),
+        );
+      }
+    } catch (error) {
+      setError(String(error));
+    }
   }
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');

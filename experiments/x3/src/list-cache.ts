@@ -1,6 +1,17 @@
+import { profileHandle } from './profile-resolver';
+import { ownerCandidate, classifyOwner } from './list-identity';
+import { validListImage } from './list-image';
 import { timelineUrl } from './timeline';
 import { debug, scan } from './debug';
-export type List = { id: string; name: string };
+export type List = {
+  id: string;
+  name: string;
+  image?: string;
+  ownerId?: string;
+  ownerHandle?: string;
+  followed?: boolean;
+  ownership?: 'owned' | 'external' | 'unknown';
+};
 export type Member = {
   handle: string;
   name: string;
@@ -60,6 +71,29 @@ export async function save<T>(key: string, value: T, account = accountId()) {
     db.close();
   }
 }
+export function mergeLists(previous: List[], incoming: List[]): List[] {
+  const result = new Map(previous.map((list) => [list.id, list]));
+
+  for (const list of incoming) {
+    const old = result.get(list.id);
+
+    result.set(list.id, {
+      ...old,
+      ...list,
+      image: validListImage(list.image) ? list.image : old?.image,
+      ownerHandle: list.ownerHandle ?? old?.ownerHandle,
+      ownership:
+        list.ownership && list.ownership !== 'unknown'
+          ? list.ownership
+          : (old?.ownership ?? 'unknown'),
+      followed: list.followed ?? old?.followed,
+      ownerId: list.ownerId ?? old?.ownerId,
+    });
+  }
+
+  return [...result.values()];
+}
+
 export function discover(): List[] {
   const heading = [...scan(document, 'list-discovery', 'h2')].find((e) =>
     /^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim() ?? ''),
@@ -70,15 +104,32 @@ export function discover(): List[] {
     return [];
   }
   const result = new Map<string, List>();
+  const viewer = profileHandle();
   for (const a of section.querySelectorAll<HTMLAnchorElement>('a[href*="/lists/"]')) {
     const id = a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
-    const row = a.closest('[role="link"][data-href]');
+    const row = a.closest<HTMLElement>('[role="link"]');
     const name = (
       row?.querySelector('.x-middot-group > div:first-child')?.textContent ??
       a.textContent ??
       ''
     ).trim();
-    if (id && name && name.length < 90) result.set(id, { id, name });
+    if (id && name && name.length < 90 && row && a.origin === location.origin) {
+      const images = [...(row ?? a).querySelectorAll('img')];
+      const image = images
+        .map((img) => img.currentSrc || img.src)
+        .find((value) => validListImage(value));
+
+      const ownerHandle = ownerCandidate(row.innerText);
+      const ownership = classifyOwner(ownerHandle, viewer);
+
+      result.set(id, {
+        id,
+        name,
+        image,
+        ownerHandle,
+        ownership,
+      });
+    }
   }
   return [...result.values()];
 }

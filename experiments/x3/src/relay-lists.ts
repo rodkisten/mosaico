@@ -1,3 +1,4 @@
+import { findListImage } from './list-image.ts';
 type Obj = Record<string, unknown>;
 
 const obj = (value: unknown): Obj =>
@@ -10,6 +11,8 @@ export type RelayList = {
   name: string;
   ownerHandle?: string;
   ownerId?: string;
+  image?: string;
+  followed?: boolean;
   ownership: 'owned' | 'external' | 'unknown';
 };
 
@@ -43,6 +46,9 @@ export function parseRelayLists(raw: unknown, account: string) {
       id: list.rest_id,
       name: list.name,
       ownerId,
+      image:
+        findListImage(list.custom_banner_media_results) ?? findListImage(list.default_banner_media),
+      followed: typeof list.following === 'boolean' ? list.following : undefined,
       ownerHandle: typeof core.screen_name === 'string' ? core.screen_name : undefined,
       ownership: !ownerId || !account ? 'unknown' : ownerId === account ? 'owned' : 'external',
     });

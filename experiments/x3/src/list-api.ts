@@ -28,8 +28,14 @@ function assertRateLimit() {
     throw Error('X temporariamente limitado. Aguarde ' + Math.ceil(remaining / 1000) + ' segundos');
 }
 
-let pending: Promise<{ bearer: string; ops: Map<string, Operation> }> | undefined;
-async function bootstrap() {
+let cachedClient:
+  | {
+      bearer: string;
+      ops: Map<string, Operation>;
+    }
+  | undefined;
+async function bootstrap(requiredOperation: string | undefined, signal: AbortSignal) {
+  signal.throwIfAborted();
   const urls = [
     ...new Set([
       ...Array.from(document.scripts, (s) => s.src),
@@ -51,10 +57,14 @@ async function bootstrap() {
   const ops = new Map<string, Operation>();
   let bearer = '';
   for (let i = 0; i < urls.length; i += 4) {
+    signal.throwIfAborted();
     const texts = await Promise.all(
       urls.slice(i, i + 4).map(async (u) => {
         try {
-          const r = await fetch(u, { credentials: 'omit', signal: AbortSignal.timeout(8000) });
+          const r = await fetch(u, {
+            credentials: 'omit',
+            signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+          });
           debug('graphql-bootstrap', r.ok ? 'ok' : 'error', u, 'HTTP ' + r.status);
           return r.ok ? await r.text() : '';
         } catch (e) {
@@ -82,6 +92,11 @@ async function bootstrap() {
           ),
         });
       }
+    }
+    signal.throwIfAborted();
+
+    if (bearer && (!requiredOperation || ops.has(requiredOperation))) {
+      break;
     }
   }
   debug(
@@ -115,22 +130,52 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     throw Error('Operação desativada: ' + name);
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
-  const client = await (pending ??= bootstrap().catch((e) => {
-    pending = undefined;
-    throw e;
-  }));
-  signal.throwIfAborted();
-  if (account !== accountId()) throw Error('Conta alterada');
   const observed = await resolveOperation(name, write ? 'POST' : 'GET');
-  if (name === 'listsManagementQuery' && !observed)
-    throw Error('Abra a página nativa de listas para capturar o contrato Relay');
+
+  signal.throwIfAborted();
+
+  const needsNativeContract =
+    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName';
+
+  if (needsNativeContract && !observed?.endpoint) {
+    debug('graphql', 'miss', name, 'native Relay endpoint unavailable');
+    throw Error('Abra a página nativa para descobrir o endpoint Relay');
+  }
+
+  if (write && (!observed?.endpoint || observed.source !== 'network')) {
+    throw Error('Mutação nativa ainda não descoberta');
+  }
+
+  let client = cachedClient;
+
+  if (!client || (!observed && !client.ops.has(name))) {
+    const discovered = await bootstrap(observed ? undefined : name, signal);
+
+    signal.throwIfAborted();
+
+    if (account !== accountId()) throw Error('Conta alterada');
+
+    client = {
+      bearer: discovered.bearer,
+      ops: new Map([...(cachedClient?.ops ?? []), ...discovered.ops]),
+    };
+
+    cachedClient = client;
+  }
+
+  signal.throwIfAborted();
+
+  if (account !== accountId()) throw Error('Conta alterada');
+
   const op = observed
     ? { id: observed.queryId, features: observed.features }
     : client.ops.get(name);
+
   if (!op) {
-    pending = undefined;
+    cachedClient = undefined;
     throw Error('Operação indisponível: ' + name);
   }
+
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error('Sessão indisponível');
   const relay =
@@ -217,7 +262,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   if (!response.ok) {
     if ([400, 404, 410].includes(response.status)) {
       invalidateOperation(name, op.id);
-      pending = undefined;
+      cachedClient = undefined;
     }
     throw Error('X HTTP ' + response.status);
   }
@@ -393,7 +438,11 @@ export async function fetchRelayUsers(listId: string, signal: AbortSignal): Prom
 
     for (const member of result.members) found.set(member.userId!, member);
 
-    if (result.terminated || !result.cursor) return [...found.values()];
+    if (result.terminated) return [...found.values()];
+
+    if (!result.cursor) {
+      throw Error('Paginação Relay incompleta: encerramento não confirmado');
+    }
 
     if (seen.has(result.cursor)) throw Error('Cursor Relay repetido');
 
