@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { NativePortal, useNativeLocation } from './native-portal';
 import { useQuery } from '@tanstack/react-query';
 import { accountId, read, type List } from './list-cache';
@@ -7,6 +8,10 @@ import { listSelection, replaceList, tokens, tokenColor } from './search-tokens'
 
 function SearchControls({ query, account }: { query: string; account: string }) {
   const [filter, setFilter] = useState('');
+  const [open, setOpen] = useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const selection = listSelection(query);
   const { data = [] } = useQuery({
     queryKey: ['native-search-lists', account],
@@ -15,21 +20,43 @@ function SearchControls({ query, account }: { query: string; account: string }) 
   });
   const lists = data.filter(l => l.ownership === 'owned' && /^\d+$/.test(l.id));
   const visible = lists.filter(l => l.id === selection.id || l.name.toLowerCase().includes(filter.toLowerCase()) || l.id.includes(filter));
-  return <div style={{display:'grid',gap:8,padding:'8px 12px',fontSize:13}}>
-    <div aria-label="Query destacada" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>
-      {tokens(query).map((token,i) => <span key={i} style={{color:tokenColor(token)}}>{token}</span>)}
+  const virtual = useVirtualizer({count:visible.length,getScrollElement:()=>scroll.current,estimateSize:()=>44,overscan:5,getItemKey:i=>visible[i].id});
+  useEffect(()=>{
+    if(!open)return;
+    const outside=(e:PointerEvent)=>{if(e.target instanceof Node && !picker.current?.contains(e.target))setOpen(false);};
+    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);trigger.current?.focus();}};
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('keydown',escape);
+    return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[open]);
+  function choose(id:string){
+    const url=new URL(location.href);
+    if(account!==accountId()||url.pathname!=='/search'||url.searchParams.get('q')!==query)return;
+    url.searchParams.set('q',replaceList(query,id));
+    location.assign(url.href);
+  }
+  return <div className="xthree:grid xthree:gap-2 xthree:px-3 xthree:py-2 xthree:text-sm">
+    <div aria-label="Query destacada" className="xthree:whitespace-pre-wrap xthree:break-all">
+      {tokens(query).map((token,i)=><span key={i} style={{color:tokenColor(token)}}>{token}</span>)}
     </div>
-    {selection.editable && <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
-      <input aria-label="Filtrar listas" placeholder="Buscar lista…" value={filter} onChange={e=>setFilter(e.target.value)} style={{border:'1px solid #8886',borderRadius:999,padding:6,background:'transparent',color:'inherit',minWidth:0}} />
-      <select aria-label="Lista da timeline" value={selection.id} onChange={e=>{
-        const url = new URL(location.href);
-        if (url.pathname !== '/search' || url.searchParams.get('q') !== query) return;
-        url.searchParams.set('q',replaceList(query,e.target.value));
-        location.assign(url.href);
-      }} style={{border:'1px solid #8886',borderRadius:999,padding:6,background:'transparent',color:'inherit',maxWidth:'100%'}}>
-        {!lists.some(l=>l.id===selection.id) && <option value={selection.id}>Lista #{selection.id}</option>}
-        {visible.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}
-      </select>
+    {selection.editable && <div ref={picker} className="xthree:relative">
+      <button ref={trigger} type="button" aria-expanded={open} aria-controls="x3-native-list-picker" onClick={()=>setOpen(v=>!v)} className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2">
+        {lists.find(l=>l.id===selection.id)?.name ?? 'Lista #'+selection.id} ▾
+      </button>
+      {open && <div id="x3-native-list-picker" className="xthree:mt-2 xthree:grid xthree:gap-2 xthree:rounded-2xl xthree:border xthree:border-current/20 xthree:p-2">
+        <input autoFocus aria-label="Filtrar listas" placeholder="Buscar lista…" value={filter} onChange={e=>{setFilter(e.target.value);scroll.current?.scrollTo({top:0});}} className="xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"/>
+        <div ref={scroll} className="xthree:h-56 xthree:overflow-auto">
+          <div style={{height:virtual.getTotalSize(),position:'relative'}}>
+            {virtual.getVirtualItems().map(item=>{
+              const list=visible[item.index];
+              return <button key={list.id} type="button" ref={virtual.measureElement} data-index={item.index} aria-pressed={list.id===selection.id} onClick={()=>choose(list.id)} style={{position:'absolute',top:0,left:0,width:'100%',transform:'translateY('+item.start+'px)'}} className="xthree:flex xthree:min-h-11 xthree:items-center xthree:justify-between xthree:rounded-lg xthree:px-3 xthree:text-left xthree:hover:bg-current/10">
+                <span>{list.name}</span>{list.id===selection.id && <span>✓</span>}
+              </button>;
+            })}
+          </div>
+          {!visible.length && <p>Nenhuma lista encontrada.</p>}
+        </div>
+      </div>}
     </div>}
   </div>;
 }
