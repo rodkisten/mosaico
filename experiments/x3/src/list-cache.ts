@@ -118,15 +118,38 @@ export function visibleMembers(): Member[] {
 }
 export function hideDiscovery(enabled: boolean) {
   const marker = 'data-x3-discovery';
-  if (!enabled) {
-    document.querySelectorAll('[' + marker + ']').forEach((e) => e.removeAttribute(marker));
-    return;
+
+  const headings = [...document.querySelectorAll('main h2')];
+  const discovery = headings.filter((h) =>
+    /^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim() ?? ''),
+  );
+
+  const targets = new Set<Element>();
+
+  if (enabled && /\/lists\/?$/.test(location.pathname)) {
+    for (const heading of discovery) {
+      const section = heading.closest('li');
+
+      if (!section || section.closest('#x3-root')) continue;
+      if (section.matches('main, nav, [role="main"]')) continue;
+      if (section.querySelector('main, nav, [role="main"]')) continue;
+
+      const nestedHeadings = [...section.querySelectorAll('h2')];
+
+      if (nestedHeadings.length !== 1) continue;
+      if (nestedHeadings[0] !== heading) continue;
+
+      targets.add(section);
+    }
   }
-  if (!/\/lists\/?$/.test(location.pathname)) return;
-  for (const h of document.querySelectorAll('h2')) {
-    if (/^(Discover new Lists|Descubra novas listas)$/i.test(h.textContent?.trim() ?? '')) {
-      const section = h.closest('li');
-      if (section) section.setAttribute(marker, '');
+
+  document.querySelectorAll('[' + marker + ']').forEach((node) => {
+    if (!targets.has(node)) node.removeAttribute(marker);
+  });
+
+  for (const target of targets) {
+    if (!target.hasAttribute(marker)) {
+      target.setAttribute(marker, '');
     }
   }
 }
