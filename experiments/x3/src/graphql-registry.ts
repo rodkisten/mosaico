@@ -70,10 +70,26 @@ export async function resolveOperation(name: string, method: string) {
     )
     .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
   if (observed || method !== 'GET') return observed;
-  const seed = CAPTURED_OPERATIONS.find(op => op.operation === name && op.method === method && !rejected.has(op.queryId));
+  const seed = CAPTURED_OPERATIONS.find(
+    (op) => op.operation === name && op.method === method && !rejected.has(op.queryId),
+  );
   if (!seed) return undefined;
-  const relayFlags = name === 'listsManagementQuery' ? Object.fromEntries(Object.entries(RELAY_LIST_VARIABLES).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean')) : {};
-  return { ...seed, relayFlags, features: {}, at: Date.parse('2026-12-17'), source: 'network' as const, verified: false };
+  const relayFlags =
+    name === 'listsManagementQuery'
+      ? Object.fromEntries(
+          Object.entries(RELAY_LIST_VARIABLES).filter(
+            (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
+          ),
+        )
+      : {};
+  return {
+    ...seed,
+    relayFlags,
+    features: {},
+    at: Date.parse('2026-12-17'),
+    source: 'network' as const,
+    verified: false,
+  };
 }
 export function invalidateOperation(name: string, id: string) {
   rejected.add(id);
