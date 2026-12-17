@@ -135,7 +135,7 @@ function SearchStudio() {
           <p className="text-xs font-medium text-orange-500">Mosaico · X</p>
           <h1 className="text-2xl font-semibold tracking-tight">Search Studio</h1>
         </div>
-        <Link to="/" className="text-sm text-muted-foreground">Studio</Link>
+        <Link to="/" search={{ section: "home", platform: "all", q: "" }} className="text-sm text-muted-foreground">Studio</Link>
       </header>
       <Card>
         <CardHeader><CardTitle>Pesquisa</CardTitle></CardHeader>
