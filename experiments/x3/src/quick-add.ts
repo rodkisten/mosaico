@@ -18,10 +18,16 @@ export function quickAddTargets() {
       '[data-testid="primaryColumn"] [data-testid$="-unfollow"]',
       '[data-testid="primaryColumn"] [data-testid$="-follow"]',
       '[data-testid="primaryColumn"] [data-testid="UserDescription"]',
+      'main button[aria-label^="Following"]',
+      'main button[aria-label^="Seguindo"]',
+      'main button[aria-label^="Follow "]',
+      'main button[aria-label^="Seguir "]',
+      'main a[href$="/followers"]',
+      'main a[href$="/following"]',
     ];
     for (const selector of selectors) {
       const anchor = scan(document, 'profile-add', selector).find(
-        (e) => !e.closest('article, [data-testid="UserCell"], [role="dialog"]'),
+        (e) => !e.closest('article, [role="article"], [data-testid="UserCell"], [role="dialog"]'),
       );
       if (!anchor) continue;
       const target = anchor.matches('[data-testid="UserName"], [data-testid="UserDescription"]')
@@ -32,6 +38,11 @@ export function quickAddTargets() {
         break;
       }
     }
+  }
+  for (const cell of document.querySelectorAll('[data-testid="UserCell"]')) {
+    const link = cell.querySelector<HTMLAnchorElement>('a[href^="/"]');
+    const handle = link?.pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
+    if (handle) mount(cell, handle);
   }
   for (const { target, handle } of postTargets()) mount(target, handle);
   return targets;
