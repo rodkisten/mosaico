@@ -13,7 +13,8 @@ export async function syncMosaicoList(
   const lists = catalog ?? (await relayLists(signal));
   const list = lists.find((l) => l.id === listId);
   if (!list) throw Error('Lista ausente no catálogo: ' + listId);
-  const ownerId = list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
+  const ownerId =
+    list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
   if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
   const members = await fetchMembers(listId, signal);
   signal.throwIfAborted();
