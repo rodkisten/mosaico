@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Download, RefreshCw, Copy, Users } from "lucide-react";
+import { Download, RefreshCw, Copy } from "lucide-react";
 import { listRequest } from "./list-request";
+import { ListUsers } from "./list-users";
+import { SyncPanel, type Sync } from "./sync-panel";
 
 type List = {
   id: string;
@@ -18,6 +20,8 @@ type User = {
 export function ListManager({ query }: { query: string }) {
   const [lists, setLists] = useState<List[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [operations, setOperations] = useState<Sync[]>([]);
+  const [refreshes, setRefreshes] = useState<Sync[]>([]);
   const [active, setActive] = useState("");
   const [target, setTarget] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -25,10 +29,14 @@ export function ListManager({ query }: { query: string }) {
   const [busy, setBusy] = useState(true);
   async function load() {
     try {
-      const [l, u] = await Promise.all([
+      const [l, u, o, r] = await Promise.all([
         listRequest({ data: { action: "lists" } }),
         listRequest({ data: { action: "users" } }),
+        listRequest({ data: { action: "operations" } }),
+        listRequest({ data: { action: "refresh-history" } }),
       ]);
+      setOperations(o as Sync[]);
+      setRefreshes(r as Sync[]);
       setLists(l as List[]);
       setUsers(u as User[]);
       setStatus("");
@@ -43,11 +51,15 @@ export function ListManager({ query }: { query: string }) {
     Promise.all([
       listRequest({ data: { action: "lists" } }),
       listRequest({ data: { action: "users" } }),
+      listRequest({ data: { action: "operations" } }),
+      listRequest({ data: { action: "refresh-history" } }),
     ])
-      .then(([l, u]) => {
+      .then(([l, u, o, r]) => {
         if (cancelled) return;
         setLists(l as List[]);
         setUsers(u as User[]);
+        setOperations(o as Sync[]);
+        setRefreshes(r as Sync[]);
         setStatus("");
       })
       .catch(() => {
@@ -94,6 +106,14 @@ export function ListManager({ query }: { query: string }) {
         a.click();
         URL.revokeObjectURL(url);
       }
+      if (action !== "backup") {
+        const [o, r] = await Promise.all([
+          listRequest({ data: { action: "operations" } }),
+          listRequest({ data: { action: "refresh-history" } }),
+        ]);
+        setOperations(o as Sync[]);
+        setRefreshes(r as Sync[]);
+      }
       setStatus(
         action === "backup"
           ? "Backup exportado."
@@ -136,6 +156,7 @@ export function ListManager({ query }: { query: string }) {
           <Download /> Backup
         </Button>
       </div>
+      <SyncPanel refreshes={refreshes} operations={operations} />
       <p role="status" className="text-sm text-zinc-400">
         {status}
       </p>
@@ -193,74 +214,13 @@ export function ListManager({ query }: { query: string }) {
           </Button>
         </div>
       )}
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50">
-        {visible.length === 0 ? (
-          <div className="p-8 text-center text-zinc-400">
-            <Users className="mx-auto mb-3" />
-            Nenhum usuário encontrado.
-          </div>
-        ) : (
-          visible.map((u) => (
-            <div
-              key={u.id}
-              className="flex items-center gap-3 border-b border-white/5 p-4 last:border-0"
-            >
-              {active && (
-                <input
-                  type="checkbox"
-                  aria-label={"Selecionar " + u.profile.username}
-                  checked={selected.includes(u.id)}
-                  onChange={(e) =>
-                    setSelected((s) =>
-                      e.target.checked
-                        ? [...s, u.id]
-                        : s.filter((x) => x !== u.id),
-                    )
-                  }
-                />
-              )}
-              {u.profile.avatarUrl ? (
-                <img
-                  src={u.profile.avatarUrl}
-                  alt=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className="size-11 rounded-full object-cover"
-                />
-              ) : (
-                <div className="grid size-11 place-items-center rounded-full bg-zinc-800">
-                  <Users className="size-5" />
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <a
-                  href={
-                    "https://x.com/" + encodeURIComponent(u.profile.username)
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium"
-                >
-                  {u.profile.name || u.profile.username}
-                </a>
-                <p className="truncate text-xs text-zinc-400">
-                  @{u.profile.username}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {u.listIds.map((id) => (
-                    <span
-                      key={id}
-                      className="rounded-full bg-zinc-800 px-2 py-1 text-[10px]"
-                    >
-                      {lists.find((l) => l.id === id)?.name ?? id}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+      <ListUsers
+        visible={visible}
+        lists={lists}
+        active={active}
+        selected={selected}
+        setSelected={setSelected}
+      />
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { registerOperations } from "./list-operations";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
@@ -9,6 +10,17 @@ const metadata = z.object({
   name: z.string().min(1).max(200),
   ownerId: id,
   description: z.string().max(2000).default(""),
+  imageUrl: z.url().max(2048).optional(),
+  ownerProfile: z
+    .object({
+      id,
+      username: z.string().max(100),
+      name: z.string().max(200).optional(),
+      avatarUrl: z.url().max(2048).optional(),
+    })
+    .optional(),
+  following: z.boolean().optional(),
+  pinned: z.boolean().optional(),
 });
 const member = z.object({
   id,
@@ -40,10 +52,27 @@ const authenticate = createMiddleware<{ Bindings: Bindings }>(
   },
 );
 lists.get("/lists", authenticate, async (c) => {
+  const after = c.req.query("after");
+  if (after === undefined && c.req.query("limit") === undefined) {
+    const rows = await c.env.DB.prepare(
+      "SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l ORDER BY updated_at DESC LIMIT 1000",
+    ).all();
+    return c.json(rows.results);
+  }
+  const limit = Math.min(
+    100,
+    Math.max(1, Math.floor(Number(c.req.query("limit")) || 100)),
+  );
   const rows = await c.env.DB.prepare(
-    "SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l ORDER BY updated_at DESC LIMIT 1000",
-  ).all();
-  return c.json(rows.results);
+    "SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l WHERE id>? ORDER BY id LIMIT ?",
+  )
+    .bind(after ?? "", limit + 1)
+    .all<{ id: string }>();
+  const items = rows.results.slice(0, limit);
+  return c.json({
+    items,
+    nextCursor: rows.results.length > limit ? items.at(-1)?.id : null,
+  });
 });
 lists.put("/lists/:id", authenticate, async (c) => {
   const key = id.safeParse(c.req.param("id"));
@@ -51,10 +80,22 @@ lists.put("/lists/:id", authenticate, async (c) => {
   if (!key.success || !data.success)
     return c.json({ error: "INVALID_INPUT" }, 400);
   const v = data.data;
+  if (v.ownerProfile && v.ownerProfile.id !== v.ownerId)
+    return c.json({ error: "INVALID_OWNER" }, 400);
   await c.env.DB.prepare(
-    "INSERT INTO lists(id,name,owner_id,description,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,owner_id=excluded.owner_id,description=excluded.description,updated_at=excluded.updated_at",
+    "INSERT INTO lists(id,name,owner_id,description,updated_at,image_url,owner_profile,following,pinned) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,owner_id=excluded.owner_id,description=excluded.description,updated_at=excluded.updated_at,image_url=COALESCE(excluded.image_url,lists.image_url),owner_profile=COALESCE(excluded.owner_profile,lists.owner_profile),following=COALESCE(excluded.following,lists.following),pinned=COALESCE(excluded.pinned,lists.pinned)",
   )
-    .bind(key.data, v.name, v.ownerId, v.description, now())
+    .bind(
+      key.data,
+      v.name,
+      v.ownerId,
+      v.description,
+      now(),
+      v.imageUrl ?? null,
+      v.ownerProfile ? JSON.stringify(v.ownerProfile) : null,
+      v.following === undefined ? null : Number(v.following),
+      v.pinned === undefined ? null : Number(v.pinned),
+    )
     .run();
   return c.json({ id: key.data });
 });
@@ -98,6 +139,12 @@ lists.post("/lists/:id/refresh", authenticate, async (c) => {
     .first();
   return row ? c.json(row, 202) : c.json({ error: "NOT_FOUND" }, 404);
 });
+lists.get("/refresh-history", authenticate, async (c) => {
+  const rows = await c.env.DB.prepare(
+    "SELECT r.*,l.name AS list_name,(SELECT COUNT(*) FROM refresh_members m WHERE m.refresh_id=r.id) AS staged_count FROM refreshes r JOIN lists l ON l.id=r.list_id ORDER BY r.updated_at DESC LIMIT 100",
+  ).all();
+  return c.json(rows.results);
+});
 lists.get("/refresh/pending", authenticate, async (c) => {
   const rows = await c.env.DB.prepare(
     "SELECT * FROM refreshes WHERE status IN ('pending','running') ORDER BY created_at LIMIT 100",
@@ -118,6 +165,36 @@ lists.post("/refresh/:id/pages", authenticate, async (c) => {
   const v = parsed.data;
   if (v.nextCursor !== null && v.nextCursor === v.cursor)
     return c.json({ error: "INVALID_CURSOR" }, 400);
+  const cursorKey = JSON.stringify(v.cursor);
+  const digest = Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(JSON.stringify(v)),
+      ),
+    ),
+  )
+    .map((x) => x.toString(16).padStart(2, "0"))
+    .join("");
+  const previous = await db
+    .prepare(
+      "SELECT digest FROM refresh_pages WHERE refresh_id=? AND cursor_key=?",
+    )
+    .bind(key, cursorKey)
+    .first<{ digest: string }>();
+  if (previous)
+    return previous.digest === digest
+      ? c.json({ accepted: true, replayed: true })
+      : c.json({ error: "CURSOR_CONFLICT" }, 409);
+  if (v.nextCursor !== null) {
+    const visited = await db
+      .prepare(
+        "SELECT 1 FROM refresh_pages WHERE refresh_id=? AND cursor_key=?",
+      )
+      .bind(key, JSON.stringify(v.nextCursor))
+      .first();
+    if (visited) return c.json({ error: "INVALID_CURSOR" }, 400);
+  }
   const guard =
     "id=? AND status IN ('pending','running') AND terminal=0 AND cursor IS ?";
   const statements = v.members.map((m) =>
@@ -132,14 +209,30 @@ lists.post("/refresh/:id/pages", authenticate, async (c) => {
   statements.push(
     db
       .prepare(
+        "INSERT INTO refresh_pages(refresh_id,cursor_key,digest) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM refreshes WHERE " +
+          guard +
+          ")",
+      )
+      .bind(key, cursorKey, digest, key, v.cursor),
+  );
+  statements.push(
+    db
+      .prepare(
         "UPDATE refreshes SET status='running',cursor=?,terminal=?,page_count=page_count+1,updated_at=? WHERE " +
           guard,
       )
       .bind(v.nextCursor, v.nextCursor === null ? 1 : 0, now(), key, v.cursor),
   );
   const result = await db.batch(statements);
-  return result.at(-1)?.meta.changes
-    ? c.json({ accepted: true })
+  if (result.at(-1)?.meta.changes) return c.json({ accepted: true });
+  const replay = await db
+    .prepare(
+      "SELECT digest FROM refresh_pages WHERE refresh_id=? AND cursor_key=?",
+    )
+    .bind(key, cursorKey)
+    .first<{ digest: string }>();
+  return replay?.digest === digest
+    ? c.json({ accepted: true, replayed: true })
     : c.json({ error: "CURSOR_CONFLICT" }, 409);
 });
 lists.post("/refresh/:id/complete", authenticate, async (c) => {
@@ -187,16 +280,28 @@ lists.post("/refresh/:id/complete", authenticate, async (c) => {
       )
       .bind(key, key),
   ]);
-  return result[5]?.meta.changes
+  const completed = await db
+    .prepare("SELECT status FROM refreshes WHERE id=?")
+    .bind(key)
+    .first<{ status: string }>();
+  return result[5]?.meta.changes || completed?.status === "complete"
     ? c.json({ complete: true })
     : c.json({ error: "INCOMPLETE_REFRESH" }, 409);
 });
 lists.post("/refresh/:id/fail", authenticate, async (c) => {
   const key = c.req.param("id");
+  const failure = z
+    .object({
+      detail: z.string().max(2000).optional(),
+      error: z.string().max(2000).optional(),
+    })
+    .safeParse(await c.req.json().catch(() => ({})));
+  if (!failure.success) return c.json({ error: "INVALID_INPUT" }, 400);
+  const detail = failure.data.detail ?? failure.data.error ?? null;
   const result = await c.env.DB.batch([
     c.env.DB.prepare(
-      "UPDATE refreshes SET status='failed',updated_at=? WHERE id=? AND status IN ('pending','running')",
-    ).bind(now(), key),
+      "UPDATE refreshes SET status='failed',error=?,updated_at=? WHERE id=? AND status IN ('pending','running')",
+    ).bind(detail, now(), key),
     c.env.DB.prepare(
       "DELETE FROM refresh_members WHERE refresh_id=? AND EXISTS(SELECT 1 FROM refreshes WHERE id=? AND status='failed')",
     ).bind(key, key),
@@ -206,15 +311,31 @@ lists.post("/refresh/:id/fail", authenticate, async (c) => {
     : c.json({ error: "NOT_ACTIVE" }, 409);
 });
 lists.get("/users", authenticate, async (c) => {
+  const after = c.req.query("after");
+  const paged = after !== undefined || c.req.query("limit") !== undefined;
+  const limit = paged
+    ? Math.min(
+        100,
+        Math.max(1, Math.floor(Number(c.req.query("limit")) || 100)),
+      )
+    : 1000;
   const rows = await c.env.DB.prepare(
-    "SELECT user_id, profile, json_group_array(list_id) AS list_ids FROM members GROUP BY user_id ORDER BY user_id LIMIT 1000",
-  ).all<{ user_id: string; profile: string; list_ids: string }>();
+    "SELECT m.user_id,(SELECT p.profile FROM members p JOIN lists l ON l.id=p.list_id WHERE p.user_id=m.user_id ORDER BY l.refreshed_at DESC,p.list_id LIMIT 1) AS profile,json_group_array(m.list_id) AS list_ids FROM members m WHERE m.user_id>? GROUP BY m.user_id ORDER BY m.user_id LIMIT ?",
+  )
+    .bind(after ?? "", limit + 1)
+    .all<{ user_id: string; profile: string; list_ids: string }>();
+  const items = rows.results.slice(0, limit).map((r) => ({
+    id: r.user_id,
+    profile: JSON.parse(r.profile),
+    listIds: JSON.parse(r.list_ids),
+  }));
   return c.json(
-    rows.results.map((r) => ({
-      id: r.user_id,
-      profile: JSON.parse(r.profile),
-      listIds: JSON.parse(r.list_ids),
-    })),
+    paged
+      ? {
+          items,
+          nextCursor: rows.results.length > limit ? items.at(-1)?.id : null,
+        }
+      : items,
   );
 });
 lists.get("/backup", authenticate, async (c) => {
@@ -231,59 +352,89 @@ lists.get("/backup", authenticate, async (c) => {
     members: members?.results ?? [],
   });
 });
-lists.post("/operations", authenticate, async (c) => {
-  const parsed = z
-    .object({
-      sourceListId: id,
-      targetListId: id,
-      userIds: z.array(id).min(1).max(80),
-    })
-    .safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success || parsed.data.sourceListId === parsed.data.targetListId)
-    return c.json({ error: "INVALID_INPUT" }, 400);
+lists.post("/backup/import", authenticate, async (c) => {
+  const schema = z.object({
+    format: z.literal("mosaico-lists"),
+    version: z.literal(1),
+    lists: z
+      .array(
+        z.object({
+          id,
+          name: z.string().min(1).max(200),
+          owner_id: id,
+          description: z.string().max(2000).default(""),
+          image_url: z.url().max(2048).nullish(),
+          following: z.union([z.literal(0), z.literal(1)]).nullish(),
+          pinned: z.union([z.literal(0), z.literal(1)]).nullish(),
+        }),
+      )
+      .max(80),
+    members: z
+      .array(
+        z.object({
+          list_id: id,
+          user_id: id,
+          profile: z.union([z.string().max(8192), member]),
+          joined_at: z.number().int().nonnegative(),
+        }),
+      )
+      .max(80),
+  });
+  const parsed = schema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: "INVALID_BACKUP" }, 400);
   const v = parsed.data;
+  const profiles = [];
+  for (const m of v.members) {
+    let raw: unknown = m.profile;
+    if (typeof raw === "string") {
+      try {
+        raw = JSON.parse(raw);
+      } catch {
+        return c.json({ error: "INVALID_PROFILE" }, 400);
+      }
+    }
+    const p = member.safeParse(raw);
+    if (!p.success || p.data.id !== m.user_id)
+      return c.json({ error: "INVALID_PROFILE" }, 400);
+    profiles.push({ ...m, profile: JSON.stringify(p.data) });
+  }
   const db = c.env.DB;
-  const key = crypto.randomUUID();
-  const result = await db
-    .prepare(
-      "INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)",
-    )
-    .bind(key, JSON.stringify(v), now(), v.sourceListId, v.targetListId)
-    .run();
-  return result.meta.changes
-    ? c.json({ id: key, status: "pending" }, 202)
-    : c.json({ error: "NOT_FOUND" }, 404);
+  const t = now();
+  const statements = [
+    ...v.lists.map((l) =>
+      db
+        .prepare(
+          "INSERT INTO lists(id,name,owner_id,description,updated_at,image_url,following,pinned) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
+        )
+        .bind(
+          l.id,
+          l.name,
+          l.owner_id,
+          l.description,
+          t,
+          l.image_url ?? null,
+          l.following ?? null,
+          l.pinned ?? null,
+        ),
+    ),
+    ...profiles.map((m) =>
+      db
+        .prepare(
+          "INSERT INTO members(list_id,user_id,profile,joined_at) VALUES(?,?,?,?) ON CONFLICT(list_id,user_id) DO NOTHING",
+        )
+        .bind(m.list_id, m.user_id, m.profile, m.joined_at),
+    ),
+  ];
+  if (statements.length > 80)
+    return c.json({ error: "BATCH_TOO_LARGE", maxRecords: 80 }, 400);
+  if (statements.length) await db.batch(statements);
+  return c.json({
+    accepted: true,
+    mode: "merge",
+    lists: v.lists.length,
+    members: v.members.length,
+  });
 });
-lists.get("/operations", authenticate, async (c) => {
-  const rows = await c.env.DB.prepare(
-    "SELECT * FROM list_operations ORDER BY created_at DESC LIMIT 100",
-  ).all();
-  return c.json(rows.results);
-});
-lists.post("/operations/:id/claim", authenticate, async (c) => {
-  const result = await c.env.DB.prepare(
-    "UPDATE list_operations SET status='running' WHERE id=? AND status='pending' RETURNING *",
-  )
-    .bind(c.req.param("id"))
-    .first();
-  return result ? c.json(result) : c.json({ error: "NOT_PENDING" }, 409);
-});
-lists.post("/operations/:id/result", authenticate, async (c) => {
-  const parsed = z
-    .object({
-      status: z.enum(["complete", "failed"]),
-      detail: z.string().max(2000).optional(),
-    })
-    .safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
-  const result = await c.env.DB.prepare(
-    "UPDATE list_operations SET status=?,detail=? WHERE id=? AND status='running'",
-  )
-    .bind(parsed.data.status, parsed.data.detail ?? null, c.req.param("id"))
-    .run();
-  return result.meta.changes
-    ? c.json({ accepted: true })
-    : c.json({ error: "NOT_RUNNING" }, 409);
-});
+registerOperations(lists, authenticate);
 
 export default lists;

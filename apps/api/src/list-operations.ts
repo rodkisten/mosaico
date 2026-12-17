@@ -1,0 +1,225 @@
+import type { Hono, MiddlewareHandler } from "hono";
+import { z } from "zod";
+
+type Bindings = {
+  DB: D1Database;
+  LISTS_API_TOKEN?: string;
+};
+
+const id = z.string().regex(/^\d{1,30}$/);
+const now = () => Date.now();
+
+function registerOperationCatalog(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+) {
+  app.post("/operations", authenticate, async (c) => {
+    const parsed = z
+      .object({
+        sourceListId: id,
+        targetListId: id,
+        userIds: z.array(id).min(1).max(80),
+      })
+      .safeParse(await c.req.json().catch(() => null));
+    if (
+      !parsed.success ||
+      parsed.data.sourceListId === parsed.data.targetListId
+    )
+      return c.json({ error: "INVALID_INPUT" }, 400);
+    const v = parsed.data;
+    const db = c.env.DB;
+    const key = crypto.randomUUID();
+    const result = await db
+      .prepare(
+        "INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)",
+      )
+      .bind(
+        key,
+        JSON.stringify({
+          ...v,
+          userIds: [...new Set(v.userIds)],
+        }),
+        now(),
+        v.sourceListId,
+        v.targetListId,
+      )
+      .run();
+    return result.meta.changes
+      ? c.json({ id: key, status: "pending" }, 202)
+      : c.json({ error: "NOT_FOUND" }, 404);
+  });
+  app.get("/operations", authenticate, async (c) => {
+    const t = now();
+    await c.env.DB.prepare(
+      "UPDATE list_operations SET status='failed',detail='Lease expired after maximum attempts',lease_token=NULL,lease_until=NULL,updated_at=? WHERE status='running' AND attempts>=5 AND COALESCE(lease_until,0)<=?",
+    )
+      .bind(t, t)
+      .run();
+    const after = c.req.query("after");
+    const paged = c.req.query("limit") !== undefined || after !== undefined;
+    const limit = Math.min(
+      100,
+      Math.max(1, Math.floor(Number(c.req.query("limit")) || 100)),
+    );
+    const rows = await c.env.DB.prepare(
+      "SELECT id,payload,status,detail,created_at,updated_at,attempts,lease_until,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='complete') AS completed_count,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='failed') AS failed_count FROM list_operations o WHERE (? IS NULL OR id>?) ORDER BY " +
+        (paged ? "id" : "created_at DESC,id DESC") +
+        " LIMIT ?",
+    )
+      .bind(after ?? null, after ?? null, limit + 1)
+      .all<{ id: string }>();
+    const items = rows.results.slice(0, limit);
+    return c.json(
+      paged
+        ? {
+            items,
+            nextCursor: rows.results.length > limit ? items.at(-1)?.id : null,
+          }
+        : items,
+    );
+  });
+}
+
+function registerOperationLeases(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+) {
+  app.post("/operations/:id/claim", authenticate, async (c) => {
+    const db = c.env.DB;
+    const key = c.req.param("id");
+    const t = now();
+    const lease = crypto.randomUUID();
+    const [claimed] = await db.batch([
+      db
+        .prepare(
+          "UPDATE list_operations SET status='running',lease_token=?,lease_until=?,attempts=attempts+1,updated_at=? WHERE id=? AND attempts<5 AND (status='pending' OR (status='running' AND COALESCE(lease_until,0)<=?)) RETURNING *",
+        )
+        .bind(lease, t + 120000, t, key, t),
+      db
+        .prepare(
+          "INSERT OR IGNORE INTO operation_members(operation_id,user_id,updated_at) SELECT o.id,j.value,? FROM list_operations o,json_each(o.payload,'$.userIds') j WHERE o.id=? AND o.lease_token=?",
+        )
+        .bind(t, key, lease),
+    ]);
+    return claimed?.results[0]
+      ? c.json(claimed.results[0])
+      : c.json({ error: "NOT_PENDING" }, 409);
+  });
+  app.post("/operations/:id/heartbeat", authenticate, async (c) => {
+    const t = now();
+    const lease = c.req.header("X-Operation-Lease") ?? "";
+    const result = await c.env.DB.prepare(
+      "UPDATE list_operations SET lease_until=?,updated_at=? WHERE id=? AND status='running' AND lease_token=? AND lease_until>?",
+    )
+      .bind(t + 120000, t, c.req.param("id"), lease, t)
+      .run();
+    return result.meta.changes
+      ? c.json({ leaseUntil: t + 120000 })
+      : c.json({ error: "LEASE_LOST" }, 409);
+  });
+}
+
+function registerOperationMembers(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+) {
+  app.get("/operations/:id/members", authenticate, async (c) => {
+    const rows = await c.env.DB.prepare(
+      "SELECT user_id,status,detail,updated_at FROM operation_members WHERE operation_id=? ORDER BY user_id",
+    )
+      .bind(c.req.param("id"))
+      .all();
+    return c.json(rows.results);
+  });
+  app.post("/operations/:id/members/:userId", authenticate, async (c) => {
+    const parsed = z
+      .object({
+        status: z.enum(["complete", "failed"]),
+        detail: z.string().max(2000).optional(),
+      })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
+    const t = now();
+    const result = await c.env.DB.prepare(
+      "UPDATE operation_members SET status=?,detail=?,updated_at=? WHERE operation_id=? AND user_id=? AND status!='complete' AND EXISTS(SELECT 1 FROM list_operations WHERE id=? AND status='running' AND lease_token=? AND lease_until>?)",
+    )
+      .bind(
+        parsed.data.status,
+        parsed.data.detail ?? null,
+        t,
+        c.req.param("id"),
+        c.req.param("userId"),
+        c.req.param("id"),
+        c.req.header("X-Operation-Lease") ?? "",
+        t,
+      )
+      .run();
+    if (result.meta.changes) {
+      return c.json({ accepted: true });
+    }
+
+    if (parsed.data.status === "complete") {
+      const replay = await c.env.DB.prepare(
+        "SELECT 1 FROM operation_members m JOIN list_operations o ON o.id=m.operation_id WHERE m.operation_id=? AND m.user_id=? AND m.status='complete' AND o.status='running' AND o.lease_token=? AND o.lease_until>?",
+      )
+        .bind(
+          c.req.param("id"),
+          c.req.param("userId"),
+          c.req.header("X-Operation-Lease") ?? "",
+          t,
+        )
+        .first();
+
+      if (replay) {
+        return c.json({ accepted: true, replayed: true });
+      }
+    }
+
+    return c.json({ error: "LEASE_LOST_OR_MEMBER_FINAL" }, 409);
+  });
+}
+
+function registerOperationResult(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+) {
+  app.post("/operations/:id/result", authenticate, async (c) => {
+    const parsed = z
+      .object({
+        status: z.enum(["complete", "failed"]),
+        detail: z.string().max(2000).optional(),
+        retry: z.boolean().optional(),
+      })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
+    const t = now();
+    const result = await c.env.DB.prepare(
+      "UPDATE list_operations SET status=CASE WHEN ?=1 AND attempts<5 THEN 'pending' ELSE ? END,detail=?,updated_at=?,lease_token=NULL,lease_until=NULL WHERE id=? AND status='running' AND lease_token=? AND lease_until>? AND (?!='complete' OR NOT EXISTS(SELECT 1 FROM operation_members WHERE operation_id=? AND status!='complete'))",
+    )
+      .bind(
+        Number(parsed.data.status === "failed" && parsed.data.retry === true),
+        parsed.data.status,
+        parsed.data.detail ?? null,
+        t,
+        c.req.param("id"),
+        c.req.header("X-Operation-Lease") ?? "",
+        t,
+        parsed.data.status,
+        c.req.param("id"),
+      )
+      .run();
+    return result.meta.changes
+      ? c.json({ accepted: true })
+      : c.json({ error: "LEASE_LOST_OR_INCOMPLETE" }, 409);
+  });
+}
+
+export function registerOperations(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+) {
+  registerOperationCatalog(app, authenticate);
+  registerOperationLeases(app, authenticate);
+  registerOperationMembers(app, authenticate);
+  registerOperationResult(app, authenticate);
+}

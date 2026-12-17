@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "wrangler dev --env dev",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "build": "wrangler deploy --dry-run --outdir dist --env dev"
+    "test": "vitest run && pnpm run test:migrations",
+    "build": "wrangler deploy --dry-run --outdir dist --env dev",
+    "test:migrations": "python3 tests/migration-regression.py"
   },
   "dependencies": {
     "hono": "^4.0.0",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251201.0",
+    "@types/node": "^24.19.5",
     "typescript": "^7.0.2",
     "vitest": "^4.0.0",
     "wrangler": "^4.0.0"

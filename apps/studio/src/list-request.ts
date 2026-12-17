@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 type Request =
-  | { action: "lists" | "users" | "backup" | "operations" }
+  | { action: "lists" | "users" | "backup" | "operations" | "refresh-history" }
   | { action: "refresh"; id: string }
   | {
       action: "copy";
@@ -27,6 +27,7 @@ function validate(value: unknown): Request {
     case "users":
     case "backup":
     case "operations":
+    case "refresh-history":
       return { action: v.action };
     case "refresh":
       if (isId(v.id)) return { action: v.action, id: v.id };
