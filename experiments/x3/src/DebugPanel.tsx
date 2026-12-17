@@ -2,73 +2,124 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { NetworkPanel } from './NetworkPanel';
 import { useEffect, useState } from 'react';
 import { snapshot, clearDebug } from './debug';
+
+type Filter = 'all' | 'error' | 'mosaico' | 'graphql' | 'mutation' | 'storage';
+const filters: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Tudo' },
+  { id: 'error', label: 'Falhas' },
+  { id: 'mosaico', label: 'Mosaico' },
+  { id: 'graphql', label: 'GraphQL' },
+  { id: 'mutation', label: 'Mutações' },
+  { id: 'storage', label: 'Storage' },
+];
+type Row = ReturnType<typeof snapshot>[number];
+const failed = (e: Row) => /error|fail|429|denied/i.test(e.status);
+function matches(e: Row, filter: Filter) {
+  if (filter === 'all') return true;
+  if (filter === 'error') return failed(e);
+  if (filter === 'storage') return /indexeddb|storage/i.test(e.feature);
+  if (filter === 'mutation') return /mutation|retweet|favorite|memberadd|membershipremove|bookmark/i.test(e.feature + ' ' + e.query);
+  return e.feature.toLowerCase().includes(filter);
+}
+
 export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   const [network, setNetwork] = useState(false);
   const [rows, setRows] = useState(snapshot);
   const [filter, setFilter] = useState('');
+  const [category, setCategory] = useState<Filter>('all');
+  const [live, setLive] = useState(true);
+  const [feedback, setFeedback] = useState('');
   useEffect(() => {
+    if (!live) return;
+    setRows(snapshot());
     const timer = setInterval(() => setRows(snapshot()), 1000);
     return () => clearInterval(timer);
-  }, []);
-  const visible = rows.filter(
-    (e) => !filter || JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
-  );
+  }, [live]);
+  const visible = rows.filter((e) => matches(e, category) &&
+    (!filter || JSON.stringify(e).toLowerCase().includes(filter.toLowerCase())));
+  const errors = rows.filter(failed);
+  const confirmed = rows.filter((e) => e.feature === 'mosaico-sync' && e.query === 'sincronização confirmada' && e.status === 'ok');
+  const total = rows.reduce((n, e) => n + e.count, 0);
+  async function copy(value: unknown) {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
+      setFeedback('Relatório copiado');
+    } catch {
+      setFeedback('Não foi possível copiar');
+    }
+  }
   return (
-    <div className="x3-debug">
-      <Tabs.Root
-        value={network ? 'network' : 'dom'}
-        onValueChange={(v) => setNetwork(v === 'network')}
-      >
+    <div className="xthree:flex xthree:min-w-0 xthree:flex-col xthree:gap-4">
+      <section className="xthree:rounded-2xl xthree:border xthree:border-current/10 xthree:p-4">
+        <div className="xthree:flex xthree:items-center xthree:justify-between">
+          <div>
+            <small className="xthree:opacity-60">X3 / OBSERVABILIDADE</small>
+            <h2 className="xthree:text-xl xthree:font-bold">Central de diagnóstico</h2>
+          </div>
+          <button aria-pressed={live} onClick={() => setLive(!live)}>
+            {live ? '● Ao vivo' : 'Ⅱ Pausado'}
+          </button>
+        </div>
+        <div className="xthree:mt-4 xthree:grid xthree:grid-cols-3 xthree:gap-2">
+          {[
+            ['Eventos', total, 'all'],
+            ['Falhas', errors.reduce((n, e) => n + e.count, 0), 'error'],
+            ['Sync OK', confirmed.reduce((n, e) => n + e.count, 0), 'mosaico'],
+          ].map(([label, count, id]) => (
+            <button key={id} onClick={() => { setCategory(id as Filter); setNetwork(false); }}
+              className="xthree:flex xthree:flex-col xthree:items-start xthree:rounded-xl xthree:bg-current/5 xthree:p-3">
+              <strong className="xthree:text-2xl xthree:tabular-nums">{count}</strong>
+              <small>{label}</small>
+            </button>
+          ))}
+        </div>
+        <small className="xthree:mt-3 xthree:block xthree:opacity-60">Contadores da sessão · histórico limitado</small>
+      </section>
+      <Tabs.Root value={network ? 'network' : 'dom'} onValueChange={(v) => setNetwork(v === 'network')}>
         <Tabs.List className="x3-tabs" aria-label="Diagnóstico">
-          <Tabs.Trigger value="dom">Eventos</Tabs.Trigger>
+          <Tabs.Trigger value="dom">Atividade</Tabs.Trigger>
           <Tabs.Trigger value="network">Rede</Tabs.Trigger>
         </Tabs.List>
       </Tabs.Root>
-      {network ? (
-        <NetworkPanel />
-      ) : (
-        <>
-          <div className="xthree:flex xthree:gap-2">
-            <button onClick={onInspect}>Inspecionar elemento</button>
-            <button
-              onClick={() => {
-                clearDebug();
-                setRows([]);
-              }}
-            >
-              Limpar
+      {network ? <NetworkPanel /> : <>
+        <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
+          {filters.map((f) => (
+            <button key={f.id} aria-pressed={category === f.id} onClick={() => setCategory(f.id)}
+              className={category === f.id ? 'xthree:rounded-full xthree:bg-[#1d9bf0] xthree:text-white' : 'xthree:rounded-full xthree:bg-current/5'}>
+              {f.label} <small>{rows.filter((e) => matches(e, f.id)).length}</small>
             </button>
-            <button
-              onClick={() =>
-                void navigator.clipboard.writeText(JSON.stringify(snapshot(), null, 2))
-              }
-            >
-              Copiar relatório
-            </button>
-          </div>
-          <input
-            placeholder="Filtrar feature, query ou erro"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <small>{visible.length} eventos · sessão atual</small>
-          {visible.map((e, i) => (
-            <div key={i} className="x3-event" data-status={e.status}>
-              <strong>
-                {e.status} · {e.feature} ×{e.count}
-              </strong>
-              <small>{new Date(e.time).toLocaleTimeString()}</small>
-              <div className="xthree:break-all xthree:font-mono xthree:text-xs">{e.query}</div>
-              <small className="xthree:break-all">{e.detail}</small>
-              <button
-                onClick={() => void navigator.clipboard.writeText(JSON.stringify(e, null, 2))}
-              >
-                Copiar evento
-              </button>
-            </div>
           ))}
-        </>
-      )}
+        </div>
+        <input aria-label="Buscar eventos" placeholder="Buscar operação, endpoint ou erro…" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
+          <button onClick={onInspect}>Inspecionar</button>
+          <button onClick={() => void copy({ exportedAt: new Date().toISOString(), events: rows })}>Copiar relatório</button>
+          <button onClick={() => { clearDebug(); setRows([]); setFeedback('Histórico limpo'); }}>Limpar</button>
+        </div>
+        {feedback && <small role="status">{feedback}</small>}
+        <small className="xthree:opacity-60">{visible.length} registros · mais recentes primeiro</small>
+        {!visible.length && <div className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-6 xthree:text-center">Nenhum evento neste filtro</div>}
+        <div className="xthree:flex xthree:flex-col xthree:gap-2">
+          {visible.map((e, i) => (
+            <details key={e.time + e.feature + e.query + i} className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3">
+              <summary className="xthree:cursor-pointer">
+                <span className="xthree:flex xthree:items-center xthree:gap-2">
+                  <span aria-hidden="true" className={failed(e) ? 'xthree:text-red-500' : e.status === 'ok' ? 'xthree:text-green-500' : 'xthree:text-sky-500'}>●</span>
+                  <strong className="xthree:flex-1 xthree:break-all">{e.feature}</strong>
+                  <small>{e.status} · ×{e.count}</small>
+                </span>
+                <span className="xthree:mt-2 xthree:block xthree:break-all xthree:text-sm">{e.query}</span>
+                <small className="xthree:block xthree:opacity-60">{new Date(e.time).toLocaleTimeString()}</small>
+                {e.detail && <small className="xthree:mt-1 xthree:block xthree:break-all">{e.detail}</small>}
+              </summary>
+              <div className="xthree:mt-3 xthree:border-t xthree:border-current/10 xthree:pt-3">
+                <pre className="xthree:whitespace-pre-wrap xthree:break-all xthree:text-xs">{JSON.stringify(e, null, 2)}</pre>
+                <button onClick={() => void copy(e)}>Copiar evento</button>
+              </div>
+            </details>
+          ))}
+        </div>
+      </>}
     </div>
   );
 }
