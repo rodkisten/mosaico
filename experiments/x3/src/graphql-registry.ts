@@ -74,11 +74,12 @@ export async function resolveOperation(name: string, method: string) {
         (op.verified || (method === 'GET' && op.source === 'network')),
     )
     .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
-  if (observed || method !== 'GET') return observed;
+  if (observed) return observed;
+  if (method !== 'GET' && !(method === 'POST' && (name === 'CreateRetweet' || name === 'retweetButtonUnretweetMutation'))) return undefined;
   const seed = CAPTURED_OPERATIONS.find(
     (op) => op.operation === name && op.method === method && !rejected.has(op.queryId),
   );
-  if (!seed) return undefined;
+  if (!seed || (method === 'POST' && !seed.verified)) return undefined;
   const relayFlags =
     name === 'listsManagementQuery' || name === 'listMembersQuery'
       ? Object.fromEntries(
