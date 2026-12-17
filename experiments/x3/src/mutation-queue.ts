@@ -42,7 +42,23 @@ export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): 
       deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
     }
   };
-  const job = tail.then(execute, execute);
+  const coordinated = async () => {
+    if (!navigator.locks) return execute();
+    return navigator.locks.request('x3-mutations:' + owner, { signal }, async () => {
+      const key = 'x3:mutation-next:' + owner;
+      try {
+        deferMutations(Number(localStorage.getItem(key)) || 0);
+      } catch {}
+      try {
+        return await execute();
+      } finally {
+        try {
+          localStorage.setItem(key, String(nextAt));
+        } catch {}
+      }
+    });
+  };
+  const job = tail.then(coordinated, coordinated);
   tail = job.catch(() => {});
   return job;
 }
