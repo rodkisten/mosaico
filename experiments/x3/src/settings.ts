@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 declare function GM_getValue(key: string, fallback: boolean): boolean;
 
@@ -88,37 +88,48 @@ let queue = Promise.resolve();
 export function useSettings(initial: Settings) {
   const [settings, setSettings] = useState(initial);
   const [error, setError] = useState('');
-  const isFirstRender = useRef(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    let active = true;
-    queue = queue
-      .catch(() => {})
-      .then(async () => {
-        await transaction('readwrite', (s) => s.put(settings, 'v1'));
-        if (active) setError('');
-      })
-      .catch((e) => {
-        if (active) setError(e instanceof Error ? e.message : String(e));
-      });
-
-    return () => {
-      active = false;
+    const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('x3-settings') : null;
+    if (channel) channel.onmessage = () => {
+      void loadSettings().then(setSettings).catch(() => {});
     };
-  }, [settings]);
+    return () => channel?.close();
+  }, []);
 
   const bind = useCallback(
     (key: Setting): [boolean, (value: boolean) => void] => [
       settings[key],
-      (value) => setSettings((old) => ({ ...old, [key]: value })),
+      (value) => {
+        setSettings((old) => ({ ...old, [key]: value }));
+        setSaving(true);
+        queue = queue.catch(() => {}).then(async () => {
+          const db = await open();
+          try {
+            await new Promise<void>((resolve, reject) => {
+              const tx = db.transaction('preferences', 'readwrite');
+              const store = tx.objectStore('preferences');
+              const req = store.get('v1');
+              req.onsuccess = () => store.put({ ...defaults, ...req.result, [key]: value }, 'v1');
+              tx.oncomplete = () => resolve();
+              tx.onabort = () => reject(tx.error ?? Error('Transação cancelada'));
+              tx.onerror = () => reject(tx.error);
+            });
+            setError('');
+            if (typeof BroadcastChannel === 'function') {
+              const channel = new BroadcastChannel('x3-settings');
+              channel.postMessage('updated');
+              channel.close();
+            }
+          } finally {
+            db.close();
+          }
+        }).catch((e) => setError(String(e))).finally(() => setSaving(false));
+      },
     ],
     [settings],
   );
 
-  return { settings, bind, error };
+  return { settings, bind, error, saving };
 }
