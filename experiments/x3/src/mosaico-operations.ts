@@ -3,7 +3,13 @@ import { ownedLists, fetchMembers, addMember } from './list-api';
 import { mosaicoRequest, mosaicoPages } from './mosaico-client';
 import { syncMosaicoList } from './mosaico-sync';
 
-type Operation = { id: string; status: string; payload: string; lease_until?: number; attempts?: number };
+type Operation = {
+  id: string;
+  status: string;
+  payload: string;
+  lease_until?: number;
+  attempts?: number;
+};
 type Payload = { sourceListId: string; targetListId: string; userIds: string[] };
 
 export async function executeMosaicoCopy(
@@ -26,7 +32,11 @@ export async function executeMosaicoCopy(
     };
     guard();
     const operations = await mosaicoPages<Operation>(account, '/operations');
-    const operation = operations.find((o) => o.id === id && (o.status === 'pending' || (o.status === 'running' && (o.lease_until ?? 0) <= Date.now())));
+    const operation = operations.find(
+      (o) =>
+        o.id === id &&
+        (o.status === 'pending' || (o.status === 'running' && (o.lease_until ?? 0) <= Date.now())),
+    );
     if (!operation) throw Error('Operação não está pendente');
     const payload = JSON.parse(operation.payload) as Payload;
     const { sourceListId, targetListId, userIds } = payload;

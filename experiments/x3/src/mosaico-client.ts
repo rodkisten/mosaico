@@ -35,7 +35,7 @@ export async function mosaicoRequest<T>(
   if (!/^\d+$/.test(account)) throw Error('Conta indisponível');
   if (!/^\/[a-zA-Z0-9_/?=&%-]+$/.test(path) || path.includes('..'))
     throw Error('Endpoint inválido');
-  const token = candidate ?? await GM_getValue('mosaico:token:' + account, '');
+  const token = candidate ?? (await GM_getValue('mosaico:token:' + account, ''));
   if (!token) throw Error('Configure a credencial Mosaico');
   return new Promise<T>((resolve, reject) => {
     GM_xmlhttpRequest({
@@ -44,7 +44,11 @@ export async function mosaicoRequest<T>(
       anonymous: true,
       timeout: 30000,
       redirect: 'error',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', ...(lease ? { 'X-Operation-Lease': lease } : {}) },
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        ...(lease ? { 'X-Operation-Lease': lease } : {}),
+      },
       data: body === undefined ? undefined : JSON.stringify(body),
       onload: (response) => {
         if (response.finalUrl && !response.finalUrl.startsWith(BASE + '/')) {
@@ -72,8 +76,16 @@ export async function mosaicoPages<T>(account: string, path: string): Promise<T[
   const seen = new Set<string>();
   let cursor: string | null = null;
   do {
-    const page: { items: T[]; nextCursor: string | null } = await mosaicoRequest(account, 'GET', path + '?limit=100' + (cursor ? '&after=' + encodeURIComponent(cursor) : ''));
-    if (!Array.isArray(page.items) || (page.nextCursor !== null && typeof page.nextCursor !== 'string')) throw Error('Paginação inválida');
+    const page: { items: T[]; nextCursor: string | null } = await mosaicoRequest(
+      account,
+      'GET',
+      path + '?limit=100' + (cursor ? '&after=' + encodeURIComponent(cursor) : ''),
+    );
+    if (
+      !Array.isArray(page.items) ||
+      (page.nextCursor !== null && typeof page.nextCursor !== 'string')
+    )
+      throw Error('Paginação inválida');
     items.push(...page.items);
     cursor = page.nextCursor;
     if (cursor !== null) {
@@ -85,6 +97,13 @@ export async function mosaicoPages<T>(account: string, path: string): Promise<T[
 }
 
 export async function validateMosaicoCredential(account: string, candidate?: string) {
-  const page = await mosaicoRequest<{ items: unknown[] }>(account, 'GET', '/lists?limit=1', undefined, undefined, candidate);
+  const page = await mosaicoRequest<{ items: unknown[] }>(
+    account,
+    'GET',
+    '/lists?limit=1',
+    undefined,
+    undefined,
+    candidate,
+  );
   if (!Array.isArray(page.items)) throw Error('Resposta Mosaico inválida');
 }
