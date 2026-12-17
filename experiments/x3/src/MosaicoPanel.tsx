@@ -95,7 +95,9 @@ export function MosaicoPanel() {
   useEffect(() => {
     void refresh();
     void mosaicoListCatalog(AbortSignal.timeout(60000))
-      .then((items) => { if (account === accountId()) setLists(items); })
+      .then((items) => {
+        if (account === accountId()) setLists(items);
+      })
       .catch((error) => setMessage('Catálogo: ' + String(error)));
     void readSyncPreferences(account).then(setPrefs);
     const listener = (event: Event) => {
@@ -305,8 +307,24 @@ export function MosaicoPanel() {
                 {l.ownerHandle ? '@' + l.ownerHandle : 'Proprietário não identificado'} ·{' '}
                 {cloud ? cloud.member_count + ' membros na nuvem' : 'Não sincronizada'}
               </small>
-              <small role="status" className={error ? 'xthree:text-red-500' : 'xthree:opacity-70'}>{active ? 'Sincronizando' : error ? 'Falha · ' + error : pending.has(l.id) ? 'Na fila' : cloud ? 'Presente na nuvem' : 'Aguardando primeira sincronização'}</small>
-              {active && <progress className="xthree:w-full xthree:accent-[#1d9bf0]" value={state.total > 0 ? state.done : undefined} max={state.total || 1} />}
+              <small role="status" className={error ? 'xthree:text-red-500' : 'xthree:opacity-70'}>
+                {active
+                  ? 'Sincronizando'
+                  : error
+                    ? 'Falha · ' + error
+                    : pending.has(l.id)
+                      ? 'Na fila'
+                      : cloud
+                        ? 'Presente na nuvem'
+                        : 'Aguardando primeira sincronização'}
+              </small>
+              {active && (
+                <progress
+                  className="xthree:w-full xthree:accent-[#1d9bf0]"
+                  value={state.total > 0 ? state.done : undefined}
+                  max={state.total || 1}
+                />
+              )}
             </div>
             <button
               className={action}
