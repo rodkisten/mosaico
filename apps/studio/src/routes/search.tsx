@@ -1,6 +1,7 @@
 import { compileBlockTerm, parseQueryBlocks, parseLocalDirectives, tokenize, type Node, type Group } from "../../../../packages/x-query/src/index.js";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { ListPicker, QueryPreview, useSearchLists } from "../search-query-preview";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,6 +75,7 @@ function SearchStudio() {
   const [replies, setReplies] = useState(false);
   const [reposts, setReposts] = useState(false);
   const [lists, setLists] = useState(defaults.join("\n"));
+  const catalog = useSearchLists();
   const [users, setUsers] = useState("");
   const [likes, setLikes] = useState(0);
   const [shares, setShares] = useState(0);
@@ -185,9 +187,7 @@ function SearchStudio() {
               {label}<Switch checked={value} onCheckedChange={setter} />
             </label>
           ))}
-          <label className="block space-y-1">Listas excluídas
-            <Textarea value={lists} onChange={(e) => setLists(e.target.value)} />
-          </label>
+          <ListPicker catalog={catalog} value={lists.split(/\s+/).filter(Boolean)} onChange={(ids) => setLists(ids.join("\n"))} />
           <label className="block space-y-1">Usuários excluídos
             <Textarea value={users} onChange={(e) => setUsers(e.target.value)} />
           </label>
@@ -199,7 +199,7 @@ function SearchStudio() {
       <Card>
         <CardHeader><CardTitle>Query final</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          <pre className="whitespace-pre-wrap break-all rounded-xl bg-muted p-3 text-xs">{result}</pre>
+          <QueryPreview query={result} lists={catalog.lists} />
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           {debug && !error && <pre className="overflow-auto text-xs">{JSON.stringify({ tokens: tokenize(result), ast: parse(result) }, null, 2)}</pre>}
           <Button className="w-full" disabled={!!error} onClick={() => { window.location.href = native; }}>Abrir no X</Button>
