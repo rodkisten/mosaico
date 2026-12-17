@@ -10,9 +10,12 @@ const entries: Entry[] = [];
 export function debug(feature: string, status: string, query: string, detail = '') {
   const safe = detail.replace(/(?:Bearer\s+|ct0=)[^\s;]+/gi, '[redacted]').slice(0, 500);
   const last = entries[0];
-  const same = last && (
-    last.feature === feature && last.status === status && last.query === query && last.detail === safe
-  );
+  const same =
+    last &&
+    last.feature === feature &&
+    last.status === status &&
+    last.query === query &&
+    last.detail === safe;
   if (same) {
     last.count++;
     last.time = new Date().toISOString();

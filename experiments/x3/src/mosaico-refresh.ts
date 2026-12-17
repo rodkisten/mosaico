@@ -48,7 +48,12 @@ export async function uploadSnapshot(
       debug('mosaico-upload', 'attempt', method + ' ' + path, 'Lista ' + data.listId);
       try {
         const result = await mosaicoRequest<T>(account, method, path, body);
-        debug('mosaico-upload', 'ok', method + ' ' + path, 'Lista ' + data.listId + ' · ' + Math.round(performance.now() - started) + 'ms');
+        debug(
+          'mosaico-upload',
+          'ok',
+          method + ' ' + path,
+          'Lista ' + data.listId + ' · ' + Math.round(performance.now() - started) + 'ms',
+        );
         return result;
       } catch (error) {
         debug('mosaico-upload', 'error', method + ' ' + path, String(error));
@@ -96,7 +101,12 @@ export async function uploadSnapshot(
     }
     const confirmed = await request<Refresh>('GET', path);
     if (confirmed.status !== 'complete') throw Error('Servidor não confirmou conclusão');
-    debug('mosaico-upload', 'ok', 'snapshot confirmado', data.listId + ' · ' + data.members.length + ' membros · ' + confirmed.page_count + ' páginas');
+    debug(
+      'mosaico-upload',
+      'ok',
+      'snapshot confirmado',
+      data.listId + ' · ' + data.members.length + ' membros · ' + confirmed.page_count + ' páginas',
+    );
     await save(key, null, account);
     progress(data.members.length, data.members.length);
   });

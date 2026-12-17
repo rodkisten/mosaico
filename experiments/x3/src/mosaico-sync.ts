@@ -36,5 +36,10 @@ export async function syncMosaicoList(
     },
     progress,
   );
-  debug('mosaico-sync', 'ok', 'sincronização confirmada', listId + ' · ' + members.length + ' membros');
+  debug(
+    'mosaico-sync',
+    'ok',
+    'sincronização confirmada',
+    listId + ' · ' + members.length + ' membros',
+  );
 }
