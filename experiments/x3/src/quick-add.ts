@@ -14,6 +14,8 @@ export function quickAddTargets() {
   )?.[1];
   if (profile && !reserved.test(profile)) {
     const selectors = [
+      `a[href="/${profile}/following" i]`,
+      `a[href="/${profile}/following/" i]`,
       '[data-testid="primaryColumn"] [data-testid="UserName"]',
       '[data-testid="primaryColumn"] [data-testid="userActions"]',
       '[data-testid="primaryColumn"] [data-testid$="-unfollow"]',
@@ -23,8 +25,6 @@ export function quickAddTargets() {
       'main button[aria-label^="Seguindo"]',
       'main button[aria-label^="Follow "]',
       'main button[aria-label^="Seguir "]',
-      'main a[href$="/followers"]',
-      'main a[href$="/following"]',
       'main header[data-page-header]',
     ];
     for (const selector of selectors) {
