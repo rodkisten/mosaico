@@ -1,4 +1,4 @@
-import { enqueueMutation, deferMutations } from './mutation-queue';
+import { enqueueMosaicoMutation, deferMosaicoMutations } from './mutation-queue';
 import { accountId } from './list-cache';
 const BASE = 'https://dev.mosaico.migos.club/v1';
 declare function GM_getValue(key: string, fallback: string): string | Promise<string>;
@@ -41,7 +41,7 @@ export async function mosaicoRequest<T>(
 ): Promise<T> {
   if (method !== 'GET' && !path.endsWith('/heartbeat')) {
     if (account !== accountId()) throw Error('Conta alterada');
-    return enqueueMutation(new AbortController().signal, () =>
+    return enqueueMosaicoMutation(new AbortController().signal, () =>
       mosaicoRequestDirect<T>(account, method, path, body, lease, candidate),
     );
   }
@@ -88,7 +88,7 @@ async function mosaicoRequestDirect<T>(
               : retry
                 ? Date.parse(retry) - Date.now()
                 : 0;
-          deferMutations(Date.now() + Math.max(300000, Number.isFinite(delay) ? delay : 0));
+          deferMosaicoMutations(Date.now() + Math.max(300000, Number.isFinite(delay) ? delay : 0));
         }
         if (response.status < 200 || response.status >= 300) {
           reject(Error('Mosaico HTTP ' + response.status));
