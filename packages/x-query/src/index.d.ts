@@ -68,3 +68,12 @@ export function compileQuery(source: SearchFields, blocks?: Group | null): strin
 export const QueryEngine: {
   normalized(query: string): string;
 };
+
+export interface Diagnostic {
+  start: number;
+  end: number;
+  severity: "error" | "warning";
+  message: string;
+  suggestion: string;
+}
+export function diagnosticSpans(query: string): Diagnostic[];
