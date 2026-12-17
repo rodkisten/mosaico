@@ -112,19 +112,30 @@ export function MosaicoPanel() {
     };
   }, [account]);
   useEffect(() => {
-    if (!account || !connected || !state?.lastSuccess || state.lastSuccess === lastRemoteRefresh.current) return;
+    if (
+      !account ||
+      !connected ||
+      !state?.lastSuccess ||
+      state.lastSuccess === lastRemoteRefresh.current
+    )
+      return;
     const timestamp = state.lastSuccess;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      void mosaicoPages<RemoteList>(account, '/lists').then((items) => {
-        if (cancelled || account !== accountId()) return;
-        setRemote(items);
-        lastRemoteRefresh.current = timestamp;
-      }).catch((error) => {
-        if (!cancelled) setMessage('Atualização do catálogo remoto: ' + String(error));
-      });
+      void mosaicoPages<RemoteList>(account, '/lists')
+        .then((items) => {
+          if (cancelled || account !== accountId()) return;
+          setRemote(items);
+          lastRemoteRefresh.current = timestamp;
+        })
+        .catch((error) => {
+          if (!cancelled) setMessage('Atualização do catálogo remoto: ' + String(error));
+        });
     }, 500);
-    return () => { cancelled = true; window.clearTimeout(timer); };
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [account, connected, state?.lastSuccess]);
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
