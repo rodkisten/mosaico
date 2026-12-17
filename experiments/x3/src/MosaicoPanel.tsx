@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountId, type List } from './list-cache';
-import { relayLists } from './list-api';
+import { mosaicoListCatalog } from './list-api';
 import {
   configureMosaico,
   validateMosaicoCredential,
@@ -94,9 +94,9 @@ export function MosaicoPanel() {
   };
   useEffect(() => {
     void refresh();
-    void relayLists(AbortSignal.timeout(60000))
-      .then(setLists)
-      .catch(() => {});
+    void mosaicoListCatalog(AbortSignal.timeout(60000))
+      .then((items) => { if (account === accountId()) setLists(items); })
+      .catch((error) => setMessage('Catálogo: ' + String(error)));
     void readSyncPreferences(account).then(setPrefs);
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<{ account: string; state: SyncState }>).detail;
@@ -134,6 +134,7 @@ export function MosaicoPanel() {
       setPrefs(next);
     });
   const catalog = new Map(remote.map((l) => [l.id, l]));
+  const pending = new Set(state?.pending ?? []);
   const visible = lists.filter((l) => l.name.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div className="xthree:flex xthree:flex-col xthree:gap-4">
@@ -264,6 +265,18 @@ export function MosaicoPanel() {
           Retomar pendências
         </button>
       ) : null}
+      <section className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
+        {[
+          ['Na nuvem', remote.length],
+          ['Pendentes', pending.size],
+          ['Com falhas', Object.keys(state?.listErrors ?? {}).length],
+        ].map(([label, count]) => (
+          <div key={label} className="xthree:rounded-xl xthree:bg-current/5 xthree:p-3">
+            <strong className="xthree:block xthree:text-2xl">{count}</strong>
+            <small>{label}</small>
+          </div>
+        ))}
+      </section>
       <h3>Suas listas</h3>
       <input
         aria-label="Buscar listas"
@@ -274,11 +287,14 @@ export function MosaicoPanel() {
       />
       {visible.map((l) => {
         const cloud = catalog.get(l.id);
+        const active = state?.current === l.id;
+        const error = state?.listErrors?.[l.id];
+        const artwork = l.image ?? cloud?.image_url;
         return (
           <div key={l.id} className="list-row xthree:items-center">
-            {l.image && (
+            {artwork && (
               <img
-                src={l.image}
+                src={artwork}
                 alt=""
                 className="xthree:size-12 xthree:rounded-xl xthree:object-cover"
               />
@@ -289,10 +305,12 @@ export function MosaicoPanel() {
                 {l.ownerHandle ? '@' + l.ownerHandle : 'Proprietário não identificado'} ·{' '}
                 {cloud ? cloud.member_count + ' membros na nuvem' : 'Não sincronizada'}
               </small>
+              <small role="status" className={error ? 'xthree:text-red-500' : 'xthree:opacity-70'}>{active ? 'Sincronizando' : error ? 'Falha · ' + error : pending.has(l.id) ? 'Na fila' : cloud ? 'Presente na nuvem' : 'Aguardando primeira sincronização'}</small>
+              {active && <progress className="xthree:w-full xthree:accent-[#1d9bf0]" value={state.total > 0 ? state.done : undefined} max={state.total || 1} />}
             </div>
             <button
               className={action}
-              disabled={busy || !connected || !l.ownerId}
+              disabled={busy || !connected || Boolean(state?.current) || !l.ownerId}
               onClick={() => void sync([l.id])}
             >
               Sync
