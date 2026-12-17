@@ -137,7 +137,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         signal.throwIfAborted();
         if (account !== accountId()) throw Error('Conta alterada');
 
-        setStatus('Adicionando à lista ' + (done + 1) + ' de ' + targets.length);
+        setStatus((removing ? 'Removendo' : 'Adicionando') + ' · aguardando fila e confirmação do X · ' + (done + 1) + '/' + targets.length);
 
         if (removing) await removeMember(id, user, signal);
         else await addMember(id, user, signal);
@@ -166,7 +166,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       setStatus(done + (removing ? ' remoções confirmadas' : ' inclusões confirmadas'));
     } catch (error) {
-      if (!c.signal.aborted) setStatus(done + ' inclusões confirmadas. ' + String(error));
+      if (!c.signal.aborted) setStatus(done + ' operações confirmadas. ' + String(error));
     } finally {
       submitting.current = false;
       if (!c.signal.aborted) setBusy(false);
@@ -232,11 +232,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       <div className="xthree:flex xthree:items-center xthree:justify-between">
         <small>
-          {filtered.length} listas · {selected.length} selecionadas
+          {filtered.length} listas · {existing.length} vinculadas
         </small>
-        <button disabled={busy} onClick={() => setSelected([])}>
-          Limpar
-        </button>
+        <small>Salvamento automático</small>
       </div>
 
       {selectionError && <small role="alert">Falha ao salvar seleção: {selectionError}</small>}
@@ -247,16 +245,15 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
       )}
 
       {progress.total > 0 && (
-        <div className="xthree:flex xthree:flex-col xthree:gap-1">
-          <progress
-            className="xthree:w-full xthree:accent-[#1d9bf0]"
-            max={progress.total}
-            value={progress.done}
-            aria-label="Progresso das inclusões"
-          />
-          <small>
-            {progress.done}/{progress.total} confirmadas
-          </small>
+        <div role="status" className="xthree:flex xthree:flex-col xthree:gap-2">
+          <div className="xthree:h-1.5 xthree:overflow-hidden xthree:rounded-full xthree:bg-current/10">
+            {busy ? (
+              <div className="xthree:h-full xthree:w-1/3 xthree:animate-pulse xthree:rounded-full xthree:bg-[#1d9bf0]" />
+            ) : (
+              <div className="xthree:h-full xthree:rounded-full xthree:bg-[#1d9bf0]" style={{ width: (100 * progress.done / progress.total) + '%' }} />
+            )}
+          </div>
+          <small>{progress.done}/{progress.total} confirmadas pelo X</small>
         </div>
       )}
 
@@ -280,7 +277,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
                 }}
                 className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
               >
-                <span>
+                <span className="xthree:flex xthree:min-w-0 xthree:items-center xthree:gap-3">
+                  {l.image ? <img src={l.image} alt="" loading="lazy" className="xthree:size-12 xthree:shrink-0 xthree:rounded-lg xthree:object-cover" /> : <span aria-hidden="true" className="xthree:flex xthree:size-12 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-lg xthree:bg-current/10">☷</span>}
+                  <span>
                   <strong>{l.name}</strong>
                   {done ? (
                     <small>✓ Já está nesta lista</small>
@@ -289,19 +288,14 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
                   ) : (usage[l.id]?.count ?? 0) > 1 ? (
                     <small>Usada {usage[l.id].count} vezes</small>
                   ) : null}
+                  </span>
                 </span>
 
                 <input
                   type="checkbox"
-                  disabled={busy}
-                  checked={selected.includes(l.id)}
-                  onChange={(e) =>
-                    setSelected((old) =>
-                      e.target.checked
-                        ? [...new Set([...old, l.id])]
-                        : old.filter((id) => id !== l.id),
-                    )
-                  }
+                  disabled={busy || loadFailed || !selectionReady}
+                  checked={done}
+                  onChange={(e) => void submit([l.id], !e.target.checked)}
                 />
               </label>
             );
@@ -313,23 +307,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
       )}
       {!busy && !loadFailed && !filtered.length && <small>Nenhuma lista encontrada.</small>}
 
-      <button
-        className="xthree:sticky xthree:bottom-0 xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:font-bold xthree:text-white xthree:disabled:opacity-50"
-        disabled={busy || loadFailed || !selected.some((id) => !existing.includes(id))}
-        onClick={() => void submit()}
-      >
-        {busy
-          ? 'Aguarde…'
-          : 'Adicionar a ' + selected.filter((id) => !existing.includes(id)).length + ' listas'}
-      </button>
-      <button
-        type="button"
-        disabled={busy || !selected.some((id) => existing.includes(id))}
-        onClick={() => void submit(selected, true)}
-        className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-3 xthree:disabled:opacity-50"
-      >
-        Remover de {selected.filter((id) => existing.includes(id)).length} listas
-      </button>
+      <small>Marque para adicionar. Desmarque para remover. Alterações confirmadas automaticamente.</small>
     </div>
   );
 }
