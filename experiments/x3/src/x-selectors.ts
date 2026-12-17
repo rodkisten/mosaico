@@ -1,0 +1,16 @@
+export const X_SELECTORS = {
+  primaryColumn: '[data-testid="primaryColumn"]',
+  tweet: 'article, [data-testid="tweet"]',
+  tweetPermalink: 'a[href*="/status/"]:has(time)',
+  profileName: '[data-testid="UserName"]',
+  profileActions: '[data-testid="userActions"]',
+  profileFollow: '[data-testid$="-follow"], [data-testid$="-unfollow"]',
+  profileDescription: '[data-testid="UserDescription"]',
+  repost: '[data-testid="retweet"]',
+  undoRepost: '[data-testid="unretweet"]',
+  confirmRepost: '[data-testid="retweetConfirm"]',
+  confirmUndoRepost: '[data-testid="unretweetConfirm"]',
+  like: '[data-testid="like"]',
+  unlike: '[data-testid="unlike"]',
+  menu: '[role="menu"], [data-testid="Dropdown"]',
+} as const;
