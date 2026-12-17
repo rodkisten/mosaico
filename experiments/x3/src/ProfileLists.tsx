@@ -70,7 +70,7 @@ export function ProfileLists({
   return (
     <NativePortal
       enabled={active}
-      selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *), main [data-testid="UserDescription"]:not(article *), main a[href$="/following"]:not(article *):not([role="article"] *)'
+      selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *), main [data-testid="UserDescription"]:not(article *), main a[href$="/following"]:not(article *):not([role="article"] *), main header[data-page-header]'
       name="profile-lists"
     >
       <div
