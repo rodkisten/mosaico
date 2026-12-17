@@ -9,14 +9,14 @@ export function quickAddTargets() {
       targets.push({ target, handle });
   }
   const profile = location.pathname.match(
-    /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights))?\/?$/,
+    /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|reposts|likes|articles))?\/?$/,
   )?.[1];
   if (profile && !reserved.test(profile)) {
     const selectors = [
+      '[data-testid="primaryColumn"] [data-testid="UserName"]',
       '[data-testid="primaryColumn"] [data-testid="userActions"]',
       '[data-testid="primaryColumn"] [data-testid$="-unfollow"]',
       '[data-testid="primaryColumn"] [data-testid$="-follow"]',
-      '[data-testid="primaryColumn"] [data-testid="UserName"]',
       '[data-testid="primaryColumn"] [data-testid="UserDescription"]',
     ];
     for (const selector of selectors) {
@@ -24,7 +24,7 @@ export function quickAddTargets() {
         (e) => !e.closest('article, [data-testid="UserCell"], [role="dialog"]'),
       );
       if (!anchor) continue;
-      const target = anchor.parentElement;
+      const target = anchor.matches('[data-testid="UserName"], [data-testid="UserDescription"]') ? anchor : anchor.parentElement;
       if (target) {
         mount(target, profile);
         break;
