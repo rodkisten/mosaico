@@ -64,7 +64,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         if (c.signal.aborted || account !== accountId()) return;
         setLists(cached);
         const { lists: own, memberships } = await profileListSlots(handle, signal);
-        if (!own.length && cached.length) throw Error('Consulta retornou zero listas; cache preservado');
+        if (!own.length && cached.length)
+          throw Error('Consulta retornou zero listas; cache preservado');
         if (c.signal.aborted || account !== accountId()) return;
         setExisting(memberships.map((list) => list.id));
         await save('confirmed-owned-lists', own, account).catch(() => {});
@@ -124,7 +125,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       const { lists: own, memberships } = await profileListSlots(handle, signal);
       const current = new Set(memberships.map((list) => list.id));
-      if (targets.some((id) => removing ? !current.has(id) : current.has(id)))
+      if (targets.some((id) => (removing ? !current.has(id) : current.has(id))))
         throw Error('Pertencimento alterado. Atualize o painel antes de repetir.');
 
       if (targets.some((id) => !own.some((l) => l.id === id)))

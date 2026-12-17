@@ -69,7 +69,8 @@ export function installQuickRepost() {
         badge.setAttribute('role', 'status');
         badge.setAttribute('aria-label', message);
         badge.textContent = '!';
-        badge.style.cssText = 'display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:999px;background:#f4212e;color:white;font-size:11px;font-weight:700;pointer-events:none';
+        badge.style.cssText =
+          'display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:999px;background:#f4212e;color:white;font-size:11px;font-weight:700;pointer-events:none';
         button.append(badge);
         window.setTimeout(() => badge.remove(), 15000);
       })

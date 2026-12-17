@@ -502,7 +502,10 @@ export async function removeMember(listId: string, userId: string, signal: Abort
     .catch(() => {});
 }
 
-export async function profileListSlots(handle: string, signal: AbortSignal): Promise<{ lists: List[]; memberships: List[] }> {
+export async function profileListSlots(
+  handle: string,
+  signal: AbortSignal,
+): Promise<{ lists: List[]; memberships: List[] }> {
   const viewerId = accountId();
   if (!viewerId) throw Error('Sessão indisponível');
   const userId = await resolveUser(handle, signal);
@@ -564,7 +567,7 @@ export async function profileMemberships(handle: string, signal: AbortSignal): P
 
 export async function mosaicoListCatalog(signal: AbortSignal) {
   const account = accountId();
-  const handle = profileHandle() ?? (location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})(?:\/|$)/)?.[1]);
+  const handle = profileHandle() ?? location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})(?:\/|$)/)?.[1];
   if (!account || !handle) throw Error('Abra um perfil para confirmar as listas próprias');
   const { lists } = await profileListSlots(handle, signal);
   if (account !== accountId()) throw Error('Conta alterada');

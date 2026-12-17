@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.62
+// @version 0.1.63
 // @match https://x.com/*
 // @match https://twitter.com/*
 // @grant unsafeWindow
