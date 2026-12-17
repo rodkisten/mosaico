@@ -1,6 +1,6 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useState, useRef } from 'react';
-import { accountId, read, type List } from './list-cache';
+import { accountId, read, save, type List } from './list-cache';
 import { frecency } from './frecency';
 import { rememberMembership } from './profile-lists';
 import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
@@ -15,6 +15,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('Carregando listas…');
   const [busy, setBusy] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
@@ -30,6 +32,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     owner.current = account;
 
     setLists([]);
+    setLoadFailed(false);
     setSelected([]);
     setCompleted([]);
     setRecent('');
@@ -46,7 +49,11 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
 
+        const cached = await read<List[]>('confirmed-owned-lists', [], account).catch(() => []);
+        if (c.signal.aborted || account !== accountId()) return;
+        setLists(cached);
         const own = await ownedLists(signal);
+        await save('confirmed-owned-lists', own, account).catch(() => {});
         const last = await read('recent-list', '', account);
         const history = await readUsage(account);
 
@@ -57,14 +64,17 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         setRecent(own.some((l) => l.id === last) ? last : '');
         setStatus(own.length ? '' : 'Nenhuma lista própria confirmada');
       } catch (error) {
-        if (!c.signal.aborted) setStatus(String(error));
+        if (!c.signal.aborted) {
+          setLoadFailed(true);
+          setStatus('Não foi possível atualizar suas listas: ' + String(error));
+        }
       } finally {
         if (!c.signal.aborted) setBusy(false);
       }
     })();
 
     return () => c.abort();
-  }, [handle]);
+  }, [handle, retry]);
 
   async function submit(destinations = selected) {
     if (busy || submitting.current || !destinations.length) return;
@@ -264,7 +274,10 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
           })}
         </div>
       </div>
-      {!busy && !filtered.length && <small>Nenhuma lista encontrada.</small>}
+      {loadFailed && !busy && (
+        <button onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button>
+      )}
+      {!busy && !loadFailed && !filtered.length && <small>Nenhuma lista encontrada.</small>}
 
       <button
         className="xthree:sticky xthree:bottom-0 xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:font-bold xthree:text-white xthree:disabled:opacity-50"

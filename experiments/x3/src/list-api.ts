@@ -53,7 +53,7 @@ async function bootstrap(requiredOperation: string | undefined, signal: AbortSig
       }
     })
     .sort((a, b) => Number(b.includes('/main.')) - Number(a.includes('/main.')))
-    .slice(0, 48);
+    .slice(0, 96);
   const ops = new Map<string, Operation>();
   let bearer = '';
   for (let i = 0; i < urls.length; i += 4) {
@@ -115,7 +115,7 @@ async function bootstrap(requiredOperation: string | undefined, signal: AbortSig
       source: 'bundle',
       verified: false,
     });
-  if (!bearer) throw Error('Cliente X indisponível');
+  if (!bearer) throw Error('Cliente X indisponível: nenhum cliente encontrado nos ' + urls.length + ' scripts carregados');
   return { bearer, ops };
 }
 function validateResponse(data: Obj, name: string) {

@@ -35,7 +35,7 @@ function App({ initial }: { initial: Settings }) {
   const [search, setSearch] = bind('search');
   const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
-  const [spaces, setSpaces] = bind('spaces');
+  const [spaces, setSpaces] = bind('hide-spaces');
   useEffect(() => {
     document.documentElement.toggleAttribute('data-x3-hide-spaces', spaces);
     return () => {
@@ -367,6 +367,17 @@ function mountApp() {
           [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"])) {
         display: none !important;
       }
+    `;
+    spacesStyle.textContent += `
+      html[data-x3-hide-spaces] :is(
+        a[href="/i/spaces"], a[href="/i/spaces/"], a[href^="/i/spaces?"],
+        a[href="/i/spaces/start"], a[href="/i/spaces/live"],
+        [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"],
+        [data-testid="AppTabBar_Spaces"], [data-testid="SideNav_Spaces"],
+        :is(nav, [role="navigation"], [role="menu"], [data-testid="BottomBar"])
+          :is(a, button, [role="tab"], [role="menuitem"]):is(
+            [aria-label="Spaces" i], [aria-label="Espaços" i], [data-testid*="spaces" i])
+      ):not(article *) { display: none !important; }
     `;
     document.head.append(spacesStyle);
     const host = document.createElement('div');
