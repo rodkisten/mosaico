@@ -39,19 +39,83 @@ function normalize(input: string) {
   }).join(" ");
 }
 
+type Node = { kind: "term"; value: string } | {
+  kind: "and" | "or";
+  children: Node[];
+};
+
 function terms(query: string) {
-  const tokens = query.match(/"(?:\\.|[^"\\])*"|[^\s()" ]+|[()]/g) ?? [];
-  if (tokens.join("").length !== query.replace(/\s/g, "").length &&
-      !query.includes('"')) throw new Error("Query inválida");
-  let depth = 0;
-  for (const token of tokens) {
-    if (token === "(") depth++;
-    if (token === ")" && --depth < 0) throw new Error("Parênteses inválidos");
+  const pattern = /(?:[^\s()"]+|"(?:\\.|[^"\\])*")+|[()]/g;
+  const tokens: string[] = [];
+  let cursor = 0;
+  for (const match of query.matchAll(pattern)) {
+    if (query.slice(cursor, match.index).trim()) {
+      throw new Error("Expressão inválida");
+    }
+    tokens.push(match[0]);
+    cursor = match.index + match[0].length;
   }
-  if (depth || (query.match(/(?<!\\)"/g)?.length ?? 0) % 2) {
-    throw new Error("Expressão incompleta");
-  }
+  if (query.slice(cursor).trim()) throw new Error("Expressão incompleta");
   return tokens;
+}
+
+function combine(kind: "and" | "or", children: Node[]): Node {
+  const flat = children.flatMap((node) =>
+    node.kind === kind ? node.children : [node],
+  );
+  const unique = [...new Map(flat.map((node) => [serialize(node), node])).values()];
+  return unique.length === 1 ? unique[0] : { kind, children: unique };
+}
+
+function serialize(node: Node, parent?: Node["kind"]): string {
+  if (node.kind === "term") return node.value;
+  const value = node.children.map((child) => serialize(child, node.kind))
+    .join(node.kind === "or" ? " OR " : " ");
+  return node.kind === "or" && parent === "and" ? "(" + value + ")" : value;
+}
+
+function parse(query: string): Node {
+  const tokens = terms(query);
+  let index = 0;
+  function atom(): Node {
+    const token = tokens[index++];
+    if (token === "(") {
+      const node = expression();
+      if (tokens[index++] !== ")") throw new Error("Parênteses inválidos");
+      return node;
+    }
+    if (!token || /^(AND|OR|\))$/.test(token)) {
+      throw new Error("Expressão incompleta");
+    }
+    if (/^-?(?:list|conversation_id|min_faves|min_retweets|min_replies):/.test(token) &&
+        !/^-?\w+:\d+$/.test(token)) throw new Error("Operador numérico inválido");
+    return { kind: "term", value: token };
+  }
+  function conjunction(): Node {
+    const children = [atom()];
+    while (index < tokens.length && !["OR", ")"].includes(tokens[index])) {
+      if (tokens[index] === "AND") index++;
+      children.push(atom());
+    }
+    return combine("and", children);
+  }
+  function expression(): Node {
+    const children = [conjunction()];
+    while (tokens[index] === "OR") {
+      index++;
+      children.push(conjunction());
+    }
+    return combine("or", children);
+  }
+  if (!tokens.length) return { kind: "and", children: [] };
+  const node = expression();
+  if (index !== tokens.length) throw new Error("Expressão inválida");
+  return node;
+}
+
+function stripManaged(node: Node, managed: Set<string>): Node {
+  const children = node.kind === "and" ? node.children : [node];
+  return combine("and", children.filter((child) => !managed.has(serialize(child))));
 }
 
 function SearchStudio() {
@@ -94,17 +158,15 @@ function SearchStudio() {
     ].filter(Boolean);
     const content = normalize(query);
     const managed = new Set([...filters, ...defaults.map((id) => "-list:" + id), "filter:native_video"]);
-    const clean = (value: string) => {
-      const tokens = terms(value);
-      if (tokens.includes("OR") || tokens.includes("(")) return value.trim();
-      return tokens.filter((token) => !managed.has(token) && token !== "AND").join(" ");
-    };
-    result = [...new Set([
-      clean(custom) ? "(" + clean(custom) + ")" : "",
-      clean(content) ? "(" + clean(content) + ")" : "",
-      ...filters,
-    ].filter(Boolean))].join(" ");
-    terms(result);
+    const clean = (value: string) => stripManaged(parse(value), managed);
+    const customNode = clean(custom);
+    const contentNode = clean(content);
+    result = serialize(combine("and", [
+      customNode,
+      contentNode,
+      ...filters.map(parse),
+    ]));
+    parse(result);
     if (!content && !custom.trim()) throw new Error("Informe uma pesquisa");
   } catch (cause) {
     error = cause instanceof Error ? cause.message : "Query inválida";
@@ -188,7 +250,7 @@ function SearchStudio() {
         <CardContent className="space-y-3">
           <pre className="whitespace-pre-wrap break-all rounded-xl bg-muted p-3 text-xs">{result}</pre>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-          {debug && !error && <pre className="overflow-auto text-xs">{JSON.stringify(terms(result), null, 2)}</pre>}
+          {debug && !error && <pre className="overflow-auto text-xs">{JSON.stringify({ tokens: terms(result), ast: parse(result) }, null, 2)}</pre>}
           <Button className="w-full" disabled={!!error} onClick={() => { window.location.href = native; }}>Abrir no X</Button>
           <Button className="w-full" variant="outline" disabled={!!error} onClick={() => { window.location.href = web; }}>Pesquisar via web</Button>
           <Button className="w-full" variant="ghost" disabled={!!error} onClick={async () => {
