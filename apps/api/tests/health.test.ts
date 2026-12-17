@@ -28,7 +28,15 @@ describe("health", () => {
     expect((await app.request("/v1/lists", {}, bindings())).status).toBe(503);
   });
   it("rejects missing credentials even with a short configured token", async () => {
-    expect((await app.request("/v1/lists", {}, { ...bindings(), LISTS_API_TOKEN: "test1234" })).status).toBe(401);
+    expect(
+      (
+        await app.request(
+          "/v1/lists",
+          {},
+          { ...bindings(), LISTS_API_TOKEN: "test1234" },
+        )
+      ).status,
+    ).toBe(401);
   });
   it("rejects unknown routes", async () => {
     expect((await app.request("/v1/preferences", {}, bindings())).status).toBe(

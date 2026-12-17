@@ -22,126 +22,268 @@ const page = z.object({
   members: z.array(member).max(80),
 });
 const now = () => Date.now();
-const authenticate = createMiddleware<{ Bindings: Bindings }>(async (c, next) => {
-  c.header("Cache-Control", "no-store");
-  const token = c.env.LISTS_API_TOKEN;
-  if (!token) return c.json({ error: "UNAVAILABLE" }, 503);
-  const hash = async (s: string) =>
-    new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
-  const a = await hash(c.req.header("Authorization") ?? "");
-  const b = await hash("Bearer " + token);
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a[i]! ^ b[i]!;
-  if (mismatch) return c.json({ error: "UNAUTHORIZED" }, 401);
-  await next();
-});
+const authenticate = createMiddleware<{ Bindings: Bindings }>(
+  async (c, next) => {
+    c.header("Cache-Control", "no-store");
+    const token = c.env.LISTS_API_TOKEN;
+    if (!token) return c.json({ error: "UNAVAILABLE" }, 503);
+    const hash = async (s: string) =>
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+      );
+    const a = await hash(c.req.header("Authorization") ?? "");
+    const b = await hash("Bearer " + token);
+    let mismatch = 0;
+    for (let i = 0; i < a.length; i++) mismatch |= a[i]! ^ b[i]!;
+    if (mismatch) return c.json({ error: "UNAUTHORIZED" }, 401);
+    await next();
+  },
+);
 lists.get("/lists", authenticate, async (c) => {
-  const rows = await c.env.DB.prepare("SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l ORDER BY updated_at DESC LIMIT 1000").all();
+  const rows = await c.env.DB.prepare(
+    "SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l ORDER BY updated_at DESC LIMIT 1000",
+  ).all();
   return c.json(rows.results);
 });
 lists.put("/lists/:id", authenticate, async (c) => {
   const key = id.safeParse(c.req.param("id"));
   const data = metadata.safeParse(await c.req.json().catch(() => null));
-  if (!key.success || !data.success) return c.json({ error: "INVALID_INPUT" }, 400);
+  if (!key.success || !data.success)
+    return c.json({ error: "INVALID_INPUT" }, 400);
   const v = data.data;
-  await c.env.DB.prepare("INSERT INTO lists(id,name,owner_id,description,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,owner_id=excluded.owner_id,description=excluded.description,updated_at=excluded.updated_at").bind(key.data,v.name,v.ownerId,v.description,now()).run();
+  await c.env.DB.prepare(
+    "INSERT INTO lists(id,name,owner_id,description,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,owner_id=excluded.owner_id,description=excluded.description,updated_at=excluded.updated_at",
+  )
+    .bind(key.data, v.name, v.ownerId, v.description, now())
+    .run();
   return c.json({ id: key.data });
 });
 lists.get("/lists/:id", authenticate, async (c) => {
-  const row = await c.env.DB.prepare("SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l WHERE id=?").bind(c.req.param("id")).first();
-  return row ? c.json(row) : c.json({ error: "NOT_FOUND" },404);
+  const row = await c.env.DB.prepare(
+    "SELECT l.*, (SELECT COUNT(*) FROM members m WHERE m.list_id=l.id) AS member_count FROM lists l WHERE id=?",
+  )
+    .bind(c.req.param("id"))
+    .first();
+  return row ? c.json(row) : c.json({ error: "NOT_FOUND" }, 404);
 });
 lists.get("/lists/:id/members", authenticate, async (c) => {
   const after = c.req.query("after") ?? "";
-  const rows = await c.env.DB.prepare("SELECT user_id,profile,joined_at FROM members WHERE list_id=? AND user_id>? ORDER BY user_id LIMIT 101").bind(c.req.param("id"),after).all<{user_id:string;profile:string;joined_at:number}>();
-  const items = rows.results.slice(0,100);
-  return c.json({ items: items.map(r=>({...r,profile:JSON.parse(r.profile)})), nextCursor: rows.results.length>100 ? items.at(-1)?.user_id : null });
+  const rows = await c.env.DB.prepare(
+    "SELECT user_id,profile,joined_at FROM members WHERE list_id=? AND user_id>? ORDER BY user_id LIMIT 101",
+  )
+    .bind(c.req.param("id"), after)
+    .all<{ user_id: string; profile: string; joined_at: number }>();
+  const items = rows.results.slice(0, 100);
+  return c.json({
+    items: items.map((r) => ({ ...r, profile: JSON.parse(r.profile) })),
+    nextCursor: rows.results.length > 100 ? items.at(-1)?.user_id : null,
+  });
 });
 lists.post("/lists/:id/refresh", authenticate, async (c) => {
   const db = c.env.DB;
   const listId = c.req.param("id");
   const key = crypto.randomUUID();
   const t = now();
-  await db.prepare("INSERT OR IGNORE INTO refreshes(id,list_id,status,created_at,updated_at) SELECT ?,id,'pending',?,? FROM lists WHERE id=?").bind(key,t,t,listId).run();
-  const row = await db.prepare("SELECT * FROM refreshes WHERE list_id=? AND status IN ('pending','running')").bind(listId).first();
-  return row ? c.json(row,202) : c.json({error:"NOT_FOUND"},404);
+  await db
+    .prepare(
+      "INSERT OR IGNORE INTO refreshes(id,list_id,status,created_at,updated_at) SELECT ?,id,'pending',?,? FROM lists WHERE id=?",
+    )
+    .bind(key, t, t, listId)
+    .run();
+  const row = await db
+    .prepare(
+      "SELECT * FROM refreshes WHERE list_id=? AND status IN ('pending','running')",
+    )
+    .bind(listId)
+    .first();
+  return row ? c.json(row, 202) : c.json({ error: "NOT_FOUND" }, 404);
 });
 lists.get("/refresh/pending", authenticate, async (c) => {
-  const rows = await c.env.DB.prepare("SELECT * FROM refreshes WHERE status IN ('pending','running') ORDER BY created_at LIMIT 100").all();
+  const rows = await c.env.DB.prepare(
+    "SELECT * FROM refreshes WHERE status IN ('pending','running') ORDER BY created_at LIMIT 100",
+  ).all();
   return c.json(rows.results);
 });
 lists.get("/refresh/:id", authenticate, async (c) => {
-  const row = await c.env.DB.prepare("SELECT * FROM refreshes WHERE id=?").bind(c.req.param("id")).first();
-  return row ? c.json(row) : c.json({error:"NOT_FOUND"},404);
+  const row = await c.env.DB.prepare("SELECT * FROM refreshes WHERE id=?")
+    .bind(c.req.param("id"))
+    .first();
+  return row ? c.json(row) : c.json({ error: "NOT_FOUND" }, 404);
 });
 lists.post("/refresh/:id/pages", authenticate, async (c) => {
-  const parsed = page.safeParse(await c.req.json().catch(()=>null));
-  if (!parsed.success) return c.json({error:"INVALID_INPUT"},400);
+  const parsed = page.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
   const db = c.env.DB;
   const key = c.req.param("id");
   const v = parsed.data;
-  if (v.nextCursor !== null && v.nextCursor === v.cursor) return c.json({error:"INVALID_CURSOR"},400);
-  const guard = "id=? AND status IN ('pending','running') AND terminal=0 AND cursor IS ?";
-  const statements = v.members.map(m=>db.prepare("INSERT INTO refresh_members(refresh_id,user_id,profile) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM refreshes WHERE "+guard+") ON CONFLICT(refresh_id,user_id) DO UPDATE SET profile=excluded.profile").bind(key,m.id,JSON.stringify(m),key,v.cursor));
-  statements.push(db.prepare("UPDATE refreshes SET status='running',cursor=?,terminal=?,page_count=page_count+1,updated_at=? WHERE "+guard).bind(v.nextCursor,v.nextCursor===null?1:0,now(),key,v.cursor));
+  if (v.nextCursor !== null && v.nextCursor === v.cursor)
+    return c.json({ error: "INVALID_CURSOR" }, 400);
+  const guard =
+    "id=? AND status IN ('pending','running') AND terminal=0 AND cursor IS ?";
+  const statements = v.members.map((m) =>
+    db
+      .prepare(
+        "INSERT INTO refresh_members(refresh_id,user_id,profile) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM refreshes WHERE " +
+          guard +
+          ") ON CONFLICT(refresh_id,user_id) DO UPDATE SET profile=excluded.profile",
+      )
+      .bind(key, m.id, JSON.stringify(m), key, v.cursor),
+  );
+  statements.push(
+    db
+      .prepare(
+        "UPDATE refreshes SET status='running',cursor=?,terminal=?,page_count=page_count+1,updated_at=? WHERE " +
+          guard,
+      )
+      .bind(v.nextCursor, v.nextCursor === null ? 1 : 0, now(), key, v.cursor),
+  );
   const result = await db.batch(statements);
-  return result.at(-1)?.meta.changes ? c.json({accepted:true}) : c.json({error:"CURSOR_CONFLICT"},409);
+  return result.at(-1)?.meta.changes
+    ? c.json({ accepted: true })
+    : c.json({ error: "CURSOR_CONFLICT" }, 409);
 });
 lists.post("/refresh/:id/complete", authenticate, async (c) => {
   const db = c.env.DB;
   const key = c.req.param("id");
   const t = now();
-  const guard = "SELECT list_id FROM refreshes WHERE id=? AND status='running' AND terminal=1";
+  const guard =
+    "SELECT list_id FROM refreshes WHERE id=? AND status='running' AND terminal=1";
   const result = await db.batch([
-    db.prepare("INSERT INTO member_history(list_id,user_id,action,occurred_at) SELECT m.list_id,m.user_id,'left',? FROM members m WHERE m.list_id IN ("+guard+") AND NOT EXISTS(SELECT 1 FROM refresh_members s WHERE s.refresh_id=? AND s.user_id=m.user_id)").bind(t,key,key),
-    db.prepare("INSERT INTO member_history(list_id,user_id,action,occurred_at) SELECT r.list_id,s.user_id,'joined',? FROM refresh_members s JOIN refreshes r ON r.id=s.refresh_id WHERE r.id=? AND r.status='running' AND r.terminal=1 AND NOT EXISTS(SELECT 1 FROM members m WHERE m.list_id=r.list_id AND m.user_id=s.user_id)").bind(t,key),
-    db.prepare("DELETE FROM members WHERE list_id IN ("+guard+") AND NOT EXISTS(SELECT 1 FROM refresh_members s WHERE s.refresh_id=? AND s.user_id=members.user_id)").bind(key,key),
-    db.prepare("INSERT INTO members(list_id,user_id,profile,joined_at) SELECT r.list_id,s.user_id,s.profile,? FROM refresh_members s JOIN refreshes r ON r.id=s.refresh_id WHERE r.id=? AND r.status='running' AND r.terminal=1 ON CONFLICT(list_id,user_id) DO UPDATE SET profile=excluded.profile").bind(t,key),
-    db.prepare("UPDATE lists SET refreshed_at=? WHERE id IN ("+guard+")").bind(t,key),
-    db.prepare("UPDATE refreshes SET status='complete',updated_at=? WHERE id=? AND status='running' AND terminal=1").bind(t,key),
-    db.prepare("DELETE FROM refresh_members WHERE refresh_id=? AND EXISTS(SELECT 1 FROM refreshes WHERE id=? AND status='complete')").bind(key,key),
+    db
+      .prepare(
+        "INSERT INTO member_history(list_id,user_id,action,occurred_at) SELECT m.list_id,m.user_id,'left',? FROM members m WHERE m.list_id IN (" +
+          guard +
+          ") AND NOT EXISTS(SELECT 1 FROM refresh_members s WHERE s.refresh_id=? AND s.user_id=m.user_id)",
+      )
+      .bind(t, key, key),
+    db
+      .prepare(
+        "INSERT INTO member_history(list_id,user_id,action,occurred_at) SELECT r.list_id,s.user_id,'joined',? FROM refresh_members s JOIN refreshes r ON r.id=s.refresh_id WHERE r.id=? AND r.status='running' AND r.terminal=1 AND NOT EXISTS(SELECT 1 FROM members m WHERE m.list_id=r.list_id AND m.user_id=s.user_id)",
+      )
+      .bind(t, key),
+    db
+      .prepare(
+        "DELETE FROM members WHERE list_id IN (" +
+          guard +
+          ") AND NOT EXISTS(SELECT 1 FROM refresh_members s WHERE s.refresh_id=? AND s.user_id=members.user_id)",
+      )
+      .bind(key, key),
+    db
+      .prepare(
+        "INSERT INTO members(list_id,user_id,profile,joined_at) SELECT r.list_id,s.user_id,s.profile,? FROM refresh_members s JOIN refreshes r ON r.id=s.refresh_id WHERE r.id=? AND r.status='running' AND r.terminal=1 ON CONFLICT(list_id,user_id) DO UPDATE SET profile=excluded.profile",
+      )
+      .bind(t, key),
+    db
+      .prepare("UPDATE lists SET refreshed_at=? WHERE id IN (" + guard + ")")
+      .bind(t, key),
+    db
+      .prepare(
+        "UPDATE refreshes SET status='complete',updated_at=? WHERE id=? AND status='running' AND terminal=1",
+      )
+      .bind(t, key),
+    db
+      .prepare(
+        "DELETE FROM refresh_members WHERE refresh_id=? AND EXISTS(SELECT 1 FROM refreshes WHERE id=? AND status='complete')",
+      )
+      .bind(key, key),
   ]);
-  return result[5]?.meta.changes ? c.json({complete:true}) : c.json({error:"INCOMPLETE_REFRESH"},409);
+  return result[5]?.meta.changes
+    ? c.json({ complete: true })
+    : c.json({ error: "INCOMPLETE_REFRESH" }, 409);
 });
 lists.post("/refresh/:id/fail", authenticate, async (c) => {
   const key = c.req.param("id");
   const result = await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE refreshes SET status='failed',updated_at=? WHERE id=? AND status IN ('pending','running')").bind(now(),key),
-    c.env.DB.prepare("DELETE FROM refresh_members WHERE refresh_id=? AND EXISTS(SELECT 1 FROM refreshes WHERE id=? AND status='failed')").bind(key,key),
+    c.env.DB.prepare(
+      "UPDATE refreshes SET status='failed',updated_at=? WHERE id=? AND status IN ('pending','running')",
+    ).bind(now(), key),
+    c.env.DB.prepare(
+      "DELETE FROM refresh_members WHERE refresh_id=? AND EXISTS(SELECT 1 FROM refreshes WHERE id=? AND status='failed')",
+    ).bind(key, key),
   ]);
-  return result[0]?.meta.changes ? c.json({failed:true}) : c.json({error:"NOT_ACTIVE"},409);
+  return result[0]?.meta.changes
+    ? c.json({ failed: true })
+    : c.json({ error: "NOT_ACTIVE" }, 409);
 });
 lists.get("/users", authenticate, async (c) => {
-  const rows = await c.env.DB.prepare("SELECT user_id, profile, json_group_array(list_id) AS list_ids FROM members GROUP BY user_id ORDER BY user_id LIMIT 1000").all<{user_id:string;profile:string;list_ids:string}>();
-  return c.json(rows.results.map(r=>({id:r.user_id,profile:JSON.parse(r.profile),listIds:JSON.parse(r.list_ids)})));
+  const rows = await c.env.DB.prepare(
+    "SELECT user_id, profile, json_group_array(list_id) AS list_ids FROM members GROUP BY user_id ORDER BY user_id LIMIT 1000",
+  ).all<{ user_id: string; profile: string; list_ids: string }>();
+  return c.json(
+    rows.results.map((r) => ({
+      id: r.user_id,
+      profile: JSON.parse(r.profile),
+      listIds: JSON.parse(r.list_ids),
+    })),
+  );
 });
 lists.get("/backup", authenticate, async (c) => {
   const db = c.env.DB;
-  const [catalog, members] = await db.batch([db.prepare("SELECT * FROM lists ORDER BY id"),db.prepare("SELECT * FROM members ORDER BY list_id,user_id")]);
-  return c.json({format:"mosaico-lists",version:1,exportedAt:new Date().toISOString(),lists:catalog?.results ?? [],members:members?.results ?? []});
+  const [catalog, members] = await db.batch([
+    db.prepare("SELECT * FROM lists ORDER BY id"),
+    db.prepare("SELECT * FROM members ORDER BY list_id,user_id"),
+  ]);
+  return c.json({
+    format: "mosaico-lists",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    lists: catalog?.results ?? [],
+    members: members?.results ?? [],
+  });
 });
 lists.post("/operations", authenticate, async (c) => {
-  const parsed = z.object({sourceListId:id,targetListId:id,userIds:z.array(id).min(1).max(80)}).safeParse(await c.req.json().catch(()=>null));
-  if (!parsed.success || parsed.data.sourceListId===parsed.data.targetListId) return c.json({error:"INVALID_INPUT"},400);
-  const v=parsed.data;
-  const db=c.env.DB;
-  const key=crypto.randomUUID();
-  const result=await db.prepare("INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)").bind(key,JSON.stringify(v),now(),v.sourceListId,v.targetListId).run();
-  return result.meta.changes ? c.json({id:key,status:"pending"},202) : c.json({error:"NOT_FOUND"},404);
+  const parsed = z
+    .object({
+      sourceListId: id,
+      targetListId: id,
+      userIds: z.array(id).min(1).max(80),
+    })
+    .safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success || parsed.data.sourceListId === parsed.data.targetListId)
+    return c.json({ error: "INVALID_INPUT" }, 400);
+  const v = parsed.data;
+  const db = c.env.DB;
+  const key = crypto.randomUUID();
+  const result = await db
+    .prepare(
+      "INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)",
+    )
+    .bind(key, JSON.stringify(v), now(), v.sourceListId, v.targetListId)
+    .run();
+  return result.meta.changes
+    ? c.json({ id: key, status: "pending" }, 202)
+    : c.json({ error: "NOT_FOUND" }, 404);
 });
-lists.get("/operations", authenticate, async(c)=>{
-  const rows=await c.env.DB.prepare("SELECT * FROM list_operations ORDER BY created_at DESC LIMIT 100").all();
+lists.get("/operations", authenticate, async (c) => {
+  const rows = await c.env.DB.prepare(
+    "SELECT * FROM list_operations ORDER BY created_at DESC LIMIT 100",
+  ).all();
   return c.json(rows.results);
 });
-lists.post("/operations/:id/claim", authenticate,async(c)=>{
-  const result=await c.env.DB.prepare("UPDATE list_operations SET status='running' WHERE id=? AND status='pending' RETURNING *").bind(c.req.param("id")).first();
-  return result?c.json(result):c.json({error:"NOT_PENDING"},409);
+lists.post("/operations/:id/claim", authenticate, async (c) => {
+  const result = await c.env.DB.prepare(
+    "UPDATE list_operations SET status='running' WHERE id=? AND status='pending' RETURNING *",
+  )
+    .bind(c.req.param("id"))
+    .first();
+  return result ? c.json(result) : c.json({ error: "NOT_PENDING" }, 409);
 });
-lists.post("/operations/:id/result", authenticate,async(c)=>{
-  const parsed=z.object({status:z.enum(["complete","failed"]),detail:z.string().max(2000).optional()}).safeParse(await c.req.json().catch(()=>null));
-  if(!parsed.success)return c.json({error:"INVALID_INPUT"},400);
-  const result=await c.env.DB.prepare("UPDATE list_operations SET status=?,detail=? WHERE id=? AND status='running'").bind(parsed.data.status,parsed.data.detail??null,c.req.param("id")).run();
-  return result.meta.changes?c.json({accepted:true}):c.json({error:"NOT_RUNNING"},409);
+lists.post("/operations/:id/result", authenticate, async (c) => {
+  const parsed = z
+    .object({
+      status: z.enum(["complete", "failed"]),
+      detail: z.string().max(2000).optional(),
+    })
+    .safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
+  const result = await c.env.DB.prepare(
+    "UPDATE list_operations SET status=?,detail=? WHERE id=? AND status='running'",
+  )
+    .bind(parsed.data.status, parsed.data.detail ?? null, c.req.param("id"))
+    .run();
+  return result.meta.changes
+    ? c.json({ accepted: true })
+    : c.json({ error: "NOT_RUNNING" }, 409);
 });
 
 export default lists;

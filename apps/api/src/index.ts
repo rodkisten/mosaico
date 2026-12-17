@@ -2,7 +2,11 @@ import { Hono } from "hono";
 import { z } from "zod";
 import lists from "./lists";
 
-type Bindings = { DB: D1Database; ENVIRONMENT: string; LISTS_API_TOKEN?: string };
+type Bindings = {
+  DB: D1Database;
+  ENVIRONMENT: string;
+  LISTS_API_TOKEN?: string;
+};
 const app = new Hono<{ Bindings: Bindings }>();
 const environment = z.enum(["production", "development"]);
 
