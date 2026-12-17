@@ -33,7 +33,8 @@ const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
 const version = previous
   ? previous[1] + '.' + previous[2] + '.' + (Number(previous[3]) + 1)
   : '0.1.0';
-const metadata = `// ==UserScript==
+const metadata =
+  `// ==UserScript==
 // @name X3
 // @namespace club.migos.x3
 // @version ${version}

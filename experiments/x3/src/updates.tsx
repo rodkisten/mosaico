@@ -78,12 +78,22 @@ export function UpdatePanel({ status }: { status: ReturnType<typeof useUpdateSta
         {status.latest && ' → v' + status.latest}
       </small>
       {status.latest && (
-        <a className="native-action" style={{ display: 'inline-block', marginTop: 10, color: '#1d9bf0' }}
-          href={downloadUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className="native-action"
+          style={{ display: 'inline-block', marginTop: 10, color: '#1d9bf0' }}
+          href={downloadUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Instalar v{status.latest}
         </a>
       )}
-      <button type="button" disabled={status.checking} onClick={status.check} style={{ display: 'block', marginTop: 8 }}>
+      <button
+        type="button"
+        disabled={status.checking}
+        onClick={status.check}
+        style={{ display: 'block', marginTop: 8 }}
+      >
         {status.checking ? 'Verificando…' : 'Verificar atualizações'}
       </button>
       {status.failed && <small>Não foi possível verificar. Tente novamente.</small>}
