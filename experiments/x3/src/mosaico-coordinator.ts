@@ -75,20 +75,20 @@ export async function runMosaicoSync(ids?: string[]) {
           let latestProgress = { done: 0, total: 0 };
           let progressWrites = Promise.resolve();
           try {
-          await syncMosaicoList(
-            id,
-            (done, total) => {
-              latestProgress = { done, total };
-              progressWrites = progressWrites.then(() => persist(latestProgress)).catch(() => {});
-              window.dispatchEvent(
-                new CustomEvent(syncEvent, {
-                  detail: { account, state: { ...state, done, total } },
-                }),
-              );
-            },
-            signal,
-            catalog,
-          );
+            await syncMosaicoList(
+              id,
+              (done, total) => {
+                latestProgress = { done, total };
+                progressWrites = progressWrites.then(() => persist(latestProgress)).catch(() => {});
+                window.dispatchEvent(
+                  new CustomEvent(syncEvent, {
+                    detail: { account, state: { ...state, done, total } },
+                  }),
+                );
+              },
+              signal,
+              catalog,
+            );
           } catch (error) {
             await progressWrites;
             signal.throwIfAborted();
@@ -109,7 +109,10 @@ export async function runMosaicoSync(ids?: string[]) {
             retryAt: 0,
           });
         }
-        if (state.pending.length) throw Error(state.pending.length + ' listas pendentes: ' + Object.values(listErrors).join('; '));
+        if (state.pending.length)
+          throw Error(
+            state.pending.length + ' listas pendentes: ' + Object.values(listErrors).join('; '),
+          );
       } catch (error) {
         await persist({
           current: null,

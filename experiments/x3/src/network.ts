@@ -403,7 +403,14 @@ export function installNetwork() {
         // Native execution always takes precedence over diagnostics.
         let requestCopy: Request | undefined;
         try {
-          if (!init?.body && typeof input === 'object' && input !== null && 'clone' in input && input.method === 'POST') requestCopy = input.clone();
+          if (
+            !init?.body &&
+            typeof input === 'object' &&
+            input !== null &&
+            'clone' in input &&
+            input.method === 'POST'
+          )
+            requestCopy = input.clone();
         } catch {}
         const result = Reflect.apply(original, page, arguments) as Promise<Response>;
 

@@ -21,9 +21,12 @@ export function profileHandle(root: Document = document): string | undefined {
 
   if (!candidates.size) {
     for (const nav of root.querySelectorAll('nav:has(a[href="/home"])')) {
-      for (const link of nav.querySelectorAll<HTMLAnchorElement>('a[href]:has(img[src*="profile_images"])')) {
+      for (const link of nav.querySelectorAll<HTMLAnchorElement>(
+        'a[href]:has(img[src*="profile_images"])',
+      )) {
         const handle = link.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/?$/)?.[1];
-        if (link.origin === root.location.origin && handle) candidates.set(handle.toLowerCase(), handle);
+        if (link.origin === root.location.origin && handle)
+          candidates.set(handle.toLowerCase(), handle);
       }
     }
   }

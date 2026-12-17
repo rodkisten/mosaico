@@ -244,13 +244,19 @@ export function ListPanel({
     setDraftScope('');
     setChosen([]);
     if (draftAccount && selected) {
-      void read<string[]>(draftKey, [], draftAccount).then((ids) => {
-        if (!active || draftAccount !== accountId()) return;
-        setChosen(ids.filter((id) => /^\d+$/.test(id)));
-        setDraftScope(scope);
-      }).catch((error) => { if (active) setError(String(error)); });
+      void read<string[]>(draftKey, [], draftAccount)
+        .then((ids) => {
+          if (!active || draftAccount !== accountId()) return;
+          setChosen(ids.filter((id) => /^\d+$/.test(id)));
+          setDraftScope(scope);
+        })
+        .catch((error) => {
+          if (active) setError(String(error));
+        });
     }
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [scope, draftAccount, draftKey, selected]);
   useEffect(() => {
     if (!selected || draftScope !== scope || draftAccount !== accountId()) return;
@@ -426,7 +432,10 @@ export function ListPanel({
           />
           {copyEnabled && (
             <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
-              <button disabled={busy || draftScope !== scope} onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
+              <button
+                disabled={busy || draftScope !== scope}
+                onClick={() => setChosen([...new Set([...chosen, ...ids])])}
+              >
                 Selecionar visíveis
               </button>
               <button disabled={busy} onClick={() => setChosen([])}>
