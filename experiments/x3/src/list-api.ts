@@ -1,3 +1,4 @@
+import { findListImage } from './list-image';
 import { emitSocialAction } from './social-events';
 import { enqueueMutation, deferMutations } from './mutation-queue';
 import { profileHandle } from './profile-resolver';
@@ -539,6 +540,7 @@ export async function profileListSlots(
           id: list.rest_id,
           name: list.name,
           ownerId: viewerId,
+          image: findListImage(list.custom_banner_media_results) ?? findListImage(list.default_banner_media),
           ownership: 'owned',
         };
         found.set(row.id, row);
