@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountId, read, type List, type Member } from './list-cache';
-import type { Confirmed } from './profile-lists';
+import { accountId, save } from './list-cache';
+import { profileMemberships } from './list-api';
 import { NativePortal, useNativeLocation } from './native-portal';
 import { timelineUrl } from './timeline';
 
@@ -9,7 +9,7 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
   const url = useNativeLocation();
   const handle = url
     .split('?')[0]
-    .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/i)?.[1];
+    .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i)?.[1];
   const account = accountId();
   const client = useQueryClient();
   const reserved = new Set([
@@ -27,22 +27,16 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
     'grok',
   ]);
   const active = Boolean(enabled && account && handle && !reserved.has(handle.toLowerCase()));
-  const { data = [] } = useQuery({
+  const { data = [], isFetching, isError, refetch } = useQuery({
     queryKey: ['profile-memberships', account, handle],
     enabled: active,
-    refetchInterval: active ? 15000 : false,
-    queryFn: async () => {
-      const [lists, members, confirmed] = await Promise.all([
-        read<List[]>('lists', [], account),
-        read<Member[]>('members', [], account),
-        read<Confirmed>('confirmed-memberships', {}, account),
-      ]);
-      const ids = new Set(
-        [...members, ...Object.values(confirmed)]
-          .filter((m) => m.handle.toLowerCase() === handle?.toLowerCase())
-          .map((m) => m.listId),
-      );
-      return lists.filter((l) => ids.has(l.id) && l.ownership === 'owned' && /^\d+$/.test(l.id));
+    staleTime: 60000,
+    queryFn: async ({ signal }) => {
+      if (!handle || account !== accountId()) throw Error('Sessão alterada');
+      const lists = await profileMemberships(handle, signal);
+      if (account !== accountId()) throw Error('Conta alterada');
+      await save('profile-memberships:' + handle.toLowerCase(), lists, account).catch(() => {});
+      return lists;
     },
   });
   useEffect(() => {
@@ -54,19 +48,22 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
   }, [client, account]);
   return (
     <NativePortal
-      enabled={active && data.length > 0}
+      enabled={active}
       selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *)'
       name="profile-lists"
     >
       <div
-        aria-label="Listas conhecidas do perfil (cache local)"
+        aria-label="Nas minhas listas"
         className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2"
       >
+        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">Nas minhas listas · {isFetching ? 'Atualizando…' : data.length}</div>
+        {isError && <button type="button" onClick={() => void refetch()}>Falha ao consultar · Tentar novamente</button>}
+        {!isFetching && !isError && !data.length && <small>Nenhuma lista própria</small>}
         {data.map((row) => (
           <a
             key={row.id}
             href={native ? '/i/lists/' + row.id : timelineUrl(row.id)}
-            title="Lista conhecida no cache local"
+            title="Pertencimento confirmado pelo X"
             className="xthree:rounded-full xthree:border xthree:border-[#1d9bf0]/40 xthree:px-2.5 xthree:py-1 xthree:text-xs xthree:text-[#1d9bf0]"
             onClick={(e) => {
               if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
