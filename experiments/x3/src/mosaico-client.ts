@@ -1,3 +1,5 @@
+import { enqueueMutation, deferMutations } from './mutation-queue';
+import { accountId } from './list-cache';
 const BASE = 'https://dev.mosaico.migos.club/v1';
 declare function GM_getValue(key: string, fallback: string): string | Promise<string>;
 declare function GM_setValue(key: string, value: string): void | Promise<void>;
@@ -9,7 +11,7 @@ declare function GM_xmlhttpRequest(options: {
   anonymous: boolean;
   timeout: number;
   redirect: 'error';
-  onload: (response: { status: number; responseText: string; finalUrl?: string }) => void;
+  onload: (response: { status: number; responseText: string; finalUrl?: string; responseHeaders?: string }) => void;
   onerror: () => void;
   ontimeout: () => void;
 }): unknown;
@@ -32,6 +34,24 @@ export async function mosaicoRequest<T>(
   lease?: string,
   candidate?: string,
 ): Promise<T> {
+  if (method !== 'GET' && !path.endsWith('/heartbeat')) {
+    if (account !== accountId()) throw Error('Conta alterada');
+    return enqueueMutation(new AbortController().signal, () =>
+      mosaicoRequestDirect<T>(account, method, path, body, lease, candidate),
+    );
+  }
+  return mosaicoRequestDirect<T>(account, method, path, body, lease, candidate);
+}
+
+async function mosaicoRequestDirect<T>(
+  account: string,
+  method: 'GET' | 'POST' | 'PUT',
+  path: string,
+  body?: unknown,
+  lease?: string,
+  candidate?: string,
+): Promise<T> {
+  if (account !== accountId()) throw Error('Conta alterada');
   if (!/^\d+$/.test(account)) throw Error('Conta indisponível');
   if (!/^\/[a-zA-Z0-9_/?=&%-]+$/.test(path) || path.includes('..'))
     throw Error('Endpoint inválido');
@@ -54,6 +74,11 @@ export async function mosaicoRequest<T>(
         if (response.finalUrl && !response.finalUrl.startsWith(BASE + '/')) {
           reject(Error('Redirecionamento inesperado'));
           return;
+        }
+        if (response.status === 429) {
+          const retry = response.responseHeaders?.match(/^retry-after:\s*(.+)$/im)?.[1]?.trim();
+          const delay = retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : retry ? Date.parse(retry) - Date.now() : 0;
+          deferMutations(Date.now() + Math.max(300000, Number.isFinite(delay) ? delay : 0));
         }
         if (response.status < 200 || response.status >= 300) {
           reject(Error('Mosaico HTTP ' + response.status));
