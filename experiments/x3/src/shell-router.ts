@@ -1,9 +1,9 @@
 import { createMemoryHistory } from '@tanstack/react-router';
 import { useSyncExternalStore } from 'react';
 
-export type ShellTab = 'settings' | 'lists' | 'debug' | 'search' | 'mosaico';
+export type ShellTab = 'settings' | 'lists' | 'debug' | 'search' | 'mosaico' | 'relay';
 export type ShellRoute = { tab: ShellTab; listId: string };
-const tabs = ['settings', 'lists', 'debug', 'search', 'mosaico'];
+const tabs = ['settings', 'lists', 'debug', 'search', 'mosaico', 'relay'];
 function normalize(value: unknown): ShellRoute {
   const r = (value && typeof value === 'object' ? value : {}) as Partial<ShellRoute>;
   return {

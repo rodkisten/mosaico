@@ -1,4 +1,4 @@
-import { RelayPanel, installRelayMedia } from './relay-media';
+import { RelayPanel, RelayBadge, installRelayMedia } from './relay-media';
 import { useUpdateStatus, UpdatePanel } from './updates';
 import { installMosaicoAutoSync } from './mosaico-coordinator';
 import { MosaicoPanel } from './MosaicoPanel';
@@ -203,6 +203,7 @@ function App({ initial }: { initial: Settings }) {
                     </Tabs.Trigger>
                   )}
                   <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
+                   <Tabs.Trigger value="relay">Relay <RelayBadge /></Tabs.Trigger>
                   <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
                     Debug
                   </Tabs.Trigger>

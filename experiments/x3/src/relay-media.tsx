@@ -37,7 +37,71 @@ const defaults: Config = {
   bookmark: false,
   like: false,
 };
-const pending = new Set<string>();
+type Delivery = {
+  id: string;
+  action: Action;
+  url: string;
+  channel: string;
+  origin: string;
+  attempts: number;
+  nextAt: number;
+  createdAt: number;
+  sentAt?: number;
+  error?: string;
+};
+const locks = new Map<string, Promise<void>>();
+const active = new Set<string>();
+const queueKey = (account: string) => 'relay:queue:' + account;
+async function readQueue(account: string): Promise<Delivery[]> {
+  return JSON.parse(await GM_getValue(queueKey(account), '[]'));
+}
+function mutateQueue(account: string, update: (rows: Delivery[]) => Delivery[]) {
+  const next = (locks.get(account) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    await GM_setValue(queueKey(account), JSON.stringify(update(await readQueue(account))));
+  });
+  locks.set(account, next);
+  return next;
+}
+function explain(status: number) {
+  if (status === 401 || status === 403) return 'Autenticação recusada. Confira o token e as permissões do canal.';
+  if (status === 429) return 'Limite de requisições atingido. O envio será retomado com backoff.';
+  if (status >= 500) return 'Relay indisponível ou erro interno. A mídia permanece na fila.';
+  if (status === 404) return 'Endpoint ou recurso não encontrado. Confira a URL e o tweet.';
+  return 'Relay recusou a solicitação. Confira a configuração e os detalhes da resposta.';
+}
+function detail(value: unknown, token: string): string {
+  if (!value || typeof value !== 'object') return '';
+  const row = value as Record<string, unknown>;
+  return ['code', 'error', 'message', 'detail', 'description'].flatMap((key) => {
+    const item = row[key];
+    if (typeof item !== 'string' && typeof item !== 'number') return [];
+    return [key + ': ' + String(item)];
+  }).join(' · ').split(token || '\\0').join('[redigido]').replace(/Bearer\s+[^\s]+/gi, 'Bearer [redigido]').slice(0, 600);
+}
+export function useRelayQueue() {
+  const [rows, setRows] = useState<Delivery[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const refresh = async () => {
+      const account = accountId();
+      try {
+        const next = /^\d+$/.test(account) ? await readQueue(account) : [];
+        if (alive && account === accountId()) setRows(next);
+      } catch {
+        if (alive) setRows([]);
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 1000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
+  return rows;
+}
+export function RelayBadge() {
+  const rows = useRelayQueue();
+  const count = rows.filter((row) => !row.sentAt).length;
+  return count ? <span className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white" aria-label={count + ' envios pendentes'}>{count}</span> : null;
+}
 const status = new Map<string, string>();
 async function load(account: string): Promise<Config> {
   if (!/^\d+$/.test(account)) return defaults;
@@ -75,9 +139,13 @@ function request(config: Config, path: string, body?: unknown): Promise<unknown>
       onload: (res) => {
         try {
           if (res.finalUrl && res.finalUrl !== url) throw Error('Redirecionamento inesperado');
-          if (res.status < 200 || res.status >= 300) throw Error('HTTP ' + res.status);
-          const value = JSON.parse(res.responseText);
-          if (value.ok === false) throw Error('Relay recusou a operação');
+          let value;
+          try { value = JSON.parse(res.responseText); } catch {
+            throw Error('HTTP ' + res.status + ' · Resposta não JSON. Confira o endpoint ou proxy.');
+          }
+          if (res.status < 200 || res.status >= 300 || value.ok === false) {
+            throw Error('HTTP ' + res.status + ' · ' + explain(res.status) + ' ' + detail(value, config.token));
+          }
           resolve(value);
         } catch (error) {
           reject(error);
@@ -89,35 +157,69 @@ function request(config: Config, path: string, body?: unknown): Promise<unknown>
   );
 }
 export function installRelayMedia() {
-  return subscribeSocialActions((event) => {
+  const timer = window.setInterval(() => void drain(accountId()), 5000);
+  const online = () => void drain(accountId());
+  window.addEventListener('online', online);
+  const unsubscribe = subscribeSocialActions((event) => {
     if (!('tweetId' in event) || !['retweet', 'bookmark', 'like'].includes(event.action)) return;
     const account = accountId();
     if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) return;
     deliver({ action: event.action as Action, id: event.tweetId, account, url: event.url });
   });
+  return () => { unsubscribe(); window.clearInterval(timer); window.removeEventListener('online', online); };
 }
 
 function deliver(event: { action: Action; id: string; account: string; url: string }) {
-  const key = event.account + ':' + event.id + ':' + event.action;
-  if (pending.has(key)) return;
-  pending.add(key);
   void (async () => {
     const config = await load(event.account);
     if (!config.enabled || !config[event.action] || event.account !== accountId()) return;
-    status.set(event.account, 'Enviando mídia…');
-    await request(config, '/resolve-and-send', {
-      url: event.url,
-      force: false,
-      includeThumbnail: false,
-      ...(config.channel.trim() ? { channel: config.channel.trim() } : {}),
-      metadata: { source: 'x3', action: event.action },
-    });
-    status.set(event.account, 'Último envio confirmado');
-  })()
-    .catch((error) => status.set(event.account, 'Falha: ' + String(error)))
-    .finally(() => pending.delete(key));
+    const id = event.id + ':' + event.action + ':' + config.channel;
+    await mutateQueue(event.account, (rows) => rows.some((row) => row.id === id && !row.sentAt) ? rows : [
+      ...rows.filter((row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000),
+      { id, action: event.action, url: event.url, channel: config.channel, origin: config.url, attempts: 0, nextAt: Date.now() + 500 + Math.random() * 1000, createdAt: Date.now() },
+    ]);
+    status.set(event.account, 'Mídia adicionada à fila');
+  })().catch(() => status.set(event.account, 'Falha ao persistir fila local'));
+}
+async function drain(account: string) {
+  if (!/^\d+$/.test(account) || active.has(account) || !navigator.onLine) return;
+  active.add(account);
+  try {
+    const config = await load(account);
+    if (!config.enabled || account !== accountId()) return;
+    const row = (await readQueue(account)).find((item) => !item.sentAt && item.nextAt <= Date.now());
+    if (!row) return;
+    if (row.origin !== config.url) {
+      await mutateQueue(account, (rows) => rows.map((item) => item === row || item.id === row.id && !item.sentAt ? { ...item, error: 'Destino alterado. Restaure a URL original para retomar.', nextAt: Date.now() + 300000 } : item));
+      return;
+    }
+    status.set(account, 'Enviando mídia…');
+    try {
+      await request(config, '/resolve-and-send', {
+        url: row.url,
+        force: false,
+        includeThumbnail: false,
+        ...(row.channel.trim() ? { channel: row.channel.trim() } : {}),
+        metadata: { source: 'x3', action: row.action },
+      });
+      await mutateQueue(account, (rows) => rows.map((item) => item.id === row.id && !item.sentAt ? { ...item, sentAt: Date.now(), error: undefined, attempts: item.attempts + 1 } : item));
+      status.set(account, 'Último envio confirmado');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await mutateQueue(account, (rows) => rows.map((item) => item.id === row.id && !item.sentAt ? {
+        ...item, error: message, attempts: item.attempts + 1,
+        nextAt: Date.now() + Math.min(900000, 5000 * 2 ** Math.min(item.attempts, 8)) + Math.random() * 3000,
+      } : item));
+      status.set(account, 'Entrega adiada · ' + message);
+    }
+  } catch {
+    status.set(account, 'Falha ao acessar fila local');
+  } finally {
+    active.delete(account);
+  }
 }
 export function RelayPanel() {
+  const rows = useRelayQueue();
   const [account, setAccount] = useState(accountId);
   const [config, setConfig] = useState(defaults);
   const [message, setMessage] = useState('');
@@ -299,7 +401,21 @@ export function RelayPanel() {
       <button className={button} disabled={!ready || busy} onClick={() => void run(true)}>
         Salvar configurações
       </button>
-      {message && <small role="status">{message}</small>}
+      {message && <div role="status" className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">{message}</div>}
+      <h3>Fila de entregas</h3>
+      <button className={button} disabled={!ready || !rows.some((row) => !row.sentAt)} onClick={() => {
+        void mutateQueue(account, (items) => items.map((item) => item.sentAt ? item : { ...item, nextAt: Date.now() })).then(() => drain(account)).catch(() => setMessage('Falha ao atualizar fila'));
+      }}>Retomar fila <RelayBadge /></button>
+      {rows.length === 0 && <small>Nenhuma entrega registrada</small>}
+      {[...rows].reverse().slice(0, 100).map((row) => (
+        <article key={row.id + ':' + row.createdAt} className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:flex xthree:flex-col xthree:gap-2">
+          <strong>{row.action} · {row.sentAt ? 'Enviado' : row.error ? 'Falha · aguardando retry' : 'Pendente'}</strong>
+          <a href={row.url} target="_blank" rel="noreferrer">{row.url}</a>
+          <small>{row.attempts} tentativas · {row.channel || 'Canal padrão'}</small>
+          {row.error && <p role="status">{row.error}</p>}
+          {!row.sentAt && <small>Próxima tentativa: {new Date(row.nextAt).toLocaleString()}</small>}
+        </article>
+      ))}
       <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <strong>Atividade</strong>
         <p role="status">{delivery || 'Nenhum envio nesta sessão'}</p>
