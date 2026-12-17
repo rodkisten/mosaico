@@ -510,6 +510,11 @@ export async function profileListSlots(
   const viewerId = accountId();
   if (!viewerId) throw Error('Sessão indisponível');
   const userId = await resolveUser(handle, signal);
+  return listSlotsById(userId, viewerId, signal);
+}
+
+async function listSlotsById(userId: string, viewerId: string, signal: AbortSignal): Promise<{ lists: List[]; memberships: List[] }> {
+  if (!/^\d+$/.test(userId) || !/^\d+$/.test(viewerId)) throw Error('Identidade numérica obrigatória');
   const found = new Map<string, List>();
   const memberships = new Map<string, List>();
   const seen = new Set<string>();
@@ -571,9 +576,8 @@ export async function profileMemberships(handle: string, signal: AbortSignal): P
 
 export async function mosaicoListCatalog(signal: AbortSignal) {
   const account = accountId();
-  const handle = profileHandle() ?? location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})(?:\/|$)/)?.[1];
-  if (!account || !handle) throw Error('Abra um perfil para confirmar as listas próprias');
-  const { lists } = await profileListSlots(handle, signal);
+  if (!account) throw Error('Sessão indisponível');
+  const { lists } = await listSlotsById(account, account, signal);
   if (account !== accountId()) throw Error('Conta alterada');
   if (!lists.length) throw Error('Consulta nativa retornou zero listas; fila preservada');
   return lists.map((list) => ({ ...list, ownerId: account, ownership: 'owned' as const }));
