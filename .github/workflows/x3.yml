@@ -84,7 +84,7 @@ jobs:
       - name: 📦 Commit bundle
         run: |
           git add -u -- src build.mjs package.json tsconfig.json
-          git add x3.user.js
+          git add x3.user.js x3.meta.js
           git diff --cached --quiet && exit 0
           git commit -m 'chore(x3): publish userscript [skip ci]'
           git push origin HEAD:"${GITHUB_REF_NAME}"

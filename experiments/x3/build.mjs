@@ -2,6 +2,9 @@ import { build } from 'esbuild';
 import { readFile, writeFile } from 'node:fs/promises';
 const file = 'x3.user.js';
 const old = await readFile(file, 'utf8').catch(() => '');
+const branch = process.env.GITHUB_REF_NAME || 'feat/x3-profile-search-intelligence';
+const updateUrl = `https://raw.githubusercontent.com/rodkisten/userscripts-cf/${branch}/experiments/x3/x3.user.js`;
+const metaUrl = updateUrl.replace(/\.user\.js$/, '.meta.js');
 const result = await build({
   entryPoints: ['src/main.tsx'],
   bundle: true,
@@ -10,26 +13,27 @@ const result = await build({
   minify: true,
   format: 'iife',
   target: 'es2022',
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    __X3_DOWNLOAD_URL__: JSON.stringify(updateUrl),
+  },
   legalComments: 'inline',
 });
 const body = result.outputFiles[0].text;
-const branch = process.env.GITHUB_REF_NAME || 'feat/x3';
-const updateUrl = `https://raw.githubusercontent.com/rodkisten/userscripts-cf/${branch}/experiments/x3/x3.user.js`;
 const end = '// ==/UserScript==\n';
 if (
   old.slice(old.indexOf(end) + end.length) === body &&
   old.includes(end) &&
-  old.includes(`@updateURL ${updateUrl}`)
-)
+  old.includes(`@updateURL ${metaUrl}`)
+) {
+  await writeFile('x3.meta.js', old.slice(0, old.indexOf(end) + end.length));
   process.exit(0);
+}
 const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
 const version = previous
   ? previous[1] + '.' + previous[2] + '.' + (Number(previous[3]) + 1)
   : '0.1.0';
-await writeFile(
-  file,
-  `// ==UserScript==
+const metadata = `// ==UserScript==
 // @name X3
 // @namespace club.migos.x3
 // @version ${version}
@@ -40,10 +44,10 @@ await writeFile(
 // @grant GM_setValue
 // @grant GM_xmlhttpRequest
 // @connect dev.mosaico.migos.club
+// @connect raw.githubusercontent.com
 // @run-at document-start
-// @updateURL ${updateUrl}
+// @updateURL ${metaUrl}
 // @downloadURL ${updateUrl}
-` +
-    end +
-    body,
-);
+` + end;
+await writeFile(file, metadata + body);
+await writeFile('x3.meta.js', metadata);

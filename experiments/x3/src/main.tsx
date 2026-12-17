@@ -1,3 +1,4 @@
+import { useUpdateStatus, UpdatePanel } from './updates';
 import { installMosaicoAutoSync } from './mosaico-coordinator';
 import { MosaicoPanel } from './MosaicoPanel';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -29,6 +30,7 @@ import { createRoot } from 'react-dom/client';
 import { reconcileAds, reconcileGrok, reconcileLists } from './features';
 function App({ initial }: { initial: Settings }) {
   useEffect(() => installMosaicoAutoSync(), []);
+  const update = useUpdateStatus();
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind('quick-repost');
   useEffect(() => {
@@ -128,7 +130,7 @@ function App({ initial }: { initial: Settings }) {
       <ProfileLists enabled={profileLists} native={profileNative} />
       <button
         className="launch"
-        aria-label="X3 settings"
+        aria-label={update.latest ? 'X3 settings · atualização disponível' : 'X3 settings'}
         data-testid="x3-launch"
         onClick={() => {
           setHandle('');
@@ -136,7 +138,7 @@ function App({ initial }: { initial: Settings }) {
           dialog.current?.showModal();
         }}
       >
-        ⚙
+        ⚙{update.latest && <span style={{ color: '#1d9bf0', marginLeft: 4 }}>●</span>}
       </button>
       <dialog
         data-testid="x3-dialog"
@@ -224,6 +226,7 @@ function App({ initial }: { initial: Settings }) {
                   />
                 </Tabs.Content>
                 <Tabs.Content value="settings" forceMount hidden={tab !== 'settings'}>
+                  <UpdatePanel status={update} />
                   <FeatureToggle
                     title="Ocultar anúncios"
                     description="Ocultar publicações patrocinadas identificadas pelo X"
