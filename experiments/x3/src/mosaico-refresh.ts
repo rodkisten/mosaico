@@ -23,6 +23,7 @@ export async function uploadSnapshot(
   account: string,
   snapshot: Snapshot,
   progress: (done: number, total: number) => void,
+  trace?: (status: string, detail: string) => void,
 ) {
   if (!account || account !== accountId()) throw Error('Conta alterada');
   if (
@@ -45,6 +46,7 @@ export async function uploadSnapshot(
     const request = async <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown) => {
       if (account !== accountId()) throw Error('Conta alterada');
       const started = performance.now();
+      trace?.('attempt', method + ' ' + path);
       debug('mosaico-upload', 'attempt', method + ' ' + path, 'Lista ' + data.listId);
       try {
         const result = await mosaicoRequest<T>(account, method, path, body);
@@ -54,9 +56,11 @@ export async function uploadSnapshot(
           method + ' ' + path,
           'Lista ' + data.listId + ' · ' + Math.round(performance.now() - started) + 'ms',
         );
+        trace?.('ok', method + ' ' + path + ' · ' + Math.round(performance.now() - started) + 'ms');
         return result;
       } catch (error) {
         debug('mosaico-upload', 'error', method + ' ' + path, String(error));
+        trace?.('error', method + ' ' + path + ' · ' + String(error));
         throw error;
       }
     };
@@ -107,6 +111,7 @@ export async function uploadSnapshot(
       'snapshot confirmado',
       data.listId + ' · ' + data.members.length + ' membros · ' + confirmed.page_count + ' páginas',
     );
+    trace?.('confirmed', data.members.length + ' membros · ' + confirmed.page_count + ' páginas');
     await save(key, null, account);
     progress(data.members.length, data.members.length);
   });
