@@ -28,12 +28,7 @@ import {
 import { FeatureToggle } from './ListPanel';
 import { snapshot } from './debug';
 
-function ListTrace({ id }: { id: string }) {
-  const [events, setEvents] = useState(snapshot);
-  useEffect(() => {
-    const timer = window.setInterval(() => setEvents(snapshot()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+function ListTrace({ id, events }: { id: string; events: ReturnType<typeof snapshot> }) {
   const matching = events.filter((e) => e.feature === 'mosaico-trace' && e.detail.startsWith(id + ' · '));
   const latest = matching[0];
   const trace = latest ? matching.filter((e) => e.query === latest.query).reverse() : [];
@@ -66,6 +61,11 @@ type Operation = {
 const action = 'native-action xthree:min-h-11 xthree:font-semibold';
 export function MosaicoPanel() {
   const account = accountId();
+  const [events, setEvents] = useState(snapshot);
+  useEffect(() => {
+    const timer = window.setInterval(() => setEvents(snapshot()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [token, setToken] = useState('');
   const [connection, setConnection] = useState('Verificando…');
   const [connected, setConnected] = useState(false);
