@@ -1,3 +1,4 @@
+import { installMosaicoAutoSync } from './mosaico-coordinator';
 import { MosaicoPanel } from './MosaicoPanel';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const queryClient = new QueryClient({
@@ -27,6 +28,7 @@ import { hideDiscovery } from './list-cache';
 import { createRoot } from 'react-dom/client';
 import { reconcileAds, reconcileGrok, reconcileLists } from './features';
 function App({ initial }: { initial: Settings }) {
+  useEffect(() => installMosaicoAutoSync(), []);
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind('quick-repost');
   useEffect(() => {
