@@ -75,7 +75,11 @@ export async function resolveOperation(name: string, method: string) {
     )
     .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
   if (observed) return observed;
-  if (method !== 'GET' && !(method === 'POST' && (name === 'CreateRetweet' || name === 'retweetButtonUnretweetMutation'))) return undefined;
+  if (
+    method !== 'GET' &&
+    !(method === 'POST' && (name === 'CreateRetweet' || name === 'retweetButtonUnretweetMutation'))
+  )
+    return undefined;
   const seed = CAPTURED_OPERATIONS.find(
     (op) => op.operation === name && op.method === method && !rejected.has(op.queryId),
   );

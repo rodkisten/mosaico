@@ -4,11 +4,22 @@ import { debug } from './debug';
 export function installQuickRepost() {
   const pending = new Map<string, AbortController>();
   function onClick(event: MouseEvent) {
-    if (!event.isTrusted || event.button !== 0 || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
-    const button = event.composedPath().find(
-      (element): element is HTMLElement =>
-        element instanceof HTMLElement && element.matches('[data-testid="retweet"], [data-testid="unretweet"]'),
-    );
+    if (
+      !event.isTrusted ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
+    const button = event
+      .composedPath()
+      .find(
+        (element): element is HTMLElement =>
+          element instanceof HTMLElement &&
+          element.matches('[data-testid="retweet"], [data-testid="unretweet"]'),
+      );
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
     const article = button.closest('article');
     const link = article?.querySelector<HTMLAnchorElement>('a[href*="/status/"]:has(time)');
