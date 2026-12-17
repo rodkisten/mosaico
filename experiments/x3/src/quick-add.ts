@@ -13,24 +13,18 @@ export function quickAddTargets() {
   )?.[1];
   if (profile && !reserved.test(profile)) {
     const selectors = [
-      'main [role="button"][aria-label^="Follow"]',
-      'main button[aria-label^="Seguir"]',
-      'main button[aria-label^="Following"]',
-      'main [role="button"][aria-label="More user actions"]',
-      '[data-testid="UserName"]',
-      '[data-testid="userActions"]',
-      '[data-testid="placementTracking"] [data-testid="userActions"]',
-      '[data-testid="primaryColumn"] [data-testid$="-follow"]',
+      '[data-testid="primaryColumn"] [data-testid="userActions"]',
       '[data-testid="primaryColumn"] [data-testid$="-unfollow"]',
+      '[data-testid="primaryColumn"] [data-testid$="-follow"]',
+      '[data-testid="primaryColumn"] [data-testid="UserName"]',
+      '[data-testid="primaryColumn"] [data-testid="UserDescription"]',
     ];
     for (const selector of selectors) {
-      const name = scan(document, 'profile-add', selector).find(
-        (e) => !e.closest('article') && !e.closest('[data-testid="UserCell"]'),
+      const anchor = scan(document, 'profile-add', selector).find(
+        (e) => !e.closest('article, [data-testid="UserCell"], [role="dialog"]'),
       );
-      if (!name) continue;
-      const target = /follow|seguir|userActions|user actions/i.test(selector)
-        ? name.parentElement
-        : name;
+      if (!anchor) continue;
+      const target = anchor.parentElement;
       if (target) {
         mount(target, profile);
         break;
