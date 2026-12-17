@@ -17,9 +17,9 @@ export const X_SELECTORS = {
   profileFollow: '[data-testid$="-follow"], [data-testid$="-unfollow"]',
   profileDescription: '[data-testid="UserDescription"]',
   repost:
-    '[data-testid="retweet"], button.x-engagement-button[aria-label$=". Repost"][aria-pressed="false"]',
+    '[data-testid="retweet"], button.x-engagement-button[aria-label$=". Repost"][aria-pressed="false"], [data-engagement-action="retweet"] button[aria-pressed="false"]',
   undoRepost:
-    '[data-testid="unretweet"], button.x-engagement-button[aria-label$=". Repostado"][aria-pressed="true"]',
+    '[data-testid="unretweet"], button.x-engagement-button[aria-label$=". Repostado"][aria-pressed="true"], [data-engagement-action="retweet"] button[aria-pressed="true"]',
   confirmRepost: '[data-testid="retweetConfirm"]',
   confirmUndoRepost: '[data-testid="unretweetConfirm"]',
   like: '[data-testid="like"], [data-engagement-action="like"] button[aria-pressed="false"]',
