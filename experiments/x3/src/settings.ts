@@ -6,6 +6,7 @@ export const defaults = {
   'quick-repost': true,
   ads: true,
   grok: true,
+  spaces: false,
   search: true,
   lists: true,
   discovery: true,

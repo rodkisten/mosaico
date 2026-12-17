@@ -35,6 +35,13 @@ function App({ initial }: { initial: Settings }) {
   const [search, setSearch] = bind('search');
   const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
+  const [spaces, setSpaces] = bind('spaces');
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-x3-hide-spaces', spaces);
+    return () => {
+      document.documentElement.removeAttribute('data-x3-hide-spaces');
+    };
+  }, [spaces]);
   const [lists, setLists] = bind('lists');
   const [discovery, setDiscovery] = bind('discovery');
   const [manager, setManager] = bind('manager');
@@ -232,6 +239,12 @@ function App({ initial }: { initial: Settings }) {
                       onChange={(e) => setGrok(e.target.checked)}
                     />
                   </label>
+                  <FeatureToggle
+                    title="Ocultar Spaces"
+                    description="Remover Spaces da navegação do X"
+                    checked={spaces}
+                    onChange={setSpaces}
+                  />
                   <label>
                     <span>
                       Lists<small>Add Lists to navigation</small>
@@ -341,6 +354,21 @@ function mountApp() {
     const style = document.createElement('style');
     style.textContent = '[data-x3-hidden],[data-x3-discovery],[data-x3-ad]{display:none!important}';
     document.head.append(style);
+    const spacesStyle = document.createElement('style');
+    spacesStyle.textContent = `
+      html[data-x3-hide-spaces] :is(nav, [role="navigation"], [role="menu"])
+        :is(a[href="/i/spaces"], a[href="/i/spaces/"], a[href^="/i/spaces?"],
+          [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"]) {
+        display: none !important;
+      }
+      html[data-x3-hide-spaces] :is(nav, [role="navigation"], [role="menu"])
+        :is(li, div):has(> :only-child:is(a[href="/i/spaces"],
+          a[href="/i/spaces/"], a[href^="/i/spaces?"],
+          [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"])) {
+        display: none !important;
+      }
+    `;
+    document.head.append(spacesStyle);
     const host = document.createElement('div');
     host.id = 'x3-root';
     document.body.append(host);
