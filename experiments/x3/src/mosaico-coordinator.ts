@@ -1,0 +1,88 @@
+import { accountId, read, save } from './list-cache';
+import { relayLists } from './list-api';
+import { hasMosaicoCredential, validateMosaicoCredential } from './mosaico-client';
+import { syncMosaicoList } from './mosaico-sync';
+
+export type SyncPreferences = { enabled: boolean; intervalMinutes: number };
+export type SyncState = {
+  pending: string[];
+  current: string | null;
+  done: number;
+  total: number;
+  lastSuccess: number | null;
+  error: string | null;
+};
+const initial: SyncState = {
+  pending: [], current: null, done: 0, total: 0, lastSuccess: null, error: null,
+};
+export const syncEvent = 'x3:mosaico:sync';
+export const readSyncState = (account = accountId()) => read('mosaico:sync-state', initial, account);
+export const readSyncPreferences = (account = accountId()) =>
+  read<SyncPreferences>('mosaico:sync-preferences', { enabled: false, intervalMinutes: 15 }, account);
+export async function setSyncPreferences(value: SyncPreferences) {
+  if (!Number.isFinite(value.intervalMinutes) || value.intervalMinutes < 5 || value.intervalMinutes > 1440)
+    throw Error('Intervalo inválido');
+  await save('mosaico:sync-preferences', value);
+}
+export async function runMosaicoSync(ids?: string[]) {
+  const account = accountId();
+  if (!account || !navigator.locks) throw Error('Sessão ou bloqueio indisponível');
+  return navigator.locks.request('x3:mosaico:sync-queue:' + account, { ifAvailable: true }, async (lock) => {
+    if (!lock) throw Error('Sincronização em andamento');
+    let state = await readSyncState(account);
+    const persist = async (patch: Partial<SyncState>) => {
+      state = { ...state, ...patch };
+      await save('mosaico:sync-state', state, account);
+      window.dispatchEvent(new CustomEvent(syncEvent, { detail: { account, state } }));
+    };
+    try {
+      await validateMosaicoCredential(account);
+      const signal = AbortSignal.timeout(1800000);
+      const requested = ids ?? (await relayLists(signal)).filter(l => l.ownerId).map(l => l.id);
+      const pending = [...new Set([...state.pending, ...requested])];
+      if (!pending.every(id => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
+      await persist({ pending, error: null });
+      while (state.pending.length) {
+        signal.throwIfAborted();
+        if (account !== accountId()) throw Error('Conta alterada');
+        const id = state.pending[0];
+        await persist({ current: id, done: 0, total: 0 });
+        await syncMosaicoList(id, (done, total) => {
+          window.dispatchEvent(new CustomEvent(syncEvent, {
+            detail: { account, state: { ...state, done, total } },
+          }));
+        }, signal);
+        await persist({ pending: state.pending.slice(1), current: null, lastSuccess: Date.now() });
+      }
+    } catch (error) {
+      await persist({ current: null, error: error instanceof Error ? error.message : 'Falha de sincronização' });
+      throw error;
+    }
+  });
+}
+export function installMosaicoAutoSync() {
+  let active = false;
+  const tick = async () => {
+    if (active || !navigator.onLine) return;
+    active = true;
+    try {
+      const account = accountId();
+      if (!account || !(await hasMosaicoCredential(account))) return;
+      const preferences = await readSyncPreferences(account);
+      const state = await readSyncState(account);
+      if (preferences.enabled && (state.pending.length || Date.now() - (state.lastSuccess ?? 0) >= preferences.intervalMinutes * 60000))
+        await runMosaicoSync(state.pending.length ? [] : undefined);
+    } catch {
+      // The queue retains its error and pending work for the next attempt.
+    } finally {
+      active = false;
+    }
+  };
+  const timer = window.setInterval(() => void tick(), 60000);
+  window.addEventListener('online', tick);
+  void tick();
+  return () => {
+    window.clearInterval(timer);
+    window.removeEventListener('online', tick);
+  };
+}
