@@ -1,3 +1,4 @@
+import { compileBlockTerm, parseQueryBlocks, parseLocalDirectives, tokenize, type Node, type Group } from "../../../../packages/x-query/src/index.js";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -39,83 +40,28 @@ function normalize(input: string) {
   }).join(" ");
 }
 
-type Node = { kind: "term"; value: string } | {
-  kind: "and" | "or";
-  children: Node[];
-};
-
-function terms(query: string) {
-  const pattern = /(?:[^\s()"]+|"(?:\\.|[^"\\])*")+|[()]/g;
-  const tokens: string[] = [];
-  let cursor = 0;
-  for (const match of query.matchAll(pattern)) {
-    if (query.slice(cursor, match.index).trim()) {
-      throw new Error("Expressão inválida");
-    }
-    tokens.push(match[0]);
-    cursor = match.index + match[0].length;
+function serialize(node: Node, parent?: Group["op"]): string {
+  if (node.kind === "term") {
+    const value = node.type === "raw" ? node.value : compileBlockTerm(node);
+    return node.type === "raw" && node.not ? "-" + value : value;
   }
-  if (query.slice(cursor).trim()) throw new Error("Expressão incompleta");
-  return tokens;
+  const value = node.children.map((child) => serialize(child, node.op))
+    .filter(Boolean).join(node.op === "OR" ? " OR " : " ");
+  if (node.not) return "-(" + value + ")";
+  return node.op === "OR" && parent === "AND" ? "(" + value + ")" : value;
 }
 
-function combine(kind: "and" | "or", children: Node[]): Node {
-  const flat = children.flatMap((node) =>
-    node.kind === kind ? node.children : [node],
-  );
-  const unique = [...new Map(flat.map((node) => [serialize(node), node])).values()];
-  return unique.length === 1 ? unique[0] : { kind, children: unique };
+function conjuncts(node: Node): Node[] {
+  return node.kind === "group" && node.op === "AND" && !node.not
+    ? node.children.flatMap(conjuncts)
+    : [node];
 }
 
-function serialize(node: Node, parent?: Node["kind"]): string {
-  if (node.kind === "term") return node.value;
-  const value = node.children.map((child) => serialize(child, node.kind))
-    .join(node.kind === "or" ? " OR " : " ");
-  return node.kind === "or" && parent === "and" ? "(" + value + ")" : value;
-}
-
-function parse(query: string): Node {
-  const tokens = terms(query);
-  let index = 0;
-  function atom(): Node {
-    const token = tokens[index++];
-    if (token === "(") {
-      const node = expression();
-      if (tokens[index++] !== ")") throw new Error("Parênteses inválidos");
-      return node;
-    }
-    if (!token || /^(AND|OR|\))$/.test(token)) {
-      throw new Error("Expressão incompleta");
-    }
-    if (/^-?(?:list|conversation_id|min_faves|min_retweets|min_replies):/.test(token) &&
-        !/^-?\w+:\d+$/.test(token)) throw new Error("Operador numérico inválido");
-    return { kind: "term", value: token };
+function parse(query: string): Group {
+  if (parseLocalDirectives(query).local.length) {
+    throw new Error("Operadores locais exigem o XStudio.");
   }
-  function conjunction(): Node {
-    const children = [atom()];
-    while (index < tokens.length && !["OR", ")"].includes(tokens[index])) {
-      if (tokens[index] === "AND") index++;
-      children.push(atom());
-    }
-    return combine("and", children);
-  }
-  function expression(): Node {
-    const children = [conjunction()];
-    while (tokens[index] === "OR") {
-      index++;
-      children.push(conjunction());
-    }
-    return combine("or", children);
-  }
-  if (!tokens.length) return { kind: "and", children: [] };
-  const node = expression();
-  if (index !== tokens.length) throw new Error("Expressão inválida");
-  return node;
-}
-
-function stripManaged(node: Node, managed: Set<string>): Node {
-  const children = node.kind === "and" ? node.children : [node];
-  return combine("and", children.filter((child) => !managed.has(serialize(child))));
+  return parseQueryBlocks(query);
 }
 
 function SearchStudio() {
@@ -158,14 +104,19 @@ function SearchStudio() {
     ].filter(Boolean);
     const content = normalize(query);
     const managed = new Set([...filters, ...defaults.map((id) => "-list:" + id), "filter:native_video"]);
-    const clean = (value: string) => stripManaged(parse(value), managed);
-    const customNode = clean(custom);
-    const contentNode = clean(content);
-    result = serialize(combine("and", [
-      customNode,
-      contentNode,
-      ...filters.map(parse),
-    ]));
+    if (since && until && since >= until) throw new Error("Intervalo de datas inválido");
+    const managedKeys = new Set([...managed].flatMap((value) =>
+      conjuncts(parse(value)).map((node) => serialize(node, "AND")),
+    ));
+    const clean = (value: string) => conjuncts(parse(value))
+      .map((node) => serialize(node, "AND"))
+      .filter((value) => value && !managedKeys.has(value));
+    result = [...new Set([
+      ...clean(custom),
+      ...clean(content),
+      ...filters.flatMap((value) => conjuncts(parse(value))
+        .map((node) => serialize(node, "AND"))),
+    ])].join(" ");
     parse(result);
     if (!content && !custom.trim()) throw new Error("Informe uma pesquisa");
   } catch (cause) {
@@ -250,7 +201,7 @@ function SearchStudio() {
         <CardContent className="space-y-3">
           <pre className="whitespace-pre-wrap break-all rounded-xl bg-muted p-3 text-xs">{result}</pre>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-          {debug && !error && <pre className="overflow-auto text-xs">{JSON.stringify({ tokens: terms(result), ast: parse(result) }, null, 2)}</pre>}
+          {debug && !error && <pre className="overflow-auto text-xs">{JSON.stringify({ tokens: tokenize(result), ast: parse(result) }, null, 2)}</pre>}
           <Button className="w-full" disabled={!!error} onClick={() => { window.location.href = native; }}>Abrir no X</Button>
           <Button className="w-full" variant="outline" disabled={!!error} onClick={() => { window.location.href = web; }}>Pesquisar via web</Button>
           <Button className="w-full" variant="ghost" disabled={!!error} onClick={async () => {
