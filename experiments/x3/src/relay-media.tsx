@@ -1,5 +1,6 @@
 import { subscribeSocialActions } from './social-events';
 import { useEffect, useState } from 'react';
+import { FeatureToggle } from './ListPanel';
 import { accountId } from './list-cache';
 
 declare function GM_getValue(key: string, fallback: string): string | Promise<string>;
@@ -29,7 +30,7 @@ type Config = {
 };
 const defaults: Config = {
   enabled: false,
-  url: '',
+  url: 'https://telegram.migos.club',
   token: '',
   channel: '',
   retweet: false,
@@ -40,7 +41,8 @@ const pending = new Set<string>();
 const status = new Map<string, string>();
 async function load(account: string): Promise<Config> {
   if (!/^\d+$/.test(account)) return defaults;
-  return { ...defaults, ...JSON.parse(await GM_getValue('relay:config:' + account, '{}')) };
+  const saved = JSON.parse(await GM_getValue('relay:config:' + account, '{}'));
+  return { ...defaults, ...saved, url: saved.url || defaults.url };
 }
 function endpoint(config: Config, path: string) {
   const url = new URL(config.url);
@@ -119,106 +121,118 @@ export function RelayPanel() {
   const [account, setAccount] = useState(accountId);
   const [config, setConfig] = useState(defaults);
   const [message, setMessage] = useState('');
+  const [delivery, setDelivery] = useState('');
+  const [connection, setConnection] = useState('Não verificada');
+  const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
     const timer = window.setInterval(() => {
       setAccount(accountId());
-      const current = status.get(account);
-      if (current) setMessage(current);
+      setDelivery(status.get(account) ?? '');
     }, 1000);
     return () => window.clearInterval(timer);
   }, [account]);
+
   useEffect(() => {
     let active = true;
     setReady(false);
     setConfig(defaults);
     setMessage('');
-    void load(account)
-      .then((value) => {
-        if (active) {
-          setConfig(value);
-          setReady(/^\d+$/.test(account));
-        }
-      })
-      .catch(() => {
-        if (active) setMessage('Falha ao carregar configurações');
-      });
-    return () => {
-      active = false;
-    };
+    setDelivery('');
+    setChannels([]);
+    setConnection('Não verificada');
+    void load(account).then((value) => {
+      if (!active) return;
+      setConfig(value);
+      setReady(/^\d+$/.test(account));
+    }).catch(() => {
+      if (active) setMessage('Falha ao carregar configurações');
+    });
+    return () => { active = false; };
   }, [account]);
-  const change = <K extends keyof Config>(key: K, value: Config[K]) =>
+
+  const change = <K extends keyof Config>(key: K, value: Config[K]) => {
     setConfig((old) => ({ ...old, [key]: value }));
+    if (key === 'url' || key === 'token') {
+      setConnection('Não verificada');
+      setChannels([]);
+    }
+  };
+  const run = async (save: boolean) => {
+    if (busy || !ready) return;
+    setBusy(true);
+    setMessage('');
+    try {
+      if (account !== accountId()) throw Error('Conta alterada');
+      if (!save || config.enabled) {
+        const response = await request(config, '/channels');
+        if (account !== accountId()) throw Error('Conta alterada');
+        const value = response as { channels?: unknown; data?: unknown };
+        const rows = Array.isArray(response) ? response :
+          Array.isArray(value.channels) ? value.channels :
+          Array.isArray(value.data) ? value.data : [];
+        setChannels(rows.flatMap((row) => {
+          if (typeof row === 'string') return [{ id: row, name: row }];
+          if (!row || typeof row !== 'object') return [];
+          const id = row.id ?? row.channel ?? row.chat_id ?? row.key;
+          if (typeof id !== 'string' && typeof id !== 'number') return [];
+          return [{ id: String(id), name: String(row.name ?? row.title ?? row.label ?? id) }];
+        }));
+        setConnection('Conectado');
+      }
+      if (save) {
+        await GM_setValue('relay:config:' + account, JSON.stringify(config));
+        setMessage('Configurações salvas');
+      }
+    } catch (error) {
+      setConnection('Falha na conexão');
+      setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field = 'xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent';
+  const button = 'native-action xthree:min-h-11 xthree:font-semibold';
+
   return (
-    <div style={{ border: '1px solid #71767b55', borderRadius: 16, padding: 12, margin: '12px 0' }}>
-      <strong>Relay · Mídias</strong>
-      <small>Envie mídias ao Telegram. Independente do Mosaico.</small>
-      {(['enabled', 'retweet', 'bookmark', 'like'] as const).map((key) => (
-        <label key={key}>
-          <span>
-            {
-              { enabled: 'Ativar Relay', retweet: 'Retweets', bookmark: 'Salvos', like: 'Likes' }[
-                key
-              ]
-            }
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={config[key]}
-            onChange={(e) => change(key, e.target.checked)}
-          />
-        </label>
-      ))}
-      {(['url', 'token', 'channel'] as const).map((key) => (
-        <label key={key} style={{ display: 'block' }}>
-          <span>
-            {{ url: 'URL HTTPS', token: 'Token Relay', channel: 'Canal (opcional)' }[key]}
-          </span>
-          <input
-            style={{
-              display: 'block',
-              width: '100%',
-              color: 'inherit',
-              background: 'transparent',
-              border: '1px solid #71767b66',
-              padding: 8,
-            }}
-            type={key === 'token' ? 'password' : 'text'}
-            value={config[key]}
-            onChange={(e) => change(key, e.target.value)}
-          />
-        </label>
-      ))}
-      <button
-        disabled={!ready}
-        onClick={() => {
-          void (async () => {
-            if (account !== accountId()) throw Error('Conta alterada');
-            if (config.enabled) {
-              endpoint(config, '/channels');
-              if (!config.token.trim()) throw Error('Token necessário');
-            }
-            await GM_setValue('relay:config:' + account, JSON.stringify(config));
-            status.delete(account);
-            setMessage('Configurações salvas');
-          })().catch((error) => setMessage(String(error)));
-        }}
-      >
-        Salvar
-      </button>
-      <button
-        disabled={!ready}
-        onClick={() => {
-          status.delete(account);
-          void request(config, '/channels')
-            .then(() => setMessage('Conexão autenticada'))
-            .catch((error) => setMessage(String(error)));
-        }}
-      >
-        Testar conexão
-      </button>
-      <small role="status">{message}</small>
-    </div>
+    <section className="xthree:flex xthree:flex-col xthree:gap-4">
+      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+        <h3>Relay</h3>
+        <small>Envie mídias ao Telegram automaticamente.</small>
+        <p role="status" className="xthree:text-sm">
+          {connection === 'Conectado' ? '●' : '○'} {connection}
+        </p>
+      </div>
+      <FeatureToggle title="Ativar Relay" description="Enviar mídias de ações confirmadas" checked={config.enabled} onChange={(value) => change('enabled', value)} />
+      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+        <h3>Conexão</h3>
+        <input aria-label="URL do Relay" type="url" className={field} value={config.url} onChange={(e) => change('url', e.target.value)} placeholder={defaults.url} />
+        <input aria-label="Token Relay" type="password" autoComplete="off" className={field} value={config.token} onChange={(e) => change('token', e.target.value)} placeholder="Credencial privada" />
+        <button className={button} disabled={!ready || busy || !config.token.trim()} onClick={() => void run(false)}>{busy ? 'Aguarde…' : 'Verificar conexão'}</button>
+        <small>Canal de destino</small>
+        {channels.length ? (
+          <select aria-label="Canal de destino" className={field} value={config.channel} onChange={(e) => change('channel', e.target.value)}>
+            <option value="">Canal padrão</option>
+            {config.channel && !channels.some((c) => c.id === config.channel) && <option value={config.channel}>{config.channel}</option>}
+            {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        ) : (
+          <input aria-label="Canal de destino" className={field} value={config.channel} onChange={(e) => change('channel', e.target.value)} placeholder="Canal padrão" />
+        )}
+      </div>
+      <h3>Enviar mídia ao</h3>
+      <FeatureToggle title="Curtir" description="Likes confirmados" checked={config.like} onChange={(value) => change('like', value)} />
+      <FeatureToggle title="Repostar" description="Retweets confirmados" checked={config.retweet} onChange={(value) => change('retweet', value)} />
+      <FeatureToggle title="Salvar" description="Bookmarks confirmados" checked={config.bookmark} onChange={(value) => change('bookmark', value)} />
+      <button className={button} disabled={!ready || busy} onClick={() => void run(true)}>Salvar configurações</button>
+      {message && <small role="status">{message}</small>}
+      <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
+        <strong>Atividade</strong>
+        <p role="status">{delivery || 'Nenhum envio nesta sessão'}</p>
+      </div>
+    </section>
   );
 }
