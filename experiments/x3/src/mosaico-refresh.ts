@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { accountId, read, save } from './list-cache';
 import { mosaicoRequest } from './mosaico-client';
 
@@ -41,9 +42,18 @@ export async function uploadSnapshot(
       },
     };
     const data = pending.snapshot;
-    const request = <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown) => {
+    const request = async <T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown) => {
       if (account !== accountId()) throw Error('Conta alterada');
-      return mosaicoRequest<T>(account, method, path, body);
+      const started = performance.now();
+      debug('mosaico-upload', 'attempt', method + ' ' + path, 'Lista ' + data.listId);
+      try {
+        const result = await mosaicoRequest<T>(account, method, path, body);
+        debug('mosaico-upload', 'ok', method + ' ' + path, 'Lista ' + data.listId + ' · ' + Math.round(performance.now() - started) + 'ms');
+        return result;
+      } catch (error) {
+        debug('mosaico-upload', 'error', method + ' ' + path, String(error));
+        throw error;
+      }
     };
     await save(key, pending, account);
     await request('PUT', '/lists/' + data.listId, {
@@ -84,6 +94,9 @@ export async function uploadSnapshot(
       if (state.page_count !== total) throw Error('Staging incompleto');
       await request('POST', path + '/complete');
     }
+    const confirmed = await request<Refresh>('GET', path);
+    if (confirmed.status !== 'complete') throw Error('Servidor não confirmou conclusão');
+    debug('mosaico-upload', 'ok', 'snapshot confirmado', data.listId + ' · ' + data.members.length + ' membros · ' + confirmed.page_count + ' páginas');
     await save(key, null, account);
     progress(data.members.length, data.members.length);
   });
