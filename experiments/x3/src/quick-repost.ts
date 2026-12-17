@@ -40,6 +40,8 @@ export function installQuickRepost() {
     const repost = button.matches(X_SELECTORS.repost);
     const controller = new AbortController();
     pending.set(id, controller);
+    button.querySelector('[data-x3-repost-error]')?.remove();
+    button.removeAttribute('title');
     button.setAttribute('aria-busy', 'true');
     void setRepost(id, repost, AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
       .then(() => {
@@ -60,7 +62,16 @@ export function installQuickRepost() {
       })
       .catch((error: unknown) => {
         debug('repost', 'error', id, String(error));
-        window.alert('Não foi possível confirmar a operação. Atualize o tweet antes de repetir.');
+        const message = 'Repost não confirmado. Atualize o tweet antes de repetir.';
+        button.setAttribute('title', message);
+        const badge = document.createElement('span');
+        badge.dataset.x3RepostError = 'true';
+        badge.setAttribute('role', 'status');
+        badge.setAttribute('aria-label', message);
+        badge.textContent = '!';
+        badge.style.cssText = 'display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:999px;background:#f4212e;color:white;font-size:11px;font-weight:700;pointer-events:none';
+        button.append(badge);
+        window.setTimeout(() => badge.remove(), 15000);
       })
       .finally(() => {
         pending.delete(id);
