@@ -98,7 +98,10 @@ export async function runMosaicoSync(ids?: string[]) {
         await persist({
           current: null,
           failures: (state.failures ?? 0) + 1,
-          retryAt: Date.now() + Math.min(3600000, 60000 * 2 ** Math.min(state.failures ?? 0, 6)) + Math.random() * 15000,
+          retryAt:
+            Date.now() +
+            Math.min(3600000, 60000 * 2 ** Math.min(state.failures ?? 0, 6)) +
+            Math.random() * 15000,
           error: error instanceof Error ? error.message : 'Falha de sincronização',
         });
         throw error;
@@ -117,7 +120,8 @@ export function installMosaicoAutoSync() {
       const preferences = await readSyncPreferences(account);
       const state = await readSyncState(account);
       if (
-        preferences.enabled && Date.now() >= (state.retryAt ?? 0) &&
+        preferences.enabled &&
+        Date.now() >= (state.retryAt ?? 0) &&
         (state.pending.length ||
           Date.now() - (state.lastSuccess ?? 0) >= preferences.intervalMinutes * 60000)
       )

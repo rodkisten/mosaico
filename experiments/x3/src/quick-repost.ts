@@ -23,10 +23,15 @@ export function installQuickRepost() {
       );
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
     const article = button.closest(X_SELECTORS.tweet);
-    const links = Array.from(article?.querySelectorAll<HTMLAnchorElement>(X_SELECTORS.tweetPermalink) ?? []);
-    const ids = new Set(links.filter((link) => link.closest(X_SELECTORS.tweet) === article)
-      .map((link) => link.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/)?.[1])
-      .filter(Boolean));
+    const links = Array.from(
+      article?.querySelectorAll<HTMLAnchorElement>(X_SELECTORS.tweetPermalink) ?? [],
+    );
+    const ids = new Set(
+      links
+        .filter((link) => link.closest(X_SELECTORS.tweet) === article)
+        .map((link) => link.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/)?.[1])
+        .filter(Boolean),
+    );
     const id = ids.size === 1 ? [...ids][0] : undefined;
     if (!id) return;
     event.preventDefault();
@@ -45,7 +50,10 @@ export function installQuickRepost() {
         const count = label.match(/^(\d+) reposts?\./)?.[1];
         if (count !== undefined) {
           const next = Math.max(0, Number(count) + (repost ? 1 : -1));
-          button.setAttribute('aria-label', next + ' reposts. ' + (repost ? 'Repostado' : 'Repost'));
+          button.setAttribute(
+            'aria-label',
+            next + ' reposts. ' + (repost ? 'Repostado' : 'Repost'),
+          );
         } else {
           button.setAttribute('aria-label', repost ? 'Desfazer repost' : 'Repostar');
         }

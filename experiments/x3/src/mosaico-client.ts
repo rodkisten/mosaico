@@ -11,7 +11,12 @@ declare function GM_xmlhttpRequest(options: {
   anonymous: boolean;
   timeout: number;
   redirect: 'error';
-  onload: (response: { status: number; responseText: string; finalUrl?: string; responseHeaders?: string }) => void;
+  onload: (response: {
+    status: number;
+    responseText: string;
+    finalUrl?: string;
+    responseHeaders?: string;
+  }) => void;
   onerror: () => void;
   ontimeout: () => void;
 }): unknown;
@@ -77,7 +82,12 @@ async function mosaicoRequestDirect<T>(
         }
         if (response.status === 429) {
           const retry = response.responseHeaders?.match(/^retry-after:\s*(.+)$/im)?.[1]?.trim();
-          const delay = retry && /^\d+$/.test(retry) ? Number(retry) * 1000 : retry ? Date.parse(retry) - Date.now() : 0;
+          const delay =
+            retry && /^\d+$/.test(retry)
+              ? Number(retry) * 1000
+              : retry
+                ? Date.parse(retry) - Date.now()
+                : 0;
           deferMutations(Date.now() + Math.max(300000, Number.isFinite(delay) ? delay : 0));
         }
         if (response.status < 200 || response.status >= 300) {

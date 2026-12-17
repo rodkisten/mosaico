@@ -331,7 +331,9 @@ export async function addMember(listId: string, userId: string, signal: AbortSig
   if (typeof obj(obj(result.data).list_member_add_v4).__typename !== 'string')
     throw Error('Inclusão não confirmada; verifique antes de repetir');
   emitSocialAction({ action: 'add-to-list', listId, userId });
-  void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
+  void import('./mosaico-coordinator')
+    .then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId))
+    .catch(() => {});
 }
 
 export async function resolveUser(handle: string, signal: AbortSignal) {
@@ -495,7 +497,9 @@ export async function removeMember(listId: string, userId: string, signal: Abort
   if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string')
     throw Error('Remoção não confirmada');
   emitSocialAction({ action: 'remove-from-list', listId, userId });
-  void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
+  void import('./mosaico-coordinator')
+    .then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId))
+    .catch(() => {});
 }
 
 export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {

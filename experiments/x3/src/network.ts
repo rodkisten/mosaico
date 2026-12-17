@@ -1,6 +1,11 @@
 import { emitSocialAction, type SocialAction } from './social-events';
 
-type CapturedAction = { action: Extract<SocialAction, { tweetId: string }>['action']; id: string; account: string; field: string };
+type CapturedAction = {
+  action: Extract<SocialAction, { tweetId: string }>['action'];
+  id: string;
+  account: string;
+  field: string;
+};
 const socialOperations: Record<string, [CapturedAction['action'], string]> = {
   CreateRetweet: ['retweet', 'create_retweet'],
   DeleteRetweet: ['unretweet', 'unretweet'],
@@ -11,10 +16,18 @@ const socialOperations: Record<string, [CapturedAction['action'], string]> = {
   UnfavoriteTweet: ['unlike', 'unfavorite_tweet'],
 };
 
-function captureSocialAction(raw: string, method: string, body: unknown): CapturedAction | undefined {
+function captureSocialAction(
+  raw: string,
+  method: string,
+  body: unknown,
+): CapturedAction | undefined {
   try {
     const url = new URL(raw, location.href);
-    if (!['x.com', 'twitter.com', 'api.x.com', 'api.twitter.com'].includes(url.hostname) || method.toUpperCase() !== 'POST') return;
+    if (
+      !['x.com', 'twitter.com', 'api.x.com', 'api.twitter.com'].includes(url.hostname) ||
+      method.toUpperCase() !== 'POST'
+    )
+      return;
     const name = url.pathname.match(/\/graphql\/[\w-]+\/(\w+)\/?$/)?.[1];
     const contract = name && socialOperations[name];
     if (!contract) return;
@@ -23,12 +36,15 @@ function captureSocialAction(raw: string, method: string, body: unknown): Captur
     const account = accountId();
     if (typeof id !== 'string' || !/^\d+$/.test(id) || !/^\d+$/.test(account)) return;
     return { action: contract[0], field: contract[1], id, account };
-  } catch { return; }
+  } catch {
+    return;
+  }
 }
 
 function confirmSocialAction(event: CapturedAction, response: unknown) {
   const value = response as { errors?: unknown[]; data?: Record<string, unknown> } | null;
-  if (!value || value.errors?.length || !value.data?.[event.field] || event.account !== accountId()) return;
+  if (!value || value.errors?.length || !value.data?.[event.field] || event.account !== accountId())
+    return;
   emitSocialAction({ action: event.action, tweetId: event.id });
 }
 
@@ -395,15 +411,22 @@ export function installNetwork() {
           const method = init?.method ?? req?.method ?? 'GET';
           const row = begin(url, method, 'fetch', init?.body);
           const action = captureSocialAction(url, method, init?.body);
-          const actionPromise = !action && req && !init?.body
-            ? req.clone().text().then((body) => captureSocialAction(url, method, body)).catch(() => undefined)
-            : Promise.resolve(action);
-          void result.then(async (res) => {
-            if (!res.ok) return;
-            const copy = res.clone();
-            const candidate = await actionPromise;
-            if (candidate) confirmSocialAction(candidate, await copy.json());
-          }).catch(() => {});
+          const actionPromise =
+            !action && req && !init?.body
+              ? req
+                  .clone()
+                  .text()
+                  .then((body) => captureSocialAction(url, method, body))
+                  .catch(() => undefined)
+              : Promise.resolve(action);
+          void result
+            .then(async (res) => {
+              if (!res.ok) return;
+              const copy = res.clone();
+              const candidate = await actionPromise;
+              if (candidate) confirmSocialAction(candidate, await copy.json());
+            })
+            .catch(() => {});
 
           void result
             .then(
@@ -456,12 +479,20 @@ export function installNetwork() {
         const p = pending.get(this);
         const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
         const action = p ? captureSocialAction(p.url, p.method, body) : undefined;
-        if (action) this.addEventListener('load', () => {
-          try {
-            if (this.status >= 200 && this.status < 300)
-              confirmSocialAction(action, this.responseType === 'json' ? this.response : JSON.parse(this.responseText));
-          } catch {}
-        }, { once: true });
+        if (action)
+          this.addEventListener(
+            'load',
+            () => {
+              try {
+                if (this.status >= 200 && this.status < 300)
+                  confirmSocialAction(
+                    action,
+                    this.responseType === 'json' ? this.response : JSON.parse(this.responseText),
+                  );
+              } catch {}
+            },
+            { once: true },
+          );
         if (row)
           this.addEventListener(
             'loadend',

@@ -6,8 +6,10 @@ export const X_SELECTORS = {
   profileActions: '[data-testid="userActions"]',
   profileFollow: '[data-testid$="-follow"], [data-testid$="-unfollow"]',
   profileDescription: '[data-testid="UserDescription"]',
-  repost: '[data-testid="retweet"], button.x-engagement-button[aria-label$=". Repost"][aria-pressed="false"]',
-  undoRepost: '[data-testid="unretweet"], button.x-engagement-button[aria-label$=". Repostado"][aria-pressed="true"]',
+  repost:
+    '[data-testid="retweet"], button.x-engagement-button[aria-label$=". Repost"][aria-pressed="false"]',
+  undoRepost:
+    '[data-testid="unretweet"], button.x-engagement-button[aria-label$=". Repostado"][aria-pressed="true"]',
   confirmRepost: '[data-testid="retweetConfirm"]',
   confirmUndoRepost: '[data-testid="unretweetConfirm"]',
   like: '[data-testid="like"]',
