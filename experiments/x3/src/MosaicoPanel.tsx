@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountId, type List } from './list-cache';
 import { mosaicoListCatalog } from './list-api';
@@ -57,6 +57,7 @@ export function MosaicoPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const queryClient = useQueryClient();
+  const lastRemoteRefresh = useRef<number | null>(null);
   const syncKey = ['mosaico-sync-state', account];
   const { data: state } = useQuery({
     queryKey: syncKey,
@@ -110,6 +111,21 @@ export function MosaicoPanel() {
       window.removeEventListener(syncEvent, listener);
     };
   }, [account]);
+  useEffect(() => {
+    if (!account || !connected || !state?.lastSuccess || state.lastSuccess === lastRemoteRefresh.current) return;
+    const timestamp = state.lastSuccess;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void mosaicoPages<RemoteList>(account, '/lists').then((items) => {
+        if (cancelled || account !== accountId()) return;
+        setRemote(items);
+        lastRemoteRefresh.current = timestamp;
+      }).catch((error) => {
+        if (!cancelled) setMessage('Atualização do catálogo remoto: ' + String(error));
+      });
+    }, 500);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [account, connected, state?.lastSuccess]);
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
