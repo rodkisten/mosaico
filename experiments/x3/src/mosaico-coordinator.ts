@@ -1,5 +1,5 @@
 import { accountId, read, save } from './list-cache';
-import { relayLists } from './list-api';
+import { mosaicoListCatalog } from './list-api';
 import { hasMosaicoCredential, validateMosaicoCredential } from './mosaico-client';
 import { syncMosaicoList } from './mosaico-sync';
 
@@ -58,9 +58,9 @@ export async function runMosaicoSync(ids?: string[]) {
       try {
         await validateMosaicoCredential(account);
         const signal = AbortSignal.timeout(1800000);
-        const catalog = await relayLists(signal);
+        const catalog = await mosaicoListCatalog(signal);
         if (account !== accountId()) throw Error('Conta alterada');
-        const requested = ids ?? catalog.filter((l) => l.ownerId || l.ownerHandle).map((l) => l.id);
+        const requested = ids ?? catalog.map((l) => l.id);
         const pending = [...new Set([...state.pending, ...requested])];
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
         await persist({ pending, error: null });
