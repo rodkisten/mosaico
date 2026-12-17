@@ -10,47 +10,53 @@ export async function syncMosaicoList(
   catalog?: Awaited<ReturnType<typeof mosaicoListCatalog>>,
 ) {
   const id = crypto.randomUUID();
-  const trace = (status: string, detail: string) => debug('mosaico-trace', status, id, listId + ' · ' + detail);
+  const trace = (status: string, detail: string) =>
+    debug('mosaico-trace', status, id, listId + ' · ' + detail);
   trace('queued', 'Iniciando sincronização');
   try {
-  const account = accountId();
-  if (!account) throw Error('Sessão indisponível');
-  trace('attempt', 'Resolver catálogo');
-  const lists = catalog ?? (await mosaicoListCatalog(signal));
-  const list = lists.find((l) => l.id === listId);
-  if (!list) throw Error('Lista ausente no catálogo: ' + listId);
-  const ownerId =
-    list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
-  if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
-  debug('mosaico-sync', 'attempt', 'capturar membros', listId + ' · proprietário confirmado');
-  trace('attempt', 'Capturar membros');
-  const members = await fetchMembers(listId, signal);
-  debug('mosaico-sync', 'ok', 'captura completa', listId + ' · ' + members.length + ' membros');
-  trace('ok', members.length + ' membros capturados');
-  signal.throwIfAborted();
-  if (account !== accountId()) throw Error('Conta alterada');
-  debug('mosaico-sync', 'attempt', 'upload snapshot', listId + ' · ' + members.length + ' membros');
-  await uploadSnapshot(
-    account,
-    {
-      listId,
-      name: list.name,
-      ownerId,
-      members: members.map((m) => {
-        if (!m.userId) throw Error('Membro sem identidade numérica');
-        return { id: m.userId, username: m.handle, name: m.name, avatarUrl: m.avatar };
-      }),
-    },
-    progress,
-    trace,
-  );
-  debug(
-    'mosaico-sync',
-    'ok',
-    'sincronização confirmada',
-    listId + ' · ' + members.length + ' membros',
-  );
-  trace('complete', 'Sincronização concluída');
+    const account = accountId();
+    if (!account) throw Error('Sessão indisponível');
+    trace('attempt', 'Resolver catálogo');
+    const lists = catalog ?? (await mosaicoListCatalog(signal));
+    const list = lists.find((l) => l.id === listId);
+    if (!list) throw Error('Lista ausente no catálogo: ' + listId);
+    const ownerId =
+      list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
+    if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
+    debug('mosaico-sync', 'attempt', 'capturar membros', listId + ' · proprietário confirmado');
+    trace('attempt', 'Capturar membros');
+    const members = await fetchMembers(listId, signal);
+    debug('mosaico-sync', 'ok', 'captura completa', listId + ' · ' + members.length + ' membros');
+    trace('ok', members.length + ' membros capturados');
+    signal.throwIfAborted();
+    if (account !== accountId()) throw Error('Conta alterada');
+    debug(
+      'mosaico-sync',
+      'attempt',
+      'upload snapshot',
+      listId + ' · ' + members.length + ' membros',
+    );
+    await uploadSnapshot(
+      account,
+      {
+        listId,
+        name: list.name,
+        ownerId,
+        members: members.map((m) => {
+          if (!m.userId) throw Error('Membro sem identidade numérica');
+          return { id: m.userId, username: m.handle, name: m.name, avatarUrl: m.avatar };
+        }),
+      },
+      progress,
+      trace,
+    );
+    debug(
+      'mosaico-sync',
+      'ok',
+      'sincronização confirmada',
+      listId + ' · ' + members.length + ' membros',
+    );
+    trace('complete', 'Sincronização concluída');
   } catch (error) {
     trace(signal.aborted ? 'cancelled' : 'error', String(error));
     throw error;

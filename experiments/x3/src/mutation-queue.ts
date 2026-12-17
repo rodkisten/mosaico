@@ -38,10 +38,20 @@ export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): 
     signal.throwIfAborted();
     if (owner !== accountId()) throw Error('Conta alterada');
     try {
-      debug('mutation', 'attempt', trace, 'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms');
+      debug(
+        'mutation',
+        'attempt',
+        trace,
+        'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms',
+      );
       const started = performance.now();
       const result = await run();
-      debug('mutation', 'ok', trace, 'Resposta validada em ' + Math.round(performance.now() - started) + 'ms');
+      debug(
+        'mutation',
+        'ok',
+        trace,
+        'Resposta validada em ' + Math.round(performance.now() - started) + 'ms',
+      );
       failures = 0;
       return result;
     } catch (error) {
