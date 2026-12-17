@@ -2,3 +2,4 @@ export * from "./parser.js";
 export * from "./ast.js";
 export * from "./compiler.js";
 export * from "./local-rules.js";
+export { tokenize } from "./lexer.js";
