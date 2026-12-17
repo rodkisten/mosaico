@@ -513,8 +513,13 @@ export async function profileListSlots(
   return listSlotsById(userId, viewerId, signal);
 }
 
-async function listSlotsById(userId: string, viewerId: string, signal: AbortSignal): Promise<{ lists: List[]; memberships: List[] }> {
-  if (!/^\d+$/.test(userId) || !/^\d+$/.test(viewerId)) throw Error('Identidade numérica obrigatória');
+async function listSlotsById(
+  userId: string,
+  viewerId: string,
+  signal: AbortSignal,
+): Promise<{ lists: List[]; memberships: List[] }> {
+  if (!/^\d+$/.test(userId) || !/^\d+$/.test(viewerId))
+    throw Error('Identidade numérica obrigatória');
   const found = new Map<string, List>();
   const memberships = new Map<string, List>();
   const seen = new Set<string>();

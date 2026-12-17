@@ -17,78 +17,93 @@ function wait(ms: number, signal: AbortSignal) {
 }
 
 function createQueue(scope: 'x' | 'mosaico') {
-let tail: Promise<unknown> = Promise.resolve();
-let nextAt = 0;
-let failures = 0;
+  let tail: Promise<unknown> = Promise.resolve();
+  let nextAt = 0;
+  let failures = 0;
 
-function deferMutations(until: number) {
-  nextAt = Math.max(nextAt, until);
-}
+  function deferMutations(until: number) {
+    nextAt = Math.max(nextAt, until);
+  }
 
-function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): Promise<T> {
-  const owner = accountId();
-  const trace = crypto.randomUUID();
-  const queuedAt = performance.now();
-  debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', 'queued', trace, 'Aguardando fila');
-  const execute = async () => {
-    signal.throwIfAborted();
-    if (!owner || owner !== accountId()) throw Error('Conta alterada');
-    const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500);
-    debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', 'waiting', trace, 'Delay + cooldown: ' + delay + 'ms');
-    await wait(delay, signal);
-    signal.throwIfAborted();
-    if (owner !== accountId()) throw Error('Conta alterada');
-    try {
+  function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): Promise<T> {
+    const owner = accountId();
+    const trace = crypto.randomUUID();
+    const queuedAt = performance.now();
+    debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', 'queued', trace, 'Aguardando fila');
+    const execute = async () => {
+      signal.throwIfAborted();
+      if (!owner || owner !== accountId()) throw Error('Conta alterada');
+      const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500);
       debug(
-        'mutation',
-        'attempt',
+        scope === 'x' ? 'mutation' : 'mosaico-mutation',
+        'waiting',
         trace,
-        'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms',
+        'Delay + cooldown: ' + delay + 'ms',
       );
-      const started = performance.now();
-      const result = await run();
-      debug(
-        'mutation',
-        'ok',
-        trace,
-        'Resposta validada em ' + Math.round(performance.now() - started) + 'ms',
-      );
-      failures = 0;
-      return result;
-    } catch (error) {
-      if (!signal.aborted) failures = Math.min(failures + 1, 6);
-      throw error;
-    } finally {
-      deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
-    }
-  };
-  const coordinated = async () => {
-    if (!navigator.locks) return execute();
-    return navigator.locks.request('x3-mutations:' + (scope === 'x' ? '' : scope + ':') + owner, { signal }, async () => {
-      const key = 'x3:mutation-next:' + (scope === 'x' ? '' : scope + ':') + owner;
+      await wait(delay, signal);
+      signal.throwIfAborted();
+      if (owner !== accountId()) throw Error('Conta alterada');
       try {
-        deferMutations(Number(localStorage.getItem(key)) || 0);
-      } catch {}
-      try {
-        return await execute();
+        debug(
+          'mutation',
+          'attempt',
+          trace,
+          'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms',
+        );
+        const started = performance.now();
+        const result = await run();
+        debug(
+          'mutation',
+          'ok',
+          trace,
+          'Resposta validada em ' + Math.round(performance.now() - started) + 'ms',
+        );
+        failures = 0;
+        return result;
+      } catch (error) {
+        if (!signal.aborted) failures = Math.min(failures + 1, 6);
+        throw error;
       } finally {
-        try {
-          localStorage.setItem(key, String(nextAt));
-        } catch {}
+        deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
       }
+    };
+    const coordinated = async () => {
+      if (!navigator.locks) return execute();
+      return navigator.locks.request(
+        'x3-mutations:' + (scope === 'x' ? '' : scope + ':') + owner,
+        { signal },
+        async () => {
+          const key = 'x3:mutation-next:' + (scope === 'x' ? '' : scope + ':') + owner;
+          try {
+            deferMutations(Number(localStorage.getItem(key)) || 0);
+          } catch {}
+          try {
+            return await execute();
+          } finally {
+            try {
+              localStorage.setItem(key, String(nextAt));
+            } catch {}
+          }
+        },
+      );
+    };
+    const job = tail.then(coordinated, coordinated);
+    tail = job.catch(() => {});
+    return job.catch((error) => {
+      debug(
+        scope === 'x' ? 'mutation' : 'mosaico-mutation',
+        signal.aborted ? 'cancelled' : 'error',
+        trace,
+        String(error),
+      );
+      throw error;
     });
-  };
-  const job = tail.then(coordinated, coordinated);
-  tail = job.catch(() => {});
-  return job.catch((error) => {
-    debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', signal.aborted ? 'cancelled' : 'error', trace, String(error));
-    throw error;
-  });
-}
+  }
 
   return { enqueueMutation, deferMutations };
 }
 const x = createQueue('x');
 const mosaico = createQueue('mosaico');
 export const { enqueueMutation, deferMutations } = x;
-export const { enqueueMutation: enqueueMosaicoMutation, deferMutations: deferMosaicoMutations } = mosaico;
+export const { enqueueMutation: enqueueMosaicoMutation, deferMutations: deferMosaicoMutations } =
+  mosaico;

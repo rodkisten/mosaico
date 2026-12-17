@@ -54,10 +54,12 @@ const locks = new Map<string, Promise<void>>();
 const active = new Set<string>();
 const configWrites = new Map<string, Promise<void>>();
 function persistConfig(account: string, patch: Partial<Config>) {
-  const next = (configWrites.get(account) ?? Promise.resolve()).catch(() => {}).then(async () => {
-    const current = await load(account);
-    await GM_setValue('relay:config:' + account, JSON.stringify({ ...current, ...patch }));
-  });
+  const next = (configWrites.get(account) ?? Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      const current = await load(account);
+      await GM_setValue('relay:config:' + account, JSON.stringify({ ...current, ...patch }));
+    });
   configWrites.set(account, next);
   return next;
 }
@@ -370,11 +372,17 @@ export function RelayPanel() {
 
   const change = <K extends keyof Config>(key: K, value: Config[K]) => {
     setConfig((old) => ({ ...old, [key]: value }));
-    if (ready && account === accountId() && ['enabled', 'like', 'retweet', 'bookmark', 'channel'].includes(key)) {
-      void persistConfig(account, { [key]: value }).then(() => {
-        setMessage('Preferência salva automaticamente');
-        void drain(account);
-      }).catch(() => setMessage('Falha ao salvar preferência; tente novamente'));
+    if (
+      ready &&
+      account === accountId() &&
+      ['enabled', 'like', 'retweet', 'bookmark', 'channel'].includes(key)
+    ) {
+      void persistConfig(account, { [key]: value })
+        .then(() => {
+          setMessage('Preferência salva automaticamente');
+          void drain(account);
+        })
+        .catch(() => setMessage('Falha ao salvar preferência; tente novamente'));
     }
     if (key === 'url' || key === 'token') {
       setConnection('Não verificada');
