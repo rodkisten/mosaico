@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listRequest } from "./list-request";
@@ -7,25 +8,23 @@ import { diagnosticSpans, tokenize } from "../../../packages/x-query/src/index.j
 type List = { id: string; name: string; member_count: number };
 
 export function useSearchLists() {
-  const [lists, setLists] = useState<List[]>([]);
-  const [status, setStatus] = useState("loading");
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    let active = true;
-    setStatus("loading");
-    listRequest({ data: { action: "lists" } })
-      .then((data) => {
-        if (!active) return;
-        if (!Array.isArray(data)) throw new Error("Invalid lists");
-        setLists(data as List[]);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (active) setStatus("error");
-      });
-    return () => { active = false; };
-  }, [revision]);
-  return { lists, status, retry: () => setRevision((n) => n + 1) };
+  const query = useQuery({
+    queryKey: ["mosaico", "lists"],
+    queryFn: async () => {
+      const data = await listRequest({ data: { action: "lists" } });
+      if (!Array.isArray(data)) throw new Error("Invalid lists");
+      return data as List[];
+    },
+    staleTime: 60_000,
+    gcTime: 300_000,
+    retry: 2,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+  });
+  return {
+    lists: query.data ?? [],
+    status: query.isError ? "error" : query.isPending ? "loading" : "ready",
+    retry: () => void query.refetch(),
+  };
 }
 
 export function ListPicker({
