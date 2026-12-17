@@ -128,10 +128,14 @@ function App({ initial }: { initial: Settings }) {
         }}
       />
       <NativeSearch enabled={search} />
-      <ProfileLists enabled={profileLists} native={profileNative} open={(h) => {
-        setHandle(h);
-        if (!dialog.current?.open) dialog.current?.showModal();
-      }} />
+      <ProfileLists
+        enabled={profileLists}
+        native={profileNative}
+        open={(h) => {
+          setHandle(h);
+          if (!dialog.current?.open) dialog.current?.showModal();
+        }}
+      />
       <button
         className="launch"
         aria-label={update.latest ? 'X3 settings · atualização disponível' : 'X3 settings'}
