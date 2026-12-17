@@ -79,6 +79,7 @@ export function ListPanel({
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
+  const [draftScope, setDraftScope] = useState('');
   async function refresh(id?: string) {
     if (lock.current) return;
     lock.current = true;
@@ -128,6 +129,7 @@ export function ListPanel({
       lock.current ||
       !target ||
       !chosen.length ||
+      draftScope !== scope ||
       target === selected ||
       !verified.some((l) => l.id === target)
     )
@@ -234,6 +236,26 @@ export function ListPanel({
   const { listId: selected } = useShellRoute();
   const setSelected = (listId: string) => navigateShell({ tab: 'lists', listId });
   const [error, setError] = useState('');
+  const draftAccount = accountId();
+  const draftKey = 'member-selection:' + selected;
+  const scope = draftAccount + ':' + draftKey;
+  useEffect(() => {
+    let active = true;
+    setDraftScope('');
+    setChosen([]);
+    if (draftAccount && selected) {
+      void read<string[]>(draftKey, [], draftAccount).then((ids) => {
+        if (!active || draftAccount !== accountId()) return;
+        setChosen(ids.filter((id) => /^\d+$/.test(id)));
+        setDraftScope(scope);
+      }).catch((error) => { if (active) setError(String(error)); });
+    }
+    return () => { active = false; };
+  }, [scope, draftAccount, draftKey, selected]);
+  useEffect(() => {
+    if (!selected || draftScope !== scope || draftAccount !== accountId()) return;
+    void save(draftKey, chosen, draftAccount).catch((error) => setError(String(error)));
+  }, [chosen, draftScope, scope, draftAccount, draftKey, selected]);
   useEffect(() => {
     if (!capture || !autoSync) return;
     let active = true;
@@ -371,7 +393,6 @@ export function ListPanel({
             disabled={busy}
             onClick={() => {
               setSelected('');
-              setChosen([]);
               setTarget('');
               setError('');
             }}
@@ -405,7 +426,7 @@ export function ListPanel({
           />
           {copyEnabled && (
             <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
-              <button disabled={busy} onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
+              <button disabled={busy || draftScope !== scope} onClick={() => setChosen([...new Set([...chosen, ...ids])])}>
                 Selecionar visíveis
               </button>
               <button disabled={busy} onClick={() => setChosen([])}>
@@ -589,7 +610,6 @@ export function ListPanel({
                       setSelected(l.id);
 
                       setQuery('');
-                      setChosen([]);
                       setTarget('');
                       setError('');
                       setCopyStatus('');
