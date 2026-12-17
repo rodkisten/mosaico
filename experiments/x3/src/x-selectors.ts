@@ -1,5 +1,15 @@
+// Modern DOM markers independently adapted from X Plus compatibility reference:
+// https://github.com/NemoKing1210/x-plus/blob/main/src/core/compat/profiles/modern.js
 export const X_SELECTORS = {
-  primaryColumn: '[data-testid="primaryColumn"]',
+  modernMarker: '[data-engagement-action], [data-slot^="xds-"], header[data-page-header]',
+  quoteFrame: '[data-slot="embedded-tweet-frame"], [data-testid="quoteTweet"]',
+  postAvatar: '[data-post-avatar]',
+  pageHeader: 'header[data-page-header]',
+  userCell: '[data-testid="UserCell"], [data-who-to-follow]',
+  postText: '[data-testid="tweetText"], [dir="auto"].whitespace-pre-wrap',
+  engagement: '[data-engagement-action]',
+  timelineCell: 'li[data-index], [data-testid="cellInnerDiv"]',
+  primaryColumn: '[data-testid="primaryColumn"], main:not(:has([data-testid="primaryColumn"]))',
   tweet: 'article, [role="article"], [data-testid="tweet"]',
   tweetPermalink: 'a[href*="/status/"]',
   profileName: '[data-testid="UserName"]',
@@ -14,5 +24,5 @@ export const X_SELECTORS = {
   confirmUndoRepost: '[data-testid="unretweetConfirm"]',
   like: '[data-testid="like"]',
   unlike: '[data-testid="unlike"]',
-  menu: '[role="menu"], [data-testid="Dropdown"]',
+  menu: '[role="menu"], [data-testid="Dropdown"], [data-slot="xds-menu-content"]',
 } as const;
