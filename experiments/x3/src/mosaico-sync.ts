@@ -6,10 +6,11 @@ export async function syncMosaicoList(
   listId: string,
   progress: (done: number, total: number) => void,
   signal: AbortSignal,
+  catalog?: Awaited<ReturnType<typeof relayLists>>,
 ) {
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
-  const lists = await relayLists(signal);
+  const lists = catalog ?? await relayLists(signal);
   const list = lists.find((l) => l.id === listId);
   if (!list?.ownerId) throw Error('Proprietário numérico não confirmado');
   const members = await fetchMembers(listId, signal);
