@@ -347,6 +347,7 @@ function mountApp() {
     const css = document.createElement('style');
     css.textContent =
       tailwind +
+      `\n[data-x3-portal='quick-add']{display:inline-flex!important;align-items:center;flex:0 0 auto;vertical-align:middle;color:inherit}[data-x3-portal='quick-add']>span{display:inline-flex;align-items:center;gap:4px}[data-x3-portal='quick-add'] button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid #71767b66;border-radius:50%;background:transparent;color:inherit;cursor:pointer;flex-shrink:0}[data-x3-portal='quick-add'] button:hover{background:#71767b22}[data-x3-portal='quick-add'] button:focus-visible{outline:2px solid #1d9bf0;outline-offset:2px}[data-x3-portal='quick-add'] button:disabled{opacity:.5}[data-x3-portal='quick-add'] svg{display:block;width:20px;height:20px;flex:none}\n` +
       '\n' +
       '@scope (#x3-root) {' +
       debugCss +

@@ -84,7 +84,29 @@ function Actions({
               });
           }}
         >
-          {mutation.isPending ? '…' : mutation.isError ? '!' : mutation.data ? '✓' : '＋'}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d={
+                mutation.isPending
+                  ? 'M5 12h2m4 0h2m4 0h2'
+                  : mutation.isError
+                    ? 'M12 5v9m0 4v1'
+                    : mutation.data
+                      ? 'm5 12 4 4L19 6'
+                      : 'M12 5v14M5 12h14'
+              }
+            />
+          </svg>
         </button>
       )}
     </span>
