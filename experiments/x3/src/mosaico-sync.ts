@@ -1,5 +1,5 @@
 import { accountId } from './list-cache';
-import { relayLists, fetchMembers } from './list-api';
+import { relayLists, fetchMembers, resolveUser } from './list-api';
 import { uploadSnapshot } from './mosaico-refresh';
 
 export async function syncMosaicoList(
@@ -12,7 +12,9 @@ export async function syncMosaicoList(
   if (!account) throw Error('Sessão indisponível');
   const lists = catalog ?? (await relayLists(signal));
   const list = lists.find((l) => l.id === listId);
-  if (!list?.ownerId) throw Error('Proprietário numérico não confirmado');
+  if (!list) throw Error('Lista ausente no catálogo: ' + listId);
+  const ownerId = list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
+  if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
   const members = await fetchMembers(listId, signal);
   signal.throwIfAborted();
   if (account !== accountId()) throw Error('Conta alterada');
@@ -21,7 +23,7 @@ export async function syncMosaicoList(
     {
       listId,
       name: list.name,
-      ownerId: list.ownerId,
+      ownerId,
       members: members.map((m) => {
         if (!m.userId) throw Error('Membro sem identidade numérica');
         return { id: m.userId, username: m.handle, name: m.name, avatarUrl: m.avatar };
