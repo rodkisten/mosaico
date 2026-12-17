@@ -24,7 +24,7 @@ const now = () => Date.now();
 lists.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   const token = c.env.LISTS_API_TOKEN;
-  if (!token || token.length < 32) return c.json({ error: "UNAVAILABLE" }, 503);
+  if (!token) return c.json({ error: "UNAVAILABLE" }, 503);
   const hash = async (s: string) =>
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
   const a = await hash(c.req.header("Authorization") ?? "");
