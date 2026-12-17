@@ -1,10 +1,6 @@
 import { debug } from './debug';
 import { accountId } from './list-cache';
 
-let tail: Promise<unknown> = Promise.resolve();
-let nextAt = 0;
-let failures = 0;
-
 function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     signal.throwIfAborted();
@@ -20,20 +16,25 @@ function wait(ms: number, signal: AbortSignal) {
   });
 }
 
-export function deferMutations(until: number) {
+function createQueue(scope: 'x' | 'mosaico') {
+let tail: Promise<unknown> = Promise.resolve();
+let nextAt = 0;
+let failures = 0;
+
+function deferMutations(until: number) {
   nextAt = Math.max(nextAt, until);
 }
 
-export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): Promise<T> {
+function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): Promise<T> {
   const owner = accountId();
   const trace = crypto.randomUUID();
   const queuedAt = performance.now();
-  debug('mutation', 'queued', trace, 'Aguardando fila');
+  debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', 'queued', trace, 'Aguardando fila');
   const execute = async () => {
     signal.throwIfAborted();
     if (!owner || owner !== accountId()) throw Error('Conta alterada');
     const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500);
-    debug('mutation', 'waiting', trace, 'Delay + cooldown: ' + delay + 'ms');
+    debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', 'waiting', trace, 'Delay + cooldown: ' + delay + 'ms');
     await wait(delay, signal);
     signal.throwIfAborted();
     if (owner !== accountId()) throw Error('Conta alterada');
@@ -63,8 +64,8 @@ export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): 
   };
   const coordinated = async () => {
     if (!navigator.locks) return execute();
-    return navigator.locks.request('x3-mutations:' + owner, { signal }, async () => {
-      const key = 'x3:mutation-next:' + owner;
+    return navigator.locks.request('x3-mutations:' + (scope === 'x' ? '' : scope + ':') + owner, { signal }, async () => {
+      const key = 'x3:mutation-next:' + (scope === 'x' ? '' : scope + ':') + owner;
       try {
         deferMutations(Number(localStorage.getItem(key)) || 0);
       } catch {}
@@ -80,7 +81,14 @@ export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): 
   const job = tail.then(coordinated, coordinated);
   tail = job.catch(() => {});
   return job.catch((error) => {
-    debug('mutation', signal.aborted ? 'cancelled' : 'error', trace, String(error));
+    debug(scope === 'x' ? 'mutation' : 'mosaico-mutation', signal.aborted ? 'cancelled' : 'error', trace, String(error));
     throw error;
   });
 }
+
+  return { enqueueMutation, deferMutations };
+}
+const x = createQueue('x');
+const mosaico = createQueue('mosaico');
+export const { enqueueMutation, deferMutations } = x;
+export const { enqueueMutation: enqueueMosaicoMutation, deferMutations: deferMosaicoMutations } = mosaico;
