@@ -45,7 +45,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   );
   const traces = new Map<string, Row[]>();
   for (const e of visible) {
-    if (e.feature !== 'mutation') continue;
+    if (e.feature !== 'mutation' && e.feature !== 'mosaico-trace') continue;
     const group = traces.get(e.query) ?? [];
     group.push(e);
     traces.set(e.query, group);
@@ -170,7 +170,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
             return (
               <details key={id} className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3">
                 <summary className="xthree:cursor-pointer">
-                  <strong>Mutação · {latest.status}</strong>
+                  <strong>{latest.feature === 'mosaico-trace' ? 'Mosaico' : 'Mutação'} · {latest.status}</strong>
                   <small className="xthree:block xthree:opacity-60">{id.slice(0, 8)} · {events.length} etapas</small>
                   <small className="xthree:block xthree:break-all">{latest.detail}</small>
                 </summary>
@@ -187,7 +187,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
               </details>
             );
           })}
-          {visible.filter((e) => e.feature !== 'mutation').map((e, i) => (
+          {visible.filter((e) => e.feature !== 'mutation' && e.feature !== 'mosaico-trace').map((e, i) => (
               <details
                 key={e.time + e.feature + e.query + i}
                 className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
