@@ -1,4 +1,4 @@
-import { RelayPanel } from './relay-media';
+import { RelayPanel, installRelayMedia } from './relay-media';
 import { useUpdateStatus, UpdatePanel } from './updates';
 import { installMosaicoAutoSync } from './mosaico-coordinator';
 import { MosaicoPanel } from './MosaicoPanel';
@@ -354,6 +354,7 @@ function App({ initial }: { initial: Settings }) {
     </>
   );
 }
+installRelayMedia();
 installNetwork();
 function mountApp() {
   if (!document.getElementById('x3-root')) {

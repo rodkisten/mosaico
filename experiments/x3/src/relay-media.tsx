@@ -1,3 +1,4 @@
+import { subscribeSocialActions } from './social-events';
 import { useEffect, useState } from 'react';
 import { accountId } from './list-cache';
 
@@ -12,13 +13,7 @@ declare function GM_xmlhttpRequest(options: {
 
 type Action = 'retweet' | 'bookmark' | 'like';
 type Config = { enabled: boolean; url: string; token: string; channel: string; retweet: boolean; bookmark: boolean; like: boolean };
-type Event = { action: Action; id: string; account: string; field: string };
 const defaults: Config = { enabled: false, url: '', token: '', channel: '', retweet: false, bookmark: false, like: false };
-const operations: Record<string, [Action, string]> = {
-  CreateRetweet: ['retweet', 'create_retweet'],
-  CreateBookmark: ['bookmark', 'tweet_bookmark_put'],
-  FavoriteTweet: ['like', 'favorite_tweet'],
-};
 const pending = new Set<string>();
 const status = new Map<string, string>();
 async function load(account: string): Promise<Config> {
@@ -50,24 +45,16 @@ function request(config: Config, path: string, body?: unknown): Promise<unknown>
     ontimeout: () => reject(Error('Tempo limite')),
   }));
 }
-export function captureRelayAction(raw: string, method: string, body: unknown): Event | undefined {
-  try {
-    const url = new URL(raw, location.href);
-    if (!['x.com', 'twitter.com', 'api.x.com', 'api.twitter.com'].includes(url.hostname) || method.toUpperCase() !== 'POST') return;
-    const operation = url.pathname.match(/\/graphql\/[\w-]+\/(\w+)\/?$/)?.[1];
-    const contract = operation && operations[operation];
-    if (!contract || typeof body !== 'string') return;
-    const variables = JSON.parse(body).variables;
-    const id = variables?.tweet_id ?? variables?.tweetId;
+export function installRelayMedia() {
+  return subscribeSocialActions((event) => {
+    if (!('tweetId' in event) || !['retweet', 'bookmark', 'like'].includes(event.action)) return;
     const account = accountId();
-    if (typeof id !== 'string' || !/^\d+$/.test(id) || !/^\d+$/.test(account)) return;
-    return { action: contract[0], field: contract[1], id, account };
-  } catch { return; }
+    if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) return;
+    deliver({ action: event.action as Action, id: event.tweetId, account, url: event.url });
+  });
 }
-export function confirmRelayAction(event: Event, response: unknown) {
-  const value = response as { errors?: unknown[]; data?: Record<string, unknown> } | null;
-  if (!value || value.errors?.length || !value.data?.[event.field]) return;
-  if (event.account !== accountId()) return;
+
+function deliver(event: { action: Action; id: string; account: string; url: string }) {
   const key = event.account + ':' + event.id + ':' + event.action;
   if (pending.has(key)) return;
   pending.add(key);
@@ -76,7 +63,7 @@ export function confirmRelayAction(event: Event, response: unknown) {
     if (!config.enabled || !config[event.action] || event.account !== accountId()) return;
     status.set(event.account, 'Enviando mídia…');
     await request(config, '/resolve-and-send', {
-      url: 'https://x.com/i/status/' + event.id,
+      url: event.url,
       force: false, includeThumbnail: false,
       ...(config.channel.trim() ? { channel: config.channel.trim() } : {}),
       metadata: { source: 'x3', action: event.action },
