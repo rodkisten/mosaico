@@ -1,16 +1,16 @@
 import { accountId } from './list-cache';
-import { relayLists, fetchMembers, resolveUser } from './list-api';
+import { mosaicoListCatalog, fetchMembers, resolveUser } from './list-api';
 import { uploadSnapshot } from './mosaico-refresh';
 
 export async function syncMosaicoList(
   listId: string,
   progress: (done: number, total: number) => void,
   signal: AbortSignal,
-  catalog?: Awaited<ReturnType<typeof relayLists>>,
+  catalog?: Awaited<ReturnType<typeof mosaicoListCatalog>>,
 ) {
   const account = accountId();
   if (!account) throw Error('Sessão indisponível');
-  const lists = catalog ?? (await relayLists(signal));
+  const lists = catalog ?? (await mosaicoListCatalog(signal));
   const list = lists.find((l) => l.id === listId);
   if (!list) throw Error('Lista ausente no catálogo: ' + listId);
   const ownerId =
