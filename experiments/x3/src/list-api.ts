@@ -329,6 +329,7 @@ export async function addMember(listId: string, userId: string, signal: AbortSig
   const result = await request('ListMemberAdd', { listId, userId }, signal, true);
   if (typeof obj(obj(result.data).list_member_add_v4).__typename !== 'string')
     throw Error('Inclusão não confirmada; verifique antes de repetir');
+  void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
 }
 
 export async function resolveUser(handle: string, signal: AbortSignal) {
@@ -490,6 +491,7 @@ export async function removeMember(listId: string, userId: string, signal: Abort
   const result = await request('setListMembershipRemoveMutation', { listId, userId }, signal, true);
   if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string')
     throw Error('Remoção não confirmada');
+  void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
 }
 
 export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
