@@ -502,11 +502,12 @@ export async function removeMember(listId: string, userId: string, signal: Abort
     .catch(() => {});
 }
 
-export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
+export async function profileListSlots(handle: string, signal: AbortSignal): Promise<{ lists: List[]; memberships: List[] }> {
   const viewerId = accountId();
   if (!viewerId) throw Error('Sessão indisponível');
   const userId = await resolveUser(handle, signal);
   const found = new Map<string, List>();
+  const memberships = new Map<string, List>();
   const seen = new Set<string>();
   let cursor: string | null = null;
   for (let page = 0; page < 40; page++) {
@@ -526,17 +527,19 @@ export async function profileMemberships(handle: string, signal: AbortSignal): P
     for (const item of slice.items) {
       const list = obj(obj(item).list);
       if (
-        list.is_member === true &&
+        typeof list.is_member === 'boolean' &&
         typeof list.rest_id === 'string' &&
         /^\d+$/.test(list.rest_id) &&
         typeof list.name === 'string'
       ) {
-        found.set(list.rest_id, {
+        const row: List = {
           id: list.rest_id,
           name: list.name,
           ownerId: viewerId,
           ownership: 'owned',
-        });
+        };
+        found.set(row.id, row);
+        if (list.is_member) memberships.set(row.id, row);
       }
     }
     const info = obj(slice.slice_info);
@@ -544,11 +547,17 @@ export async function profileMemberships(handle: string, signal: AbortSignal): P
     if (typeof next !== 'string' || !next) {
       if (info.has_next_page === true || info.hasNextPage === true)
         throw Error('Paginação não confirmada');
-      return [...found.values()];
+      signal.throwIfAborted();
+      if (viewerId !== accountId()) throw Error('Conta alterada');
+      return { lists: [...found.values()], memberships: [...memberships.values()] };
     }
     if (seen.has(next)) throw Error('Cursor repetido');
     seen.add(next);
     cursor = next;
   }
   throw Error('Limite de páginas atingido');
+}
+
+export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
+  return (await profileListSlots(handle, signal)).memberships;
 }
