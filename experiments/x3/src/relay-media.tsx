@@ -2,6 +2,7 @@ import { subscribeSocialActions } from './social-events';
 import { useEffect, useState } from 'react';
 import { FeatureToggle } from './ListPanel';
 import { accountId } from './list-cache';
+import { debug } from './debug';
 
 declare function GM_getValue(key: string, fallback: string): string | Promise<string>;
 declare function GM_setValue(key: string, value: string): void | Promise<void>;
@@ -51,6 +52,15 @@ type Delivery = {
 };
 const locks = new Map<string, Promise<void>>();
 const active = new Set<string>();
+const configWrites = new Map<string, Promise<void>>();
+function persistConfig(account: string, patch: Partial<Config>) {
+  const next = (configWrites.get(account) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const current = await load(account);
+    await GM_setValue('relay:config:' + account, JSON.stringify({ ...current, ...patch }));
+  });
+  configWrites.set(account, next);
+  return next;
+}
 const queueKey = (account: string) => 'relay:queue:' + account;
 async function readQueue(account: string): Promise<Delivery[]> {
   return JSON.parse(await GM_getValue(queueKey(account), '[]'));
@@ -210,6 +220,7 @@ export function installRelayMedia() {
 
 function deliver(event: { action: Action; id: string; account: string; url: string }) {
   void (async () => {
+    await configWrites.get(event.account);
     const config = await load(event.account);
     if (!config.enabled || !config[event.action] || event.account !== accountId()) {
       status.set(
@@ -241,6 +252,8 @@ function deliver(event: { action: Action; id: string; account: string; url: stri
           ],
     );
     status.set(event.account, 'Mídia adicionada à fila');
+    debug('relay', 'queued', event.action, event.url);
+    void drain(event.account);
   })().catch(() => status.set(event.account, 'Falha ao persistir fila local'));
 }
 async function drain(account: string) {
@@ -268,6 +281,7 @@ async function drain(account: string) {
       return;
     }
     status.set(account, 'Enviando mídia…');
+    debug('relay', 'attempt', row.action, row.url);
     try {
       await request(config, '/resolve-and-send', {
         url: row.url,
@@ -284,6 +298,7 @@ async function drain(account: string) {
         ),
       );
       status.set(account, 'Último envio confirmado');
+      debug('relay', 'ok', row.action, row.url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await mutateQueue(account, (rows) =>
@@ -302,6 +317,7 @@ async function drain(account: string) {
         ),
       );
       status.set(account, 'Entrega adiada · ' + message);
+      debug('relay', 'error', row.action, message);
     }
   } catch {
     status.set(account, 'Falha ao acessar fila local');
@@ -354,6 +370,12 @@ export function RelayPanel() {
 
   const change = <K extends keyof Config>(key: K, value: Config[K]) => {
     setConfig((old) => ({ ...old, [key]: value }));
+    if (ready && account === accountId() && ['enabled', 'like', 'retweet', 'bookmark', 'channel'].includes(key)) {
+      void persistConfig(account, { [key]: value }).then(() => {
+        setMessage('Preferência salva automaticamente');
+        void drain(account);
+      }).catch(() => setMessage('Falha ao salvar preferência; tente novamente'));
+    }
     if (key === 'url' || key === 'token') {
       setConnection('Não verificada');
       setChannels([]);
@@ -388,7 +410,7 @@ export function RelayPanel() {
         setConnection('Conectado');
       }
       if (save) {
-        await GM_setValue('relay:config:' + account, JSON.stringify(config));
+        await persistConfig(account, config);
         setMessage(
           'Configurações salvas · ' + (config.enabled ? 'Relay ativo' : 'Relay desativado'),
         );
