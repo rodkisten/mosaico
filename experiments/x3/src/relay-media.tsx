@@ -122,6 +122,7 @@ export function RelayBadge() {
   ) : null;
 }
 const status = new Map<string, string>();
+let lastCapture = 'Nenhuma ação social recebida nesta sessão';
 async function load(account: string): Promise<Config> {
   if (!/^\d+$/.test(account)) return defaults;
   const saved = JSON.parse(await GM_getValue('relay:config:' + account, '{}'));
@@ -193,7 +194,11 @@ export function installRelayMedia() {
   const unsubscribe = subscribeSocialActions((event) => {
     if (!('tweetId' in event) || !['retweet', 'bookmark', 'like'].includes(event.action)) return;
     const account = accountId();
-    if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) return;
+    lastCapture = event.action + ' · ' + event.tweetId;
+    if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) {
+      status.set(account, 'Evento recebido, mas conta ou tweet não identificado');
+      return;
+    }
     deliver({ action: event.action as Action, id: event.tweetId, account, url: event.url });
   });
   return () => {
@@ -206,7 +211,10 @@ export function installRelayMedia() {
 function deliver(event: { action: Action; id: string; account: string; url: string }) {
   void (async () => {
     const config = await load(event.account);
-    if (!config.enabled || !config[event.action] || event.account !== accountId()) return;
+    if (!config.enabled || !config[event.action] || event.account !== accountId()) {
+      status.set(event.account, !config.enabled ? 'Evento recebido · Relay desativado nas configurações salvas' : !config[event.action] ? 'Evento recebido · gatilho ' + event.action + ' desativado' : 'Evento recebido · conta alterada');
+      return;
+    }
     const id = event.id + ':' + event.action + ':' + config.channel;
     await mutateQueue(event.account, (rows) =>
       rows.some((row) => row.id === id && !row.sentAt)
@@ -300,6 +308,7 @@ export function RelayPanel() {
   const [config, setConfig] = useState(defaults);
   const [message, setMessage] = useState('');
   const [delivery, setDelivery] = useState('');
+  const [capture, setCapture] = useState(lastCapture);
   const [connection, setConnection] = useState('Não verificada');
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [ready, setReady] = useState(false);
@@ -309,6 +318,7 @@ export function RelayPanel() {
     const timer = window.setInterval(() => {
       setAccount(accountId());
       setDelivery(status.get(account) ?? '');
+      setCapture(lastCapture);
     }, 1000);
     return () => window.clearInterval(timer);
   }, [account]);
@@ -348,7 +358,7 @@ export function RelayPanel() {
     setMessage('');
     try {
       if (account !== accountId()) throw Error('Conta alterada');
-      if (!save || config.enabled) {
+      if (!save) {
         const response = await request(config, '/channels');
         if (account !== accountId()) throw Error('Conta alterada');
         const value = response as { channels?: unknown; data?: unknown };
@@ -372,7 +382,8 @@ export function RelayPanel() {
       }
       if (save) {
         await GM_setValue('relay:config:' + account, JSON.stringify(config));
-        setMessage('Configurações salvas');
+        setMessage('Configurações salvas · ' + (config.enabled ? 'Relay ativo' : 'Relay desativado'));
+        void drain(account);
       }
     } catch (error) {
       setConnection('Falha na conexão');
@@ -526,6 +537,8 @@ export function RelayPanel() {
         ))}
       <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <strong>Atividade</strong>
+        <p>Última ação capturada: {capture}</p>
+        {!ready && <p>Conta X não identificada ou configurações ainda não carregadas.</p>}
         <p role="status">{delivery || 'Nenhum envio nesta sessão'}</p>
       </div>
     </section>
