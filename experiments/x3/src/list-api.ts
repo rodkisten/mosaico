@@ -1,3 +1,4 @@
+import { emitSocialAction } from './social-events';
 import { enqueueMutation, deferMutations } from './mutation-queue';
 import { profileHandle } from './profile-resolver';
 import { parseRelayUsers } from './relay-users';
@@ -329,6 +330,7 @@ export async function addMember(listId: string, userId: string, signal: AbortSig
   const result = await request('ListMemberAdd', { listId, userId }, signal, true);
   if (typeof obj(obj(result.data).list_member_add_v4).__typename !== 'string')
     throw Error('Inclusão não confirmada; verifique antes de repetir');
+  emitSocialAction({ action: 'add-to-list', listId, userId });
   void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
 }
 
@@ -484,6 +486,7 @@ export async function setRepost(tweetId: string, repost: boolean, signal: AbortS
   );
   const payload = obj(result.data)[repost ? 'create_retweet' : 'unretweet'];
   if (!payload || typeof payload !== 'object') throw Error('Repost não confirmado');
+  emitSocialAction({ action: repost ? 'retweet' : 'unretweet', tweetId });
 }
 
 export async function removeMember(listId: string, userId: string, signal: AbortSignal) {
@@ -491,6 +494,7 @@ export async function removeMember(listId: string, userId: string, signal: Abort
   const result = await request('setListMembershipRemoveMutation', { listId, userId }, signal, true);
   if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string')
     throw Error('Remoção não confirmada');
+  emitSocialAction({ action: 'remove-from-list', listId, userId });
   void import('./mosaico-coordinator').then(({ enqueueMosaicoList }) => enqueueMosaicoList(listId)).catch(() => {});
 }
 
