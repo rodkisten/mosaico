@@ -1,3 +1,4 @@
+import { X_SELECTORS } from './x-selectors';
 import { scan } from './debug';
 import { postTargets } from './x-layout';
 export function quickAddTargets() {
@@ -24,6 +25,7 @@ export function quickAddTargets() {
       'main button[aria-label^="Seguir "]',
       'main a[href$="/followers"]',
       'main a[href$="/following"]',
+      'main header[data-page-header]',
     ];
     for (const selector of selectors) {
       const anchor = scan(document, 'profile-add', selector).find(
@@ -39,7 +41,7 @@ export function quickAddTargets() {
       }
     }
   }
-  for (const cell of document.querySelectorAll('[data-testid="UserCell"]')) {
+  for (const cell of document.querySelectorAll(X_SELECTORS.userCell)) {
     const link = cell.querySelector<HTMLAnchorElement>('a[href^="/"]');
     const handle = link?.pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/?$/)?.[1];
     if (handle) mount(cell, handle);
