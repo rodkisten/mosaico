@@ -4,7 +4,7 @@ import { accountId, read, save, type List } from './list-cache';
 import { frecency } from './frecency';
 import { rememberMembership } from './profile-lists';
 import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
-import { ownedLists, resolveUser, addMember, removeMember, profileMemberships } from './list-api';
+import { resolveUser, addMember, removeMember, profileListSlots } from './list-api';
 
 export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: () => void }) {
   const [lists, setLists] = useState<List[]>([]);
@@ -63,8 +63,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         const cached = await read<List[]>('confirmed-owned-lists', [], account).catch(() => []);
         if (c.signal.aborted || account !== accountId()) return;
         setLists(cached);
-        const own = await ownedLists(signal);
-        const memberships = await profileMemberships(handle, signal);
+        const { lists: own, memberships } = await profileListSlots(handle, signal);
+        if (!own.length && cached.length) throw Error('Consulta retornou zero listas; cache preservado');
         if (c.signal.aborted || account !== accountId()) return;
         setExisting(memberships.map((list) => list.id));
         await save('confirmed-owned-lists', own, account).catch(() => {});
@@ -122,7 +122,10 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       setStatus('Verificando destinos…');
 
-      const own = await ownedLists(signal);
+      const { lists: own, memberships } = await profileListSlots(handle, signal);
+      const current = new Set(memberships.map((list) => list.id));
+      if (targets.some((id) => removing ? !current.has(id) : current.has(id)))
+        throw Error('Pertencimento alterado. Atualize o painel antes de repetir.');
 
       if (targets.some((id) => !own.some((l) => l.id === id)))
         throw Error('Destino não confirmado');
@@ -205,9 +208,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         </button>
       </div>
 
-      {last && !completed.includes(last.id) && (
+      {last && !existing.includes(last.id) && !completed.includes(last.id) && (
         <button
-          disabled={busy}
+          disabled={busy || loadFailed}
           onClick={() => void submit([last.id])}
           className="xthree:flex xthree:flex-col xthree:gap-1 xthree:rounded-2xl xthree:border xthree:border-[#1d9bf0]/30 xthree:bg-[#1d9bf0]/10 xthree:p-4 xthree:text-left xthree:disabled:opacity-50"
         >
@@ -311,7 +314,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       <button
         className="xthree:sticky xthree:bottom-0 xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:font-bold xthree:text-white xthree:disabled:opacity-50"
-        disabled={busy || !selected.some((id) => !existing.includes(id))}
+        disabled={busy || loadFailed || !selected.some((id) => !existing.includes(id))}
         onClick={() => void submit()}
       >
         {busy
