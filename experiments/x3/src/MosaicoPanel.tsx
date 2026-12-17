@@ -26,6 +26,25 @@ import {
   type SyncPreferences,
 } from './mosaico-coordinator';
 import { FeatureToggle } from './ListPanel';
+import { snapshot } from './debug';
+
+function ListTrace({ id }: { id: string }) {
+  const [events, setEvents] = useState(snapshot);
+  useEffect(() => {
+    const timer = window.setInterval(() => setEvents(snapshot()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const matching = events.filter((e) => e.feature === 'mosaico-trace' && e.detail.startsWith(id + ' · '));
+  const latest = matching[0];
+  const trace = latest ? matching.filter((e) => e.query === latest.query).reverse() : [];
+  return <details className="xthree:mt-2 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-2">
+    <summary className="xthree:cursor-pointer xthree:text-sm">Diagnóstico · {latest?.status ?? 'Sem trace nesta sessão'}</summary>
+    {latest && <small className="xthree:opacity-60">Trace {latest.query.slice(0, 8)}</small>}
+    <ol className="xthree:mt-2 xthree:space-y-2 xthree:border-l xthree:border-current/20 xthree:pl-3">
+      {trace.map((e, i) => <li key={i} className="xthree:break-all"><strong className={e.status === 'error' ? 'xthree:text-red-500' : ''}>{e.status}</strong><small className="xthree:block">{e.detail.slice(id.length + 3)}</small><small className="xthree:opacity-60">{new Date(e.time).toLocaleTimeString()}</small></li>)}
+    </ol>
+  </details>;
+}
 
 type RemoteList = {
   id: string;
