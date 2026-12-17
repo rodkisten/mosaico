@@ -45,6 +45,7 @@ const metadata =
 // @grant GM_setValue
 // @grant GM_xmlhttpRequest
 // @connect dev.mosaico.migos.club
+// @connect *
 // @connect raw.githubusercontent.com
 // @run-at document-start
 // @updateURL ${metaUrl}

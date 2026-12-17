@@ -1,3 +1,4 @@
+import { captureRelayAction, confirmRelayAction } from './relay-media';
 import { observeOperation, flushRegistry } from './graphql-registry';
 import { responseShape, inspectResponse } from './network-shape';
 import { restoreNetwork, persistNetwork } from './network-storage';
@@ -360,6 +361,16 @@ export function installNetwork() {
           const url = req?.url ?? String(input);
           const method = init?.method ?? req?.method ?? 'GET';
           const row = begin(url, method, 'fetch', init?.body);
+          const action = captureRelayAction(url, method, init?.body);
+          const actionPromise = !action && req && !init?.body
+            ? req.clone().text().then((body) => captureRelayAction(url, method, body)).catch(() => undefined)
+            : Promise.resolve(action);
+          void result.then(async (res) => {
+            if (!res.ok) return;
+            const copy = res.clone();
+            const candidate = await actionPromise;
+            if (candidate) confirmRelayAction(candidate, await copy.json());
+          }).catch(() => {});
 
           void result
             .then(
@@ -411,6 +422,13 @@ export function installNetwork() {
         hookXHR++;
         const p = pending.get(this);
         const row = p ? begin(p.url, p.method, 'xhr', body) : undefined;
+        const action = p ? captureRelayAction(p.url, p.method, body) : undefined;
+        if (action) this.addEventListener('load', () => {
+          try {
+            if (this.status >= 200 && this.status < 300)
+              confirmRelayAction(action, this.responseType === 'json' ? this.response : JSON.parse(this.responseText));
+          } catch {}
+        }, { once: true });
         if (row)
           this.addEventListener(
             'loadend',

@@ -1,3 +1,4 @@
+import { RelayPanel } from './relay-media';
 import { useUpdateStatus, UpdatePanel } from './updates';
 import { installMosaicoAutoSync } from './mosaico-coordinator';
 import { MosaicoPanel } from './MosaicoPanel';
@@ -227,6 +228,7 @@ function App({ initial }: { initial: Settings }) {
                 </Tabs.Content>
                 <Tabs.Content value="settings" forceMount hidden={tab !== 'settings'}>
                   <UpdatePanel status={update} />
+                  <RelayPanel />
                   <FeatureToggle
                     title="Ocultar anúncios"
                     description="Ocultar publicações patrocinadas identificadas pelo X"
