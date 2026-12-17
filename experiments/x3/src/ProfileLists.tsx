@@ -5,7 +5,7 @@ import { profileMemberships } from './list-api';
 import { NativePortal, useNativeLocation } from './native-portal';
 import { timelineUrl } from './timeline';
 
-export function ProfileLists({ enabled, native }: { enabled: boolean; native: boolean }) {
+export function ProfileLists({ enabled, native, open }: { enabled: boolean; native: boolean; open: (handle: string) => void }) {
   const url = useNativeLocation();
   const handle = url
     .split('?')[0]
@@ -56,7 +56,7 @@ export function ProfileLists({ enabled, native }: { enabled: boolean; native: bo
         aria-label="Nas minhas listas"
         className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2"
       >
-        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">Nas minhas listas · {isFetching ? 'Atualizando…' : data.length}</div>
+        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">Nas minhas listas · {isFetching ? 'Atualizando…' : data.length} {handle && <button type="button" className="xthree:ml-2 xthree:text-[#1d9bf0]" onClick={() => open(handle)}>Gerenciar listas</button>}</div>
         {isError && <button type="button" onClick={() => void refetch()}>Falha ao consultar · Tentar novamente</button>}
         {!isFetching && !isError && !data.length && <small>Nenhuma lista própria</small>}
         {data.map((row) => (
