@@ -68,9 +68,13 @@ export async function runMosaicoSync(ids?: string[]) {
           if (account !== accountId()) throw Error('Conta alterada');
           const id = state.pending[0];
           await persist({ current: id, done: 0, total: 0 });
+          let latestProgress = { done: 0, total: 0 };
+          let progressWrites = Promise.resolve();
           await syncMosaicoList(
             id,
             (done, total) => {
+              latestProgress = { done, total };
+              progressWrites = progressWrites.then(() => persist(latestProgress)).catch(() => {});
               window.dispatchEvent(
                 new CustomEvent(syncEvent, {
                   detail: { account, state: { ...state, done, total } },
@@ -80,7 +84,9 @@ export async function runMosaicoSync(ids?: string[]) {
             signal,
             catalog,
           );
+          await progressWrites;
           await persist({
+            ...latestProgress,
             pending: state.pending.slice(1),
             current: null,
             lastSuccess: Date.now(),
