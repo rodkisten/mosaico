@@ -16,11 +16,12 @@ export function installQuickRepost() {
     if (!event.isTrusted) return;
     stopPending?.();
 
-    const button = event.composedPath().find(
-      (element): element is HTMLElement =>
-        element instanceof HTMLElement &&
-        element.matches('[data-testid="retweet"]'),
-    );
+    const button = event
+      .composedPath()
+      .find(
+        (element): element is HTMLElement =>
+          element instanceof HTMLElement && element.matches('[data-testid="retweet"]'),
+      );
 
     if (
       !button ||
@@ -29,11 +30,10 @@ export function installQuickRepost() {
       event.shiftKey ||
       event.ctrlKey ||
       event.metaKey
-    ) return;
+    )
+      return;
 
-    const existing = new Set(
-      [...document.querySelectorAll<HTMLElement>(selector)].filter(visible),
-    );
+    const existing = new Set([...document.querySelectorAll<HTMLElement>(selector)].filter(visible));
     if (existing.size) return;
 
     const route = location.href;
@@ -57,8 +57,9 @@ export function installQuickRepost() {
         return;
       }
 
-      const matches = [...document.querySelectorAll<HTMLElement>(selector)]
-        .filter((element) => !existing.has(element) && visible(element));
+      const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
+        (element) => !existing.has(element) && visible(element),
+      );
 
       if (matches.length !== 1) return;
       const target = matches[0];
@@ -76,8 +77,14 @@ export function installQuickRepost() {
       subtree: true,
       attributes: true,
       attributeFilter: [
-        'class', 'style', 'hidden', 'aria-hidden', 'aria-disabled',
-        'role', 'data-testid', 'inert',
+        'class',
+        'style',
+        'hidden',
+        'aria-hidden',
+        'aria-disabled',
+        'role',
+        'data-testid',
+        'inert',
       ],
     });
     timer = window.setTimeout(stop, 5000);
