@@ -19,6 +19,11 @@ export async function configureMosaico(account: string, token: string) {
   await GM_setValue('mosaico:token:' + account, token.trim());
 }
 
+export async function hasMosaicoCredential(account: string): Promise<boolean> {
+  if (!/^\d+$/.test(account)) return false;
+  return Boolean(await GM_getValue('mosaico:token:' + account, ''));
+}
+
 export async function mosaicoRequest<T>(
   account: string,
   method: 'GET' | 'POST' | 'PUT',

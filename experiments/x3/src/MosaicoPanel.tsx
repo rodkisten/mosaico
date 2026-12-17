@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useState, useRef } from 'react';
 import { accountId } from './list-cache';
-import { configureMosaico, mosaicoRequest } from './mosaico-client';
+import { configureMosaico, hasMosaicoCredential, mosaicoRequest } from './mosaico-client';
 import { syncMosaicoList } from './mosaico-sync';
 import { executeMosaicoCopy } from './mosaico-operations';
 import { exportMosaicoBackup, stageMosaicoBackup } from './mosaico-backup';
@@ -15,9 +15,15 @@ export function MosaicoPanel() {
   const account = accountId();
   const client = useQueryClient();
   const key = ['mosaico', account] as const;
+  const credential = useQuery({
+    queryKey: ['mosaico-credential', account],
+    queryFn: () => hasMosaicoCredential(account),
+    enabled: Boolean(account),
+  });
   const query = useQuery({
     queryKey: key,
-    enabled: false,
+    enabled: credential.data === true,
+    retry: false,
     queryFn: async () => {
       const [lists, operations] = await Promise.all([
         mosaicoRequest<RemoteList[]>(account, 'GET', '/lists'),
@@ -66,6 +72,9 @@ export function MosaicoPanel() {
   return (
     <div>
       <h3>Mosaico</h3>
+      <p role="status">{credential.isPending ? 'Verificando sessão…' : credential.data ? 'Credencial configurada' : 'Configure sua credencial'}</p>
+      {query.isFetching && <p role="status">Carregando listas e operações…</p>}
+      {query.error && <p role="alert">{query.error.message}</p>
       <label>
         Credencial privada
         <input ref={secret} type="password" autoComplete="off" />
@@ -77,8 +86,10 @@ export function MosaicoPanel() {
           void run(async () => {
             const token = secret.current?.value ?? '';
             if (secret.current) secret.current.value = '';
-            await configureMosaico(accountId(), token);
-            if (token) await refresh();
+            if (account !== accountId()) throw Error('Conta alterada');
+            await configureMosaico(account, token);
+            client.setQueryData(['mosaico-credential', account], Boolean(token.trim()));
+            if (token.trim()) await refresh();
             else {
               client.removeQueries({ queryKey: key, exact: true });
             }
