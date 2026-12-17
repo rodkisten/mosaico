@@ -21,7 +21,23 @@ export function ListManager({query}:{query:string}) {
     } catch {setStatus("Não foi possível carregar os dados.");}
     finally {setBusy(false);}
   }
-  useEffect(()=>{void load();},[]);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      listRequest({ data: { action: "lists" } }),
+      listRequest({ data: { action: "users" } }),
+    ]).then(([l, u]) => {
+      if (cancelled) return;
+      setLists(l as List[]);
+      setUsers(u as User[]);
+      setStatus("");
+    }).catch(() => {
+      if (!cancelled) setStatus("Não foi possível carregar os dados.");
+    }).finally(() => {
+      if (!cancelled) setBusy(false);
+    });
+    return () => { cancelled = true; };
+  }, []);
   const visible=users.filter(u=>(!active||u.listIds.includes(active))&&((u.profile.name??"")+" "+u.profile.username).toLowerCase().includes(query.toLowerCase()));
   async function act(action:"refresh"|"copy"|"backup"){
     setBusy(true);
