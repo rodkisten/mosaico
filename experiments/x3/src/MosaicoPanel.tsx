@@ -103,9 +103,6 @@ export function MosaicoPanel() {
       if (detail.account === account) queryClient.setQueryData<SyncState>(['mosaico-sync-state', account], detail.state);
     };
     window.addEventListener(syncEvent, listener);
-    const timer = window.setInterval(() => {
-      void readSyncState(account).then(setState);
-    }, 5000);
     return () => {
       window.removeEventListener(syncEvent, listener);
     };

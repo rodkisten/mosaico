@@ -5,6 +5,7 @@ export type SocialAction =
 export const SOCIAL_EVENT = 'x3:social-action';
 
 type ConfirmedAction = SocialAction & { url: string; version: 1; status: 'confirmed'; timestamp: number };
+const recent = new Map<string, number>();
 const listeners = new Set<(event: ConfirmedAction) => void>();
 
 export function subscribeSocialActions(listener: (event: ConfirmedAction) => void) {
@@ -13,6 +14,15 @@ export function subscribeSocialActions(listener: (event: ConfirmedAction) => voi
 }
 
 export function emitSocialAction(action: SocialAction) {
+  const now = Date.now();
+  const key = 'tweetId' in action
+    ? action.action + ':' + action.tweetId
+    : action.action + ':' + action.listId + ':' + action.userId;
+  for (const [id, timestamp] of recent) {
+    if (now - timestamp > 1500) recent.delete(id);
+  }
+  if (recent.has(key)) return;
+  recent.set(key, now);
   const urls = 'tweetId' in action
     ? { url: 'https://x.com/i/web/status/' + action.tweetId }
     : {
