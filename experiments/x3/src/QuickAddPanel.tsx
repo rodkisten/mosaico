@@ -92,7 +92,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
       return;
     }
 
-    const targets = [...new Set(destinations)].filter((id) => removing ? existing.includes(id) : !existing.includes(id) && !completed.includes(id));
+    const targets = [...new Set(destinations)].filter((id) =>
+      removing ? existing.includes(id) : !existing.includes(id) && !completed.includes(id),
+    );
 
     if (!targets.length) return;
 
@@ -122,14 +124,18 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
         if (removing) await removeMember(id, user, signal);
         else await addMember(id, user, signal);
-        setExisting((old) => removing ? old.filter((value) => value !== id) : [...new Set([...old, id])]);
+        setExisting((old) =>
+          removing ? old.filter((value) => value !== id) : [...new Set([...old, id])],
+        );
 
         done++;
 
         if (c.signal.aborted || account !== accountId())
           throw Error('Sessão alterada após inclusão');
 
-        setCompleted((old) => removing ? old.filter((value) => value !== id) : [...new Set([...old, id])]);
+        setCompleted((old) =>
+          removing ? old.filter((value) => value !== id) : [...new Set([...old, id])],
+        );
         setSelected((old) => old.filter((value) => value !== id));
         setProgress({ done, total: targets.length });
 
@@ -294,9 +300,18 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         disabled={busy || !selected.some((id) => !existing.includes(id))}
         onClick={() => void submit()}
       >
-        {busy ? 'Aguarde…' : 'Adicionar a ' + selected.filter((id) => !existing.includes(id)).length + ' listas'}
+        {busy
+          ? 'Aguarde…'
+          : 'Adicionar a ' + selected.filter((id) => !existing.includes(id)).length + ' listas'}
       </button>
-      <button type="button" disabled={busy || !selected.some((id) => existing.includes(id))} onClick={() => void submit(selected, true)} className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-3 xthree:disabled:opacity-50">Remover de {selected.filter((id) => existing.includes(id)).length} listas</button>
+      <button
+        type="button"
+        disabled={busy || !selected.some((id) => existing.includes(id))}
+        onClick={() => void submit(selected, true)}
+        className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-3 xthree:disabled:opacity-50"
+      >
+        Remover de {selected.filter((id) => existing.includes(id)).length} listas
+      </button>
     </div>
   );
 }

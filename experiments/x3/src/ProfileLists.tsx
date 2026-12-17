@@ -5,11 +5,21 @@ import { profileMemberships } from './list-api';
 import { NativePortal, useNativeLocation } from './native-portal';
 import { timelineUrl } from './timeline';
 
-export function ProfileLists({ enabled, native, open }: { enabled: boolean; native: boolean; open: (handle: string) => void }) {
+export function ProfileLists({
+  enabled,
+  native,
+  open,
+}: {
+  enabled: boolean;
+  native: boolean;
+  open: (handle: string) => void;
+}) {
   const url = useNativeLocation();
   const handle = url
     .split('?')[0]
-    .match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i)?.[1];
+    .match(
+      /^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i,
+    )?.[1];
   const account = accountId();
   const client = useQueryClient();
   const reserved = new Set([
@@ -27,7 +37,12 @@ export function ProfileLists({ enabled, native, open }: { enabled: boolean; nati
     'grok',
   ]);
   const active = Boolean(enabled && account && handle && !reserved.has(handle.toLowerCase()));
-  const { data = [], isFetching, isError, refetch } = useQuery({
+  const {
+    data = [],
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['profile-memberships', account, handle],
     enabled: active,
     staleTime: 60000,
@@ -56,8 +71,23 @@ export function ProfileLists({ enabled, native, open }: { enabled: boolean; nati
         aria-label="Nas minhas listas"
         className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2"
       >
-        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">Nas minhas listas · {isFetching ? 'Atualizando…' : data.length} {handle && <button type="button" className="xthree:ml-2 xthree:text-[#1d9bf0]" onClick={() => open(handle)}>Gerenciar listas</button>}</div>
-        {isError && <button type="button" onClick={() => void refetch()}>Falha ao consultar · Tentar novamente</button>}
+        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">
+          Nas minhas listas · {isFetching ? 'Atualizando…' : data.length}{' '}
+          {handle && (
+            <button
+              type="button"
+              className="xthree:ml-2 xthree:text-[#1d9bf0]"
+              onClick={() => open(handle)}
+            >
+              Gerenciar listas
+            </button>
+          )}
+        </div>
+        {isError && (
+          <button type="button" onClick={() => void refetch()}>
+            Falha ao consultar · Tentar novamente
+          </button>
+        )}
         {!isFetching && !isError && !data.length && <small>Nenhuma lista própria</small>}
         {data.map((row) => (
           <a

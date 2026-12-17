@@ -176,7 +176,10 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error('Sessão indisponível');
   const relay =
-    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName' || name === 'listAddMemberSlotQuery';
+    name === 'listsManagementQuery' ||
+    name === 'listMembersQuery' ||
+    name === 'UserByScreenName' ||
+    name === 'listAddMemberSlotQuery';
 
   if (write && (!observed?.endpoint || observed.source !== 'network'))
     throw Error('Mutação nativa ainda não descoberta');
@@ -236,7 +239,12 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     ...(write
       ? {
           body: JSON.stringify(
-            ['CreateRetweet', 'retweetButtonUnretweetMutation', 'ListMemberAdd', 'setListMembershipRemoveMutation'].includes(name)
+            [
+              'CreateRetweet',
+              'retweetButtonUnretweetMutation',
+              'ListMemberAdd',
+              'setListMembershipRemoveMutation',
+            ].includes(name)
               ? { variables, queryId: op.id }
               : { variables, features: op.features, queryId: op.id },
           ),
@@ -472,7 +480,8 @@ export async function setRepost(tweetId: string, repost: boolean, signal: AbortS
 export async function removeMember(listId: string, userId: string, signal: AbortSignal) {
   if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId)) throw Error('ID inválido');
   const result = await request('setListMembershipRemoveMutation', { listId, userId }, signal, true);
-  if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string') throw Error('Remoção não confirmada');
+  if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string')
+    throw Error('Remoção não confirmada');
 }
 
 export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
@@ -484,22 +493,39 @@ export async function profileMemberships(handle: string, signal: AbortSignal): P
   let cursor: string | null = null;
   for (let page = 0; page < 40; page++) {
     if (viewerId !== accountId()) throw Error('Conta alterada');
-    const raw = await request('listAddMemberSlotQuery', {
-      cursor, userId, viewerId,
-      __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
-    }, signal);
+    const raw = await request(
+      'listAddMemberSlotQuery',
+      {
+        cursor,
+        userId,
+        viewerId,
+        __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+      },
+      signal,
+    );
     const slice = obj(obj(obj(obj(raw.data).user_result_by_rest_id).result).ownerships_slice);
     if (!Array.isArray(slice.items)) throw Error('Listas do perfil não confirmadas');
     for (const item of slice.items) {
       const list = obj(obj(item).list);
-      if (list.is_member === true && typeof list.rest_id === 'string' && /^\d+$/.test(list.rest_id) && typeof list.name === 'string') {
-        found.set(list.rest_id, { id: list.rest_id, name: list.name, ownerId: viewerId, ownership: 'owned' });
+      if (
+        list.is_member === true &&
+        typeof list.rest_id === 'string' &&
+        /^\d+$/.test(list.rest_id) &&
+        typeof list.name === 'string'
+      ) {
+        found.set(list.rest_id, {
+          id: list.rest_id,
+          name: list.name,
+          ownerId: viewerId,
+          ownership: 'owned',
+        });
       }
     }
     const info = obj(slice.slice_info);
     const next = info.next_cursor ?? info.nextCursor;
     if (typeof next !== 'string' || !next) {
-      if (info.has_next_page === true || info.hasNextPage === true) throw Error('Paginação não confirmada');
+      if (info.has_next_page === true || info.hasNextPage === true)
+        throw Error('Paginação não confirmada');
       return [...found.values()];
     }
     if (seen.has(next)) throw Error('Cursor repetido');
