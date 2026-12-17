@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { accountId } from './list-cache';
 
 let tail: Promise<unknown> = Promise.resolve();
@@ -25,14 +26,22 @@ export function deferMutations(until: number) {
 
 export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): Promise<T> {
   const owner = accountId();
+  const trace = crypto.randomUUID();
+  const queuedAt = performance.now();
+  debug('mutation', 'queued', trace, 'Aguardando fila');
   const execute = async () => {
     signal.throwIfAborted();
     if (!owner || owner !== accountId()) throw Error('Conta alterada');
-    await wait(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500, signal);
+    const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500);
+    debug('mutation', 'waiting', trace, 'Delay + cooldown: ' + delay + 'ms');
+    await wait(delay, signal);
     signal.throwIfAborted();
     if (owner !== accountId()) throw Error('Conta alterada');
     try {
+      debug('mutation', 'attempt', trace, 'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms');
+      const started = performance.now();
       const result = await run();
+      debug('mutation', 'ok', trace, 'Resposta validada em ' + Math.round(performance.now() - started) + 'ms');
       failures = 0;
       return result;
     } catch (error) {
@@ -60,5 +69,8 @@ export function enqueueMutation<T>(signal: AbortSignal, run: () => Promise<T>): 
   };
   const job = tail.then(coordinated, coordinated);
   tail = job.catch(() => {});
-  return job;
+  return job.catch((error) => {
+    debug('mutation', signal.aborted ? 'cancelled' : 'error', trace, String(error));
+    throw error;
+  });
 }
