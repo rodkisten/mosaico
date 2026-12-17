@@ -56,14 +56,17 @@ async function readQueue(account: string): Promise<Delivery[]> {
   return JSON.parse(await GM_getValue(queueKey(account), '[]'));
 }
 function mutateQueue(account: string, update: (rows: Delivery[]) => Delivery[]) {
-  const next = (locks.get(account) ?? Promise.resolve()).catch(() => {}).then(async () => {
-    await GM_setValue(queueKey(account), JSON.stringify(update(await readQueue(account))));
-  });
+  const next = (locks.get(account) ?? Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      await GM_setValue(queueKey(account), JSON.stringify(update(await readQueue(account))));
+    });
   locks.set(account, next);
   return next;
 }
 function explain(status: number) {
-  if (status === 401 || status === 403) return 'Autenticação recusada. Confira o token e as permissões do canal.';
+  if (status === 401 || status === 403)
+    return 'Autenticação recusada. Confira o token e as permissões do canal.';
   if (status === 429) return 'Limite de requisições atingido. O envio será retomado com backoff.';
   if (status >= 500) return 'Relay indisponível ou erro interno. A mídia permanece na fila.';
   if (status === 404) return 'Endpoint ou recurso não encontrado. Confira a URL e o tweet.';
@@ -72,11 +75,17 @@ function explain(status: number) {
 function detail(value: unknown, token: string): string {
   if (!value || typeof value !== 'object') return '';
   const row = value as Record<string, unknown>;
-  return ['code', 'error', 'message', 'detail', 'description'].flatMap((key) => {
-    const item = row[key];
-    if (typeof item !== 'string' && typeof item !== 'number') return [];
-    return [key + ': ' + String(item)];
-  }).join(' · ').split(token || '\\0').join('[redigido]').replace(/Bearer\s+[^\s]+/gi, 'Bearer [redigido]').slice(0, 600);
+  return ['code', 'error', 'message', 'detail', 'description']
+    .flatMap((key) => {
+      const item = row[key];
+      if (typeof item !== 'string' && typeof item !== 'number') return [];
+      return [key + ': ' + String(item)];
+    })
+    .join(' · ')
+    .split(token || '\\0')
+    .join('[redigido]')
+    .replace(/Bearer\s+[^\s]+/gi, 'Bearer [redigido]')
+    .slice(0, 600);
 }
 export function useRelayQueue() {
   const [rows, setRows] = useState<Delivery[]>([]);
@@ -93,14 +102,24 @@ export function useRelayQueue() {
     };
     void refresh();
     const timer = window.setInterval(() => void refresh(), 1000);
-    return () => { alive = false; window.clearInterval(timer); };
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
   }, []);
   return rows;
 }
 export function RelayBadge() {
   const rows = useRelayQueue();
   const count = rows.filter((row) => !row.sentAt).length;
-  return count ? <span className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white" aria-label={count + ' envios pendentes'}>{count}</span> : null;
+  return count ? (
+    <span
+      className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white"
+      aria-label={count + ' envios pendentes'}
+    >
+      {count}
+    </span>
+  ) : null;
 }
 const status = new Map<string, string>();
 async function load(account: string): Promise<Config> {
@@ -140,11 +159,22 @@ function request(config: Config, path: string, body?: unknown): Promise<unknown>
         try {
           if (res.finalUrl && res.finalUrl !== url) throw Error('Redirecionamento inesperado');
           let value;
-          try { value = JSON.parse(res.responseText); } catch {
-            throw Error('HTTP ' + res.status + ' · Resposta não JSON. Confira o endpoint ou proxy.');
+          try {
+            value = JSON.parse(res.responseText);
+          } catch {
+            throw Error(
+              'HTTP ' + res.status + ' · Resposta não JSON. Confira o endpoint ou proxy.',
+            );
           }
           if (res.status < 200 || res.status >= 300 || value.ok === false) {
-            throw Error('HTTP ' + res.status + ' · ' + explain(res.status) + ' ' + detail(value, config.token));
+            throw Error(
+              'HTTP ' +
+                res.status +
+                ' · ' +
+                explain(res.status) +
+                ' ' +
+                detail(value, config.token),
+            );
           }
           resolve(value);
         } catch (error) {
@@ -166,7 +196,11 @@ export function installRelayMedia() {
     if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) return;
     deliver({ action: event.action as Action, id: event.tweetId, account, url: event.url });
   });
-  return () => { unsubscribe(); window.clearInterval(timer); window.removeEventListener('online', online); };
+  return () => {
+    unsubscribe();
+    window.clearInterval(timer);
+    window.removeEventListener('online', online);
+  };
 }
 
 function deliver(event: { action: Action; id: string; account: string; url: string }) {
@@ -174,10 +208,23 @@ function deliver(event: { action: Action; id: string; account: string; url: stri
     const config = await load(event.account);
     if (!config.enabled || !config[event.action] || event.account !== accountId()) return;
     const id = event.id + ':' + event.action + ':' + config.channel;
-    await mutateQueue(event.account, (rows) => rows.some((row) => row.id === id && !row.sentAt) ? rows : [
-      ...rows.filter((row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000),
-      { id, action: event.action, url: event.url, channel: config.channel, origin: config.url, attempts: 0, nextAt: Date.now() + 500 + Math.random() * 1000, createdAt: Date.now() },
-    ]);
+    await mutateQueue(event.account, (rows) =>
+      rows.some((row) => row.id === id && !row.sentAt)
+        ? rows
+        : [
+            ...rows.filter((row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000),
+            {
+              id,
+              action: event.action,
+              url: event.url,
+              channel: config.channel,
+              origin: config.url,
+              attempts: 0,
+              nextAt: Date.now() + 500 + Math.random() * 1000,
+              createdAt: Date.now(),
+            },
+          ],
+    );
     status.set(event.account, 'Mídia adicionada à fila');
   })().catch(() => status.set(event.account, 'Falha ao persistir fila local'));
 }
@@ -187,10 +234,22 @@ async function drain(account: string) {
   try {
     const config = await load(account);
     if (!config.enabled || account !== accountId()) return;
-    const row = (await readQueue(account)).find((item) => !item.sentAt && item.nextAt <= Date.now());
+    const row = (await readQueue(account)).find(
+      (item) => !item.sentAt && item.nextAt <= Date.now(),
+    );
     if (!row) return;
     if (row.origin !== config.url) {
-      await mutateQueue(account, (rows) => rows.map((item) => item === row || item.id === row.id && !item.sentAt ? { ...item, error: 'Destino alterado. Restaure a URL original para retomar.', nextAt: Date.now() + 300000 } : item));
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item === row || (item.id === row.id && !item.sentAt)
+            ? {
+                ...item,
+                error: 'Destino alterado. Restaure a URL original para retomar.',
+                nextAt: Date.now() + 300000,
+              }
+            : item,
+        ),
+      );
       return;
     }
     status.set(account, 'Enviando mídia…');
@@ -202,14 +261,31 @@ async function drain(account: string) {
         ...(row.channel.trim() ? { channel: row.channel.trim() } : {}),
         metadata: { source: 'x3', action: row.action },
       });
-      await mutateQueue(account, (rows) => rows.map((item) => item.id === row.id && !item.sentAt ? { ...item, sentAt: Date.now(), error: undefined, attempts: item.attempts + 1 } : item));
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item.id === row.id && !item.sentAt
+            ? { ...item, sentAt: Date.now(), error: undefined, attempts: item.attempts + 1 }
+            : item,
+        ),
+      );
       status.set(account, 'Último envio confirmado');
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await mutateQueue(account, (rows) => rows.map((item) => item.id === row.id && !item.sentAt ? {
-        ...item, error: message, attempts: item.attempts + 1,
-        nextAt: Date.now() + Math.min(900000, 5000 * 2 ** Math.min(item.attempts, 8)) + Math.random() * 3000,
-      } : item));
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item.id === row.id && !item.sentAt
+            ? {
+                ...item,
+                error: message,
+                attempts: item.attempts + 1,
+                nextAt:
+                  Date.now() +
+                  Math.min(900000, 5000 * 2 ** Math.min(item.attempts, 8)) +
+                  Math.random() * 3000,
+              }
+            : item,
+        ),
+      );
       status.set(account, 'Entrega adiada · ' + message);
     }
   } catch {
@@ -401,21 +477,53 @@ export function RelayPanel() {
       <button className={button} disabled={!ready || busy} onClick={() => void run(true)}>
         Salvar configurações
       </button>
-      {message && <div role="status" className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">{message}</div>}
+      {message && (
+        <div
+          role="status"
+          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
+        >
+          {message}
+        </div>
+      )}
       <h3>Fila de entregas</h3>
-      <button className={button} disabled={!ready || !rows.some((row) => !row.sentAt)} onClick={() => {
-        void mutateQueue(account, (items) => items.map((item) => item.sentAt ? item : { ...item, nextAt: Date.now() })).then(() => drain(account)).catch(() => setMessage('Falha ao atualizar fila'));
-      }}>Retomar fila <RelayBadge /></button>
+      <button
+        className={button}
+        disabled={!ready || !rows.some((row) => !row.sentAt)}
+        onClick={() => {
+          void mutateQueue(account, (items) =>
+            items.map((item) => (item.sentAt ? item : { ...item, nextAt: Date.now() })),
+          )
+            .then(() => drain(account))
+            .catch(() => setMessage('Falha ao atualizar fila'));
+        }}
+      >
+        Retomar fila <RelayBadge />
+      </button>
       {rows.length === 0 && <small>Nenhuma entrega registrada</small>}
-      {[...rows].reverse().slice(0, 100).map((row) => (
-        <article key={row.id + ':' + row.createdAt} className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:flex xthree:flex-col xthree:gap-2">
-          <strong>{row.action} · {row.sentAt ? 'Enviado' : row.error ? 'Falha · aguardando retry' : 'Pendente'}</strong>
-          <a href={row.url} target="_blank" rel="noreferrer">{row.url}</a>
-          <small>{row.attempts} tentativas · {row.channel || 'Canal padrão'}</small>
-          {row.error && <p role="status">{row.error}</p>}
-          {!row.sentAt && <small>Próxima tentativa: {new Date(row.nextAt).toLocaleString()}</small>}
-        </article>
-      ))}
+      {[...rows]
+        .reverse()
+        .slice(0, 100)
+        .map((row) => (
+          <article
+            key={row.id + ':' + row.createdAt}
+            className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:flex xthree:flex-col xthree:gap-2"
+          >
+            <strong>
+              {row.action} ·{' '}
+              {row.sentAt ? 'Enviado' : row.error ? 'Falha · aguardando retry' : 'Pendente'}
+            </strong>
+            <a href={row.url} target="_blank" rel="noreferrer">
+              {row.url}
+            </a>
+            <small>
+              {row.attempts} tentativas · {row.channel || 'Canal padrão'}
+            </small>
+            {row.error && <p role="status">{row.error}</p>}
+            {!row.sentAt && (
+              <small>Próxima tentativa: {new Date(row.nextAt).toLocaleString()}</small>
+            )}
+          </article>
+        ))}
       <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <strong>Atividade</strong>
         <p role="status">{delivery || 'Nenhum envio nesta sessão'}</p>

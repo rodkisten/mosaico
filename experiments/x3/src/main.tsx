@@ -203,7 +203,9 @@ function App({ initial }: { initial: Settings }) {
                     </Tabs.Trigger>
                   )}
                   <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
-                   <Tabs.Trigger value="relay">Relay <RelayBadge /></Tabs.Trigger>
+                  <Tabs.Trigger value="relay">
+                    Relay <RelayBadge />
+                  </Tabs.Trigger>
                   <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
                     Debug
                   </Tabs.Trigger>
