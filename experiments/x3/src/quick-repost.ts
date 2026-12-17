@@ -1,3 +1,4 @@
+import { X_SELECTORS } from './x-selectors';
 import { setRepost } from './list-api';
 import { debug } from './debug';
 
@@ -18,25 +19,36 @@ export function installQuickRepost() {
       .find(
         (element): element is HTMLElement =>
           element instanceof HTMLElement &&
-          element.matches('[data-testid="retweet"], [data-testid="unretweet"]'),
+          element.matches(X_SELECTORS.repost + ', ' + X_SELECTORS.undoRepost),
       );
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
-    const article = button.closest('article');
-    const link = article?.querySelector<HTMLAnchorElement>('a[href*="/status/"]:has(time)');
-    const id = link?.pathname.match(/\/status\/(\d+)(?:\/|$)/)?.[1];
+    const article = button.closest(X_SELECTORS.tweet);
+    const links = Array.from(article?.querySelectorAll<HTMLAnchorElement>(X_SELECTORS.tweetPermalink) ?? []);
+    const ids = new Set(links.filter((link) => link.closest(X_SELECTORS.tweet) === article)
+      .map((link) => link.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/)?.[1])
+      .filter(Boolean));
+    const id = ids.size === 1 ? [...ids][0] : undefined;
     if (!id) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (pending.has(id)) return;
-    const repost = button.dataset.testid === 'retweet';
+    const repost = button.matches(X_SELECTORS.repost);
     const controller = new AbortController();
     pending.set(id, controller);
     button.setAttribute('aria-busy', 'true');
     void setRepost(id, repost, AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
       .then(() => {
         debug('repost', 'ok', id, repost ? 'Repost confirmado' : 'Repost removido');
-        button.dataset.testid = repost ? 'unretweet' : 'retweet';
-        button.setAttribute('aria-label', repost ? 'Desfazer repost' : 'Repostar');
+        if (button.dataset.testid) button.dataset.testid = repost ? 'unretweet' : 'retweet';
+        button.setAttribute('aria-pressed', String(repost));
+        const label = button.getAttribute('aria-label') ?? '';
+        const count = label.match(/^(\d+) reposts?\./)?.[1];
+        if (count !== undefined) {
+          const next = Math.max(0, Number(count) + (repost ? 1 : -1));
+          button.setAttribute('aria-label', next + ' reposts. ' + (repost ? 'Repostado' : 'Repost'));
+        } else {
+          button.setAttribute('aria-label', repost ? 'Desfazer repost' : 'Repostar');
+        }
       })
       .catch((error: unknown) => {
         debug('repost', 'error', id, String(error));
