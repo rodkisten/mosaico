@@ -137,7 +137,13 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         signal.throwIfAborted();
         if (account !== accountId()) throw Error('Conta alterada');
 
-        setStatus((removing ? 'Removendo' : 'Adicionando') + ' · aguardando fila e confirmação do X · ' + (done + 1) + '/' + targets.length);
+        setStatus(
+          (removing ? 'Removendo' : 'Adicionando') +
+            ' · aguardando fila e confirmação do X · ' +
+            (done + 1) +
+            '/' +
+            targets.length,
+        );
 
         if (removing) await removeMember(id, user, signal);
         else await addMember(id, user, signal);
@@ -250,10 +256,15 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
             {busy ? (
               <div className="xthree:h-full xthree:w-1/3 xthree:animate-pulse xthree:rounded-full xthree:bg-[#1d9bf0]" />
             ) : (
-              <div className="xthree:h-full xthree:rounded-full xthree:bg-[#1d9bf0]" style={{ width: (100 * progress.done / progress.total) + '%' }} />
+              <div
+                className="xthree:h-full xthree:rounded-full xthree:bg-[#1d9bf0]"
+                style={{ width: (100 * progress.done) / progress.total + '%' }}
+              />
             )}
           </div>
-          <small>{progress.done}/{progress.total} confirmadas pelo X</small>
+          <small>
+            {progress.done}/{progress.total} confirmadas pelo X
+          </small>
         </div>
       )}
 
@@ -278,16 +289,30 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
                 className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
               >
                 <span className="xthree:flex xthree:min-w-0 xthree:items-center xthree:gap-3">
-                  {l.image ? <img src={l.image} alt="" loading="lazy" className="xthree:size-12 xthree:shrink-0 xthree:rounded-lg xthree:object-cover" /> : <span aria-hidden="true" className="xthree:flex xthree:size-12 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-lg xthree:bg-current/10">☷</span>}
+                  {l.image ? (
+                    <img
+                      src={l.image}
+                      alt=""
+                      loading="lazy"
+                      className="xthree:size-12 xthree:shrink-0 xthree:rounded-lg xthree:object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="xthree:flex xthree:size-12 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-lg xthree:bg-current/10"
+                    >
+                      ☷
+                    </span>
+                  )}
                   <span>
-                  <strong>{l.name}</strong>
-                  {done ? (
-                    <small>✓ Já está nesta lista</small>
-                  ) : l.id === recent ? (
-                    <small>Usada recentemente</small>
-                  ) : (usage[l.id]?.count ?? 0) > 1 ? (
-                    <small>Usada {usage[l.id].count} vezes</small>
-                  ) : null}
+                    <strong>{l.name}</strong>
+                    {done ? (
+                      <small>✓ Já está nesta lista</small>
+                    ) : l.id === recent ? (
+                      <small>Usada recentemente</small>
+                    ) : (usage[l.id]?.count ?? 0) > 1 ? (
+                      <small>Usada {usage[l.id].count} vezes</small>
+                    ) : null}
                   </span>
                 </span>
 
@@ -307,7 +332,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
       )}
       {!busy && !loadFailed && !filtered.length && <small>Nenhuma lista encontrada.</small>}
 
-      <small>Marque para adicionar. Desmarque para remover. Alterações confirmadas automaticamente.</small>
+      <small>
+        Marque para adicionar. Desmarque para remover. Alterações confirmadas automaticamente.
+      </small>
     </div>
   );
 }
