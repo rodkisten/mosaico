@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { emitSocialAction, type SocialAction } from './social-events';
 
 type CapturedAction = {
@@ -38,7 +39,11 @@ function captureSocialAction(
     const variables = parse(parse(extractBodyText(body)).variables);
     const id = variables.tweet_id ?? variables.tweetId;
     const account = accountId();
-    if (typeof id !== 'string' || !/^\d+$/.test(id) || !/^\d+$/.test(account)) return;
+    if (typeof id !== 'string' || !/^\d+$/.test(id) || !/^\d+$/.test(account)) {
+      debug('social-capture', 'error', name || 'unknown', 'Identidade do tweet ou conta indisponível');
+      return;
+    }
+    debug('social-capture', 'attempt', name || 'unknown', 'Aguardando confirmação GraphQL');
     return { action: contract[0], field: contract[1], id, account };
   } catch {
     return;
@@ -47,8 +52,11 @@ function captureSocialAction(
 
 function confirmSocialAction(event: CapturedAction, response: unknown) {
   const value = response as { errors?: unknown[]; data?: Record<string, unknown> } | null;
-  if (!value || value.errors?.length || !value.data?.[event.field] || event.account !== accountId())
+  if (!value || value.errors?.length || !value.data?.[event.field] || event.account !== accountId()) {
+    debug('social-capture', 'error', event.action, 'Confirmação rejeitada · esperado: ' + event.field + ' · campos: ' + Object.keys(value?.data ?? {}).join(', ') + ' · erros: ' + (value?.errors?.length ?? 0) + ' · conta válida: ' + (event.account === accountId()));
     return;
+  }
+  debug('social-capture', 'ok', event.action, 'Resposta GraphQL confirmada');
   emitSocialAction({ action: event.action, tweetId: event.id });
 }
 
@@ -435,9 +443,12 @@ export function installNetwork() {
               : Promise.resolve(action);
           void result
             .then(async (res) => {
-              if (!res.ok) return;
               const copy = res.clone();
               const candidate = await actionPromise;
+              if (!res.ok) {
+                if (candidate) debug('social-capture', 'error', candidate.action, 'HTTP ' + res.status);
+                return;
+              }
               if (candidate) confirmSocialAction(candidate, await copy.json());
             })
             .catch(() => {});
