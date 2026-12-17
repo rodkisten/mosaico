@@ -43,6 +43,17 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
       matches(e, category) &&
       (!filter || JSON.stringify(e).toLowerCase().includes(filter.toLowerCase())),
   );
+  const traces = new Map<string, Row[]>();
+  for (const e of visible) {
+    if (e.feature !== 'mutation') continue;
+    const group = traces.get(e.query) ?? [];
+    group.push(e);
+    traces.set(e.query, group);
+  }
+  const durations = rows.filter((e) => e.feature === 'mutation' && e.status === 'ok')
+    .map((e) => Number(e.detail.match(/(\d+)ms$/)?.[1]))
+    .filter(Number.isFinite).sort((a, b) => a - b);
+  const p95 = durations.length ? durations[Math.ceil(durations.length * .95) - 1] : null;
   const errors = rows.filter(failed);
   const confirmed = rows.filter(
     (e) =>
@@ -89,7 +100,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
           ))}
         </div>
         <small className="xthree:mt-3 xthree:block xthree:opacity-60">
-          Contadores da sessão · histórico limitado
+          Contadores da sessão · histórico limitado · P95 {p95 === null ? "—" : p95 + " ms"}
         </small>
       </section>
       <Tabs.Root
@@ -154,7 +165,29 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
             </div>
           )}
           <div className="xthree:flex xthree:flex-col xthree:gap-2">
-            {visible.map((e, i) => (
+            {[...traces].map(([id, events]) => {
+            const latest = events[0];
+            return (
+              <details key={id} className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3">
+                <summary className="xthree:cursor-pointer">
+                  <strong>Mutação · {latest.status}</strong>
+                  <small className="xthree:block xthree:opacity-60">{id.slice(0, 8)} · {events.length} etapas</small>
+                  <small className="xthree:block xthree:break-all">{latest.detail}</small>
+                </summary>
+                <ol className="xthree:mt-3 xthree:space-y-3 xthree:border-l xthree:border-current/20 xthree:pl-3">
+                  {[...events].reverse().map((event, index) => (
+                    <li key={index}>
+                      <strong className="xthree:text-sm">{event.status}</strong>
+                      <small className="xthree:block xthree:opacity-60">{new Date(event.time).toLocaleTimeString()}</small>
+                      <small className="xthree:block xthree:break-all">{event.detail}</small>
+                    </li>
+                  ))}
+                </ol>
+                <button onClick={() => void copy({ traceId: id, events: [...events].reverse() })}>Copiar trace</button>
+              </details>
+            );
+          })}
+          {visible.filter((e) => e.feature !== 'mutation').map((e, i) => (
               <details
                 key={e.time + e.feature + e.query + i}
                 className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
