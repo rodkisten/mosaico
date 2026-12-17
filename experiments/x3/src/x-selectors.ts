@@ -22,7 +22,7 @@ export const X_SELECTORS = {
     '[data-testid="unretweet"], button.x-engagement-button[aria-label$=". Repostado"][aria-pressed="true"]',
   confirmRepost: '[data-testid="retweetConfirm"]',
   confirmUndoRepost: '[data-testid="unretweetConfirm"]',
-  like: '[data-testid="like"]',
-  unlike: '[data-testid="unlike"]',
+  like: '[data-testid="like"], [data-engagement-action="like"] button[aria-pressed="false"]',
+  unlike: '[data-testid="unlike"], [data-engagement-action="like"] button[aria-pressed="true"]',
   menu: '[role="menu"], [data-testid="Dropdown"], [data-slot="xds-menu-content"]',
 } as const;
