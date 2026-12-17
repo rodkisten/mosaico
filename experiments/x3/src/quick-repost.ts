@@ -1,73 +1,105 @@
-/** Confirm only the native menu created by a trusted user tap. */
+/** Confirm only a native repost menu opened by a trusted user action. */
 export function installQuickRepost() {
-  let stopPending: () => void = () => {};
-  let active = false;
+  const selector = '[data-testid="retweetConfirm"]';
+  let stopPending: (() => void) | undefined;
+
+  function visible(element: HTMLElement) {
+    return (
+      element.getClientRects().length > 0 &&
+      !element.closest('[aria-hidden="true"], [inert]') &&
+      !element.matches('[aria-disabled="true"], :disabled') &&
+      getComputedStyle(element).visibility !== 'hidden'
+    );
+  }
+
   function onClick(event: MouseEvent) {
     if (!event.isTrusted) return;
-    if (active) {
-      stopPending();
-      return;
-    }
-    const button =
-      event.target instanceof Element
-        ? event.target.closest<HTMLElement>('[data-testid="retweet"]')
-        : null;
+    stopPending?.();
+
+    const button = event.composedPath().find(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement &&
+        element.matches('[data-testid="retweet"]'),
+    );
+
     if (
       !button ||
-      !button.closest('article') ||
+      !visible(button) ||
       event.altKey ||
       event.shiftKey ||
       event.ctrlKey ||
       event.metaKey
-    )
-      return;
-    const selector = '[data-testid="retweetConfirm"]';
-    const existing = new Set(document.querySelectorAll(selector));
-    if ([...existing].some((e) => e.getClientRects().length > 0)) return;
-    active = true;
-    let timer: number;
-    let frame = 0;
+    ) return;
+
+    const existing = new Set(
+      [...document.querySelectorAll<HTMLElement>(selector)].filter(visible),
+    );
+    if (existing.size) return;
+
     const route = location.href;
+    let active = true;
+    let frame = 0;
+    let timer = 0;
     const observer = new MutationObserver(confirm);
+
     function stop() {
-      observer.disconnect();
-      clearTimeout(timer);
-      cancelAnimationFrame(frame);
       active = false;
+      observer.disconnect();
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      if (stopPending === stop) stopPending = undefined;
     }
+
     function confirm() {
       if (!active) return;
-      if (location.href !== route || !button?.isConnected) {
+      if (location.href !== route) {
         stop();
         return;
       }
-      const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-        (e) =>
-          e.getClientRects().length > 0 &&
-          !e.closest('[aria-hidden="true"], [inert]') &&
-          !e.matches('[aria-disabled="true"], :disabled'),
-      );
+
+      const matches = [...document.querySelectorAll<HTMLElement>(selector)]
+        .filter((element) => !existing.has(element) && visible(element));
+
       if (matches.length !== 1) return;
+      const target = matches[0];
+      if (!target.closest('[role="menu"], [role="menuitem"], [data-testid="Dropdown"]')) {
+        return;
+      }
+
       stop();
-      matches[0].click();
+      target.click();
     }
+
     stopPending = stop;
     observer.observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['class', 'style', 'hidden', 'aria-hidden', 'role', 'data-testid'],
+      attributeFilter: [
+        'class', 'style', 'hidden', 'aria-hidden', 'aria-disabled',
+        'role', 'data-testid', 'inert',
+      ],
     });
-    timer = window.setTimeout(stop, 2500);
+    timer = window.setTimeout(stop, 5000);
+
     function poll() {
       confirm();
       if (active) frame = requestAnimationFrame(poll);
     }
+
     frame = requestAnimationFrame(poll);
   }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') stopPending?.();
+  }
+
   document.addEventListener('click', onClick, true);
+  document.addEventListener('keydown', onKeyDown, true);
+
   return () => {
-    stopPending();
+    stopPending?.();
     document.removeEventListener('click', onClick, true);
+    document.removeEventListener('keydown', onKeyDown, true);
   };
 }
