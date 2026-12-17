@@ -9,15 +9,7 @@ import { resolveUser, addMember, removeMember, profileListSlots } from './list-a
 export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: () => void }) {
   const [lists, setLists] = useState<List[]>([]);
   const [existing, setExisting] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const selectionKey = 'quick-add-selection:' + handle.toLowerCase();
   const [selectionReady, setSelectionReady] = useState(false);
-  const [selectionError, setSelectionError] = useState('');
-  useEffect(() => {
-    if (!selectionReady || !owner.current || owner.current !== accountId()) return;
-    const account = owner.current;
-    void save(selectionKey, selected, account).catch((error) => setSelectionError(String(error)));
-  }, [selectionKey, selected, selectionReady]);
   const [usage, setUsage] = useState<UsageMap>({});
   const [rankClock, setRankClock] = useState(0);
   const [recent, setRecent] = useState('');
@@ -44,7 +36,6 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     setExisting([]);
     setLoadFailed(false);
     setSelectionReady(false);
-    setSelected([]);
     setCompleted([]);
     setRecent('');
     setUsage({});
@@ -74,9 +65,6 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
         if (c.signal.aborted || account !== accountId()) return;
 
-        const draft = await read<string[]>(selectionKey, [], account);
-        if (c.signal.aborted || account !== accountId()) return;
-        setSelected(draft.filter((id) => own.some((list) => list.id === id)));
         setSelectionReady(true);
         setLists(own);
         setUsage(history);
@@ -95,7 +83,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     return () => c.abort();
   }, [handle, retry]);
 
-  async function submit(destinations = selected, removing = false) {
+  async function submit(destinations: string[], removing = false) {
     if (busy || loadFailed || submitting.current || !destinations.length) return;
 
     const account = accountId();
@@ -159,7 +147,6 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         setCompleted((old) =>
           removing ? old.filter((value) => value !== id) : [...new Set([...old, id])],
         );
-        setSelected((old) => old.filter((value) => value !== id));
         setProgress({ done, total: targets.length });
 
         if (!removing) {
@@ -243,7 +230,6 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         <small>Salvamento automático</small>
       </div>
 
-      {selectionError && <small role="alert">Falha ao salvar seleção: {selectionError}</small>}
       {status && (
         <small role="status" aria-live="polite">
           {status}
