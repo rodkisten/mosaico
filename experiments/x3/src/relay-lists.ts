@@ -40,9 +40,13 @@ export function parseRelayLists(raw: unknown, account: string) {
     )
       return;
 
-    const ownerId = [owner.rest_id, owner.id, list.user_id_str, list.owner_id, obj(owner.legacy).id_str].find(
-      (value): value is string => typeof value === 'string' && /^\d+$/.test(value),
-    );
+    const ownerId = [
+      owner.rest_id,
+      owner.id,
+      list.user_id_str,
+      list.owner_id,
+      obj(owner.legacy).id_str,
+    ].find((value): value is string => typeof value === 'string' && /^\d+$/.test(value));
     const ownerHandle = core.screen_name ?? obj(owner.legacy).screen_name ?? owner.screen_name;
 
     lists.set(list.rest_id, {
