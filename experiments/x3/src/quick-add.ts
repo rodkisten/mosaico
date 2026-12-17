@@ -24,7 +24,9 @@ export function quickAddTargets() {
         (e) => !e.closest('article, [data-testid="UserCell"], [role="dialog"]'),
       );
       if (!anchor) continue;
-      const target = anchor.matches('[data-testid="UserName"], [data-testid="UserDescription"]') ? anchor : anchor.parentElement;
+      const target = anchor.matches('[data-testid="UserName"], [data-testid="UserDescription"]')
+        ? anchor
+        : anchor.parentElement;
       if (target) {
         mount(target, profile);
         break;
