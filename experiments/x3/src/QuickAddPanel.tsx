@@ -4,10 +4,11 @@ import { accountId, read, save, type List } from './list-cache';
 import { frecency } from './frecency';
 import { rememberMembership } from './profile-lists';
 import { confirmListUsage, readUsage, type UsageMap } from './frecency-store';
-import { ownedLists, resolveUser, addMember } from './list-api';
+import { ownedLists, resolveUser, addMember, removeMember, profileMemberships } from './list-api';
 
 export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: () => void }) {
   const [lists, setLists] = useState<List[]>([]);
+  const [existing, setExisting] = useState<string[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [usage, setUsage] = useState<UsageMap>({});
   const [rankClock, setRankClock] = useState(0);
@@ -32,6 +33,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     owner.current = account;
 
     setLists([]);
+    setExisting([]);
     setLoadFailed(false);
     setSelected([]);
     setCompleted([]);
@@ -53,6 +55,9 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         if (c.signal.aborted || account !== accountId()) return;
         setLists(cached);
         const own = await ownedLists(signal);
+        const memberships = await profileMemberships(handle, signal);
+        if (c.signal.aborted || account !== accountId()) return;
+        setExisting(memberships.map((list) => list.id));
         await save('confirmed-owned-lists', own, account).catch(() => {});
         const last = await read('recent-list', '', account);
         const history = await readUsage(account);
@@ -76,7 +81,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
     return () => c.abort();
   }, [handle, retry]);
 
-  async function submit(destinations = selected) {
+  async function submit(destinations = selected, removing = false) {
     if (busy || submitting.current || !destinations.length) return;
 
     const account = accountId();
@@ -87,7 +92,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
       return;
     }
 
-    const targets = [...new Set(destinations)].filter((id) => !completed.includes(id));
+    const targets = [...new Set(destinations)].filter((id) => removing ? existing.includes(id) : !existing.includes(id) && !completed.includes(id));
 
     if (!targets.length) return;
 
@@ -115,23 +120,28 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
         setStatus('Adicionando à lista ' + (done + 1) + ' de ' + targets.length);
 
-        await addMember(id, user, signal);
+        if (removing) await removeMember(id, user, signal);
+        else await addMember(id, user, signal);
+        setExisting((old) => removing ? old.filter((value) => value !== id) : [...new Set([...old, id])]);
 
         done++;
 
         if (c.signal.aborted || account !== accountId())
           throw Error('Sessão alterada após inclusão');
 
-        setCompleted((old) => [...new Set([...old, id])]);
+        setCompleted((old) => removing ? old.filter((value) => value !== id) : [...new Set([...old, id])]);
         setSelected((old) => old.filter((value) => value !== id));
         setProgress({ done, total: targets.length });
 
-        await confirmListUsage(id, account);
-        await rememberMembership(account, handle, user, id);
-        setRecent(id);
+        if (!removing) {
+          await confirmListUsage(id, account);
+          await rememberMembership(account, handle, user, id);
+          setRecent(id);
+        }
+        document.dispatchEvent(new Event('x3:membership-changed'));
       }
 
-      setStatus(done + ' inclusões confirmadas');
+      setStatus(done + (removing ? ' remoções confirmadas' : ' inclusões confirmadas'));
     } catch (error) {
       if (!c.signal.aborted) setStatus(done + ' inclusões confirmadas. ' + String(error));
     } finally {
@@ -230,7 +240,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         <div style={{ height: virtual.getTotalSize(), position: 'relative' }}>
           {virtual.getVirtualItems().map((item) => {
             const l = filtered[item.index];
-            const done = completed.includes(l.id);
+            const done = existing.includes(l.id);
 
             return (
               <label
@@ -249,7 +259,7 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
                 <span>
                   <strong>{l.name}</strong>
                   {done ? (
-                    <small>✓ Inclusão confirmada</small>
+                    <small>✓ Já está nesta lista</small>
                   ) : l.id === recent ? (
                     <small>Usada recentemente</small>
                   ) : (usage[l.id]?.count ?? 0) > 1 ? (
@@ -259,8 +269,8 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
                 <input
                   type="checkbox"
-                  disabled={busy || done}
-                  checked={done || selected.includes(l.id)}
+                  disabled={busy}
+                  checked={selected.includes(l.id)}
                   onChange={(e) =>
                     setSelected((old) =>
                       e.target.checked
@@ -281,11 +291,12 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
       <button
         className="xthree:sticky xthree:bottom-0 xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:font-bold xthree:text-white xthree:disabled:opacity-50"
-        disabled={busy || !selected.length}
+        disabled={busy || !selected.some((id) => !existing.includes(id))}
         onClick={() => void submit()}
       >
-        {busy ? 'Aguarde…' : 'Adicionar a ' + selected.length + ' listas'}
+        {busy ? 'Aguarde…' : 'Adicionar a ' + selected.filter((id) => !existing.includes(id)).length + ' listas'}
       </button>
+      <button type="button" disabled={busy || !selected.some((id) => existing.includes(id))} onClick={() => void submit(selected, true)} className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-3 xthree:disabled:opacity-50">Remover de {selected.filter((id) => existing.includes(id)).length} listas</button>
     </div>
   );
 }
