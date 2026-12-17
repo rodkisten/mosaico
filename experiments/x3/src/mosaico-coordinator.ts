@@ -13,6 +13,7 @@ export type SyncState = {
   error: string | null;
   failures?: number;
   retryAt?: number;
+  listErrors?: Record<string, string>;
 };
 const initial: SyncState = {
   pending: [],
@@ -59,17 +60,21 @@ export async function runMosaicoSync(ids?: string[]) {
         const signal = AbortSignal.timeout(1800000);
         const catalog = await relayLists(signal);
         if (account !== accountId()) throw Error('Conta alterada');
-        const requested = ids ?? catalog.filter((l) => l.ownerId).map((l) => l.id);
+        const requested = ids ?? catalog.filter((l) => l.ownerId || l.ownerHandle).map((l) => l.id);
         const pending = [...new Set([...state.pending, ...requested])];
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
         await persist({ pending, error: null });
-        while (state.pending.length) {
+        const attempted = new Set<string>();
+        const listErrors = { ...state.listErrors };
+        while (state.pending.some((id) => !attempted.has(id))) {
           signal.throwIfAborted();
           if (account !== accountId()) throw Error('Conta alterada');
-          const id = state.pending[0];
+          const id = state.pending.find((id) => !attempted.has(id))!;
+          attempted.add(id);
           await persist({ current: id, done: 0, total: 0 });
           let latestProgress = { done: 0, total: 0 };
           let progressWrites = Promise.resolve();
+          try {
           await syncMosaicoList(
             id,
             (done, total) => {
@@ -84,16 +89,27 @@ export async function runMosaicoSync(ids?: string[]) {
             signal,
             catalog,
           );
+          } catch (error) {
+            await progressWrites;
+            signal.throwIfAborted();
+            if (account !== accountId()) throw error;
+            listErrors[id] = error instanceof Error ? error.message : String(error);
+            await persist({ current: null, listErrors: { ...listErrors } });
+            continue;
+          }
           await progressWrites;
+          delete listErrors[id];
           await persist({
             ...latestProgress,
-            pending: state.pending.slice(1),
+            pending: state.pending.filter((item) => item !== id),
+            listErrors: { ...listErrors },
             current: null,
             lastSuccess: Date.now(),
             failures: 0,
             retryAt: 0,
           });
         }
+        if (state.pending.length) throw Error(state.pending.length + ' listas pendentes: ' + Object.values(listErrors).join('; '));
       } catch (error) {
         await persist({
           current: null,
