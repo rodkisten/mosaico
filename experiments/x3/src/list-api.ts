@@ -115,7 +115,12 @@ async function bootstrap(requiredOperation: string | undefined, signal: AbortSig
       source: 'bundle',
       verified: false,
     });
-  if (!bearer) throw Error('Cliente X indisponível: nenhum cliente encontrado nos ' + urls.length + ' scripts carregados');
+  if (!bearer)
+    throw Error(
+      'Cliente X indisponível: nenhum cliente encontrado nos ' +
+        urls.length +
+        ' scripts carregados',
+    );
   return { bearer, ops };
 }
 function validateResponse(data: Obj, name: string) {
