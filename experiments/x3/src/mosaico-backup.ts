@@ -75,3 +75,61 @@ export async function stageMosaicoBackup(raw: unknown) {
 export async function readMosaicoBackupPreview() {
   return read<ReturnType<typeof parseMosaicoBackup> | null>('mosaico:import-preview', null);
 }
+
+export async function importMosaicoBackup(
+  raw: unknown,
+  progress: (done: number, total: number) => void,
+) {
+  parseMosaicoBackup(raw);
+  const backup = raw as Backup;
+  const account = accountId();
+  if (!account || !navigator.locks) throw Error('Sessão ou bloqueio indisponível');
+  for (const value of backup.lists) {
+    const list = record(value);
+    if (!numeric(list.owner_id)) throw Error('Proprietário inválido');
+  }
+  for (const value of backup.members) {
+    const member = record(value);
+    if (typeof member.joined_at !== 'number' || !Number.isSafeInteger(member.joined_at) || member.joined_at < 0)
+      throw Error('Data de inclusão inválida');
+  }
+  return navigator.locks.request('x3:mosaico:import:' + account, { ifAvailable: true }, async (lock) => {
+    if (!lock) throw Error('Importação em andamento');
+    const total = backup.lists.length + backup.members.length;
+    let done = 0;
+    for (const kind of ['lists', 'members'] as const) {
+      for (let offset = 0; offset < backup[kind].length; offset += 80) {
+        if (account !== accountId()) throw Error('Conta alterada');
+        const batch = backup[kind].slice(offset, offset + 80);
+        await mosaicoRequest(account, 'POST', '/backup/import', {
+          format: backup.format,
+          version: backup.version,
+          lists: kind === 'lists' ? batch : [],
+          members: kind === 'members' ? batch : [],
+        });
+        done += batch.length;
+        progress(done, total);
+      }
+    }
+    await save('mosaico:import-preview', null, account);
+  });
+}
+
+export function downloadMosaicoBackup(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export async function shareMosaicoBackup(file: File) {
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+    downloadMosaicoBackup(file);
+    return;
+  }
+  await navigator.share({ files: [file], title: 'Mosaico backup' });
+}
