@@ -234,7 +234,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       'content-type': 'application/json',
     },
     ...(write
-      ? { body: JSON.stringify({ variables, features: op.features, queryId: op.id }) }
+      ? { body: JSON.stringify(name === 'CreateRetweet' || name === 'retweetButtonUnretweetMutation' ? { variables, queryId: op.id } : { variables, features: op.features, queryId: op.id }) }
       : {}),
   });
   debug('graphql', response.ok ? 'ok' : 'error', url.pathname, 'HTTP ' + response.status);
@@ -449,4 +449,12 @@ export async function fetchRelayUsers(listId: string, signal: AbortSignal): Prom
   }
 
   throw Error('Limite de páginas Relay atingido');
+}
+
+export async function setRepost(tweetId: string, repost: boolean, signal: AbortSignal) {
+  if (!/^\d+$/.test(tweetId)) throw Error('Tweet inválido');
+  const name = repost ? 'CreateRetweet' : 'retweetButtonUnretweetMutation';
+  const result = await request(name, repost ? { tweetId, engagementRequest: null } : { tweetId }, signal, true);
+  const payload = obj(result.data)[repost ? 'create_retweet' : 'unretweet'];
+  if (!payload || typeof payload !== 'object') throw Error('Repost não confirmado');
 }
