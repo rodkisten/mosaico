@@ -143,14 +143,18 @@ export function RelayPanel() {
     setDelivery('');
     setChannels([]);
     setConnection('Não verificada');
-    void load(account).then((value) => {
-      if (!active) return;
-      setConfig(value);
-      setReady(/^\d+$/.test(account));
-    }).catch(() => {
-      if (active) setMessage('Falha ao carregar configurações');
-    });
-    return () => { active = false; };
+    void load(account)
+      .then((value) => {
+        if (!active) return;
+        setConfig(value);
+        setReady(/^\d+$/.test(account));
+      })
+      .catch(() => {
+        if (active) setMessage('Falha ao carregar configurações');
+      });
+    return () => {
+      active = false;
+    };
   }, [account]);
 
   const change = <K extends keyof Config>(key: K, value: Config[K]) => {
@@ -170,16 +174,22 @@ export function RelayPanel() {
         const response = await request(config, '/channels');
         if (account !== accountId()) throw Error('Conta alterada');
         const value = response as { channels?: unknown; data?: unknown };
-        const rows = Array.isArray(response) ? response :
-          Array.isArray(value.channels) ? value.channels :
-          Array.isArray(value.data) ? value.data : [];
-        setChannels(rows.flatMap((row) => {
-          if (typeof row === 'string') return [{ id: row, name: row }];
-          if (!row || typeof row !== 'object') return [];
-          const id = row.id ?? row.channel ?? row.chat_id ?? row.key;
-          if (typeof id !== 'string' && typeof id !== 'number') return [];
-          return [{ id: String(id), name: String(row.name ?? row.title ?? row.label ?? id) }];
-        }));
+        const rows = Array.isArray(response)
+          ? response
+          : Array.isArray(value.channels)
+            ? value.channels
+            : Array.isArray(value.data)
+              ? value.data
+              : [];
+        setChannels(
+          rows.flatMap((row) => {
+            if (typeof row === 'string') return [{ id: row, name: row }];
+            if (!row || typeof row !== 'object') return [];
+            const id = row.id ?? row.channel ?? row.chat_id ?? row.key;
+            if (typeof id !== 'string' && typeof id !== 'number') return [];
+            return [{ id: String(id), name: String(row.name ?? row.title ?? row.label ?? id) }];
+          }),
+        );
         setConnection('Conectado');
       }
       if (save) {
@@ -194,7 +204,8 @@ export function RelayPanel() {
     }
   };
 
-  const field = 'xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent';
+  const field =
+    'xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent';
   const button = 'native-action xthree:min-h-11 xthree:font-semibold';
 
   return (
@@ -206,28 +217,88 @@ export function RelayPanel() {
           {connection === 'Conectado' ? '●' : '○'} {connection}
         </p>
       </div>
-      <FeatureToggle title="Ativar Relay" description="Enviar mídias de ações confirmadas" checked={config.enabled} onChange={(value) => change('enabled', value)} />
+      <FeatureToggle
+        title="Ativar Relay"
+        description="Enviar mídias de ações confirmadas"
+        checked={config.enabled}
+        onChange={(value) => change('enabled', value)}
+      />
       <div className="xthree:flex xthree:flex-col xthree:gap-2">
         <h3>Conexão</h3>
-        <input aria-label="URL do Relay" type="url" className={field} value={config.url} onChange={(e) => change('url', e.target.value)} placeholder={defaults.url} />
-        <input aria-label="Token Relay" type="password" autoComplete="off" className={field} value={config.token} onChange={(e) => change('token', e.target.value)} placeholder="Credencial privada" />
-        <button className={button} disabled={!ready || busy || !config.token.trim()} onClick={() => void run(false)}>{busy ? 'Aguarde…' : 'Verificar conexão'}</button>
+        <input
+          aria-label="URL do Relay"
+          type="url"
+          className={field}
+          value={config.url}
+          onChange={(e) => change('url', e.target.value)}
+          placeholder={defaults.url}
+        />
+        <input
+          aria-label="Token Relay"
+          type="password"
+          autoComplete="off"
+          className={field}
+          value={config.token}
+          onChange={(e) => change('token', e.target.value)}
+          placeholder="Credencial privada"
+        />
+        <button
+          className={button}
+          disabled={!ready || busy || !config.token.trim()}
+          onClick={() => void run(false)}
+        >
+          {busy ? 'Aguarde…' : 'Verificar conexão'}
+        </button>
         <small>Canal de destino</small>
         {channels.length ? (
-          <select aria-label="Canal de destino" className={field} value={config.channel} onChange={(e) => change('channel', e.target.value)}>
+          <select
+            aria-label="Canal de destino"
+            className={field}
+            value={config.channel}
+            onChange={(e) => change('channel', e.target.value)}
+          >
             <option value="">Canal padrão</option>
-            {config.channel && !channels.some((c) => c.id === config.channel) && <option value={config.channel}>{config.channel}</option>}
-            {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {config.channel && !channels.some((c) => c.id === config.channel) && (
+              <option value={config.channel}>{config.channel}</option>
+            )}
+            {channels.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         ) : (
-          <input aria-label="Canal de destino" className={field} value={config.channel} onChange={(e) => change('channel', e.target.value)} placeholder="Canal padrão" />
+          <input
+            aria-label="Canal de destino"
+            className={field}
+            value={config.channel}
+            onChange={(e) => change('channel', e.target.value)}
+            placeholder="Canal padrão"
+          />
         )}
       </div>
       <h3>Enviar mídia ao</h3>
-      <FeatureToggle title="Curtir" description="Likes confirmados" checked={config.like} onChange={(value) => change('like', value)} />
-      <FeatureToggle title="Repostar" description="Retweets confirmados" checked={config.retweet} onChange={(value) => change('retweet', value)} />
-      <FeatureToggle title="Salvar" description="Bookmarks confirmados" checked={config.bookmark} onChange={(value) => change('bookmark', value)} />
-      <button className={button} disabled={!ready || busy} onClick={() => void run(true)}>Salvar configurações</button>
+      <FeatureToggle
+        title="Curtir"
+        description="Likes confirmados"
+        checked={config.like}
+        onChange={(value) => change('like', value)}
+      />
+      <FeatureToggle
+        title="Repostar"
+        description="Retweets confirmados"
+        checked={config.retweet}
+        onChange={(value) => change('retweet', value)}
+      />
+      <FeatureToggle
+        title="Salvar"
+        description="Bookmarks confirmados"
+        checked={config.bookmark}
+        onChange={(value) => change('bookmark', value)}
+      />
+      <button className={button} disabled={!ready || busy} onClick={() => void run(true)}>
+        Salvar configurações
+      </button>
       {message && <small role="status">{message}</small>}
       <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <strong>Atividade</strong>
