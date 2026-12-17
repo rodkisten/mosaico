@@ -212,7 +212,14 @@ function deliver(event: { action: Action; id: string; account: string; url: stri
   void (async () => {
     const config = await load(event.account);
     if (!config.enabled || !config[event.action] || event.account !== accountId()) {
-      status.set(event.account, !config.enabled ? 'Evento recebido · Relay desativado nas configurações salvas' : !config[event.action] ? 'Evento recebido · gatilho ' + event.action + ' desativado' : 'Evento recebido · conta alterada');
+      status.set(
+        event.account,
+        !config.enabled
+          ? 'Evento recebido · Relay desativado nas configurações salvas'
+          : !config[event.action]
+            ? 'Evento recebido · gatilho ' + event.action + ' desativado'
+            : 'Evento recebido · conta alterada',
+      );
       return;
     }
     const id = event.id + ':' + event.action + ':' + config.channel;
@@ -382,7 +389,9 @@ export function RelayPanel() {
       }
       if (save) {
         await GM_setValue('relay:config:' + account, JSON.stringify(config));
-        setMessage('Configurações salvas · ' + (config.enabled ? 'Relay ativo' : 'Relay desativado'));
+        setMessage(
+          'Configurações salvas · ' + (config.enabled ? 'Relay ativo' : 'Relay desativado'),
+        );
         void drain(account);
       }
     } catch (error) {
