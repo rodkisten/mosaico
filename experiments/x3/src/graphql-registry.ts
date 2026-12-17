@@ -23,6 +23,7 @@ function scope() {
   if (current === account) return;
   account = current;
   entries.clear();
+  rejected.clear();
   dirty = false;
   ready = current
     ? read<Operation[]>('graphql-registry', [], current)
@@ -39,16 +40,18 @@ function merge(op: Operation) {
   const old = entries.get(key);
   if (
     old &&
-    ((old.verified && !op.verified && old.at >= op.at) ||
+    ((old.verified && !op.verified) ||
       (old.verified === op.verified && old.at > op.at))
   )
     return;
-  entries.set(key, op);
+  entries.set(key, { ...old, ...op, relayFlags: { ...old?.relayFlags, ...op.relayFlags }, variables: { ...old?.variables, ...op.variables } });
   if (entries.size > 2000) entries.delete(entries.keys().next().value!);
 }
 export function observeOperation(op: Operation) {
   scope();
   if (!account) return;
+  if (op.verified) rejected.delete(op.queryId);
+  else if (rejected.has(op.queryId)) return;
   merge(op);
   dirty = true;
 }
@@ -64,6 +67,7 @@ export async function resolveOperation(name: string, method: string) {
   const observed = catalog()
     .filter(
       (op) =>
+        !rejected.has(op.queryId) &&
         op.operation === name &&
         op.method === method &&
         (op.verified || (method === 'GET' && op.source === 'network')),
@@ -75,25 +79,27 @@ export async function resolveOperation(name: string, method: string) {
   );
   if (!seed) return undefined;
   const relayFlags =
-    name === 'listsManagementQuery'
+    (name === 'listsManagementQuery' || name === 'listMembersQuery')
       ? Object.fromEntries(
           Object.entries(RELAY_LIST_VARIABLES).filter(
             (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
           ),
         )
-      : {};
+      : name === 'UserByScreenName'
+        ? { withIdentity: true, __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false, __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true }
+        : {};
   return {
     ...seed,
     relayFlags,
     features: {},
     at: Date.parse('2026-12-17'),
     source: 'network' as const,
-    verified: false,
+    verified: seed.verified,
   };
 }
 export function invalidateOperation(name: string, id: string) {
-  rejected.add(id);
   scope();
+  rejected.add(id);
   for (const [key, op] of entries)
     if (op.operation === name && op.queryId === id) entries.delete(key);
   dirty = true;
