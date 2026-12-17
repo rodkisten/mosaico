@@ -55,8 +55,9 @@ export async function runMosaicoSync(ids?: string[]) {
       try {
         await validateMosaicoCredential(account);
         const signal = AbortSignal.timeout(1800000);
-        const requested =
-          ids ?? (await relayLists(signal)).filter((l) => l.ownerId).map((l) => l.id);
+        const catalog = await relayLists(signal);
+        if (account !== accountId()) throw Error('Conta alterada');
+        const requested = ids ?? catalog.filter((l) => l.ownerId).map((l) => l.id);
         const pending = [...new Set([...state.pending, ...requested])];
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
         await persist({ pending, error: null });
@@ -75,6 +76,7 @@ export async function runMosaicoSync(ids?: string[]) {
               );
             },
             signal,
+            catalog,
           );
           await persist({
             pending: state.pending.slice(1),
