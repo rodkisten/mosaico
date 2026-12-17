@@ -104,3 +104,46 @@ export function QueryPreview({ query, lists }: { query: string; lists: List[] })
     </div>
   );
 }
+
+export function QueryEditor({
+  value, onChange, label,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  const [scroll, setScroll] = useState({ top: 0, left: 0 });
+  let tokens: ReturnType<typeof tokenize> = [];
+  try { tokens = tokenize(value); } catch { /* Preserve invalid input. */ }
+  let cursor = 0;
+  const parts = tokens.map((token) => {
+    const gap = value.slice(cursor, token.start);
+    cursor = token.end;
+    const color = /^-/.test(token.value) ? "text-rose-400"
+      : /^(AND|OR|NOT)$/i.test(token.value) ? "text-violet-400"
+      : /^#/.test(token.value) ? "text-sky-400"
+      : /^"/.test(token.value) ? "text-emerald-400"
+      : /:/.test(token.value) ? "text-orange-400" : "";
+    return (
+      <span key={token.start}>
+        {gap}<span className={color}>{token.value}</span>
+      </span>
+    );
+  });
+  const typography = "box-border w-full whitespace-pre-wrap break-words p-3 font-mono text-base leading-6";
+  return (
+    <div className="relative h-32 overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-ring">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className={typography} style={{ transform: `translate(${-scroll.left}px, ${-scroll.top}px)` }}>
+          {parts}{value.slice(cursor)}{"\n"}
+        </div>
+      </div>
+      <textarea aria-label={label} value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onScroll={(e) => setScroll({ top: e.currentTarget.scrollTop, left: e.currentTarget.scrollLeft })}
+        spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        className={typography + " relative h-full resize-none bg-transparent text-transparent caret-foreground outline-none selection:bg-orange-500/30"}
+      />
+    </div>
+  );
+}
