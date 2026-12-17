@@ -29,7 +29,8 @@ export function parseRelayLists(raw: unknown, account: string) {
   function readItem(raw: unknown) {
     const item = obj(obj(raw).item);
     const list = obj(obj(item.itemContent).list);
-    const owner = obj(obj(list.owner_results).result);
+    const result = obj(obj(list.owner_results).result);
+    const owner = result.__typename === 'UserWithVisibilityResults' ? obj(result.user) : result;
     const core = obj(owner.core);
 
     if (
@@ -39,10 +40,10 @@ export function parseRelayLists(raw: unknown, account: string) {
     )
       return;
 
-    const ownerId = [owner.rest_id, list.user_id_str, list.owner_id, obj(owner.legacy).id_str].find(
+    const ownerId = [owner.rest_id, owner.id, list.user_id_str, list.owner_id, obj(owner.legacy).id_str].find(
       (value): value is string => typeof value === 'string' && /^\d+$/.test(value),
     );
-    const ownerHandle = core.screen_name ?? obj(owner.legacy).screen_name;
+    const ownerHandle = core.screen_name ?? obj(owner.legacy).screen_name ?? owner.screen_name;
 
     lists.set(list.rest_id, {
       id: list.rest_id,
