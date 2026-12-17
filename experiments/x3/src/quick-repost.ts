@@ -1,112 +1,45 @@
-/** Confirm only a native repost menu opened by a trusted user action. */
+import { setRepost } from './list-api';
+import { debug } from './debug';
+
 export function installQuickRepost() {
-  const selector = '[data-testid="retweetConfirm"]';
-  let stopPending: (() => void) | undefined;
-
-  function visible(element: HTMLElement) {
-    return (
-      element.getClientRects().length > 0 &&
-      !element.closest('[aria-hidden="true"], [inert]') &&
-      !element.matches('[aria-disabled="true"], :disabled') &&
-      getComputedStyle(element).visibility !== 'hidden'
-    );
-  }
-
+  const pending = new Map<string, AbortController>();
   function onClick(event: MouseEvent) {
-    if (!event.isTrusted) return;
-    stopPending?.();
-
-    const button = event
-      .composedPath()
-      .find(
-        (element): element is HTMLElement =>
-          element instanceof HTMLElement && element.matches('[data-testid="retweet"]'),
-      );
-
-    if (
-      !button ||
-      !visible(button) ||
-      event.altKey ||
-      event.shiftKey ||
-      event.ctrlKey ||
-      event.metaKey
-    )
-      return;
-
-    const existing = new Set([...document.querySelectorAll<HTMLElement>(selector)].filter(visible));
-    if (existing.size) return;
-
-    const route = location.href;
-    let active = true;
-    let frame = 0;
-    let timer = 0;
-    const observer = new MutationObserver(confirm);
-
-    function stop() {
-      active = false;
-      observer.disconnect();
-      window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
-      if (stopPending === stop) stopPending = undefined;
-    }
-
-    function confirm() {
-      if (!active) return;
-      if (location.href !== route) {
-        stop();
-        return;
-      }
-
-      const matches = [...document.querySelectorAll<HTMLElement>(selector)].filter(
-        (element) => !existing.has(element) && visible(element),
-      );
-
-      if (matches.length !== 1) return;
-      const target = matches[0];
-      if (!target.closest('[role="menu"], [role="menuitem"], [data-testid="Dropdown"]')) {
-        return;
-      }
-
-      stop();
-      target.click();
-    }
-
-    stopPending = stop;
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: [
-        'class',
-        'style',
-        'hidden',
-        'aria-hidden',
-        'aria-disabled',
-        'role',
-        'data-testid',
-        'inert',
-      ],
-    });
-    timer = window.setTimeout(stop, 5000);
-
-    function poll() {
-      confirm();
-      if (active) frame = requestAnimationFrame(poll);
-    }
-
-    frame = requestAnimationFrame(poll);
+    if (!event.isTrusted || event.button !== 0 || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+    const button = event.composedPath().find(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && element.matches('[data-testid="retweet"], [data-testid="unretweet"]'),
+    );
+    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    const article = button.closest('article');
+    const link = article?.querySelector<HTMLAnchorElement>('a[href*="/status/"]:has(time)');
+    const id = link?.pathname.match(/\/status\/(\d+)(?:\/|$)/)?.[1];
+    if (!id) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (pending.has(id)) return;
+    const repost = button.dataset.testid === 'retweet';
+    const controller = new AbortController();
+    pending.set(id, controller);
+    button.setAttribute('aria-busy', 'true');
+    void setRepost(id, repost, AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]))
+      .then(() => {
+        debug('repost', 'ok', id, repost ? 'Repost confirmado' : 'Repost removido');
+        button.dataset.testid = repost ? 'unretweet' : 'retweet';
+        button.setAttribute('aria-label', repost ? 'Desfazer repost' : 'Repostar');
+      })
+      .catch((error: unknown) => {
+        debug('repost', 'error', id, String(error));
+        window.alert('Não foi possível confirmar a operação. Atualize o tweet antes de repetir.');
+      })
+      .finally(() => {
+        pending.delete(id);
+        button.removeAttribute('aria-busy');
+      });
   }
-
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') stopPending?.();
-  }
-
   document.addEventListener('click', onClick, true);
-  document.addEventListener('keydown', onKeyDown, true);
-
   return () => {
-    stopPending?.();
     document.removeEventListener('click', onClick, true);
-    document.removeEventListener('keydown', onKeyDown, true);
+    for (const controller of pending.values()) controller.abort();
+    pending.clear();
   };
 }
