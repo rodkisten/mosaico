@@ -222,6 +222,9 @@ function App({ initial }: { initial: Settings }) {
                     <SearchPanel />
                   </Tabs.Content>
                 )}
+                <Tabs.Content value="relay" forceMount hidden={tab !== 'relay'}>
+                  <RelayPanel />
+                </Tabs.Content>
                 <Tabs.Content value="mosaico">
                   <MosaicoPanel />
                 </Tabs.Content>
@@ -238,7 +241,7 @@ function App({ initial }: { initial: Settings }) {
                 </Tabs.Content>
                 <Tabs.Content value="settings" forceMount hidden={tab !== 'settings'}>
                   <UpdatePanel status={update} />
-                  <RelayPanel />
+
                   <FeatureToggle
                     title="Ocultar anúncios"
                     description="Ocultar publicações patrocinadas identificadas pelo X"
