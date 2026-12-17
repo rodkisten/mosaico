@@ -9,10 +9,11 @@ export type Entry = {
 const entries: Entry[] = [];
 export function debug(feature: string, status: string, query: string, detail = '') {
   const safe = detail.replace(/(?:Bearer\s+|ct0=)[^\s;]+/gi, '[redacted]').slice(0, 500);
-  const last = entries.find(
-    (e) => e.feature === feature && e.status === status && e.query === query && e.detail === safe,
+  const last = entries[0];
+  const same = last && (
+    last.feature === feature && last.status === status && last.query === query && last.detail === safe
   );
-  if (last) {
+  if (same) {
     last.count++;
     last.time = new Date().toISOString();
     return;
@@ -34,7 +35,7 @@ export const clearDebug = () => {
 export function scan(root: ParentNode, feature: string, selector: string) {
   try {
     const nodes = Array.from(root.querySelectorAll(selector));
-    debug(feature, nodes.length ? 'ok' : 'miss', selector, String(nodes.length));
+    // Routine DOM scans are not operation diagnostics.
     return nodes;
   } catch (e) {
     debug(feature, 'error', selector, String(e));
