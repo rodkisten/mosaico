@@ -39,8 +39,9 @@ export function parseRelayLists(raw: unknown, account: string) {
     )
       return;
 
-    const ownerId =
-      typeof owner.rest_id === 'string' && /^\d+$/.test(owner.rest_id) ? owner.rest_id : undefined;
+    const ownerId = [owner.rest_id, list.user_id_str, list.owner_id, obj(owner.legacy).id_str]
+      .find((value): value is string => typeof value === 'string' && /^\d+$/.test(value));
+    const ownerHandle = core.screen_name ?? obj(owner.legacy).screen_name;
 
     lists.set(list.rest_id, {
       id: list.rest_id,
@@ -49,7 +50,7 @@ export function parseRelayLists(raw: unknown, account: string) {
       image:
         findListImage(list.custom_banner_media_results) ?? findListImage(list.default_banner_media),
       followed: typeof list.following === 'boolean' ? list.following : undefined,
-      ownerHandle: typeof core.screen_name === 'string' ? core.screen_name : undefined,
+      ownerHandle: typeof ownerHandle === 'string' ? ownerHandle : undefined,
       ownership: !ownerId || !account ? 'unknown' : ownerId === account ? 'owned' : 'external',
     });
   }
