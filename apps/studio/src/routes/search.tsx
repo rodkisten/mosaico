@@ -141,10 +141,10 @@ function SearchStudio() {
         <CardHeader><CardTitle>Pesquisa</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <label className="block space-y-1">URL ou query
-            <QueryEditor label="URL ou query" value={query} onChange={setQuery} />
+            <QueryEditor lists={catalog.lists} label="URL ou query" value={query} onChange={setQuery} />
           </label>
           <label className="block space-y-1">Query customizada
-            <QueryEditor label="Query customizada" value={custom} onChange={setCustom} />
+            <QueryEditor lists={catalog.lists} label="Query customizada" value={custom} onChange={setCustom} />
           </label>
           <div className="grid grid-cols-2 gap-2">
             {["live", "top"].map((value) => (
@@ -192,7 +192,7 @@ function SearchStudio() {
             <Textarea value={users} onChange={(e) => setUsers(e.target.value)} />
           </label>
           <label className="block space-y-1">Outros filtros
-            <QueryEditor label="Outros filtros" value={extra} onChange={setExtra} />
+            <QueryEditor lists={catalog.lists} label="Outros filtros" value={extra} onChange={setExtra} />
           </label>
         </CardContent>
       </Card>
