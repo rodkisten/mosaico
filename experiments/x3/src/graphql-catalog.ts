@@ -100,8 +100,8 @@ export const GRAPHQL_OPERATIONS = {
   UserByScreenName: {
     enabled: true,
     method: 'GET',
-    variables: 'screen_name, withSafetyModeUserFields',
-    liveVerified: false,
+    variables: 'screenName, withIdentity, Relay flags',
+    liveVerified: true,
   },
   AboutAccountQuery: { enabled: false, method: 'UNKNOWN', variables: null, liveVerified: false },
   BlueVerifiedFollowers: {
@@ -178,7 +178,7 @@ export function isEnabledOperation(name: string, method: string): boolean {
 }
 
 // Native Relay contract observed on 2026-12-15.
-// Query IDs must be discovered from current network traffic.
+// Versioned native captures provide read-only fallback IDs.
 export const RELAY_LIST_VARIABLES = {
   __relay_internal__pv__brandpartnerlabelenabledrelayprovider: false,
   __relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider: false,
@@ -204,6 +204,8 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/eF_trhdiASWp7e54EDSldQ/earlyActiveUserRequestQuery',
     httpStatus: 200,
+    verified: true,
+    responseKeys: ['user_type'],
   },
   {
     operation: 'HomeLatestTimelineQuery',
@@ -211,6 +213,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'POST',
     endpoint: 'https://api.x.com/graphql/kdI59z-INjWEgGHE8AbsmQ/HomeLatestTimelineQuery',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'usePremiumPaywallOnLoadMutation',
@@ -218,6 +221,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'POST',
     endpoint: 'https://api.x.com/graphql/r9rnGJU8tm-ScpuvCr7cLw/usePremiumPaywallOnLoadMutation',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'fetchNotificationBadgeCountsQuery',
@@ -225,6 +229,8 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/44jSdcLLVhIoTe3bkLZ_zA/fetchNotificationBadgeCountsQuery',
     httpStatus: 200,
+    verified: true,
+    responseKeys: ['viewer_v2'],
   },
   {
     operation: 'grokTabEducationQuery',
@@ -232,6 +238,8 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/4fWOBmgRzCRVRSQqYTtB0Q/grokTabEducationQuery',
     httpStatus: 200,
+    verified: true,
+    responseKeys: ['viewer'],
   },
   {
     operation: 'threadCarouselUsersQuery',
@@ -239,6 +247,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/fXag2xrkNoq3B4oHh5mmDw/threadCarouselUsersQuery',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'videoPreferencesQuery',
@@ -246,6 +255,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/L01JfkMNREhjO68QT8uhkA/videoPreferencesQuery',
     httpStatus: 200,
+    verified: true,
   },
   {
     operation: 'AudienceMenuCommunitiesQuery',
@@ -253,6 +263,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/LN1_2kNl4elvVxLqEERgFw/AudienceMenuCommunitiesQuery',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'listsManagementQuery',
@@ -260,6 +271,8 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/b5DV8DEHlkz-KOmubFI9zA/listsManagementQuery',
     httpStatus: 200,
+    verified: true,
+    responseKeys: ['viewer_v2'],
   },
   {
     operation: 'UserByScreenName',
@@ -267,6 +280,8 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/zV0Dg3IJsSZwNMPbNX_EEw/UserByScreenName',
     httpStatus: 200,
+    verified: true,
+    responseKeys: ['user_result_by_screen_name'],
   },
   {
     operation: 'genericTimelineQuery',
@@ -274,6 +289,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/Z5myaHGtvpUkPtkeqgeDMg/genericTimelineQuery',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'useReportNotificationsSeenMutation',
@@ -281,6 +297,7 @@ export const CAPTURED_OPERATIONS = [
     method: 'POST',
     endpoint: 'https://api.x.com/graphql/qjVBYvf1WsIVu0SsR3jW_Q/useReportNotificationsSeenMutation',
     httpStatus: 200,
+    verified: false,
   },
   {
     operation: 'NotificationsTimeline',
@@ -288,5 +305,15 @@ export const CAPTURED_OPERATIONS = [
     method: 'GET',
     endpoint: 'https://api.x.com/graphql/a0mvFySD3-SneXZm-1XSFw/NotificationsTimeline',
     httpStatus: 200,
+    verified: false,
+  },
+  {
+    operation: 'listMembersQuery',
+    queryId: 'LV-P4igJg0ku-ViJNdYs4w',
+    method: 'GET',
+    endpoint: 'https://api.x.com/graphql/LV-P4igJg0ku-ViJNdYs4w/listMembersQuery',
+    httpStatus: 200,
+    verified: true,
+    responseKeys: ['list_by_rest_id_v2'],
   },
 ] as const;
