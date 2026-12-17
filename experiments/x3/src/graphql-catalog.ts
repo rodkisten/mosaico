@@ -182,6 +182,7 @@ export function isEnabledOperation(name: string, method: string): boolean {
 export const RELAY_LIST_VARIABLES = {
   __relay_internal__pv__brandpartnerlabelenabledrelayprovider: false,
   __relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider: false,
+  __relay_internal__pv__xclientsfeaturestweetcomponentssupplementaryframeenabledrelayprovider: false,
   count: 20,
   __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
   __relay_internal__pv__replydownvoteenabledrelayprovider: false,
@@ -194,3 +195,98 @@ export const RELAY_LIST_VARIABLES = {
   __relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider: true,
   __relay_internal__pv__timelineuserbioautotranslationrelayprovider: true,
 } as const;
+
+// Native traffic capture: 2026-12-17. HTTP 200 is not semantic verification.
+export const CAPTURED_OPERATIONS = [
+  {
+    "operation": "earlyActiveUserRequestQuery",
+    "queryId": "eF_trhdiASWp7e54EDSldQ",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/eF_trhdiASWp7e54EDSldQ/earlyActiveUserRequestQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "HomeLatestTimelineQuery",
+    "queryId": "kdI59z-INjWEgGHE8AbsmQ",
+    "method": "POST",
+    "endpoint": "https://api.x.com/graphql/kdI59z-INjWEgGHE8AbsmQ/HomeLatestTimelineQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "usePremiumPaywallOnLoadMutation",
+    "queryId": "r9rnGJU8tm-ScpuvCr7cLw",
+    "method": "POST",
+    "endpoint": "https://api.x.com/graphql/r9rnGJU8tm-ScpuvCr7cLw/usePremiumPaywallOnLoadMutation",
+    "httpStatus": 200
+  },
+  {
+    "operation": "fetchNotificationBadgeCountsQuery",
+    "queryId": "44jSdcLLVhIoTe3bkLZ_zA",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/44jSdcLLVhIoTe3bkLZ_zA/fetchNotificationBadgeCountsQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "grokTabEducationQuery",
+    "queryId": "4fWOBmgRzCRVRSQqYTtB0Q",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/4fWOBmgRzCRVRSQqYTtB0Q/grokTabEducationQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "threadCarouselUsersQuery",
+    "queryId": "fXag2xrkNoq3B4oHh5mmDw",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/fXag2xrkNoq3B4oHh5mmDw/threadCarouselUsersQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "videoPreferencesQuery",
+    "queryId": "L01JfkMNREhjO68QT8uhkA",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/L01JfkMNREhjO68QT8uhkA/videoPreferencesQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "AudienceMenuCommunitiesQuery",
+    "queryId": "LN1_2kNl4elvVxLqEERgFw",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/LN1_2kNl4elvVxLqEERgFw/AudienceMenuCommunitiesQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "listsManagementQuery",
+    "queryId": "b5DV8DEHlkz-KOmubFI9zA",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/b5DV8DEHlkz-KOmubFI9zA/listsManagementQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "UserByScreenName",
+    "queryId": "zV0Dg3IJsSZwNMPbNX_EEw",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/zV0Dg3IJsSZwNMPbNX_EEw/UserByScreenName",
+    "httpStatus": 200
+  },
+  {
+    "operation": "genericTimelineQuery",
+    "queryId": "Z5myaHGtvpUkPtkeqgeDMg",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/Z5myaHGtvpUkPtkeqgeDMg/genericTimelineQuery",
+    "httpStatus": 200
+  },
+  {
+    "operation": "useReportNotificationsSeenMutation",
+    "queryId": "qjVBYvf1WsIVu0SsR3jW_Q",
+    "method": "POST",
+    "endpoint": "https://api.x.com/graphql/qjVBYvf1WsIVu0SsR3jW_Q/useReportNotificationsSeenMutation",
+    "httpStatus": 200
+  },
+  {
+    "operation": "NotificationsTimeline",
+    "queryId": "a0mvFySD3-SneXZm-1XSFw",
+    "method": "GET",
+    "endpoint": "https://api.x.com/graphql/a0mvFySD3-SneXZm-1XSFw/NotificationsTimeline",
+    "httpStatus": 200
+  }
+] as const;
