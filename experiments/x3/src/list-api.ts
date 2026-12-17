@@ -561,3 +561,13 @@ export async function profileListSlots(handle: string, signal: AbortSignal): Pro
 export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
   return (await profileListSlots(handle, signal)).memberships;
 }
+
+export async function mosaicoListCatalog(signal: AbortSignal) {
+  const account = accountId();
+  const handle = profileHandle() ?? (location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})(?:\/|$)/)?.[1]);
+  if (!account || !handle) throw Error('Abra um perfil para confirmar as listas próprias');
+  const { lists } = await profileListSlots(handle, signal);
+  if (account !== accountId()) throw Error('Conta alterada');
+  if (!lists.length) throw Error('Consulta nativa retornou zero listas; fila preservada');
+  return lists.map((list) => ({ ...list, ownerId: account, ownership: 'owned' as const }));
+}
