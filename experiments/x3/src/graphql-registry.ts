@@ -1,3 +1,4 @@
+import { CAPTURED_OPERATIONS, RELAY_LIST_VARIABLES } from './graphql-catalog';
 import { accountId, read, save } from './list-cache';
 
 export type Operation = {
@@ -12,6 +13,7 @@ export type Operation = {
   source: 'bundle' | 'network';
   verified: boolean;
 };
+const rejected = new Set<string>();
 const entries = new Map<string, Operation>();
 let account = '';
 let ready: Promise<void> = Promise.resolve();
@@ -59,7 +61,7 @@ export async function resolveOperation(name: string, method: string) {
   const owner = account;
   await ready;
   if (!owner || owner !== accountId() || owner !== account) return undefined;
-  return catalog()
+  const observed = catalog()
     .filter(
       (op) =>
         op.operation === name &&
@@ -67,8 +69,14 @@ export async function resolveOperation(name: string, method: string) {
         (op.verified || (method === 'GET' && op.source === 'network')),
     )
     .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
+  if (observed || method !== 'GET') return observed;
+  const seed = CAPTURED_OPERATIONS.find(op => op.operation === name && op.method === method && !rejected.has(op.queryId));
+  if (!seed) return undefined;
+  const relayFlags = name === 'listsManagementQuery' ? Object.fromEntries(Object.entries(RELAY_LIST_VARIABLES).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean')) : {};
+  return { ...seed, relayFlags, features: {}, at: Date.parse('2026-12-17'), source: 'network' as const, verified: false };
 }
 export function invalidateOperation(name: string, id: string) {
+  rejected.add(id);
   scope();
   for (const [key, op] of entries)
     if (op.operation === name && op.queryId === id) entries.delete(key);
