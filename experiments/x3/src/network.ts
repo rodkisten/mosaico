@@ -16,6 +16,7 @@ const socialOperations: Record<string, [CapturedAction['action'], string]> = {
   CreateBookmark: ['bookmark', 'tweet_bookmark_put'],
   DeleteBookmark: ['unbookmark', 'tweet_bookmark_delete'],
   FavoriteTweet: ['like', 'favorite_tweet'],
+  likeButtonControlFavoriteMutation: ['like', 'favorite_tweet'],
   UnfavoriteTweet: ['unlike', 'unfavorite_tweet'],
 };
 
@@ -400,6 +401,10 @@ export function installNetwork() {
       const original = page.fetch;
       page.fetch = function (this: Window, input, init) {
         // Native execution always takes precedence over diagnostics.
+        let requestCopy: Request | undefined;
+        try {
+          if (!init?.body && typeof input === 'object' && input !== null && 'clone' in input && input.method === 'POST') requestCopy = input.clone();
+        } catch {}
         const result = Reflect.apply(original, page, arguments) as Promise<Response>;
 
         try {
@@ -415,9 +420,8 @@ export function installNetwork() {
           const row = begin(url, method, 'fetch', init?.body);
           const action = captureSocialAction(url, method, init?.body);
           const actionPromise =
-            !action && req && !init?.body
-              ? req
-                  .clone()
+            !action && requestCopy
+              ? requestCopy
                   .text()
                   .then((body) => captureSocialAction(url, method, body))
                   .catch(() => undefined)
