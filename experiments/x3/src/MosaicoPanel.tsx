@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountId, type List } from './list-cache';
 import { relayLists } from './list-api';
 import {
@@ -55,7 +56,14 @@ export function MosaicoPanel() {
   const [filter, setFilter] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [state, setState] = useState<SyncState | null>(null);
+  const queryClient = useQueryClient();
+  const syncKey = ['mosaico-sync-state', account];
+  const { data: state } = useQuery({
+    queryKey: syncKey,
+    queryFn: () => readSyncState(account),
+    enabled: Boolean(account),
+    refetchInterval: 5000,
+  });
   const [prefs, setPrefs] = useState<SyncPreferences>({ enabled: false, intervalMinutes: 15 });
   const [progress, setProgress] = useState<[number, number]>([0, 0]);
   const [file, setFile] = useState<File | null>(null);
@@ -89,11 +97,10 @@ export function MosaicoPanel() {
     void relayLists(AbortSignal.timeout(60000))
       .then(setLists)
       .catch(() => {});
-    void readSyncState(account).then(setState);
     void readSyncPreferences(account).then(setPrefs);
     const listener = (event: Event) => {
       const detail = (event as CustomEvent<{ account: string; state: SyncState }>).detail;
-      if (detail.account === account) setState(detail.state);
+      if (detail.account === account) queryClient.setQueryData<SyncState>(['mosaico-sync-state', account], detail.state);
     };
     window.addEventListener(syncEvent, listener);
     const timer = window.setInterval(() => {
@@ -101,7 +108,6 @@ export function MosaicoPanel() {
     }, 5000);
     return () => {
       window.removeEventListener(syncEvent, listener);
-      window.clearInterval(timer);
     };
   }, [account]);
   const run = async (fn: () => Promise<void>) => {
@@ -205,10 +211,19 @@ export function MosaicoPanel() {
           ? 'Última sincronização: ' + new Date(state.lastSuccess).toLocaleString()
           : 'Nenhuma sincronização concluída'}
       </p>
-      {state?.error && <p role="alert">{state.error}</p>}
-      {state?.pending.length ? <p>{state.pending.length} listas pendentes</p> : null}
-      {state && state.total > 0 && <progress value={state.done} max={state.total} />}
-      <button className={action} disabled={busy || !connected} onClick={() => void sync()}>
+      <section className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4 xthree:flex xthree:flex-col xthree:gap-2" aria-live="polite">
+        <strong>{state?.current ? 'Sincronizando' : state?.error ? 'Sincronização interrompida' : state?.pending.length ? 'Na fila' : 'Sem pendências'}</strong>
+        {state?.current && <small>{lists.find((list) => list.id === state.current)?.name ?? state.current}</small>}
+        {state && state.total > 0 && <>
+          <progress className="xthree:w-full xthree:accent-[#1d9bf0]" value={state.done} max={state.total} />
+          <small>{state.done}/{state.total} membros · {Math.min(100, Math.round(100 * state.done / state.total))}%</small>
+        </>}
+        {state?.current && !state.total && <progress className="xthree:w-full" />}
+        <small>{state?.pending.length ?? 0} listas pendentes</small>
+        {state?.error && <p role="alert" className="xthree:text-red-500">{state.error}</p>}
+        {state?.retryAt && state.retryAt > Date.now() ? <small>Nova tentativa automática após {new Date(state.retryAt).toLocaleTimeString()} · {state.failures ?? 0} falhas</small> : null}
+      </section>
+      <button className={action} disabled={busy || !connected || Boolean(state?.current)} onClick={() => void sync()}>
         Sincronizar todas
       </button>
       {state?.pending.length ? (
