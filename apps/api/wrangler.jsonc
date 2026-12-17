@@ -3,6 +3,16 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-15",
   "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true,
+      "head_sampling_rate": 1,
+    },
+  },
   "routes": [
     {
       "pattern": "mosaico.migos.club",
@@ -23,6 +33,16 @@
     "dev": {
       "name": "mosaico-dev",
       "workers_dev": false,
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "logs": {
+          "enabled": true,
+          "invocation_logs": true,
+          "persist": true,
+          "head_sampling_rate": 1,
+        },
+      },
       "routes": [
         {
           "pattern": "dev.mosaico.migos.club",
