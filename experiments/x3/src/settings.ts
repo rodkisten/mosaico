@@ -91,10 +91,14 @@ export function useSettings(initial: Settings) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('x3-settings') : null;
-    if (channel) channel.onmessage = () => {
-      void loadSettings().then(setSettings).catch(() => {});
-    };
+    const channel =
+      typeof BroadcastChannel === 'function' ? new BroadcastChannel('x3-settings') : null;
+    if (channel)
+      channel.onmessage = () => {
+        void loadSettings()
+          .then(setSettings)
+          .catch(() => {});
+      };
     return () => channel?.close();
   }, []);
 
@@ -104,28 +108,32 @@ export function useSettings(initial: Settings) {
       (value) => {
         setSettings((old) => ({ ...old, [key]: value }));
         setSaving(true);
-        queue = queue.catch(() => {}).then(async () => {
-          const db = await open();
-          try {
-            await new Promise<void>((resolve, reject) => {
-              const tx = db.transaction('preferences', 'readwrite');
-              const store = tx.objectStore('preferences');
-              const req = store.get('v1');
-              req.onsuccess = () => store.put({ ...defaults, ...req.result, [key]: value }, 'v1');
-              tx.oncomplete = () => resolve();
-              tx.onabort = () => reject(tx.error ?? Error('Transação cancelada'));
-              tx.onerror = () => reject(tx.error);
-            });
-            setError('');
-            if (typeof BroadcastChannel === 'function') {
-              const channel = new BroadcastChannel('x3-settings');
-              channel.postMessage('updated');
-              channel.close();
+        queue = queue
+          .catch(() => {})
+          .then(async () => {
+            const db = await open();
+            try {
+              await new Promise<void>((resolve, reject) => {
+                const tx = db.transaction('preferences', 'readwrite');
+                const store = tx.objectStore('preferences');
+                const req = store.get('v1');
+                req.onsuccess = () => store.put({ ...defaults, ...req.result, [key]: value }, 'v1');
+                tx.oncomplete = () => resolve();
+                tx.onabort = () => reject(tx.error ?? Error('Transação cancelada'));
+                tx.onerror = () => reject(tx.error);
+              });
+              setError('');
+              if (typeof BroadcastChannel === 'function') {
+                const channel = new BroadcastChannel('x3-settings');
+                channel.postMessage('updated');
+                channel.close();
+              }
+            } finally {
+              db.close();
             }
-          } finally {
-            db.close();
-          }
-        }).catch((e) => setError(String(e))).finally(() => setSaving(false));
+          })
+          .catch((e) => setError(String(e)))
+          .finally(() => setSaving(false));
       },
     ],
     [settings],
