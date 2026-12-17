@@ -38,13 +38,14 @@ function merge(op: Operation) {
   if (!/^[\w-]{8,64}$/.test(op.queryId) || !/^\w+$/.test(op.operation)) return;
   const key = op.operation + ':' + op.queryId + ':' + op.method;
   const old = entries.get(key);
-  if (
-    old &&
-    ((old.verified && !op.verified) ||
-      (old.verified === op.verified && old.at > op.at))
-  )
+  if (old && ((old.verified && !op.verified) || (old.verified === op.verified && old.at > op.at)))
     return;
-  entries.set(key, { ...old, ...op, relayFlags: { ...old?.relayFlags, ...op.relayFlags }, variables: { ...old?.variables, ...op.variables } });
+  entries.set(key, {
+    ...old,
+    ...op,
+    relayFlags: { ...old?.relayFlags, ...op.relayFlags },
+    variables: { ...old?.variables, ...op.variables },
+  });
   if (entries.size > 2000) entries.delete(entries.keys().next().value!);
 }
 export function observeOperation(op: Operation) {
@@ -79,14 +80,18 @@ export async function resolveOperation(name: string, method: string) {
   );
   if (!seed) return undefined;
   const relayFlags =
-    (name === 'listsManagementQuery' || name === 'listMembersQuery')
+    name === 'listsManagementQuery' || name === 'listMembersQuery'
       ? Object.fromEntries(
           Object.entries(RELAY_LIST_VARIABLES).filter(
             (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
           ),
         )
       : name === 'UserByScreenName'
-        ? { withIdentity: true, __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false, __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true }
+        ? {
+            withIdentity: true,
+            __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false,
+            __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+          }
         : {};
   return {
     ...seed,
