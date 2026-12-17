@@ -176,7 +176,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error('Sessão indisponível');
   const relay =
-    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName';
+    name === 'listsManagementQuery' || name === 'listMembersQuery' || name === 'UserByScreenName' || name === 'listAddMemberSlotQuery';
 
   if (write && (!observed?.endpoint || observed.source !== 'network'))
     throw Error('Mutação nativa ainda não descoberta');
@@ -236,7 +236,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
     ...(write
       ? {
           body: JSON.stringify(
-            name === 'CreateRetweet' || name === 'retweetButtonUnretweetMutation'
+            ['CreateRetweet', 'retweetButtonUnretweetMutation', 'ListMemberAdd', 'setListMembershipRemoveMutation'].includes(name)
               ? { variables, queryId: op.id }
               : { variables, features: op.features, queryId: op.id },
           ),
@@ -310,9 +310,8 @@ export async function fetchMembers(listId: string, signal: AbortSignal): Promise
 
 export async function addMember(listId: string, userId: string, signal: AbortSignal) {
   if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId)) throw Error('ID inválido');
-  const result = await request('ListAddMember', { listId, userId }, signal, true);
-  const list = obj(obj(result.data).list);
-  if ((list.rest_id ?? list.id_str) !== listId)
+  const result = await request('ListMemberAdd', { listId, userId }, signal, true);
+  if (typeof obj(obj(result.data).list_member_add_v4).__typename !== 'string')
     throw Error('Inclusão não confirmada; verifique antes de repetir');
 }
 
@@ -468,4 +467,10 @@ export async function setRepost(tweetId: string, repost: boolean, signal: AbortS
   );
   const payload = obj(result.data)[repost ? 'create_retweet' : 'unretweet'];
   if (!payload || typeof payload !== 'object') throw Error('Repost não confirmado');
+}
+
+export async function removeMember(listId: string, userId: string, signal: AbortSignal) {
+  if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId)) throw Error('ID inválido');
+  const result = await request('setListMembershipRemoveMutation', { listId, userId }, signal, true);
+  if (typeof obj(obj(result.data).list_member_remove_v3).id !== 'string') throw Error('Remoção não confirmada');
 }
