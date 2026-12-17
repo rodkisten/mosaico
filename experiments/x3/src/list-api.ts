@@ -1,3 +1,4 @@
+import { enqueueMutation, deferMutations } from './mutation-queue';
 import { profileHandle } from './profile-resolver';
 import { parseRelayUsers } from './relay-users';
 import { parseRelayLists } from './relay-lists';
@@ -128,7 +129,13 @@ function validateResponse(data: Obj, name: string) {
     throw Error('X não confirmou ' + name);
   return data;
 }
-async function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
+function request(name: string, variables: Obj, signal: AbortSignal, write = false) {
+  return write
+    ? enqueueMutation(signal, () => requestDirect(name, variables, signal, true))
+    : requestDirect(name, variables, signal, false);
+}
+
+async function requestDirect(name: string, variables: Obj, signal: AbortSignal, write: boolean) {
   signal.throwIfAborted();
   assertRateLimit();
   if (!isEnabledOperation(name, write ? 'POST' : 'GET'))
@@ -266,6 +273,7 @@ async function request(name: string, variables: Obj, signal: AbortSignal, write 
       Date.now() + Math.max(300000, Number.isFinite(seconds) ? seconds : 0),
     );
 
+    deferMutations(cooldownUntil);
     assertRateLimit();
   }
 
