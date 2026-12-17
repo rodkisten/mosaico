@@ -1,3 +1,4 @@
+import { debug } from './debug';
 import { accountId } from './list-cache';
 import { mosaicoListCatalog, fetchMembers, resolveUser } from './list-api';
 import { uploadSnapshot } from './mosaico-refresh';
@@ -16,9 +17,12 @@ export async function syncMosaicoList(
   const ownerId =
     list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
   if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
+  debug('mosaico-sync', 'attempt', 'capturar membros', listId + ' · proprietário confirmado');
   const members = await fetchMembers(listId, signal);
+  debug('mosaico-sync', 'ok', 'captura completa', listId + ' · ' + members.length + ' membros');
   signal.throwIfAborted();
   if (account !== accountId()) throw Error('Conta alterada');
+  debug('mosaico-sync', 'attempt', 'upload snapshot', listId + ' · ' + members.length + ' membros');
   await uploadSnapshot(
     account,
     {
@@ -32,4 +36,5 @@ export async function syncMosaicoList(
     },
     progress,
   );
+  debug('mosaico-sync', 'ok', 'sincronização confirmada', listId + ' · ' + members.length + ' membros');
 }
