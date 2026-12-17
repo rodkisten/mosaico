@@ -1,7 +1,7 @@
 import { compileBlockTerm, parseQueryBlocks, parseLocalDirectives, tokenize, type Node, type Group } from "../../../../packages/x-query/src/index.js";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ListPicker, QueryPreview, useSearchLists } from "../search-query-preview";
+import { ListPicker, QueryEditor, QueryPreview, useSearchLists } from "../search-query-preview";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -141,10 +141,10 @@ function SearchStudio() {
         <CardHeader><CardTitle>Pesquisa</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <label className="block space-y-1">URL ou query
-            <Textarea value={query} onChange={(e) => setQuery(e.target.value)} />
+            <QueryEditor label="URL ou query" value={query} onChange={setQuery} />
           </label>
           <label className="block space-y-1">Query customizada
-            <Textarea value={custom} onChange={(e) => setCustom(e.target.value)} />
+            <QueryEditor label="Query customizada" value={custom} onChange={setCustom} />
           </label>
           <div className="grid grid-cols-2 gap-2">
             {["live", "top"].map((value) => (
@@ -192,7 +192,7 @@ function SearchStudio() {
             <Textarea value={users} onChange={(e) => setUsers(e.target.value)} />
           </label>
           <label className="block space-y-1">Outros filtros
-            <Textarea value={extra} onChange={(e) => setExtra(e.target.value)} />
+            <QueryEditor label="Outros filtros" value={extra} onChange={setExtra} />
           </label>
         </CardContent>
       </Card>
