@@ -11,6 +11,8 @@ export type SyncState = {
   total: number;
   lastSuccess: number | null;
   error: string | null;
+  failures?: number;
+  retryAt?: number;
 };
 const initial: SyncState = {
   pending: [],
@@ -82,11 +84,15 @@ export async function runMosaicoSync(ids?: string[]) {
             pending: state.pending.slice(1),
             current: null,
             lastSuccess: Date.now(),
+            failures: 0,
+            retryAt: 0,
           });
         }
       } catch (error) {
         await persist({
           current: null,
+          failures: (state.failures ?? 0) + 1,
+          retryAt: Date.now() + Math.min(3600000, 60000 * 2 ** Math.min(state.failures ?? 0, 6)) + Math.random() * 15000,
           error: error instanceof Error ? error.message : 'Falha de sincronização',
         });
         throw error;
@@ -105,7 +111,7 @@ export function installMosaicoAutoSync() {
       const preferences = await readSyncPreferences(account);
       const state = await readSyncState(account);
       if (
-        preferences.enabled &&
+        preferences.enabled && Date.now() >= (state.retryAt ?? 0) &&
         (state.pending.length ||
           Date.now() - (state.lastSuccess ?? 0) >= preferences.intervalMinutes * 60000)
       )
@@ -123,4 +129,22 @@ export function installMosaicoAutoSync() {
     window.clearInterval(timer);
     window.removeEventListener('online', tick);
   };
+}
+
+export async function enqueueMosaicoList(id: string) {
+  const account = accountId();
+  if (!account || !/^\d+$/.test(id) || !navigator.locks) return;
+  if (!(await hasMosaicoCredential(account))) return;
+  await navigator.locks.request('x3:mosaico:sync-queue:' + account, async () => {
+    const state = await readSyncState(account);
+    const next = { ...state, pending: [...new Set([...state.pending, id])] };
+    await save('mosaico:sync-state', next, account);
+    window.dispatchEvent(new CustomEvent(syncEvent, { detail: { account, state: next } }));
+  });
+  if (account !== accountId()) return;
+  const preferences = await readSyncPreferences(account);
+  const state = await readSyncState(account);
+  if (preferences.enabled && navigator.onLine && Date.now() >= (state.retryAt ?? 0)) {
+    await runMosaicoSync([]).catch(() => {});
+  }
 }
