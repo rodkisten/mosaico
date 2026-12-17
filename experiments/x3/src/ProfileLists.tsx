@@ -59,12 +59,18 @@ export function ProfileLists({
       void client.invalidateQueries({ queryKey: ['profile-memberships', account] });
     };
     document.addEventListener('x3:membership-changed', update);
-    return () => document.removeEventListener('x3:membership-changed', update);
+    window.addEventListener('x3:add-to-list', update);
+    window.addEventListener('x3:remove-from-list', update);
+    return () => {
+      document.removeEventListener('x3:membership-changed', update);
+      window.removeEventListener('x3:add-to-list', update);
+      window.removeEventListener('x3:remove-from-list', update);
+    };
   }, [client, account]);
   return (
     <NativePortal
       enabled={active}
-      selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *)'
+      selector='[data-testid="primaryColumn"] [data-testid="UserName"]:not(article *), main [data-testid="UserDescription"]:not(article *), main a[href$="/following"]:not(article *):not([role="article"] *)'
       name="profile-lists"
     >
       <div
