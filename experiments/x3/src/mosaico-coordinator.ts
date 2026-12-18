@@ -120,7 +120,10 @@ export async function runMosaicoSync(ids?: string[]) {
           failures: (state.failures ?? 0) + 1,
           retryAt:
             Date.now() +
-            Math.max(Number(String(error).match(/Aguarde (\d+) segundos/)?.[1] ?? 0) * 1000, Math.min(3600000, 60000 * 2 ** Math.min(state.failures ?? 0, 6))) +
+            Math.max(
+              Number(String(error).match(/Aguarde (\d+) segundos/)?.[1] ?? 0) * 1000,
+              Math.min(3600000, 60000 * 2 ** Math.min(state.failures ?? 0, 6)),
+            ) +
             Math.random() * 15000,
           error: error instanceof Error ? error.message : 'Falha de sincronização',
         });
