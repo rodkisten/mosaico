@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { readSmartListHistory } from "./smart-list-history";
+import type { SmartListRun } from "./smart-list-history";
 import { accountId } from "./list-cache";
 import { readSmartLists, updateSmartLists } from "./smart-list-store";
 import type { SmartListSchedule } from "./smart-list-store";
@@ -13,6 +15,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
   const [error, setError] = useState("");
 
   const owner = accountId();
+  const [history, setHistory] = useState<SmartListRun[]>([]);
   const [rules, setRules] = useState<SmartListSchedule[]>([]);
   const [interval, setIntervalMinutes] = useState(15);
   const [editing, setEditing] = useState<string | null>(null);
@@ -20,11 +23,17 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
 
   useEffect(() => {
     if (!owner) return;
-    try {
-      setRules(readSmartLists(owner));
-    } catch (cause) {
-      setError(String(cause));
-    }
+    const refresh = () => {
+      try {
+        setRules(readSmartLists(owner));
+        setHistory(readSmartListHistory(owner));
+      } catch (cause) {
+        setError(String(cause));
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 2000);
+    return () => clearInterval(timer);
   }, [owner]);
 
   async function saveRule() {
@@ -257,6 +266,17 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           </div>
         ))}
       </div>
+      <details className="xthree:mt-3 xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2">
+        <summary>Histórico de sincronização ({history.length})</summary>
+        {history.slice(0, 20).map((run, index) => (
+          <div key={run.ruleId + ":" + run.at + ":" + index}
+            className="xthree:border-b xthree:border-current/10 xthree:py-2">
+            <p>{new Date(run.at).toLocaleString()} · {run.status}</p>
+            <p>+{run.added} · −{run.removed}</p>
+            {run.error && <p role="alert">{run.error}</p>}
+          </div>
+        ))}
+      </details>
       {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}
     </details>
