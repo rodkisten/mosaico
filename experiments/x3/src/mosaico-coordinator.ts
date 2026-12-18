@@ -107,7 +107,11 @@ export async function runMosaicoSync(ids?: string[]) {
           throw Error('Lista não confirmada como própria');
         const pending = [...new Set([...state.pending, ...requested])];
         try {
-          const remote = await mosaicoPages<{ id: string; member_count: number; refreshed_at?: string | number | null }>(account, '/lists');
+          const remote = await mosaicoPages<{
+            id: string;
+            member_count: number;
+            refreshed_at?: string | number | null;
+          }>(account, '/lists');
           const byId = new Map(remote.map((row) => [row.id, row]));
           const local = new Map(catalog.map((row) => [row.id, row]));
           const priority = (id: string) => {
