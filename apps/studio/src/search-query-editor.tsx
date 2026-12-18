@@ -139,12 +139,7 @@ export function QueryEditor({
         <div className="flex flex-wrap gap-1 rounded-lg border p-2">
           {tokens.map((token) => {
             const match = /^(-?)list:(\d+)$/.exec(token.value);
-            if (!match)
-              return (
-                <span key={token.start} className="px-1 text-xs">
-                  {token.value}
-                </span>
-              );
+            if (!match) return null;
             const current = lists.find((list) => list.id === match[2]);
             return (
               <span
@@ -183,7 +178,7 @@ export function QueryEditor({
                   }
                 >
                   {!current && (
-                    <option value={match[2]}>Lista não identificada</option>
+                    <option value={match[2]}>Lista · {match[2].slice(-6)}</option>
                   )}
                   {lists.map((list) => (
                     <option key={list.id} value={list.id}>

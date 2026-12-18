@@ -50,14 +50,14 @@ export function SearchResultCard({
         )}
       </CardContent>
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        <div className="pointer-events-auto mx-auto max-w-xl space-y-2 rounded-[1.75rem] border border-white/15 bg-background/75 p-3 shadow-[0_8px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-2xl backdrop-saturate-150">
+        <div className="pointer-events-auto mx-auto max-w-xl space-y-1 rounded-[1.5rem] border border-white/15 bg-background/65 p-2 shadow-[0_8px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-2xl backdrop-saturate-150">
           {error && (
             <p role="status" className="truncate px-2 text-xs text-red-400">
               {error}
             </p>
           )}
         <Button
-          className="h-11 w-full rounded-full"
+          className="h-9 w-full rounded-full"
           disabled={!!error}
           onClick={() => {
             window.location.href = native;
