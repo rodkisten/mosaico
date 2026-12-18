@@ -302,6 +302,15 @@ async function requestDirect(
     url.pathname,
     "HTTP " + response.status,
   );
+  const remaining = response.headers.get("x-rate-limit-remaining");
+  const reset = response.headers.get("x-rate-limit-reset");
+  if (remaining === "0" && reset && /^\d+$/.test(reset)) {
+    const until = Number(reset) * 1000;
+    if (Number.isSafeInteger(until) && until > Date.now()) {
+      cooldownUntil = Math.max(cooldownUntil, until + 1000);
+      deferMutations(cooldownUntil);
+    }
+  }
   if (response.status === 429) {
     const retry = response.headers.get("Retry-After");
     const seconds =
