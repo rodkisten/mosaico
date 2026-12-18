@@ -5,6 +5,7 @@ import { readSearchPreferences, restorePreference } from "./search-preferences";
 import { ListPicker } from "./search-list-picker";
 import { QueryEditor } from "./search-query-editor";
 import { SearchResultCard } from "./search-result-card";
+import { SearchLibrary } from "./search-library";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -94,6 +95,7 @@ export function SearchStudio({
           </a>
         )}
       </header>
+      {!administrative && <SearchLibrary query={query} result={error ? "" : result} onLoad={setQuery} />}
       <Card>
         <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
