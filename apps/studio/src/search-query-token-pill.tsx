@@ -1,4 +1,5 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Star } from "lucide-react";
+import { toggleFavoriteTerm, useFavoriteTerms } from "./search-favorite-terms";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -33,6 +34,8 @@ export function QueryTokenPill({
   change: (value: string) => void;
   onEdit: (edit: Edit) => void;
 }) {
+  const favorites = useFavoriteTerms();
+  const favorite = favorites.includes(token.value);
   const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
@@ -89,6 +92,7 @@ export function QueryTokenPill({
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
+          {!operator && <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}><Star className={favorite ? "fill-current" : ""} />{favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}</DropdownMenuItem>}
           <DropdownMenuItem
             onClick={() => {
               onEdit({

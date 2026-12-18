@@ -1,3 +1,4 @@
+import { useFavoriteTerms } from "./search-favorite-terms";
 import { QueryTokenPill } from "./search-query-token-pill";
 import { useState } from "react";
 import { Undo2, Redo2 } from "lucide-react";
@@ -32,6 +33,7 @@ export function QueryEditor({
   label: string;
   lists?: List[];
 }) {
+  const favorites = useFavoriteTerms();
   const [draft, updateDraft] = useState("");
   const [active, setActive] = useState(-1);
   function setDraft(next: string) {
@@ -106,7 +108,7 @@ export function QueryEditor({
     "until:",
     "OR",
   ];
-  const termSuggestions = suggestNativeTerms(draft, match, nativeTerms);
+  const termSuggestions = suggestNativeTerms(draft, match, [...new Set([...favorites, ...nativeTerms])]);
   const suggestions = match
     ? lists
         .filter((list) =>
@@ -221,6 +223,7 @@ export function QueryEditor({
             )}
           </div>
         )}
+        {!raw && !draft && favorites.length > 0 && <div className="flex flex-wrap gap-1 border-t pt-2">{favorites.slice(0, 8).map((term) => <button type="button" key={term} className="rounded-md border bg-muted px-2 py-1 text-xs hover:bg-accent" onClick={() => append(term)}>{term}</button>)}</div>}
         {!raw && termSuggestions.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
             {termSuggestions.map((term) => (
