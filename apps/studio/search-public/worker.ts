@@ -1,11 +1,17 @@
+import { memory, type MemoryDB } from "./memory";
+
 type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  DB: { prepare(sql: string): { all(): Promise<{ results: unknown[] }> } };
+  DB: MemoryDB;
+  SEARCH_MEMORY_TOKEN?: string;
   SEARCH_CATALOG_TOKEN?: string;
 };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (new URL(request.url).pathname.startsWith("/api/memory/")) {
+      return memory(request, env.DB, env.SEARCH_MEMORY_TOKEN);
+    }
     if (new URL(request.url).pathname !== "/api/catalog") {
       return env.ASSETS.fetch(request);
     }
