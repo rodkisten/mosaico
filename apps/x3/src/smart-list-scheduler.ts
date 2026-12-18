@@ -1,4 +1,4 @@
-import { recordSmartListRun } from "./smart-list-history";
+import { readSmartListHistory, recordSmartListRun } from "./smart-list-history";
 import { accountId } from "./list-cache";
 import { executeSmartListStep } from "./smart-list-executor";
 import { subscribeSocialActions } from "./social-events";
@@ -27,6 +27,23 @@ export function startSmartListScheduler(
         { signal, ifAvailable: true },
         async (lock) => {
           if (!lock || accountId() !== owner) return;
+          const abandoned = readSmartListHistory(owner).filter(
+            (run) => run.status === "running" && run.id,
+          );
+          for (const run of abandoned) {
+            await updateSmartLists(owner, (rules) =>
+              rules.map((item) =>
+                item.id === run.ruleId && item.enabled
+                  ? { ...item, nextRunAt: Date.now() }
+                  : item,
+              ),
+            );
+            recordSmartListRun(owner, {
+              ...run,
+              status: "interrupted",
+              error: "Execução anterior interrompida; nova consulta necessária.",
+            });
+          }
           const rule = readSmartLists(owner).find(
             (item) => item.enabled && item.nextRunAt <= Date.now(),
           );
@@ -52,7 +69,9 @@ export function startSmartListScheduler(
               throw Error("Regra pausada ou alterada");
           };
           const startedAt = Date.now();
+          const runId = crypto.randomUUID();
           recordSmartListRun(owner, {
+            id: runId,
             ruleId: rule.id,
             at: startedAt,
             status: "running",
@@ -66,7 +85,8 @@ export function startSmartListScheduler(
             assertRuleCurrent,
           ).catch((error: unknown) => {
             recordSmartListRun(owner, {
-              ruleId: rule.id,
+              id: runId,
+            ruleId: rule.id,
               at: Date.now(),
               status: signal.aborted ? "interrupted" : "failed",
               added: 0,
@@ -76,6 +96,7 @@ export function startSmartListScheduler(
             throw error;
           });
           recordSmartListRun(owner, {
+            id: runId,
             ruleId: rule.id,
             at: Date.now(),
             status: result.status,
