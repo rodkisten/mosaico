@@ -119,6 +119,12 @@ function mutation(
   if (path === "history" && method === "DELETE") {
     return deleteHistory(db, str);
   }
+  if (path === "terms") {
+    const term = str("term", 300);
+    return method === "DELETE"
+      ? db.prepare("DELETE FROM search_terms WHERE term=?").bind(term)
+      : db.prepare("INSERT OR IGNORE INTO search_terms(term) VALUES(?)").bind(term);
+  }
   if (path === "favorites") {
     return mutateFavorite(db, str, method, body);
   }
@@ -141,6 +147,7 @@ export async function memory(request: Request, db: MemoryDB, token?: string) {
       "SELECT * FROM search_history ORDER BY last_used_at DESC LIMIT 200",
     favorites:
       "SELECT * FROM search_favorites ORDER BY created_at DESC LIMIT 500",
+    terms: "SELECT term FROM search_terms ORDER BY created_at DESC, term LIMIT 500",
     drafts: "SELECT * FROM search_drafts WHERE id = 'default'",
   };
   if (method === "GET" && Object.hasOwn(queries, path)) {
