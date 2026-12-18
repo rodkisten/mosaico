@@ -42,3 +42,30 @@ export function splitLikes(rows: RelayLike[], size = 25): RelayLike[][] {
 
   return batches;
 }
+
+export function ownLikesPath(): string | undefined {
+  const profile = document.querySelector<HTMLAnchorElement>(
+    'a[data-testid="AppTabBar_Profile_Link"]',
+  );
+
+  if (!profile) return undefined;
+
+  const url = new URL(profile.href, location.origin);
+
+  if (url.origin !== location.origin) {
+    return undefined;
+  }
+
+  const match = url.pathname.match(/^\/([A-Za-z0-9_]{1,15})\/?$/);
+
+  return match ? `/${match[1]}/likes` : undefined;
+}
+
+export function isOwnLikesTimeline() {
+  const path = ownLikesPath();
+
+  return Boolean(
+    path &&
+    location.pathname.replace(/\/$/, "").toLowerCase() === path.toLowerCase(),
+  );
+}

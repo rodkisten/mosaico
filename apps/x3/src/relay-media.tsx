@@ -719,6 +719,7 @@ export function RelayPanel() {
       )}
 
       <RelayLikesPanel
+        destination={JSON.stringify([config.url, config.channel])}
         account={account}
         enabled={ready && config.enabled}
         enqueue={(tweets) => enqueueRelayLikes(account, tweets)}
