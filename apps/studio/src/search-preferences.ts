@@ -13,6 +13,6 @@ export function readSearchPreferences(key: string): Record<string, unknown> {
 export function restorePreference<T extends string | number | boolean>(
   value: unknown,
   fallback: T,
-): T {
-  return typeof value === typeof fallback ? (value as T) : fallback;
+): T extends string ? string : T extends number ? number : boolean {
+  return (typeof value === typeof fallback ? value : fallback) as T extends string ? string : T extends number ? number : boolean;
 }

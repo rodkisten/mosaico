@@ -75,10 +75,10 @@ export function QueryEditor({
     );
   });
   const typography =
-    "box-border w-full whitespace-pre-wrap break-words p-3 font-mono text-base leading-6";
+    "box-border w-full whitespace-pre-wrap break-words p-3 font-mono text-[13px] leading-[19px]";
   return (
     <div className="space-y-1">
-      <div className="relative h-32 overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-ring">
+      <div className="relative h-28 overflow-hidden rounded-xl border bg-background focus-within:ring-2 focus-within:ring-ring">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
