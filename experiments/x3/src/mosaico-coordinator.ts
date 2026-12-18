@@ -2,6 +2,7 @@ import { accountId, read, save } from './list-cache';
 import { mosaicoListCatalog } from './list-api';
 import { hasMosaicoCredential, validateMosaicoCredential } from './mosaico-client';
 import { syncMosaicoList } from './mosaico-sync';
+import { uploadSnapshot, type Snapshot } from './mosaico-refresh';
 
 export type SyncPreferences = { enabled: boolean; intervalMinutes: number };
 export type SyncState = {
@@ -57,11 +58,31 @@ export async function runMosaicoSync(ids?: string[]) {
       };
       try {
         await validateMosaicoCredential(account);
-        const signal = AbortSignal.timeout(1800000);
+        const resumed = new Set<string>();
+        for (const id of state.pending) {
+          if (account !== accountId()) throw Error('Conta alterada');
+          const pending = await read<{ snapshot: Snapshot } | null>('mosaico:pending:' + id, null, account);
+          if (!pending?.snapshot || pending.snapshot.ownerId !== account || pending.snapshot.listId !== id) continue;
+          await persist({ current: id, done: 0, total: pending.snapshot.members.length });
+          try {
+            await uploadSnapshot(account, pending.snapshot, () => {});
+            resumed.add(id);
+            const listErrors = { ...state.listErrors };
+            delete listErrors[id];
+            await persist({ pending: state.pending.filter((item) => item !== id), current: null, done: pending.snapshot.members.length, lastSuccess: Date.now(), listErrors });
+          } catch (error) {
+            await persist({ current: null, listErrors: { ...state.listErrors, [id]: String(error) } });
+          }
+        }
+        if (ids?.length === 0 && !state.pending.length) {
+          await persist({ error: null, failures: 0, retryAt: 0 });
+          return;
+        }
+        const signal = new AbortController().signal;
         const catalog = await mosaicoListCatalog(signal);
         if (account !== accountId()) throw Error('Conta alterada');
         const owned = new Set(catalog.filter((l) => l.ownerId === account && l.ownership === 'owned').map((l) => l.id));
-        const requested = ids ?? [...owned];
+        const requested = (ids ?? [...owned]).filter((id) => !resumed.has(id));
         if (requested.some((id) => !owned.has(id))) throw Error('Lista não confirmada como própria');
         const pending = [...new Set([...state.pending, ...requested])];
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
