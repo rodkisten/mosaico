@@ -31,7 +31,7 @@ export function observeDom(run: () => void, text = false) {
   const task = { run, text };
   tasks.add(task);
   if (!observer) {
-    observer = new MutationObserver(records => {
+    observer = new MutationObserver((records) => {
       for (const record of records) {
         if (internal(record.target)) continue;
         if (record.type === 'characterData') dirtyText = true;
