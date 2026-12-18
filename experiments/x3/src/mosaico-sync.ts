@@ -1,6 +1,6 @@
 import { debug } from './debug';
 import { mosaicoPages } from './mosaico-client';
-import { accountId, read } from './list-cache';
+import { accountId, read, save } from './list-cache';
 import { mosaicoListCatalog, fetchMembers, resolveUser } from './list-api';
 import { uploadSnapshot, type Snapshot } from './mosaico-refresh';
 
@@ -52,6 +52,7 @@ export async function syncMosaicoList(
       'upload snapshot',
       listId + ' · ' + members.length + ' membros',
     );
+    let audit: { added: number; removed: number; retained: number } | null = null;
     const nativeIds = new Set(
       members.map((m) => {
         if (!m.userId || !/^\d+$/.test(m.userId)) throw Error('Membro sem identidade numérica');
@@ -68,6 +69,7 @@ export async function syncMosaicoList(
       const cloudIds = new Set(remote.map((m) => m.user_id));
       const added = [...nativeIds].filter((id) => !cloudIds.has(id)).length;
       const removed = [...cloudIds].filter((id) => !nativeIds.has(id)).length;
+      audit = { added, removed, retained: nativeIds.size - added };
       trace(
         'ok',
         'Comparação de IDs: +' +
@@ -103,6 +105,7 @@ export async function syncMosaicoList(
       'sincronização confirmada',
       listId + ' · ' + members.length + ' membros',
     );
+    await save('mosaico:audit:' + listId, { ...audit, available: audit !== null, at: Date.now(), count: nativeIds.size }, account).catch(() => trace('warning', 'Auditoria não persistida'));
     trace('complete', 'Sincronização concluída');
   } catch (error) {
     trace(signal.aborted ? 'cancelled' : 'error', String(error));
