@@ -6,7 +6,7 @@ import {
   type Group,
 } from "../../../packages/x-query/src/index.js";
 
-function normalize(input: string) {
+export function normalize(input: string) {
   return input
     .trim()
     .split(/\r?\n/)
