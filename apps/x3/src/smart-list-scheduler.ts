@@ -1,0 +1,72 @@
+import { accountId } from "./list-cache";
+import { executeSmartListStep } from "./smart-list-executor";
+import { subscribeSocialActions } from "./social-events";
+import { readSmartLists, updateSmartLists } from "./smart-list-store";
+
+export function startSmartListScheduler(
+  owner: string,
+  onError: (error: unknown) => void,
+) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let running = false;
+
+  async function tick() {
+    if (running || signal.aborted) return;
+    if (accountId() !== owner) {
+      stop();
+      return;
+    }
+    running = true;
+    try {
+      if (!navigator.locks) throw Error("Agendador exclusivo indisponível");
+      await navigator.locks.request(
+        "x3-smart-list-scheduler:" + owner,
+        { signal, ifAvailable: true },
+        async (lock) => {
+          if (!lock || accountId() !== owner) return;
+          const rule = readSmartLists(owner).find(
+            (item) => item.enabled && item.nextRunAt <= Date.now(),
+          );
+          if (!rule) return;
+          await updateSmartLists(owner, (rules) =>
+            rules.map((item) =>
+              item.id === rule.id
+                ? { ...item, nextRunAt: Date.now() + item.intervalMs }
+                : item,
+            ),
+          );
+          // Initial scheduler is read/add only until destructive
+          // execution has passed integration and concurrency tests.
+          await executeSmartListStep(rule, signal, false);
+        },
+      );
+    } catch (error) {
+      if (!signal.aborted) onError(error);
+    } finally {
+      running = false;
+      if (!signal.aborted) timer = setTimeout(tick, 30_000);
+    }
+  }
+
+  const unsubscribe = subscribeSocialActions((event) => {
+    if (!("listId" in event) || accountId() !== owner) return;
+    void updateSmartLists(owner, (rules) =>
+      rules.map((rule) =>
+        rule.enabled && rule.sourceIds.includes(event.listId)
+          ? { ...rule, nextRunAt: Date.now() }
+          : rule,
+      ),
+    ).catch(onError);
+  });
+
+  function stop() {
+    controller.abort();
+    clearTimeout(timer);
+    unsubscribe();
+  }
+
+  void tick();
+  return stop;
+}
