@@ -30,7 +30,7 @@ export function registerSmartLists(
     const owner = ownerId.safeParse(c.req.param("owner"));
     if (!owner.success) return c.json({ error: "INVALID_OWNER" }, 400);
     const rows = await c.env.DB.prepare(
-      "SELECT payload,revision FROM smart_list_rules WHERE owner_id=? ORDER BY id",
+      "SELECT payload,revision FROM smart_list_rules WHERE owner_id=? AND json_extract(payload,'$.deleted') IS NOT 1 ORDER BY id",
     ).bind(owner.data).all<{ payload: string; revision: number }>();
     return c.json(rows.results.map((row) => ({
       ...JSON.parse(row.payload),
@@ -45,7 +45,7 @@ export function registerSmartLists(
       return c.json({ error: "INVALID_INPUT" }, 400);
     const { revision, ...rule } = parsed.data;
     const result = await c.env.DB.prepare(
-      "INSERT INTO smart_list_rules(owner_id,id,target_id,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?) ON CONFLICT(owner_id,id) DO UPDATE SET target_id=excluded.target_id,payload=excluded.payload,revision=smart_list_rules.revision+1,updated_at=excluded.updated_at WHERE smart_list_rules.revision=? RETURNING revision",
+      "INSERT INTO smart_list_rules(owner_id,id,target_id,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?) ON CONFLICT(owner_id,id) DO UPDATE SET target_id=excluded.target_id,payload=excluded.payload,revision=smart_list_rules.revision+1,updated_at=excluded.updated_at WHERE smart_list_rules.revision=? AND json_extract(smart_list_rules.payload,'$.deleted') IS NOT 1 RETURNING revision",
     ).bind(owner.data, rule.id, rule.targetId, JSON.stringify(rule), Date.now(), revision, owner.data, rule.id, revision).first<{ revision: number }>();
     return result ? c.json(result) : c.json({ error: "REVISION_CONFLICT" }, 409);
   });
@@ -58,11 +58,11 @@ export function registerSmartLists(
     if (!owner.success || !id.success || !parsed.success)
       return c.json({ error: "INVALID_INPUT" }, 400);
     const result = await c.env.DB.prepare(
-      "DELETE FROM smart_list_rules WHERE owner_id=? AND id=? AND revision=? AND json_extract(payload,'$.enabled')=0",
+      "UPDATE smart_list_rules SET payload=json_set(payload,'$.deleted',1),target_id='deleted:'||id,revision=revision+1 WHERE owner_id=? AND id=? AND revision=? AND json_extract(payload,'$.enabled')=0 AND json_extract(payload,'$.deleted') IS NOT 1",
     ).bind(owner.data, id.data, parsed.data.revision).run();
     if (result.meta.changes) return c.json({ deleted: true });
     const existing = await c.env.DB.prepare(
-      "SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?",
+      "SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=? AND json_extract(payload,'$.deleted') IS NOT 1",
     ).bind(owner.data, id.data).first();
     return existing
       ? c.json({ error: "REVISION_CONFLICT" }, 409)
