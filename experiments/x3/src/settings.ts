@@ -24,6 +24,20 @@ export const defaults = {
 export type Setting = keyof typeof defaults;
 export type Settings = Record<Setting, boolean>;
 
+const cacheKey = 'x3:settings-cache:v1';
+
+export function cachedSettings(): Settings | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(cacheKey) ?? 'null');
+    if (!value || !Object.keys(defaults).every(key => typeof value[key] === 'boolean')) return null;
+    return Object.fromEntries(Object.keys(defaults).map(key => [key, value[key]])) as Settings;
+  } catch { return null; }
+}
+
+function cacheSettings(settings: Settings) {
+  try { localStorage.setItem(cacheKey, JSON.stringify(settings)); } catch {}
+}
+
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open('x3-settings', 1);
@@ -80,6 +94,7 @@ export async function loadSettings(): Promise<Settings> {
     await transaction('readwrite', (s) => s.put(next, 'v1'));
   }
 
+  cacheSettings(next);
   return next;
 }
 
@@ -122,6 +137,7 @@ export function useSettings(initial: Settings) {
                 tx.onabort = () => reject(tx.error ?? Error('Transação cancelada'));
                 tx.onerror = () => reject(tx.error);
               });
+              await loadSettings();
               setError('');
               if (typeof BroadcastChannel === 'function') {
                 const channel = new BroadcastChannel('x3-settings');
