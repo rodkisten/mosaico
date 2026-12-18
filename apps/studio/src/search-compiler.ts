@@ -12,10 +12,18 @@ function normalize(input: string) {
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => {
+      const handle = line.trim().match(/^@([a-z0-9_]{1,15})$/i);
+      if (handle) return "from:" + handle[1];
       if (!/^https?:\/\//i.test(line)) return line.trim();
       const url = new URL(line);
       if (!/^(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com$/i.test(url.hostname)) {
         throw new Error("URL não suportada");
+      }
+      if (url.username || url.password) throw Error("URL inválida");
+      if (/^\/search\/?$/.test(url.pathname)) {
+        const query = url.searchParams.get("q")?.trim();
+        if (!query) throw Error("URL de pesquisa sem query");
+        return "(" + query + ")";
       }
       const list = url.pathname.match(/^\/i\/lists\/(\d+)\/?$/);
       const tweet = url.pathname.match(
