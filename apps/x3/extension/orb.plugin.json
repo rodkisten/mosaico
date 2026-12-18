@@ -1,0 +1,15 @@
+{
+  "apiVersion": "orb.dev/v1",
+  "kind": "Plugin",
+  "name": "x3",
+  "version": "0.1.0",
+  "entrypoint": "index.mjs",
+  "compatibility": {
+    "protocol": 1,
+    "orb": ">=0.9.0"
+  },
+  "commands": [],
+  "extensions": {
+    "rootArgumentsDelegated": true
+  }
+}
