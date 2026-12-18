@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Download, RefreshCw, Copy } from "lucide-react";
 import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
+import { ListAvatar } from "./search-list-avatar";
 import { SyncPanel, type Sync } from "./sync-panel";
 
 type User = {
@@ -152,7 +153,10 @@ export function ListManager({ query }: { query: string }) {
           <Download /> Backup
         </Button>
       </div>
-      <SyncPanel refreshes={refreshes} operations={operations} />
+      <details className="rounded-xl border border-white/10 p-3">
+        <summary className="cursor-pointer text-sm font-medium">Sincronização</summary>
+        <SyncPanel refreshes={refreshes} operations={operations} />
+      </details>
       <p role="status" className="text-sm text-zinc-400">
         {status}
       </p>
@@ -176,6 +180,7 @@ export function ListManager({ query }: { query: string }) {
               setTarget("");
             }}
           >
+            <ListAvatar list={l} />
             {l.name} · {l.member_count}
           </Button>
         ))}
