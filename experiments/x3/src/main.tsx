@@ -28,6 +28,7 @@ import { useEffect, useState, useRef } from 'react';
 import { ListPanel, FeatureToggle } from './ListPanel';
 import { hideDiscovery } from './list-cache';
 import { createRoot } from 'react-dom/client';
+import { AppearanceControls, useAppearance } from './appearance';
 import { reconcileAds, reconcileGrok, reconcileLists } from './features';
 function App({ initial }: { initial: Settings }) {
   useEffect(() => installMosaicoAutoSync(), []);
@@ -41,6 +42,7 @@ function App({ initial }: { initial: Settings }) {
   const [ads, setAds] = bind('ads');
   const [grok, setGrok] = bind('grok');
   const [spaces, setSpaces] = bind('hide-spaces');
+  const appearance = useAppearance(spaces);
   useEffect(() => {
     document.documentElement.toggleAttribute('data-x3-hide-spaces', spaces);
     return () => {
@@ -259,6 +261,7 @@ function App({ initial }: { initial: Settings }) {
                       onChange={(e) => setGrok(e.target.checked)}
                     />
                   </label>
+                  <AppearanceControls {...appearance} />
                   <FeatureToggle
                     title="Ocultar Spaces"
                     description="Remover Spaces da navegação do X"
