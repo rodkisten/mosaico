@@ -1,3 +1,4 @@
+import { observeDom } from './dom-scheduler';
 import { useEffect, useState } from 'react';
 
 const css = `
@@ -142,19 +143,13 @@ export function useAppearance(spaces: boolean) {
     const style = document.createElement('style');
     style.textContent = css;
     document.head.append(style);
-    let frame = 0;
     const run = () => {
-      frame = 0;
       reconcile(spaces);
     };
-    const observer = new MutationObserver(() => {
-      if (!frame) frame = requestAnimationFrame(run);
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    const unsubscribe = observeDom(run, true);
     run();
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      unsubscribe();
       style.remove();
     };
   }, [spaces]);
