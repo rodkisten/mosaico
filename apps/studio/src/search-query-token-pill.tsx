@@ -23,21 +23,7 @@ type Edit = {
   source: string;
 };
 
-export function QueryTokenPill({
-  token,
-  lists,
-  value,
-  change,
-  onEdit,
-}: {
-  token: Token;
-  lists: List[];
-  value: string;
-  change: (value: string) => void;
-  onEdit: (edit: Edit) => void;
-}) {
-  const favorites = useFavoriteTerms();
-  const favorite = favorites.includes(token.value);
+function TokenIcons({ token, lists }: { token: Token; lists: List[] }) {
   const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
@@ -46,50 +32,24 @@ export function QueryTokenPill({
   const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
   const account = accountTerm(token.value);
   const author = account?.role === "from:";
-  const negative = token.value.startsWith("-");
-  const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
-  if (/^(AND|OR)$/i.test(token.value)) {
-    const next = token.value.toUpperCase() === "OR" ? "AND" : "OR";
-    return (
-      <button
-        type="button"
-        title={"Alternar para " + next}
-        className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
-        onClick={() => change(value.slice(0, token.start) + next + value.slice(token.end))}
-      >
-        {token.value.toUpperCase()}
-      </button>
-    );
-  }
   return (
-    <span
-      className={
-        "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] " +
-        (negative
-          ? "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground"
-          : operator
-            ? "text-muted-foreground"
-            : "border border-border bg-secondary text-secondary-foreground")
-      }
-    >
+    <>
       {listMatch && <ListAvatar list={list} />}
       {hashtag && (hashtagList(token.value, lists) ? <ListAvatar list={hashtagList(token.value, lists)} /> : <Hash className="size-4 shrink-0 text-muted-foreground" />)}
       {mention && <AtSign className="size-4 shrink-0 text-muted-foreground" />}
       {author && <UserRound className="size-4 shrink-0 text-muted-foreground" />}
       {account?.role === "to:" && <Reply className="size-4 shrink-0 text-muted-foreground" />}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          className="flex min-w-0 items-center gap-1"
-          title={account ? account.label + " @" + account.handle : token.value}
-        >
-          <span className="truncate">
-            {listMatch && negative ? "− " : ""}
-            {list?.name ??
-              (listMatch ? "Lista · " + listMatch[2].slice(-6) : account ? (negative ? "−" : "") + "@" + account.handle : token.value)}
-          </span>
-          <ChevronDown className="size-3 shrink-0 opacity-50" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56">
+    </>
+  );
+}
+
+function TokenNavigation({ token, lists, value, change }: { token: Token; lists: List[]; value: string; change: (value: string) => void }) {
+  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
+  const hashtag = /^-?#[\p{L}\p{N}_]+$/u.test(token.value);
+  const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
+  const account = accountTerm(token.value);
+  return (
+    <>
           {account && (
             <>
               <div className="px-2 py-1 text-xs text-muted-foreground">{account.label} @{account.handle}</div>
@@ -127,6 +87,71 @@ export function QueryTokenPill({
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
+    </>
+  );
+}
+
+export function QueryTokenPill({
+  token,
+  lists,
+  value,
+  change,
+  onEdit,
+}: {
+  token: Token;
+  lists: List[];
+  value: string;
+  change: (value: string) => void;
+  onEdit: (edit: Edit) => void;
+}) {
+  const favorites = useFavoriteTerms();
+  const favorite = favorites.includes(token.value);
+  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
+  const list = listMatch
+    ? lists.find((item) => item.id === listMatch[2])
+    : undefined;
+  const account = accountTerm(token.value);
+  const negative = token.value.startsWith("-");
+  const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
+  if (/^(AND|OR)$/i.test(token.value)) {
+    const next = token.value.toUpperCase() === "OR" ? "AND" : "OR";
+    return (
+      <button
+        type="button"
+        title={"Alternar para " + next}
+        className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+        onClick={() => change(value.slice(0, token.start) + next + value.slice(token.end))}
+      >
+        {token.value.toUpperCase()}
+      </button>
+    );
+  }
+  return (
+    <span
+      className={
+        "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] " +
+        (negative
+          ? "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground"
+          : operator
+            ? "text-muted-foreground"
+            : "border border-border bg-secondary text-secondary-foreground")
+      }
+    >
+      <TokenIcons token={token} lists={lists} />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="flex min-w-0 items-center gap-1"
+          title={account ? account.label + " @" + account.handle : token.value}
+        >
+          <span className="truncate">
+            {listMatch && negative ? "− " : ""}
+            {list?.name ??
+              (listMatch ? "Lista · " + listMatch[2].slice(-6) : account ? (negative ? "−" : "") + "@" + account.handle : token.value)}
+          </span>
+          <ChevronDown className="size-3 shrink-0 opacity-50" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-56">
+          <TokenNavigation token={token} lists={lists} value={value} change={change} />
           {!operator && <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}><Star className={favorite ? "fill-current" : ""} />{favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}</DropdownMenuItem>}
           <DropdownMenuItem
             onClick={() => {
