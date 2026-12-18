@@ -1,7 +1,7 @@
 import { accountId } from "./list-cache";
 import { addMember, removeMember } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
-import { subscribeSocialActions } from "./social-events";
+import { listRevision, subscribeSocialActions } from "./social-events";
 import type { SmartListRule } from "./smart-list-plan";
 
 export async function executeSmartListStep(
@@ -21,6 +21,11 @@ export async function executeSmartListStep(
       let changed = false;
       let expectedAddition: string | undefined;
       const relevant = new Set([...rule.sourceIds, rule.targetId]);
+      const revisions = new Map(
+        [...relevant].map((id) => [id, listRevision(owner, id)]),
+      );
+      const revisionChanged = () =>
+        [...revisions].some(([id, revision]) => listRevision(owner, id) !== revision);
       const unsubscribe = subscribeSocialActions((event) => {
         if ("listId" in event && relevant.has(event.listId)) {
           if (event.action === "add-to-list" && event.listId === rule.targetId && event.userId === expectedAddition) return;
@@ -32,13 +37,13 @@ export async function executeSmartListStep(
         const { plan } = await previewSmartList(rule, signal);
         signal.throwIfAborted();
         if (owner !== accountId()) throw Error("Conta alterada");
-        if (changed || !plan.complete) {
+        if (changed || revisionChanged() || !plan.complete) {
           return { status: "stale" as const, plan };
         }
 
         const guard = () => {
           signal.throwIfAborted();
-          if (changed || owner !== accountId()) {
+          if (changed || revisionChanged() || owner !== accountId()) {
             throw Error("Snapshot invalidado antes do envio");
           }
         };
@@ -49,6 +54,7 @@ export async function executeSmartListStep(
           expectedAddition = addition;
           await addMember(rule.targetId, addition, signal, guard);
           expectedAddition = undefined;
+          revisions.set(rule.targetId, listRevision(owner, rule.targetId));
           added.push(addition);
         }
         if (added.length) {
