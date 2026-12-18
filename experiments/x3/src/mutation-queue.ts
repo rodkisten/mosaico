@@ -33,19 +33,19 @@ function createQueue(scope: 'x' | 'mosaico') {
     const execute = async () => {
       signal.throwIfAborted();
       if (!owner || owner !== accountId()) throw Error('Conta alterada');
-      const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + 750 + Math.random() * 500);
+      const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + (scope === 'x' ? 750 + Math.random() * 500 : 0));
       debug(
         scope === 'x' ? 'mutation' : 'mosaico-mutation',
         'waiting',
         trace,
         'Delay + cooldown: ' + delay + 'ms',
       );
-      await wait(delay, signal);
+      if (delay > 0) await wait(delay, signal);
       signal.throwIfAborted();
       if (owner !== accountId()) throw Error('Conta alterada');
       try {
         debug(
-          'mutation',
+          scope === 'x' ? 'mutation' : 'mosaico-mutation',
           'attempt',
           trace,
           'Fila: ' + Math.round(performance.now() - queuedAt) + 'ms',
@@ -53,7 +53,7 @@ function createQueue(scope: 'x' | 'mosaico') {
         const started = performance.now();
         const result = await run();
         debug(
-          'mutation',
+          scope === 'x' ? 'mutation' : 'mosaico-mutation',
           'ok',
           trace,
           'Resposta validada em ' + Math.round(performance.now() - started) + 'ms',
@@ -64,7 +64,7 @@ function createQueue(scope: 'x' | 'mosaico') {
         if (!signal.aborted) failures = Math.min(failures + 1, 6);
         throw error;
       } finally {
-        deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
+        if (scope === 'x' || failures > 0) deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
       }
     };
     const coordinated = async () => {
