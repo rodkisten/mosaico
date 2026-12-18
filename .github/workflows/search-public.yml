@@ -1,0 +1,52 @@
+name: "🧩 Mosaico · Search public"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: mosaico-search-public
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: studio-dev
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and audit public assets
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
+        with:
+          node-version: "24"
+          package-manager: pnpm
+          package-manager-version: "12.0.0"
+          install: "true"
+          script: |
+            set -euo pipefail
+            pnpm typecheck
+            pnpm test
+            cd apps/studio
+            test -f dist-search/index.html
+            if grep -rE 'LISTS_API_TOKEN|dev\.mosaico\.migos\.club/v1|1174844444815822849|2117352477142192570|2116994232741224502' dist-search; then
+              echo "Private material detected in public assets"
+              exit 1
+            fi
+            pnpm exec wrangler deploy --config wrangler.search.jsonc --dry-run
+      - name: Publish isolated public Worker
+        working-directory: apps/studio
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          pnpm exec wrangler deploy --config wrangler.search.jsonc
+      - name: Verify anonymous public access
+        run: |
+          set -euo pipefail
+          curl --retry 5 --retry-all-errors --fail --silent --show-error --max-time 30 https://search.mosaico.migos.club/search -o /tmp/search.html
+          grep -q 'Mosaico Search Studio' /tmp/search.html
+          result=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' https://studio-dev.mosaico.migos.club/)
+          test "$result" = 302
