@@ -1,0 +1,38 @@
+import { hasMosaicoCredential } from "./mosaico-client";
+import { fetchRemoteSmartLists, upsertRemoteSmartList } from "./smart-list-remote";
+import { readSmartLists, updateSmartLists, type SmartListSchedule } from "./smart-list-store";
+
+function configuration(rule: SmartListSchedule) {
+  return JSON.stringify([
+    rule.targetId, [...rule.sourceIds].sort(), rule.enabled,
+    rule.allowRemovals, rule.intervalMs,
+  ]);
+}
+
+export async function syncSmartListRules(owner: string) {
+  if (!(await hasMosaicoCredential(owner))) return;
+  const remote = await fetchRemoteSmartLists(owner);
+  const local = readSmartLists(owner);
+  const key = "x3:smart-list-revisions:" + owner;
+  const revisions = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, number>;
+  for (const rule of local) {
+    const current = remote.find((item) => item.id === rule.id);
+    if (current && configuration(current) === configuration(rule)) {
+      revisions[rule.id] = current.revision;
+      continue;
+    }
+    if (current && revisions[rule.id] !== current.revision) {
+      await updateSmartLists(owner, (rules) => rules.map((item) =>
+        item.id === rule.id ? { ...item, enabled: false } : item,
+      ));
+      throw Error("Conflito de regra Smart List: " + rule.id);
+    }
+    if (!current && revisions[rule.id]) {
+      throw Error("Regra remota ausente: " + rule.id);
+    }
+    const result = await upsertRemoteSmartList(owner, rule, current?.revision ?? 0);
+    revisions[rule.id] = result.revision;
+    localStorage.setItem(key, JSON.stringify(revisions));
+  }
+  localStorage.setItem(key, JSON.stringify(revisions));
+}
