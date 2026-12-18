@@ -114,7 +114,16 @@ export function useSettings(initial: Settings) {
           .then(setSettings)
           .catch(() => {});
       };
-    return () => channel?.close();
+    const hydrate = () => {
+      const latest = cachedSettings();
+      if (latest) setSettings(latest);
+    };
+    window.addEventListener('x3:settings-hydrated', hydrate);
+    hydrate();
+    return () => {
+      channel?.close();
+      window.removeEventListener('x3:settings-hydrated', hydrate);
+    };
   }, []);
 
   const bind = useCallback(
