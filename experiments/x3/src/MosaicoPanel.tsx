@@ -365,8 +365,12 @@ export function MosaicoPanel() {
             <div className="xthree:flex-1 xthree:min-w-0">
               <strong>{l.name}</strong>
               <small>
-                {l.ownerId === account && l.ownership === 'owned' ? 'Lista própria' : l.ownerHandle ? '@' + l.ownerHandle : 'Propriedade não confirmada'} ·{' '}
-                {cloud ? cloud.member_count + ' membros na nuvem' : 'Não sincronizada'}
+                {l.ownerId === account && l.ownership === 'owned'
+                  ? 'Lista própria'
+                  : l.ownerHandle
+                    ? '@' + l.ownerHandle
+                    : 'Propriedade não confirmada'}{' '}
+                · {cloud ? cloud.member_count + ' membros na nuvem' : 'Não sincronizada'}
               </small>
               <small role="status" className={error ? 'xthree:text-red-500' : 'xthree:opacity-70'}>
                 {active
@@ -376,7 +380,9 @@ export function MosaicoPanel() {
                     : pending.has(l.id)
                       ? 'Na fila'
                       : cloud
-                        ? cloud.refreshed_at ? 'Snapshot registrado na nuvem' : 'Cadastro na nuvem · snapshot não confirmado'
+                        ? cloud.refreshed_at
+                          ? 'Snapshot registrado na nuvem'
+                          : 'Cadastro na nuvem · snapshot não confirmado'
                         : 'Aguardando primeira sincronização'}
               </small>
               {(active || error || pending.has(l.id)) && <ListTrace id={l.id} events={events} />}
@@ -390,7 +396,13 @@ export function MosaicoPanel() {
             </div>
             <button
               className={action}
-              disabled={busy || !connected || Boolean(state?.current) || l.ownerId !== account || l.ownership !== 'owned'}
+              disabled={
+                busy ||
+                !connected ||
+                Boolean(state?.current) ||
+                l.ownerId !== account ||
+                l.ownership !== 'owned'
+              }
               onClick={() => void sync([l.id])}
             >
               Sync
