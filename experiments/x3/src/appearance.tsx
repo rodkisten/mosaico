@@ -13,8 +13,9 @@ article [id$="-author"] {flex-direction:column;align-items:flex-start!important;
 article [id$="-author"] > span:first-child {flex-shrink:1!important}
 article .x-middot-group > span:has(>[id$="-time"]) {position:absolute;inset-inline-end:0;bottom:0;font-size:12px}
 article [id$="-time"] {font-size:12px!important}
-article [id$="-author"] > span:last-child {max-width:calc(100% - 48px);font-size:12px}
+article [id$="-author"] > span:last-child {max-width:100%;font-size:12px}
 [data-x3-language] {font-size:11px!important;color:var(--x-fg-secondary);cursor:pointer}
+[data-x3-translation-row] > :not([data-x3-language]) {display:none!important}
 [data-x3-language] > * {display:none!important}
 [data-x3-language]::after {content:attr(data-x3-language)}
 [data-x3-space-surface] {display:none!important}
@@ -43,16 +44,24 @@ function reconcile(spaces: boolean) {
   for (const button of document.querySelectorAll<HTMLElement>(
     'article button, article [role="button"]',
   )) {
-    const label = (button.textContent ?? '').trim();
-    if (!/^(traduzido do|translated from)/i.test(label)) continue;
-    const language = Object.keys(languages).find((key) => label.toLowerCase().includes(key));
-    if (
-      button.childElementCount &&
-      !Array.from(button.childNodes).some((n) => n.nodeType === 3 && n.textContent?.trim())
-    ) {
-      button.setAttribute('data-x3-language', language ? languages[language]! : '🌐 UND');
-      button.setAttribute('aria-label', label);
+    const action = (button.textContent ?? '').trim();
+    const row = button.parentElement;
+    const label = Array.from(row?.children ?? [])
+      .map((child) => child.textContent?.trim() ?? '')
+      .find((value) => /^(traduzido do|translated from)/i.test(value));
+    if (!row || !label || !/^(mostrar original|show original)$/i.test(action)) {
+      button.removeAttribute('data-x3-language');
+      row?.removeAttribute('data-x3-translation-row');
+      continue;
     }
+    const normalize = (value: string) =>
+      value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const language = Object.keys(languages).find((key) =>
+      normalize(label).includes(normalize(key)),
+    );
+    row.setAttribute('data-x3-translation-row', '');
+    button.setAttribute('data-x3-language', language ? languages[language]! : /ingls/i.test(label) ? '🇺🇸 ENG' : '🌐 UND');
+    button.setAttribute('aria-label', action + ' · ' + label);
   }
   for (const element of document.querySelectorAll('[data-x3-space-surface]'))
     if (!spaces) element.removeAttribute('data-x3-space-surface');
