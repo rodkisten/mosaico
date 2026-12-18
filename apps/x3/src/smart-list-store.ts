@@ -45,7 +45,8 @@ export async function updateSmartLists(
 ) {
   if (!navigator.locks) throw Error("Persistência exclusiva indisponível");
   return navigator.locks.request("x3-smart-list-store:" + owner, () => {
-    const rules = update(readSmartLists(owner));
+    const previous = readSmartLists(owner);
+    const rules = update(previous);
     rules.forEach(validateRule);
     const targets = new Set(rules.map((rule) => rule.targetId));
     if (targets.size !== rules.length) throw Error("Destino duplicado");
@@ -54,6 +55,12 @@ export async function updateSmartLists(
     }
     if (new Set(rules.map((rule) => rule.id)).size !== rules.length) {
       throw Error("Regra duplicada");
+    }
+    for (const rule of previous) {
+      if (!rules.some((item) => item.id === rule.id)) {
+        if (rule.enabled) throw Error("Pause a regra antes de excluir");
+        localStorage.setItem("x3:smart-list-delete:" + owner + ":" + rule.id, "1");
+      }
     }
     localStorage.setItem(storageKey(owner), JSON.stringify(rules));
     return rules;
