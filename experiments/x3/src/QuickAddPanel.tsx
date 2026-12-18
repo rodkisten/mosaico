@@ -135,11 +135,12 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
 
         if (removing) await removeMember(id, user, signal);
         else await addMember(id, user, signal);
+        done++;
+        document.dispatchEvent(new Event('x3:membership-changed'));
+        if (c.signal.aborted || account !== accountId()) break;
         setExisting((old) =>
           removing ? old.filter((value) => value !== id) : [...new Set([...old, id])],
         );
-
-        done++;
 
         if (c.signal.aborted || account !== accountId())
           throw Error('Sessão alterada após inclusão');
@@ -150,11 +151,12 @@ export function QuickAddPanel({ handle, onClose }: { handle: string; onClose: ()
         setProgress({ done, total: targets.length });
 
         if (!removing) {
-          await confirmListUsage(id, account);
-          await rememberMembership(account, handle, user, id);
-          setRecent(id);
+          await Promise.allSettled([
+            confirmListUsage(id, account),
+            rememberMembership(account, handle, user, id),
+          ]);
+          if (!c.signal.aborted && account === accountId()) setRecent(id);
         }
-        document.dispatchEvent(new Event('x3:membership-changed'));
       }
 
       setStatus(done + (removing ? ' remoções confirmadas' : ' inclusões confirmadas'));
