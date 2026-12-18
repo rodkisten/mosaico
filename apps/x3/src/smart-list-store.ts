@@ -59,7 +59,10 @@ export async function updateSmartLists(
     for (const rule of previous) {
       if (!rules.some((item) => item.id === rule.id)) {
         if (rule.enabled) throw Error("Pause a regra antes de excluir");
-        localStorage.setItem("x3:smart-list-delete:" + owner + ":" + rule.id, "1");
+        localStorage.setItem(
+          "x3:smart-list-delete:" + owner + ":" + rule.id,
+          "1",
+        );
       }
     }
     localStorage.setItem(storageKey(owner), JSON.stringify(rules));

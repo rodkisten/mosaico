@@ -269,10 +269,16 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
       <details className="xthree:mt-3 xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2">
         <summary>Histórico de sincronização ({history.length})</summary>
         {history.slice(0, 20).map((run, index) => (
-          <div key={run.ruleId + ":" + run.at + ":" + index}
-            className="xthree:border-b xthree:border-current/10 xthree:py-2">
-            <p>{new Date(run.at).toLocaleString()} · {run.status}</p>
-            <p>+{run.added} · −{run.removed}</p>
+          <div
+            key={run.ruleId + ":" + run.at + ":" + index}
+            className="xthree:border-b xthree:border-current/10 xthree:py-2"
+          >
+            <p>
+              {new Date(run.at).toLocaleString()} · {run.status}
+            </p>
+            <p>
+              +{run.added} · −{run.removed}
+            </p>
             {run.error && <p role="alert">{run.error}</p>}
           </div>
         ))}

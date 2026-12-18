@@ -21,10 +21,16 @@ export function readSmartListHistory(owner: string): SmartListRun[] {
 
 export function recordSmartListRun(owner: string, run: SmartListRun) {
   const history = readSmartListHistory(owner);
-  if (run.id) localStorage.setItem(outboxKey(owner, run.id), JSON.stringify(run));
+  if (run.id)
+    localStorage.setItem(outboxKey(owner, run.id), JSON.stringify(run));
   localStorage.setItem(
     key(owner),
-    JSON.stringify([run, ...history.filter((item) => !run.id || item.id !== run.id)].slice(0, 100)),
+    JSON.stringify(
+      [run, ...history.filter((item) => !run.id || item.id !== run.id)].slice(
+        0,
+        100,
+      ),
+    ),
   );
 }
 
@@ -35,7 +41,9 @@ function outboxKey(owner: string, id: string) {
 export async function flushSmartListHistory(owner: string) {
   if (!(await hasMosaicoCredential(owner))) return;
   const prefix = outboxKey(owner, "");
-  const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix));
+  const keys = Object.keys(localStorage).filter((key) =>
+    key.startsWith(prefix),
+  );
   for (const key of keys.slice(0, 20)) {
     const raw = localStorage.getItem(key);
     if (!raw) continue;

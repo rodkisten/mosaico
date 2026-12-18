@@ -1,5 +1,9 @@
 import { syncSmartListRules } from "./smart-list-rule-sync";
-import { flushSmartListHistory, readSmartListHistory, recordSmartListRun } from "./smart-list-history";
+import {
+  flushSmartListHistory,
+  readSmartListHistory,
+  recordSmartListRun,
+} from "./smart-list-history";
 import { accountId } from "./list-cache";
 import { executeSmartListStep } from "./smart-list-executor";
 import { subscribeSocialActions } from "./social-events";
@@ -44,7 +48,8 @@ export function startSmartListScheduler(
             recordSmartListRun(owner, {
               ...run,
               status: "interrupted",
-              error: "Execução anterior interrompida; nova consulta necessária.",
+              error:
+                "Execução anterior interrompida; nova consulta necessária.",
             });
           }
           const rule = readSmartLists(owner).find(
@@ -89,7 +94,7 @@ export function startSmartListScheduler(
           ).catch((error: unknown) => {
             recordSmartListRun(owner, {
               id: runId,
-            ruleId: rule.id,
+              ruleId: rule.id,
               at: Date.now(),
               status: signal.aborted ? "interrupted" : "failed",
               added: 0,
