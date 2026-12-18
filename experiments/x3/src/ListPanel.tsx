@@ -342,11 +342,18 @@ export function ListPanel({
         // never reintroduce stale or unverified identities into that list.
         const observedIds = [...new Set(visible.map((m) => m.listId))];
         const confirmed = new Set(
-          (await Promise.all(observedIds.map(async (id) =>
-            (await read('sync:' + id + ':success', 0, account)) > 0 ? id : null,
-          ))).filter((id): id is string => id !== null),
+          (
+            await Promise.all(
+              observedIds.map(async (id) =>
+                (await read('sync:' + id + ':success', 0, account)) > 0 ? id : null,
+              ),
+            )
+          ).filter((id): id is string => id !== null),
         );
-        const all = mergeMembers(old, visible.filter((m) => !confirmed.has(m.listId)));
+        const all = mergeMembers(
+          old,
+          visible.filter((m) => !confirmed.has(m.listId)),
+        );
         if (!active || accountId() !== account) return;
         if (JSON.stringify(next) !== JSON.stringify(cached)) await save('lists', next, account);
         if (JSON.stringify(all) !== JSON.stringify(old)) await save('members', all, account);
@@ -370,7 +377,9 @@ export function ListPanel({
     };
   }, [capture]);
 
-  const people = members.filter((m) => /^[a-zA-Z0-9_]{1,15}$/.test(m.handle) && (!m.userId || /^\d+$/.test(m.userId)));
+  const people = members.filter(
+    (m) => /^[a-zA-Z0-9_]{1,15}$/.test(m.handle) && (!m.userId || /^\d+$/.test(m.userId)),
+  );
   const isOwned = (list: List) =>
     list.ownership === 'owned' || verified.some((v) => v.id === list.id);
 
