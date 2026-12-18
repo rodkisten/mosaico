@@ -1,6 +1,7 @@
 import { useFavoriteTerms } from "./search-favorite-terms";
 import { QueryTokenPill } from "./search-query-token-pill";
-import { useState } from "react";
+import { parse } from "./search-compiler";
+import { useId, useState } from "react";
 import { hashtagList, hashtags, useHashtags } from "./search-hashtags";
 import { Undo2, Redo2, Hash } from "lucide-react";
 import { ListAvatar } from "./search-list-avatar";
@@ -37,9 +38,12 @@ export function QueryEditor({
   const favorites = useFavoriteTerms();
   const hashtagHistory = useHashtags();
   const [draft, updateDraft] = useState("");
+  const [fieldError, setFieldError] = useState("");
+  const errorId = useId();
   const [active, setActive] = useState(-1);
   function setDraft(next: string) {
     updateDraft(next);
+    setFieldError("");
     setActive(-1);
   }
   const [raw, setRaw] = useState(false);
@@ -86,7 +90,20 @@ export function QueryEditor({
     );
   }
   function append(term: string) {
-    if (!term.trim() || (edit && edit.source !== value)) return;
+    if (!term.trim()) return;
+    if (edit && edit.source !== value) {
+      setFieldError("A query mudou. Cancele a edição.");
+      return;
+    }
+    const clean = term.trim();
+    try {
+      if (/^-?#/.test(clean) && !/^-?#[\p{L}\p{N}_]+$/u.test(clean)) throw new Error("Hashtag inválida: use letras, números ou _.");
+      if (clean.endsWith(":")) throw new Error("Informe o valor do operador.");
+      if (!/^(OR|AND|NOT|\(|\))$/i.test(clean)) parse(clean);
+    } catch (error) {
+      setFieldError(error instanceof Error ? error.message : "Termo inválido.");
+      return;
+    }
     change(
       edit && edit.source === value
         ? value.slice(0, edit.start) + term.trim() + value.slice(edit.end)
@@ -185,9 +202,15 @@ export function QueryEditor({
             <input
               aria-label={label}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              aria-invalid={!!fieldError}
+              aria-describedby={fieldError ? errorId : undefined}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDraft(next);
+                if (!(e.nativeEvent as InputEvent).isComposing && /\s$/.test(next) && next.trim() && !/^-?"/.test(next.trim())) append(next.trim());
+              }}
               placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
-              className="min-w-24 flex-1 bg-transparent !text-base outline-none"
+              className={"min-w-24 flex-1 bg-transparent !text-base outline-none " + (fieldError ? "text-destructive" : "")}
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
                 if (e.key === "Escape") {
@@ -200,9 +223,9 @@ export function QueryEditor({
                   setActive((index) => index < 0 ? (e.key === "ArrowDown" ? 0 : options.length - 1) : (index + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
                   return;
                 }
-                if (e.key === "Enter" && draft.trim()) {
+                if ((e.key === "Enter" || (e.key === " " && !/^-?"/.test(draft))) && draft.trim()) {
                   e.preventDefault();
-                  const selected = options[active] ?? draft;
+                  const selected = e.key === "Enter" ? options[active] ?? draft : draft;
                   if (selected.endsWith(":")) setDraft(selected);
                   else append(selected);
                 }
@@ -231,7 +254,7 @@ export function QueryEditor({
             )}
           </div>
         )}
-        {!raw && !draft && favorites.length > 0 && <div className="flex flex-wrap gap-1 border-t pt-2">{favorites.slice(0, 8).map((term) => <button type="button" key={term} className="rounded-md border bg-muted px-2 py-1 text-xs hover:bg-accent" onClick={() => append(term)}>{term}</button>)}</div>}
+        {fieldError && <p id={errorId} role="alert" className="mt-1 text-xs text-destructive">{fieldError}</p>}
         {!raw && termSuggestions.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
             {termSuggestions.map((term) => (

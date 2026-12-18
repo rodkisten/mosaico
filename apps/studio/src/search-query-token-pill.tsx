@@ -41,7 +41,7 @@ export function QueryTokenPill({
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
     : undefined;
-  const hashtag = /^-?#[\\p{L}\\p{N}_]+$/u.test(token.value);
+  const hashtag = /^-?#[\p{L}\p{N}_]+$/u.test(token.value);
   const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
   const author = /^-?(?:from|to):[a-z0-9_]{1,15}$/i.test(token.value);
   const negative = token.value.startsWith("-");
@@ -49,7 +49,7 @@ export function QueryTokenPill({
   return (
     <span
       className={
-        "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-[13px] " +
+        "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] " +
         (negative
           ? "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground"
           : operator
@@ -145,9 +145,12 @@ export function QueryTokenPill({
       <button
         type="button"
         aria-label={"Remover " + token.value}
-        onClick={() =>
-          change(value.slice(0, token.start) + value.slice(token.end))
-        }
+        className="grid size-6 shrink-0 place-items-center rounded hover:bg-background"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          change((value.slice(0, token.start) + value.slice(token.end)).trim());
+        }}
       >
         ×
       </button>
