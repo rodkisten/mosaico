@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { listRequest } from "./list-request";
 
-export type List = { id: string; name: string; member_count: number };
+export type List = { id: string; name: string; member_count: number; avatarUrl?: string; avatar_url?: string };
 
 export function useSearchLists() {
   const query = useQuery({
