@@ -91,7 +91,19 @@ async function mosaicoRequestDirect<T>(
           deferMosaicoMutations(Date.now() + Math.max(300000, Number.isFinite(delay) ? delay : 0));
         }
         if (response.status < 200 || response.status >= 300) {
-          reject(Error('Mosaico HTTP ' + response.status));
+          let detail = '';
+          try {
+            const payload = JSON.parse(response.responseText);
+            const code = typeof payload.error === 'string' && /^[A-Z_]{1,80}$/.test(payload.error)
+              ? payload.error : '';
+            const issues = Array.isArray(payload.issues)
+              ? payload.issues.slice(0, 10).map((issue: { path?: unknown; code?: unknown }) =>
+                  JSON.stringify({ path: issue.path, code: issue.code }).slice(0, 200),
+                ).join(', ')
+              : '';
+            detail = [code, issues].filter(Boolean).join(' · ');
+          } catch {}
+          reject(Error('Mosaico HTTP ' + response.status + (detail ? ' · ' + detail : '')));
           return;
         }
         try {
