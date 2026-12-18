@@ -36,12 +36,18 @@ export async function executeSmartListStep(
           return { status: "stale" as const, plan };
         }
 
+        const guard = () => {
+          signal.throwIfAborted();
+          if (changed || owner !== accountId()) {
+            throw Error("Snapshot invalidado antes do envio");
+          }
+        };
         const added: string[] = [];
         for (const addition of plan.additions.slice(0, 10)) {
           signal.throwIfAborted();
           if (owner !== accountId() || changed) break;
           expectedAddition = addition;
-          await addMember(rule.targetId, addition, signal);
+          await addMember(rule.targetId, addition, signal, guard);
           expectedAddition = undefined;
           added.push(addition);
         }
@@ -56,7 +62,7 @@ export async function executeSmartListStep(
 
         const removal = plan.removals[0];
         if (removal && allowRemovals) {
-          await removeMember(rule.targetId, removal, signal);
+          await removeMember(rule.targetId, removal, signal, guard);
           return { status: "removed" as const, userId: removal };
         }
 
