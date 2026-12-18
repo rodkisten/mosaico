@@ -1,3 +1,4 @@
+import { openInstallation } from "./runtime/install.mjs";
 import { channelIdentity } from "../release/identity.mjs";
 import { loadCatalog } from "./catalog.mjs";
 import {
@@ -7,14 +8,14 @@ import {
   verifyChannels,
 } from "./commands/channels.mjs";
 
-import { install, update, play, runtime, status } from "./lifecycle.mjs";
+import { update, play, runtime, status } from "./lifecycle.mjs";
 
 export const commands = [
   {
     name: "install",
     arguments: "[branch]",
-    description: "Verify published installation artifact",
-    execute: ([branch = "main"]) => install(branch),
+    description: "Verify and open published script in Prisma",
+    execute: ([branch = "main"]) => openInstallation(branch),
   },
   {
     name: "update",

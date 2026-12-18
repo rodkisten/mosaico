@@ -91,3 +91,30 @@ endpoint and checks mounted userscripts, channel
 identity and quick-add button geometry.
 
 No external x3-runtime shell helper is required.
+
+## Prisma installation bridge
+
+    orb x3 install main
+    orb x3 install feat/x3-dual-channel
+
+Installation validates the published artifact and
+requests navigation to its canonical distribution
+through Prisma Desktop.
+
+ScriptCat confirmation remains manual.
+
+A successful navigation request does not prove
+that the userscript was installed.
+
+The canonical URL is mutable, so publication
+between verification and navigation may change
+the artifact served to ScriptCat.
+
+## Parallel development
+
+Keep the linked extension in a dedicated Git
+worktree when developing multiple X3 features.
+
+    cd "$(cat "$HOME/.config/x3/multichannel-worktree")"
+
+The primary Mosaico checkout remains independent.
