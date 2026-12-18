@@ -7,7 +7,38 @@ import {
   verifyChannels,
 } from "./commands/channels.mjs";
 
+import { install, update, play, runtime, status } from "./lifecycle.mjs";
+
 export const commands = [
+  {
+    name: "install",
+    arguments: "[branch]",
+    description: "Verify published installation artifact",
+    execute: ([branch = "main"]) => install(branch),
+  },
+  {
+    name: "update",
+    arguments: "[branch]",
+    description: "Check published channel version",
+    execute: ([branch = "main"]) => update(branch),
+  },
+  {
+    name: "play",
+    arguments: "[branch]",
+    description: "Run isolated channel preview",
+    execute: ([branch = "main"]) => play(branch),
+  },
+  {
+    name: "reload",
+    description: "Reload active browser runtime",
+    execute: () => runtime("reload"),
+  },
+  {
+    name: "status",
+    description: "Inspect active browser runtime",
+    execute: () => status(),
+  },
+
   {
     name: "channels",
     description: "List published X3 channels",

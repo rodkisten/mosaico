@@ -58,3 +58,30 @@ releases, install userscripts or modify Git branches.
 
 Official publication remains controlled by the
 existing X3 release workflow.
+
+## Native Orb registration
+
+    orb plugins link --trust apps/x3/extension
+    orb plugins doctor
+    orb x3 --help
+
+## Lifecycle
+
+    orb x3 install feat/x3-dual-channel
+    orb x3 update feat/x3-dual-channel
+    orb x3 play feat/x3-dual-channel
+    orb x3 reload
+    orb x3 status
+
+Installation verifies the published artifact and returns
+its URL. ScriptCat confirmation remains manual.
+
+Update reports the published version. It does not
+claim to know the installed version.
+
+Play uses a detached temporary worktree at the
+locally available origin ref. It does not switch
+the primary checkout or publish releases.
+
+Reload and status delegate to the existing
+x3-runtime helper.
