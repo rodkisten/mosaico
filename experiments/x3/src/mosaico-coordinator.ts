@@ -60,7 +60,9 @@ export async function runMosaicoSync(ids?: string[]) {
         const signal = AbortSignal.timeout(1800000);
         const catalog = await mosaicoListCatalog(signal);
         if (account !== accountId()) throw Error('Conta alterada');
-        const requested = ids ?? catalog.map((l) => l.id);
+        const owned = new Set(catalog.filter((l) => l.ownerId === account && l.ownership === 'owned').map((l) => l.id));
+        const requested = ids ?? [...owned];
+        if (requested.some((id) => !owned.has(id))) throw Error('Lista não confirmada como própria');
         const pending = [...new Set([...state.pending, ...requested])];
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
         await persist({ pending, error: null });
@@ -70,6 +72,12 @@ export async function runMosaicoSync(ids?: string[]) {
           signal.throwIfAborted();
           if (account !== accountId()) throw Error('Conta alterada');
           const id = state.pending.find((id) => !attempted.has(id))!;
+          if (!owned.has(id)) {
+            attempted.add(id);
+            listErrors[id] = 'Propriedade não confirmada; pendência preservada';
+            await persist({ listErrors: { ...listErrors } });
+            continue;
+          }
           attempted.add(id);
           await persist({ current: id, done: 0, total: 0 });
           let latestProgress = { done: 0, total: 0 };
