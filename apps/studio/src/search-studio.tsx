@@ -1,5 +1,5 @@
 import { tokenize } from "../../../packages/x-query/src/index.js";
-import { compileSearch, defaults, parse } from "./search-compiler";
+import { compileSearch, parse } from "./search-compiler";
 import type { useSearchLists } from "./search-list-catalog";
 import { useState } from "react";
 import { ListPicker } from "./search-list-picker";
@@ -12,10 +12,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
-export function SearchStudio({ input, catalog, administrative = false }: {
+export function SearchStudio({ input, catalog, administrative = false, defaultLists = [] }: {
   input: string;
   catalog: ReturnType<typeof useSearchLists>;
   administrative?: boolean;
+  defaultLists?: string[];
 }) {
   const [query, setQuery] = useState(input);
   const [custom, setCustom] = useState("");
@@ -24,7 +25,7 @@ export function SearchStudio({ input, catalog, administrative = false }: {
   const [video, setVideo] = useState(true);
   const [replies, setReplies] = useState(false);
   const [reposts, setReposts] = useState(false);
-  const [lists, setLists] = useState(administrative ? defaults.join("\n") : "");
+  const [lists, setLists] = useState(defaultLists.join("\n"));
   const [users, setUsers] = useState("");
   const [likes, setLikes] = useState(0);
   const [shares, setShares] = useState(0);
@@ -34,6 +35,7 @@ export function SearchStudio({ input, catalog, administrative = false }: {
   const [debug, setDebug] = useState(false);
   const [copied, setCopied] = useState(false);
   const { result, error } = compileSearch({
+    managedListIds: defaultLists,
     query,
     custom,
     extra,

@@ -6,11 +6,6 @@ import {
   type Group,
 } from "../../../packages/x-query/src/index.js";
 
-export const defaults = [
-  "1174844444815822849",
-  "2117352477142192570",
-  "2116994232741224502",
-];
 
 function normalize(input: string) {
   return input
@@ -70,6 +65,7 @@ export function parse(query: string): Group {
 }
 
 type SearchInput = {
+  managedListIds?: string[];
   query: string;
   custom: string;
   extra: string;
@@ -131,7 +127,7 @@ export function compileSearch(input: SearchInput) {
     const content = normalize(query);
     const managed = new Set([
       ...filters,
-      ...defaults.map((id) => "-list:" + id),
+      ...(input.managedListIds ?? []).map((id) => "-list:" + id),
       "filter:native_video",
     ]);
     if (since && until && since >= until)

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compileSearch, defaults } from "./search-compiler.ts";
+import { compileSearch } from "./search-compiler.ts";
+import { defaults } from "./search-defaults.ts";
 
 const base = {
+  managedListIds: defaults,
   query: "react",
   custom: "",
   extra: "",

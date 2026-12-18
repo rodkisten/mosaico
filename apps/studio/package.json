@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "vite build && tsc --noEmit",
-    "preview": "vite preview"
+    "typecheck": "vite build && tsc --noEmit && pnpm build:search",
+    "preview": "vite preview",
+    "build:search": "vite build --config vite.search.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

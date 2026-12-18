@@ -7,12 +7,29 @@
     "moduleResolution": "Bundler",
     "module": "ESNext",
     "target": "ESNext",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite/client", "node"],
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "vite/client",
+      "node"
+    ],
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
-  "include": ["src", "components", "hooks", "lib", "vite.config.ts"]
+  "include": [
+    "src",
+    "components",
+    "hooks",
+    "lib",
+    "vite.config.ts",
+    "search-public",
+    "vite.search.config.ts"
+  ]
 }
