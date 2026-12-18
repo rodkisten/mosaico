@@ -146,7 +146,11 @@ export function useAppearance(spaces: boolean) {
     const run = () => {
       reconcile(spaces);
     };
-    const unsubscribe = observeDom(run, true, 'article,[role="article"],button,[role="button"],header,nav,[data-testid="UserDescription"],a[href$="/following"],span');
+    const unsubscribe = observeDom(
+      run,
+      true,
+      'article,[role="article"],button,[role="button"],header,nav,[data-testid="UserDescription"],a[href$="/following"],span',
+    );
     run();
     return () => {
       unsubscribe();

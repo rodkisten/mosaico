@@ -71,7 +71,7 @@ export function reconcileAds(enabled: boolean) {
   const marker = 'data-x3-ad';
   const previous = new Set(document.querySelectorAll('[' + marker + ']'));
   if (!enabled) {
-    previous.forEach(e => e.removeAttribute(marker));
+    previous.forEach((e) => e.removeAttribute(marker));
     return;
   }
   for (const node of document.querySelectorAll(
@@ -85,5 +85,5 @@ export function reconcileAds(enabled: boolean) {
       if (!target.hasAttribute(marker)) target.setAttribute(marker, '');
     }
   }
-  previous.forEach(e => e.removeAttribute(marker));
+  previous.forEach((e) => e.removeAttribute(marker));
 }

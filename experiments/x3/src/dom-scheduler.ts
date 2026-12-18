@@ -27,7 +27,17 @@ function flush() {
   dirtyTree = dirtyText = false;
   for (const task of tasks) {
     if (!tree && !(text && task.text)) continue;
-    if (!all && task.selector && !roots.some(root => root.matches(task.selector!) || root.closest(task.selector!) || root.querySelector(task.selector!))) continue;
+    if (
+      !all &&
+      task.selector &&
+      !roots.some(
+        (root) =>
+          root.matches(task.selector!) ||
+          root.closest(task.selector!) ||
+          root.querySelector(task.selector!),
+      )
+    )
+      continue;
     try {
       task.run();
     } catch (error) {
@@ -48,7 +58,15 @@ export function observeDom(run: () => void, text = false, selector?: string) {
           if (record.target.parentElement) changed.add(record.target.parentElement);
         } else {
           const nodes = [...record.addedNodes, ...record.removedNodes];
-          if (nodes.length && nodes.every(node => node instanceof Element && node.matches('[data-x3-portal],[data-x3-lists],#x3-root'))) continue;
+          if (
+            nodes.length &&
+            nodes.every(
+              (node) =>
+                node instanceof Element &&
+                node.matches('[data-x3-portal],[data-x3-lists],#x3-root'),
+            )
+          )
+            continue;
           dirtyTree = true;
           for (const node of nodes) {
             if (node instanceof Element) changed.add(node);
@@ -56,7 +74,10 @@ export function observeDom(run: () => void, text = false, selector?: string) {
           }
           if (record.removedNodes.length) full = true;
         }
-        if (changed.size > 128) { full = true; changed.clear(); }
+        if (changed.size > 128) {
+          full = true;
+          changed.clear();
+        }
       }
       if ((dirtyTree || dirtyText) && !frame) frame = requestAnimationFrame(flush);
     });
