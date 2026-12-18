@@ -1,3 +1,11 @@
+import {
+  withRelayLock,
+  relayIdentity,
+  relayCooldown,
+  deferRelay,
+} from "./relay-coordination";
+import { RelayLikesPanel } from "./RelayLikesPanel";
+import type { RelayLike } from "./relay-likes";
 import { storageKey } from "./channel";
 import { subscribeSocialActions } from "./social-events";
 import { useEffect, useState } from "react";
@@ -85,10 +93,12 @@ function mutateQueue(
   const next = (locks.get(account) ?? Promise.resolve())
     .catch(() => {})
     .then(async () => {
-      await channelSetValue(
-        queueKey(account),
-        JSON.stringify(update(await readQueue(account))),
-      );
+      await withRelayLock(account, "queue", async () => {
+        await channelSetValue(
+          queueKey(account),
+          JSON.stringify(update(await readQueue(account))),
+        );
+      });
     });
   locks.set(account, next);
   return next;
@@ -285,7 +295,12 @@ function deliver(event: {
       );
       return;
     }
-    const id = event.id + ":" + event.action + ":" + config.channel;
+    const id = relayIdentity(
+      event.id,
+      event.action,
+      config.url,
+      config.channel,
+    );
     await mutateQueue(event.account, (rows) =>
       rows.some((row) => row.id === id && !row.sentAt)
         ? rows
@@ -310,10 +325,93 @@ function deliver(event: {
     void drain(event.account);
   })().catch(() => status.set(event.account, "Falha ao persistir fila local"));
 }
+
+async function enqueueRelayLikes(
+  account: string,
+  tweets: RelayLike[],
+): Promise<number> {
+  await configWrites.get(account);
+
+  const config = await load(account);
+
+  if (
+    !/^\d+$/.test(account) ||
+    account !== accountId() ||
+    !config.enabled ||
+    !config.token.trim()
+  ) {
+    throw Error("Relay indisponível ou conta alterada");
+  }
+
+  endpoint(config, "/resolve-and-send");
+
+  let added = 0;
+
+  await mutateQueue(account, (rows) => {
+    const known = new Set(
+      rows.map((row) => {
+        const tweetId = row.url.match(/\/status\/(\d+)/)?.[1];
+
+        return tweetId
+          ? relayIdentity(tweetId, row.action, row.origin, row.channel)
+          : row.id;
+      }),
+    );
+
+    const next = [...rows];
+
+    for (const tweet of tweets) {
+      if (!/^\d+$/.test(tweet.id)) continue;
+
+      const id = relayIdentity(tweet.id, "like", config.url, config.channel);
+
+      if (known.has(id)) continue;
+
+      known.add(id);
+
+      next.push({
+        id,
+        action: "like",
+        url: tweet.url,
+        channel: config.channel,
+        origin: config.url,
+        attempts: 0,
+        nextAt: Date.now(),
+        createdAt: Date.now(),
+      });
+
+      added++;
+    }
+
+    return next;
+  });
+
+  void drain(account);
+
+  return added;
+}
+
 async function drain(account: string) {
   if (!/^\d+$/.test(account) || active.has(account) || !navigator.onLine)
     return;
+
   active.add(account);
+
+  try {
+    await withRelayLock(account, "delivery", async () => {
+      if (relayCooldown(account) > Date.now()) return;
+
+      await drainOne(account);
+    });
+  } catch (error) {
+    status.set(account, String(error));
+  } finally {
+    active.delete(account);
+  }
+}
+
+async function drainOne(account: string) {
+  if (!/^\d+$/.test(account) || !navigator.onLine) return;
   try {
     const config = await load(account);
     if (!config.enabled || account !== accountId()) return;
@@ -336,6 +434,7 @@ async function drain(account: string) {
       );
       return;
     }
+    deferRelay(account, Date.now() + 5000);
     status.set(account, "Enviando mídia…");
     debug("relay", "attempt", row.action, row.url);
     try {
@@ -359,6 +458,7 @@ async function drain(account: string) {
         ),
       );
       status.set(account, "Último envio confirmado");
+      deferRelay(account, Date.now() + 5000);
       debug("relay", "ok", row.action, row.url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -378,12 +478,15 @@ async function drain(account: string) {
         ),
       );
       status.set(account, "Entrega adiada · " + message);
+      deferRelay(
+        account,
+        Date.now() + Math.min(900000, 5000 * 2 ** Math.min(row.attempts, 8)),
+      );
+
       debug("relay", "error", row.action, message);
     }
   } catch {
     status.set(account, "Falha ao acessar fila local");
-  } finally {
-    active.delete(account);
   }
 }
 export function RelayPanel() {
@@ -607,6 +710,12 @@ export function RelayPanel() {
           {message}
         </div>
       )}
+
+      <RelayLikesPanel
+        account={account}
+        enabled={ready && config.enabled}
+        enqueue={(tweets) => enqueueRelayLikes(account, tweets)}
+      />
       <h3>Fila de entregas</h3>
       <button
         className={button}
