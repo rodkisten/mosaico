@@ -69,14 +69,21 @@ export function reconcileLists(enabled: boolean, open?: () => void) {
 
 export function reconcileAds(enabled: boolean) {
   const marker = 'data-x3-ad';
-  document.querySelectorAll('[' + marker + ']').forEach((e) => e.removeAttribute(marker));
-  if (!enabled) return;
+  const previous = new Set(document.querySelectorAll('[' + marker + ']'));
+  if (!enabled) {
+    previous.forEach(e => e.removeAttribute(marker));
+    return;
+  }
   for (const node of document.querySelectorAll(
     '[data-testid="placementTracking"],[data-testid="promotedIndicator"],[data-testid="adBadge"]',
   )) {
     if (node.closest('#x3-root')) continue;
     const article = node.closest('article') ?? node.querySelector('article');
-    if (article)
-      (article.closest('[data-testid="cellInnerDiv"]') ?? article).setAttribute(marker, '');
+    if (article) {
+      const target = article.closest('[data-testid="cellInnerDiv"]') ?? article;
+      previous.delete(target);
+      if (!target.hasAttribute(marker)) target.setAttribute(marker, '');
+    }
   }
+  previous.forEach(e => e.removeAttribute(marker));
 }
