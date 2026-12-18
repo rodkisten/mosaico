@@ -47,7 +47,7 @@ jobs:
           script: ":"
 
       - name: 🎨 Format check
-        run: pnpm exec oxfmt --check apps/x3/src
+        run: pnpm exec oxfmt -c oxfmt.config.mjs --check apps/x3/src
 
       - name: 🔍 Lint
         run: pnpm exec oxlint --format github apps/x3/src
