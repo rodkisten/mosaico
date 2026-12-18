@@ -7,3 +7,5 @@ allowBuilds:
   "sharp@0.34.5": true
   esbuild@0.28.2: true
   workerd@1.20261208.1: true
+  "@parcel/watcher": true
+  "esbuild@0.25.12": true

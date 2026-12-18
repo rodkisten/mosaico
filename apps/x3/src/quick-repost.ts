@@ -1,0 +1,104 @@
+import { X_SELECTORS } from "./x-selectors";
+import { setRepost } from "./list-api";
+import { debug } from "./debug";
+
+export function installQuickRepost() {
+  const pending = new Map<string, AbortController>();
+  function onClick(event: MouseEvent) {
+    if (
+      !event.isTrusted ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
+    const button = event
+      .composedPath()
+      .find(
+        (element): element is HTMLElement =>
+          element instanceof HTMLElement &&
+          element.matches(X_SELECTORS.repost + ", " + X_SELECTORS.undoRepost),
+      );
+    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    const article = button.closest(X_SELECTORS.tweet);
+    const links = Array.from(
+      article?.querySelectorAll<HTMLAnchorElement>(
+        X_SELECTORS.tweetPermalink,
+      ) ?? [],
+    );
+    const ids = new Set(
+      links
+        .filter((link) => link.closest(X_SELECTORS.tweet) === article)
+        .map((link) => link.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/)?.[1])
+        .filter(Boolean),
+    );
+    const id = ids.size === 1 ? [...ids][0] : undefined;
+    if (!id) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (pending.has(id)) return;
+    const repost = button.matches(X_SELECTORS.repost);
+    const controller = new AbortController();
+    pending.set(id, controller);
+    button.querySelector("[data-x3-repost-error]")?.remove();
+    button.removeAttribute("title");
+    button.setAttribute("aria-busy", "true");
+    void setRepost(
+      id,
+      repost,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+    )
+      .then(() => {
+        debug(
+          "repost",
+          "ok",
+          id,
+          repost ? "Repost confirmado" : "Repost removido",
+        );
+        if (button.dataset.testid)
+          button.dataset.testid = repost ? "unretweet" : "retweet";
+        button.setAttribute("aria-pressed", String(repost));
+        const label = button.getAttribute("aria-label") ?? "";
+        const count = label.match(/^(\d+) reposts?\./)?.[1];
+        if (count !== undefined) {
+          const next = Math.max(0, Number(count) + (repost ? 1 : -1));
+          button.setAttribute(
+            "aria-label",
+            next + " reposts. " + (repost ? "Repostado" : "Repost"),
+          );
+        } else {
+          button.setAttribute(
+            "aria-label",
+            repost ? "Desfazer repost" : "Repostar",
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        debug("repost", "error", id, String(error));
+        const message =
+          "Repost não confirmado. Atualize o tweet antes de repetir.";
+        button.setAttribute("title", message);
+        const badge = document.createElement("span");
+        badge.dataset.x3RepostError = "true";
+        badge.setAttribute("role", "status");
+        badge.setAttribute("aria-label", message);
+        badge.textContent = "!";
+        badge.style.cssText =
+          "display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:999px;background:#f4212e;color:white;font-size:11px;font-weight:700;pointer-events:none";
+        button.append(badge);
+        window.setTimeout(() => badge.remove(), 15000);
+      })
+      .finally(() => {
+        pending.delete(id);
+        button.removeAttribute("aria-busy");
+      });
+  }
+  document.addEventListener("click", onClick, true);
+  return () => {
+    document.removeEventListener("click", onClick, true);
+    for (const controller of pending.values()) controller.abort();
+    pending.clear();
+  };
+}

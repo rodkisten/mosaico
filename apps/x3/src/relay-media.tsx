@@ -1,0 +1,664 @@
+import { subscribeSocialActions } from "./social-events";
+import { useEffect, useState } from "react";
+import { FeatureToggle } from "./ListPanel";
+import { accountId } from "./list-cache";
+import { debug } from "./debug";
+
+declare function GM_getValue(
+  key: string,
+  fallback: string,
+): string | Promise<string>;
+declare function GM_setValue(key: string, value: string): void | Promise<void>;
+declare function GM_xmlhttpRequest(options: {
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  data?: string;
+  anonymous: boolean;
+  redirect: "error";
+  timeout: number;
+  onload: (response: {
+    status: number;
+    responseText: string;
+    finalUrl?: string;
+  }) => void;
+  onerror: () => void;
+  ontimeout: () => void;
+}): unknown;
+
+type Action = "retweet" | "bookmark" | "like";
+type Config = {
+  enabled: boolean;
+  url: string;
+  token: string;
+  channel: string;
+  retweet: boolean;
+  bookmark: boolean;
+  like: boolean;
+};
+const defaults: Config = {
+  enabled: false,
+  url: "https://telegram.migos.club",
+  token: "",
+  channel: "",
+  retweet: false,
+  bookmark: false,
+  like: false,
+};
+type Delivery = {
+  id: string;
+  action: Action;
+  url: string;
+  channel: string;
+  origin: string;
+  attempts: number;
+  nextAt: number;
+  createdAt: number;
+  sentAt?: number;
+  error?: string;
+};
+const locks = new Map<string, Promise<void>>();
+const active = new Set<string>();
+const configWrites = new Map<string, Promise<void>>();
+function persistConfig(account: string, patch: Partial<Config>) {
+  const next = (configWrites.get(account) ?? Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      const current = await load(account);
+      await GM_setValue(
+        "relay:config:" + account,
+        JSON.stringify({ ...current, ...patch }),
+      );
+    });
+  configWrites.set(account, next);
+  return next;
+}
+const queueKey = (account: string) => "relay:queue:" + account;
+async function readQueue(account: string): Promise<Delivery[]> {
+  return JSON.parse(await GM_getValue(queueKey(account), "[]"));
+}
+function mutateQueue(
+  account: string,
+  update: (rows: Delivery[]) => Delivery[],
+) {
+  const next = (locks.get(account) ?? Promise.resolve())
+    .catch(() => {})
+    .then(async () => {
+      await GM_setValue(
+        queueKey(account),
+        JSON.stringify(update(await readQueue(account))),
+      );
+    });
+  locks.set(account, next);
+  return next;
+}
+function explain(status: number) {
+  if (status === 401 || status === 403)
+    return "Autenticação recusada. Confira o token e as permissões do canal.";
+  if (status === 429)
+    return "Limite de requisições atingido. O envio será retomado com backoff.";
+  if (status >= 500)
+    return "Relay indisponível ou erro interno. A mídia permanece na fila.";
+  if (status === 404)
+    return "Endpoint ou recurso não encontrado. Confira a URL e o tweet.";
+  return "Relay recusou a solicitação. Confira a configuração e os detalhes da resposta.";
+}
+function detail(value: unknown, token: string): string {
+  if (!value || typeof value !== "object") return "";
+  const row = value as Record<string, unknown>;
+  return ["code", "error", "message", "detail", "description"]
+    .flatMap((key) => {
+      const item = row[key];
+      if (typeof item !== "string" && typeof item !== "number") return [];
+      return [key + ": " + String(item)];
+    })
+    .join(" · ")
+    .split(token || "\\0")
+    .join("[redigido]")
+    .replace(/Bearer\s+[^\s]+/gi, "Bearer [redigido]")
+    .slice(0, 600);
+}
+export function useRelayQueue() {
+  const [rows, setRows] = useState<Delivery[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const refresh = async () => {
+      const account = accountId();
+      try {
+        const next = /^\d+$/.test(account) ? await readQueue(account) : [];
+        if (alive && account === accountId()) setRows(next);
+      } catch {
+        if (alive) setRows([]);
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 1000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+  return rows;
+}
+export function RelayBadge() {
+  const rows = useRelayQueue();
+  const count = rows.filter((row) => !row.sentAt).length;
+  return count ? (
+    <span
+      className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white"
+      aria-label={count + " envios pendentes"}
+    >
+      {count}
+    </span>
+  ) : null;
+}
+const status = new Map<string, string>();
+let lastCapture = "Nenhuma ação social recebida nesta sessão";
+async function load(account: string): Promise<Config> {
+  if (!/^\d+$/.test(account)) return defaults;
+  const saved = JSON.parse(await GM_getValue("relay:config:" + account, "{}"));
+  return { ...defaults, ...saved, url: saved.url || defaults.url };
+}
+function endpoint(config: Config, path: string) {
+  const url = new URL(config.url);
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== "/"
+  )
+    throw Error("Informe a origem HTTPS do Relay");
+  return url.origin + path;
+}
+function request(
+  config: Config,
+  path: string,
+  body?: unknown,
+): Promise<unknown> {
+  const url = endpoint(config, path);
+  if (!config.token.trim()) throw Error("Token necessário");
+  return new Promise((resolve, reject) =>
+    GM_xmlhttpRequest({
+      method: body ? "POST" : "GET",
+      url,
+      anonymous: true,
+      redirect: "error",
+      timeout: 60000,
+      headers: {
+        Authorization: "Bearer " + config.token.trim(),
+        "Content-Type": "application/json",
+      },
+      data: body ? JSON.stringify(body) : undefined,
+      onload: (res) => {
+        try {
+          if (res.finalUrl && res.finalUrl !== url)
+            throw Error("Redirecionamento inesperado");
+          let value;
+          try {
+            value = JSON.parse(res.responseText);
+          } catch {
+            throw Error(
+              "HTTP " +
+                res.status +
+                " · Resposta não JSON. Confira o endpoint ou proxy.",
+            );
+          }
+          if (res.status < 200 || res.status >= 300 || value.ok === false) {
+            throw Error(
+              "HTTP " +
+                res.status +
+                " · " +
+                explain(res.status) +
+                " " +
+                detail(value, config.token),
+            );
+          }
+          resolve(value);
+        } catch (error) {
+          reject(error);
+        }
+      },
+      onerror: () => reject(Error("Falha de conexão")),
+      ontimeout: () => reject(Error("Tempo limite")),
+    }),
+  );
+}
+export function installRelayMedia() {
+  const timer = window.setInterval(() => void drain(accountId()), 5000);
+  const online = () => void drain(accountId());
+  window.addEventListener("online", online);
+  const unsubscribe = subscribeSocialActions((event) => {
+    if (
+      !("tweetId" in event) ||
+      !["retweet", "bookmark", "like"].includes(event.action)
+    )
+      return;
+    const account = accountId();
+    lastCapture = event.action + " · " + event.tweetId;
+    if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) {
+      status.set(
+        account,
+        "Evento recebido, mas conta ou tweet não identificado",
+      );
+      return;
+    }
+    deliver({
+      action: event.action as Action,
+      id: event.tweetId,
+      account,
+      url: event.url,
+    });
+  });
+  return () => {
+    unsubscribe();
+    window.clearInterval(timer);
+    window.removeEventListener("online", online);
+  };
+}
+
+function deliver(event: {
+  action: Action;
+  id: string;
+  account: string;
+  url: string;
+}) {
+  void (async () => {
+    await configWrites.get(event.account);
+    const config = await load(event.account);
+    if (
+      !config.enabled ||
+      !config[event.action] ||
+      event.account !== accountId()
+    ) {
+      status.set(
+        event.account,
+        !config.enabled
+          ? "Evento recebido · Relay desativado nas configurações salvas"
+          : !config[event.action]
+            ? "Evento recebido · gatilho " + event.action + " desativado"
+            : "Evento recebido · conta alterada",
+      );
+      return;
+    }
+    const id = event.id + ":" + event.action + ":" + config.channel;
+    await mutateQueue(event.account, (rows) =>
+      rows.some((row) => row.id === id && !row.sentAt)
+        ? rows
+        : [
+            ...rows.filter(
+              (row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000,
+            ),
+            {
+              id,
+              action: event.action,
+              url: event.url,
+              channel: config.channel,
+              origin: config.url,
+              attempts: 0,
+              nextAt: Date.now() + 500 + Math.random() * 1000,
+              createdAt: Date.now(),
+            },
+          ],
+    );
+    status.set(event.account, "Mídia adicionada à fila");
+    debug("relay", "queued", event.action, event.url);
+    void drain(event.account);
+  })().catch(() => status.set(event.account, "Falha ao persistir fila local"));
+}
+async function drain(account: string) {
+  if (!/^\d+$/.test(account) || active.has(account) || !navigator.onLine)
+    return;
+  active.add(account);
+  try {
+    const config = await load(account);
+    if (!config.enabled || account !== accountId()) return;
+    const row = (await readQueue(account)).find(
+      (item) => !item.sentAt && item.nextAt <= Date.now(),
+    );
+    if (!row) return;
+    if (row.origin !== config.url) {
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item === row || (item.id === row.id && !item.sentAt)
+            ? {
+                ...item,
+                error:
+                  "Destino alterado. Restaure a URL original para retomar.",
+                nextAt: Date.now() + 300000,
+              }
+            : item,
+        ),
+      );
+      return;
+    }
+    status.set(account, "Enviando mídia…");
+    debug("relay", "attempt", row.action, row.url);
+    try {
+      await request(config, "/resolve-and-send", {
+        url: row.url,
+        force: false,
+        includeThumbnail: false,
+        ...(row.channel.trim() ? { channel: row.channel.trim() } : {}),
+        metadata: { source: "x3", action: row.action },
+      });
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item.id === row.id && !item.sentAt
+            ? {
+                ...item,
+                sentAt: Date.now(),
+                error: undefined,
+                attempts: item.attempts + 1,
+              }
+            : item,
+        ),
+      );
+      status.set(account, "Último envio confirmado");
+      debug("relay", "ok", row.action, row.url);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await mutateQueue(account, (rows) =>
+        rows.map((item) =>
+          item.id === row.id && !item.sentAt
+            ? {
+                ...item,
+                error: message,
+                attempts: item.attempts + 1,
+                nextAt:
+                  Date.now() +
+                  Math.min(900000, 5000 * 2 ** Math.min(item.attempts, 8)) +
+                  Math.random() * 3000,
+              }
+            : item,
+        ),
+      );
+      status.set(account, "Entrega adiada · " + message);
+      debug("relay", "error", row.action, message);
+    }
+  } catch {
+    status.set(account, "Falha ao acessar fila local");
+  } finally {
+    active.delete(account);
+  }
+}
+export function RelayPanel() {
+  const rows = useRelayQueue();
+  const [account, setAccount] = useState(accountId);
+  const [config, setConfig] = useState(defaults);
+  const [message, setMessage] = useState("");
+  const [delivery, setDelivery] = useState("");
+  const [capture, setCapture] = useState(lastCapture);
+  const [connection, setConnection] = useState("Não verificada");
+  const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setAccount(accountId());
+      setDelivery(status.get(account) ?? "");
+      setCapture(lastCapture);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [account]);
+
+  useEffect(() => {
+    let active = true;
+    setReady(false);
+    setConfig(defaults);
+    setMessage("");
+    setDelivery("");
+    setChannels([]);
+    setConnection("Não verificada");
+    void load(account)
+      .then((value) => {
+        if (!active) return;
+        setConfig(value);
+        setReady(/^\d+$/.test(account));
+      })
+      .catch(() => {
+        if (active) setMessage("Falha ao carregar configurações");
+      });
+    return () => {
+      active = false;
+    };
+  }, [account]);
+
+  const change = <K extends keyof Config>(key: K, value: Config[K]) => {
+    setConfig((old) => ({ ...old, [key]: value }));
+    if (
+      ready &&
+      account === accountId() &&
+      ["enabled", "like", "retweet", "bookmark", "channel"].includes(key)
+    ) {
+      void persistConfig(account, { [key]: value })
+        .then(() => {
+          setMessage("Preferência salva automaticamente");
+          void drain(account);
+        })
+        .catch(() =>
+          setMessage("Falha ao salvar preferência; tente novamente"),
+        );
+    }
+    if (key === "url" || key === "token") {
+      setConnection("Não verificada");
+      setChannels([]);
+    }
+  };
+  const run = async (save: boolean) => {
+    if (busy || !ready) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      if (account !== accountId()) throw Error("Conta alterada");
+      if (!save) {
+        const response = await request(config, "/channels");
+        if (account !== accountId()) throw Error("Conta alterada");
+        const value = response as { channels?: unknown; data?: unknown };
+        const rows = Array.isArray(response)
+          ? response
+          : Array.isArray(value.channels)
+            ? value.channels
+            : Array.isArray(value.data)
+              ? value.data
+              : [];
+        setChannels(
+          rows.flatMap((row) => {
+            if (typeof row === "string") return [{ id: row, name: row }];
+            if (!row || typeof row !== "object") return [];
+            const id = row.id ?? row.channel ?? row.chat_id ?? row.key;
+            if (typeof id !== "string" && typeof id !== "number") return [];
+            return [
+              {
+                id: String(id),
+                name: String(row.name ?? row.title ?? row.label ?? id),
+              },
+            ];
+          }),
+        );
+        setConnection("Conectado");
+      }
+      if (save) {
+        await persistConfig(account, config);
+        setMessage(
+          "Configurações salvas · " +
+            (config.enabled ? "Relay ativo" : "Relay desativado"),
+        );
+        void drain(account);
+      }
+    } catch (error) {
+      setConnection("Falha na conexão");
+      setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const field =
+    "xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent";
+  const button = "native-action xthree:min-h-11 xthree:font-semibold";
+
+  return (
+    <section className="xthree:flex xthree:flex-col xthree:gap-4">
+      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+        <h3>Relay</h3>
+        <small>Envie mídias ao Telegram automaticamente.</small>
+        <p role="status" className="xthree:text-sm">
+          {connection === "Conectado" ? "●" : "○"} {connection}
+        </p>
+      </div>
+      <FeatureToggle
+        title="Ativar Relay"
+        description="Enviar mídias de ações confirmadas"
+        checked={config.enabled}
+        onChange={(value) => change("enabled", value)}
+      />
+      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+        <h3>Conexão</h3>
+        <input
+          aria-label="URL do Relay"
+          type="url"
+          className={field}
+          value={config.url}
+          onChange={(e) => change("url", e.target.value)}
+          placeholder={defaults.url}
+        />
+        <input
+          aria-label="Token Relay"
+          type="password"
+          autoComplete="off"
+          className={field}
+          value={config.token}
+          onChange={(e) => change("token", e.target.value)}
+          placeholder="Credencial privada"
+        />
+        <button
+          className={button}
+          disabled={!ready || busy || !config.token.trim()}
+          onClick={() => void run(false)}
+        >
+          {busy ? "Aguarde…" : "Verificar conexão"}
+        </button>
+        <small>Canal de destino</small>
+        {channels.length ? (
+          <select
+            aria-label="Canal de destino"
+            className={field}
+            value={config.channel}
+            onChange={(e) => change("channel", e.target.value)}
+          >
+            <option value="">Canal padrão</option>
+            {config.channel &&
+              !channels.some((c) => c.id === config.channel) && (
+                <option value={config.channel}>{config.channel}</option>
+              )}
+            {channels.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            aria-label="Canal de destino"
+            className={field}
+            value={config.channel}
+            onChange={(e) => change("channel", e.target.value)}
+            placeholder="Canal padrão"
+          />
+        )}
+      </div>
+      <h3>Enviar mídia ao</h3>
+      <FeatureToggle
+        title="Curtir"
+        description="Likes confirmados"
+        checked={config.like}
+        onChange={(value) => change("like", value)}
+      />
+      <FeatureToggle
+        title="Repostar"
+        description="Retweets confirmados"
+        checked={config.retweet}
+        onChange={(value) => change("retweet", value)}
+      />
+      <FeatureToggle
+        title="Salvar"
+        description="Bookmarks confirmados"
+        checked={config.bookmark}
+        onChange={(value) => change("bookmark", value)}
+      />
+      <button
+        className={button}
+        disabled={!ready || busy}
+        onClick={() => void run(true)}
+      >
+        Salvar configurações
+      </button>
+      {message && (
+        <div
+          role="status"
+          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
+        >
+          {message}
+        </div>
+      )}
+      <h3>Fila de entregas</h3>
+      <button
+        className={button}
+        disabled={!ready || !rows.some((row) => !row.sentAt)}
+        onClick={() => {
+          void mutateQueue(account, (items) =>
+            items.map((item) =>
+              item.sentAt ? item : { ...item, nextAt: Date.now() },
+            ),
+          )
+            .then(() => drain(account))
+            .catch(() => setMessage("Falha ao atualizar fila"));
+        }}
+      >
+        Retomar fila <RelayBadge />
+      </button>
+      {rows.length === 0 && <small>Nenhuma entrega registrada</small>}
+      {[...rows]
+        .reverse()
+        .slice(0, 100)
+        .map((row) => (
+          <article
+            key={row.id + ":" + row.createdAt}
+            className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:flex xthree:flex-col xthree:gap-2"
+          >
+            <strong>
+              {row.action} ·{" "}
+              {row.sentAt
+                ? "Enviado"
+                : row.error
+                  ? "Falha · aguardando retry"
+                  : "Pendente"}
+            </strong>
+            <a href={row.url} target="_blank" rel="noreferrer">
+              {row.url}
+            </a>
+            <small>
+              {row.attempts} tentativas · {row.channel || "Canal padrão"}
+            </small>
+            {row.error && <p role="status">{row.error}</p>}
+            {!row.sentAt && (
+              <small>
+                Próxima tentativa: {new Date(row.nextAt).toLocaleString()}
+              </small>
+            )}
+          </article>
+        ))}
+      <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
+        <strong>Atividade</strong>
+        <p>Última ação capturada: {capture}</p>
+        {!ready && (
+          <p>Conta X não identificada ou configurações ainda não carregadas.</p>
+        )}
+        <p role="status">{delivery || "Nenhum envio nesta sessão"}</p>
+      </div>
+    </section>
+  );
+}

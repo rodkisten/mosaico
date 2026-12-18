@@ -1,0 +1,81 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+}
+.x3-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  margin-bottom: 12px;
+}
+.x3-tabs button {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 5px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.65;
+}
+.x3-tabs button[data-state="active"] {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  opacity: 1;
+}
+.x3-debug {
+  display: grid;
+  gap: 12px;
+  font-size: 13px;
+}
+.x3-debug button:not([role="tab"]) {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.x3-debug input {
+  width: 100%;
+  border: 1px solid #71767b55;
+  border-radius: 12px;
+  padding: 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  font-size: 16px;
+}
+.x3-debug small {
+  color: inherit;
+  opacity: 0.65;
+}
+.x3-event {
+  padding: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  overflow-wrap: anywhere;
+}
+.x3-event pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.x3-warning {
+  padding: 12px;
+  border-radius: 12px;
+  background: #d977061a;
+  color: #eab65d;
+}
+.x3-debug .x3-tabs {
+  margin: 0;
+}
+.x3-event[data-status="error"] {
+  border-left: 3px solid #ef4444;
+}
+.x3-event[data-status="ok"] {
+  border-left: 3px solid #22c55e;
+}
