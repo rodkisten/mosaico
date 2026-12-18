@@ -26,13 +26,13 @@ function save(items: string[]) {
   window.dispatchEvent(new Event(event));
 }
 
-async function sync() {
+export async function syncFavoriteTerms() {
   if (syncing) return;
   const token = localStorage.getItem("mosaico.search.memory.token");
   if (!token) return;
   syncing = true;
   try {
-    const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+    const headers = { Authorization: [REDACTED] + token, "Content-Type": "application/json" };
     const request = (method: string, term?: string) => fetch("/api/memory/terms", {
       method, headers, cache: "no-store",
       ...(term === undefined ? {} : { body: JSON.stringify({ term }) }),
@@ -71,14 +71,14 @@ export function toggleFavoriteTerm(term: string) {
   const pending = read<Mutation[]>(queueKey, []);
   localStorage.setItem(queueKey, JSON.stringify([...pending, { term, add, id: crypto.randomUUID() }]));
   save(add ? [term, ...items] : items.filter((item) => item !== term));
-  void sync();
+  void syncFavoriteTerms();
 }
 
 export function useFavoriteTerms() {
   const [items, setItems] = useState<string[]>([]);
   useEffect(() => {
     const refresh = () => setItems(readFavoriteTerms());
-    const reconnect = () => { void sync(); };
+    const reconnect = () => { void syncFavoriteTerms(); };
     refresh();
     reconnect();
     window.addEventListener(event, refresh);
