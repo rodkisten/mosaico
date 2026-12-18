@@ -61,7 +61,9 @@ export const listRequest = createServerFn({ method: "POST" })
           ? "/operations"
           : "/" + data.action;
     const write = data.action === "refresh" || data.action === "copy";
-    const response = await fetch("https://dev.mosaico.migos.club/v1" + path, {
+    const api = (env as unknown as { MOSAICO_API?: { fetch: typeof fetch } }).MOSAICO_API;
+    if (!api) throw new Error("Mosaico service binding missing");
+    const response = await api.fetch("https://dev.mosaico.migos.club/v1" + path, {
       method: write ? "POST" : "GET",
       headers: {
         Authorization: "Bearer " + token,
@@ -69,6 +71,9 @@ export const listRequest = createServerFn({ method: "POST" })
       },
       body: data.action === "copy" ? JSON.stringify(data) : undefined,
     });
-    if (!response.ok) throw new Error("List API: " + response.status);
+    if (!response.ok) {
+      console.error("mosaico.api.failure", { action: data.action, status: response.status });
+      throw new Error("List API: " + response.status);
+    }
     return await response.json();
   });

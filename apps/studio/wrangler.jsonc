@@ -11,6 +11,7 @@
     },
   ],
   "compatibility_flags": ["nodejs_compat"],
+  "services": [{ "binding": "MOSAICO_API", "service": "mosaico-dev" }],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
