@@ -1,7 +1,8 @@
 import { useFavoriteTerms } from "./search-favorite-terms";
 import { QueryTokenPill } from "./search-query-token-pill";
 import { useState } from "react";
-import { Undo2, Redo2 } from "lucide-react";
+import { hashtagList, hashtags, useHashtags } from "./search-hashtags";
+import { Undo2, Redo2, Hash } from "lucide-react";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
@@ -34,6 +35,7 @@ export function QueryEditor({
   lists?: List[];
 }) {
   const favorites = useFavoriteTerms();
+  const hashtagHistory = useHashtags();
   const [draft, updateDraft] = useState("");
   const [active, setActive] = useState(-1);
   function setDraft(next: string) {
@@ -108,7 +110,12 @@ export function QueryEditor({
     "until:",
     "OR",
   ];
-  const termSuggestions = suggestNativeTerms(draft, match, [...new Set([...favorites, ...nativeTerms])]);
+  const hashtagMatch = /^(-?)#(.*)$/u.exec(draft);
+  const existing = new Set(hashtags(value));
+  const candidates = [...new Set([...hashtagHistory.map((entry) => entry.term), ...favorites.flatMap(hashtags)])];
+  const termSuggestions = hashtagMatch
+    ? candidates.filter((term) => !existing.has(term) && term.startsWith("#" + hashtagMatch[2].toLowerCase())).slice(0, 8).map((term) => hashtagMatch[1] + term)
+    : suggestNativeTerms(draft, match, [...new Set([...favorites, ...nativeTerms])]);
   const suggestions = match
     ? lists
         .filter((list) =>
@@ -235,7 +242,7 @@ export function QueryEditor({
                   term.endsWith(":") ? setDraft(term) : append(term)
                 }
               >
-                {term}
+                {/^-?#/.test(term) && (hashtagList(term, lists) ? <ListAvatar list={hashtagList(term, lists)} /> : <Hash className="inline size-3" />)} {term}
               </button>
             ))}
           </div>

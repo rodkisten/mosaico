@@ -9,6 +9,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
+import { hashtagList } from "./search-hashtags";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
 import type { tokenize } from "../../../packages/x-query/src/index.js";
@@ -57,7 +58,7 @@ export function QueryTokenPill({
       }
     >
       {listMatch && <ListAvatar list={list} />}
-      {hashtag && <Hash className="size-4 shrink-0 text-muted-foreground" />}
+      {hashtag && (hashtagList(token.value, lists) ? <ListAvatar list={hashtagList(token.value, lists)} /> : <Hash className="size-4 shrink-0 text-muted-foreground" />)}
       {mention && <AtSign className="size-4 shrink-0 text-muted-foreground" />}
       {author && <UserRound className="size-4 shrink-0 text-muted-foreground" />}
       <DropdownMenu>

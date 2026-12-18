@@ -1,4 +1,7 @@
+import { recordHashtags } from "./search-hashtags";
+
 export function recordSearch(query: string, sort: string) {
+  recordHashtags(query);
   try {
     const token = localStorage.getItem("mosaico.search.memory.token");
     if (!token || !query.trim()) return;
