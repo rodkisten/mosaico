@@ -30,8 +30,23 @@ import { hideDiscovery } from './list-cache';
 import { createRoot } from 'react-dom/client';
 import { AppearanceControls, useAppearance } from './appearance';
 import { reconcileAds, reconcileGrok, reconcileLists } from './features';
+function turboEnabled() {
+  try { return localStorage.getItem('x3:turbo-mount') !== '0'; }
+  catch { return true; }
+}
 function App({ initial }: { initial: Settings }) {
-  useEffect(() => installMosaicoAutoSync(), []);
+  const [turbo, setTurbo] = useState(turboEnabled);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  useEffect(() => {
+    if (!turbo) return installMosaicoAutoSync();
+    let cleanup: (() => void) | undefined;
+    const timer = window.setTimeout(() => { cleanup = installMosaicoAutoSync(); }, 1200);
+    return () => { clearTimeout(timer); cleanup?.(); };
+  }, [turbo]);
+  useEffect(() => {
+    performance.mark('x3:react-ready');
+    document.getElementById('x3-root')?.setAttribute('data-x3-ready', 'true');
+  }, []);
   const update = useUpdateStatus();
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind('quick-repost');
@@ -79,7 +94,9 @@ function App({ initial }: { initial: Settings }) {
       }
     } catch {}
 
+    setDrawerOpen(element.open);
     const observer = new MutationObserver(() => {
+      setDrawerOpen(element.open);
       try {
         sessionStorage.setItem(key, element.open ? '1' : '0');
       } catch {}
@@ -187,7 +204,7 @@ function App({ initial }: { initial: Settings }) {
               ×
             </button>
           </header>
-          {handle && quick ? (
+          {(!turbo || drawerOpen) && (handle && quick ? (
             <QuickAddPanel key={handle} handle={handle} onClose={() => setHandle('')} />
           ) : (
             <>
@@ -220,17 +237,17 @@ function App({ initial }: { initial: Settings }) {
                   </Tabs.Trigger>
                 </Tabs.List>
                 {search && (
-                  <Tabs.Content value="search" forceMount hidden={tab !== 'search'}>
+                  <Tabs.Content value="search" forceMount={!turbo ? true : undefined} hidden={tab !== 'search'}>
                     <SearchPanel />
                   </Tabs.Content>
                 )}
-                <Tabs.Content value="relay" forceMount hidden={tab !== 'relay'}>
+                <Tabs.Content value="relay" forceMount={!turbo ? true : undefined} hidden={tab !== 'relay'}>
                   <RelayPanel />
                 </Tabs.Content>
                 <Tabs.Content value="mosaico">
                   <MosaicoPanel />
                 </Tabs.Content>
-                <Tabs.Content value="debug" forceMount hidden={tab !== 'debug'}>
+                <Tabs.Content value="debug" forceMount={!turbo ? true : undefined} hidden={tab !== 'debug'}>
                   <DebugPanel
                     onInspect={() => {
                       dialog.current?.close();
@@ -241,8 +258,17 @@ function App({ initial }: { initial: Settings }) {
                     }}
                   />
                 </Tabs.Content>
-                <Tabs.Content value="settings" forceMount hidden={tab !== 'settings'}>
+                <Tabs.Content value="settings" forceMount={!turbo ? true : undefined} hidden={tab !== 'settings'}>
                   <UpdatePanel status={update} />
+                  <FeatureToggle
+                    title="Montagem turbo"
+                    description="Painéis sob demanda e serviços em segundo plano"
+                    checked={turbo}
+                    onChange={(value) => {
+                      setTurbo(value);
+                      try { localStorage.setItem('x3:turbo-mount', value ? '1' : '0'); } catch {}
+                    }}
+                  />
 
                   <FeatureToggle
                     title="Ocultar anúncios"
@@ -353,7 +379,7 @@ function App({ initial }: { initial: Settings }) {
                   />
                 </Tabs.Content>
                 {manager && (
-                  <Tabs.Content value="lists" forceMount hidden={tab !== 'lists'}>
+                  <Tabs.Content value="lists" forceMount={!turbo ? true : undefined} hidden={tab !== 'lists'}>
                     <ListPanel
                       autoSync={autoSync}
                       capture={capture}
@@ -364,7 +390,7 @@ function App({ initial }: { initial: Settings }) {
                 )}
               </Tabs.Root>
             </>
-          )}
+          ))}
         </section>
       </dialog>
     </>
@@ -436,14 +462,17 @@ function mountApp() {
       onUncaughtError: (e) => debug('react', 'error', 'uncaught', String(e)),
       onRecoverableError: (e) => debug('react', 'error', 'recoverable', String(e)),
     });
+    performance.mark('x3:settings-start');
     void loadSettings()
-      .then((initial) =>
+      .then((initial) => {
+        performance.mark('x3:settings-ready');
+        performance.measure('x3:settings', 'x3:settings-start', 'x3:settings-ready');
         app.render(
           <QueryClientProvider client={queryClient}>
             <App initial={initial} />
           </QueryClientProvider>,
-        ),
-      )
+        );
+      })
       .catch((e) =>
         app.render(
           <button className="launch" onClick={() => location.reload()} title={String(e)}>
@@ -453,6 +482,7 @@ function mountApp() {
       );
   }
 }
-if (document.readyState === 'loading')
+if (turboEnabled() && document.body && document.head) mountApp();
+else if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', mountApp, { once: true });
 else mountApp();
