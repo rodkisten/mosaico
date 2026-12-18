@@ -17,7 +17,9 @@ export function registerSmartListLeases(
     const expiresAt = now + ttl;
     const lease = await c.env.DB.prepare(
       "INSERT INTO smart_list_leases(owner_id,token,expires_at) VALUES(?,?,?) ON CONFLICT(owner_id) DO UPDATE SET token=excluded.token,expires_at=excluded.expires_at WHERE smart_list_leases.expires_at<=? RETURNING token",
-    ).bind(owner.data, token, expiresAt, now).first();
+    )
+      .bind(owner.data, token, expiresAt, now)
+      .first();
     return lease
       ? c.json({ token, expiresAt, ttl })
       : c.json({ error: "LEASE_BUSY" }, 409);
@@ -32,7 +34,9 @@ export function registerSmartListLeases(
     const expiresAt = now + ttl;
     const result = await c.env.DB.prepare(
       "UPDATE smart_list_leases SET expires_at=? WHERE owner_id=? AND token=? AND expires_at>?",
-    ).bind(expiresAt, owner.data, token.data, now).run();
+    )
+      .bind(expiresAt, owner.data, token.data, now)
+      .run();
     return result.meta.changes
       ? c.json({ expiresAt, ttl })
       : c.json({ error: "LEASE_LOST" }, 409);
@@ -45,7 +49,9 @@ export function registerSmartListLeases(
       return c.json({ error: "INVALID_INPUT" }, 400);
     await c.env.DB.prepare(
       "DELETE FROM smart_list_leases WHERE owner_id=? AND token=?",
-    ).bind(owner.data, token.data).run();
+    )
+      .bind(owner.data, token.data)
+      .run();
     return c.json({ released: true });
   });
 }

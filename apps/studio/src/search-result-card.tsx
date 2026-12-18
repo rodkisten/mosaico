@@ -57,44 +57,44 @@ export function SearchResultCard({
               {error}
             </p>
           )}
-        <Button
-          className="h-9 w-full rounded-full"
-          disabled={!!error}
-          onClick={() => {
-            recordSearch(result, sort);
-            window.location.href = native;
-          }}
-        >
-          Abrir no X
-        </Button>
-        <div className="grid grid-cols-2 gap-2">
-        <Button
-          className="w-full rounded-full"
-          variant="outline"
-          disabled={!!error}
-          onClick={() => {
-            recordSearch(result, sort);
-            window.location.href = web;
-          }}
-        >
-          Pesquisar via web
-        </Button>
-        <Button
-          className="w-full rounded-full"
-          variant="ghost"
-          disabled={!!error}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(result);
-              setCopied(true);
-            } catch {
-              setCopied(false);
-            }
-          }}
-        >
-          {copied ? "Copiado" : "Copiar query"}
-        </Button>
-        </div>
+          <Button
+            className="h-9 w-full rounded-full bg-[#1DA1F2] text-white hover:bg-[#168bd2]"
+            disabled={!!error}
+            onClick={() => {
+              recordSearch(result, sort);
+              window.location.href = native;
+            }}
+          >
+            Abrir no X
+          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              className="w-full rounded-full"
+              variant="outline"
+              disabled={!!error}
+              onClick={() => {
+                recordSearch(result, sort);
+                window.location.href = web;
+              }}
+            >
+              Pesquisar via web
+            </Button>
+            <Button
+              className="w-full rounded-full"
+              variant="ghost"
+              disabled={!!error}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(result);
+                  setCopied(true);
+                } catch {
+                  setCopied(false);
+                }
+              }}
+            >
+              {copied ? "Copiado" : "Copiar query"}
+            </Button>
+          </div>
         </div>
       </div>
     </Card>

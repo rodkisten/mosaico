@@ -6,7 +6,9 @@ export async function acquireSmartListLease(owner: string) {
   const path = "/smart-lists/" + owner + "/lease/";
   const started = performance.now();
   const claim = await mosaicoRequest<{ token: string; ttl: number }>(
-    owner, "POST", path + "claim",
+    owner,
+    "POST",
+    path + "claim",
   );
   let deadline = started + Math.min(claim.ttl, 120_000) - 5_000;
   let closed = false;
@@ -22,7 +24,11 @@ export async function acquireSmartListLease(owner: string) {
     try {
       assert();
       const reply = await mosaicoRequest<{ ttl: number }>(
-        owner, "POST", path + "heartbeat", undefined, claim.token,
+        owner,
+        "POST",
+        path + "heartbeat",
+        undefined,
+        claim.token,
       );
       deadline = sent + Math.min(reply.ttl, 120_000) - 5_000;
       if (!closed) timer = setTimeout(heartbeat, 30_000);
@@ -37,7 +43,11 @@ export async function acquireSmartListLease(owner: string) {
       closed = true;
       clearTimeout(timer);
       await mosaicoRequest(
-        owner, "POST", path + "release", undefined, claim.token,
+        owner,
+        "POST",
+        path + "release",
+        undefined,
+        claim.token,
       );
     },
   };

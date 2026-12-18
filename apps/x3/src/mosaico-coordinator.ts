@@ -1,3 +1,4 @@
+import { identity } from "./channel";
 import { accountId, read, save } from "./list-cache";
 import { mosaicoListCatalog } from "./list-api";
 import {
@@ -227,6 +228,7 @@ export async function runMosaicoSync(ids?: string[]) {
   );
 }
 export function installMosaicoAutoSync() {
+  if (!identity.stable) return () => {};
   let active = false;
   const tick = async () => {
     if (active || !navigator.onLine) return;
@@ -260,6 +262,7 @@ export function installMosaicoAutoSync() {
 }
 
 export async function enqueueMosaicoList(id: string) {
+  if (!identity.stable) return;
   const account = accountId();
   if (!account || !/^\d+$/.test(id) || !navigator.locks) return;
   if (!(await hasMosaicoCredential(account))) return;

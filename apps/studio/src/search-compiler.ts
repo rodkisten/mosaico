@@ -13,7 +13,7 @@ export function normalize(input: string) {
     .filter(Boolean)
     .map((line) => {
       const handle = line.trim().match(/^@([a-z0-9_]{1,15})$/i);
-      if (handle) return "from:" + handle[1];
+      if (handle) return "@" + handle[1];
       if (!/^https?:\/\//i.test(line)) return line.trim();
       const url = new URL(line);
       if (!/^(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com$/i.test(url.hostname)) {
@@ -44,7 +44,6 @@ export function normalize(input: string) {
     })
     .join(" ");
 }
-
 
 function conjuncts(node: Node): Node[] {
   return node.kind === "group" && node.op === "AND" && !node.not

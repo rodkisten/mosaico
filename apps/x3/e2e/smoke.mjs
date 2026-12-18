@@ -1,11 +1,22 @@
+import { channelIdentity } from "../release/identity.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const bundle = await readFile(
-  new URL("../x3.user.js", import.meta.url),
-  "utf8",
-);
+const identity = channelIdentity(process.env.X3_RELEASE_BRANCH ?? "main");
+
+const file =
+  process.env.X3_LOCAL_PREVIEW === "1"
+    ? identity.file.replace(".user.js", ".preview.user.js")
+    : identity.file;
+
+const target = new URL("https://x.com/home");
+
+if (!identity.stable) {
+  target.searchParams.set("x3-channel", identity.branch);
+}
+
+const bundle = await readFile(new URL("../" + file, import.meta.url), "utf8");
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of [
@@ -22,7 +33,7 @@ try {
       await context.route("**/*", async (route) => {
         if (
           route.request().isNavigationRequest() &&
-          route.request().url() === "https://x.com/home"
+          route.request().url() === target.href
         ) {
           await route.fulfill({
             contentType: "text/html",
@@ -36,7 +47,7 @@ try {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", () => errors.push("pageerror"));
-      await page.goto("https://x.com/home");
+      await page.goto(target.href);
       const launch = page.getByRole("button", { name: "X3 settings" });
       await launch.waitFor({ timeout: 15000 });
       assert.equal(await page.locator("#x3-root").count(), 1);

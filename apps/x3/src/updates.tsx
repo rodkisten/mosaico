@@ -1,6 +1,9 @@
+import { isNewerVersion, parseUpdateMetadata } from "./update-metadata";
+export { isNewerVersion } from "./update-metadata";
+import { identity } from "./channel";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-declare const __X3_DOWNLOAD_URL__: string;
+declare const __X3_VERSION__: string;
 declare const GM_info: { script: { version: string } };
 declare const GM_xmlhttpRequest: (options: {
   method: "GET";
@@ -12,24 +15,13 @@ declare const GM_xmlhttpRequest: (options: {
   ontimeout: () => void;
 }) => void;
 
-const downloadUrl = __X3_DOWNLOAD_URL__;
-const metadataUrl = downloadUrl.replace(/\.user\.js$/, ".meta.js");
+const downloadUrl = identity.downloadUrl;
+const metadataUrl = identity.updateUrl;
 const interval = 15 * 60 * 1000;
-
-export function isNewerVersion(remote: string, installed: string): boolean {
-  if (![remote, installed].every((v) => /^\d+\.\d+\.\d+$/.test(v)))
-    return false;
-  const a = remote.split(".").map(Number);
-  const b = installed.split(".").map(Number);
-  for (let i = 0; i < 3; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i];
-  }
-  return false;
-}
 
 export function useUpdateStatus() {
   const installed =
-    typeof GM_info === "undefined" ? "" : GM_info.script.version;
+    typeof GM_info === "undefined" ? __X3_VERSION__ : GM_info.script.version;
   const [latest, setLatest] = useState<string>();
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -52,10 +44,17 @@ export function useUpdateStatus() {
         timeout: 10000,
         anonymous: true,
         onload: ({ status, responseText }) => {
-          const version = responseText.match(
-            /^\/\/\s*@version\s+(\d+\.\d+\.\d+)\s*$/m,
-          )?.[1];
-          if (status !== 200 || !version) return finish(true);
+          const metadata = parseUpdateMetadata(
+            responseText,
+            identity.namespace,
+          );
+
+          if (status !== 200 || !metadata) {
+            setLatest(undefined);
+            return finish(true);
+          }
+
+          const { version } = metadata;
           setLatest(isNewerVersion(version, installed) ? version : undefined);
           finish(false);
         },

@@ -1,3 +1,4 @@
+import { databaseName } from "./channel";
 import { accountId } from "./list-cache";
 
 export type SearchEntry = { query: string; usedAt: number; uses: number };
@@ -22,7 +23,7 @@ export const emptySearchState = (): SearchState => ({
 
 function openSearchDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("x3-search", 1);
+    const request = indexedDB.open(databaseName("x3-search"), 1);
     request.onupgradeneeded = () =>
       request.result.createObjectStore("accounts");
     request.onsuccess = () => resolve(request.result);

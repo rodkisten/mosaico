@@ -35,102 +35,105 @@ export function startSmartListScheduler(
           if (!lock || accountId() !== owner) return;
           const lease = await acquireSmartListLease(owner);
           try {
-          await flushSmartListHistory(owner).catch(onError);
-          await syncSmartListRules(owner);
-          lease.assert();
-          const abandoned = readSmartListHistory(owner).filter(
-            (run) => run.status === "running" && run.id,
-          );
-          for (const run of abandoned) {
+            await flushSmartListHistory(owner).catch(onError);
+            await syncSmartListRules(owner);
+            lease.assert();
+            const abandoned = readSmartListHistory(owner).filter(
+              (run) => run.status === "running" && run.id,
+            );
+            for (const run of abandoned) {
+              await updateSmartLists(owner, (rules) =>
+                rules.map((item) =>
+                  item.id === run.ruleId && item.enabled
+                    ? { ...item, nextRunAt: Date.now() }
+                    : item,
+                ),
+              );
+              recordSmartListRun(owner, {
+                ...run,
+                status: "interrupted",
+                error:
+                  "Execução anterior interrompida; nova consulta necessária.",
+              });
+            }
+            const rule = readSmartLists(owner).find(
+              (item) => item.enabled && item.nextRunAt <= Date.now(),
+            );
+            if (!rule) return;
             await updateSmartLists(owner, (rules) =>
               rules.map((item) =>
-                item.id === run.ruleId && item.enabled
-                  ? { ...item, nextRunAt: Date.now() }
+                item.id === rule.id
+                  ? { ...item, nextRunAt: Date.now() + item.intervalMs }
                   : item,
               ),
             );
+            const assertRuleCurrent = () => {
+              lease.assert();
+              const current = readSmartLists(owner).find(
+                (item) => item.id === rule.id,
+              );
+              if (
+                !current?.enabled ||
+                current.targetId !== rule.targetId ||
+                JSON.stringify(current.sourceIds) !==
+                  JSON.stringify(rule.sourceIds) ||
+                current.allowRemovals !== rule.allowRemovals
+              )
+                throw Error("Regra pausada ou alterada");
+            };
+            const startedAt = Date.now();
+            const runId = crypto.randomUUID();
             recordSmartListRun(owner, {
-              ...run,
-              status: "interrupted",
-              error:
-                "Execução anterior interrompida; nova consulta necessária.",
+              id: runId,
+              ruleId: rule.id,
+              at: startedAt,
+              status: "running",
+              added: 0,
+              removed: 0,
             });
-          }
-          const rule = readSmartLists(owner).find(
-            (item) => item.enabled && item.nextRunAt <= Date.now(),
-          );
-          if (!rule) return;
-          await updateSmartLists(owner, (rules) =>
-            rules.map((item) =>
-              item.id === rule.id
-                ? { ...item, nextRunAt: Date.now() + item.intervalMs }
-                : item,
-            ),
-          );
-          const assertRuleCurrent = () => {
-            lease.assert();
-            const current = readSmartLists(owner).find(
-              (item) => item.id === rule.id,
-            );
-            if (
-              !current?.enabled ||
-              current.targetId !== rule.targetId ||
-              JSON.stringify(current.sourceIds) !==
-                JSON.stringify(rule.sourceIds) ||
-              current.allowRemovals !== rule.allowRemovals
-            )
-              throw Error("Regra pausada ou alterada");
-          };
-          const startedAt = Date.now();
-          const runId = crypto.randomUUID();
-          recordSmartListRun(owner, {
-            id: runId,
-            ruleId: rule.id,
-            at: startedAt,
-            status: "running",
-            added: 0,
-            removed: 0,
-          });
-          const result = await executeSmartListStep(
-            rule,
-            signal,
-            rule.allowRemovals,
-            assertRuleCurrent,
-          ).catch((error: unknown) => {
+            const result = await executeSmartListStep(
+              rule,
+              signal,
+              rule.allowRemovals,
+              assertRuleCurrent,
+            ).catch((error: unknown) => {
+              recordSmartListRun(owner, {
+                id: runId,
+                ruleId: rule.id,
+                at: Date.now(),
+                status: signal.aborted ? "interrupted" : "failed",
+                added: 0,
+                removed: 0,
+                error: String(error),
+              });
+              throw error;
+            });
             recordSmartListRun(owner, {
               id: runId,
               ruleId: rule.id,
               at: Date.now(),
-              status: signal.aborted ? "interrupted" : "failed",
-              added: 0,
-              removed: 0,
-              error: String(error),
+              status: result.status,
+              added: result.status === "added" ? result.userIds.length : 0,
+              removed: result.status === "removed" ? 1 : 0,
             });
-            throw error;
-          });
-          recordSmartListRun(owner, {
-            id: runId,
-            ruleId: rule.id,
-            at: Date.now(),
-            status: result.status,
-            added: result.status === "added" ? result.userIds.length : 0,
-            removed: result.status === "removed" ? 1 : 0,
-          });
-          if (
-            (result.status === "added" || result.status === "removed") &&
-            result.remaining
-          ) {
-            await updateSmartLists(owner, (rules) =>
-              rules.map((item) =>
-                item.id === rule.id && item.enabled
-                  ? {
-                      ...item,
-                      nextRunAt: Math.min(item.nextRunAt, Date.now() + 30_000),
-                    }
-                  : item,
-              ),
-            );
-          }
+            if (
+              (result.status === "added" || result.status === "removed") &&
+              result.remaining
+            ) {
+              await updateSmartLists(owner, (rules) =>
+                rules.map((item) =>
+                  item.id === rule.id && item.enabled
+                    ? {
+                        ...item,
+                        nextRunAt: Math.min(
+                          item.nextRunAt,
+                          Date.now() + 30_000,
+                        ),
+                      }
+                    : item,
+                ),
+              );
+            }
           } finally {
             await lease.release().catch(onError);
           }

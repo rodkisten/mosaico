@@ -47,7 +47,11 @@ export function importNativeSearch(query: string): {
   warning: string;
 };
 export function compileBlockTree(root: Node): string;
-export function serializeNative(node: Node, parent?: Group["op"], inverted?: boolean): string;
+export function serializeNative(
+  node: Node,
+  parent?: Group["op"],
+  inverted?: boolean,
+): string;
 export function compileBlockTerm(block: Term): string;
 export function newBlock(type?: TermType, value?: string): Term;
 export function newBlockGroup(op?: Group["op"], children?: Node[]): Group;
