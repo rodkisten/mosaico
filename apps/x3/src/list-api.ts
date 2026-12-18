@@ -16,17 +16,6 @@ import { accountId, type List, type Member } from "./list-cache";
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {};
-function* objects(root: unknown): Generator<Obj> {
-  const queue = [root];
-  for (let i = 0; i < queue.length && i < 30000; i++) {
-    const v = queue[i];
-    if (!v || typeof v !== "object") continue;
-    if (!Array.isArray(v)) yield obj(v);
-    for (const child of Object.values(v))
-      if (child && typeof child === "object" && queue.length < 30000)
-        queue.push(child);
-  }
-}
 type Operation = { id: string; features: Record<string, boolean> };
 let cooldownUntil = 0;
 
@@ -350,26 +339,6 @@ async function requestDirect(
     verified: true,
   });
   return data;
-}
-async function* pages(name: string, variables: Obj, signal: AbortSignal) {
-  const seen = new Set<string>();
-  let cursor = "";
-  for (let i = 0; i < 40; i++) {
-    const data = await request(
-      name,
-      { ...variables, ...(cursor ? { cursor } : {}) },
-      signal,
-    );
-    yield data;
-    const next = [...objects(data)].find(
-      (x) => x.cursorType === "Bottom" && typeof x.value === "string",
-    )?.value;
-    if (typeof next !== "string" || !next) return;
-    if (seen.has(next)) throw Error("Cursor repetido");
-    seen.add(next);
-    cursor = next;
-  }
-  throw Error("Limite de páginas atingido");
 }
 export async function ownedLists(signal: AbortSignal): Promise<List[]> {
   const lists = await relayLists(signal);
