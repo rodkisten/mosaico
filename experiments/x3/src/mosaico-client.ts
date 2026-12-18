@@ -94,12 +94,17 @@ async function mosaicoRequestDirect<T>(
           let detail = '';
           try {
             const payload = JSON.parse(response.responseText);
-            const code = typeof payload.error === 'string' && /^[A-Z_]{1,80}$/.test(payload.error)
-              ? payload.error : '';
+            const code =
+              typeof payload.error === 'string' && /^[A-Z_]{1,80}$/.test(payload.error)
+                ? payload.error
+                : '';
             const issues = Array.isArray(payload.issues)
-              ? payload.issues.slice(0, 10).map((issue: { path?: unknown; code?: unknown }) =>
-                  JSON.stringify({ path: issue.path, code: issue.code }).slice(0, 200),
-                ).join(', ')
+              ? payload.issues
+                  .slice(0, 10)
+                  .map((issue: { path?: unknown; code?: unknown }) =>
+                    JSON.stringify({ path: issue.path, code: issue.code }).slice(0, 200),
+                  )
+                  .join(', ')
               : '';
             detail = [code, issues].filter(Boolean).join(' · ');
           } catch {}

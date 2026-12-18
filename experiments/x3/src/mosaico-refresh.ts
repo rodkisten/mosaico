@@ -46,9 +46,16 @@ export async function uploadSnapshot(
     if (data.ownerId !== account || data.listId !== snapshot.listId)
       throw Error('Snapshot pertence a outra conta ou lista');
     for (const [index, member] of data.members.entries()) {
-      if (!/^\d{1,30}$/.test(member.id) || typeof member.username !== 'string' || member.username.length > 100)
+      if (
+        !/^\d{1,30}$/.test(member.id) ||
+        typeof member.username !== 'string' ||
+        member.username.length > 100
+      )
         throw Error('Snapshot inválido: members.' + index + '.identity');
-      if (member.name !== undefined && (typeof member.name !== 'string' || member.name.length > 200))
+      if (
+        member.name !== undefined &&
+        (typeof member.name !== 'string' || member.name.length > 200)
+      )
         throw Error('Snapshot inválido: members.' + index + '.name');
       if (member.avatarUrl !== undefined) {
         try {
