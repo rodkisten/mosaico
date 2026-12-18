@@ -1,3 +1,4 @@
+import { mosaicoRequest } from "./mosaico-client";
 import { hasMosaicoCredential } from "./mosaico-client";
 import { fetchRemoteSmartLists, upsertRemoteSmartList } from "./smart-list-remote";
 import { readSmartLists, updateSmartLists, type SmartListSchedule } from "./smart-list-store";
@@ -15,6 +16,15 @@ export async function syncSmartListRules(owner: string) {
   const local = readSmartLists(owner);
   const key = "x3:smart-list-revisions:" + owner;
   const revisions = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, number>;
+  for (const [id, revision] of Object.entries(revisions)) {
+    if (local.some((rule) => rule.id === id)) continue;
+    const current = remote.find((rule) => rule.id === id);
+    if (!current) continue;
+    if (current.revision !== revision || current.enabled) {
+      throw Error("Exclusão em conflito: " + id);
+    }
+    await mosaicoRequest(owner, "POST", "/smart-lists/" + owner + "/" + id + "/delete", { revision });
+  }
   // Recover only previously unseen rules, paused until explicitly reviewed.
   const missing = remote.filter((item) =>
     !local.some((rule) => rule.id === item.id) && !revisions[item.id],
