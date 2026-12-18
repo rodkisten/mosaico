@@ -15,6 +15,8 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
   const owner = accountId();
   const [rules, setRules] = useState<SmartListSchedule[]>([]);
   const [interval, setIntervalMinutes] = useState(15);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [allowRemovals, setAllowRemovals] = useState(false);
 
   useEffect(() => {
     if (!owner) return;
@@ -29,17 +31,19 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
     if (!owner || owner !== accountId()) return;
     try {
       setRules(await updateSmartLists(owner, (old) => [
-        ...old,
+        ...old.filter((rule) => rule.id !== editing),
         {
-          id: crypto.randomUUID(),
+          id: editing ?? crypto.randomUUID(),
           targetId: target,
           sourceIds: sources,
           intervalMs: interval * 60_000,
           nextRunAt: Date.now(),
           enabled: false,
-          allowRemovals: false,
+          allowRemovals,
         },
       ]));
+      setEditing(null);
+      setAllowRemovals(false);
       setStatus("Regra salva e pausada.");
       setError("");
     } catch (cause) {
@@ -47,11 +51,11 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
     }
   }
 
-  async function changeRule(id: string, action: "toggle" | "now") {
+  async function changeRule(id: string, action: "toggle" | "now" | "delete") {
     if (!owner || owner !== accountId()) return;
     try {
       setRules(await updateSmartLists(owner, (old) =>
-        old.map((rule) => rule.id !== id ? rule : {
+        action === "delete" ? old.filter((rule) => rule.id !== id) : old.map((rule) => rule.id !== id ? rule : {
           ...rule,
           enabled: action === "toggle" ? !rule.enabled : rule.enabled,
           nextRunAt: Date.now(),
@@ -141,10 +145,15 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
           />
         </label>
+        <label className="xthree:flex xthree:items-start xthree:gap-2">
+          <input type="checkbox" checked={allowRemovals}
+            onChange={(event) => setAllowRemovals(event.target.checked)} />
+          Autorizar remoção de membros ausentes de todas as origens
+        </label>
         <button type="button" disabled={!owner || !target || !sources.length || !Number.isInteger(interval) || interval < 1}
           onClick={() => void saveRule()}
           className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50">
-          Salvar regra pausada
+          {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
         </button>
       </fieldset>
       <div className="xthree:mt-3 xthree:grid xthree:gap-2">
@@ -153,6 +162,16 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             <strong>{lists.find((list) => list.id === rule.targetId)?.name ?? rule.targetId}</strong>
             <p>{rule.sourceIds.length} origens · {rule.intervalMs / 60_000} min · {rule.enabled ? "Ativa" : "Pausada"}</p>
             <div className="xthree:flex xthree:gap-3">
+              <button type="button" onClick={() => {
+                setEditing(rule.id);
+                setTarget(rule.targetId);
+                setSources([...rule.sourceIds]);
+                setIntervalMinutes(rule.intervalMs / 60_000);
+                setAllowRemovals(rule.allowRemovals);
+                setStatus("");
+              }}>Editar</button>
+              <button type="button" disabled={rule.enabled}
+                onClick={() => void changeRule(rule.id, "delete")}>Excluir regra</button>
               <button type="button" onClick={() => void changeRule(rule.id, "toggle")}>
                 {rule.enabled ? "Pausar" : "Ativar"}
               </button>
