@@ -13,6 +13,7 @@ export type Snapshot = {
   name: string;
   ownerId: string;
   description?: string;
+  imageUrl?: string;
   members: MosaicoMember[];
 };
 type Refresh = {
@@ -128,6 +129,7 @@ export async function uploadSnapshot(
         name: data.name,
         ownerId: data.ownerId,
         description: data.description ?? "",
+        imageUrl: data.imageUrl,
       });
       if (!pending.refreshId) {
         const created = await request<Refresh>(
