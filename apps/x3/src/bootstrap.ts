@@ -40,12 +40,15 @@ function recoverMissingChannel() {
 
     if (
       !root ||
-      root.hasAttribute("data-x3-runtime-owner") ||
+      (root.hasAttribute("data-x3-runtime-owner") &&
+        !root.hasAttribute("data-x3-bootstrap-error")) ||
       selectedChannel() === "main" ||
       !document.body
     ) {
       return;
     }
+
+    if (document.getElementById("x3-channel-recovery")) return;
 
     const button = document.createElement("button");
 

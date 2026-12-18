@@ -1,4 +1,6 @@
-import { identity, switchChannel, storageKey } from "./channel";
+import { rememberChannel } from "./channel-presence";
+import { ChannelManager } from "./ChannelManager";
+import { identity, storageKey } from "./channel";
 import { observeDom } from "./dom-scheduler";
 import { RelayPanel, RelayBadge, installRelayMedia } from "./relay-media";
 import { useUpdateStatus, UpdatePanel } from "./updates";
@@ -46,7 +48,6 @@ function turboEnabled() {
 }
 function App({ initial }: { initial: Settings }) {
   const [turbo, setTurbo] = useState(turboEnabled);
-  const [targetChannel, setTargetChannel] = useState(identity.branch);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => {
@@ -62,6 +63,7 @@ function App({ initial }: { initial: Settings }) {
   }, [turbo]);
   useEffect(() => {
     performance.mark("x3:react-ready");
+    rememberChannel();
     document.getElementById("x3-root")?.setAttribute("data-x3-ready", "true");
   }, []);
   const update = useUpdateStatus();
@@ -325,51 +327,7 @@ function App({ initial }: { initial: Settings }) {
                     hidden={tab !== "settings"}
                   >
                     <UpdatePanel status={update} />
-                    <div className="list-row">
-                      <div style={{ width: "100%" }}>
-                        <strong>Canal desta aba</strong>
-                        <small>
-                          Informe uma branch X3 instalada ou main para voltar à
-                          Stable.
-                        </small>
-                      </div>
-                      <input
-                        aria-label="X3 channel"
-                        value={targetChannel}
-                        onChange={(event) =>
-                          setTargetChannel(event.target.value)
-                        }
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          border: "1px solid #71767b66",
-                          borderRadius: 8,
-                          padding: 8,
-                          color: "inherit",
-                          background: "transparent",
-                        }}
-                      />
-                      <button
-                        className="native-action"
-                        disabled={
-                          targetChannel === identity.branch ||
-                          (targetChannel !== "main" &&
-                            (!targetChannel.toLowerCase().includes("x3") ||
-                              targetChannel === "x3-releases"))
-                        }
-                        onClick={() => switchChannel(targetChannel)}
-                      >
-                        Alternar
-                      </button>
-                      {!identity.stable && (
-                        <button
-                          className="native-action"
-                          onClick={() => switchChannel("main")}
-                        >
-                          Voltar à Stable
-                        </button>
-                      )}
-                    </div>
+                    <ChannelManager />
                     <FeatureToggle
                       title="Montagem turbo"
                       description="Painéis sob demanda e serviços em segundo plano"
