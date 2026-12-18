@@ -37,8 +37,6 @@ export function startSmartListScheduler(
                 : item,
             ),
           );
-          // Initial scheduler is read/add only until destructive
-          // execution has passed integration and concurrency tests.
           const assertRuleCurrent = () => {
             const current = readSmartLists(owner).find(
               (item) => item.id === rule.id,
@@ -55,10 +53,13 @@ export function startSmartListScheduler(
           const result = await executeSmartListStep(
             rule,
             signal,
-            false,
+            rule.allowRemovals,
             assertRuleCurrent,
           );
-          if (result.status === "added" && result.remaining) {
+          if (
+            (result.status === "added" || result.status === "removed") &&
+            result.remaining
+          ) {
             await updateSmartLists(owner, (rules) =>
               rules.map((item) =>
                 item.id === rule.id && item.enabled
