@@ -1,3 +1,4 @@
+import { ListAvatar } from "./search-list-avatar";
 import { useRef, useState } from "react";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
@@ -145,6 +146,7 @@ export function QueryEditor({
                   onClick={() => onChange(value.slice(0, token.start) + (match[1] ? "" : "-") + "list:" + match[2] + value.slice(token.end))}>
                   {match[1] ? "−" : "+"}
                 </button>
+                <ListAvatar list={current} />
                 <select aria-label="Substituir lista" className="max-w-40 bg-transparent py-1"
                   value={match[2]}
                   onChange={(event) => onChange(value.slice(0, token.start) + match[1] + "list:" + event.target.value + value.slice(token.end))}>
@@ -169,7 +171,7 @@ export function QueryEditor({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insert(list.id)}
             >
-              <span>{list.name}</span>
+              <span className="flex items-center gap-2"><ListAvatar list={list} />{list.name}</span>
               <span className="text-xs text-muted-foreground">
                 {list.member_count}
               </span>
