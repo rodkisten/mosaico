@@ -132,6 +132,30 @@ export function QueryEditor({
           }
         />
       </div>
+      {tokens.some((token) => /^-?list:\d+$/.test(token.value)) && (
+        <div className="flex flex-wrap gap-1 rounded-lg border p-2">
+          {tokens.map((token) => {
+            const match = /^(-?)list:(\d+)$/.exec(token.value);
+            if (!match) return <span key={token.start} className="px-1 text-xs">{token.value}</span>;
+            const current = lists.find((list) => list.id === match[2]);
+            return (
+              <span key={token.start} className="inline-flex items-center rounded-md border bg-muted text-xs">
+                <button type="button" title="Alternar inclusão ou exclusão"
+                  className="px-2 py-1"
+                  onClick={() => onChange(value.slice(0, token.start) + (match[1] ? "" : "-") + "list:" + match[2] + value.slice(token.end))}>
+                  {match[1] ? "−" : "+"}
+                </button>
+                <select aria-label="Substituir lista" className="max-w-40 bg-transparent py-1"
+                  value={match[2]}
+                  onChange={(event) => onChange(value.slice(0, token.start) + match[1] + "list:" + event.target.value + value.slice(token.end))}>
+                  {!current && <option value={match[2]}>Lista não identificada</option>}
+                  {lists.map((list) => <option key={list.id} value={list.id}>{list.name}</option>)}
+                </select>
+              </span>
+            );
+          })}
+        </div>
+      )}
       {suggestions.length > 0 && (
         <div className="rounded-xl border bg-popover p-2 shadow-md">
           <p className="px-2 py-1 text-xs text-muted-foreground">
