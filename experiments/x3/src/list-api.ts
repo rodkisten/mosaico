@@ -445,7 +445,8 @@ export async function fetchRelayUsers(listId: string, signal: AbortSignal): Prom
   const seen = new Set<string>();
   let cursor: string | undefined;
 
-  for (let page = 0; page < 40; page++) {
+  while (true) {
+    signal.throwIfAborted();
     signal.throwIfAborted();
     if (account !== accountId()) throw Error('Conta alterada');
 
@@ -475,7 +476,6 @@ export async function fetchRelayUsers(listId: string, signal: AbortSignal): Prom
     cursor = result.cursor;
   }
 
-  throw Error('Limite de páginas Relay atingido');
 }
 
 export async function setRepost(tweetId: string, repost: boolean, signal: AbortSignal) {
@@ -524,7 +524,8 @@ async function listSlotsById(
   const memberships = new Map<string, List>();
   const seen = new Set<string>();
   let cursor: string | null = null;
-  for (let page = 0; page < 40; page++) {
+  while (true) {
+    signal.throwIfAborted();
     if (viewerId !== accountId()) throw Error('Conta alterada');
     const raw = await request(
       'listAddMemberSlotQuery',
@@ -572,7 +573,6 @@ async function listSlotsById(
     seen.add(next);
     cursor = next;
   }
-  throw Error('Limite de páginas atingido');
 }
 
 export async function profileMemberships(handle: string, signal: AbortSignal): Promise<List[]> {
