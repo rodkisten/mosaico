@@ -1,4 +1,5 @@
 export interface SmartListRun {
+  id?: string;
   ruleId: string;
   at: number;
   status: string;
@@ -19,6 +20,6 @@ export function recordSmartListRun(owner: string, run: SmartListRun) {
   const history = readSmartListHistory(owner);
   localStorage.setItem(
     key(owner),
-    JSON.stringify([run, ...history].slice(0, 100)),
+    JSON.stringify([run, ...history.filter((item) => !run.id || item.id !== run.id)].slice(0, 100)),
   );
 }
