@@ -44,6 +44,13 @@ export function registerSmartLists(
     if (!owner.success || !parsed.success || parsed.data.id !== c.req.param("id"))
       return c.json({ error: "INVALID_INPUT" }, 400);
     const { revision, ...rule } = parsed.data;
+    const catalog = await c.env.DB.prepare(
+      "SELECT payload FROM smart_list_rules WHERE owner_id=? AND id<>? AND json_extract(payload,'$.deleted') IS NOT 1",
+    ).bind(owner.data, rule.id).all<{ payload: string }>();
+    const others = catalog.results.map((row) => ruleSchema.parse(JSON.parse(row.payload)));
+    if (others.some((item) => item.targetId === rule.targetId ||
+      rule.sourceIds.includes(item.targetId) || item.sourceIds.includes(rule.targetId)))
+      return c.json({ error: "RULE_CONFLICT" }, 409);
     const result = await c.env.DB.prepare(
       "INSERT INTO smart_list_rules(owner_id,id,target_id,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?) ON CONFLICT(owner_id,id) DO UPDATE SET target_id=excluded.target_id,payload=excluded.payload,revision=smart_list_rules.revision+1,updated_at=excluded.updated_at WHERE smart_list_rules.revision=? AND json_extract(smart_list_rules.payload,'$.deleted') IS NOT 1 RETURNING revision",
     ).bind(owner.data, rule.id, rule.targetId, JSON.stringify(rule), Date.now(), revision, owner.data, rule.id, revision).first<{ revision: number }>();
