@@ -50,6 +50,25 @@ export function registerSmartLists(
     return result ? c.json(result) : c.json({ error: "REVISION_CONFLICT" }, 409);
   });
 
+  app.post("/smart-lists/:owner/:id/delete", authenticate, async (c) => {
+    const owner = ownerId.safeParse(c.req.param("owner"));
+    const id = z.uuid().safeParse(c.req.param("id"));
+    const parsed = z.object({ revision: z.number().int().positive() })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!owner.success || !id.success || !parsed.success)
+      return c.json({ error: "INVALID_INPUT" }, 400);
+    const result = await c.env.DB.prepare(
+      "DELETE FROM smart_list_rules WHERE owner_id=? AND id=? AND revision=? AND json_extract(payload,'$.enabled')=0",
+    ).bind(owner.data, id.data, parsed.data.revision).run();
+    if (result.meta.changes) return c.json({ deleted: true });
+    const existing = await c.env.DB.prepare(
+      "SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?",
+    ).bind(owner.data, id.data).first();
+    return existing
+      ? c.json({ error: "REVISION_CONFLICT" }, 409)
+      : c.json({ deleted: true });
+  });
+
   app.get("/smart-lists/:owner/runs", authenticate, async (c) => {
     const owner = ownerId.safeParse(c.req.param("owner"));
     if (!owner.success) return c.json({ error: "INVALID_OWNER" }, 400);
