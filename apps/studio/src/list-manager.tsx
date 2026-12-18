@@ -1,4 +1,6 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSearchLists } from "./search-list-catalog";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, RefreshCw, Copy } from "lucide-react";
@@ -6,19 +8,15 @@ import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
 import { SyncPanel, type Sync } from "./sync-panel";
 
-type List = {
-  id: string;
-  name: string;
-  member_count: number;
-  description: string;
-};
 type User = {
   id: string;
   profile: { username: string; name?: string; avatarUrl?: string };
   listIds: string[];
 };
 export function ListManager({ query }: { query: string }) {
-  const [lists, setLists] = useState<List[]>([]);
+  const catalog = useSearchLists();
+  const lists = catalog.lists;
+  const queryClient = useQueryClient();
   const [users, setUsers] = useState<User[]>([]);
   const [operations, setOperations] = useState<Sync[]>([]);
   const [refreshes, setRefreshes] = useState<Sync[]>([]);
@@ -29,15 +27,14 @@ export function ListManager({ query }: { query: string }) {
   const [busy, setBusy] = useState(true);
   async function load() {
     try {
-      const [l, u, o, r] = await Promise.all([
-        listRequest({ data: { action: "lists" } }),
+      await queryClient.invalidateQueries({ queryKey: ["mosaico", "lists"] });
+      const [u, o, r] = await Promise.all([
         listRequest({ data: { action: "users" } }),
         listRequest({ data: { action: "operations" } }),
         listRequest({ data: { action: "refresh-history" } }),
       ]);
       setOperations(o as Sync[]);
       setRefreshes(r as Sync[]);
-      setLists(l as List[]);
       setUsers(u as User[]);
       setStatus("");
     } catch {
@@ -49,15 +46,13 @@ export function ListManager({ query }: { query: string }) {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      listRequest({ data: { action: "lists" } }),
       listRequest({ data: { action: "users" } }),
       listRequest({ data: { action: "operations" } }),
       listRequest({ data: { action: "refresh-history" } }),
     ])
-      .then(([l, u, o, r]) => {
+      .then(([u, o, r]) => {
         if (cancelled) return;
-        setLists(l as List[]);
-        setUsers(u as User[]);
+          setUsers(u as User[]);
         setOperations(o as Sync[]);
         setRefreshes(r as Sync[]);
         setStatus("");
@@ -107,6 +102,7 @@ export function ListManager({ query }: { query: string }) {
         URL.revokeObjectURL(url);
       }
       if (action !== "backup") {
+        await queryClient.invalidateQueries({ queryKey: ["mosaico", "lists"] });
         const [o, r] = await Promise.all([
           listRequest({ data: { action: "operations" } }),
           listRequest({ data: { action: "refresh-history" } }),
