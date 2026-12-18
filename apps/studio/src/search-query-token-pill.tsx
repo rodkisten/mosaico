@@ -23,7 +23,7 @@ type Edit = {
   source: string;
 };
 
-function TokenIcons({ token, lists }: { token: Token; lists: List[] }) {
+function renderTokenIcons({ token, lists }: { token: Token; lists: List[] }) {
   const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
@@ -43,7 +43,7 @@ function TokenIcons({ token, lists }: { token: Token; lists: List[] }) {
   );
 }
 
-function TokenNavigation({ token, lists, value, change }: { token: Token; lists: List[]; value: string; change: (value: string) => void }) {
+function renderTokenNavigation({ token, lists, value, change }: { token: Token; lists: List[]; value: string; change: (value: string) => void }) {
   const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
   const hashtag = /^-?#[\p{L}\p{N}_]+$/u.test(token.value);
   const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
@@ -91,6 +91,18 @@ function TokenNavigation({ token, lists, value, change }: { token: Token; lists:
   );
 }
 
+function tokenLabel(token: Token, lists: List[]) {
+  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
+  const list = listMatch
+    ? lists.find((item) => item.id === listMatch[2])
+    : undefined;
+  const account = accountTerm(token.value);
+  const negative = token.value.startsWith("-");
+  return (<>            {listMatch && negative ? "− " : ""}
+            {list?.name ??
+              (listMatch ? "Lista · " + listMatch[2].slice(-6) : account ? (negative ? "−" : "") + "@" + account.handle : token.value)}</>);
+}
+
 export function QueryTokenPill({
   token,
   lists,
@@ -106,10 +118,6 @@ export function QueryTokenPill({
 }) {
   const favorites = useFavoriteTerms();
   const favorite = favorites.includes(token.value);
-  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
-  const list = listMatch
-    ? lists.find((item) => item.id === listMatch[2])
-    : undefined;
   const account = accountTerm(token.value);
   const negative = token.value.startsWith("-");
   const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
@@ -137,21 +145,19 @@ export function QueryTokenPill({
             : "border border-border bg-secondary text-secondary-foreground")
       }
     >
-      <TokenIcons token={token} lists={lists} />
+      {renderTokenIcons({ token, lists })}
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex min-w-0 items-center gap-1"
           title={account ? account.label + " @" + account.handle : token.value}
         >
           <span className="truncate">
-            {listMatch && negative ? "− " : ""}
-            {list?.name ??
-              (listMatch ? "Lista · " + listMatch[2].slice(-6) : account ? (negative ? "−" : "") + "@" + account.handle : token.value)}
+            {tokenLabel(token, lists)}
           </span>
           <ChevronDown className="size-3 shrink-0 opacity-50" />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
-          <TokenNavigation token={token} lists={lists} value={value} change={change} />
+          {renderTokenNavigation({ token, lists, value, change })}
           {!operator && <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}><Star className={favorite ? "fill-current" : ""} />{favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}</DropdownMenuItem>}
           <DropdownMenuItem
             onClick={() => {

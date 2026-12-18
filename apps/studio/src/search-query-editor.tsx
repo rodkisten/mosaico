@@ -61,7 +61,7 @@ function querySuggestions(draft: string, value: string, lists: List[], favorites
   return { match, suggestions, termSuggestions, options };
 }
 
-function HistoryToolbar({ past, future, undo, redo }: { past: string[]; future: string[]; undo: () => void; redo: () => void }) {
+function renderHistoryToolbar({ past, future, undo, redo }: { past: string[]; future: string[]; undo: () => void; redo: () => void }) {
   return (
       <div className="flex justify-end gap-1">
         <button
@@ -84,6 +84,10 @@ function HistoryToolbar({ past, future, undo, redo }: { past: string[]; future: 
         </button>
       </div>
   );
+}
+
+function shouldShowSuggestions(raw: boolean, suggestions: readonly unknown[]) {
+  return !raw && suggestions.length > 0;
 }
 
 export function QueryEditor({
@@ -175,6 +179,8 @@ export function QueryEditor({
     setDraft("");
   }
   const { match, suggestions, termSuggestions, options } = querySuggestions(draft, value, lists, favorites, hashtagHistory.map((entry) => entry.term));
+  const showTerms = shouldShowSuggestions(raw, termSuggestions);
+  const showLists = shouldShowSuggestions(raw, suggestions);
   return (
     <div
       className="space-y-1"
@@ -187,7 +193,7 @@ export function QueryEditor({
         }
       }}
     >
-      <HistoryToolbar past={past} future={future} undo={undo} redo={redo} />
+      {renderHistoryToolbar({ past, future, undo, redo })}
       <div className="rounded-xl border bg-background p-2 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
         {raw ? (
           <textarea
@@ -283,7 +289,7 @@ export function QueryEditor({
           </div>
         )}
         {fieldError && <p id={errorId} role="alert" className="mt-1 text-xs text-destructive">{fieldError}</p>}
-        {!raw && termSuggestions.length > 0 && (
+        {showTerms && (
           <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
             {termSuggestions.map((term) => (
               <button
@@ -299,7 +305,7 @@ export function QueryEditor({
             ))}
           </div>
         )}
-        {suggestions.length > 0 && !raw && (
+        {showLists && (
           <div className="mt-2 grid gap-1 border-t pt-2">
             {suggestions.map((list) => (
               <button
