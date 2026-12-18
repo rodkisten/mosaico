@@ -1,3 +1,4 @@
+import { createSmartListProgress, smartListError } from "./smart-list-progress";
 import { readSmartListConflict } from "./smart-list-conflict";
 import { acquireSmartListLease } from "./smart-list-lease";
 import { syncSmartListRules } from "./smart-list-rule-sync";
@@ -90,6 +91,7 @@ export function startSmartListScheduler(
             };
             const startedAt = Date.now();
             const runId = crypto.randomUUID();
+            const progress = createSmartListProgress();
             recordSmartListRun(owner, {
               id: runId,
               ruleId: rule.id,
@@ -103,15 +105,29 @@ export function startSmartListScheduler(
               signal,
               rule.allowRemovals,
               assertRuleCurrent,
+              (action) => {
+                if (action === "add") {
+                  progress.confirmAddition();
+                } else {
+                  progress.confirmRemoval();
+                }
+
+                recordSmartListRun(owner, {
+                  id: runId,
+                  ruleId: rule.id,
+                  at: Date.now(),
+                  status: "running",
+                  ...progress.snapshot(),
+                });
+              },
             ).catch((error: unknown) => {
               recordSmartListRun(owner, {
                 id: runId,
                 ruleId: rule.id,
                 at: Date.now(),
                 status: signal.aborted ? "interrupted" : "failed",
-                added: 0,
-                removed: 0,
-                error: String(error),
+                ...progress.snapshot(),
+                error: smartListError(error),
               });
               throw error;
             });
@@ -120,12 +136,12 @@ export function startSmartListScheduler(
               ruleId: rule.id,
               at: Date.now(),
               status: result.status,
-              added: result.status === "added" ? result.userIds.length : 0,
-              removed: result.status === "removed" ? 1 : 0,
+              ...progress.snapshot(),
             });
             if (
-              (result.status === "added" || result.status === "removed") &&
-              result.remaining
+              result.status === "stale" ||
+              ((result.status === "added" || result.status === "removed") &&
+                result.remaining)
             ) {
               await updateSmartLists(owner, (rules) =>
                 rules.map((item) =>

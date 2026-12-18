@@ -9,6 +9,7 @@ export async function executeSmartListStep(
   signal: AbortSignal,
   allowRemovals = false,
   assertRuleCurrent: () => void = () => {},
+  onConfirmed: (action: "add" | "remove") => void = () => {},
 ) {
   const owner = accountId();
   if (!owner || !navigator.locks) {
@@ -65,6 +66,7 @@ export async function executeSmartListStep(
           expectedAddition = undefined;
           revisions.set(rule.targetId, listRevision(owner, rule.targetId));
           added.push(addition);
+          onConfirmed("add");
         }
         if (added.length) {
           return {
@@ -81,6 +83,7 @@ export async function executeSmartListStep(
         const removal = plan.removals[0];
         if (removal && allowRemovals) {
           await removeMember(rule.targetId, removal, signal, guard);
+          onConfirmed("remove");
           return {
             status: "removed" as const,
             userId: removal,

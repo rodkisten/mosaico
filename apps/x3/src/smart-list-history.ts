@@ -1,3 +1,4 @@
+import { flushSmartListEntries, smartListError } from "./smart-list-progress";
 import { hasMosaicoCredential } from "./mosaico-client";
 import { upsertRemoteSmartListRun } from "./smart-list-remote";
 
@@ -20,6 +21,10 @@ export function readSmartListHistory(owner: string): SmartListRun[] {
 }
 
 export function recordSmartListRun(owner: string, run: SmartListRun) {
+  if (run.error) {
+    run = { ...run, error: smartListError(run.error) };
+  }
+
   const history = readSmartListHistory(owner);
   if (run.id)
     localStorage.setItem(outboxKey(owner, run.id), JSON.stringify(run));
@@ -44,11 +49,19 @@ export async function flushSmartListHistory(owner: string) {
   const keys = Object.keys(localStorage).filter((key) =>
     key.startsWith(prefix),
   );
-  for (const key of keys.slice(0, 20)) {
-    const raw = localStorage.getItem(key);
-    if (!raw) continue;
-    const run = JSON.parse(raw) as SmartListRun;
-    await upsertRemoteSmartListRun(owner, run);
-    if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
+  const failures = await flushSmartListEntries(
+    keys.slice(0, 20),
+    (key) => localStorage.getItem(key),
+    async (raw) => {
+      const run = JSON.parse(raw) as SmartListRun;
+      await upsertRemoteSmartListRun(owner, run);
+    },
+    (key) => localStorage.removeItem(key),
+  );
+
+  if (failures.length) {
+    throw Error(
+      `${failures.length} registros pendentes: ${smartListError(failures[0])}`,
+    );
   }
 }
