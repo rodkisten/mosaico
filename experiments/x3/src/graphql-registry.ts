@@ -77,7 +77,15 @@ export async function resolveOperation(name: string, method: string) {
   if (observed) return observed;
   if (
     method !== 'GET' &&
-    !(method === 'POST' && (['CreateRetweet', 'retweetButtonUnretweetMutation', 'ListMemberAdd', 'setListMembershipRemoveMutation'].includes(name)))
+    !(
+      method === 'POST' &&
+      [
+        'CreateRetweet',
+        'retweetButtonUnretweetMutation',
+        'ListMemberAdd',
+        'setListMembershipRemoveMutation',
+      ].includes(name)
+    )
   )
     return undefined;
   const seed = CAPTURED_OPERATIONS.find(
