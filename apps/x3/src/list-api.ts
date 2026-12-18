@@ -156,12 +156,11 @@ function request(
   variables: Obj,
   signal: AbortSignal,
   write = false,
+  guard?: () => void,
 ) {
-  return write
-    ? enqueueMutation(signal, () =>
-        requestDirect(name, variables, signal, true),
-      )
-    : requestDirect(name, variables, signal, false);
+  return enqueueMutation(signal, () =>
+    requestDirect(name, variables, signal, write, guard),
+  );
 }
 
 async function requestDirect(
@@ -169,6 +168,7 @@ async function requestDirect(
   variables: Obj,
   signal: AbortSignal,
   write: boolean,
+  guard?: () => void,
 ) {
   signal.throwIfAborted();
   assertRateLimit();
@@ -268,6 +268,7 @@ async function requestDirect(
   }
   debug("graphql", "attempt", url.pathname, write ? "POST" : "GET");
   assertRateLimit();
+  guard?.();
   const response = await fetch(url, {
     method: write ? "POST" : "GET",
     credentials: url.origin === location.origin ? "same-origin" : "include",
@@ -379,6 +380,7 @@ export async function addMember(
   listId: string,
   userId: string,
   signal: AbortSignal,
+  guard?: () => void,
 ) {
   if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId))
     throw Error("ID inválido");
@@ -387,6 +389,7 @@ export async function addMember(
     { listId, userId },
     signal,
     true,
+    guard,
   );
   if (typeof obj(obj(result.data).list_member_add_v4).__typename !== "string")
     throw Error("Inclusão não confirmada; verifique antes de repetir");
@@ -568,6 +571,7 @@ export async function removeMember(
   listId: string,
   userId: string,
   signal: AbortSignal,
+  guard?: () => void,
 ) {
   if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId))
     throw Error("ID inválido");
@@ -576,6 +580,7 @@ export async function removeMember(
     { listId, userId },
     signal,
     true,
+    guard,
   );
   if (typeof obj(obj(result.data).list_member_remove_v3).id !== "string")
     throw Error("Remoção não confirmada");
