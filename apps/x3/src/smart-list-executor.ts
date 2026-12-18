@@ -8,6 +8,7 @@ export async function executeSmartListStep(
   rule: SmartListRule,
   signal: AbortSignal,
   allowRemovals = false,
+  assertRuleCurrent: () => void = () => {},
 ) {
   const owner = accountId();
   if (!owner || !navigator.locks) {
@@ -43,6 +44,7 @@ export async function executeSmartListStep(
 
         const guard = () => {
           signal.throwIfAborted();
+          assertRuleCurrent();
           if (changed || revisionChanged() || owner !== accountId()) {
             throw Error("Snapshot invalidado antes do envio");
           }
@@ -61,7 +63,7 @@ export async function executeSmartListStep(
           return {
             status: "added" as const,
             userIds: added,
-            remaining: changed || plan.additions.length > added.length,
+            remaining: changed || plan.additions.length > added.length || plan.removals.length > 0,
           };
         }
         if (changed) return { status: "stale" as const, plan };
@@ -69,7 +71,7 @@ export async function executeSmartListStep(
         const removal = plan.removals[0];
         if (removal && allowRemovals) {
           await removeMember(rule.targetId, removal, signal, guard);
-          return { status: "removed" as const, userId: removal };
+          return { status: "removed" as const, userId: removal, remaining: plan.removals.length > 1 };
         }
 
         return {
