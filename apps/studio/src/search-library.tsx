@@ -14,6 +14,7 @@ export function SearchLibrary({ query, result, onLoad }: {
   const [tab, setTab] = useState<Tab>("queries");
   const [items, setItems] = useState<Entry[]>([]);
   const [name, setName] = useState("");
+  const [editing, setEditing] = useState<Entry | null>(null);
   const [favorite, setFavorite] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,15 +56,17 @@ export function SearchLibrary({ query, result, onLoad }: {
         </form>
         <div className="flex flex-wrap gap-1">
           {([["queries", "Salvas"], ["history", "Histórico"], ["favorites", "Favoritos"], ["drafts", "Rascunho"]] as const).map(([key, label]) => (
-            <button type="button" key={key} disabled={!token || busy} onClick={() => void run(key)} className={"rounded-full px-3 py-1.5 " + (tab === key ? "bg-orange-500/15 text-orange-400" : "bg-muted")}>{label}</button>
+            <button type="button" key={key} disabled={!token || busy} onClick={() => void run(key)} className={"rounded-full px-3 py-1.5 " + (tab === key ? "bg-primary text-primary-foreground" : "bg-muted")}>{label}</button>
           ))}
         </div>
         {tab === "queries" && <form className="flex gap-2" onSubmit={(event) => {
           event.preventDefault();
-          void run("queries", "POST", { name, query: result });
+          void run("queries", editing ? "PUT" : "POST", { id: editing?.id, name, query: editing?.query ?? result });
+          setEditing(null);
+          setName("");
         }}>
           <input aria-label="Nome da pesquisa" placeholder="Nome da pesquisa" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} className="min-w-0 flex-1 rounded-lg border bg-background px-2 !text-base" />
-          <button disabled={!token || busy || !name.trim() || !result} className="rounded-lg bg-orange-500 px-3 py-2 text-black">Salvar</button>
+          <button disabled={!token || busy || !name.trim() || !(editing?.query ?? result)} className="rounded-md bg-primary px-3 py-2 text-primary-foreground">{editing ? "Renomear" : "Salvar"}</button>
         </form>}
         {tab === "favorites" && <form className="flex gap-2" onSubmit={(event) => {
           event.preventDefault();
@@ -88,6 +91,7 @@ export function SearchLibrary({ query, result, onLoad }: {
               <span className="block truncate font-medium">{item.name ?? item.label ?? item.value ?? item.query}</span>
               {item.name && <span className="block truncate text-xs text-muted-foreground">{item.query}</span>}
             </button>
+            {tab === "queries" && <button type="button" className="px-2 text-muted-foreground" onClick={() => { setEditing(item); setName(item.name ?? ""); }}>Editar</button>}
             {tab !== "drafts" && <button type="button" aria-label="Excluir item" disabled={busy} className="px-2 text-rose-400" onClick={() => void run(tab, "DELETE", tab === "favorites" ? { kind: item.kind, value: item.value } : { id: item.id })}>×</button>}
           </div>)}
         </div>
