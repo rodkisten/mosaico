@@ -83,5 +83,11 @@ Play uses a detached temporary worktree at the
 locally available origin ref. It does not switch
 the primary checkout or publish releases.
 
-Reload and status delegate to the existing
-x3-runtime helper.
+Reload and status execute the ESM runtime inspector
+directly inside the orbrowser-prisma container.
+
+The inspector connects to the existing local CDP
+endpoint and checks mounted userscripts, channel
+identity and quick-add button geometry.
+
+No external x3-runtime shell helper is required.

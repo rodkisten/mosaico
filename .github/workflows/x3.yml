@@ -70,6 +70,14 @@ jobs:
       - name: Typecheck
         run: pnpm --filter @mosaico/x3 typecheck
 
+      - name: Extension quality gates
+        run: |
+          pnpm exec oxfmt -c oxfmt.config.mjs --check apps/x3/extension
+          pnpm exec oxlint --deny-warnings apps/x3/extension
+          node apps/x3/extension/index.mjs --help
+          node apps/x3/extension/index.mjs --describe
+          node apps/x3/extension/index.mjs info main --json
+
       - name: Unit tests
         run: pnpm --filter @mosaico/x3 test
 

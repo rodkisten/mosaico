@@ -1,3 +1,4 @@
+import { runtime } from "./runtime/transport.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -82,18 +83,7 @@ export async function update(branch = "main", dependencies = {}) {
   };
 }
 
-export function runtime(action) {
-  if (!["reload", "verify"].includes(action)) {
-    throw new Error(`Invalid runtime action: ${action}`);
-  }
-
-  execute("x3-runtime", [action]);
-
-  return {
-    status: "completed",
-    action,
-  };
-}
+export { runtime };
 
 export function status() {
   return {
