@@ -1,3 +1,4 @@
+import { storageKey } from "./channel";
 import { subscribeSocialActions } from "./social-events";
 import { useEffect, useState } from "react";
 import { FeatureToggle } from "./ListPanel";
@@ -65,7 +66,7 @@ function persistConfig(account: string, patch: Partial<Config>) {
     .catch(() => {})
     .then(async () => {
       const current = await load(account);
-      await GM_setValue(
+      await channelSetValue(
         "relay:config:" + account,
         JSON.stringify({ ...current, ...patch }),
       );
@@ -75,7 +76,7 @@ function persistConfig(account: string, patch: Partial<Config>) {
 }
 const queueKey = (account: string) => "relay:queue:" + account;
 async function readQueue(account: string): Promise<Delivery[]> {
-  return JSON.parse(await GM_getValue(queueKey(account), "[]"));
+  return JSON.parse(await channelGetValue(queueKey(account), "[]"));
 }
 function mutateQueue(
   account: string,
@@ -84,7 +85,7 @@ function mutateQueue(
   const next = (locks.get(account) ?? Promise.resolve())
     .catch(() => {})
     .then(async () => {
-      await GM_setValue(
+      await channelSetValue(
         queueKey(account),
         JSON.stringify(update(await readQueue(account))),
       );
@@ -156,7 +157,9 @@ const status = new Map<string, string>();
 let lastCapture = "Nenhuma ação social recebida nesta sessão";
 async function load(account: string): Promise<Config> {
   if (!/^\d+$/.test(account)) return defaults;
-  const saved = JSON.parse(await GM_getValue("relay:config:" + account, "{}"));
+  const saved = JSON.parse(
+    await channelGetValue("relay:config:" + account, "{}"),
+  );
   return { ...defaults, ...saved, url: saved.url || defaults.url };
 }
 function endpoint(config: Config, path: string) {
@@ -661,4 +664,18 @@ export function RelayPanel() {
       </div>
     </section>
   );
+}
+
+function channelGetValue(
+  key: Parameters<typeof GM_getValue>[0],
+  value: Parameters<typeof GM_getValue>[1],
+): ReturnType<typeof GM_getValue> {
+  return GM_getValue(storageKey(key), value);
+}
+
+function channelSetValue(
+  key: Parameters<typeof GM_setValue>[0],
+  value: Parameters<typeof GM_setValue>[1],
+): ReturnType<typeof GM_setValue> {
+  return GM_setValue(storageKey(key), value);
 }

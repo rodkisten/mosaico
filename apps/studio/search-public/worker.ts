@@ -16,7 +16,8 @@ export default {
       return env.ASSETS.fetch(request);
     }
     const headers = { "Cache-Control": "no-store" };
-    if (request.method !== "GET") return new Response(null, { status: 405, headers });
+    if (request.method !== "GET")
+      return new Response(null, { status: 405, headers });
     const token = env.SEARCH_CATALOG_TOKEN;
     if (!token || request.headers.get("Authorization") !== "Bearer " + token) {
       return new Response(null, { status: 401, headers });

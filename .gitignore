@@ -6,3 +6,7 @@ node_modules/
 dist/
 coverage/
 /apps/studio/dist-search/
+
+apps/x3/*.preview.user.js
+
+apps/x3/*.preview.meta.js

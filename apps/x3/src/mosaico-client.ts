@@ -1,3 +1,4 @@
+import { storageKey } from "./channel";
 import {
   enqueueMosaicoMutation,
   deferMosaicoMutations,
@@ -29,12 +30,12 @@ declare function GM_xmlhttpRequest(options: {
 
 export async function configureMosaico(account: string, token: string) {
   if (!/^\d+$/.test(account)) throw Error("Conta indisponível");
-  await GM_setValue("mosaico:token:" + account, token.trim());
+  await channelSetValue("mosaico:token:" + account, token.trim());
 }
 
 export async function hasMosaicoCredential(account: string): Promise<boolean> {
   if (!/^\d+$/.test(account)) return false;
-  return Boolean(await GM_getValue("mosaico:token:" + account, ""));
+  return Boolean(await channelGetValue("mosaico:token:" + account, ""));
 }
 
 export async function mosaicoRequest<T>(
@@ -67,7 +68,7 @@ async function mosaicoRequestDirect<T>(
   if (!/^\/[a-zA-Z0-9_/?=&%-]+$/.test(path) || path.includes(".."))
     throw Error("Endpoint inválido");
   const token =
-    candidate ?? (await GM_getValue("mosaico:token:" + account, ""));
+    candidate ?? (await channelGetValue("mosaico:token:" + account, ""));
   if (!token) throw Error("Configure a credencial Mosaico");
   return new Promise<T>((resolve, reject) => {
     GM_xmlhttpRequest({
@@ -188,4 +189,18 @@ export async function validateMosaicoCredential(
     candidate,
   );
   if (!Array.isArray(page.items)) throw Error("Resposta Mosaico inválida");
+}
+
+function channelGetValue(
+  key: Parameters<typeof GM_getValue>[0],
+  value: Parameters<typeof GM_getValue>[1],
+): ReturnType<typeof GM_getValue> {
+  return GM_getValue(storageKey(key), value);
+}
+
+function channelSetValue(
+  key: Parameters<typeof GM_setValue>[0],
+  value: Parameters<typeof GM_setValue>[1],
+): ReturnType<typeof GM_setValue> {
+  return GM_setValue(storageKey(key), value);
 }

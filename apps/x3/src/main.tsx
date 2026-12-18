@@ -1,3 +1,6 @@
+import { rememberChannel } from "./channel-presence";
+import { ChannelManager } from "./ChannelManager";
+import { identity, storageKey } from "./channel";
 import { observeDom } from "./dom-scheduler";
 import { RelayPanel, RelayBadge, installRelayMedia } from "./relay-media";
 import { useUpdateStatus, UpdatePanel } from "./updates";
@@ -38,13 +41,14 @@ import { AppearanceControls, useAppearance } from "./appearance";
 import { reconcileAds, reconcileGrok, reconcileLists } from "./features";
 function turboEnabled() {
   try {
-    return localStorage.getItem("x3:turbo-mount") !== "0";
+    return localStorage.getItem(storageKey("x3:turbo-mount")) !== "0";
   } catch {
     return true;
   }
 }
 function App({ initial }: { initial: Settings }) {
   const [turbo, setTurbo] = useState(turboEnabled);
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   useEffect(() => {
     if (!turbo) return installMosaicoAutoSync();
@@ -59,6 +63,7 @@ function App({ initial }: { initial: Settings }) {
   }, [turbo]);
   useEffect(() => {
     performance.mark("x3:react-ready");
+    rememberChannel();
     document.getElementById("x3-root")?.setAttribute("data-x3-ready", "true");
   }, []);
   const update = useUpdateStatus();
@@ -103,7 +108,7 @@ function App({ initial }: { initial: Settings }) {
     const key = "x3:drawer-open";
 
     try {
-      if (sessionStorage.getItem(key) === "1" && !element.open) {
+      if (sessionStorage.getItem(storageKey(key)) === "1" && !element.open) {
         element.showModal();
       }
     } catch {}
@@ -112,7 +117,7 @@ function App({ initial }: { initial: Settings }) {
     const observer = new MutationObserver(() => {
       setDrawerOpen(element.open);
       try {
-        sessionStorage.setItem(key, element.open ? "1" : "0");
+        sessionStorage.setItem(storageKey(key), element.open ? "1" : "0");
       } catch {}
     });
 
@@ -217,7 +222,19 @@ function App({ initial }: { initial: Settings }) {
             <small role="alert">Falha ao salvar: {settingsError}</small>
           )}
           <header>
-            <strong>X3</strong>
+            <div>
+              <strong>X3</strong>
+              <small
+                data-testid="x3-channel-label"
+                style={{
+                  color: identity.stable ? "inherit" : "#f97316",
+                }}
+              >
+                {identity.stable ? "Stable" : identity.branch}
+                {" · "}
+                {__X3_VERSION__}
+              </small>
+            </div>
             <button
               onClick={() => dialog.current?.close()}
               aria-label="Close"
@@ -310,6 +327,7 @@ function App({ initial }: { initial: Settings }) {
                     hidden={tab !== "settings"}
                   >
                     <UpdatePanel status={update} />
+                    <ChannelManager />
                     <FeatureToggle
                       title="Montagem turbo"
                       description="Painéis sob demanda e serviços em segundo plano"
@@ -318,7 +336,7 @@ function App({ initial }: { initial: Settings }) {
                         setTurbo(value);
                         try {
                           localStorage.setItem(
-                            "x3:turbo-mount",
+                            storageKey("x3:turbo-mount"),
                             value ? "1" : "0",
                           );
                         } catch {}
@@ -495,6 +513,8 @@ function mountApp() {
     host.id = "x3-root";
     host.dataset.version = __X3_VERSION__;
     host.dataset.x3Version = __X3_VERSION__;
+    host.dataset.x3Channel = identity.branch;
+    host.dataset.x3ChannelId = identity.id;
     document.body.append(host);
     const css = document.createElement("style");
     css.textContent =

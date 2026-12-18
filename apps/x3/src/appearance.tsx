@@ -1,3 +1,4 @@
+import { storageKey } from "./channel";
 import { observeDom } from "./dom-scheduler";
 import { useEffect, useState } from "react";
 
@@ -149,7 +150,7 @@ function reconcile(spaces: boolean) {
 
 function read(key: string, fallback: number, min: number, max: number) {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(storageKey(key));
     const value = raw === null ? fallback : Number(raw);
     return Number.isFinite(value)
       ? Math.min(max, Math.max(min, value))
@@ -189,8 +190,8 @@ export function useAppearance(spaces: boolean) {
       String(leading),
     );
     try {
-      localStorage.setItem("x3:post-size", String(size));
-      localStorage.setItem("x3:post-leading", String(leading));
+      localStorage.setItem(storageKey("x3:post-size"), String(size));
+      localStorage.setItem(storageKey("x3:post-leading"), String(leading));
     } catch {}
   }, [size, leading]);
   return { size, setSize, leading, setLeading };
