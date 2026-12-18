@@ -14,5 +14,7 @@ export function restorePreference<T extends string | number | boolean>(
   value: unknown,
   fallback: T,
 ): T extends string ? string : T extends number ? number : boolean {
-  return (typeof value === typeof fallback ? value : fallback) as T extends string ? string : T extends number ? number : boolean;
+  return (
+    typeof value === typeof fallback ? value : fallback
+  ) as T extends string ? string : T extends number ? number : boolean;
 }

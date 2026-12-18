@@ -10,8 +10,13 @@ export function parseCatalog(value: unknown): List[] {
   }
   const entries = new Map<string, List>();
   for (const item of value) {
-    if (!item || typeof item.id !== "string" || !/^\d{1,25}$/.test(item.id) ||
-      typeof item.name !== "string" || item.name.length > 300) {
+    if (
+      !item ||
+      typeof item.id !== "string" ||
+      !/^\d{1,25}$/.test(item.id) ||
+      typeof item.name !== "string" ||
+      item.name.length > 300
+    ) {
       throw Error("Lista inválida");
     }
     const image = item.image_url ?? item.avatarUrl ?? item.avatar_url;
@@ -19,7 +24,10 @@ export function parseCatalog(value: unknown): List[] {
       id: item.id,
       name: item.name,
       member_count: 0,
-      image_url: typeof image === "string" && /^https:\/\/pbs\.twimg\.com\//.test(image) ? image : null,
+      image_url:
+        typeof image === "string" && /^https:\/\/pbs\.twimg\.com\//.test(image)
+          ? image
+          : null,
     });
   }
   return [...entries.values()];
@@ -84,14 +92,22 @@ export function useLocalCatalog() {
 
 export function ExportCatalog({ lists }: { lists: List[] }) {
   return (
-    <Button variant="outline" disabled={!lists.length} onClick={() => {
-      const blob = new Blob([JSON.stringify(parseCatalog(lists))], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "mosaico-lists.json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }}>Exportar listas para Search</Button>
+    <Button
+      variant="outline"
+      disabled={!lists.length}
+      onClick={() => {
+        const blob = new Blob([JSON.stringify(parseCatalog(lists))], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "mosaico-lists.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }}
+    >
+      Exportar listas para Search
+    </Button>
   );
 }

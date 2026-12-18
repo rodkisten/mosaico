@@ -42,16 +42,36 @@ export function SearchStudio({
   const [extra, setExtra] = useState(restorePreference(saved.extra, ""));
   const [sort, setSort] = useState(restorePreference(saved.sort, "live"));
   const [video, setVideo] = useState(restorePreference(saved.video, true));
-  const [replies, setReplies] = useState(restorePreference(saved.replies, false));
-  const [reposts, setReposts] = useState(restorePreference(saved.reposts, false));
-  const [lists, setLists] = useState(restorePreference(saved.lists, defaultLists.join("\n")));
-  const [excludeAllLists, setExcludeAllLists] = useState(restorePreference(saved.excludeAllLists, false));
-  const catalogIds = [...new Set(catalog.lists.map((list) => list.id).filter((id) => /^\d{1,25}$/.test(id)))];
-  const effectiveLists = excludeAllLists ? [...new Set([...lists.split(/\s+/).filter(Boolean), ...catalogIds])].join("\n") : lists;
+  const [replies, setReplies] = useState(
+    restorePreference(saved.replies, false),
+  );
+  const [reposts, setReposts] = useState(
+    restorePreference(saved.reposts, false),
+  );
+  const [lists, setLists] = useState(
+    restorePreference(saved.lists, defaultLists.join("\n")),
+  );
+  const [excludeAllLists, setExcludeAllLists] = useState(
+    restorePreference(saved.excludeAllLists, false),
+  );
+  const catalogIds = [
+    ...new Set(
+      catalog.lists
+        .map((list) => list.id)
+        .filter((id) => /^\d{1,25}$/.test(id)),
+    ),
+  ];
+  const effectiveLists = excludeAllLists
+    ? [...new Set([...lists.split(/\s+/).filter(Boolean), ...catalogIds])].join(
+        "\n",
+      )
+    : lists;
   const [users, setUsers] = useState(restorePreference(saved.users, ""));
   const [likes, setLikes] = useState(restorePreference(saved.likes, 0));
   const [shares, setShares] = useState(restorePreference(saved.shares, 0));
-  const [comments, setComments] = useState(restorePreference(saved.comments, 0));
+  const [comments, setComments] = useState(
+    restorePreference(saved.comments, 0),
+  );
   const [since, setSince] = useState(restorePreference(saved.since, ""));
   const [until, setUntil] = useState(restorePreference(saved.until, ""));
   const [debug, setDebug] = useState(restorePreference(saved.debug, false));
@@ -60,12 +80,47 @@ export function SearchStudio({
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ query, custom, extra, sort, video, replies, reposts, lists, users, likes, shares, comments, since, until, debug, excludeAllLists }),
+        JSON.stringify({
+          query,
+          custom,
+          extra,
+          sort,
+          video,
+          replies,
+          reposts,
+          lists,
+          users,
+          likes,
+          shares,
+          comments,
+          since,
+          until,
+          debug,
+          excludeAllLists,
+        }),
       );
     } catch {
       // Storage can be unavailable in private browsing.
     }
-  }, [storageKey, query, custom, extra, sort, video, replies, reposts, lists, users, likes, shares, comments, since, until, debug, excludeAllLists]);
+  }, [
+    storageKey,
+    query,
+    custom,
+    extra,
+    sort,
+    video,
+    replies,
+    reposts,
+    lists,
+    users,
+    likes,
+    shares,
+    comments,
+    since,
+    until,
+    debug,
+    excludeAllLists,
+  ]);
 
   const { result, error } = compileSearch({
     managedListIds: defaultLists,
@@ -87,7 +142,9 @@ export function SearchStudio({
     <main className="mx-auto max-w-xl space-y-4 px-4 text-[13px] [&_label]:text-[13px] [&_button]:text-[13px] [&_input]:text-[13px] [&_textarea]:text-[13px] [&_select]:text-[13px] pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6">
       <header className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-medium text-muted-foreground">Mosaico · X</p>
+          <p className="text-xs font-medium text-muted-foreground">
+            Mosaico · X
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight">
             Search Studio
           </h1>
@@ -98,7 +155,13 @@ export function SearchStudio({
           </a>
         )}
       </header>
-      {!administrative && <SearchLibrary query={query} result={error ? "" : result} onLoad={setQuery} />}
+      {!administrative && (
+        <SearchLibrary
+          query={query}
+          result={error ? "" : result}
+          onLoad={setQuery}
+        />
+      )}
       <Card>
         <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
@@ -201,10 +264,21 @@ export function SearchStudio({
             </label>
           ))}
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/30 p-3">
-            <input type="checkbox" checked={excludeAllLists} onChange={(event) => setExcludeAllLists(event.target.checked)} className="mt-0.5 size-4 shrink-0 accent-foreground" />
+            <input
+              type="checkbox"
+              checked={excludeAllLists}
+              onChange={(event) => setExcludeAllLists(event.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-foreground"
+            />
             <span className="min-w-0 flex-1">
-              <span className="block font-medium">Excluir de todas as minhas listas</span>
-              <span className="block text-xs text-muted-foreground">{catalogIds.length ? catalogIds.length + " listas do catálogo · -list:ID" : "Sincronize o catálogo para carregar suas listas."}</span>
+              <span className="block font-medium">
+                Excluir de todas as minhas listas
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                {catalogIds.length
+                  ? catalogIds.length + " listas do catálogo · -list:ID"
+                  : "Sincronize o catálogo para carregar suas listas."}
+              </span>
             </span>
           </label>
           {administrative ? (
@@ -244,7 +318,11 @@ export function SearchStudio({
       </Card>
       <SearchResultCard
         result={result}
-        error={excludeAllLists && !catalogIds.length ? "Sincronize suas listas antes de pesquisar." : error}
+        error={
+          excludeAllLists && !catalogIds.length
+            ? "Sincronize suas listas antes de pesquisar."
+            : error
+        }
         debug={debug}
         sort={sort}
         catalog={catalog}

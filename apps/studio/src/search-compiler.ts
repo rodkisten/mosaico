@@ -45,7 +45,6 @@ export function normalize(input: string) {
     .join(" ");
 }
 
-
 function conjuncts(node: Node): Node[] {
   return node.kind === "group" && node.op === "AND" && !node.not
     ? node.children.flatMap(conjuncts)

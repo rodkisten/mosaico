@@ -55,7 +55,9 @@ export function QueryPreview({
         <p
           key={i}
           className={
-            issue.severity === "error" ? "text-red-400" : "text-muted-foreground"
+            issue.severity === "error"
+              ? "text-red-400"
+              : "text-muted-foreground"
           }
         >
           {issue.message}. {issue.suggestion}
