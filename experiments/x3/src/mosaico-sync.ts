@@ -52,17 +52,32 @@ export async function syncMosaicoList(
       'upload snapshot',
       listId + ' · ' + members.length + ' membros',
     );
-    const nativeIds = new Set(members.map((m) => {
-      if (!m.userId || !/^\d+$/.test(m.userId)) throw Error('Membro sem identidade numérica');
-      return m.userId;
-    }));
+    const nativeIds = new Set(
+      members.map((m) => {
+        if (!m.userId || !/^\d+$/.test(m.userId)) throw Error('Membro sem identidade numérica');
+        return m.userId;
+      }),
+    );
     try {
-      const remote = await mosaicoPages<{ user_id: string }>(account, '/lists/' + listId + '/members');
-      if (remote.some((m) => typeof m.user_id !== 'string' || !/^\d+$/.test(m.user_id))) throw Error('Identidade remota inválida');
+      const remote = await mosaicoPages<{ user_id: string }>(
+        account,
+        '/lists/' + listId + '/members',
+      );
+      if (remote.some((m) => typeof m.user_id !== 'string' || !/^\d+$/.test(m.user_id)))
+        throw Error('Identidade remota inválida');
       const cloudIds = new Set(remote.map((m) => m.user_id));
       const added = [...nativeIds].filter((id) => !cloudIds.has(id)).length;
       const removed = [...cloudIds].filter((id) => !nativeIds.has(id)).length;
-      trace('ok', 'Comparação de IDs: +' + added + ' / -' + removed + ' · ' + (nativeIds.size - added) + ' mantidos');
+      trace(
+        'ok',
+        'Comparação de IDs: +' +
+          added +
+          ' / -' +
+          removed +
+          ' · ' +
+          (nativeIds.size - added) +
+          ' mantidos',
+      );
     } catch {
       trace('warning', 'Comparação remota indisponível; snapshot integral será enviado');
     }
