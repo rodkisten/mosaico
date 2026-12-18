@@ -45,17 +45,24 @@ export function normalize(input: string) {
     .join(" ");
 }
 
-function serialize(node: Node, parent?: Group["op"]): string {
+function serialize(
+  node: Node,
+  parent?: Group["op"],
+  inverted = false,
+): string {
+  const negative = Boolean(node.not) !== inverted;
   if (node.kind === "term") {
-    const value = node.type === "raw" ? node.value : compileBlockTerm(node);
-    return node.type === "raw" && node.not ? "-" + value : value;
+    const value = node.type === "raw"
+      ? node.value
+      : compileBlockTerm({ ...node, not: false });
+    return negative ? "-" + value : value;
   }
-  const value = node.children
-    .map((child) => serialize(child, node.op))
-    .filter(Boolean)
-    .join(node.op === "OR" ? " OR " : " ");
-  if (node.not) return "-(" + value + ")";
-  return node.op === "OR" && parent === "AND" ? "(" + value + ")" : value;
+  const op = negative ? (node.op === "AND" ? "OR" : "AND") : node.op;
+  const parts = [...new Set(node.children
+    .map((child) => serialize(child, op, negative))
+    .filter(Boolean))];
+  const value = parts.join(op === "OR" ? " OR " : " ");
+  return parts.length > 1 && parent && parent !== op ? "(" + value + ")" : value;
 }
 
 function conjuncts(node: Node): Node[] {
@@ -132,11 +139,8 @@ export function compileSearch(input: SearchInput) {
     const filters = buildFilters(input, ids, handles);
 
     const content = normalize(query);
-    const managed = new Set([
-      ...filters,
-      ...(input.managedListIds ?? []).map((id) => "-list:" + id),
-      "filter:native_video",
-    ]);
+    // Imported constraints are authored terms, not disposable UI defaults.
+    const managed = new Set(filters);
     if (since && until && since >= until)
       throw new Error("Intervalo de datas inválido");
     const managedKeys = new Set(
