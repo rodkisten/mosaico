@@ -15,8 +15,9 @@ export function SearchLibrary({
   const [name, setName] = useState("");
   const [editing, setEditing] = useState<Entry | null>(null);
   const [favorite, setFavorite] = useState("");
-  const { token, setToken, tab, items, status, setStatus, busy, run } =
+  const { token, setToken, tab, items, status, busy, run } =
     useSearchLibrary();
+  const disconnected = !token || busy;
   return (
     <details className="rounded-xl border bg-card p-3">
       <summary className="cursor-pointer font-medium">
@@ -44,7 +45,7 @@ export function SearchLibrary({
             onChange={(event) => setToken(event.target.value)}
             className="min-w-0 flex-1 rounded-lg border bg-background px-2 py-1 !text-base"
           />
-          <button disabled={!token || busy} className="rounded-lg border px-3">
+          <button disabled={disconnected} className="rounded-lg border px-3">
             Conectar
           </button>
         </form>
@@ -60,7 +61,7 @@ export function SearchLibrary({
             <button
               type="button"
               key={key}
-              disabled={!token || busy}
+              disabled={disconnected}
               onClick={() => void run(key)}
               className={
                 "rounded-full px-3 py-1.5 " +
@@ -97,7 +98,7 @@ export function SearchLibrary({
             />
             <button
               disabled={
-                !token || busy || !name.trim() || !(editing?.query ?? result)
+                disconnected || !name.trim() || !(editing?.query ?? result)
               }
               className="rounded-md bg-primary px-3 py-2 text-primary-foreground"
             >
@@ -123,7 +124,7 @@ export function SearchLibrary({
               className="min-w-0 flex-1 rounded-lg border bg-background px-2 !text-base"
             />
             <button
-              disabled={!token || busy || !favorite.trim()}
+              disabled={disconnected || !favorite.trim()}
               className="rounded-lg border px-3 py-2"
             >
               Adicionar
@@ -133,7 +134,7 @@ export function SearchLibrary({
         {tab === "drafts" && (
           <button
             type="button"
-            disabled={!token || busy}
+            disabled={disconnected}
             className="rounded-lg border px-3 py-2"
             onClick={() => void run("drafts", "PUT", { query })}
           >
