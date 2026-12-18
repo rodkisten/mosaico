@@ -19,9 +19,11 @@ export async function executeSmartListStep(
     { signal },
     async () => {
       let changed = false;
+      let expectedAddition: string | undefined;
       const relevant = new Set([...rule.sourceIds, rule.targetId]);
       const unsubscribe = subscribeSocialActions((event) => {
         if ("listId" in event && relevant.has(event.listId)) {
+          if (event.action === "add-to-list" && event.listId === rule.targetId && event.userId === expectedAddition) return;
           changed = true;
         }
       });
@@ -34,11 +36,23 @@ export async function executeSmartListStep(
           return { status: "stale" as const, plan };
         }
 
-        const addition = plan.additions[0];
-        if (addition) {
+        const added: string[] = [];
+        for (const addition of plan.additions.slice(0, 10)) {
+          signal.throwIfAborted();
+          if (owner !== accountId() || changed) break;
+          expectedAddition = addition;
           await addMember(rule.targetId, addition, signal);
-          return { status: "added" as const, userId: addition };
+          expectedAddition = undefined;
+          added.push(addition);
         }
+        if (added.length) {
+          return {
+            status: "added" as const,
+            userIds: added,
+            remaining: changed || plan.additions.length > added.length,
+          };
+        }
+        if (changed) return { status: "stale" as const, plan };
 
         const removal = plan.removals[0];
         if (removal && allowRemovals) {
