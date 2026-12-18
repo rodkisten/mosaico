@@ -39,7 +39,16 @@ export function startSmartListScheduler(
           );
           // Initial scheduler is read/add only until destructive
           // execution has passed integration and concurrency tests.
-          await executeSmartListStep(rule, signal, false);
+          const result = await executeSmartListStep(rule, signal, false);
+          if (result.status === "added" && result.remaining) {
+            await updateSmartLists(owner, (rules) =>
+              rules.map((item) =>
+                item.id === rule.id && item.enabled
+                  ? { ...item, nextRunAt: Math.min(item.nextRunAt, Date.now() + 30_000) }
+                  : item,
+              ),
+            );
+          }
         },
       );
     } catch (error) {
