@@ -36,7 +36,7 @@ export function NativePortal({
       anchor.after(host);
       setTarget(host);
     };
-    const unsubscribe = observeDom(reconcile);
+    const unsubscribe = observeDom(reconcile, false, selector);
     reconcile();
     return () => {
       unsubscribe();
