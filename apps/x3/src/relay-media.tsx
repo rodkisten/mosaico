@@ -212,7 +212,7 @@ function request(
       redirect: "error",
       timeout: path === "/batch" ? 300000 : 60000,
       headers: {
-        Authorization: [REDACTED] + config.token.trim(),
+        Authorization: "Bearer " + config.token.trim(),
         "Content-Type": "application/json",
       },
       data: body ? JSON.stringify(body) : undefined,
