@@ -6,19 +6,26 @@ article :is(.text-body.whitespace-pre-wrap,[data-testid="tweetText"]) {
   line-height: var(--x3-post-leading,1.4)!important;
 }
 article .x-middot-group:has([id$="-author"]):has([id$="-time"]) {
-  position:relative; display:block; padding-bottom:2px;
+  position:relative; display:flex;align-items:flex-end;gap:4px;padding-bottom:2px;
 }
 article .x-middot-group > div:has(>[id$="-author"]) {margin-bottom:0!important}
 article [id$="-author"] {flex-direction:column;align-items:flex-start!important;gap:0!important;min-width:0}
 article [id$="-author"] > span:first-child {flex-shrink:1!important}
-article .x-middot-group > span:has(>[id$="-time"]) {position:absolute;inset-inline-end:0;bottom:0;font-size:12px}
+article .x-middot-group > span:has(>[id$="-time"]) {position:static;display:inline-flex;font-size:12px;margin-inline-start:6px}
 article [id$="-time"] {font-size:12px!important}
-article [id$="-author"] > span:last-child {max-width:100%;font-size:12px}
+article [id$="-author"] > span:last-child {max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 [data-x3-language] {font-size:11px!important;color:var(--x-fg-secondary);cursor:pointer}
 [data-x3-translation-row] > :not([data-x3-language]) {display:none!important}
 [data-x3-language] > * {display:none!important}
 [data-x3-language]::after {content:attr(data-x3-language)}
 [data-x3-space-surface] {display:none!important}
+[data-x3-profile-bio] {font-size:13px!important;line-height:1.35!important;white-space:normal!important;margin-block:4px!important}
+[data-x3-profile-bio] * {font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
+[data-x3-profile-joined] {display:none!important}
+[data-x3-profile-counts] {display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px!important}
+[data-x3-profile-counts] > [data-x3-portal="profile-lists"] {flex-basis:100%;order:99}
+button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"]),button[data-testid="grok"],button[aria-label="Grok"] {display:none!important}
+
 `;
 
 const languages: Record<string, string> = {
@@ -40,16 +47,38 @@ const languages: Record<string, string> = {
   russian: '🇷🇺 RUS',
 };
 
+function compactProfile() {
+  const handle = location.pathname.match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i)?.[1];
+  if (!handle) return;
+  const outside = (e: Element) => !e.closest('article,[role="article"],#x3-root');
+  const following = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
+    .find(e => outside(e) && e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/following');
+  if (!following) return;
+  const followers = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
+    .find(e => outside(e) && e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/followers');
+  const bio = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="UserDescription"],[id$="-bio"],[data-profile-bio]')).find(outside);
+  if (bio) bio.setAttribute('data-x3-profile-bio', '');
+  if (followers && following.parentElement === followers.parentElement)
+    following.parentElement?.setAttribute('data-x3-profile-counts', '');
+  for (const e of document.querySelectorAll<HTMLElement>('[data-testid="UserJoinDate"],span')) {
+    if (!outside(e) || e.childElementCount) continue;
+    if (/^(participa desde|joined)\s/i.test(e.textContent?.trim() ?? ''))
+      e.setAttribute('data-x3-profile-joined', '');
+  }
+}
+
 function reconcile(spaces: boolean) {
+  compactProfile();
   for (const button of document.querySelectorAll<HTMLElement>(
-    'article button, article [role="button"]',
+    'button, [role="button"]',
   )) {
     const action = (button.textContent ?? '').trim();
     const row = button.parentElement;
     const label = Array.from(row?.children ?? [])
       .map((child) => child.textContent?.trim() ?? '')
       .find((value) => /^(traduzido do|translated from)/i.test(value));
-    if (!row || !label || !/^(mostrar original|show original)$/i.test(action)) {
+    const showTranslation = /^(mostrar tradução|show translation)$/i.test(action);
+    if (!row || (!showTranslation && (!label || !/^(mostrar original|show original)$/i.test(action)))) {
       button.removeAttribute('data-x3-language');
       row?.removeAttribute('data-x3-translation-row');
       continue;
@@ -60,14 +89,14 @@ function reconcile(spaces: boolean) {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
     const language = Object.keys(languages).find((key) =>
-      normalize(label).includes(normalize(key)),
+      normalize(label ?? '').includes(normalize(key)),
     );
     row.setAttribute('data-x3-translation-row', '');
     button.setAttribute(
       'data-x3-language',
-      language ? languages[language]! : /ingls/i.test(label) ? '🇺🇸 ENG' : '🌐 UND',
+      language ? languages[language]! : '🌐 UND',
     );
-    button.setAttribute('aria-label', action + ' · ' + label);
+    button.setAttribute('aria-label', label ? action + ' · ' + label : action);
   }
   for (const element of document.querySelectorAll('[data-x3-space-surface]'))
     if (!spaces) element.removeAttribute('data-x3-space-surface');
