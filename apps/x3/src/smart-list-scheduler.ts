@@ -1,3 +1,4 @@
+import { acquireSmartListLease } from "./smart-list-lease";
 import { syncSmartListRules } from "./smart-list-rule-sync";
 import {
   flushSmartListHistory,
@@ -32,8 +33,11 @@ export function startSmartListScheduler(
         { signal, ifAvailable: true },
         async (lock) => {
           if (!lock || accountId() !== owner) return;
+          const lease = await acquireSmartListLease(owner);
+          try {
           await flushSmartListHistory(owner).catch(onError);
-          await syncSmartListRules(owner).catch(onError);
+          await syncSmartListRules(owner);
+          lease.assert();
           const abandoned = readSmartListHistory(owner).filter(
             (run) => run.status === "running" && run.id,
           );
@@ -64,6 +68,7 @@ export function startSmartListScheduler(
             ),
           );
           const assertRuleCurrent = () => {
+            lease.assert();
             const current = readSmartLists(owner).find(
               (item) => item.id === rule.id,
             );
@@ -125,6 +130,9 @@ export function startSmartListScheduler(
                   : item,
               ),
             );
+          }
+          } finally {
+            await lease.release().catch(onError);
           }
         },
       );
