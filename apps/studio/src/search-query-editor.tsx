@@ -32,7 +32,12 @@ export function QueryEditor({
   label: string;
   lists?: List[];
 }) {
-  const [draft, setDraft] = useState("");
+  const [draft, updateDraft] = useState("");
+  const [active, setActive] = useState(-1);
+  function setDraft(next: string) {
+    updateDraft(next);
+    setActive(-1);
+  }
   const [raw, setRaw] = useState(false);
   const [past, setPast] = useState<string[]>([]);
   const [future, setFuture] = useState<string[]>([]);
@@ -111,6 +116,7 @@ export function QueryEditor({
         )
         .slice(0, 8)
     : [];
+  const options = match ? suggestions.map((list) => match[1] + "list:" + list.id) : termSuggestions;
   return (
     <div
       className="space-y-1"
@@ -174,13 +180,21 @@ export function QueryEditor({
               className="min-w-24 flex-1 bg-transparent !text-base outline-none"
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
+                if (e.key === "Escape") {
+                  setEdit(null);
+                  setDraft("");
+                  return;
+                }
+                if (options.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                  e.preventDefault();
+                  setActive((index) => index < 0 ? (e.key === "ArrowDown" ? 0 : options.length - 1) : (index + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+                  return;
+                }
                 if (e.key === "Enter" && draft.trim()) {
                   e.preventDefault();
-                  append(
-                    suggestions[0] && match
-                      ? match[1] + "list:" + suggestions[0].id
-                      : draft,
-                  );
+                  const selected = options[active] ?? draft;
+                  if (selected.endsWith(":")) setDraft(selected);
+                  else append(selected);
                 }
               }}
             />
@@ -213,7 +227,7 @@ export function QueryEditor({
               <button
                 type="button"
                 key={term}
-                className="rounded-md border bg-muted px-2 py-1 font-mono text-xs hover:bg-accent"
+                className={"rounded-md border px-2 py-1 font-mono text-xs hover:bg-accent " + (options[active] === term ? "bg-accent ring-1 ring-ring" : "bg-muted")}
                 onClick={() =>
                   term.endsWith(":") ? setDraft(term) : append(term)
                 }
@@ -229,7 +243,7 @@ export function QueryEditor({
               <button
                 type="button"
                 key={list.id}
-                className="flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted"
+                className={"flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted " + (options[active] === (match?.[1] ?? "") + "list:" + list.id ? "bg-accent ring-1 ring-ring" : "")}
                 onClick={() => append((match?.[1] ?? "") + "list:" + list.id)}
               >
                 <ListAvatar list={list} />
