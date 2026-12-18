@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Undo2, Redo2, ChevronDown } from "lucide-react";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "@/components/ui/dropdown-menu";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
@@ -50,6 +50,8 @@ export function QueryEditor({ value, onChange, label, lists = [] }: {
     setDraft("");
   }
   const match = /^(-?)list:(.*)$/i.exec(draft);
+  const nativeTerms = ["filter:native_video", "-filter:replies", "-filter:retweets", "from:", "-from:", "list:", "-list:", "min_faves:", "min_retweets:", "min_replies:", "since:", "until:", "OR"];
+  const termSuggestions = !match && draft.trim() ? nativeTerms.filter((term) => term.toLowerCase().startsWith(draft.toLowerCase()) && term !== draft).slice(0, 6) : [];
   const suggestions = match ? lists.filter((list) => (list.name + " " + list.id).toLowerCase().includes(match[2].toLowerCase())).slice(0, 8) : [];
   return (
     <div className="space-y-1" onKeyDown={(e) => {
@@ -82,6 +84,19 @@ export function QueryEditor({ value, onChange, label, lists = [] }: {
                       <ChevronDown className="size-3 shrink-0 opacity-50" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="w-48">
+                      {listMatch && lists.length > 0 && (
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Trocar lista</DropdownMenuSubTrigger>
+                          <DropdownMenuSubContent className="max-h-64 w-56 overflow-y-auto">
+                            {lists.map((candidate) => (
+                              <DropdownMenuItem key={candidate.id} disabled={candidate.id === listMatch[2]} onClick={() => change(value.slice(0, token.start) + listMatch[1] + "list:" + candidate.id + value.slice(token.end))}>
+                                <ListAvatar list={candidate} />
+                                <span className="truncate">{candidate.name}</span>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                      )}
                       <DropdownMenuItem onClick={() => { setEdit({start:token.start,end:token.end,source:value}); setDraft(token.value); }}>Editar termo</DropdownMenuItem>
                       {!operator && <DropdownMenuItem onClick={() => change(value.slice(0, token.start) + (negative ? token.value.slice(1) : "-" + token.value) + value.slice(token.end))}>{negative ? "Incluir" : "Excluir"}</DropdownMenuItem>}
                       <DropdownMenuItem onClick={() => { void navigator.clipboard.writeText(token.value).catch(() => {}); }}>Copiar termo</DropdownMenuItem>
@@ -100,8 +115,10 @@ export function QueryEditor({ value, onChange, label, lists = [] }: {
               }
             }} />
             {draft.trim() && <button type="button" className="rounded-full bg-muted px-2 py-1" onClick={() => append(draft)}>{edit ? "Salvar" : "+"}</button>}
+            {edit && <button type="button" className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted" onClick={() => { setEdit(null); setDraft(""); }}>Cancelar</button>}
           </div>
         )}
+        {!raw && termSuggestions.length > 0 && <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">{termSuggestions.map((term) => <button type="button" key={term} className="rounded-md border bg-muted px-2 py-1 font-mono text-xs hover:bg-accent" onClick={() => term.endsWith(":") ? setDraft(term) : append(term)}>{term}</button>)}</div>}
         {suggestions.length > 0 && !raw && <div className="mt-2 grid gap-1 border-t pt-2">{suggestions.map((list) => <button type="button" key={list.id} className="flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted" onClick={() => append((match?.[1] ?? "") + "list:" + list.id)}><ListAvatar list={list} />{list.name}</button>)}</div>}
       </div>
       <button type="button" className="text-xs text-muted-foreground" onClick={() => setRaw(!raw)}>{raw ? "Editor visual" : "Editar query original"}</button>
