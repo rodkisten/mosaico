@@ -70,12 +70,12 @@ export function ProfileLists({
   return (
     <NativePortal
       enabled={active}
-      selector={`a[href="/${handle}/following" i]:not(article *):not([role="article"] *), a[href="/${handle}/following/" i]:not(article *), [data-testid="primaryColumn"] [data-testid="UserName"]:not(article *), [data-testid="UserDescription"]:not(article *)`}
+      selector={`a[href="/${handle}/followers" i]:not(article *):not([role="article"] *), a[href="/${handle}/followers/" i]:not(article *), a[href="/${handle}/verified_followers" i]:not(article *)`}
       name="profile-lists"
     >
       <div
         aria-label="Nas minhas listas"
-        className="xthree:flex xthree:flex-wrap xthree:gap-1.5 xthree:py-2"
+        className="xthree:flex xthree:flex-wrap xthree:gap-1 xthree:py-0.5"
       >
         <div className="xthree:w-full xthree:text-xs xthree:font-semibold">
           Nas minhas listas · {isFetching ? 'Atualizando…' : data.length}{' '}
@@ -94,7 +94,7 @@ export function ProfileLists({
             Falha ao consultar · Tentar novamente
           </button>
         )}
-        {!isFetching && !isError && !data.length && <small>Nenhuma lista própria</small>}
+        {!isFetching && !isError && !data.length && null}
         {data.map((row) => (
           <a
             key={row.id}
