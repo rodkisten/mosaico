@@ -369,6 +369,7 @@ function App({ initial }: { initial: Settings }) {
 }
 installRelayMedia();
 installNetwork();
+declare const __X3_VERSION__: string;
 function mountApp() {
   if (!document.getElementById('x3-root')) {
     installDebug();
@@ -403,6 +404,8 @@ function mountApp() {
     document.head.append(spacesStyle);
     const host = document.createElement('div');
     host.id = 'x3-root';
+    host.dataset.version = __X3_VERSION__;
+    host.dataset.x3Version = __X3_VERSION__;
     document.body.append(host);
     const css = document.createElement('style');
     css.textContent =

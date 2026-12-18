@@ -5,7 +5,9 @@ const old = await readFile(file, 'utf8').catch(() => '');
 const branch = process.env.GITHUB_REF_NAME || 'feat/x3-profile-search-intelligence';
 const updateUrl = `https://raw.githubusercontent.com/rodkisten/userscripts-cf/${branch}/experiments/x3/x3.user.js`;
 const metaUrl = updateUrl.replace(/\.user\.js$/, '.meta.js');
-const result = await build({
+const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
+const currentVersion = previous?.[0].split(/\s+/)[1] ?? '0.1.0';
+const compile = (version) => build({
   entryPoints: ['src/main.tsx'],
   bundle: true,
   loader: { '.css': 'text' },
@@ -16,10 +18,11 @@ const result = await build({
   define: {
     'process.env.NODE_ENV': '"production"',
     __X3_DOWNLOAD_URL__: JSON.stringify(updateUrl),
+    __X3_VERSION__: JSON.stringify(version),
   },
   legalComments: 'inline',
 });
-const body = result.outputFiles[0].text;
+const body = (await compile(currentVersion)).outputFiles[0].text;
 const end = '// ==/UserScript==\n';
 if (
   old.slice(old.indexOf(end) + end.length) === body &&
@@ -29,7 +32,6 @@ if (
   await writeFile('x3.meta.js', old.slice(0, old.indexOf(end) + end.length));
   process.exit(0);
 }
-const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
 const version = previous
   ? previous[1] + '.' + previous[2] + '.' + (Number(previous[3]) + 1)
   : '0.1.0';
@@ -51,5 +53,5 @@ const metadata =
 // @updateURL ${metaUrl}
 // @downloadURL ${updateUrl}
 ` + end;
-await writeFile(file, metadata + body);
+await writeFile(file, metadata + (await compile(version)).outputFiles[0].text);
 await writeFile('x3.meta.js', metadata);
