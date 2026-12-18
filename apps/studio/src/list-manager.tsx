@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Download, RefreshCw, Copy } from "lucide-react";
 import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
-import { ListAvatar } from "./search-list-avatar";
+import { ListCard } from "./list-card";
 import { SyncPanel, type Sync } from "./sync-panel";
 
 type User = {
@@ -170,19 +170,19 @@ export function ListManager({ query }: { query: string }) {
         >
           Todos
         </Button>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {lists.map((l) => (
-          <Button
+          <ListCard
             key={l.id}
-            variant={active === l.id ? "secondary" : "outline"}
-            onClick={() => {
+            list={l}
+            active={active === l.id}
+            onSelect={() => {
               setActive(l.id);
               setSelected([]);
               setTarget("");
             }}
-          >
-            <ListAvatar list={l} />
-            {l.name} · {l.member_count}
-          </Button>
+          />
         ))}
       </div>
       {active && (
