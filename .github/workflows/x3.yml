@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   packages: read
 
 concurrency:
@@ -33,18 +33,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🔑 Rod GitHub App
-        id: app-token
-        uses: rodkisten/github/app-token@main
-        with:
-          app-id: ${{ secrets.BOT_APP_ID || vars.BOT_APP_ID }}
-          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-          permission-contents: write
-
       - uses: actions/checkout@v7
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -81,11 +70,9 @@ jobs:
         run: node e2e/smoke.mjs
 
       - name: 🔑 Configure identity
-        env:
-          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
-          git config user.name "${BOT_SLUG}[bot]"
-          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: 🚀 Publish bundle
         run: |

@@ -116,8 +116,8 @@ export function replaceList(source: string, id: string) {
 export function tokenColor(token: string) {
   if (/^-|^NOT$/i.test(token)) return "#f87171";
   if (/^(AND|OR)$/i.test(token)) return "#c084fc";
-  if (/^"/.test(token)) return "#4ade80";
-  if (/^#/.test(token)) return "#38bdf8";
+  if (token.startsWith('"')) return "#4ade80";
+  if (token.startsWith("#")) return "#38bdf8";
   if (/^[@$]/.test(token)) return "#fbbf24";
   if (/^\w+:/.test(token)) return "#60a5fa";
   if (/^[()]$/.test(token)) return "#a78bfa";

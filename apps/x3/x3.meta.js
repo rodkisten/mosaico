@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.92
+// @version 0.1.93
 // @match https://x.com/*
 // @match https://twitter.com/*
 // @grant unsafeWindow
@@ -12,6 +12,6 @@
 // @connect *
 // @connect raw.githubusercontent.com
 // @run-at document-start
-// @updateURL https://raw.githubusercontent.com/rodkisten/mosaico/feat/x3-migration/apps/x3/x3.meta.js
-// @downloadURL https://raw.githubusercontent.com/rodkisten/mosaico/feat/x3-migration/apps/x3/x3.user.js
+// @updateURL https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.meta.js
+// @downloadURL https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.user.js
 // ==/UserScript==

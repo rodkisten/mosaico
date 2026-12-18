@@ -1,4 +1,4 @@
-import { accountId, read, save } from "./list-cache";
+import { read, save } from "./list-cache";
 import { recordUsage, type Usage } from "./frecency";
 
 export type UsageMap = Record<string, Usage>;

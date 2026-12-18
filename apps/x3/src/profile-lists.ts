@@ -1,4 +1,4 @@
-import { accountId, read, save } from "./list-cache";
+import { read, save } from "./list-cache";
 
 export type Confirmed = Record<
   string,
