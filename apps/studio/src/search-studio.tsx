@@ -3,6 +3,7 @@ import type { useSearchLists } from "./search-list-catalog";
 import { useEffect, useState } from "react";
 import { readSearchPreferences, restorePreference } from "./search-preferences";
 import { ListPicker } from "./search-list-picker";
+import { ExportCatalog } from "./search-catalog-transfer";
 import { QueryEditor } from "./search-query-editor";
 import { SearchResultCard } from "./search-result-card";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ export function SearchStudio({
           </a>
         )}
       </header>
+      {administrative && <ExportCatalog lists={catalog.lists} />}
       <Card>
         <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
