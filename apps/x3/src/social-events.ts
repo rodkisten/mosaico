@@ -1,3 +1,5 @@
+import { accountId } from "./list-cache";
+
 export type SocialAction =
   | {
       action:
@@ -26,6 +28,10 @@ type ConfirmedAction = SocialAction & {
 const recent = new Map<string, number>();
 const listeners = new Set<(event: ConfirmedAction) => void>();
 
+export function listRevision(owner: string, listId: string) {
+  return localStorage.getItem("x3:list-revision:" + owner + ":" + listId);
+}
+
 export function subscribeSocialActions(
   listener: (event: ConfirmedAction) => void,
 ) {
@@ -43,6 +49,15 @@ export function emitSocialAction(action: SocialAction) {
       : action.action + ":" + action.listId + ":" + action.userId;
   for (const [id, timestamp] of recent) {
     if (now - timestamp > 1500) recent.delete(id);
+  }
+  if ("listId" in action) {
+    const owner = accountId();
+    if (owner) {
+      localStorage.setItem(
+        "x3:list-revision:" + owner + ":" + action.listId,
+        crypto.randomUUID(),
+      );
+    }
   }
   if (recent.has(key)) return;
   recent.set(key, now);
