@@ -7,20 +7,6 @@ on:
       - "**x3**"
       - "**X3**"
       - "!x3-releases"
-    paths:
-      - "apps/x3/src/**"
-      - "apps/x3/tests/**"
-      - "apps/x3/e2e/**"
-      - "apps/x3/release/**"
-      - "apps/x3/build.mjs"
-      - "apps/x3/package.json"
-      - "apps/x3/tsconfig.json"
-      - "src/userscripts/**"
-      - "src/config/**"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "oxfmt.config.mjs"
-      - ".github/workflows/x3.yml"
 
   workflow_dispatch:
 
@@ -47,7 +33,6 @@ jobs:
     env:
       X3_RELEASE_BRANCH: ${{ github.ref_name }}
       X3_RELEASE_COMMIT: ${{ github.sha }}
-      X3_RELEASE_ID: run-${{ github.run_id }}
 
     steps:
       - uses: actions/checkout@v7
@@ -177,6 +162,25 @@ jobs:
           );
           JS
 
+      - name: Resolve release identity
+        if: steps.eligibility.outputs.publish == 'true'
+        run: |
+          node --input-type=module <<'JS'
+          import { createHash } from "node:crypto";
+          import { appendFileSync } from "node:fs";
+
+          const id = createHash("sha256")
+            .update(process.env.X3_RELEASE_BRANCH)
+            .update("\\0")
+            .update(process.env.X3_RELEASE_COMMIT)
+            .digest("hex");
+
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            `X3_RELEASE_ID=commit-${id}\\n`,
+          );
+          JS
+
       - name: Reserve global version
         if: steps.eligibility.outputs.publish == 'true'
         env:
@@ -184,9 +188,8 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          export X3_RELEASE_FLOOR="$(
-            node apps/x3/release/floor.mjs
-          )"
+          X3_RELEASE_FLOOR="$(node apps/x3/release/floor.mjs)"
+          export X3_RELEASE_FLOOR
 
           VERSION="$(
             node apps/x3/release/reserve.mjs
