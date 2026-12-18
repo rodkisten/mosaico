@@ -55,12 +55,18 @@ function reconcile(spaces: boolean) {
       continue;
     }
     const normalize = (value: string) =>
-      value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      value
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
     const language = Object.keys(languages).find((key) =>
       normalize(label).includes(normalize(key)),
     );
     row.setAttribute('data-x3-translation-row', '');
-    button.setAttribute('data-x3-language', language ? languages[language]! : /ingls/i.test(label) ? '🇺🇸 ENG' : '🌐 UND');
+    button.setAttribute(
+      'data-x3-language',
+      language ? languages[language]! : /ingls/i.test(label) ? '🇺🇸 ENG' : '🌐 UND',
+    );
     button.setAttribute('aria-label', action + ' · ' + label);
   }
   for (const element of document.querySelectorAll('[data-x3-space-surface]'))
