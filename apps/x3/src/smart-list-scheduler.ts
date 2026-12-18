@@ -1,3 +1,4 @@
+import { syncSmartListRules } from "./smart-list-rule-sync";
 import { flushSmartListHistory, readSmartListHistory, recordSmartListRun } from "./smart-list-history";
 import { accountId } from "./list-cache";
 import { executeSmartListStep } from "./smart-list-executor";
@@ -28,6 +29,7 @@ export function startSmartListScheduler(
         async (lock) => {
           if (!lock || accountId() !== owner) return;
           await flushSmartListHistory(owner).catch(onError);
+          await syncSmartListRules(owner).catch(onError);
           const abandoned = readSmartListHistory(owner).filter(
             (run) => run.status === "running" && run.id,
           );
