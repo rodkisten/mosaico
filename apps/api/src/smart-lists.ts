@@ -1,5 +1,6 @@
 import type { Hono, MiddlewareHandler } from "hono";
 import { z } from "zod";
+import { registerSmartListLeases } from "./smart-list-leases";
 
 type Bindings = { DB: D1Database; LISTS_API_TOKEN?: string };
 const ownerId = z.string().regex(/^\d{1,30}$/);
@@ -132,6 +133,7 @@ export function registerSmartLists(
   });
 
   registerSmartListHistory(app, authenticate);
+  registerSmartListLeases(app, authenticate);
 }
 
 function registerSmartListHistory(
