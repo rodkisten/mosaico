@@ -1,3 +1,4 @@
+import { observeDom } from './dom-scheduler';
 import { RelayPanel, RelayBadge, installRelayMedia } from './relay-media';
 import { useUpdateStatus, UpdatePanel } from './updates';
 import { installMosaicoAutoSync } from './mosaico-coordinator';
@@ -118,9 +119,7 @@ function App({ initial }: { initial: Settings }) {
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    let frame = 0;
     const run = () => {
-      frame = 0;
       guarded('ads', () => reconcileAds(ads));
       guarded('grok', () => reconcileGrok(grok));
       guarded('navigation', () =>
@@ -132,17 +131,9 @@ function App({ initial }: { initial: Settings }) {
       );
       guarded('discovery', () => hideDiscovery(discovery));
     };
-    const observer = new MutationObserver((records) => {
-      if (records.every(({ target }) => document.getElementById('x3-root')?.contains(target)))
-        return;
-      if (!frame) frame = requestAnimationFrame(run);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const unsubscribe = observeDom(run);
     run();
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
+    return unsubscribe;
   }, [ads, grok, lists, discovery, manager, capture, timeline, copyEnabled, quick, recent]);
   return (
     <>
