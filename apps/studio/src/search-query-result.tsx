@@ -1,3 +1,4 @@
+import { accountTerm } from "./search-account-term";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
 import {
@@ -24,6 +25,7 @@ export function QueryPreview({
       <div className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-3 text-sm">
         {tokens.map((token) => {
           const list = /^(-?)list:(\d+)$/.exec(token.value);
+          const account = accountTerm(token.value);
           const color = token.value.startsWith("-")
             ? "text-rose-400"
             : /^(AND|OR|NOT)$/i.test(token.value)
@@ -46,7 +48,7 @@ export function QueryPreview({
             </span>
           ) : (
             <span key={token.start} className={color}>
-              {token.value}
+              {account ? (account.negative ? "− " : "") + account.label + " @" + account.handle : token.value}
             </span>
           );
         })}

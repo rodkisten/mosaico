@@ -45,6 +45,8 @@ export function normalize(input: string) {
     .join(" ");
 }
 
+import { groupAdjacentAuthors } from "../../../packages/x-query/src/group-authors.js";
+
 function conjuncts(node: Node): Node[] {
   return node.kind === "group" && node.op === "AND" && !node.not
     ? node.children.flatMap(conjuncts)
@@ -119,6 +121,7 @@ export function compileSearch(input: SearchInput) {
     const filters = buildFilters(input, ids, handles);
 
     const content = normalize(query);
+
     // Imported constraints are authored terms, not disposable UI defaults.
     const managed = new Set(filters);
     if (since && until && since >= until)
@@ -135,7 +138,7 @@ export function compileSearch(input: SearchInput) {
     result = [
       ...new Set([
         ...clean(custom),
-        ...clean(content),
+        ...clean(groupAdjacentAuthors(content)),
         ...filters.flatMap((value) =>
           conjuncts(parse(value)).map((node) => serialize(node, "AND")),
         ),

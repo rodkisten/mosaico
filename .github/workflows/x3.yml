@@ -173,22 +173,24 @@ jobs:
       - name: Resolve release identity
         if: steps.eligibility.outputs.publish == 'true'
         run: |
-          node --input-type=module <<'JS'
-          import { createHash } from "node:crypto";
-          import { appendFileSync } from "node:fs";
+          set -Eeuo pipefail
 
-          const id = createHash("sha256")
-            .update(process.env.X3_RELEASE_BRANCH)
-            .update("\\0")
-            .update(process.env.X3_RELEASE_COMMIT)
-            .digest("hex");
+          id="$(node --input-type=module -e '
+            import { createHash } from "node:crypto";
+            const { X3_RELEASE_BRANCH, X3_RELEASE_COMMIT } = process.env;
+            if (!X3_RELEASE_BRANCH || !/^[a-f0-9]{40}$/.test(X3_RELEASE_COMMIT ?? "")) {
+              throw new Error("Invalid release source");
+            }
+            process.stdout.write(createHash("sha256")
+              .update(X3_RELEASE_BRANCH)
+              .update("\0")
+              .update(X3_RELEASE_COMMIT)
+              .digest("hex"));
+          ')"
 
-          appendFileSync(
-            process.env.GITHUB_ENV,
-            `X3_RELEASE_ID=commit-${id}\\n`,
-          );
-          JS
+          [[ "$id" =~ ^[a-f0-9]{64}$ ]]
 
+          printf 'X3_RELEASE_ID=commit-%s\n' "$id" >> "$GITHUB_ENV"
       - name: Reserve global version
         if: steps.eligibility.outputs.publish == 'true'
         env:
