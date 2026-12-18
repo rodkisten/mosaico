@@ -55,7 +55,7 @@ export function SearchStudio({
     until,
   });
   return (
-    <main className="mx-auto max-w-xl space-y-4 px-4 pb-12 pt-6">
+    <main className="mx-auto max-w-xl space-y-4 px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-6">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium text-orange-500">Mosaico · X</p>
