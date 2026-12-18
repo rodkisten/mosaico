@@ -1,3 +1,4 @@
+import { releaseEnvironment } from "./git-transport.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
@@ -49,12 +50,12 @@ const auth = spawnSync(
   { encoding: "utf8" },
 );
 
-const inheritedEnv = { ...process.env };
+const inheritedEnv = releaseEnvironment();
 
 let configCount = Number(inheritedEnv.GIT_CONFIG_COUNT ?? 0);
 
-if (auth.status === 0) {
-  for (const line of auth.stdout.trim().split("\\n")) {
+if (!process.env.GH_TOKEN && auth.status === 0) {
+  for (const line of auth.stdout.trim().split("\n")) {
     const separator = line.indexOf(" ");
 
     if (separator < 1) continue;

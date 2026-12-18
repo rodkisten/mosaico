@@ -1,14 +1,17 @@
-name: 🧩 Mosaico X3
+name: Mosaico X3
 
 on:
   push:
     branches:
       - main
       - "**x3**"
+      - "**X3**"
+      - "!x3-releases"
     paths:
       - "apps/x3/src/**"
       - "apps/x3/tests/**"
       - "apps/x3/e2e/**"
+      - "apps/x3/release/**"
       - "apps/x3/build.mjs"
       - "apps/x3/package.json"
       - "apps/x3/tsconfig.json"
@@ -16,6 +19,7 @@ on:
       - "src/config/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - "oxfmt.config.mjs"
       - ".github/workflows/x3.yml"
 
   workflow_dispatch:
@@ -30,15 +34,31 @@ concurrency:
 
 jobs:
   publish:
+    if: >-
+      github.ref_type == 'branch' &&
+      github.ref_name != 'x3-releases' &&
+      (
+        github.ref_name == 'main' ||
+        contains(github.ref_name, 'x3')
+      )
+
     runs-on: ubuntu-24.04
+
+    env:
+      X3_RELEASE_BRANCH: ${{ github.ref_name }}
+      X3_RELEASE_COMMIT: ${{ github.sha }}
+      X3_RELEASE_ID: run-${{ github.run_id }}
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
-      - name: 📦 Install workspace
+      - name: Install workspace
         uses: rodkisten/github/execute@main
         with:
           node-version: "24"
@@ -46,46 +66,146 @@ jobs:
           install: auto
           script: ":"
 
-      - name: 🎨 Format check
-        run: pnpm exec oxfmt -c oxfmt.config.mjs --check apps/x3/src
+      - name: Format check
+        run: |
+          pnpm exec oxfmt -c oxfmt.config.mjs --check \
+            apps/x3/src \
+            apps/x3/release \
+            apps/x3/tests \
+            apps/x3/e2e \
+            apps/x3/build.mjs
 
-      - name: 🔍 Lint
-        run: pnpm exec oxlint --format github apps/x3/src
+      - name: Lint
+        run: |
+          pnpm exec oxlint --format github \
+            apps/x3/src \
+            apps/x3/release \
+            apps/x3/build.mjs
 
-      - name: 🔷 Typecheck
+      - name: Typecheck
         run: pnpm --filter @mosaico/x3 typecheck
 
-      - name: 🧪 Unit tests
+      - name: Unit tests
         run: pnpm --filter @mosaico/x3 test
 
-      - name: 📦 Build
+      - name: Stable preview
+        env:
+          X3_RELEASE_BRANCH: main
+          X3_LOCAL_PREVIEW: "1"
         run: pnpm --filter @mosaico/x3 build
 
-      - name: 🌐 Install browser
+      - name: Experimental preview
+        env:
+          X3_RELEASE_BRANCH: feat/x3-ci
+          X3_LOCAL_PREVIEW: "1"
+        run: pnpm --filter @mosaico/x3 build
+
+      - name: Install browser
         working-directory: apps/x3
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: 🧪 Browser smoke
+      - name: Multichannel regression
+        working-directory: apps/x3
+        env:
+          X3_TEST_BRANCH: feat/x3-ci
+        run: |
+          node e2e/channels.mjs
+          node e2e/channel-recovery.mjs
+
+      - name: Candidate preview
+        env:
+          X3_LOCAL_PREVIEW: "1"
+        run: pnpm --filter @mosaico/x3 build
+
+      - name: Candidate smoke
+        working-directory: apps/x3
+        env:
+          X3_LOCAL_PREVIEW: "1"
+        run: node e2e/smoke.mjs
+
+      - name: Check publication eligibility
+        id: eligibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+
+          node --input-type=module <<'JS'
+          import { appendFileSync } from "node:fs";
+          import { gitTransport } from "./apps/x3/release/git-transport.mjs";
+
+          const git = gitTransport(process.cwd());
+          const branch = process.env.X3_RELEASE_BRANCH;
+
+          const head = git.run([
+            "ls-remote",
+            "--heads",
+            "origin",
+            `refs/heads/${branch}`,
+          ]).split(/\s+/)[0];
+
+          if (head !== process.env.X3_RELEASE_COMMIT) {
+            throw new Error("Source branch is no longer current");
+          }
+
+          let eligible = branch === "main";
+
+          if (!eligible) {
+            git.run([
+              "fetch",
+              "--no-tags",
+              "origin",
+              "refs/heads/x3-releases",
+            ]);
+
+            const registry = JSON.parse(
+              git.run(["show", "FETCH_HEAD:registry.json"]),
+            );
+
+            eligible = Boolean(registry.channels?.stable);
+          }
+
+          appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `publish=${eligible}\n`,
+          );
+
+          console.log(
+            eligible
+              ? "Publication eligible"
+              : "Validation only: awaiting multichannel Stable",
+          );
+          JS
+
+      - name: Reserve global version
+        if: steps.eligibility.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+
+          export X3_RELEASE_FLOOR="$(
+            node apps/x3/release/floor.mjs
+          )"
+
+          VERSION="$(
+            node apps/x3/release/reserve.mjs
+          )"
+
+          echo "X3_RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Reserved version: $VERSION"
+
+      - name: Build immutable release
+        if: steps.eligibility.outputs.publish == 'true'
+        run: pnpm --filter @mosaico/x3 build
+
+      - name: Release smoke
+        if: steps.eligibility.outputs.publish == 'true'
         working-directory: apps/x3
         run: node e2e/smoke.mjs
 
-      - name: 🔑 Configure identity
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: 🚀 Publish bundle
-        run: |
-          git add apps/x3/x3.user.js
-          git add apps/x3/x3.meta.js
-
-          git diff --cached --quiet && exit 0
-
-          git commit -m 'chore(x3): publish userscript [skip ci]'
-
-          git fetch origin "${GITHUB_REF_NAME}"
-
-          test "$(git rev-parse HEAD^)" = \
-            "$(git rev-parse FETCH_HEAD)"
-
-          git push origin HEAD:"${GITHUB_REF_NAME}"
+      - name: Publish atomic release
+        if: steps.eligibility.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/x3/release/publish.mjs
