@@ -1,3 +1,4 @@
+import { RelayHttpError, parseRetryAfter, relayRetryAt } from "./relay-retry";
 import {
   withRelayLock,
   relayIdentity,
@@ -30,6 +31,7 @@ declare function GM_xmlhttpRequest(options: {
     status: number;
     responseText: string;
     finalUrl?: string;
+    responseHeaders?: string;
   }) => void;
   onerror: () => void;
   ontimeout: () => void;
@@ -208,26 +210,35 @@ function request(
         try {
           if (res.finalUrl && res.finalUrl !== url)
             throw Error("Redirecionamento inesperado");
+          const retryAfter = parseRetryAfter(res.responseHeaders);
+
           let value;
+
           try {
             value = JSON.parse(res.responseText);
           } catch {
-            throw Error(
+            throw new RelayHttpError(
               "HTTP " +
                 res.status +
-                " · Resposta não JSON. Confira o endpoint ou proxy.",
+                " Resposta não JSON. Confira o endpoint ou proxy.",
+              res.status,
+              retryAfter,
             );
           }
-          if (res.status < 200 || res.status >= 300 || value.ok === false) {
-            throw Error(
+
+          if (res.status < 200 || res.status >= 300 || value?.ok === false) {
+            throw new RelayHttpError(
               "HTTP " +
                 res.status +
-                " · " +
+                " " +
                 explain(res.status) +
                 " " +
                 detail(value, config.token),
+              res.status,
+              retryAfter,
             );
           }
+
           resolve(value);
         } catch (error) {
           reject(error);
@@ -462,6 +473,8 @@ async function drainOne(account: string) {
       debug("relay", "ok", row.action, row.url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      const retryAt = relayRetryAt(error, row.attempts);
+
       await mutateQueue(account, (rows) =>
         rows.map((item) =>
           item.id === row.id && !item.sentAt
@@ -469,19 +482,13 @@ async function drainOne(account: string) {
                 ...item,
                 error: message,
                 attempts: item.attempts + 1,
-                nextAt:
-                  Date.now() +
-                  Math.min(900000, 5000 * 2 ** Math.min(item.attempts, 8)) +
-                  Math.random() * 3000,
+                nextAt: retryAt,
               }
             : item,
         ),
       );
       status.set(account, "Entrega adiada · " + message);
-      deferRelay(
-        account,
-        Date.now() + Math.min(900000, 5000 * 2 ** Math.min(row.attempts, 8)),
-      );
+      deferRelay(account, retryAt);
 
       debug("relay", "error", row.action, message);
     }
