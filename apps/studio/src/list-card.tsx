@@ -49,7 +49,9 @@ export function ListCard({
         )}
       </span>
       <span className="w-full min-w-0">
-        <span className="block truncate font-semibold text-white">{list.name}</span>
+        <span className="block truncate font-semibold text-white">
+          {list.name}
+        </span>
         <span className="block text-xs text-white/75">
           {list.member_count} membros
         </span>

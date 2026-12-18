@@ -154,7 +154,9 @@ export function ListManager({ query }: { query: string }) {
         </Button>
       </div>
       <details className="rounded-xl border border-white/10 p-3">
-        <summary className="cursor-pointer text-sm font-medium">Sincronização</summary>
+        <summary className="cursor-pointer text-sm font-medium">
+          Sincronização
+        </summary>
         <SyncPanel refreshes={refreshes} operations={operations} />
       </details>
       <p role="status" className="text-sm text-zinc-400">
