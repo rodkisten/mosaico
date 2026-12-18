@@ -83,7 +83,7 @@ export function registerSmartLists(
     )
       return c.json({ error: "RULE_CONFLICT" }, 409);
     const result = await c.env.DB.prepare(
-      "INSERT INTO smart_list_rules(owner_id,id,target_id,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?) ON CONFLICT(owner_id,id) DO UPDATE SET target_id=excluded.target_id,payload=excluded.payload,revision=smart_list_rules.revision+1,updated_at=excluded.updated_at WHERE smart_list_rules.revision=? AND json_extract(smart_list_rules.payload,'$.deleted') IS NOT 1 RETURNING revision",
+      "INSERT INTO smart_list_rules(owner_id,id,target_id,payload,revision,updated_at) SELECT ?,?,?,?,1,? WHERE (?=0 OR EXISTS(SELECT 1 FROM smart_list_rules WHERE owner_id=? AND id=?)) AND NOT EXISTS(SELECT 1 FROM smart_list_rules AS other WHERE other.owner_id=? AND other.id<>? AND json_extract(other.payload,'$.deleted') IS NOT 1 AND (other.target_id=? OR other.target_id IN (SELECT value FROM json_each(?)) OR ? IN (SELECT value FROM json_each(other.payload,'$.sourceIds')))) ON CONFLICT(owner_id,id) DO UPDATE SET target_id=excluded.target_id,payload=excluded.payload,revision=smart_list_rules.revision+1,updated_at=excluded.updated_at WHERE smart_list_rules.revision=? AND json_extract(smart_list_rules.payload,'$.deleted') IS NOT 1 RETURNING revision",
     )
       .bind(
         owner.data,
@@ -94,6 +94,11 @@ export function registerSmartLists(
         revision,
         owner.data,
         rule.id,
+        owner.data,
+        rule.id,
+        rule.targetId,
+        JSON.stringify(rule.sourceIds),
+        rule.targetId,
         revision,
       )
       .first<{ revision: number }>();
