@@ -150,7 +150,7 @@ export function QuickAddPortals({
         }
       if (changed) setSlots([...hosts.values()]);
     };
-    const unsubscribe = observeDom(reconcile);
+    const unsubscribe = observeDom(reconcile, false, 'article,[role="article"],[data-testid="UserCell"],[data-who-to-follow],a[href$="/following"],header,main button');
     reconcile();
     return () => {
       unsubscribe();
