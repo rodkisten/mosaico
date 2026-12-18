@@ -2,11 +2,19 @@ import { mountView } from "../ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "../../../config/runtime.js";
 import ListNotebookSVGIcon from "../../../assets/icons/list-notebook.svg?component";
 import { applyComponentStyle } from "../../../core/css.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, COMPOSITE_SELECTORS } from "../../../selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+  COMPOSITE_SELECTORS,
+} from "../../../selectors.js";
 
 export function studioListIndex(Studio) {
-  const profile = document.querySelector(NATIVE_X_SELECTORS.currentAccountLinks);
-  const fromLink = profile?.getAttribute("href")?.match(/^\/([\w]{1,15})\/?$/)?.[1];
+  const profile = document.querySelector(
+    NATIVE_X_SELECTORS.currentAccountLinks,
+  );
+  const fromLink = profile
+    ?.getAttribute("href")
+    ?.match(/^\/([\w]{1,15})\/?$/)?.[1];
   const label = Studio.state.deck?.accountLabel?.replace(/^@/, "");
   const user = fromLink || (/^[\w]{1,15}$/.test(label || "") ? label : "");
   return user ? "/" + user + "/lists" : "/i/lists";
@@ -41,8 +49,14 @@ export function createListAccess(Studio, navigateSearch) {
       return;
     }
     await service.refresh();
-    const choices = service.all().map((list) => ({ value: list.id, label: service.displayName(list) }));
-    const saved = Studio.config.listAccess || { media: "video", reposts: false, lastId: "" };
+    const choices = service
+      .all()
+      .map((list) => ({ value: list.id, label: service.displayName(list) }));
+    const saved = Studio.config.listAccess || {
+      media: "video",
+      reposts: false,
+      lastId: "",
+    };
     const handle = Studio.menu.open({
       id: "rodx-list-navigation",
       title: "Listas",
@@ -58,7 +72,9 @@ export function createListAccess(Studio, navigateSearch) {
           name: "list",
           label: "Lista",
           searchable: true,
-          value: choices.some((x) => x.value === saved.lastId) ? saved.lastId : choices[0]?.value || "",
+          value: choices.some((x) => x.value === saved.lastId)
+            ? saved.lastId
+            : choices[0]?.value || "",
           options: choices,
         },
         {
@@ -71,7 +87,12 @@ export function createListAccess(Studio, navigateSearch) {
             { value: "media", label: "Fotos e vídeos" },
           ],
         },
-        { type: "switch", name: "reposts", label: "Incluir reposts", value: saved.reposts === true },
+        {
+          type: "switch",
+          name: "reposts",
+          label: "Incluir reposts",
+          value: saved.reposts === true,
+        },
       ],
       actions: [
         {
@@ -81,7 +102,9 @@ export function createListAccess(Studio, navigateSearch) {
           handler: async (ctx) => {
             const id = String(ctx.values.list || "");
             if (!/^\d{1,30}$/.test(id)) {
-              throw Error("Escolha uma lista. Se estiver vazio, abra Listas do X para sincronizar.");
+              throw Error(
+                "Escolha uma lista. Se estiver vazio, abra Listas do X para sincronizar.",
+              );
             }
             const media = ctx.values.media === "media" ? "media" : "video",
               reposts = ctx.values.reposts === true;
@@ -91,16 +114,30 @@ export function createListAccess(Studio, navigateSearch) {
             // Publish before SPA navigation so its first response receives the selected filter.
             const config = { route: "/search", query, media, reposts };
             try {
-              const routes = JSON.parse(sessionStorage.getItem("rodx:feed:routes") || "{}");
+              const routes = JSON.parse(
+                sessionStorage.getItem("rodx:feed:routes") || "{}",
+              );
               routes["/search"] = config;
-              sessionStorage.setItem("rodx:feed:routes", JSON.stringify(routes));
+              sessionStorage.setItem(
+                "rodx:feed:routes",
+                JSON.stringify(routes),
+              );
             } catch {}
-            document.documentElement.setAttribute("data-rodx-feed-config", JSON.stringify(config));
+            document.documentElement.setAttribute(
+              "data-rodx-feed-config",
+              JSON.stringify(config),
+            );
             handle.close();
             await navigateSearch(query);
           },
         },
-        { id: "native", label: "Abrir Listas do X", validate: false, close: true, handler: nativeLists },
+        {
+          id: "native",
+          label: "Abrir Listas do X",
+          validate: false,
+          close: true,
+          handler: nativeLists,
+        },
         {
           id: "manage",
           label: "Gerenciar listas e membros",
@@ -125,14 +162,19 @@ export function createListAccess(Studio, navigateSearch) {
         </>
       ));
       footerButton.title = "Listas";
-      footerButton.setAttribute("aria-label", "Listas: escolher lista ou abrir Listas do X");
+      footerButton.setAttribute(
+        "aria-label",
+        "Listas: escolher lista ou abrir Listas do X",
+      );
       footerButton.onclick = (event) => {
         event.preventDefault();
         event.stopPropagation();
         void open().catch((error) => console.warn("[RodX] Listas:", error));
       };
     }
-    const home = document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.homeTabLink);
+    const home = document.querySelector<HTMLElement>(
+      NATIVE_X_SELECTORS.homeTabLink,
+    );
     let row = home?.parentElement;
     while (
       row &&
@@ -158,7 +200,8 @@ export function createListAccess(Studio, navigateSearch) {
     const match = location.pathname.match(
       /^\/([A-Za-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/,
     );
-    const handle = match && !reserved.has(match[1].toLowerCase()) ? match[1] : "";
+    const handle =
+      match && !reserved.has(match[1].toLowerCase()) ? match[1] : "";
     if (!handle) {
       profileHost?.remove();
       return;
@@ -166,7 +209,9 @@ export function createListAccess(Studio, navigateSearch) {
     const main =
       document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primaryColumn) ||
       document.querySelector<HTMLElement>(DOM_SELECTORS.mainElement);
-    const identity = main?.querySelector(COMPOSITE_SELECTORS.profileIdentityOrUserName);
+    const identity = main?.querySelector(
+      COMPOSITE_SELECTORS.profileIdentityOrUserName,
+    );
     if (!identity || identity.closest(DOM_SELECTORS.articles)) {
       return;
     }
@@ -189,7 +234,10 @@ export function createListAccess(Studio, navigateSearch) {
       profileHost.append(button);
     }
     profileHost.dataset.handle = handle;
-    if (!profileHost.isConnected || profileHost.parentElement !== identity.parentElement) {
+    if (
+      !profileHost.isConnected ||
+      profileHost.parentElement !== identity.parentElement
+    ) {
       identity.after(profileHost);
     }
   }

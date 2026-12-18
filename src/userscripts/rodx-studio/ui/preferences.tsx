@@ -3,7 +3,10 @@ import { createDefaults } from "@/config/defaults.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { blankDraft, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import {
+  blankDraft,
+  renderRoot,
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 export function buildStudioPreferences(Studio, deck) {
@@ -85,7 +88,9 @@ export function buildStudioPreferences(Studio, deck) {
     const visual = state.visual;
     const fields = Object.entries(visual)
       .filter(
-        ([key, value]) => key !== "feedFilters" && ["boolean", "number", "string"].includes(typeof value),
+        ([key, value]) =>
+          key !== "feedFilters" &&
+          ["boolean", "number", "string"].includes(typeof value),
       )
       .map(([key, value]) =>
         key === "playerMode"
@@ -173,7 +178,8 @@ export function buildStudioPreferences(Studio, deck) {
     return Studio.menu.open({
       id: "rodx-preferences",
       title: "RodX · Preferências",
-      description: "RodMenu · configurações centralizadas. Os filtros atuam nas próximas respostas do X.",
+      description:
+        "RodMenu · configurações centralizadas. Os filtros atuam nas próximas respostas do X.",
       presentation: "bottom-sheet",
       size: "lg",
       store: {
@@ -184,14 +190,24 @@ export function buildStudioPreferences(Studio, deck) {
           id: "feed",
           label: "Feeds",
           fields: [
-            select("globalMedia", "Mídia padrão de todos os feeds", defaults.media, options),
-            field("globalReposts", "Incluir reposts por padrão", defaults.reposts),
+            select(
+              "globalMedia",
+              "Mídia padrão de todos os feeds",
+              defaults.media,
+              options,
+            ),
+            field(
+              "globalReposts",
+              "Incluir reposts por padrão",
+              defaults.reposts,
+            ),
             {
               type: "custom",
               name: "feedNote",
               render() {
                 const p = document.createElement("p");
-                p.textContent = "As escolhas específicas de cada feed prevalecem sobre o padrão global.";
+                p.textContent =
+                  "As escolhas específicas de cada feed prevalecem sobre o padrão global.";
                 return p;
               },
             },
@@ -209,9 +225,21 @@ export function buildStudioPreferences(Studio, deck) {
             ...Object.entries(moduleLabels).map(([key, label]) =>
               field("m_" + key, label, Studio.config.modules[key] !== false),
             ),
-            field("budgetMs", "Orçamento do agendador (ms)", Studio.config.budgetMs),
-            field("scanDelayMs", "Agrupar mudanças (ms)", Studio.config.scanDelayMs),
-            field("homeListLimit", "Máximo de listas no dock", Studio.config.homeListLimit),
+            field(
+              "budgetMs",
+              "Orçamento do agendador (ms)",
+              Studio.config.budgetMs,
+            ),
+            field(
+              "scanDelayMs",
+              "Agrupar mudanças (ms)",
+              Studio.config.scanDelayMs,
+            ),
+            field(
+              "homeListLimit",
+              "Máximo de listas no dock",
+              Studio.config.homeListLimit,
+            ),
           ],
         },
         {
@@ -253,8 +281,14 @@ export function buildStudioPreferences(Studio, deck) {
             Studio.configure({
               modules,
               budgetMs: Math.max(3, Math.min(12, Number(values.budgetMs) || 7)),
-              scanDelayMs: Math.max(60, Math.min(500, Number(values.scanDelayMs) || 110)),
-              homeListLimit: Math.max(0, Math.min(50, Number(values.homeListLimit) || 0)),
+              scanDelayMs: Math.max(
+                60,
+                Math.min(500, Number(values.scanDelayMs) || 110),
+              ),
+              homeListLimit: Math.max(
+                0,
+                Math.min(50, Number(values.homeListLimit) || 0),
+              ),
               feedDefaults: {
                 media: values.globalMedia,
                 reposts: values.globalReposts,
@@ -266,7 +300,9 @@ export function buildStudioPreferences(Studio, deck) {
             await deck.saveState();
             deck.publish();
             Studio.invalidate("state");
-            deck.toast("Preferências salvas. Mudanças de módulos exigem recarregar.");
+            deck.toast(
+              "Preferências salvas. Mudanças de módulos exigem recarregar.",
+            );
           },
         },
         {
@@ -299,7 +335,8 @@ export function buildStudioPreferences(Studio, deck) {
     Studio.menu.open({
       id: "rodx-feed-options",
       title: "Filtros deste feed",
-      description: "Filtragem na resposta de rede. Recarregue para aplicar também aos posts já carregados.",
+      description:
+        "Filtragem na resposta de rede. Recarregue para aplicar também aos posts já carregados.",
       store: {
         persist: false,
       },

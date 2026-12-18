@@ -12,12 +12,19 @@ export function initializeDeckSocialAppLinks() {
     function identify(raw) {
       try {
         const url = new URL(raw);
-        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+        if (
+          !["https:", "http:"].includes(url.protocol) ||
+          url.username ||
+          url.password
+        ) {
           return null;
         }
         const host = url.hostname.toLowerCase();
         const path = url.pathname;
-        if (["t.me", "telegram.me", "telegram.dog"].includes(host) && path.length > 1) {
+        if (
+          ["t.me", "telegram.me", "telegram.dog"].includes(host) &&
+          path.length > 1
+        ) {
           return {
             name: "telegram",
             url: "https://t.me" + path + url.search + url.hash,
@@ -25,7 +32,8 @@ export function initializeDeckSocialAppLinks() {
         }
         if (
           (host === "chat.whatsapp.com" && path.length > 1) ||
-          (["whatsapp.com", "www.whatsapp.com"].includes(host) && /^\/channel\/[\w-]+/i.test(path))
+          (["whatsapp.com", "www.whatsapp.com"].includes(host) &&
+            /^\/channel\/[\w-]+/i.test(path))
         ) {
           return {
             name: "whatsapp",
@@ -60,7 +68,10 @@ export function initializeDeckSocialAppLinks() {
       if (!app) {
         return;
       }
-      if (anchor.dataset.rodxApp !== app.name || !anchor.querySelector(RODX_SELECTORS.appLinkIcon)) {
+      if (
+        anchor.dataset.rodxApp !== app.name ||
+        !anchor.querySelector(RODX_SELECTORS.appLinkIcon)
+      ) {
         anchor.querySelector(RODX_SELECTORS.appLinkIcon)?.remove();
         const icon = document.createElement("span");
         icon.className = "rodx-app-icon";
@@ -89,7 +100,11 @@ export function initializeDeckSocialAppLinks() {
         }[app.name];
       // These official HTTPS addresses are registered as universal links by
       // their respective apps. On devices without the app they remain usable.
-      if (!/^(?:t\.co|www\.t\.co)$/i.test(new URL(anchor.href, "https://x.com").hostname)) {
+      if (
+        !/^(?:t\.co|www\.t\.co)$/i.test(
+          new URL(anchor.href, "https://x.com").hostname,
+        )
+      ) {
         anchor.href = app.url;
       }
       anchor.target = "_self";
@@ -104,7 +119,9 @@ export function initializeDeckSocialAppLinks() {
       }
       ensureStyle();
       let inspected = 0;
-      for (const anchor of document.querySelectorAll<HTMLElement>(COMPOSITE_SELECTORS.tweetSocialLinks)) {
+      for (const anchor of document.querySelectorAll<HTMLElement>(
+        COMPOSITE_SELECTORS.tweetSocialLinks,
+      )) {
         if (++inspected > 320) {
           break;
         }
@@ -115,12 +132,17 @@ export function initializeDeckSocialAppLinks() {
         );
         if (
           !app &&
-          /(?:^|\.)t\.co$/i.test(new URL((anchor as HTMLAnchorElement).href, "https://x.com").hostname)
+          /(?:^|\.)t\.co$/i.test(
+            new URL((anchor as HTMLAnchorElement).href, "https://x.com")
+              .hostname,
+          )
         ) {
           // A visibly shortened link is not enough to construct an app URL.
           // Still provide the brand hint, while waiting for DirectLinks to resolve it.
           const visible = (anchor.textContent || "").trim();
-          app = identify(/^https?:\/\//.test(visible) ? visible : "https://" + visible);
+          app = identify(
+            /^https?:\/\//.test(visible) ? visible : "https://" + visible,
+          );
         }
         if (app) {
           decorate(anchor, app);

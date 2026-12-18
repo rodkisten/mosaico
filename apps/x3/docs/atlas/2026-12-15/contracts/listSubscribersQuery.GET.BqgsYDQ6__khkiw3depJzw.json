@@ -32,10 +32,7 @@
       "User",
       "TimelineTimelineCursor"
     ],
-    "cursor_type": [
-      "Bottom",
-      "Top"
-    ]
+    "cursor_type": ["Bottom", "Top"]
   },
   "contracts": [
     {
@@ -151,9 +148,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ]
@@ -401,9 +396,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -501,9 +494,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }

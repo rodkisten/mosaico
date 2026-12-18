@@ -19,9 +19,7 @@
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "User"
-    ]
+    "__typename": ["User"]
   },
   "contracts": [
     {

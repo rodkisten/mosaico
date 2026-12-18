@@ -12,12 +12,20 @@ export function createNetworkInspector() {
     maxBytes: 12_000_000,
     ttlMs: 30 * 60000,
     bodyLimit: 1_500_000,
-    ...((Studio.config.networkInspector as Record<string, number> | undefined) || {}),
+    ...((Studio.config.networkInspector as
+      | Record<string, number>
+      | undefined) || {}),
   };
   const configureCapture = () => {
     Studio.configure({ networkInspector: { ...settings } });
-    document.documentElement?.setAttribute("data-rodx-inspect-body-limit", String(settings.bodyLimit));
-    document.documentElement?.setAttribute("data-rodx-inspect-paused", String(!state.capture));
+    document.documentElement?.setAttribute(
+      "data-rodx-inspect-body-limit",
+      String(settings.bodyLimit),
+    );
+    document.documentElement?.setAttribute(
+      "data-rodx-inspect-paused",
+      String(!state.capture),
+    );
   };
   const selected = new Set<any>();
   const state = {
@@ -65,10 +73,15 @@ export function createNetworkInspector() {
       return value.map((x) => redact(x));
     }
     if (value && typeof value === "object") {
-      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k)]));
+      return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [k, redact(v, k)]),
+      );
     }
     if (typeof value === "string") {
-      return secretPatterns.reduce((raw, re) => raw.replace(re, "$1[REDACTED]"), value);
+      return secretPatterns.reduce(
+        (raw, re) => raw.replace(re, "$1[REDACTED]"),
+        value,
+      );
     }
     return value;
   }
@@ -153,7 +166,11 @@ export function createNetworkInspector() {
           }
           try {
             const url = new URL(event.url);
-            return url.searchParams.get("operationName") || url.pathname.split("/").pop() || "GraphQL";
+            return (
+              url.searchParams.get("operationName") ||
+              url.pathname.split("/").pop() ||
+              "GraphQL"
+            );
           } catch {
             return "GraphQL";
           }
@@ -173,7 +190,13 @@ export function createNetworkInspector() {
       state.bytes += newBytes - old._size;
       old._size = newBytes;
     } else {
-      const record = { ...event, id, operation: "GraphQL", at: Date.now(), _size: 0 };
+      const record = {
+        ...event,
+        id,
+        operation: "GraphQL",
+        at: Date.now(),
+        _size: 0,
+      };
       record._size = bytes(record);
       records.set(id, record);
       order.push(id);
@@ -210,17 +233,35 @@ export function createNetworkInspector() {
         {"\n        "}
         <label>
           {"Requests "}
-          <input type={"number"} data-rx-retain={"maxItems"} min={"20"} max={"1000"} value={"180"} />
+          <input
+            type={"number"}
+            data-rx-retain={"maxItems"}
+            min={"20"}
+            max={"1000"}
+            value={"180"}
+          />
         </label>
         {"\n        "}
         <label>
           {"Memória (MiB) "}
-          <input type={"number"} data-rx-retain={"maxBytes"} min={"2"} max={"60"} value={"12"} />
+          <input
+            type={"number"}
+            data-rx-retain={"maxBytes"}
+            min={"2"}
+            max={"60"}
+            value={"12"}
+          />
         </label>
         {"\n        "}
         <label>
           {"TTL (min) "}
-          <input type={"number"} data-rx-retain={"ttlMs"} min={"1"} max={"120"} value={"30"} />
+          <input
+            type={"number"}
+            data-rx-retain={"ttlMs"}
+            min={"1"}
+            max={"120"}
+            value={"30"}
+          />
         </label>
         {"\n        "}
         <label>
@@ -306,7 +347,9 @@ export function createNetworkInspector() {
     $(RODX_SELECTORS.inspectorStats).textContent =
       `${order.length} registros · ${(state.bytes / 1048576).toFixed(1)} MiB · ` +
       `${state.countDropped} descartados por limite/TTL · ${state.capture ? "capturando" : "pausado"}`;
-    $(RODX_SELECTORS.inspectorPause).textContent = state.capture ? "Pausar" : "Retomar";
+    $(RODX_SELECTORS.inspectorPause).textContent = state.capture
+      ? "Pausar"
+      : "Retomar";
     const box = $(RODX_SELECTORS.inspectorRequestList);
     const previousScroll = box.scrollTop;
     mountView(
@@ -324,7 +367,10 @@ export function createNetworkInspector() {
                 aria-label={["Selecionar registro ", item.id].join("")}
               />
               {"\n          "}
-              <button data-rx-open={item.id} className={state.active === item.id ? "rx-current" : ""}>
+              <button
+                data-rx-open={item.id}
+                className={state.active === item.id ? "rx-current" : ""}
+              >
                 {"\n            "}
                 <strong>
                   {item.method || "GET"} {item.operation}
@@ -345,7 +391,9 @@ export function createNetworkInspector() {
                 <span className={"rx-small"}>
                   {new Date(item.at).toLocaleTimeString("pt-BR")}
                   {" ·\n              "}
-                  {item.durationMs != null ? item.durationMs + " ms" : "pendente"}
+                  {item.durationMs != null
+                    ? item.durationMs + " ms"
+                    : "pendente"}
                 </span>
                 {"\n          "}
               </button>
@@ -355,7 +403,9 @@ export function createNetworkInspector() {
           </>
         )) || (
           <>
-            <p className={"rx-warning"}>{"Nenhum request corresponde ao filtro."}</p>
+            <p className={"rx-warning"}>
+              {"Nenhum request corresponde ao filtro."}
+            </p>
           </>
         ),
     );
@@ -383,7 +433,9 @@ export function createNetworkInspector() {
         })(),
       });
     }
-    return state.filtered && item.filteredBody != null ? item.filteredBody : item.originalBody || "";
+    return state.filtered && item.filteredBody != null
+      ? item.filteredBody
+      : item.originalBody || "";
   }
   function makeTreeNode(label, value, path, depth = 0) {
     const object = value && typeof value === "object";
@@ -415,7 +467,9 @@ export function createNetworkInspector() {
           fragment.append(child);
         }
         offset += 70;
-        wrap.querySelector<HTMLElement>(RODX_SELECTORS.inspectorPages)?.remove();
+        wrap
+          .querySelector<HTMLElement>(RODX_SELECTORS.inspectorPages)
+          ?.remove();
         wrap.append(fragment);
         if (offset < keys.length) {
           const more = document.createElement("button");
@@ -434,7 +488,8 @@ export function createNetworkInspector() {
     const item = records.get(state.active);
     const target = $(RODX_SELECTORS.inspectorDetail);
     if (!item) {
-      target.textContent = "Selecione um request para inspecionar Headers, Payload e Response.";
+      target.textContent =
+        "Selecione um request para inspecionar Headers, Payload e Response.";
       return;
     }
     const raw = textValue(item);
@@ -452,7 +507,10 @@ export function createNetworkInspector() {
           {"\n          "}
           <button data-rx={"copy"}>{"Copiar"}</button>
           {"\n          "}
-          <button data-rx={"reveal"} aria-pressed={state.reveal ? "true" : "false"}>
+          <button
+            data-rx={"reveal"}
+            aria-pressed={state.reveal ? "true" : "false"}
+          >
             {"\n            "}
             {state.reveal ? "Mascarar dados" : "Revelar localmente"}
             {"\n          "}
@@ -466,7 +524,10 @@ export function createNetworkInspector() {
           {["Headers", "Payload", "Response"].map((name) => (
             <>
               {"\n          "}
-              <button data-rx-tab={name} aria-pressed={name === state.tab ? "true" : "false"}>
+              <button
+                data-rx-tab={name}
+                aria-pressed={name === state.tab ? "true" : "false"}
+              >
                 {name}
               </button>
               {"\n        "}
@@ -479,11 +540,17 @@ export function createNetworkInspector() {
             {"\n          "}
             <div className={"rx-row"}>
               {"\n            "}
-              <button data-rx={"original"} aria-pressed={!state.filtered ? "true" : "false"}>
+              <button
+                data-rx={"original"}
+                aria-pressed={!state.filtered ? "true" : "false"}
+              >
                 {"Original"}
               </button>
               {"\n            "}
-              <button data-rx={"filtered"} aria-pressed={state.filtered ? "true" : "false"}>
+              <button
+                data-rx={"filtered"}
+                aria-pressed={state.filtered ? "true" : "false"}
+              >
                 {"Filtrada entregue ao X"}
               </button>
               {"\n          "}
@@ -504,7 +571,11 @@ export function createNetworkInspector() {
             {"Texto"}
           </button>
           {"\n          "}
-          <input type={"search"} data-rx={"body-find"} placeholder={"Buscar no conteúdo"} />
+          <input
+            type={"search"}
+            data-rx={"body-find"}
+            placeholder={"Buscar no conteúdo"}
+          />
           {"\n          "}
           <button data-rx={"path"}>{"Expandir caminho"}</button>
           {"\n        "}
@@ -513,7 +584,9 @@ export function createNetworkInspector() {
         <div className={"rx-warning"}>
           {note || ""}
           {"\n          "}
-          {item.originalRetained === false ? " · Corpo completo não retido" : ""}
+          {item.originalRetained === false
+            ? " · Corpo completo não retido"
+            : ""}
           {"\n        "}
         </div>
         {"\n        "}
@@ -524,7 +597,9 @@ export function createNetworkInspector() {
     const body = $(RODX_SELECTORS.inspectorBody);
     if (state.raw) {
       const pre = document.createElement("pre");
-      pre.textContent = state.reveal ? String(raw) : String(redact(String(raw)));
+      pre.textContent = state.reveal
+        ? String(raw)
+        : String(redact(String(raw)));
       body.append(pre);
     } else {
       try {
@@ -543,7 +618,11 @@ export function createNetworkInspector() {
     }
   }
   function exportSelection() {
-    const ids = selected.size ? [...selected] : state.active ? [state.active] : [];
+    const ids = selected.size
+      ? [...selected]
+      : state.active
+        ? [state.active]
+        : [];
     const rows = ids
       .map((id) => records.get(id))
       .filter(Boolean)
@@ -563,7 +642,13 @@ export function createNetworkInspector() {
       return;
     }
     const blob = new Blob(
-      [JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), rows }, null, 2)],
+      [
+        JSON.stringify(
+          { version: 1, exportedAt: new Date().toISOString(), rows },
+          null,
+          2,
+        ),
+      ],
       {
         type: "application/json",
       },
@@ -586,19 +671,31 @@ export function createNetworkInspector() {
       state.visible = 75;
       renderRows();
     }
-    if ((event.target as HTMLElement).matches(RODX_SELECTORS.inspectorBodySearch)) {
-      const text = (event.target as HTMLInputElement).value.trim().toLocaleLowerCase("pt-BR");
-      for (const node of root.querySelectorAll<HTMLElement>(RODX_SELECTORS.inspectorTreeRows)) {
+    if (
+      (event.target as HTMLElement).matches(RODX_SELECTORS.inspectorBodySearch)
+    ) {
+      const text = (event.target as HTMLInputElement).value
+        .trim()
+        .toLocaleLowerCase("pt-BR");
+      for (const node of root.querySelectorAll<HTMLElement>(
+        RODX_SELECTORS.inspectorTreeRows,
+      )) {
         node.style.setProperty(
           "background",
-          text && node.textContent.toLocaleLowerCase("pt-BR").includes(text) ? "#faca3766" : "",
+          text && node.textContent.toLocaleLowerCase("pt-BR").includes(text)
+            ? "#faca3766"
+            : "",
           "important",
         );
       }
     }
   });
   root.addEventListener("change", (event) => {
-    if ((event.target as HTMLElement).matches(RODX_SELECTORS.inspectorRetentionFields)) {
+    if (
+      (event.target as HTMLElement).matches(
+        RODX_SELECTORS.inspectorRetentionFields,
+      )
+    ) {
       const field = (event.target as HTMLElement).dataset.rxRetain;
       const limits = {
         maxItems: [20, 1000, 1],
@@ -609,7 +706,10 @@ export function createNetworkInspector() {
       const [min, max, scale] = limits[field];
       const value = Math.min(
         max,
-        Math.max(min, Math.round(Number((event.target as HTMLInputElement).value) || min)),
+        Math.max(
+          min,
+          Math.round(Number((event.target as HTMLInputElement).value) || min),
+        ),
       );
       (event.target as HTMLInputElement).value = String(value);
       settings[field] = value * scale;
@@ -622,7 +722,9 @@ export function createNetworkInspector() {
       state.status = (event.target as HTMLInputElement).value;
       renderRows();
     }
-    if ((event.target as HTMLElement).matches(RODX_SELECTORS.inspectorSelection)) {
+    if (
+      (event.target as HTMLElement).matches(RODX_SELECTORS.inspectorSelection)
+    ) {
       if ((event.target as HTMLInputElement).checked) {
         selected.add((event.target as HTMLElement).dataset.rxSelect);
       } else {
@@ -631,7 +733,9 @@ export function createNetworkInspector() {
     }
   });
   root.addEventListener("click", async (event) => {
-    const open = (event.target as HTMLElement).closest(RODX_SELECTORS.inspectorOpenActions);
+    const open = (event.target as HTMLElement).closest(
+      RODX_SELECTORS.inspectorOpenActions,
+    );
     if (open) {
       state.active = (open as HTMLElement).dataset.rxOpen;
       state.reveal = false;
@@ -640,15 +744,20 @@ export function createNetworkInspector() {
       renderDetail();
       return;
     }
-    const tab = (event.target as HTMLElement).closest(RODX_SELECTORS.inspectorTabs);
+    const tab = (event.target as HTMLElement).closest(
+      RODX_SELECTORS.inspectorTabs,
+    );
     if (tab) {
       state.tab = (tab as HTMLElement).dataset.rxTab;
       state.raw = false;
       renderDetail();
       return;
     }
-    const action = ((event.target as HTMLElement).closest(RODX_SELECTORS.inspectorControls) as HTMLElement)
-      ?.dataset.rx;
+    const action = (
+      (event.target as HTMLElement).closest(
+        RODX_SELECTORS.inspectorControls,
+      ) as HTMLElement
+    )?.dataset.rx;
     switch (action) {
       case "pause":
         state.capture = !state.capture;
@@ -683,7 +792,11 @@ export function createNetworkInspector() {
       case "copy": {
         const body = textValue(records.get(state.active));
         await navigator.clipboard.writeText(
-          state.raw ? (state.reveal ? String(body) : String(redact(String(body)))) : viewText(body),
+          state.raw
+            ? state.reveal
+              ? String(body)
+              : String(redact(String(body)))
+            : viewText(body),
         );
         break;
       }
@@ -704,7 +817,10 @@ export function createNetworkInspector() {
         renderDetail();
         break;
       case "path": {
-        const path = window.prompt("Caminho JSON, por exemplo $.data.user.result", "$");
+        const path = window.prompt(
+          "Caminho JSON, por exemplo $.data.user.result",
+          "$",
+        );
         if (!path) {
           break;
         }
@@ -717,16 +833,20 @@ export function createNetworkInspector() {
           if (key) {
             prefix += "." + key;
           }
-          const branch = [...root.querySelectorAll<HTMLElement>(RODX_SELECTORS.inspectorTreeDetails)].find(
-            (el) => el.dataset.path === prefix,
-          );
+          const branch = [
+            ...root.querySelectorAll<HTMLElement>(
+              RODX_SELECTORS.inspectorTreeDetails,
+            ),
+          ].find((el) => el.dataset.path === prefix);
           if (branch) {
             (branch as HTMLDetailsElement).open = true;
           }
           await Promise.resolve(undefined);
         }
         root
-          .querySelector<HTMLElement>(RODX_SELECTORS.inspectorTreePath(CSS.escape(prefix)))
+          .querySelector<HTMLElement>(
+            RODX_SELECTORS.inspectorTreePath(CSS.escape(prefix)),
+          )
           ?.scrollIntoView({ block: "nearest" });
         break;
       }
@@ -740,7 +860,9 @@ export function createNetworkInspector() {
       ["bodyLimit", 1048576],
     ]) {
       (
-        root.querySelector<HTMLElement>(RODX_SELECTORS.inspectorRetentionField(field)) as HTMLInputElement
+        root.querySelector<HTMLElement>(
+          RODX_SELECTORS.inspectorRetentionField(field),
+        ) as HTMLInputElement
       ).value = String(settings[field] / Number(scale));
     }
     if (state.open) {

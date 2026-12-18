@@ -33,12 +33,8 @@
       "TimelineTrend",
       "TimelineTimelineCursor"
     ],
-    "direction": [
-      "Bottom"
-    ],
-    "cursor_type": [
-      "Top"
-    ]
+    "direction": ["Bottom"],
+    "cursor_type": ["Top"]
   },
   "contracts": [
     {
@@ -96,9 +92,7 @@
                                 "component": "string",
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {

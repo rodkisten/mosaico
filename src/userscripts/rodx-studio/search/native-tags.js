@@ -8,14 +8,18 @@ export function initializeDeckNativeQueryTags() {
   const Studio = useRuntime();
   const nativeQueryTags = (() => {
     const pending = [];
-    const input = () => document.querySelector(NATIVE_X_SELECTORS.nestedNativeSearchInput);
+    const input = () =>
+      document.querySelector(NATIVE_X_SELECTORS.nestedNativeSearchInput);
     const current = () => input()?.value || nativeSearch()?.query || "";
     const set = (value) => {
       const field = input();
       if (!field) {
         return false;
       }
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
       if (setter) {
         setter.call(field, value);
       } else {
@@ -44,7 +48,9 @@ export function initializeDeckNativeQueryTags() {
       return true;
     };
     const route = () => {
-      const nav = document.querySelector(NATIVE_X_SELECTORS.exploreSidebarLinks);
+      const nav = document.querySelector(
+        NATIVE_X_SELECTORS.exploreSidebarLinks,
+      );
       if (nav) {
         nav.click();
       } else {

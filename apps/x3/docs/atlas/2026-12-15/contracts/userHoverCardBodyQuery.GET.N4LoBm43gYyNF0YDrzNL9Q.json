@@ -15,11 +15,7 @@
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "User",
-      "UserBio",
-      "UserRelationshipCounts"
-    ]
+    "__typename": ["User", "UserBio", "UserRelationshipCounts"]
   },
   "contracts": [
     {
@@ -122,9 +118,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -195,9 +189,7 @@
                 "description": {
                   "symbols": [
                     {
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "text": "string"
                     }
                   ],
@@ -205,9 +197,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -278,9 +268,7 @@
                 "description": {
                   "hashtags": [
                     {
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "text": "string"
                     }
                   ]
@@ -351,9 +339,7 @@
                 "description": {
                   "user_mentions": [
                     {
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "is_unmentioned": "boolean",
                       "screen_name": "string"
                     }

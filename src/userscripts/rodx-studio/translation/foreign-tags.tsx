@@ -24,7 +24,9 @@ export function initializeDeckForeignTags() {
         {
           method: "GET",
           transport: "gm",
-          timeoutMs: RUNTIME_LIMITS.translationForeignTags.initializeDeckForeignTagsTimeout,
+          timeoutMs:
+            RUNTIME_LIMITS.translationForeignTags
+              .initializeDeckForeignTagsTimeout,
         },
       );
       const lang = String(json?.[2] || "")
@@ -49,7 +51,9 @@ export function initializeDeckForeignTags() {
     };
     const apply = (key) => {
       const value = cache.get(key);
-      for (const item of document.querySelectorAll<HTMLElement>(RODX_SELECTORS.hashtagItems)) {
+      for (const item of document.querySelectorAll<HTMLElement>(
+        RODX_SELECTORS.hashtagItems,
+      )) {
         if (
           String(item.dataset.tag || "")
             .replace(/^#/, "")
@@ -57,7 +61,9 @@ export function initializeDeckForeignTags() {
         ) {
           continue;
         }
-        item.querySelector<HTMLElement>(RODX_SELECTORS.tagTranslation)?.remove();
+        item
+          .querySelector<HTMLElement>(RODX_SELECTORS.tagTranslation)
+          ?.remove();
         // All hashtag actions live in OUR tray. Keep original tags visible here;
         // only add parenthesized translation for languages outside PT/ES/EN.
         item.hidden = false;

@@ -13,10 +13,7 @@
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "ApiImage",
-      "User"
-    ]
+    "__typename": ["ApiImage", "User"]
   },
   "contracts": [
     {

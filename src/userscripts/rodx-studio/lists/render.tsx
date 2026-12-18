@@ -51,7 +51,11 @@ import {
   renderTimelineCards,
   timeline,
 } from "@/userscripts/rodx-studio/lists/timeline.tsx";
-import { host, scheduleRefresh, shadow } from "@/userscripts/rodx-studio/lists/client.js";
+import {
+  host,
+  scheduleRefresh,
+  shadow,
+} from "@/userscripts/rodx-studio/lists/client.js";
 
 export let APP;
 
@@ -128,7 +132,14 @@ export function initializeListsNAME_REFRESH_LEDGER_KEY() {
 export let PER_LIST_FIELDS;
 
 export function initializeListsPER_LIST_FIELDS() {
-  PER_LIST_FIELDS = ["media", "hideReposts", "replies", "queryText", "sort", "minLikes"];
+  PER_LIST_FIELDS = [
+    "media",
+    "hideReposts",
+    "replies",
+    "queryText",
+    "sort",
+    "minLikes",
+  ];
 }
 
 export let memberCursorKey;
@@ -210,7 +221,8 @@ export function initializeListsNormalize() {
 export let timeText;
 
 export function initializeListsTimeText() {
-  timeText = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR") : "não sincronizada");
+  timeText = (iso) =>
+    iso ? new Date(iso).toLocaleString("pt-BR") : "não sincronizada";
 }
 
 export let now;
@@ -228,7 +240,8 @@ export function initializeListsRouteListId() {
 export let isListMembersPage;
 
 export function initializeListsIsListMembersPage() {
-  isListMembersPage = () => /\/members\/?$/.test(location.pathname) && !!routeListId();
+  isListMembersPage = () =>
+    /\/members\/?$/.test(location.pathname) && !!routeListId();
 }
 
 export let isListPage;
@@ -240,7 +253,8 @@ export function initializeListsIsListPage() {
 export let listUrl;
 
 export function initializeListsListUrl() {
-  listUrl = (id) => `${location.origin}${studioListIndex(useRuntime())}/${encodeURIComponent(id)}`;
+  listUrl = (id) =>
+    `${location.origin}${studioListIndex(useRuntime())}/${encodeURIComponent(id)}`;
 }
 
 export let validListId;
@@ -288,7 +302,10 @@ export function initializeListsSettings() {
 export let listPresets;
 
 export function initializeListsListPresets() {
-  listPresets = useRuntime().slice("listPresets", loadJSON(LIST_PRESETS_KEY, {}));
+  listPresets = useRuntime().slice(
+    "listPresets",
+    loadJSON(LIST_PRESETS_KEY, {}),
+  );
 }
 
 export function applyListPreset(id) {
@@ -389,7 +406,12 @@ export function initializeRodX_lists_42() {
 }
 
 export function halfLifeMs() {
-  return Math.max(1, Math.min(180, Number(useRuntime().config.frecencyHalfLifeDays) || 14)) * 86400000;
+  return (
+    Math.max(
+      1,
+      Math.min(180, Number(useRuntime().config.frecencyHalfLifeDays) || 14),
+    ) * 86400000
+  );
 }
 
 export function usageAccount() {
@@ -418,14 +440,20 @@ export function usageStat(id) {
     count,
     lastUsed,
     updatedAt: Number(stat.updatedAt) || lastUsed,
-    score: Number.isFinite(Number(stat.score)) ? Number(stat.score) : count ? Math.max(1, count) : 0,
+    score: Number.isFinite(Number(stat.score))
+      ? Number(stat.score)
+      : count
+        ? Math.max(1, count)
+        : 0,
     approximate: stat.approximate ?? (stat.score == null && count > 0),
   };
 }
 
 export function scoreAt(id, clock = Date.now()) {
   const stat = usageStat(id);
-  return stat.score * 2 ** (-Math.max(0, clock - stat.updatedAt) / halfLifeMs());
+  return (
+    stat.score * 2 ** (-Math.max(0, clock - stat.updatedAt) / halfLifeMs())
+  );
 }
 
 export function markListUsed(id, operationId) {
@@ -467,32 +495,48 @@ export function mergeUsageAccount(
 ) {
   const applied = { ...(remote.applied || {}), ...(local.applied || {}) };
   const stats = {};
-  const ids = new Set([...Object.keys(local.stats || {}), ...Object.keys(remote.stats || {})]);
-  const decay = (at) => 2 ** (-Math.max(0, clock - Number(at || 0)) / halfLifeMs());
+  const ids = new Set([
+    ...Object.keys(local.stats || {}),
+    ...Object.keys(remote.stats || {}),
+  ]);
+  const decay = (at) =>
+    2 ** (-Math.max(0, clock - Number(at || 0)) / halfLifeMs());
   for (const id of ids) {
     const prefix = String(id) + ":";
-    const union = Object.entries(applied).filter(([key]) => key.startsWith(prefix));
+    const union = Object.entries(applied).filter(([key]) =>
+      key.startsWith(prefix),
+    );
     const sources = [local, remote].map((account) => {
       const stat = account.stats?.[id] || {};
-      const events = Object.entries(account.applied || {}).filter(([key]) => key.startsWith(prefix));
+      const events = Object.entries(account.applied || {}).filter(([key]) =>
+        key.startsWith(prefix),
+      );
       return {
         stat,
         count: Math.max(0, Number(stat.count || 0) - events.length),
         baseline: Math.max(
           0,
-          Number(stat.score ?? stat.count ?? 0) * decay(stat.updatedAt || stat.lastUsed) -
+          Number(stat.score ?? stat.count ?? 0) *
+            decay(stat.updatedAt || stat.lastUsed) -
             events.reduce((sum, [, at]) => sum + decay(at), 0),
         ),
       };
     });
     stats[id] = {
-      count: Math.min(100000, Math.max(...sources.map((source) => source.count)) + union.length),
+      count: Math.min(
+        100000,
+        Math.max(...sources.map((source) => source.count)) + union.length,
+      ),
       score:
         Math.max(...sources.map((source) => source.baseline)) +
         union.reduce((sum, [, at]) => sum + decay(at), 0),
       updatedAt: clock,
-      lastUsed: Math.max(...sources.map((source) => Number(source.stat.lastUsed) || 0)),
-      approximate: sources.some((source) => source.stat.approximate || source.count > 0),
+      lastUsed: Math.max(
+        ...sources.map((source) => Number(source.stat.lastUsed) || 0),
+      ),
+      approximate: sources.some(
+        (source) => source.stat.approximate || source.count > 0,
+      ),
     };
   }
   return { stats, applied };
@@ -679,7 +723,10 @@ export function cleanListName(value) {
   ) {
     return "";
   }
-  value = rawLabel.replace(/\s*[·•]\s*[\d.,]+\s*(?:membros?|members?|seguidores?|followers?)(?:\s.*)?$/i, "");
+  value = rawLabel.replace(
+    /\s*[·•]\s*[\d.,]+\s*(?:membros?|members?|seguidores?|followers?)(?:\s.*)?$/i,
+    "",
+  );
   const candidates = String(value ?? "")
     .replace(/[\u200b-\u200d\ufeff]/g, "")
     .split(/[\r\n]+/)
@@ -692,7 +739,10 @@ export function cleanListName(value) {
       continue;
     }
     const name = raw
-      .replace(/\s+(?:[\d.,]+\s+)?(?:members|membros|followers|seguidores)\s*$/i, "")
+      .replace(
+        /\s+(?:[\d.,]+\s+)?(?:members|membros|followers|seguidores)\s*$/i,
+        "",
+      )
       .replace(/^\s*[•·]\s*/, "")
       .trim();
     if (!name || name.length > 120 || INVALID_LIST_NAMES.has(normalize(name))) {
@@ -702,14 +752,22 @@ export function cleanListName(value) {
       continue;
     }
     if (
-      /^\d[\d.,]*\s*(?:(?:members?|membros?|posts?|seguidores?|following|seguindo|assinantes?))?$/i.test(name)
+      /^\d[\d.,]*\s*(?:(?:members?|membros?|posts?|seguidores?|following|seguindo|assinantes?))?$/i.test(
+        name,
+      )
     ) {
       continue;
     }
-    if (/^(?:members?|membros?|posts?|seguidores?)\s*:?\s*\d[\d.,]*$/i.test(name)) {
+    if (
+      /^(?:members?|membros?|posts?|seguidores?)\s*:?\s*\d[\d.,]*$/i.test(name)
+    ) {
       continue;
     }
-    if (/^(?:nome (?:pendente|não sincronizado)|loading|carregando|buscando listas?)/i.test(name)) {
+    if (
+      /^(?:nome (?:pendente|não sincronizado)|loading|carregando|buscando listas?)/i.test(
+        name,
+      )
+    ) {
       continue;
     }
     if (/^(?:@?[^\s]+\s+[·•]\s+)?(?:pinned|fixadas)$/i.test(name)) {
@@ -767,14 +825,20 @@ export async function repairStoredListNames() {
     const manuallySet = Boolean(normalized && row.nameSource === "manual");
     const name = reliable ? normalized : manuallySet ? "" : "";
     const source = reliable ? "api" : "placeholder";
-    if (row.name !== name || row.nameSource !== source || (manuallySet && row.alias !== normalized)) {
+    if (
+      row.name !== name ||
+      row.nameSource !== source ||
+      (manuallySet && row.alias !== normalized)
+    ) {
       updates.push({
         ...row,
         name,
         alias: manuallySet ? normalized : row.alias || "",
         apiName: reliable ? normalized : row.apiName || "",
         nameSource: source,
-        nameVerifiedAt: reliable ? row.nameVerifiedAt || row.syncedAt || null : null,
+        nameVerifiedAt: reliable
+          ? row.nameVerifiedAt || row.syncedAt || null
+          : null,
       });
     }
   }
@@ -840,7 +904,14 @@ export async function writeListRecord(id, patch: Record<string, any> = {}) {
   const old = await getOne("lists", id);
   const source = patch.nameSource || "placeholder";
   // Stable, ID-bound page/card evidence can refresh names when API shapes change.
-  const allowedNameSource = ["api", "manual", "import", "card", "page", "metadata"].includes(source);
+  const allowedNameSource = [
+    "api",
+    "manual",
+    "import",
+    "card",
+    "page",
+    "metadata",
+  ].includes(source);
   const incomingName = allowedNameSource ? cleanListName(patch.name) : "";
   if (source === "manual") {
     const alias = incomingName;
@@ -853,7 +924,10 @@ export async function writeListRecord(id, patch: Record<string, any> = {}) {
       alias,
       aliasAt: now(),
       name: old?.nameSource === "manual" ? "" : old?.name || "",
-      nameSource: old?.nameSource === "manual" ? "placeholder" : old?.nameSource || "placeholder",
+      nameSource:
+        old?.nameSource === "manual"
+          ? "placeholder"
+          : old?.nameSource || "placeholder",
       url: listUrl(id),
       discoveredAt: old?.discoveredAt || now(),
       syncedAt: now(),
@@ -871,22 +945,37 @@ export async function writeListRecord(id, patch: Record<string, any> = {}) {
       (patch.nameObservedAt &&
         ["page", "metadata", "card"].includes(source) &&
         Date.parse(patch.nameObservedAt) >
-          Date.parse(old?.nameObservedAt || old?.nameVerifiedAt || old?.syncedAt || 0)) ||
+          Date.parse(
+            old?.nameObservedAt || old?.nameVerifiedAt || old?.syncedAt || 0,
+          )) ||
       !oldName ||
-      (oldSource !== "api" && (NAME_SOURCE_WEIGHT[source] || 0) >= (NAME_SOURCE_WEIGHT[oldSource] || 0)));
+      (oldSource !== "api" &&
+        (NAME_SOURCE_WEIGHT[source] || 0) >=
+          (NAME_SOURCE_WEIGHT[oldSource] || 0)));
   const name = shouldReplace ? incomingName : oldName || "";
-  const nameSource = shouldReplace ? source : oldName ? oldSource : "placeholder";
+  const nameSource = shouldReplace
+    ? source
+    : oldName
+      ? oldSource
+      : "placeholder";
   const next = {
     ...old,
     ...patch,
     id,
     name,
-    apiName: source === "api" && incomingName ? incomingName : old?.apiName || "",
+    apiName:
+      source === "api" && incomingName ? incomingName : old?.apiName || "",
     alias: old?.alias || "",
     nameSource,
     url: listUrl(id),
-    nameObservedAt: shouldReplace ? patch.nameObservedAt || now() : old?.nameObservedAt || null,
-    nameVerifiedAt: shouldReplace ? (source === "api" ? now() : null) : old?.nameVerifiedAt || null,
+    nameObservedAt: shouldReplace
+      ? patch.nameObservedAt || now()
+      : old?.nameObservedAt || null,
+    nameVerifiedAt: shouldReplace
+      ? source === "api"
+        ? now()
+        : null
+      : old?.nameVerifiedAt || null,
     origin: patch.origin || old?.origin || "X",
     discoveredAt: old?.discoveredAt || now(),
     syncedAt: now(),
@@ -942,13 +1031,18 @@ export async function refresh() {
       displayListName(a).localeCompare(displayListName(b), "pt-BR"),
     );
     if (state.listId) {
-      state.members = (await membersFor(state.listId)).sort((a, b) => a.username.localeCompare(b.username));
+      state.members = (await membersFor(state.listId)).sort((a, b) =>
+        a.username.localeCompare(b.username),
+      );
     } else {
       state.members = [];
     }
     // Passive updates must not steal focus or close an edit on iPhone.
     const focused = shadow.activeElement;
-    if (!focused || !["INPUT", "TEXTAREA", "SELECT"].includes(focused.tagName)) {
+    if (
+      !focused ||
+      !["INPUT", "TEXTAREA", "SELECT"].includes(focused.tagName)
+    ) {
       render();
     }
     drawHomeBar();
@@ -964,10 +1058,13 @@ export function initializeRodX_lists_115() {
     ["xls-quick-follow", "quickAddFollow"],
     ["xls-quick-reposts", "quickAddDisableReposts"],
   ]) {
-    qs(DOM_SELECTORS.elementById(id), shadow).addEventListener("change", (ev) => {
-      settings[key] = ev.target.checked;
-      saveSettings();
-    });
+    qs(DOM_SELECTORS.elementById(id), shadow).addEventListener(
+      "change",
+      (ev) => {
+        settings[key] = ev.target.checked;
+        saveSettings();
+      },
+    );
   }
 }
 
@@ -994,7 +1091,11 @@ export function initializeRodX_lists_116() {
       try {
         reserveWrite();
         const operationId = `single:${id}:${user.userId || user.username}:${Date.now()}`;
-        await addMemberInternal(id, user.userId || (await resolveUserId(user.username)), user.username);
+        await addMemberInternal(
+          id,
+          user.userId || (await resolveUserId(user.username)),
+          user.username,
+        );
         markListUsed(id, operationId);
         await upsertMember(id, user.username);
         for (const [enabled, operation] of [
@@ -1006,7 +1107,10 @@ export function initializeRodX_lists_116() {
               reserveWrite();
               await operation(user.username);
             } catch (error) {
-              notice("Membro adicionado; opção adicional falhou: " + error.message, "warn");
+              notice(
+                "Membro adicionado; opção adicional falhou: " + error.message,
+                "warn",
+              );
             }
           }
         }
@@ -1017,7 +1121,8 @@ export function initializeRodX_lists_116() {
       closeQuickPicker();
       quickToast(`@${user.username} → ${name}: adicionado`);
     } catch (error) {
-      qs(RODX_SELECTORS.quickPickerStatus, shadow).textContent = error.message || String(error);
+      qs(RODX_SELECTORS.quickPickerStatus, shadow).textContent =
+        error.message || String(error);
     }
   });
 }
@@ -1176,7 +1281,11 @@ export function renderLists() {
         <div className={cx("items")}>
           {state.lists.map((l) => (
             <>
-              <div className={cx(["card ", state.listId === l.id ? "active" : ""].join(""))}>
+              <div
+                className={cx(
+                  ["card ", state.listId === l.id ? "active" : ""].join(""),
+                )}
+              >
                 {"\n        "}
                 <div className={cx("row")}>
                   <div>
@@ -1199,19 +1308,35 @@ export function renderLists() {
                   </div>
                   {"\n          "}
                   <div className={cx("grp")}>
-                    <button className={cx("btn mini")} data-action={"select-list"} data-id={l.id}>
+                    <button
+                      className={cx("btn mini")}
+                      data-action={"select-list"}
+                      data-id={l.id}
+                    >
                       {"Gerenciar"}
                     </button>
                     {"\n            "}
-                    <button className={cx("btn mini")} data-action={"refresh-name"} data-id={l.id}>
+                    <button
+                      className={cx("btn mini")}
+                      data-action={"refresh-name"}
+                      data-id={l.id}
+                    >
                       {"↻ Nome"}
                     </button>
                     {"\n            "}
-                    <button className={cx("btn mini")} data-action={"rename-list"} data-id={l.id}>
+                    <button
+                      className={cx("btn mini")}
+                      data-action={"rename-list"}
+                      data-id={l.id}
+                    >
                       {"✎ Alias"}
                     </button>
                     {"\n            "}
-                    <button className={cx("btn mini")} data-action={"goto-list"} data-id={l.id}>
+                    <button
+                      className={cx("btn mini")}
+                      data-action={"goto-list"}
+                      data-id={l.id}
+                    >
                       {"↗"}
                     </button>
                   </div>
@@ -1219,7 +1344,12 @@ export function renderLists() {
                 {"\n        "}
                 <div className={cx("grp rx-render-grp")}>
                   <button
-                    className={cx(["btn mini ", pinned.includes(l.id) ? "primary" : ""].join(""))}
+                    className={cx(
+                      [
+                        "btn mini ",
+                        pinned.includes(l.id) ? "primary" : "",
+                      ].join(""),
+                    )}
                     data-action={"toggle-home-pin"}
                     data-id={l.id}
                   >
@@ -1228,10 +1358,18 @@ export function renderLists() {
                   {"\n          "}
                   {pinned.includes(l.id) ? (
                     <>
-                      <button className={cx("btn mini")} data-action={"pin-left"} data-id={l.id}>
+                      <button
+                        className={cx("btn mini")}
+                        data-action={"pin-left"}
+                        data-id={l.id}
+                      >
                         {"←"}
                       </button>
-                      <button className={cx("btn mini")} data-action={"pin-right"} data-id={l.id}>
+                      <button
+                        className={cx("btn mini")}
+                        data-action={"pin-right"}
+                        data-id={l.id}
+                      >
                         {"→"}
                       </button>
                     </>
@@ -1240,7 +1378,9 @@ export function renderLists() {
                   )}
                   {"\n          "}
                   <span className={cx("pill")}>
-                    {l.scanComplete ? "varredura concluída*" : "membros não verificados"}
+                    {l.scanComplete
+                      ? "varredura concluída*"
+                      : "membros não verificados"}
                   </span>
                 </div>
                 {"\n        "}
@@ -1249,7 +1389,9 @@ export function renderLists() {
           )) || (
             <>
               <p className={cx("muted")}>
-                {"Sem listas ainda. Visite a página Listas, ou adicione uma URL."}
+                {
+                  "Sem listas ainda. Visite a página Listas, ou adicione uma URL."
+                }
               </p>
             </>
           )}
@@ -1269,9 +1411,13 @@ export function renderLists() {
 export function renderMembers() {
   const list = currentList();
   const items = state.members.filter((m) =>
-    `${m.username} ${m.name}`.toLowerCase().includes(state.filter.toLowerCase()),
+    `${m.username} ${m.name}`
+      .toLowerCase()
+      .includes(state.filter.toLowerCase()),
   );
-  const selected = items.filter((m) => state.selected.has(m.username.toLowerCase())).length;
+  const selected = items.filter((m) =>
+    state.selected.has(m.username.toLowerCase()),
+  ).length;
   return (
     <>
       <div className={cx("stack")}>
@@ -1298,7 +1444,9 @@ export function renderMembers() {
             data-action={"collect"}
             disabled={(!list || state.scan ? "disabled" : "") === "disabled"}
           >
-            {state.scan ? `Buscando (${state.scanCount})…` : "↻ Sincronizar por requests"}
+            {state.scan
+              ? `Buscando (${state.scanCount})…`
+              : "↻ Sincronizar por requests"}
           </button>
         </div>
         {"\n      "}
@@ -1371,7 +1519,10 @@ export function renderMembers() {
             <button
               className={cx("btn primary")}
               data-action={"copy-selected"}
-              disabled={(!selected && !state.selected.size ? "disabled" : "") === "disabled"}
+              disabled={
+                (!selected && !state.selected.size ? "disabled" : "") ===
+                "disabled"
+              }
             >
               {"Copiar selecionados ("}
               {state.selected.size}
@@ -1406,7 +1557,11 @@ export function renderMembers() {
                     type={"checkbox"}
                     className={cx("member-check")}
                     value={m.username}
-                    checked={(state.selected.has(m.username.toLowerCase()) ? "checked" : "") === "checked"}
+                    checked={
+                      (state.selected.has(m.username.toLowerCase())
+                        ? "checked"
+                        : "") === "checked"
+                    }
                   />
                   {"\n          "}
                   <span>
@@ -1428,7 +1583,9 @@ export function renderMembers() {
                 </button>
                 {"\n        "}
                 <a
-                  href={["https://x.com/", encodeURIComponent(m.username)].join("")}
+                  href={["https://x.com/", encodeURIComponent(m.username)].join(
+                    "",
+                  )}
                   target={"_blank"}
                   rel={"noopener"}
                 >
@@ -1449,7 +1606,9 @@ export function renderMembers() {
             <p className={cx("small")}>
               {"Mostrando 800 de "}
               {items.length}
-              {" perfis; a seleção em lote considera todos os dados armazenados."}
+              {
+                " perfis; a seleção em lote considera todos os dados armazenados."
+              }
             </p>
           </>
         ) : (
@@ -1473,7 +1632,10 @@ export function renderMembers() {
 
 export function buildQuery(overrideId = "") {
   const id = overrideId || state.listId || routeListId();
-  const terms = [validListId(id) ? `list:${id}` : "", settings.queryText.trim()];
+  const terms = [
+    validListId(id) ? `list:${id}` : "",
+    settings.queryText.trim(),
+  ];
   if (settings.media === "videos") {
     terms.push("filter:native_video");
   }
@@ -1542,7 +1704,9 @@ export function renderSearch() {
           {" Incluir respostas"}
         </label>
         {"\n      "}
-        <label className={cx("small")}>{"Palavras e operadores adicionais"}</label>
+        <label className={cx("small")}>
+          {"Palavras e operadores adicionais"}
+        </label>
         {"\n      "}
         <textarea
           className={cx("textarea")}
@@ -1591,11 +1755,14 @@ export function renderSearch() {
         </p>
         {"\n      "}
         <div id={"xls-search-preview"}>
-          {timeline.listId === state.listId && timeline.query === buildQuery(state.listId) ? (
+          {timeline.listId === state.listId &&
+          timeline.query === buildQuery(state.listId) ? (
             renderTimelineCards(true)
           ) : (
             <>
-              <p className={cx("muted")}>{"Escolha seus filtros e toque em Carregar timeline aqui."}</p>
+              <p className={cx("muted")}>
+                {"Escolha seus filtros e toque em Carregar timeline aqui."}
+              </p>
             </>
           )}
         </div>
@@ -1726,14 +1893,20 @@ export function renderQueue() {
           </div>
           {"\n      "}
           <div className={cx("small")}>
-            {current ? `Atual: @${current.username} (${current.status})` : "Sem perfil pendente"}
+            {current
+              ? `Atual: @${current.username} (${current.status})`
+              : "Sem perfil pendente"}
           </div>
           {"\n      "}
           <div className={cx("grp")}>
             <button
               className={cx("btn primary")}
               data-action={"resume-queue"}
-              disabled={(q.status === "running" || current?.uncertain ? "disabled" : "") === "disabled"}
+              disabled={
+                (q.status === "running" || current?.uncertain
+                  ? "disabled"
+                  : "") === "disabled"
+              }
             >
               {"▶ Continuar"}
             </button>
@@ -1741,7 +1914,9 @@ export function renderQueue() {
             <button
               className={cx("btn")}
               data-action={"pause-queue"}
-              disabled={(q.status !== "running" ? "disabled" : "") === "disabled"}
+              disabled={
+                (q.status !== "running" ? "disabled" : "") === "disabled"
+              }
             >
               {"Ⅱ Pausar"}
             </button>
@@ -1754,7 +1929,9 @@ export function renderQueue() {
           {current?.uncertain ? (
             <>
               <p className={cx("notice error")}>
-                {"Resultado incerto: confira o membro no X antes de repetir ou ignorar."}
+                {
+                  "Resultado incerto: confira o membro no X antes de repetir ou ignorar."
+                }
               </p>
               <div className={cx("grp")}>
                 <button className={cx("btn")} data-action={"retry-current"}>
@@ -1770,7 +1947,9 @@ export function renderQueue() {
           )}
         </div>
         {"\n      "}
-        <label className={cx("small")}>{"Intervalo entre alterações (segundos, mínimo 60)"}</label>
+        <label className={cx("small")}>
+          {"Intervalo entre alterações (segundos, mínimo 60)"}
+        </label>
         {"\n      "}
         <input
           className={cx("field")}
@@ -1790,30 +1969,36 @@ export function renderQueue() {
         {"\n      "}
         <p className={cx("small")}>
           {"Próximo passo: "}
-          {q.nextAt ? timeText(new Date(q.nextAt).toISOString()) : "quando autorizado"}
+          {q.nextAt
+            ? timeText(new Date(q.nextAt).toISOString())
+            : "quando autorizado"}
           {" · API "}
           {state.authReady ? "identificada" : "aguardando sessão X"}
         </p>
         {"\n      "}
         <div className={cx("items")}>
-          {q.tasks.slice(Math.max(0, q.index - 5), q.index + 12).map((task, i) => (
-            <>
-              <div className={cx("item")}>
-                <span>
-                  {"@"}
-                  {task.username}
-                  {" → "}
-                  {state.lists.find((l) => l.id === (task.targetId || q.targetId))?.name ||
-                    task.targetId ||
-                    q.targetName}
-                </span>
-                <span className={cx("small")}>
-                  {task.status}
-                  {task.error ? ": " + task.error : ""}
-                </span>
-              </div>
-            </>
-          ))}
+          {q.tasks
+            .slice(Math.max(0, q.index - 5), q.index + 12)
+            .map((task, i) => (
+              <>
+                <div className={cx("item")}>
+                  <span>
+                    {"@"}
+                    {task.username}
+                    {" → "}
+                    {state.lists.find(
+                      (l) => l.id === (task.targetId || q.targetId),
+                    )?.name ||
+                      task.targetId ||
+                      q.targetName}
+                  </span>
+                  <span className={cx("small")}>
+                    {task.status}
+                    {task.error ? ": " + task.error : ""}
+                  </span>
+                </div>
+              </>
+            ))}
         </div>
         {"\n    "}
       </div>
@@ -1835,7 +2020,10 @@ export function drawListToolbar() {
     removeEmbeddedTimeline();
     return;
   }
-  if (!useRuntime().enabled("customTimeline") || !listPresets[id]?.customTimeline) {
+  if (
+    !useRuntime().enabled("customTimeline") ||
+    !listPresets[id]?.customTimeline
+  ) {
     listToolbar?.remove();
     listToolbar = null;
     removeEmbeddedTimeline();
@@ -2001,7 +2189,8 @@ export function createListsService() {
             continue;
           }
           const newer =
-            Date.parse(row.syncedAt || row.updatedAt || 0) >= Date.parse(old.syncedAt || old.updatedAt || 0)
+            Date.parse(row.syncedAt || row.updatedAt || 0) >=
+            Date.parse(old.syncedAt || old.updatedAt || 0)
               ? row
               : old;
           const older = newer === row ? old : row;
@@ -2013,15 +2202,18 @@ export function createListsService() {
                   ...newer,
                   // Alias updates and explicit clears use their own timestamps.
                   alias:
-                    Date.parse(newer.aliasAt || 0) >= Date.parse(older.aliasAt || 0)
+                    Date.parse(newer.aliasAt || 0) >=
+                    Date.parse(older.aliasAt || 0)
                       ? newer.alias || ""
                       : older.alias || "",
                   aliasAt:
-                    Date.parse(newer.aliasAt || 0) >= Date.parse(older.aliasAt || 0)
+                    Date.parse(newer.aliasAt || 0) >=
+                    Date.parse(older.aliasAt || 0)
                       ? newer.aliasAt || null
                       : older.aliasAt || null,
                   apiName: newer.apiName || older.apiName || "",
-                  nameVerifiedAt: newer.nameVerifiedAt || older.nameVerifiedAt || null,
+                  nameVerifiedAt:
+                    newer.nameVerifiedAt || older.nameVerifiedAt || null,
                 }
               : newer,
           );
@@ -2053,7 +2245,10 @@ export function createListsService() {
         localStorage.setItem(LIST_USAGE_KEY, JSON.stringify(listUsage));
       }
       if (data.queue && !readQueue()) {
-        localStorage.setItem(QUEUE_KEY, JSON.stringify({ ...data.queue, status: "paused" }));
+        localStorage.setItem(
+          QUEUE_KEY,
+          JSON.stringify({ ...data.queue, status: "paused" }),
+        );
       }
       await refresh();
     },
@@ -2081,13 +2276,16 @@ export function initializeRodX_lists_236() {
 
 export function initializeRodX_lists_237() {
   if (document.head) {
-    new MutationObserver(() => useRuntime().queue("lists.repository")).observe(document.head, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ["content", "href"],
-    });
+    new MutationObserver(() => useRuntime().queue("lists.repository")).observe(
+      document.head,
+      {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ["content", "href"],
+      },
+    );
   }
 }
 
@@ -2108,7 +2306,8 @@ export function initializeRodX_lists_240() {
       const queued = readQueue();
       if (queued?.status === "running") {
         queued.status = "paused";
-        queued.lastError = "Navegador recarregado. Retome manualmente para evitar duplicatas.";
+        queued.lastError =
+          "Navegador recarregado. Retome manualmente para evitar duplicatas.";
         saveQueue(queued);
       }
     })

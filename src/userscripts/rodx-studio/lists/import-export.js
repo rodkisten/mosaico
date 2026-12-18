@@ -1,6 +1,10 @@
 import { RODX_SELECTORS } from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { captureVisibleLists, drawHomeBar, startScan } from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
+import {
+  captureVisibleLists,
+  drawHomeBar,
+  startScan,
+} from "@/userscripts/rodx-studio/lists/dom-capture.tsx";
 import {
   refreshPendingListNames,
   showListNameDialog,
@@ -13,7 +17,11 @@ import {
   makeQueue,
   runQueue,
 } from "@/userscripts/rodx-studio/lists/queue.tsx";
-import { notice, openQuickPicker, toggle } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
+import {
+  notice,
+  openQuickPicker,
+  toggle,
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   DEFAULTS,
   LIST_PRESETS_KEY,
@@ -49,7 +57,11 @@ import {
   validListId,
 } from "@/userscripts/rodx-studio/lists/render.tsx";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
-import { loadTimeline, reportTimelineError, timeline } from "@/userscripts/rodx-studio/lists/timeline.tsx";
+import {
+  loadTimeline,
+  reportTimelineError,
+  timeline,
+} from "@/userscripts/rodx-studio/lists/timeline.tsx";
 import { shadow } from "@/userscripts/rodx-studio/lists/client.js";
 
 export function csvEncode(value) {
@@ -98,8 +110,14 @@ export async function exportCSV() {
   const arr = await membersFor(state.listId);
   const text =
     "list_id,username,name\r\n" +
-    arr.map((m) => [m.listId, m.username, m.name].map(csvEncode).join(",")).join("\r\n");
-  downloadBlob(`x-list-${state.listId}-members.csv`, text, "text/csv;charset=utf-8");
+    arr
+      .map((m) => [m.listId, m.username, m.name].map(csvEncode).join(","))
+      .join("\r\n");
+  downloadBlob(
+    `x-list-${state.listId}-members.csv`,
+    text,
+    "text/csv;charset=utf-8",
+  );
   notice(`CSV exportado com ${arr.length} membros.`, "ok");
 }
 
@@ -115,7 +133,8 @@ export async function importFile(file) {
     importedUsage = null;
   if (/\.csv$/i.test(file.name)) {
     const rows = parseCSV(text.replace(/^\uFEFF/, ""));
-    const headings = rows.shift()?.map((s) => normalize(s).replace(/\s+/g, "_")) || [];
+    const headings =
+      rows.shift()?.map((s) => normalize(s).replace(/\s+/g, "_")) || [];
     const idCol = headings.indexOf("list_id"),
       handleCol = headings.indexOf("username"),
       nameCol = headings.indexOf("name");
@@ -134,15 +153,21 @@ export async function importFile(file) {
     }
     lists = json.lists;
     importedSettings =
-      json.settings && typeof json.settings === "object" && !Array.isArray(json.settings)
+      json.settings &&
+      typeof json.settings === "object" &&
+      !Array.isArray(json.settings)
         ? json.settings
         : null;
     importedPresets =
-      json.listPresets && typeof json.listPresets === "object" && !Array.isArray(json.listPresets)
+      json.listPresets &&
+      typeof json.listPresets === "object" &&
+      !Array.isArray(json.listPresets)
         ? json.listPresets
         : null;
     importedUsage =
-      json.listUsage && typeof json.listUsage === "object" && !Array.isArray(json.listUsage)
+      json.listUsage &&
+      typeof json.listUsage === "object" &&
+      !Array.isArray(json.listUsage)
         ? json.listUsage
         : null;
     members = Array.isArray(json.members)
@@ -175,7 +200,10 @@ export async function importFile(file) {
     });
   }
   const existingLists = await getAll("lists");
-  const knownListIds = new Set([...existingLists.map((l) => l.id), ...cleanLists.map((l) => l.id)]);
+  const knownListIds = new Set([
+    ...existingLists.map((l) => l.id),
+    ...cleanLists.map((l) => l.id),
+  ]);
   const cleanMembers = [];
   for (const m of members) {
     const id = String(m.listId || m.list_id || "");
@@ -188,7 +216,9 @@ export async function importFile(file) {
       listId: id,
       username,
       name: String(m.name || "").slice(0, 150),
-      userId: validListId(m.userId || m.user_id) ? String(m.userId || m.user_id) : "",
+      userId: validListId(m.userId || m.user_id)
+        ? String(m.userId || m.user_id)
+        : "",
       discoveredAt: now(),
       syncedAt: now(),
     });
@@ -214,12 +244,22 @@ export async function importFile(file) {
     const oldValid = !isPlaceholderName(old?.name, l.id);
     // Keep a confirmed live name; allow imported names to correct placeholders.
     const name =
-      old?.nameSource === "api" && oldValid ? old.name : oldValid ? old.name : incomingValid ? l.name : "";
+      old?.nameSource === "api" && oldValid
+        ? old.name
+        : oldValid
+          ? old.name
+          : incomingValid
+            ? l.name
+            : "";
     byId.set(l.id, {
       ...l,
       ...old,
       name,
-      nameSource: oldValid ? old?.nameSource || "old" : incomingValid ? "import" : "placeholder",
+      nameSource: oldValid
+        ? old?.nameSource || "old"
+        : incomingValid
+          ? "import"
+          : "placeholder",
       alias: old?.alias || (old?.nameSource === "manual" ? old?.name : ""),
       apiName: old?.apiName || (old?.nameSource === "api" ? old?.name : ""),
       syncedAt: now(),
@@ -237,12 +277,18 @@ export async function importFile(file) {
   await putMany("members", [...byKey.values()]);
   if (
     importedSettings &&
-    window.confirm("O backup inclui preferências. Restaurar também filtros e favoritos locais?")
+    window.confirm(
+      "O backup inclui preferências. Restaurar também filtros e favoritos locais?",
+    )
   ) {
     for (const key of Object.keys(DEFAULTS)) {
       if (key in importedSettings) {
         if (key === "homeIds") {
-          settings.homeIds = (Array.isArray(importedSettings.homeIds) ? importedSettings.homeIds : [])
+          settings.homeIds = (
+            Array.isArray(importedSettings.homeIds)
+              ? importedSettings.homeIds
+              : []
+          )
             .map(String)
             .filter(validListId);
         } else if (typeof importedSettings[key] === typeof DEFAULTS[key]) {
@@ -252,9 +298,17 @@ export async function importFile(file) {
     }
     saveSettings();
   }
-  if (importedPresets && window.confirm("Importar também os filtros e modos de timeline por lista?")) {
+  if (
+    importedPresets &&
+    window.confirm("Importar também os filtros e modos de timeline por lista?")
+  ) {
     for (const [id, preset] of Object.entries(importedPresets)) {
-      if (!validListId(id) || !preset || typeof preset !== "object" || Array.isArray(preset)) {
+      if (
+        !validListId(id) ||
+        !preset ||
+        typeof preset !== "object" ||
+        Array.isArray(preset)
+      ) {
         continue;
       }
       const safe = {};
@@ -273,8 +327,16 @@ export async function importFile(file) {
     }
     localStorage.setItem(LIST_PRESETS_KEY, JSON.stringify(listPresets));
   }
-  if (importedUsage && window.confirm("Importar também as listas recentes e os contadores do dropdown?")) {
-    const stats = importedUsage.stats && typeof importedUsage.stats === "object" ? importedUsage.stats : {};
+  if (
+    importedUsage &&
+    window.confirm(
+      "Importar também as listas recentes e os contadores do dropdown?",
+    )
+  ) {
+    const stats =
+      importedUsage.stats && typeof importedUsage.stats === "object"
+        ? importedUsage.stats
+        : {};
     for (const [id, stat] of Object.entries(stats)) {
       if (!validListId(id) || !stat || typeof stat !== "object") {
         continue;
@@ -284,8 +346,14 @@ export async function importFile(file) {
         lastUsed: 0,
       };
       listUsage.stats[id] = {
-        count: Math.max(Number(local.count) || 0, Math.min(100000, Number(stat.count) || 0)),
-        lastUsed: Math.max(Number(local.lastUsed) || 0, Number(stat.lastUsed) || 0),
+        count: Math.max(
+          Number(local.count) || 0,
+          Math.min(100000, Number(stat.count) || 0),
+        ),
+        lastUsed: Math.max(
+          Number(local.lastUsed) || 0,
+          Number(stat.lastUsed) || 0,
+        ),
       };
     }
     if (validListId(importedUsage.lastId)) {
@@ -322,7 +390,9 @@ export function initializeRodX_lists_227() {
       }
       if (action === "quick-pick-member") {
         const user = state.members.find(
-          (m) => m.username.toLowerCase() === String(button.dataset.user || "").toLowerCase(),
+          (m) =>
+            m.username.toLowerCase() ===
+            String(button.dataset.user || "").toLowerCase(),
         );
         if (user) {
           await openQuickPicker(
@@ -354,7 +424,8 @@ export function initializeRodX_lists_227() {
       }
       if (action === "rename-list" || action === "refresh-name") {
         button.disabled = true;
-        button.textContent = action === "refresh-name" ? "Atualizando…" : "Abrindo…";
+        button.textContent =
+          action === "refresh-name" ? "Atualizando…" : "Abrindo…";
         try {
           await showListNameDialog(id, action === "refresh-name");
         } finally {
@@ -364,16 +435,23 @@ export function initializeRodX_lists_227() {
         return;
       }
       if (action === "add-list") {
-        const input = window.prompt("Cole a URL ou o ID numérico de uma lista do X:");
+        const input = window.prompt(
+          "Cole a URL ou o ID numérico de uma lista do X:",
+        );
         if (!input) {
           return;
         }
-        const parsed = input.match(LIST_URL_RE)?.[1] || (/^\d{1,30}$/.test(input.trim()) ? input.trim() : "");
+        const parsed =
+          input.match(LIST_URL_RE)?.[1] ||
+          (/^\d{1,30}$/.test(input.trim()) ? input.trim() : "");
         if (!parsed) {
           throw new Error("URL/ID de lista inválido.");
         }
         const name =
-          window.prompt("Nome local desta lista (opcional):", `Lista ${parsed}`) || `Lista ${parsed}`;
+          window.prompt(
+            "Nome local desta lista (opcional):",
+            `Lista ${parsed}`,
+          ) || `Lista ${parsed}`;
         await upsertList(parsed, {
           name,
           nameSource: "manual",
@@ -395,7 +473,11 @@ export function initializeRodX_lists_227() {
         );
         return;
       }
-      if (action === "toggle-home-pin" || action === "pin-left" || action === "pin-right") {
+      if (
+        action === "toggle-home-pin" ||
+        action === "pin-left" ||
+        action === "pin-right"
+      ) {
         const pins = settings.homeIds || [];
         const index = pins.indexOf(id);
         if (action === "toggle-home-pin") {
@@ -426,13 +508,19 @@ export function initializeRodX_lists_227() {
         return;
       }
       if (action === "select-all") {
-        state.members.forEach((m) => state.selected.add(m.username.toLowerCase()));
+        state.members.forEach((m) =>
+          state.selected.add(m.username.toLowerCase()),
+        );
         render();
         return;
       }
       if (action === "select-visible") {
         state.members
-          .filter((m) => `${m.username} ${m.name}`.toLowerCase().includes(state.filter.toLowerCase()))
+          .filter((m) =>
+            `${m.username} ${m.name}`
+              .toLowerCase()
+              .includes(state.filter.toLowerCase()),
+          )
           .forEach((m) => state.selected.add(m.username.toLowerCase()));
         render();
         return;
@@ -443,7 +531,11 @@ export function initializeRodX_lists_227() {
         return;
       }
       if (action === "copy-selected") {
-        makeQueue(state.members.filter((m) => state.selected.has(m.username.toLowerCase())));
+        makeQueue(
+          state.members.filter((m) =>
+            state.selected.has(m.username.toLowerCase()),
+          ),
+        );
         return;
       }
       if (action === "merge-all") {
@@ -532,7 +624,11 @@ export function initializeRodX_lists_227() {
         if (!q?.tasks[q.index]?.uncertain) {
           return;
         }
-        if (!window.confirm("Pular este perfil? O X pode tê-lo adicionado anteriormente.")) {
+        if (
+          !window.confirm(
+            "Pular este perfil? O X pode tê-lo adicionado anteriormente.",
+          )
+        ) {
           return;
         }
         q.tasks[q.index].status = "skipped";
@@ -545,13 +641,17 @@ export function initializeRodX_lists_227() {
         const q = readQueue();
         if (q) {
           if (q.version < 2) {
-            throw new Error("Fila antiga usa navegação. Cancele e crie uma fila nova via API.");
+            throw new Error(
+              "Fila antiga usa navegação. Cancele e crie uma fila nova via API.",
+            );
           }
           if (q.tasks[q.index]?.uncertain) {
             throw new Error("Verifique o resultado incerto antes de retomar.");
           }
           if (q.nextAt > Date.now()) {
-            throw new Error(`Retome somente após ${timeText(new Date(q.nextAt).toISOString())}.`);
+            throw new Error(
+              `Retome somente após ${timeText(new Date(q.nextAt).toISOString())}.`,
+            );
           }
           if (q.tasks[q.index]?.status === "error") {
             q.tasks[q.index].status = "pending";
@@ -563,7 +663,11 @@ export function initializeRodX_lists_227() {
         return;
       }
       if (action === "cancel-queue") {
-        if (!window.confirm("Cancelar a fila? Operações já realizadas no X não serão revertidas.")) {
+        if (
+          !window.confirm(
+            "Cancelar a fila? Operações já realizadas no X não serão revertidas.",
+          )
+        ) {
           return;
         }
         const q = readQueue();
@@ -623,7 +727,8 @@ export function initializeRodX_lists_228() {
       }
       if (element.dataset.field) {
         const key = element.dataset.field;
-        state[key] = element.type === "checkbox" ? element.checked : element.value;
+        state[key] =
+          element.type === "checkbox" ? element.checked : element.value;
         if (key === "listId") {
           settings.lastListId = state.listId;
           applyListPreset(state.listId);

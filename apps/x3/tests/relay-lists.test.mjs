@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { parseRelayLists } from '../src/relay-lists.ts';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseRelayLists } from "../src/relay-lists.ts";
 
 const item = (id, owner) => ({
   item: {
@@ -11,7 +11,7 @@ const item = (id, owner) => ({
         owner_results: {
           result: {
             rest_id: owner,
-            core: { screen_name: 'fixture' },
+            core: { screen_name: "fixture" },
           },
         },
       },
@@ -29,79 +29,79 @@ const page = (...instructions) => ({
   },
 });
 
-test('parses Relay module items', () => {
+test("parses Relay module items", () => {
   const result = parseRelayLists(
     page({
-      module_items: [item('100', '10')],
+      module_items: [item("100", "10")],
     }),
-    '10',
+    "10",
   );
 
   assert.equal(result.lists.length, 1);
-  assert.equal(result.lists[0].ownership, 'owned');
+  assert.equal(result.lists[0].ownership, "owned");
 });
 
-test('deduplicates lists', () => {
+test("deduplicates lists", () => {
   const result = parseRelayLists(
     page({
-      module_items: [item('100', '10'), item('100', '10')],
+      module_items: [item("100", "10"), item("100", "10")],
     }),
-    '10',
+    "10",
   );
 
   assert.equal(result.lists.length, 1);
 });
 
-test('distinguishes external ownership', () => {
+test("distinguishes external ownership", () => {
   const result = parseRelayLists(
     page({
-      module_items: [item('100', '20')],
+      module_items: [item("100", "20")],
     }),
-    '10',
+    "10",
   );
 
-  assert.equal(result.lists[0].ownership, 'external');
+  assert.equal(result.lists[0].ownership, "external");
 });
 
-test('preserves unknown ownership', () => {
+test("preserves unknown ownership", () => {
   const result = parseRelayLists(
     page({
-      module_items: [item('100', undefined)],
+      module_items: [item("100", undefined)],
     }),
-    '10',
+    "10",
   );
 
-  assert.equal(result.lists[0].ownership, 'unknown');
+  assert.equal(result.lists[0].ownership, "unknown");
 });
 
 const cursor = {
   entries: [
     {
       content: {
-        cursor_type: 'Bottom',
-        value: 'next-page',
+        cursor_type: "Bottom",
+        value: "next-page",
       },
     },
   ],
 };
 
-test('extracts Relay cursor', () => {
-  assert.equal(parseRelayLists(page(cursor), '10').cursor, 'next-page');
+test("extracts Relay cursor", () => {
+  assert.equal(parseRelayLists(page(cursor), "10").cursor, "next-page");
 });
 
-test('respects timeline termination', () => {
+test("respects timeline termination", () => {
   const result = parseRelayLists(
     page(cursor, {
-      __typename: 'TimelineTerminateTimeline',
-      direction: 'Bottom',
+      __typename: "TimelineTerminateTimeline",
+      direction: "Bottom",
     }),
-    '10',
+    "10",
   );
 
   assert.equal(result.terminated, true);
   assert.equal(result.cursor, undefined);
 });
 
-test('rejects invalid response', () => {
-  assert.throws(() => parseRelayLists({}, '10'));
+test("rejects invalid response", () => {
+  assert.throws(() => parseRelayLists({}, "10"));
 });

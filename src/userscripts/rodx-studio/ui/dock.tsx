@@ -9,8 +9,14 @@ import { applyPostLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js"
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
-import { onClick, performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
-import { renderDock, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import {
+  onClick,
+  performAction,
+} from "@/userscripts/rodx-studio/ui/events.tsx";
+import {
+  renderDock,
+  renderRoot,
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
 /** Move among pinned searches only; unpinned searches must retain their positions. */
@@ -23,12 +29,17 @@ async function movePinnedSearch(id: string, direction: -1 | 1) {
     return;
   }
   const from = state.searches.findIndex((search) => String(search.id) === id);
-  const to = state.searches.findIndex((search) => String(search.id) === String(neighbor.id));
+  const to = state.searches.findIndex(
+    (search) => String(search.id) === String(neighbor.id),
+  );
   if (from < 0 || to < 0) {
     return;
   }
   const previous = state.searches.slice();
-  [state.searches[from], state.searches[to]] = [state.searches[to], state.searches[from]];
+  [state.searches[from], state.searches[to]] = [
+    state.searches[to],
+    state.searches[from],
+  ];
   renderDock();
   syncSharedDock();
   try {
@@ -37,21 +48,30 @@ async function movePinnedSearch(id: string, direction: -1 | 1) {
     state.searches = previous;
     renderDock();
     syncSharedDock();
-    showRodxToast(error instanceof Error ? error.message : String(error), "error");
+    showRodxToast(
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
   }
 }
 
 /** Persist pointer reordering without disturbing unpinned searches. */
 async function reorderPinnedSearch(sourceId: string, targetId: string) {
   const state = getDeckState();
-  const from = state.searches.findIndex((search) => String(search.id) === sourceId && search.pinned);
-  const to = state.searches.findIndex((search) => String(search.id) === targetId && search.pinned);
+  const from = state.searches.findIndex(
+    (search) => String(search.id) === sourceId && search.pinned,
+  );
+  const to = state.searches.findIndex(
+    (search) => String(search.id) === targetId && search.pinned,
+  );
   if (from < 0 || to < 0 || from === to) {
     return;
   }
   const previous = state.searches.slice();
   const [search] = state.searches.splice(from, 1);
-  const target = state.searches.findIndex((item) => String(item.id) === targetId);
+  const target = state.searches.findIndex(
+    (item) => String(item.id) === targetId,
+  );
   state.searches.splice(target, 0, search);
   renderDock();
   syncSharedDock();
@@ -61,7 +81,10 @@ async function reorderPinnedSearch(sourceId: string, targetId: string) {
     state.searches = previous;
     renderDock();
     syncSharedDock();
-    showRodxToast(error instanceof Error ? error.message : String(error), "error");
+    showRodxToast(
+      error instanceof Error ? error.message : String(error),
+      "error",
+    );
   }
 }
 
@@ -79,14 +102,28 @@ function syncSharedDock(force = false) {
   const signature = JSON.stringify({
     account: state.account,
     route: state.dockRoute,
-    pinned: pinned.map((search) => [search.id, search.name, search.icon, search.query, search.sort]),
-    lists: quickLists.map((list) => [list.id, useRuntime().services.lists.displayName(list)]),
+    pinned: pinned.map((search) => [
+      search.id,
+      search.name,
+      search.icon,
+      search.query,
+      search.sort,
+    ]),
+    lists: quickLists.map((list) => [
+      list.id,
+      useRuntime().services.lists.displayName(list),
+    ]),
   });
   if (!force && signature === sharedDockSignatures.get(context)) {
     return;
   }
 
-  const actions: { id: string; label: string; run: () => void; reorder?: (targetId: string) => void }[] = [
+  const actions: {
+    id: string;
+    label: string;
+    run: () => void;
+    reorder?: (targetId: string) => void;
+  }[] = [
     { id: "home", label: "Início", action: "home" },
     { id: "new", label: "Criar timeline", action: "new" },
     { id: "organize", label: "Organizar pesquisas", action: "open" },
@@ -106,7 +143,10 @@ function syncSharedDock(force = false) {
         void performAction("open-search", String(search.id));
       },
       reorder: (targetId: string) => {
-        void reorderPinnedSearch(String(search.id), targetId.replace(/^search:/, ""));
+        void reorderPinnedSearch(
+          String(search.id),
+          targetId.replace(/^search:/, ""),
+        );
       },
     });
     // Keyboard-accessible ordering while pointer/touch drag remains in the inline Dock.
@@ -133,18 +173,28 @@ function syncSharedDock(force = false) {
     actions.push({
       id: `list:${list.id}`,
       label: useRuntime().services.lists.displayName(list),
-      run: () => useRuntime().navigate(`${studioListIndex(useRuntime())}/${list.id}`),
+      run: () =>
+        useRuntime().navigate(`${studioListIndex(useRuntime())}/${list.id}`),
     });
   }
   // The shared launcher invokes these actions outside the RodX owner.
   const ownedActions = actions.map((action) => ({
     ...action,
     run: bindRuntimeCallback(action.run, context),
-    ...(action.reorder ? { reorder: bindRuntimeCallback(action.reorder, context) } : {}),
+    ...(action.reorder
+      ? { reorder: bindRuntimeCallback(action.reorder, context) }
+      : {}),
   }));
   document.dispatchEvent(
     new CustomEvent("rod-dock:registry", {
-      detail: { type: "register", module: { id: "rodx-studio", name: "RodX Studio", actions: ownedActions } },
+      detail: {
+        type: "register",
+        module: {
+          id: "rodx-studio",
+          name: "RodX Studio",
+          actions: ownedActions,
+        },
+      },
     }),
   );
   sharedDockSignatures.set(context, signature);
@@ -167,7 +217,11 @@ export function ensureDock() {
   const onHome = path === "/home";
   const onSearch = /^\/(?:search(?:\/|$)|hashtag\/)/.test(path);
   const primary =
-    onHome || onSearch ? useRuntime().ctx.dom.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primary) : null;
+    onHome || onSearch
+      ? useRuntime().ctx.dom.querySelector<HTMLElement>(
+          NATIVE_X_SELECTORS.primary,
+        )
+      : null;
   if (!primary) {
     state.dockHost?.remove();
     state.dockHost = null;
@@ -194,8 +248,12 @@ export function ensureDock() {
     tabs?.closest(NATIVE_X_SELECTORS.scrollSnapList)?.parentElement ||
     tabs?.parentElement?.parentElement ||
     null;
-  const cells = [...primary.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.timelineCells)];
-  const firstCell = cells.find((el) => el.closest(NATIVE_X_SELECTORS.primaryColumn) === primary);
+  const cells = [
+    ...primary.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.timelineCells),
+  ];
+  const firstCell = cells.find(
+    (el) => el.closest(NATIVE_X_SELECTORS.primaryColumn) === primary,
+  );
   let target: ChildNode = firstCell;
   while (target && target.parentElement !== primary) {
     target = target.parentElement;
@@ -238,7 +296,8 @@ export function initializeDeckDragDock() {
   const controller = (() => {
     let active = null,
       swallowUntil = 0;
-    const point = (event) => event.touches?.[0] || event.changedTouches?.[0] || event;
+    const point = (event) =>
+      event.touches?.[0] || event.changedTouches?.[0] || event;
     const reset = () => {
       if (!active) {
         return;
@@ -247,7 +306,9 @@ export function initializeDeckDragDock() {
       const shadow = active.shadow;
       shadow
         .querySelectorAll(RODX_SELECTORS.dragStateItems)
-        .forEach((el) => el.classList.remove("dragging", "drop-before", "drop-after"));
+        .forEach((el) =>
+          el.classList.remove("dragging", "drop-before", "drop-after"),
+        );
       active.ghost?.remove();
       active = null;
     };
@@ -275,10 +336,12 @@ export function initializeDeckDragDock() {
       if (!active) {
         return null;
       }
-      const elements = [...active.shadow.querySelectorAll(RODX_SELECTORS.draggableItems)].filter(
-        (el) => el.dataset.dragId !== active.id,
-      );
-      const direct = active.shadow.elementFromPoint?.(x, y)?.closest?.(RODX_SELECTORS.draggableItems);
+      const elements = [
+        ...active.shadow.querySelectorAll(RODX_SELECTORS.draggableItems),
+      ].filter((el) => el.dataset.dragId !== active.id);
+      const direct = active.shadow
+        .elementFromPoint?.(x, y)
+        ?.closest?.(RODX_SELECTORS.draggableItems);
       if (direct && direct.dataset.dragId !== active.id) {
         return direct;
       }
@@ -286,7 +349,9 @@ export function initializeDeckDragDock() {
       return (
         elements.reduce((best, node) => {
           const r = node.getBoundingClientRect();
-          const d = Math.abs(x - (r.left + r.right) / 2) + Math.abs(y - (r.top + r.bottom) / 2) * 0.4;
+          const d =
+            Math.abs(x - (r.left + r.right) / 2) +
+            Math.abs(y - (r.top + r.bottom) / 2) * 0.4;
           return !best || d < best.d
             ? {
                 node,
@@ -332,7 +397,9 @@ export function initializeDeckDragDock() {
         return;
       }
       active.started = true;
-      active.handle.closest(RODX_SELECTORS.draggableItems)?.classList.add("dragging");
+      active.handle
+        .closest(RODX_SELECTORS.draggableItems)
+        ?.classList.add("dragging");
       const ghost = document.createElement("div");
       ghost.textContent = active.label;
       ghost.className = "rodx-drag-ghost";
@@ -371,7 +438,10 @@ export function initializeDeckDragDock() {
       shadow.addEventListener(
         "click",
         (e) => {
-          if (Date.now() < swallowUntil && e.target.closest(RODX_SELECTORS.draggableItems)) {
+          if (
+            Date.now() < swallowUntil &&
+            e.target.closest(RODX_SELECTORS.draggableItems)
+          ) {
             e.stopImmediatePropagation();
             e.preventDefault();
           }
@@ -422,7 +492,9 @@ export function initializeDeckDragDock() {
           e.preventDefault();
         }
         if (!active.started) {
-          if (Math.hypot(p.clientX - active.startX, p.clientY - active.startY) > 5) {
+          if (
+            Math.hypot(p.clientX - active.startX, p.clientY - active.startY) > 5
+          ) {
             clearTimeout(active.timer);
             start(p.clientX, p.clientY);
           }

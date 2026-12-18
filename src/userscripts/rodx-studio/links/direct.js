@@ -16,7 +16,11 @@ export function initializeDeckDirectLinks(signal) {
       }
       try {
         const url = new URL(value);
-        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+        if (
+          !["https:", "http:"].includes(url.protocol) ||
+          url.username ||
+          url.password
+        ) {
           return "";
         }
         if (url.hostname === "t.co" || url.hostname.endsWith(".t.co")) {
@@ -40,7 +44,12 @@ export function initializeDeckDirectLinks(signal) {
       }
     }
     function known(anchor) {
-      for (const attr of ["data-expanded-url", "data-full-url", "data-url", "title"]) {
+      for (const attr of [
+        "data-expanded-url",
+        "data-full-url",
+        "data-url",
+        "title",
+      ]) {
         const url = safeLink(anchor.getAttribute(attr));
         if (url) {
           return url;
@@ -73,7 +82,8 @@ export function initializeDeckDirectLinks(signal) {
             url: short,
             method: "HEAD",
             timeout: RUNTIME_LIMITS.linksDirect.resolveTimeout,
-            onload: (resp) => resolve(safeLink(resp.finalUrl || resp.responseURL)),
+            onload: (resp) =>
+              resolve(safeLink(resp.finalUrl || resp.responseURL)),
             onerror: () => resolve(""),
             ontimeout: () => resolve(""),
           });
@@ -93,9 +103,9 @@ export function initializeDeckDirectLinks(signal) {
       if (signal?.aborted || ++scans % 3 !== 0) {
         return;
       }
-      const anchors = [...document.querySelectorAll(NATIVE_X_SELECTORS.tweetContentLinks)].filter((a) =>
-        SHORT.test(a.getAttribute("href") || ""),
-      );
+      const anchors = [
+        ...document.querySelectorAll(NATIVE_X_SELECTORS.tweetContentLinks),
+      ].filter((a) => SHORT.test(a.getAttribute("href") || ""));
       let count = 0;
       for (const anchor of anchors) {
         if (++count > 75) {
@@ -113,7 +123,12 @@ export function initializeDeckDirectLinks(signal) {
         inProgress.add(short);
         void resolve(short)
           .then((link) => {
-            if (!signal?.aborted && link && anchor.isConnected && anchor.href === short) {
+            if (
+              !signal?.aborted &&
+              link &&
+              anchor.isConnected &&
+              anchor.href === short
+            ) {
               show(anchor, link);
             }
           })

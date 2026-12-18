@@ -13,5 +13,13 @@ export const Route = createFileRoute("/search")({
 function AdministrativeSearch() {
   const { input } = Route.useSearch();
   const catalog = useSearchLists();
-  return <SearchStudio key={input} input={input} catalog={catalog} defaultLists={defaults} administrative />;
+  return (
+    <SearchStudio
+      key={input}
+      input={input}
+      catalog={catalog}
+      defaultLists={defaults}
+      administrative
+    />
+  );
 }

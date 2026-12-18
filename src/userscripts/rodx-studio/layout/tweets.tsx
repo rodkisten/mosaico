@@ -1,6 +1,10 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  RODX_SELECTORS,
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-tweets-1.css?inline";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 
@@ -56,10 +60,12 @@ const UI_TEXTS = {
 } as const;
 
 const REGEX_PATTERNS = {
-  profilePath: /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/,
+  profilePath:
+    /^\/([a-zA-Z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/,
   excludedProfileHandles:
     /^(home|search|explore|notifications|messages|settings|i|compose|lists|login|signup|communities)$/i,
-  unfollowedRegex: /^(?:não é seguido por ninguém que você segue|not followed by anyone you.re following)$/i,
+  unfollowedRegex:
+    /^(?:não é seguido por ninguém que você segue|not followed by anyone you.re following)$/i,
   backgroundImageUrl: /url\(["']?([^"')]+)["']?\)/,
   handleValidation: /^\/[A-Za-z0-9_]{1,15}$/,
 } as const;
@@ -80,7 +86,8 @@ const PROXY_ACTIONS = [
   {
     action: "bookmark",
     label: UI_TEXTS.bookmarkLabel,
-    selector: '[data-testid="bookmark"],[data-testid="removeBookmark"],.rodx-bookmark-btn',
+    selector:
+      '[data-testid="bookmark"],[data-testid="removeBookmark"],.rodx-bookmark-btn',
     icon: "♧",
   },
   {
@@ -113,10 +120,15 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
 
     const profilePath = (): string => {
       const match = location.pathname.match(REGEX_PATTERNS.profilePath);
-      return match && !REGEX_PATTERNS.excludedProfileHandles.test(match[1]) ? match[1] : "";
+      return match && !REGEX_PATTERNS.excludedProfileHandles.test(match[1])
+        ? match[1]
+        : "";
     };
 
-    function childOf(el: HTMLElement | null, parent: HTMLElement): HTMLElement | null {
+    function childOf(
+      el: HTMLElement | null,
+      parent: HTMLElement,
+    ): HTMLElement | null {
       let current = el;
       while (current?.parentElement && current.parentElement !== parent) {
         current = current.parentElement;
@@ -141,7 +153,10 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           continue;
         }
         for (const name of Array.from(el.classList)) {
-          if (name.startsWith("rodx-profile-") || name === CSS_CLASSES.detailOpen) {
+          if (
+            name.startsWith("rodx-profile-") ||
+            name === CSS_CLASSES.detailOpen
+          ) {
             el.classList.remove(name);
           }
         }
@@ -168,13 +183,17 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
         return;
       }
 
-      const name = primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.profileUserName);
+      const name = primary.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.profileUserName,
+      );
       if (!name || name.closest(DOM_SELECTORS.articles)) {
         return;
       }
       add(name, CSS_CLASSES.profileName);
 
-      let identity = primary.querySelector<HTMLElement>(RODX_SELECTORS.profileIdentity);
+      let identity = primary.querySelector<HTMLElement>(
+        RODX_SELECTORS.profileIdentity,
+      );
       if (!identity) {
         identity = document.createElement("div");
         identity.className = CSS_CLASSES.profileIdentity;
@@ -192,7 +211,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
         identity.dataset[DATA_ATTRS.handle] = handle;
 
         const title = document.createElement("strong");
-        title.textContent = display.replace(new RegExp("@" + handle + "$", "i"), "").trim();
+        title.textContent = display
+          .replace(new RegExp("@" + handle + "$", "i"), "")
+          .trim();
 
         const at = document.createElement("span");
         at.textContent = "@" + handle;
@@ -209,8 +230,14 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
 
       add(name, CSS_CLASSES.profileIdentitySource);
 
-      const handleNode = Array.from(name.querySelectorAll<HTMLElement>(DOM_SELECTORS.textSpansAndDivs))
-        .filter((el) => (el.textContent || "").trim().toLowerCase() === "@" + handle.toLowerCase())
+      const handleNode = Array.from(
+        name.querySelectorAll<HTMLElement>(DOM_SELECTORS.textSpansAndDivs),
+      )
+        .filter(
+          (el) =>
+            (el.textContent || "").trim().toLowerCase() ===
+            "@" + handle.toLowerCase(),
+        )
         .sort(
           (a, b) =>
             a.querySelectorAll<HTMLElement>(DOM_SELECTORS.allElements).length -
@@ -226,30 +253,44 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
       }
 
       const details = Array.from(
-        primary.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.profileSocialDetails),
+        primary.querySelectorAll<HTMLElement>(
+          NATIVE_X_SELECTORS.profileSocialDetails,
+        ),
       ).filter((el) => !el.closest(DOM_SELECTORS.articles));
 
-      for (const link of primary.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.mutualFollowerLinks)) {
+      for (const link of primary.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.mutualFollowerLinks,
+      )) {
         if (!link.closest(DOM_SELECTORS.articles)) {
           details.push(link);
         }
       }
-      for (const link of primary.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.profileFollowLinks)) {
+      for (const link of primary.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.profileFollowLinks,
+      )) {
         if (!link.closest(DOM_SELECTORS.articles)) {
           details.push(link);
         }
       }
-      for (const el of primary.querySelectorAll<HTMLElement>(DOM_SELECTORS.textDivsAndSpans)) {
+      for (const el of primary.querySelectorAll<HTMLElement>(
+        DOM_SELECTORS.textDivsAndSpans,
+      )) {
         if (el.closest(DOM_SELECTORS.articles) || el.childElementCount > 2) {
           continue;
         }
-        if (REGEX_PATTERNS.unfollowedRegex.test((el.textContent || "").trim())) {
+        if (
+          REGEX_PATTERNS.unfollowedRegex.test((el.textContent || "").trim())
+        ) {
           details.push(el);
         }
       }
 
-      const following = primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.followingLinks);
-      const followers = primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.followerLinks);
+      const following = primary.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.followingLinks,
+      );
+      const followers = primary.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.followerLinks,
+      );
 
       if (following && followers) {
         let row = following.parentElement;
@@ -270,7 +311,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
         add(el, CSS_CLASSES.profileDetail);
       }
 
-      let toggle = primary.querySelector<HTMLButtonElement>(RODX_SELECTORS.profileMoreButton);
+      let toggle = primary.querySelector<HTMLButtonElement>(
+        RODX_SELECTORS.profileMoreButton,
+      );
       if (!toggle && details.length) {
         toggle = document.createElement("button");
         toggle.type = "button";
@@ -285,7 +328,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           toggle!.textContent = isOpen ? UI_TEXTS.lessText : UI_TEXTS.moreText;
           primary
             .querySelectorAll<HTMLElement>(RODX_SELECTORS.profileDetail)
-            .forEach((el) => el.classList.toggle(CSS_CLASSES.detailOpen, isOpen));
+            .forEach((el) =>
+              el.classList.toggle(CSS_CLASSES.detailOpen, isOpen),
+            );
         });
 
         name.after(toggle);
@@ -296,13 +341,21 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
       }
 
       const isOpen = toggle?.getAttribute(DATA_ATTRS.expanded) === "true";
-      details.forEach((el) => el.classList.toggle(CSS_CLASSES.detailOpen, isOpen));
+      details.forEach((el) =>
+        el.classList.toggle(CSS_CLASSES.detailOpen, isOpen),
+      );
 
-      const avatar = primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.profilePhotoLinkByHandle(handle));
-      const cover = primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.profileCoverLinkByHandle(handle));
+      const avatar = primary.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.profilePhotoLinkByHandle(handle),
+      );
+      const cover = primary.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.profileCoverLinkByHandle(handle),
+      );
       const action =
         primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.userActions) ||
-        primary.querySelector<HTMLElement>(NATIVE_X_SELECTORS.followToggleButtons);
+        primary.querySelector<HTMLElement>(
+          NATIVE_X_SELECTORS.followToggleButtons,
+        );
 
       if (!avatar || !cover || !action) {
         return;
@@ -313,7 +366,12 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
         rowNode = rowNode.parentElement;
       }
 
-      if (!rowNode || rowNode === primary || rowNode.contains(name) || rowNode.contains(cover)) {
+      if (
+        !rowNode ||
+        rowNode === primary ||
+        rowNode.contains(name) ||
+        rowNode.contains(cover)
+      ) {
         return;
       }
 
@@ -330,10 +388,16 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
     }
 
     function author(article: HTMLElement) {
-      const user = article.querySelector<HTMLElement>(NATIVE_X_SELECTORS.tweetAuthorName);
+      const user = article.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.tweetAuthorName,
+      );
       const link = Array.from(
-        user?.querySelectorAll<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref) || [],
-      ).find((a) => REGEX_PATTERNS.handleValidation.test(a.getAttribute("href") || ""));
+        user?.querySelectorAll<HTMLAnchorElement>(
+          DOM_SELECTORS.linksWithHref,
+        ) || [],
+      ).find((a) =>
+        REGEX_PATTERNS.handleValidation.test(a.getAttribute("href") || ""),
+      );
       return {
         user,
         link,
@@ -357,21 +421,27 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
 
         const { user, link, key } = author(article);
         const context =
-          (article as ParentNode).querySelector<HTMLElement>(NATIVE_X_SELECTORS.socialContext)?.textContent ||
-          "";
+          (article as ParentNode).querySelector<HTMLElement>(
+            NATIVE_X_SELECTORS.socialContext,
+          )?.textContent || "";
         const identity = key ? key + ":" + context : "";
 
-        article.dataset[DATA_ATTRS.repeat] = identity && identity === previous ? "1" : "0";
+        article.dataset[DATA_ATTRS.repeat] =
+          identity && identity === previous ? "1" : "0";
         previous = identity;
         article.dataset[DATA_ATTRS.long] =
-          article.getBoundingClientRect().height > innerHeight * 0.9 ? "1" : "0";
+          article.getBoundingClientRect().height > innerHeight * 0.9
+            ? "1"
+            : "0";
 
         (article as ParentNode)
           .querySelectorAll<HTMLElement>(RODX_SELECTORS.repeatedAuthor)
           .forEach((el) => el.classList.remove(CSS_CLASSES.repeatAuthor));
 
         if (user) {
-          for (const a of user.querySelectorAll<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref)) {
+          for (const a of user.querySelectorAll<HTMLAnchorElement>(
+            DOM_SELECTORS.linksWithHref,
+          )) {
             if (a.getAttribute("href")?.toLowerCase() === key) {
               a.classList.add(CSS_CLASSES.repeatAuthor);
             }
@@ -379,7 +449,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
         }
 
         const avatar =
-          (article as ParentNode).querySelector<HTMLElement>(NATIVE_X_SELECTORS.tweetAvatarContainers) ||
+          (article as ParentNode).querySelector<HTMLElement>(
+            NATIVE_X_SELECTORS.tweetAvatarContainers,
+          ) ||
           (article as ParentNode)
             .querySelector<HTMLElement>(NATIVE_X_SELECTORS.profileImages)
             ?.closest<HTMLElement>(DOM_SELECTORS.anchors);
@@ -399,14 +471,18 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           }
         }
 
-        const like = (article as ParentNode).querySelector<HTMLElement>(NATIVE_X_SELECTORS.likeToggleButtons);
+        const like = (article as ParentNode).querySelector<HTMLElement>(
+          NATIVE_X_SELECTORS.likeToggleButtons,
+        );
         const bar = like?.closest<HTMLElement>(DOM_SELECTORS.actionGroups);
         if (!bar || bar.closest(DOM_SELECTORS.articles) !== article) {
           continue;
         }
 
         bar.classList.remove(CSS_CLASSES.glassActions);
-        bar.querySelectorAll(RODX_SELECTORS.miniAvatar).forEach((el) => el.remove());
+        bar
+          .querySelectorAll(RODX_SELECTORS.miniAvatar)
+          .forEach((el) => el.remove());
 
         let column = user?.parentElement;
         while (column && column !== article && !column.contains(bar)) {
@@ -416,7 +492,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           continue;
         }
 
-        let top = (article as ParentNode).querySelector<HTMLElement>(RODX_SELECTORS.tweetTopbar);
+        let top = (article as ParentNode).querySelector<HTMLElement>(
+          RODX_SELECTORS.tweetTopbar,
+        );
         if (!top) {
           top = document.createElement("div");
           top.className = `${CSS_CLASSES.tweetTopbar} ${CSS_CLASSES.glassActions}`;
@@ -426,20 +504,29 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           column.prepend(top);
         }
 
-        const image = avatar?.querySelector<HTMLElement>(DOM_SELECTORS.imageOrBackgroundImage);
+        const image = avatar?.querySelector<HTMLElement>(
+          DOM_SELECTORS.imageOrBackgroundImage,
+        );
         const sourceURL =
-          avatar?.closest<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref)?.getAttribute("href") ||
+          avatar
+            ?.closest<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref)
+            ?.getAttribute("href") ||
           link?.getAttribute("href") ||
           key;
 
-        let mini = (top as ParentNode).querySelector<HTMLAnchorElement>(RODX_SELECTORS.miniAvatar);
+        let mini = (top as ParentNode).querySelector<HTMLAnchorElement>(
+          RODX_SELECTORS.miniAvatar,
+        );
         if (sourceURL && (!mini || mini.getAttribute("href") !== sourceURL)) {
           mini?.remove();
           mini = document.createElement("a");
           mini.className = CSS_CLASSES.miniAvatar;
           mini.href = sourceURL;
           mini.title = UI_TEXTS.openProfileTitle;
-          mini.setAttribute("aria-label", UI_TEXTS.openProfileAriaPrefix + key.slice(1));
+          mini.setAttribute(
+            "aria-label",
+            UI_TEXTS.openProfileAriaPrefix + key.slice(1),
+          );
           mini.addEventListener("click", (event: MouseEvent) => {
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -459,7 +546,9 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
             img.src =
               image.getAttribute("src") ||
               (image as HTMLImageElement).currentSrc ||
-              image.style?.backgroundImage?.match(REGEX_PATTERNS.backgroundImageUrl)?.[1] ||
+              image.style?.backgroundImage?.match(
+                REGEX_PATTERNS.backgroundImageUrl,
+              )?.[1] ||
               "";
             img.alt = "";
             img.width = 28;
@@ -473,11 +562,16 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
           top.prepend(mini);
         }
 
-        let authorLink = (top as ParentNode).querySelector<HTMLAnchorElement>(RODX_SELECTORS.topbarAuthor);
+        let authorLink = (top as ParentNode).querySelector<HTMLAnchorElement>(
+          RODX_SELECTORS.topbarAuthor,
+        );
         if (!authorLink) {
           authorLink = document.createElement("a");
           authorLink.className = CSS_CLASSES.topbarAuthor;
-          top.insertBefore(authorLink, top.querySelector(RODX_SELECTORS.proxyActions));
+          top.insertBefore(
+            authorLink,
+            top.querySelector(RODX_SELECTORS.proxyActions),
+          );
         }
 
         if (key) {
@@ -538,16 +632,20 @@ export function initializeDeckCompactLayout(): CompactLayoutController {
             top.append(proxy);
           }
 
-          const native = Array.from((article as ParentNode).querySelectorAll<HTMLElement>(selector)).find(
-            (el) => !top.contains(el),
-          );
+          const native = Array.from(
+            (article as ParentNode).querySelectorAll<HTMLElement>(selector),
+          ).find((el) => !top.contains(el));
           proxy.hidden = !native;
           if (native) {
-            const svg = native.querySelector<HTMLElement>(DOM_SELECTORS.svgIcons);
+            const svg = native.querySelector<HTMLElement>(
+              DOM_SELECTORS.svgIcons,
+            );
             const markup = svg ? svg.cloneNode(true) : icon;
             const pressed =
               native.getAttribute(DATA_ATTRS.pressed) === "true" ||
-              /unlike|unretweet|removeBookmark/.test(native.dataset.testid || "");
+              /unlike|unretweet|removeBookmark/.test(
+                native.dataset.testid || "",
+              );
 
             if (typeof markup === "string") {
               proxy.textContent = markup;

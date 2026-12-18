@@ -2,7 +2,11 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import {
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+  RODX_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-search-anchors-1.css?inline";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
@@ -37,7 +41,9 @@ export function initializeDeckSearchAnchors() {
       );
     const index = () =>
       Number(
-        document.documentElement.getAttribute("data-rodx-nav-index") || history.state?.rodxNavIndex || 0,
+        document.documentElement.getAttribute("data-rodx-nav-index") ||
+          history.state?.rodxNavIndex ||
+          0,
       );
     function persist() {
       try {
@@ -59,12 +65,21 @@ export function initializeDeckSearchAnchors() {
     }
     function capture() {
       const q = query();
-      if (!searchPage() || !q || dismissed === q || Date.now() < captureBlockedUntil) {
+      if (
+        !searchPage() ||
+        !q ||
+        dismissed === q ||
+        Date.now() < captureBlockedUntil
+      ) {
         return;
       }
-      const article = [...Studio.dom.nodes(XDOM.tweet)].find((a) => a.getBoundingClientRect().bottom > 65);
+      const article = [...Studio.dom.nodes(XDOM.tweet)].find(
+        (a) => a.getBoundingClientRect().bottom > 65,
+      );
       const status =
-        article?.querySelector(DOM_SELECTORS.timestamps)?.closest(NATIVE_X_SELECTORS.statusLinks) ||
+        article
+          ?.querySelector(DOM_SELECTORS.timestamps)
+          ?.closest(NATIVE_X_SELECTORS.statusLinks) ||
         article?.querySelector(NATIVE_X_SELECTORS.statusLinks);
       const saved = state.searches?.find((item) => item.query === q);
       origin = {
@@ -73,7 +88,8 @@ export function initializeDeckSearchAnchors() {
         query: q,
         label: saved?.name || q,
         index: index(),
-        tweet: status?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] || "",
+        tweet:
+          status?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] || "",
         y: scrollY,
         offset: article?.getBoundingClientRect().top || 0,
       };
@@ -86,7 +102,9 @@ export function initializeDeckSearchAnchors() {
         location.origin,
       );
       const matches = () => location.pathname === "/search" && query() === q;
-      const existing = [...document.querySelectorAll<HTMLElement>(DOM_SELECTORS.linksWithHref)].find(
+      const existing = [
+        ...document.querySelectorAll<HTMLElement>(DOM_SELECTORS.linksWithHref),
+      ].find(
         (a) =>
           (a as HTMLAnchorElement).pathname === wanted.pathname &&
           (a as HTMLAnchorElement).search === wanted.search &&
@@ -96,19 +114,33 @@ export function initializeDeckSearchAnchors() {
         existing.click();
         return;
       }
-      let field = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+      let field = document.querySelector<HTMLInputElement>(
+        NATIVE_X_SELECTORS.nativeSearchInput,
+      );
       if (!field) {
-        const explore = document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.exploreNavigationLinks);
+        const explore = document.querySelector<HTMLElement>(
+          NATIVE_X_SELECTORS.exploreNavigationLinks,
+        );
         if (explore) {
           explore.click();
           for (let i = 0; i < 20 && !field; i++) {
-            await new Promise<any>((r) => setTimeout(r, RUNTIME_LIMITS.searchAnchors.navigationRetryDelayMs));
-            field = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+            await new Promise<any>((r) =>
+              setTimeout(
+                r,
+                RUNTIME_LIMITS.searchAnchors.navigationRetryDelayMs,
+              ),
+            );
+            field = document.querySelector<HTMLInputElement>(
+              NATIVE_X_SELECTORS.nativeSearchInput,
+            );
           }
         }
       }
       if (field) {
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, q);
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        ).set.call(field, q);
         field.dispatchEvent(
           new Event("input", {
             bubbles: true,
@@ -119,7 +151,9 @@ export function initializeDeckSearchAnchors() {
             bubbles: true,
           }),
         );
-        await new Promise<any>((r) => setTimeout(r, RUNTIME_LIMITS.navigation.retryShortDelayMs));
+        await new Promise<any>((r) =>
+          setTimeout(r, RUNTIME_LIMITS.navigation.retryShortDelayMs),
+        );
         const form = field.closest(DOM_SELECTORS.forms);
         if (form) {
           form.requestSubmit();
@@ -135,7 +169,9 @@ export function initializeDeckSearchAnchors() {
           );
         }
         for (let i = 0; i < 15; i++) {
-          await new Promise<any>((r) => setTimeout(r, RUNTIME_LIMITS.searchAnchors.navigationRetryDelayMs));
+          await new Promise<any>((r) =>
+            setTimeout(r, RUNTIME_LIMITS.searchAnchors.navigationRetryDelayMs),
+          );
           if (matches()) {
             return;
           }
@@ -169,8 +205,9 @@ export function initializeDeckSearchAnchors() {
         const target =
           entry.tweet &&
           [...Studio.dom.nodes(XDOM.tweet)].find((a) =>
-            [...a.querySelectorAll(NATIVE_X_SELECTORS.statusLinks)].some((link) =>
-              link.getAttribute("href")?.includes("/status/" + entry.tweet),
+            [...a.querySelectorAll(NATIVE_X_SELECTORS.statusLinks)].some(
+              (link) =>
+                link.getAttribute("href")?.includes("/status/" + entry.tweet),
             ),
           );
         if (target) {
@@ -182,7 +219,13 @@ export function initializeDeckSearchAnchors() {
             stop();
           }
         } else if (ticks < 8) {
-          scrollTo(0, Math.min(entry.y, Math.max(0, document.documentElement.scrollHeight - innerHeight)));
+          scrollTo(
+            0,
+            Math.min(
+              entry.y,
+              Math.max(0, document.documentElement.scrollHeight - innerHeight),
+            ),
+          );
         }
       }, RUNTIME_LIMITS.searchAnchors.restoreIntervalMs);
       cancelRestore = stop;
@@ -208,7 +251,9 @@ export function initializeDeckSearchAnchors() {
       const delta = entry.index - index();
       if (delta < 0 && delta >= -40) {
         history.go(delta);
-        await new Promise<any>((r) => setTimeout(r, RUNTIME_LIMITS.navigation.retryLongDelayMs));
+        await new Promise<any>((r) =>
+          setTimeout(r, RUNTIME_LIMITS.navigation.retryLongDelayMs),
+        );
         if (searchPage() && query() === entry.query) {
           return;
         }
@@ -217,7 +262,8 @@ export function initializeDeckSearchAnchors() {
         await nativeSearch(entry.query, entry.href);
       } catch (error) {
         cancelRestore?.();
-        shadow.querySelector(RODX_SELECTORS.navigationStatus).textContent = String(error.message || error);
+        shadow.querySelector(RODX_SELECTORS.navigationStatus).textContent =
+          String(error.message || error);
       } finally {
         pending = false;
         render();
@@ -231,7 +277,9 @@ export function initializeDeckSearchAnchors() {
         return false;
       }
       if (!host) {
-        document.querySelectorAll<HTMLElement>(RODX_SELECTORS.searchAnchors).forEach((el) => el.remove());
+        document
+          .querySelectorAll<HTMLElement>(RODX_SELECTORS.searchAnchors)
+          .forEach((el) => el.remove());
         host = document.createElement("section");
         host.id = "rodx-navigation-strip";
         applyComponentStyle(host, "rx-anchors-host", false);
@@ -248,7 +296,11 @@ export function initializeDeckSearchAnchors() {
               {"\n  "}
               <button type={"button"} data-return={""}></button>
               {"\n  "}
-              <button type={"button"} data-dismiss={""} aria-label={"Fechar retorno à pesquisa"}>
+              <button
+                type={"button"}
+                data-dismiss={""}
+                aria-label={"Fechar retorno à pesquisa"}
+              >
                 {"×"}
               </button>
               {"\n"}
@@ -257,11 +309,13 @@ export function initializeDeckSearchAnchors() {
             <small data-nav-status={""} role={"status"}></small>
           </>
         ));
-        shadow.querySelector(RODX_SELECTORS.searchReturnAction).onclick = () => void returnToSearch();
-        shadow.querySelector(RODX_SELECTORS.searchDismissAction).onclick = () => {
-          dismissed = origin?.query || "";
-          clear();
-        };
+        shadow.querySelector(RODX_SELECTORS.searchReturnAction).onclick = () =>
+          void returnToSearch();
+        shadow.querySelector(RODX_SELECTORS.searchDismissAction).onclick =
+          () => {
+            dismissed = origin?.query || "";
+            clear();
+          };
       }
       if (host.parentElement !== main) {
         const style = getComputedStyle(main);
@@ -307,9 +361,13 @@ export function initializeDeckSearchAnchors() {
       if (!mount()) {
         return;
       }
-      const native = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+      const native = document.querySelector<HTMLInputElement>(
+        NATIVE_X_SELECTORS.nativeSearchInput,
+      );
       const positiveIds = searchPage() ? positiveListIds(query()) : [];
-      const listContext = shadow.querySelector(RODX_SELECTORS.searchListContext);
+      const listContext = shadow.querySelector(
+        RODX_SELECTORS.searchListContext,
+      );
       listContext.hidden = positiveIds.length === 0;
       if (positiveIds.length) {
         const rows = Studio.services.lists?.all() || [];
@@ -327,14 +385,21 @@ export function initializeDeckSearchAnchors() {
           (id) =>
             !rows.some(
               (row) =>
-                row.id === id && (row.alias || row.apiName || (row.nameSource !== "placeholder" && row.name)),
+                row.id === id &&
+                (row.alias ||
+                  row.apiName ||
+                  (row.nameSource !== "placeholder" && row.name)),
             ),
         );
         const key = missing.join(",");
         if (key && key !== listNameCheck) {
           listNameCheck = key;
           Promise.all(
-            missing.slice(0, 3).map((id) => Studio.services.lists?.refreshName(id).catch(() => null)),
+            missing
+              .slice(0, 3)
+              .map((id) =>
+                Studio.services.lists?.refreshName(id).catch(() => null),
+              ),
           )
             .then((found) => {
               if (found.some(Boolean)) {
@@ -369,14 +434,18 @@ export function initializeDeckSearchAnchors() {
     document.addEventListener(
       "click",
       (event) => {
-        const link = (event.target as HTMLElement).closest?.(DOM_SELECTORS.linksWithHref);
+        const link = (event.target as HTMLElement).closest?.(
+          DOM_SELECTORS.linksWithHref,
+        );
         if (!link) {
           return;
         }
         const testid = link.getAttribute("data-testid") || "";
         if (
           /^AppTabBar_|^SideNav_/.test(testid) ||
-          ["/home", "/explore", "/notifications", "/messages"].includes(link.getAttribute("href"))
+          ["/home", "/explore", "/notifications", "/messages"].includes(
+            link.getAttribute("href"),
+          )
         ) {
           if (Date.now() < navigationUntil && !event.isTrusted) {
             return;
@@ -426,7 +495,9 @@ export function initializeDeckSearchAnchors() {
           dismissed = "";
           persist();
         }
-        shadow?.querySelector(RODX_SELECTORS.navigationStatus)?.replaceChildren();
+        shadow
+          ?.querySelector(RODX_SELECTORS.navigationStatus)
+          ?.replaceChildren();
       }
       render();
     }

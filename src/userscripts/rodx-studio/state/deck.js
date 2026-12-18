@@ -99,7 +99,9 @@ export function normalizeVisual(source = {}) {
                 key,
                 {
                   reposts: value?.reposts !== false,
-                  media: ["all", "media", "video", "image"].includes(value?.media)
+                  media: ["all", "media", "video", "image"].includes(
+                    value?.media,
+                  )
                     ? value.media
                     : DEFAULT_SETTINGS.feed.media,
                 },
@@ -108,11 +110,17 @@ export function normalizeVisual(source = {}) {
         : {},
     density: Math.min(
       VISUAL_RANGES.density.max,
-      Math.max(VISUAL_RANGES.density.min, Number(v.density) || DEFAULT_SETTINGS.visual.density),
+      Math.max(
+        VISUAL_RANGES.density.min,
+        Number(v.density) || DEFAULT_SETTINGS.visual.density,
+      ),
     ),
     font: Math.min(
       VISUAL_RANGES.font.max,
-      Math.max(VISUAL_RANGES.font.min, Number(v.font) || DEFAULT_SETTINGS.visual.font),
+      Math.max(
+        VISUAL_RANGES.font.min,
+        Number(v.font) || DEFAULT_SETTINGS.visual.font,
+      ),
     ),
     compact: v.compact === true,
     colorfulTags: v.colorfulTags === true,
@@ -126,7 +134,10 @@ export function normalizeVisual(source = {}) {
     ),
     seenDelayMs: Math.min(
       VISUAL_RANGES.seenDelayMs.max,
-      Math.max(VISUAL_RANGES.seenDelayMs.min, Number(v.seenDelayMs) || DEFAULT_SETTINGS.visual.seenDelayMs),
+      Math.max(
+        VISUAL_RANGES.seenDelayMs.min,
+        Number(v.seenDelayMs) || DEFAULT_SETTINGS.visual.seenDelayMs,
+      ),
     ),
     translatePosts: v.translatePosts !== false,
     blockTweetOpen: v.blockTweetOpen !== false,
@@ -137,7 +148,8 @@ export function normalizeVisual(source = {}) {
       VISUAL_RANGES.previewStepSeconds.max,
       Math.max(
         VISUAL_RANGES.previewStepSeconds.min,
-        Number(v.previewStepSeconds) || DEFAULT_SETTINGS.visual.previewStepSeconds,
+        Number(v.previewStepSeconds) ||
+          DEFAULT_SETTINGS.visual.previewStepSeconds,
       ),
     ),
     playerMode: ["twitter", "rodx", "videojs"].includes(v.playerMode)
@@ -149,14 +161,16 @@ export function normalizeVisual(source = {}) {
       VISUAL_RANGES.autoPlayEnterPercent.max,
       Math.max(
         VISUAL_RANGES.autoPlayEnterPercent.min,
-        Number(v.autoPlayEnterPercent) || DEFAULT_SETTINGS.visual.autoPlayEnterPercent,
+        Number(v.autoPlayEnterPercent) ||
+          DEFAULT_SETTINGS.visual.autoPlayEnterPercent,
       ),
     ),
     autoPauseExitPercent: Math.min(
       VISUAL_RANGES.autoPauseExitPercent.max,
       Math.max(
         VISUAL_RANGES.autoPauseExitPercent.min,
-        Number(v.autoPauseExitPercent) || DEFAULT_SETTINGS.visual.autoPauseExitPercent,
+        Number(v.autoPauseExitPercent) ||
+          DEFAULT_SETTINGS.visual.autoPauseExitPercent,
       ),
     ),
     swipeToCloseVideo: v.swipeToCloseVideo !== false,

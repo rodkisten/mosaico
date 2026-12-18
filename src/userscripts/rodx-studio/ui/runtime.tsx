@@ -15,7 +15,9 @@ type Mount = {
 let nextMountId = 0;
 const mounts = new Map<MountTarget, Mount>();
 let observer: MutationObserver | undefined;
-let sharedMount: ((component: ReactElement, target: Element | ShadowRoot) => () => void) | undefined;
+let sharedMount:
+  | ((component: ReactElement, target: Element | ShadowRoot) => () => void)
+  | undefined;
 
 function SharedView({ record }: { record: Mount }) {
   const node = useSyncExternalStore(
@@ -58,7 +60,9 @@ function observeMounts() {
 
 export function mountView(target: MountTarget, read: () => ReactNode) {
   if (!sharedMount) {
-    throw new Error("RodX React mount adapter must be configured before mounting views");
+    throw new Error(
+      "RodX React mount adapter must be configured before mounting views",
+    );
   }
   observeMounts();
   for (const [child, record] of mounts) {
@@ -74,7 +78,11 @@ export function mountView(target: MountTarget, read: () => ReactNode) {
       flushSync(() => previous.listeners?.forEach((listener) => listener()));
     }
   } else {
-    const record: Mount = { id: ++nextMountId, node: read(), connected: target.isConnected };
+    const record: Mount = {
+      id: ++nextMountId,
+      node: read(),
+      connected: target.isConnected,
+    };
     record.listeners = new Set();
     mounts.set(target, record);
     try {

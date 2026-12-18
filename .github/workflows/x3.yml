@@ -4,19 +4,19 @@ on:
   push:
     branches:
       - main
-      - '**x3**'
+      - "**x3**"
     paths:
-      - 'apps/x3/src/**'
-      - 'apps/x3/tests/**'
-      - 'apps/x3/e2e/**'
-      - 'apps/x3/build.mjs'
-      - 'apps/x3/package.json'
-      - 'apps/x3/tsconfig.json'
-      - 'src/userscripts/**'
-      - 'src/config/**'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.github/workflows/x3.yml'
+      - "apps/x3/src/**"
+      - "apps/x3/tests/**"
+      - "apps/x3/e2e/**"
+      - "apps/x3/build.mjs"
+      - "apps/x3/package.json"
+      - "apps/x3/tsconfig.json"
+      - "src/userscripts/**"
+      - "src/config/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/x3.yml"
 
   workflow_dispatch:
 
@@ -36,15 +36,15 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: "24"
 
       - name: 📦 Install workspace
         uses: rodkisten/github/execute@main
         with:
-          node-version: '24'
+          node-version: "24"
           package-manager: pnpm
           install: auto
-          script: ':'
+          script: ":"
 
       - name: 🎨 Format check
         run: pnpm exec oxfmt --check apps/x3/src

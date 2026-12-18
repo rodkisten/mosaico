@@ -2,15 +2,25 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { DOM_SELECTORS, RODX_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
+import {
+  DOM_SELECTORS,
+  RODX_SELECTORS,
+  NATIVE_X_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-ui-quick-actions-1.css?inline";
 import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-ui-quick-actions-2.css?inline";
 import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
-import { diagnosticSpans, highlightWithIssues } from "@/userscripts/rodx-studio/search/highlight.tsx";
+import {
+  diagnosticSpans,
+  highlightWithIssues,
+} from "@/userscripts/rodx-studio/search/highlight.tsx";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
-import { currentSearch, inspectNativeQuery } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import {
+  currentSearch,
+  inspectNativeQuery,
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function initializeDeckQuickUI() {
   const Studio = useRuntime();
@@ -22,10 +32,15 @@ export function initializeDeckQuickUI() {
       if (!identity) {
         return "";
       }
-      const link = [...identity.querySelectorAll(DOM_SELECTORS.relativeLinks)].find((anchor) =>
+      const link = [
+        ...identity.querySelectorAll(DOM_SELECTORS.relativeLinks),
+      ].find((anchor) =>
         /^\/[A-Za-z0-9_]{1,15}\/?$/.test(anchor.getAttribute("href") || ""),
       );
-      return link?.getAttribute("href")?.match(/^\/([A-Za-z0-9_]{1,15})\/?$/)?.[1] || "";
+      return (
+        link?.getAttribute("href")?.match(/^\/([A-Za-z0-9_]{1,15})\/?$/)?.[1] ||
+        ""
+      );
     };
     // This editor reuses the Search Deck's highlightQuery/diagnosticSpans implementation.
     // Suggestions inspect the complete query, not only a trailing `list:` token.
@@ -39,7 +54,11 @@ export function initializeDeckQuickUI() {
           {"\n            "}
           <div className={"rxq-editor"}>
             {"\n              "}
-            <pre className={"rxq-syntax"} data-rxq={"syntax"} aria-hidden={"true"}></pre>
+            <pre
+              className={"rxq-syntax"}
+              data-rxq={"syntax"}
+              aria-hidden={"true"}
+            ></pre>
             {"\n              "}
             <textarea
               className={"rxq-input"}
@@ -52,12 +71,19 @@ export function initializeDeckQuickUI() {
               aria-label={"Pesquisa com destaque de sintaxe e sugestões"}
               aria-autocomplete={"list"}
               aria-controls={"rodx-quick-suggestions"}
-              placeholder={"Pesquise usando termos, list:, filtros, hashtags, AND/OR…"}
+              placeholder={
+                "Pesquise usando termos, list:, filtros, hashtags, AND/OR…"
+              }
             ></textarea>
             {"\n            "}
           </div>
           {"\n            "}
-          <small className={"rxq-message"} data-rxq={"message"} role={"status"} aria-live={"polite"}></small>
+          <small
+            className={"rxq-message"}
+            data-rxq={"message"}
+            role={"status"}
+            aria-live={"polite"}
+          ></small>
           {"\n            "}
           <div
             className={"rxq-suggestions"}
@@ -89,12 +115,25 @@ export function initializeDeckQuickUI() {
           {"\n          "}
         </>
       ));
-      const input = form.querySelector<HTMLInputElement>(RODX_SELECTORS.queryWorkbenchInput);
-      const syntax = form.querySelector<HTMLElement>(RODX_SELECTORS.queryWorkbenchSyntax);
-      const message = form.querySelector<HTMLElement>(RODX_SELECTORS.queryWorkbenchMessage);
-      const submit = form.querySelector<HTMLElement>(RODX_SELECTORS.queryWorkbenchSubmit);
-      const suggestionBox = form.querySelector<HTMLElement>(RODX_SELECTORS.queryWorkbenchSuggestions);
-      const initial = query || (location.pathname === "/search" ? currentSearch()?.query : "") || "";
+      const input = form.querySelector<HTMLInputElement>(
+        RODX_SELECTORS.queryWorkbenchInput,
+      );
+      const syntax = form.querySelector<HTMLElement>(
+        RODX_SELECTORS.queryWorkbenchSyntax,
+      );
+      const message = form.querySelector<HTMLElement>(
+        RODX_SELECTORS.queryWorkbenchMessage,
+      );
+      const submit = form.querySelector<HTMLElement>(
+        RODX_SELECTORS.queryWorkbenchSubmit,
+      );
+      const suggestionBox = form.querySelector<HTMLElement>(
+        RODX_SELECTORS.queryWorkbenchSuggestions,
+      );
+      const initial =
+        query ||
+        (location.pathname === "/search" ? currentSearch()?.query : "") ||
+        "";
       input.value = initial;
       let rows = [];
       let selected = -1;
@@ -180,7 +219,11 @@ export function initializeDeckQuickUI() {
         if (word.value) {
           insertAt(row.query, word.start, word.end);
         } else {
-          insertAt(`${value && !/\s$/.test(value) ? " " : ""}${row.query}`, cursor, cursor);
+          insertAt(
+            `${value && !/\s$/.test(value) ? " " : ""}${row.query}`,
+            cursor,
+            cursor,
+          );
         }
       };
       const matchesFullQuery = (label, value, query) => {
@@ -189,7 +232,10 @@ export function initializeDeckQuickUI() {
         }
         const terms = query.split(/\s+/).filter(Boolean);
         const content = normalize(`${label} ${value}`);
-        return content.includes(query) || terms.every((term) => content.includes(term));
+        return (
+          content.includes(query) ||
+          terms.every((term) => content.includes(term))
+        );
       };
       async function suggestions() {
         const stamp = ++sequence;
@@ -233,9 +279,12 @@ export function initializeDeckQuickUI() {
           const eligible = token
             ? !partial || normalize(`${display} ${item.id}`).includes(partial)
             : !searchText ||
-              (searchText.length < 50 && normalize(`${display} ${item.id}`).includes(searchText)) ||
+              (searchText.length < 50 &&
+                normalize(`${display} ${item.id}`).includes(searchText)) ||
               (/^list:/i.test(word) &&
-                normalize(`${display} ${item.id}`).includes(partial.replace(/^list:/, "")));
+                normalize(`${display} ${item.id}`).includes(
+                  partial.replace(/^list:/, ""),
+                ));
           if (eligible) {
             add({
               kind: "list",
@@ -268,7 +317,9 @@ export function initializeDeckQuickUI() {
         ];
         const counts = new Map<any, any>();
         for (const saved of state.searches || []) {
-          for (const tag of String(saved.query || "").match(/#[\p{L}\p{M}\p{N}_]+/gu) || []) {
+          for (const tag of String(saved.query || "").match(
+            /#[\p{L}\p{M}\p{N}_]+/gu,
+          ) || []) {
             counts.set(tag, (counts.get(tag) || 0) + 1);
           }
         }
@@ -280,12 +331,18 @@ export function initializeDeckQuickUI() {
             .map(([tag]) => tag),
         ];
         for (const option of snippets) {
-          if (!partial || normalize(option).includes(partial) || (partial === "#" && option[0] === "#")) {
+          if (
+            !partial ||
+            normalize(option).includes(partial) ||
+            (partial === "#" && option[0] === "#")
+          ) {
             add({
               kind: "token",
               query: option,
               label: option,
-              detail: option.startsWith("#") ? "Hashtag frequente" : "Operador nativo do X",
+              detail: option.startsWith("#")
+                ? "Hashtag frequente"
+                : "Operador nativo do X",
               weight: 50,
             });
           }
@@ -293,7 +350,11 @@ export function initializeDeckQuickUI() {
         try {
           // A bounded, read-only IndexedDB query. No full-history scan on every keypress.
           const account = state.account || extractIdentity().key || "guest";
-          const page = await Studio.services.searchHistory?.exportPage(account, 0, 60);
+          const page = await Studio.services.searchHistory?.exportPage(
+            account,
+            0,
+            60,
+          );
           if (stamp !== sequence || closed) {
             return;
           }
@@ -320,7 +381,10 @@ export function initializeDeckQuickUI() {
           : { list: 5, full: 5, history: 3, token: 3 };
         const countByKind = { list: 0, full: 0, history: 0, token: 0 };
         rows = candidates
-          .sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label, "pt-BR"))
+          .sort(
+            (a, b) =>
+              b.weight - a.weight || a.label.localeCompare(b.label, "pt-BR"),
+          )
           .filter((item) => {
             const key = `${item.kind}:${item.query || item.id}`;
             if (seen.has(key) || countByKind[item.kind] >= quotas[item.kind]) {
@@ -372,18 +436,27 @@ export function initializeDeckQuickUI() {
           "important",
         );
         syntax.style.setProperty("height", input.style.height, "important");
-        mountView(syntax, () => [highlightWithIssues(value, diagnosticSpans(value)), "\n"]);
+        mountView(syntax, () => [
+          highlightWithIssues(value, diagnosticSpans(value)),
+          "\n",
+        ]);
         syntax.scrollTop = input.scrollTop;
         const diagnostic = inspectNativeQuery(value);
-        const issue = diagnosticSpans(value).find((item) => item.severity === "error");
-        const error = issue?.message || (diagnostic.level === "error" ? diagnostic.message : "");
+        const issue = diagnosticSpans(value).find(
+          (item) => item.severity === "error",
+        );
+        const error =
+          issue?.message ||
+          (diagnostic.level === "error" ? diagnostic.message : "");
         message.textContent =
           error ||
           (value.trim()
             ? "Sugestões consideram a pesquisa inteira; toque numa lista para inserir seu ID."
             : "Buscas salvas, presets, listas, recentes, filtros e hashtags aparecem aqui.");
         message.dataset.level = error ? "error" : "info";
-        (submit as HTMLButtonElement).disabled = Boolean(error || !value.trim());
+        (submit as HTMLButtonElement).disabled = Boolean(
+          error || !value.trim(),
+        );
       }
       function queueSuggestions() {
         clearTimeout(refreshTimer);
@@ -429,12 +502,19 @@ export function initializeDeckQuickUI() {
           }
           event.preventDefault();
           event.stopPropagation();
-          selected = (selected + (event.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+          selected =
+            (selected + (event.key === "ArrowDown" ? 1 : -1) + rows.length) %
+            rows.length;
           renderSuggestions();
           suggestionBox
             .querySelector<HTMLElement>(DOM_SELECTORS.selectedItems)
             ?.scrollIntoView({ block: "nearest" });
-        } else if (event.key === "Enter" && !event.shiftKey && selected >= 0 && rows[selected]) {
+        } else if (
+          event.key === "Enter" &&
+          !event.shiftKey &&
+          selected >= 0 &&
+          rows[selected]
+        ) {
           event.preventDefault();
           event.stopPropagation();
           applySuggestion(rows[selected]);
@@ -450,7 +530,9 @@ export function initializeDeckQuickUI() {
       });
       form.addEventListener("click", async (event) => {
         const action = (
-          (event.target as HTMLElement).closest(RODX_SELECTORS.queryWorkbenchActions) as HTMLElement
+          (event.target as HTMLElement).closest(
+            RODX_SELECTORS.queryWorkbenchActions,
+          ) as HTMLElement
         )?.dataset.rxqAction;
         if (!action) {
           return;
@@ -484,7 +566,9 @@ export function initializeDeckQuickUI() {
         presentation: "bottom-sheet",
         size: "lg",
         store: { persist: false },
-        fields: [{ type: "custom", name: "query", chrome: "bare", render: () => form }],
+        fields: [
+          { type: "custom", name: "query", chrome: "bare", render: () => form },
+        ],
         actions: [
           {
             id: "settings",
@@ -522,8 +606,20 @@ export function initializeDeckQuickUI() {
       Studio.menu.open({
         title: "Botão de pesquisa",
         fields: [
-          { type: "number", name: "size", label: "Tamanho (px)", min: 36, max: 80, value: c.size || 48 },
-          { type: "number", name: "x", label: "Distância à esquerda (px)", value: c.x ?? 12 },
+          {
+            type: "number",
+            name: "size",
+            label: "Tamanho (px)",
+            min: 36,
+            max: 80,
+            value: c.size || 48,
+          },
+          {
+            type: "number",
+            name: "x",
+            label: "Distância à esquerda (px)",
+            value: c.x ?? 12,
+          },
           {
             type: "number",
             name: "y",
@@ -552,15 +648,42 @@ export function initializeDeckQuickUI() {
       const c = Studio.config.searchButton || {},
         size = Math.max(36, Math.min(80, Number(c.size) || 48));
       const viewport = window.visualViewport;
-      const availableHeight = viewport ? viewport.height + viewport.offsetTop : innerHeight;
+      const availableHeight = viewport
+        ? viewport.height + viewport.offsetTop
+        : innerHeight;
       const margin = 8;
-      const left = Math.max(margin, Math.min(innerWidth - size - margin, Number(c.x ?? 12)));
-      const top = Math.max(60, Math.min(availableHeight - size - 76, Number(c.y ?? availableHeight - 170)));
+      const left = Math.max(
+        margin,
+        Math.min(innerWidth - size - margin, Number(c.x ?? 12)),
+      );
+      const top = Math.max(
+        60,
+        Math.min(
+          availableHeight - size - 76,
+          Number(c.y ?? availableHeight - 170),
+        ),
+      );
       applyComponentStyle(floating, "rx-quick-actions-floating", false);
-      floating.style.setProperty("--rodx-anchor-left", String(left) + "px", "important");
-      floating.style.setProperty("--rodx-anchor-top", String(top) + "px", "important");
-      floating.style.setProperty("--rodx-anchor-width", String(size) + "px", "important");
-      floating.style.setProperty("--rodx-anchor-height", String(size) + "px", "important");
+      floating.style.setProperty(
+        "--rodx-anchor-left",
+        String(left) + "px",
+        "important",
+      );
+      floating.style.setProperty(
+        "--rodx-anchor-top",
+        String(top) + "px",
+        "important",
+      );
+      floating.style.setProperty(
+        "--rodx-anchor-width",
+        String(size) + "px",
+        "important",
+      );
+      floating.style.setProperty(
+        "--rodx-anchor-height",
+        String(size) + "px",
+        "important",
+      );
     }
     function scan() {
       if (!floating) {
@@ -568,12 +691,20 @@ export function initializeDeckQuickUI() {
         floating.id = "rodx-floating-search";
         floating.type = "button";
         floating.textContent = "⌕";
-        floating.setAttribute("aria-label", "Pesquisar: toque para abrir, arraste para mover");
+        floating.setAttribute(
+          "aria-label",
+          "Pesquisar: toque para abrir, arraste para mover",
+        );
         let press,
           moved = false;
         floating.onpointerdown = (e) => {
           e.preventDefault();
-          press = { x: e.clientX, y: e.clientY, left: floating.offsetLeft, top: floating.offsetTop };
+          press = {
+            x: e.clientX,
+            y: e.clientY,
+            left: floating.offsetLeft,
+            top: floating.offsetTop,
+          };
           moved = false;
           floating.setPointerCapture?.(e.pointerId);
         };
@@ -590,12 +721,21 @@ export function initializeDeckQuickUI() {
             e.preventDefault();
             floating.style.setProperty(
               "left",
-              Math.max(0, Math.min(innerWidth - floating.offsetWidth, press.left + dx)) + "px",
+              Math.max(
+                0,
+                Math.min(innerWidth - floating.offsetWidth, press.left + dx),
+              ) + "px",
               "important",
             );
             floating.style.setProperty(
               "top",
-              Math.max(0, Math.min(innerHeight - floating.offsetHeight - 60, press.top + dy)) + "px",
+              Math.max(
+                0,
+                Math.min(
+                  innerHeight - floating.offsetHeight - 60,
+                  press.top + dy,
+                ),
+              ) + "px",
               "important",
             );
           }
@@ -624,13 +764,19 @@ export function initializeDeckQuickUI() {
         };
         document.body.append(floating);
         position();
-        Studio.ctx?.ui?.pageStyle(extractedCSS2, { id: "rodx-quick-actions-floating-css" });
+        Studio.ctx?.ui?.pageStyle(extractedCSS2, {
+          id: "rodx-quick-actions-floating-css",
+        });
         Studio.ctx?.listen(window, "resize", position, { passive: true });
         if (window.visualViewport) {
-          Studio.ctx?.listen(window.visualViewport, "resize", position, { passive: true });
+          Studio.ctx?.listen(window.visualViewport, "resize", position, {
+            passive: true,
+          });
         }
         if (window.visualViewport) {
-          Studio.ctx?.listen(window.visualViewport, "scroll", position, { passive: true });
+          Studio.ctx?.listen(window.visualViewport, "scroll", position, {
+            passive: true,
+          });
         }
       }
       for (const article of Studio.dom.nodes(XDOM.tweet)) {
@@ -638,7 +784,9 @@ export function initializeDeckQuickUI() {
         if (!bar) {
           continue;
         }
-        let button = bar.querySelector<HTMLButtonElement>(RODX_SELECTORS.addToListAction);
+        let button = bar.querySelector<HTMLButtonElement>(
+          RODX_SELECTORS.addToListAction,
+        );
         if (!button) {
           button = document.createElement("button");
           button.type = "button";
@@ -657,14 +805,17 @@ export function initializeDeckQuickUI() {
           bar.append(button);
         }
       }
-      const id = location.pathname.match(/\/(?:[\w]{1,15}\/)?lists\/(\d+)/)?.[1];
+      const id = location.pathname.match(
+        /\/(?:[\w]{1,15}\/)?lists\/(\d+)/,
+      )?.[1];
       if (!id) {
         listInfo?.remove();
         listInfo = null;
       } else {
         const main =
-          document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primaryColumn) ||
-          document.querySelector<HTMLElement>(DOM_SELECTORS.mainElement);
+          document.querySelector<HTMLElement>(
+            NATIVE_X_SELECTORS.primaryColumn,
+          ) || document.querySelector<HTMLElement>(DOM_SELECTORS.mainElement);
         if (main && (!listInfo || listInfo.dataset.id !== id)) {
           listInfo?.remove();
           listInfo = document.createElement("div");
@@ -675,8 +826,12 @@ export function initializeDeckQuickUI() {
           text.textContent = "ID: " + id;
           const name = document.createElement("strong");
           name.dataset.rodxLiveName = "1";
-          const found = Studio.services.lists?.all().find((item) => item.id === id);
-          name.textContent = found ? Studio.services.lists.displayName(found) : `lista ${id}`;
+          const found = Studio.services.lists
+            ?.all()
+            .find((item) => item.id === id);
+          name.textContent = found
+            ? Studio.services.lists.displayName(found)
+            : `lista ${id}`;
           const copy = document.createElement("button");
           copy.textContent = "Copiar";
           copy.onclick = async () => {
@@ -702,31 +857,42 @@ export function initializeDeckQuickUI() {
           const videos = document.createElement("button");
           videos.textContent = "Ver vídeos";
           videos.onclick = () =>
-            Studio.services.searchAnchors?.nativeSearch("list:" + id + " filter:native_video");
+            Studio.services.searchAnchors?.nativeSearch(
+              "list:" + id + " filter:native_video",
+            );
           listInfo.append(name, text, copy, refreshName, videos);
           main.prepend(listInfo);
         }
       }
       if (listInfo?.isConnected && listInfo.dataset.id === id) {
         const row = Studio.services.lists?.all().find((item) => item.id === id);
-        const name = row ? Studio.services.lists.displayName(row) : `lista ${id}`;
+        const name = row
+          ? Studio.services.lists.displayName(row)
+          : `lista ${id}`;
         const currentName = listInfo.querySelector(RODX_SELECTORS.liveListName);
         if (currentName && currentName.textContent !== name) {
           currentName.textContent = name;
         }
       }
-      for (const a of document.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.listLinks)) {
+      for (const a of document.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.listLinks,
+      )) {
         if (a.closest(RODX_SELECTORS.ownedTimelineContainers)) {
           continue;
         }
-        const id = (a as HTMLAnchorElement).pathname.match(/\/lists\/(\d+)/)?.[1];
+        const id = (a as HTMLAnchorElement).pathname.match(
+          /\/lists\/(\d+)/,
+        )?.[1];
         if (
           a.nextElementSibling?.hasAttribute("data-rodx-list-video") &&
           (a.nextElementSibling as HTMLElement).dataset.rodxListVideo !== id
         ) {
           a.nextElementSibling.remove();
         }
-        if (!id || (a.nextElementSibling as HTMLElement)?.dataset.rodxListVideo === id) {
+        if (
+          !id ||
+          (a.nextElementSibling as HTMLElement)?.dataset.rodxListVideo === id
+        ) {
           continue;
         }
         const b = document.createElement("button");
@@ -737,7 +903,9 @@ export function initializeDeckQuickUI() {
         b.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          void Studio.services.searchAnchors?.nativeSearch("list:" + id + " filter:native_video");
+          void Studio.services.searchAnchors?.nativeSearch(
+            "list:" + id + " filter:native_video",
+          );
         };
         a.after(b);
       }

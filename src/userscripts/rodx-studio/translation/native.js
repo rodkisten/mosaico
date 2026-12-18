@@ -26,10 +26,16 @@ export function initializeDeckNativeTranslation(signal) {
         if (r.bottom < 0 || r.top > innerHeight + 160) {
           continue;
         }
-        for (const el of article.querySelectorAll(DOM_SELECTORS.clickableActions)) {
+        for (const el of article.querySelectorAll(
+          DOM_SELECTORS.clickableActions,
+        )) {
           if (
             attempted.has(el) ||
-            !LABEL.test((el.innerText || el.textContent || "").trim().replace(/\s+/g, " "))
+            !LABEL.test(
+              (el.innerText || el.textContent || "")
+                .trim()
+                .replace(/\s+/g, " "),
+            )
           ) {
             continue;
           }

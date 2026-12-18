@@ -1,11 +1,21 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  RODX_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-search-history-1.css?inline";
-import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import {
+  currentFullQuery,
+  nativeSearch,
+} from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { extractIdentity } from "@/userscripts/rodx-studio/identity/account.js";
-import { captureCurrent, newDraft } from "@/userscripts/rodx-studio/search/actions.js";
+import {
+  captureCurrent,
+  newDraft,
+} from "@/userscripts/rodx-studio/search/actions.js";
 import { hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 export function initializeDeckSearchHistory() {
@@ -52,8 +62,10 @@ export function initializeDeckSearchHistory() {
           };
           resolve(db);
         };
-        request.onerror = () => reject(request.error || new Error("Falha ao abrir IndexedDB"));
-        request.onblocked = () => reject(new Error("IndexedDB bloqueado por outra aba"));
+        request.onerror = () =>
+          reject(request.error || new Error("Falha ao abrir IndexedDB"));
+        request.onblocked = () =>
+          reject(new Error("IndexedDB bloqueado por outra aba"));
       }).catch((err) => {
         opening = null;
         throw err;
@@ -74,12 +86,19 @@ export function initializeDeckSearchHistory() {
               return;
             }
             tx.oncomplete = () => resolve(value);
-            tx.onabort = () => reject(tx.error || new Error("Transação cancelada"));
-            tx.onerror = () => reject(tx.error || new Error("Falha na transação"));
+            tx.onabort = () =>
+              reject(tx.error || new Error("Transação cancelada"));
+            tx.onerror = () =>
+              reject(tx.error || new Error("Falha na transação"));
           }),
       );
     }
-    function record(query, source = "search", sort = "top", account = accountKey()) {
+    function record(
+      query,
+      source = "search",
+      sort = "top",
+      account = accountKey(),
+    ) {
       const clean = String(query || "")
         .trim()
         .replace(/\s+/gu, " ");
@@ -88,7 +107,10 @@ export function initializeDeckSearchHistory() {
       }
       const id = JSON.stringify([account, clean]);
       const previous = lastCapture.get(id) || 0;
-      if (Date.now() - previous < RUNTIME_LIMITS.searchHistory.duplicateWindowMs) {
+      if (
+        Date.now() - previous <
+        RUNTIME_LIMITS.searchHistory.duplicateWindowMs
+      ) {
         return Promise.resolve(undefined);
       }
       lastCapture.set(id, Date.now());
@@ -119,7 +141,9 @@ export function initializeDeckSearchHistory() {
         });
       };
       queue = queue.catch(() => {}).then(work);
-      return queue.catch((err) => console.warn("[RodX] Histórico IndexedDB:", err));
+      return queue.catch((err) =>
+        console.warn("[RodX] Histórico IndexedDB:", err),
+      );
     }
     function currentRoute() {
       const data = nativeSearch();
@@ -128,7 +152,12 @@ export function initializeDeckSearchHistory() {
         return;
       }
       const full = currentFullQuery() || data.query;
-      const key = JSON.stringify([accountKey(), full, data.sort, location.pathname]);
+      const key = JSON.stringify([
+        accountKey(),
+        full,
+        data.sort,
+        location.pathname,
+      ]);
       if (observedKey === key) {
         return;
       }
@@ -139,11 +168,15 @@ export function initializeDeckSearchHistory() {
       const form = event.target;
       if (
         !(form instanceof Element) ||
-        !form.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput)
+        !form.querySelector<HTMLInputElement>(
+          NATIVE_X_SELECTORS.nativeSearchInput,
+        )
       ) {
         return;
       }
-      const input = form.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+      const input = form.querySelector<HTMLInputElement>(
+        NATIVE_X_SELECTORS.nativeSearchInput,
+      );
       void record(input.value, "submit", "live");
     }
     function onKeydown(event) {
@@ -151,7 +184,10 @@ export function initializeDeckSearchHistory() {
         return;
       }
       const input = event.target;
-      if (input instanceof HTMLInputElement && input.matches(NATIVE_X_SELECTORS.nativeSearchBox)) {
+      if (
+        input instanceof HTMLInputElement &&
+        input.matches(NATIVE_X_SELECTORS.nativeSearchBox)
+      ) {
         void record(input.value, "submit", "live");
       }
     }
@@ -160,7 +196,10 @@ export function initializeDeckSearchHistory() {
       return new Promise<any>((resolve, reject) => {
         const tx = db.transaction(STORE, "readonly");
         const index = tx.objectStore(STORE).index("account_time");
-        const bound = IDBKeyRange.bound([account, 0], [account, Number.MAX_SAFE_INTEGER]);
+        const bound = IDBKeyRange.bound(
+          [account, 0],
+          [account, Number.MAX_SAFE_INTEGER],
+        );
         const cursor = index.openCursor(bound, "prev");
         const rows = [];
         let matched = 0;
@@ -201,7 +240,9 @@ export function initializeDeckSearchHistory() {
       await new Promise<any>((resolve, reject) => {
         const tx = db.transaction(STORE, "readwrite");
         const index = tx.objectStore(STORE).index("account_time");
-        const cursor = index.openCursor(IDBKeyRange.bound([account, 0], [account, Number.MAX_SAFE_INTEGER]));
+        const cursor = index.openCursor(
+          IDBKeyRange.bound([account, 0], [account, Number.MAX_SAFE_INTEGER]),
+        );
         cursor.onsuccess = () => {
           const row = cursor.result;
           if (row) {
@@ -234,9 +275,16 @@ export function initializeDeckSearchHistory() {
               id,
               account,
               query,
-              sort: (old?.lastUsed || 0) > remote.lastUsed ? old.sort : remote.sort,
-              source: (old?.lastUsed || 0) > remote.lastUsed ? old.source : remote.source,
-              firstUsed: Math.min(old?.firstUsed || Infinity, remote.firstUsed || Date.now()),
+              sort:
+                (old?.lastUsed || 0) > remote.lastUsed ? old.sort : remote.sort,
+              source:
+                (old?.lastUsed || 0) > remote.lastUsed
+                  ? old.source
+                  : remote.source,
+              firstUsed: Math.min(
+                old?.firstUsed || Infinity,
+                remote.firstUsed || Date.now(),
+              ),
               lastUsed: Math.max(old?.lastUsed || 0, remote.lastUsed || 0),
               count: Math.max(old?.count || 0, remote.count || 1),
             });
@@ -247,8 +295,11 @@ export function initializeDeckSearchHistory() {
         tx.onabort = () => reject(tx.error);
       });
     }
-    const exportPage = (account, offset, limit = RUNTIME_LIMITS.searchHistory.exportPageSize) =>
-      page(account, offset, limit);
+    const exportPage = (
+      account,
+      offset,
+      limit = RUNTIME_LIMITS.searchHistory.exportPageSize,
+    ) => page(account, offset, limit);
     function installStyle() {
       if (document.getElementById("rodx-history-style")) {
         return;
@@ -320,7 +371,11 @@ export function initializeDeckSearchHistory() {
       const target = dialog.querySelector(RODX_SELECTORS.recentHistoryRows);
       try {
         const { rows, more } = await page(account, 0, visible, searchTerm);
-        if (generation !== renderGeneration || !dialog || account !== accountKey()) {
+        if (
+          generation !== renderGeneration ||
+          !dialog ||
+          account !== accountKey()
+        ) {
           return;
         }
         target.replaceChildren();
@@ -401,7 +456,9 @@ export function initializeDeckSearchHistory() {
       }
     }
     function ensureLauncher() {
-      const input = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+      const input = document.querySelector<HTMLInputElement>(
+        NATIVE_X_SELECTORS.nativeSearchInput,
+      );
       if (!input?.isConnected) {
         launch?.remove();
         launch = null;
@@ -466,7 +523,8 @@ export function initializeDeckSearchHistory() {
       const centerY = rect.top + Math.max(0, rect.height / 2);
       const occupied = document.elementFromPoint(x + 19, centerY);
       const competing = occupied?.closest?.(DOM_SELECTORS.interactiveButtons);
-      const collide = competing && !launch.contains(competing) && !input.contains(competing);
+      const collide =
+        competing && !launch.contains(competing) && !input.contains(competing);
       if (collide) {
         two = false;
         x = Math.max(0, rect.right - 38);
@@ -476,7 +534,11 @@ export function initializeDeckSearchHistory() {
         }
         input.style.setProperty("padding-right", "43px", "important");
       } else if (input.dataset.rodxPaddingSaved) {
-        input.style.setProperty("padding-right", input.dataset.rodxPaddingRight, "important");
+        input.style.setProperty(
+          "padding-right",
+          input.dataset.rodxPaddingRight,
+          "important",
+        );
         delete input.dataset.rodxPaddingSaved;
         delete input.dataset.rodxPaddingRight;
       }
@@ -489,7 +551,9 @@ export function initializeDeckSearchHistory() {
       );
       launch.style.setProperty(
         "display",
-        rect.width < 60 || rect.bottom < 0 || rect.top > innerHeight ? "none" : "flex",
+        rect.width < 60 || rect.bottom < 0 || rect.top > innerHeight
+          ? "none"
+          : "flex",
         "important",
       );
       if (dialog) {
@@ -503,7 +567,11 @@ export function initializeDeckSearchHistory() {
       document,
       "click",
       (e) => {
-        if (dialog && !dialog.contains(e.target) && !launch?.contains(e.target)) {
+        if (
+          dialog &&
+          !dialog.contains(e.target) &&
+          !launch?.contains(e.target)
+        ) {
           close();
         }
       },

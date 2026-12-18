@@ -2,7 +2,11 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import type { LocatedVideoViewer } from "@/userscripts/rodx-studio/media/download.tsx";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
-import { COMPOSITE_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  COMPOSITE_SELECTORS,
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-gestures-1.css?inline";
 // TODO: inject context to use state, storage and events
 export function initializeDeckVideoTapGuard() {
@@ -70,7 +74,10 @@ export function initializeDeckVideoTapGuard() {
     }
     function mediaContext(target) {
       const el = target?.nodeType === 1 ? target : target?.parentElement;
-      if (!el?.closest || el.closest(COMPOSITE_SELECTORS.immersiveActionRoots)) {
+      if (
+        !el?.closest ||
+        el.closest(COMPOSITE_SELECTORS.immersiveActionRoots)
+      ) {
         return null;
       }
       const article = el.closest(NATIVE_X_SELECTORS.tweetArticleContainers);
@@ -110,7 +117,11 @@ export function initializeDeckVideoTapGuard() {
       if (
         named &&
         CONTROL_LABEL.test(
-          [named.getAttribute("aria-label"), named.getAttribute("title"), named.getAttribute("data-testid")]
+          [
+            named.getAttribute("aria-label"),
+            named.getAttribute("title"),
+            named.getAttribute("data-testid"),
+          ]
             .filter(Boolean)
             .join(" "),
         )
@@ -119,7 +130,9 @@ export function initializeDeckVideoTapGuard() {
       }
       const player =
         el.closest(NATIVE_X_SELECTORS.videoPlayerWrappers) ||
-        (hit.matches(DOM_SELECTORS.videos) ? hit : hit.querySelector(DOM_SELECTORS.videos)) ||
+        (hit.matches(DOM_SELECTORS.videos)
+          ? hit
+          : hit.querySelector(DOM_SELECTORS.videos)) ||
         hit;
       const status = article
         .querySelector(NATIVE_X_SELECTORS.statusLinks)
@@ -158,7 +171,10 @@ export function initializeDeckVideoTapGuard() {
       // 54px (max. 32% of a short video) must be free for native seek actions.
       const reserved = Math.min(54, rect.height * 0.32);
       return (
-        p.x >= rect.left && p.x <= rect.right && p.y >= rect.bottom - reserved && p.y <= rect.bottom + 14
+        p.x >= rect.left &&
+        p.x <= rect.right &&
+        p.y >= rect.bottom - reserved &&
+        p.y <= rect.bottom + 14
       );
     }
     function near(a, b, at) {
@@ -211,14 +227,22 @@ export function initializeDeckVideoTapGuard() {
         return;
       }
       const p = point(event);
-      if (Math.abs(touch.x - p.x) > MOVE_LIMIT || Math.abs(touch.y - p.y) > MOVE_LIMIT) {
+      if (
+        Math.abs(touch.x - p.x) > MOVE_LIMIT ||
+        Math.abs(touch.y - p.y) > MOVE_LIMIT
+      ) {
         touch.moved = true;
       }
     }
     function onPointerUp(event) {
       // Some X player implementations listen to pointerup in addition to click.
       // Only guard a genuine touch gesture; mouse clicks go through onClick.
-      if (event.pointerType !== "touch" || !touch || touch.double || touch.moved) {
+      if (
+        event.pointerType !== "touch" ||
+        !touch ||
+        touch.double ||
+        touch.moved
+      ) {
         return;
       }
       const ctx = mediaContext(event.target);
@@ -329,7 +353,10 @@ export function initializeDeckVideoTapGuard() {
         passive: true,
         signal,
       });
-      document.addEventListener("pointerup", onPointerUp, { capture: true, signal });
+      document.addEventListener("pointerup", onPointerUp, {
+        capture: true,
+        signal,
+      });
       document.addEventListener("touchend", onTouchEnd, {
         capture: true,
         passive: true,
@@ -344,11 +371,15 @@ export function initializeDeckVideoTapGuard() {
         { capture: true, signal },
       );
       document.addEventListener("click", onClick, { capture: true, signal });
-      window.addEventListener("blur", () => {
-        recent = null;
-        touch = null;
-        syntheticClick = null;
-      }, { signal });
+      window.addEventListener(
+        "blur",
+        () => {
+          recent = null;
+          touch = null;
+          syntheticClick = null;
+        },
+        { signal },
+      );
     }
     install();
     return Object.freeze({});
@@ -391,7 +422,8 @@ const INTERACTIVE_EXCLUDE_SELECTOR = [
   "[data-rodx-player-control]",
 ].join(",");
 
-const CLOSE_LABEL_PATTERN = /^(?:close|fechar|voltar|back|dismiss|sair)(?:\s|$)/i;
+const CLOSE_LABEL_PATTERN =
+  /^(?:close|fechar|voltar|back|dismiss|sair)(?:\s|$)/i;
 const VIDEO_STATUS_ROUTE_PATTERN = /\/status\/\d+\/video\/\d+/;
 
 const SWIPE_ACCEPT_MIN_DY = 36;
@@ -412,28 +444,45 @@ function hasInteractiveControlInPath(event: TouchEvent): boolean {
   return false;
 }
 
-function isTargetInsidePlayer(event: TouchEvent, viewer: LocatedVideoViewer): boolean {
+function isTargetInsidePlayer(
+  event: TouchEvent,
+  viewer: LocatedVideoViewer,
+): boolean {
   const target = event.target instanceof Element ? event.target : null;
   if (!target) {
     return false;
   }
 
-  const player = viewer.video.closest(NATIVE_X_SELECTORS.nativeVideoPlayerContainer);
-  if (target === viewer.video || viewer.video.contains(target) || player?.contains(target)) {
+  const player = viewer.video.closest(
+    NATIVE_X_SELECTORS.nativeVideoPlayerContainer,
+  );
+  if (
+    target === viewer.video ||
+    viewer.video.contains(target) ||
+    player?.contains(target)
+  ) {
     return true;
   }
 
   const path = event.composedPath();
-  return path.includes(viewer.video) || (player !== null && path.includes(player));
+  return (
+    path.includes(viewer.video) || (player !== null && path.includes(player))
+  );
 }
 
 function findCloseButton(layer: HTMLElement): HTMLElement | null {
-  const buttons = layer.querySelectorAll<HTMLElement>(DOM_SELECTORS.interactiveButtons);
+  const buttons = layer.querySelectorAll<HTMLElement>(
+    DOM_SELECTORS.interactiveButtons,
+  );
   for (const el of buttons) {
     if (el.getClientRects().length === 0) {
       continue;
     }
-    const label = [el.getAttribute("aria-label"), el.getAttribute("title"), el.dataset.testid]
+    const label = [
+      el.getAttribute("aria-label"),
+      el.getAttribute("title"),
+      el.dataset.testid,
+    ]
       .filter(Boolean)
       .join(" ");
 
@@ -444,7 +493,11 @@ function findCloseButton(layer: HTMLElement): HTMLElement | null {
   return null;
 }
 
-function dismissViewer(Studio, viewer: LocatedVideoViewer, gestureId: string): void {
+function dismissViewer(
+  Studio,
+  viewer: LocatedVideoViewer,
+  gestureId: string,
+): void {
   const closeButton = findCloseButton(viewer.layer);
   if (closeButton) {
     closeButton.click();
@@ -460,7 +513,10 @@ function dismissViewer(Studio, viewer: LocatedVideoViewer, gestureId: string): v
     }),
   );
 
-  if (VIDEO_STATUS_ROUTE_PATTERN.test(location.pathname) && history.length > 1) {
+  if (
+    VIDEO_STATUS_ROUTE_PATTERN.test(location.pathname) &&
+    history.length > 1
+  ) {
     setTimeout(() => {
       if (Studio.services.immersiveDownload?.current()?.key === gestureId) {
         history.back();
@@ -481,7 +537,9 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
     let installed = false;
     let gesture: SwipeGestureState | null = null;
 
-    function resolveSwipeableViewer(event: TouchEvent): LocatedVideoViewer | null {
+    function resolveSwipeableViewer(
+      event: TouchEvent,
+    ): LocatedVideoViewer | null {
       const viewer = Studio.services.immersiveDownload?.current();
       const touch = event.touches[0];
       if (!viewer?.video || !touch) {
@@ -494,7 +552,10 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
 
       const rect = viewer.video.getBoundingClientRect();
       if (rect.height > 0) {
-        const deadZone = Math.min(BOTTOM_SCRUB_DEADZONE_MAX_PX, rect.height * BOTTOM_SCRUB_DEADZONE_RATIO);
+        const deadZone = Math.min(
+          BOTTOM_SCRUB_DEADZONE_MAX_PX,
+          rect.height * BOTTOM_SCRUB_DEADZONE_RATIO,
+        );
         if (touch.clientY >= rect.bottom - deadZone) {
           return null;
         }
@@ -533,12 +594,21 @@ export function initializeDeckImmersiveSwipe(): ImmersiveSwipeController {
       const dx = touch.clientX - gesture.x;
       const dy = touch.clientY - gesture.y;
 
-      if (dy > SWIPE_ACCEPT_MIN_DY && dy > Math.abs(dx) * SWIPE_DIRECTION_RATIO) {
+      if (
+        dy > SWIPE_ACCEPT_MIN_DY &&
+        dy > Math.abs(dx) * SWIPE_DIRECTION_RATIO
+      ) {
         gesture.accepted = true;
         if (event.cancelable) {
           event.preventDefault();
         }
-      } else if (Math.abs(dx) > Math.max(HORIZONTAL_CANCEL_MIN_DX, Math.abs(dy) * HORIZONTAL_CANCEL_RATIO)) {
+      } else if (
+        Math.abs(dx) >
+        Math.max(
+          HORIZONTAL_CANCEL_MIN_DX,
+          Math.abs(dy) * HORIZONTAL_CANCEL_RATIO,
+        )
+      ) {
         gesture = null;
       }
     }

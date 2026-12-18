@@ -1,6 +1,10 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+  RODX_SELECTORS,
+} from "@/selectors.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 // TODO: extract to types/video-experience.ts
@@ -51,7 +55,9 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
       if (!(node instanceof Element)) {
         continue;
       }
-      const candidate = node.closest<HTMLElement>(NATIVE_X_SELECTORS.volumeControlCandidates);
+      const candidate = node.closest<HTMLElement>(
+        NATIVE_X_SELECTORS.volumeControlCandidates,
+      );
       if (candidate) {
         return candidate;
       }
@@ -60,7 +66,11 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
   }
 
   function hasAudioLabel(control: HTMLElement): boolean {
-    const label = [control.getAttribute("aria-label"), control.getAttribute("title"), control.dataset.testid]
+    const label = [
+      control.getAttribute("aria-label"),
+      control.getAttribute("title"),
+      control.dataset.testid,
+    ]
       .filter(Boolean)
       .join(" ");
 
@@ -97,8 +107,14 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
     }
   }
 
-  document.addEventListener("pointerdown", allowNativeVolume, { capture: true, signal });
-  document.addEventListener("click", allowNativeVolume, { capture: true, signal });
+  document.addEventListener("pointerdown", allowNativeVolume, {
+    capture: true,
+    signal,
+  });
+  document.addEventListener("click", allowNativeVolume, {
+    capture: true,
+    signal,
+  });
 
   function bindVideoListeners(video: HTMLVideoElement): void {
     if (initialized.has(video)) {
@@ -107,13 +123,19 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
     initialized.add(video);
 
     video.addEventListener("play", () => enforceMutePolicy(video), { signal });
-    video.addEventListener("volumechange", () => enforceMutePolicy(video), { signal });
-    video.addEventListener("loadstart", () => {
-      if (video.dataset.rodxUserUnmuted !== "1") {
-        soundEnabled.delete(video);
-      }
-      enforceMutePolicy(video);
-    }, { signal });
+    video.addEventListener("volumechange", () => enforceMutePolicy(video), {
+      signal,
+    });
+    video.addEventListener(
+      "loadstart",
+      () => {
+        if (video.dataset.rodxUserUnmuted !== "1") {
+          soundEnabled.delete(video);
+        }
+        enforceMutePolicy(video);
+      },
+      { signal },
+    );
   }
 
   function scan(): void {
@@ -122,7 +144,9 @@ export function initializeDeckVideoExperience(): VideoExperienceController {
     }
     // Quality UI intentionally disabled: the X-managed HLS/MSE player must
     // own its adaptive resolution and progress timeline.
-    document.querySelectorAll(RODX_SELECTORS.videoQualityControl).forEach((el) => el.remove());
+    document
+      .querySelectorAll(RODX_SELECTORS.videoQualityControl)
+      .forEach((el) => el.remove());
 
     const videos = Studio.dom.nodes("video") as Iterable<HTMLVideoElement>;
     for (const video of videos) {
@@ -174,13 +198,23 @@ export function initializeDeckViewportPlayback() {
       const rect = video.getBoundingClientRect();
       const width = window.visualViewport?.width || innerWidth;
       const height = window.visualViewport?.height || innerHeight;
-      const top = document.getElementById("rodx-active-tweetbar")?.hidden === false ? 40 : 0;
+      const top =
+        document.getElementById("rodx-active-tweetbar")?.hidden === false
+          ? 40
+          : 0;
       if (rect.width < 1 || rect.height < 1) {
         return 0;
       }
-      const x = Math.max(0, Math.min(rect.right, width) - Math.max(rect.left, 0));
-      const y = Math.max(0, Math.min(rect.bottom, height) - Math.max(rect.top, top));
-      const possible = Math.min(rect.width, width) * Math.min(rect.height, height - top);
+      const x = Math.max(
+        0,
+        Math.min(rect.right, width) - Math.max(rect.left, 0),
+      );
+      const y = Math.max(
+        0,
+        Math.min(rect.bottom, height) - Math.max(rect.top, top),
+      );
+      const possible =
+        Math.min(rect.width, width) * Math.min(rect.height, height - top);
       return possible ? Math.min(1, (x * y) / possible) : 0;
     }
     function isFeed(video) {
@@ -195,10 +229,19 @@ export function initializeDeckViewportPlayback() {
         return;
       }
       const start = state.visual.autoPlayEnterPercent / 100;
-      const exit = Math.min(start - 0.05, Math.max(0, 1 - state.visual.autoPauseExitPercent / 100));
+      const exit = Math.min(
+        start - 0.05,
+        Math.max(0, 1 - state.visual.autoPauseExitPercent / 100),
+      );
       const now = performance.now();
-      for (const video of Studio.dom.nodes('main :is(article,[role="article"])[data-testid="tweet"] video')) {
-        if (!(video instanceof HTMLVideoElement) || !isFeed(video) || !video.isConnected) {
+      for (const video of Studio.dom.nodes(
+        'main :is(article,[role="article"])[data-testid="tweet"] video',
+      )) {
+        if (
+          !(video instanceof HTMLVideoElement) ||
+          !isFeed(video) ||
+          !video.isConnected
+        ) {
           continue;
         }
         let item = info.get(video);
@@ -293,7 +336,9 @@ export function initializeDeckViewportPlayback() {
           "click",
           (event) => {
             const button =
-              event.target instanceof Element ? event.target.closest(DOM_SELECTORS.interactiveButtons) : null;
+              event.target instanceof Element
+                ? event.target.closest(DOM_SELECTORS.interactiveButtons)
+                : null;
             if (
               !button ||
               !/^(?:play|pause|reproduzir|pausar)$/i.test(
@@ -307,18 +352,23 @@ export function initializeDeckViewportPlayback() {
             const item = video && info.get(video);
             if (item && !video.paused) {
               item.manuallyPausedUntil =
-                performance.now() + RUNTIME_LIMITS.videoPlayback.manualPauseDurationMs;
+                performance.now() +
+                RUNTIME_LIMITS.videoPlayback.manualPauseDurationMs;
             }
           },
           { capture: true, signal },
         );
-        document.addEventListener("visibilitychange", () => {
-          // Safari and X decide whether background video can play. Do not
-          // issue extra pause() calls as the app enters the background.
-          if (document.visibilityState === "visible") {
-            request();
-          }
-        }, { signal });
+        document.addEventListener(
+          "visibilitychange",
+          () => {
+            // Safari and X decide whether background video can play. Do not
+            // issue extra pause() calls as the app enters the background.
+            if (document.visibilityState === "visible") {
+              request();
+            }
+          },
+          { signal },
+        );
       }
       request();
     }

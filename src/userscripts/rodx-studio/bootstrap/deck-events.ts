@@ -1,7 +1,12 @@
 import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  RODX_SELECTORS,
+  NATIVE_X_SELECTORS,
+  COMPOSITE_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import { createListsModule } from "@/userscripts/rodx-studio/bootstrap/initializeLists.js";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
@@ -18,7 +23,11 @@ import {
   normalizedPreset,
   normalizedSearch,
 } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { bindSharedDockReady, ensureDock, repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
+import {
+  bindSharedDockReady,
+  ensureDock,
+  repaint,
+} from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { performAction } from "@/userscripts/rodx-studio/ui/events.tsx";
 import { renderDock } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
@@ -124,16 +133,24 @@ export function blockNativeTweetOpenOnClicks(event: MouseEvent): void {
   event.stopImmediatePropagation();
 }
 
-export function handleCrossTabStorageSynchronization(event: StorageEvent): void {
+export function handleCrossTabStorageSynchronization(
+  event: StorageEvent,
+): void {
   const state = getDeckState();
   if (gmAvailable || event.key !== PREFIX + state.account) {
     return;
   }
   try {
     const db = JSON.parse(event.newValue || "null");
-    state.searches = Array.isArray(db?.searches) ? db.searches.map(normalizedSearch).filter(Boolean) : [];
-    state.presets = Array.isArray(db?.presets) ? db.presets.map(normalizedPreset).filter(Boolean) : [];
-    state.selectionList = Array.isArray(db?.selectionList) ? db.selectionList.slice(0, 150) : [];
+    state.searches = Array.isArray(db?.searches)
+      ? db.searches.map(normalizedSearch).filter(Boolean)
+      : [];
+    state.presets = Array.isArray(db?.presets)
+      ? db.presets.map(normalizedPreset).filter(Boolean)
+      : [];
+    state.selectionList = Array.isArray(db?.selectionList)
+      ? db.selectionList.slice(0, 150)
+      : [];
     repaint();
   } catch (err) {
     console.warn(UI_TEXTS.storageErrorLog, err);
@@ -157,9 +174,14 @@ export function registerTampermonkeyMenuCommands(): void {
     GM_registerMenuCommand?: (name: string, fn: () => void) => void;
   };
   if (typeof win.GM_registerMenuCommand === "function") {
-    win.GM_registerMenuCommand(MENU_COMMANDS.openDeck, () => Studio.services.deck?.open("saved"));
+    win.GM_registerMenuCommand(MENU_COMMANDS.openDeck, () =>
+      Studio.services.deck?.open("saved"),
+    );
     win.GM_registerMenuCommand(MENU_COMMANDS.newSearch, newDraft);
-    win.GM_registerMenuCommand(MENU_COMMANDS.cloudConfig, () => void Studio.services.cloudSync?.configure());
+    win.GM_registerMenuCommand(
+      MENU_COMMANDS.cloudConfig,
+      () => void Studio.services.cloudSync?.configure(),
+    );
   }
 }
 
@@ -175,7 +197,10 @@ export function registerStudioCloudSyncService(): void {
   const Studio = useRuntime();
   Studio.services.cloud = {
     syncNow: async () => {
-      await Studio.services.cloudSync?.onAccountLoaded(state.account, state.accountGeneration);
+      await Studio.services.cloudSync?.onAccountLoaded(
+        state.account,
+        state.accountGeneration,
+      );
       await saveState();
     },
     configure: () => Studio.services.cloudSync?.configure(),
@@ -186,7 +211,9 @@ export function configureStudioSpaNavigation(): void {
   const Studio = useRuntime();
   Studio.navigate = (href: string) => {
     const target = new URL(href, location.origin);
-    const anchor = Array.from(document.querySelectorAll<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref)).find(
+    const anchor = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref),
+    ).find(
       (a) =>
         a.pathname === target.pathname &&
         a.search === target.search &&
@@ -236,7 +263,13 @@ export function bindListsSettingsEventEmitter(): void {
   const Studio = useRuntime();
   Studio.on(
     "lists:settings",
-    ({ id, settings }: { id?: string; settings: { hideReposts?: boolean; media?: string } }) => {
+    ({
+      id,
+      settings,
+    }: {
+      id?: string;
+      settings: { hideReposts?: boolean; media?: string };
+    }) => {
       if (!id) {
         return;
       }
@@ -255,7 +288,10 @@ export function bindListsSettingsEventEmitter(): void {
         media: mappedMedia,
       };
 
-      if (JSON.stringify(state.visual.feedFilters?.[scope]) === JSON.stringify(config)) {
+      if (
+        JSON.stringify(state.visual.feedFilters?.[scope]) ===
+        JSON.stringify(config)
+      ) {
         return;
       }
       state.visual.feedFilters = {
@@ -316,12 +352,18 @@ export function registerCloudBackgroundSyncJob(): void {
       }
       runtime.refreshingCloud = true;
       try {
-        await Studio.services.cloudSync?.onAccountLoaded(state.account, state.accountGeneration);
+        await Studio.services.cloudSync?.onAccountLoaded(
+          state.account,
+          state.accountGeneration,
+        );
       } finally {
         runtime.refreshingCloud = false;
       }
     },
-    { events: ["maintenance"], minMs: RUNTIME_LIMITS.bootstrapDeckEvents.cloudRefreshIntervalMs },
+    {
+      events: ["maintenance"],
+      minMs: RUNTIME_LIMITS.bootstrapDeckEvents.cloudRefreshIntervalMs,
+    },
   );
 }
 
@@ -358,24 +400,36 @@ export function registerDockRenderJob(): void {
 
 export function registerFeedFiltersScanJob(): void {
   const Studio = useRuntime();
-  Studio.register(STUDIO_JOBS.feedsFilters, () => Studio.services.feedFilters?.scan(), {
-    minMs: RUNTIME_LIMITS.bootstrapDeckEvents.feedFilterScanIntervalMs,
-  });
+  Studio.register(
+    STUDIO_JOBS.feedsFilters,
+    () => Studio.services.feedFilters?.scan(),
+    {
+      minMs: RUNTIME_LIMITS.bootstrapDeckEvents.feedFilterScanIntervalMs,
+    },
+  );
 }
 
 export function registerSearchNavigationScanJob(): void {
   const Studio = useRuntime();
-  Studio.register(STUDIO_JOBS.searchNavigation, () => Studio.services.searchAnchors?.scan(), {
-    minMs: RUNTIME_LIMITS.bootstrapDeckEvents.searchNavigationIntervalMs,
-  });
+  Studio.register(
+    STUDIO_JOBS.searchNavigation,
+    () => Studio.services.searchAnchors?.scan(),
+    {
+      minMs: RUNTIME_LIMITS.bootstrapDeckEvents.searchNavigationIntervalMs,
+    },
+  );
 }
 
 export function registerProfileListsScanJob(): void {
   const Studio = useRuntime();
-  Studio.register(STUDIO_JOBS.profileLists, () => Studio.services.profileLists?.scan(), {
-    group: STUDIO_GROUPS.profile,
-    minMs: RUNTIME_LIMITS.bootstrapDeckEvents.profileListsScanIntervalMs,
-  });
+  Studio.register(
+    STUDIO_JOBS.profileLists,
+    () => Studio.services.profileLists?.scan(),
+    {
+      group: STUDIO_GROUPS.profile,
+      minMs: RUNTIME_LIMITS.bootstrapDeckEvents.profileListsScanIntervalMs,
+    },
+  );
 }
 
 export function registerTweetEnhancementScanJob(): void {
@@ -399,7 +453,9 @@ export function registerLinksAndTelegramScanJob(): void {
     () => {
       Studio.services.relay?.scan();
       Studio.services.immersiveDownload?.scan();
-      Studio.services.relay?.scanImmersive(Studio.services.immersiveDownload?.current());
+      Studio.services.relay?.scanImmersive(
+        Studio.services.immersiveDownload?.current(),
+      );
       Studio.services.directLinks?.scan();
       Studio.services.socialAppLinks?.scan();
     },
@@ -412,10 +468,14 @@ export function registerLinksAndTelegramScanJob(): void {
 
 export function registerNativeTranslationScanJob(): void {
   const Studio = useRuntime();
-  Studio.register(STUDIO_JOBS.translationNative, () => Studio.services.nativeTranslation?.scan(), {
-    group: STUDIO_GROUPS.translation,
-    minMs: RUNTIME_LIMITS.bootstrapDeckEvents.nativeTranslationIntervalMs,
-  });
+  Studio.register(
+    STUDIO_JOBS.translationNative,
+    () => Studio.services.nativeTranslation?.scan(),
+    {
+      group: STUDIO_GROUPS.translation,
+      minMs: RUNTIME_LIMITS.bootstrapDeckEvents.nativeTranslationIntervalMs,
+    },
+  );
 }
 
 export function registerMediaExperienceSetupJob(): void {
@@ -470,15 +530,28 @@ export function startStudioRuntimeEngine(): void {
 
 export function bindTweetOpenGuard(): void {
   const Studio = useRuntime();
-  Studio.ctx?.listen(document, "click", blockNativeTweetOpenOnClicks as EventListener, true);
+  Studio.ctx?.listen(
+    document,
+    "click",
+    blockNativeTweetOpenOnClicks as EventListener,
+    true,
+  );
 }
 
 export function bindCrossTabStorage(): void {
   const Studio = useRuntime();
-  Studio.ctx?.listen(window, "storage", handleCrossTabStorageSynchronization as EventListener);
+  Studio.ctx?.listen(
+    window,
+    "storage",
+    handleCrossTabStorageSynchronization as EventListener,
+  );
 }
 
 export function bindKeyboardShortcuts(): void {
   const Studio = useRuntime();
-  Studio.ctx?.listen(window, "keydown", handleGlobalKeyboardShortcuts as EventListener);
+  Studio.ctx?.listen(
+    window,
+    "keydown",
+    handleGlobalKeyboardShortcuts as EventListener,
+  );
 }

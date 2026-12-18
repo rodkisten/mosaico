@@ -81,10 +81,15 @@ export function initializeListsScrollObserver() {
 
 export function attachScrollObserver() {
   scrollObserver?.disconnect();
-  if (!embeddedTimeline?.isConnected || !window.IntersectionObserver || !timeline.hasMore) {
+  if (
+    !embeddedTimeline?.isConnected ||
+    !window.IntersectionObserver ||
+    !timeline.hasMore
+  ) {
     return;
   }
-  const sentinel = embeddedTimeline.shadowRoot?.getElementById("xls-more-sentinel");
+  const sentinel =
+    embeddedTimeline.shadowRoot?.getElementById("xls-more-sentinel");
   if (!sentinel) {
     return;
   }
@@ -142,7 +147,9 @@ export function safeMediaURL(value, kind = "image") {
     if (kind === "video") {
       return url.hostname === "video.twimg.com" ? url.toString() : "";
     }
-    return ["pbs.twimg.com", "abs.twimg.com"].includes(url.hostname) ? url.toString() : "";
+    return ["pbs.twimg.com", "abs.twimg.com"].includes(url.hostname)
+      ? url.toString()
+      : "";
   } catch {
     return "";
   }
@@ -172,7 +179,8 @@ export function extractTimelinePosts(data) {
         core = user?.core || {};
       const username = String(userLegacy.screen_name || core.screen_name || "");
       if (validListId(id) && validHandle(username)) {
-        const mediaArr = legacy.extended_entities?.media || legacy.entities?.media || [];
+        const mediaArr =
+          legacy.extended_entities?.media || legacy.entities?.media || [];
         let media = null;
         for (const item of mediaArr) {
           const image = safeMediaURL(item.media_url_https || item.media_url);
@@ -180,10 +188,17 @@ export function extractTimelinePosts(data) {
             continue;
           }
           const variants = (item.video_info?.variants || [])
-            .filter((x) => x.content_type === "video/mp4" && safeMediaURL(x.url, "video"))
-            .sort((a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+            .filter(
+              (x) =>
+                x.content_type === "video/mp4" && safeMediaURL(x.url, "video"),
+            )
+            .sort(
+              (a, b) => (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0),
+            );
           media = {
-            type: ["video", "animated_gif"].includes(item.type) ? "video" : "image",
+            type: ["video", "animated_gif"].includes(item.type)
+              ? "video"
+              : "image",
             image,
             video: variants[0] ? safeMediaURL(variants[0].url, "video") : "",
           };
@@ -192,9 +207,14 @@ export function extractTimelinePosts(data) {
           }
         }
         const text = String(
-          t?.note_tweet?.note_tweet_results?.result?.text || legacy.full_text || legacy.text || "",
+          t?.note_tweet?.note_tweet_results?.result?.text ||
+            legacy.full_text ||
+            legacy.text ||
+            "",
         ).slice(0, 10000);
-        const displayName = String(userLegacy.name || core.name || username).slice(0, 160);
+        const displayName = String(
+          userLegacy.name || core.name || username,
+        ).slice(0, 160);
         const post = {
           id,
           listId: "",
@@ -205,10 +225,14 @@ export function extractTimelinePosts(data) {
           createdAt: legacy.created_at || "",
           likes: Number(legacy.favorite_count) || 0,
           isRepost: Boolean(
-            legacy.retweeted_status_result || legacy.retweeted_status_id_str || t?.retweeted_status_result,
+            legacy.retweeted_status_result ||
+            legacy.retweeted_status_id_str ||
+            t?.retweeted_status_result,
           ),
           isReply: Boolean(legacy.in_reply_to_status_id_str),
-          avatar: safeMediaURL(userLegacy.profile_image_url_https || user?.avatar?.image_url || ""),
+          avatar: safeMediaURL(
+            userLegacy.profile_image_url_https || user?.avatar?.image_url || "",
+          ),
           url: `https://x.com/${encodeURIComponent(username)}/status/${id}`,
         };
         if (!output.has(id)) {
@@ -299,7 +323,12 @@ export function postHTML(post) {
       </>
     ) : post.media?.image ? (
       <>
-        <img className={"xls-media"} loading={"lazy"} src={post.media.image} alt={"Mídia do post"} />
+        <img
+          className={"xls-media"}
+          loading={"lazy"}
+          src={post.media.image}
+          alt={"Mídia do post"}
+        />
       </>
     ) : (
       ""
@@ -311,7 +340,9 @@ export function postHTML(post) {
         <div className={"xls-post-body"}>
           {"\n      "}
           <a
-            href={["https://x.com/", encodeURIComponent(post.username)].join("")}
+            href={["https://x.com/", encodeURIComponent(post.username)].join(
+              "",
+            )}
             target={"_blank"}
             rel={"noopener noreferrer"}
           >
@@ -333,7 +364,12 @@ export function postHTML(post) {
           <div className={"xls-post-text"}>{post.text}</div>
           {media}
           {"\n      "}
-          <a href={post.url} target={"_blank"} rel={"noopener noreferrer"} className={"small"}>
+          <a
+            href={post.url}
+            target={"_blank"}
+            rel={"noopener noreferrer"}
+            className={"small"}
+          >
             {"Abrir post no X ↗"}
           </a>
           {"\n      "}
@@ -367,7 +403,10 @@ export function renderTimelineCards(panel = false) {
       </div>
     </>
   );
-  const label = timeline.mode === "search" ? "Busca interna filtrada" : "Timeline da lista + filtros locais";
+  const label =
+    timeline.mode === "search"
+      ? "Busca interna filtrada"
+      : "Timeline da lista + filtros locais";
   const status = (
     <>
       <div className={"xls-feed-status"}>
@@ -420,7 +459,9 @@ export function renderTimelineCards(panel = false) {
         {shown.map(postHTML) ||
           (!timeline.loading ? (
             <>
-              <p className={"muted"}>{"Nenhum post correspondente entre os resultados carregados."}</p>
+              <p className={"muted"}>
+                {"Nenhum post correspondente entre os resultados carregados."}
+              </p>
             </>
           ) : (
             ""
@@ -430,7 +471,11 @@ export function renderTimelineCards(panel = false) {
         {"\n      "}
         {timeline.hasMore ? (
           <>
-            <div id={"xls-more-sentinel"} className={"rx-timeline-sentinel"} aria-hidden={"true"}></div>
+            <div
+              id={"xls-more-sentinel"}
+              className={"rx-timeline-sentinel"}
+              aria-hidden={"true"}
+            ></div>
           </>
         ) : (
           ""
@@ -444,7 +489,10 @@ export async function cachedTimeline(listId, queryKey) {
   const db = await openDB();
   return new Promise<any>((resolve, reject) => {
     const tx = db.transaction("timeline", "readonly");
-    const req = tx.objectStore("timeline").index("listQuery").getAll([listId, queryKey]);
+    const req = tx
+      .objectStore("timeline")
+      .index("listQuery")
+      .getAll([listId, queryKey]);
     req.onsuccess = () =>
       resolve(
         req.result
@@ -473,7 +521,10 @@ export async function cacheTimeline(listId, queryKey, posts) {
   const db = await openDB();
   const records = await new Promise<any>((resolve, reject) => {
     const tx = db.transaction("timeline", "readonly");
-    const request = tx.objectStore("timeline").index("listQuery").getAll([listId, queryKey]);
+    const request = tx
+      .objectStore("timeline")
+      .index("listQuery")
+      .getAll([listId, queryKey]);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -513,13 +564,21 @@ export function timelineRequest(mode, id, query, cursor = "") {
       rawQuery: query,
     };
     if ("count" in existing) {
-      variables.count = Math.min(40, Math.max(10, Number(existing.count) || 20));
+      variables.count = Math.min(
+        40,
+        Math.max(10, Number(existing.count) || 20),
+      );
     }
     if ("product" in existing) {
       variables.product = settings.sort === "top" ? "Top" : "Latest";
     }
   } else {
-    const idKey = "listId" in existing ? "listId" : "list_id" in existing ? "list_id" : "listId";
+    const idKey =
+      "listId" in existing
+        ? "listId"
+        : "list_id" in existing
+          ? "list_id"
+          : "listId";
     variables = {
       [idKey]: id,
     };
@@ -559,14 +618,20 @@ export function refreshTimelineView() {
       embeddedTimeline.dataset.xlsSignature = signature;
       const root = embeddedTimeline.shadowRoot;
       if (root) {
-        mountView(root.getElementById("xls-feed-root"), () => renderTimelineCards());
+        mountView(root.getElementById("xls-feed-root"), () =>
+          renderTimelineCards(),
+        );
       }
       attachScrollObserver();
     }
   }
   if (state.visible && state.tab === "busca") {
     const preview = qs(RODX_SELECTORS.listsSearchPreview, shadow);
-    if (preview && timeline.listId === state.listId && timeline.query === buildQuery(state.listId)) {
+    if (
+      preview &&
+      timeline.listId === state.listId &&
+      timeline.query === buildQuery(state.listId)
+    ) {
       mountView(preview, () => renderTimelineCards(true));
     }
   }
@@ -627,10 +692,14 @@ export async function loadTimeline({
   refreshTimelineView();
   try {
     if (!navigator.onLine) {
-      throw new Error("Sem conexão com a internet; exibindo cache quando disponível.");
+      throw new Error(
+        "Sem conexão com a internet; exibindo cache quando disponível.",
+      );
     }
     if (!sessionAuth.authorization || !csrfCookie()) {
-      throw new Error("Aguarde o X carregar uma timeline para identificar a sessão atual.");
+      throw new Error(
+        "Aguarde o X carregar uma timeline para identificar a sessão atual.",
+      );
     }
     const until = Number(sessionStorage.getItem(`${APP}:rate-low-until`) || 0);
     if (until > Date.now()) {
@@ -639,7 +708,11 @@ export async function loadTimeline({
       );
     }
     const stampKey = `${listId}:${queryKey}`;
-    if (!more && !force && Date.now() - (readThrottle.get(stampKey) || 0) < 45_000) {
+    if (
+      !more &&
+      !force &&
+      Date.now() - (readThrottle.get(stampKey) || 0) < 45_000
+    ) {
       return;
     }
     const cursor = more ? timeline.cursor : "";
@@ -652,7 +725,9 @@ export async function loadTimeline({
     if (seq !== timeline.seq) {
       return;
     }
-    const unique = new Map<any, any>([...(more ? timeline.items : []), ...posts].map((p) => [p.id, p]));
+    const unique = new Map<any, any>(
+      [...(more ? timeline.items : []), ...posts].map((p) => [p.id, p]),
+    );
     timeline.items = [...unique.values()].slice(0, 400);
     const next = bottomCursor(data);
     timeline.hasMore = Boolean(next && next !== cursor && posts.length);
@@ -677,7 +752,13 @@ export async function loadTimeline({
 
 export async function ingestObservedTimeline(data, url) {
   const op = operationName(url);
-  if (!["SearchTimeline", "ListLatestTweetsTimeline", "ListTweetsTimeline"].includes(op)) {
+  if (
+    ![
+      "SearchTimeline",
+      "ListLatestTweetsTimeline",
+      "ListTweetsTimeline",
+    ].includes(op)
+  ) {
     return;
   }
   const listId = responseListId(url);
@@ -693,9 +774,14 @@ export async function ingestObservedTimeline(data, url) {
   let sort = "live";
   if (op === "SearchTimeline") {
     try {
-      const vars = JSON.parse(new URL(url, location.origin).searchParams.get("variables") || "{}");
+      const vars = JSON.parse(
+        new URL(url, location.origin).searchParams.get("variables") || "{}",
+      );
       query = String(vars.rawQuery || "");
-      sort = String(vars.product || "Latest").toLowerCase() === "top" ? "top" : "live";
+      sort =
+        String(vars.product || "Latest").toLowerCase() === "top"
+          ? "top"
+          : "live";
     } catch {}
     if (!query.includes(`list:${listId}`)) {
       return;
@@ -711,7 +797,9 @@ export async function ingestObservedTimeline(data, url) {
     timeline.queryKey === key &&
     !timeline.loading
   ) {
-    const unique = new Map<any, any>([...timeline.items, ...posts].map((p) => [p.id, p]));
+    const unique = new Map<any, any>(
+      [...timeline.items, ...posts].map((p) => [p.id, p]),
+    );
     timeline.items = [...unique.values()].slice(0, 400);
     timeline.updatedAt = now();
     refreshTimelineView();
@@ -769,8 +857,9 @@ export function ensureEmbeddedTimeline() {
     ));
     root.append(markup);
     root.addEventListener("click", (event) => {
-      const action = (event.target as Element | null)?.closest<HTMLElement>(RODX_SELECTORS.dataActions)
-        ?.dataset.action;
+      const action = (event.target as Element | null)?.closest<HTMLElement>(
+        RODX_SELECTORS.dataActions,
+      )?.dataset.action;
       if (action === "timeline-close") {
         listPresets[routeListId()] = {
           ...listPresets[routeListId()],

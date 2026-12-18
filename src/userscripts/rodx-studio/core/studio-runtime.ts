@@ -83,8 +83,12 @@ export interface DiagnosticInfo {
 }
 
 export interface StudioServices extends Record<string, unknown> {
-  lists?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/render.tsx").createListsService>;
-  listAccess?: ReturnType<typeof import("@/userscripts/rodx-studio/lists/access.tsx").createListAccess>;
+  lists?: ReturnType<
+    typeof import("@/userscripts/rodx-studio/lists/render.tsx").createListsService
+  >;
+  listAccess?: ReturnType<
+    typeof import("@/userscripts/rodx-studio/lists/access.tsx").createListAccess
+  >;
   networkInspector?: {
     open(): void;
     close(): void;
@@ -169,10 +173,15 @@ export interface StudioRuntime {
   configure(patch: Partial<StudioConfig>): void;
   diagnostics(): DiagnosticInfo;
   services: StudioServices;
-  menu: ReturnType<typeof import("@/userscripts/rodx-studio/bootstrap/network.ts").createStudioMenus>;
+  menu: ReturnType<
+    typeof import("@/userscripts/rodx-studio/bootstrap/network.ts").createStudioMenus
+  >;
   navigate(href: string): void;
   net?: {
-    request(path: string, options?: Record<string, unknown>): Promise<Record<string, unknown>>;
+    request(
+      path: string,
+      options?: Record<string, unknown>,
+    ): Promise<Record<string, unknown>>;
     subscribe(
       request: (message: { url: string; method: string; body: string }) => void,
       response: (message: { url: string; payload?: unknown }) => void,
@@ -223,11 +232,17 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     },
     budgetMs: Math.max(
       STUDIO_RANGES.budgetMs.min,
-      Math.min(STUDIO_RANGES.budgetMs.max, Number(saved.budgetMs) || defaults.budgetMs),
+      Math.min(
+        STUDIO_RANGES.budgetMs.max,
+        Number(saved.budgetMs) || defaults.budgetMs,
+      ),
     ),
     scanDelayMs: Math.max(
       STUDIO_RANGES.scanDelayMs.min,
-      Math.min(STUDIO_RANGES.scanDelayMs.max, Number(saved.scanDelayMs) || defaults.scanDelayMs),
+      Math.min(
+        STUDIO_RANGES.scanDelayMs.max,
+        Number(saved.scanDelayMs) || defaults.scanDelayMs,
+      ),
     ),
     maintenanceMs: Math.max(
       STUDIO_RANGES.maintenanceMs.min,
@@ -235,7 +250,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
     ),
     homeListLimit: Math.max(
       STUDIO_RANGES.homeListLimit.min,
-      Math.min(STUDIO_RANGES.homeListLimit.max, Number(saved.homeListLimit) || defaults.homeListLimit),
+      Math.min(
+        STUDIO_RANGES.homeListLimit.max,
+        Number(saved.homeListLimit) || defaults.homeListLimit,
+      ),
     ),
   };
 
@@ -334,7 +352,11 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
   function register(
     id: string,
     fn: JobFunction,
-    { events = ["dom", "route", "state", "maintenance"], group = "", minMs = 0 }: RegisterOptions = {},
+    {
+      events = ["dom", "route", "state", "maintenance"],
+      group = "",
+      minMs = 0,
+    }: RegisterOptions = {},
   ): () => void {
     if (jobs.has(id)) {
       throw Error("Duplicate module: " + id);
@@ -443,7 +465,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       drainTimer = window.setTimeout(
         drain,
         Number.isFinite(remainingDelay)
-          ? Math.max(RUNTIME_LIMITS.scheduler.minimumFrameDelayMs, remainingDelay)
+          ? Math.max(
+              RUNTIME_LIMITS.scheduler.minimumFrameDelayMs,
+              remainingDelay,
+            )
           : RUNTIME_LIMITS.scheduler.minimumFrameDelayMs,
       );
     }
@@ -486,7 +511,10 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       .get(CONFIG_STORAGE_KEY)
       .then(async (stored: unknown) => {
         // Keep historical page storage access inside the compatibility adapter.
-        const legacy = stored === undefined ? readLegacyPageJSON(CONFIG_STORAGE_KEY) : undefined;
+        const legacy =
+          stored === undefined
+            ? readLegacyPageJSON(CONFIG_STORAGE_KEY)
+            : undefined;
         const value = stored === undefined ? legacy : stored;
         if (
           context.signal.aborted ||
@@ -522,8 +550,11 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
               !owned(r.target) &&
               !(
                 r.type === "childList" &&
-                Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).length &&
-                Array.from(r.addedNodes).concat(Array.from(r.removedNodes)).every(owned)
+                Array.from(r.addedNodes).concat(Array.from(r.removedNodes))
+                  .length &&
+                Array.from(r.addedNodes)
+                  .concat(Array.from(r.removedNodes))
+                  .every(owned)
               ),
           )
         ) {
@@ -680,7 +711,11 @@ export function createStudioRuntime(ctx: ScriptContext): StudioRuntime {
       throw new Error("Studio menu not initialized");
     },
     set menu(value: StudioRuntime["menu"]) {
-      Object.defineProperty(runtime, "menu", { value, writable: true, configurable: true });
+      Object.defineProperty(runtime, "menu", {
+        value,
+        writable: true,
+        configurable: true,
+      });
     },
     navigate(href) {
       location.assign(href);

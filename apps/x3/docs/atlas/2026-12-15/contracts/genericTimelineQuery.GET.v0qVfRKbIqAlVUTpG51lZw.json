@@ -25,14 +25,8 @@
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "TimelineAddEntries",
-      "TimelineTimelineCursor"
-    ],
-    "cursor_type": [
-      "Top",
-      "Bottom"
-    ]
+    "__typename": ["TimelineAddEntries", "TimelineTimelineCursor"],
+    "cursor_type": ["Top", "Bottom"]
   },
   "contracts": [
     {

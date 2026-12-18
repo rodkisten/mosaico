@@ -1,10 +1,16 @@
-import { compileBlockTerm, newBlock, newBlockGroup } from "@/userscripts/rodx-studio/search/blocks.js";
+import {
+  compileBlockTerm,
+  newBlock,
+  newBlockGroup,
+} from "@/userscripts/rodx-studio/search/blocks.js";
 import { tokens, uid } from "@/userscripts/rodx-studio/shared/text.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function cloneTree(node) {
   const cloned =
-    typeof structuredClone === "function" ? structuredClone(node) : JSON.parse(JSON.stringify(node));
+    typeof structuredClone === "function"
+      ? structuredClone(node)
+      : JSON.parse(JSON.stringify(node));
   const assign = (item) => {
     item.id = uid();
     if (item.kind === "group") {
@@ -34,8 +40,15 @@ export function adoptTagGroup(draft = getDeckState().draft) {
     return;
   }
   const root = draft.blocks;
-  const chipKind = (t) => t.kind === "term" && ["hashtag", "keyword", "phrase"].includes(t.type) && !t.not;
-  const eligible = (g) => g.kind === "group" && !g.not && g.children.length > 0 && g.children.every(chipKind);
+  const chipKind = (t) =>
+    t.kind === "term" &&
+    ["hashtag", "keyword", "phrase"].includes(t.type) &&
+    !t.not;
+  const eligible = (g) =>
+    g.kind === "group" &&
+    !g.not &&
+    g.children.length > 0 &&
+    g.children.every(chipKind);
   // A search such as (#foo OR #bar) becomes its native top composer without
   // disturbing the OR relationship. Other branches remain in the builder.
   if (root.op === "OR" && eligible(root)) {
@@ -106,7 +119,13 @@ export function compactBlockTree(root) {
     // groups, preserve tag trays and never cross AND/OR boundaries.
     const flattened = [];
     for (const child of group.children) {
-      if (child.kind === "group" && child.op === group.op && !child.not && !child.tagTray && !group.tagTray) {
+      if (
+        child.kind === "group" &&
+        child.op === group.op &&
+        !child.not &&
+        !child.tagTray &&
+        !group.tagTray
+      ) {
         flattened.push(...child.children);
       } else {
         flattened.push(child);
@@ -129,12 +148,16 @@ export function compactBlockTree(root) {
     // OR expressions are not subject to this simplification.
     if (group.op === "AND") {
       const media = group.children.filter(
-        (child) => child.kind === "term" && !child.not && child.type === "media",
+        (child) =>
+          child.kind === "term" && !child.not && child.type === "media",
       );
       if (media.some((child) => child.value !== "media")) {
         group.children = group.children.filter((child) => {
           const redundant =
-            child.kind === "term" && !child.not && child.type === "media" && child.value === "media";
+            child.kind === "term" &&
+            !child.not &&
+            child.type === "media" &&
+            child.value === "media";
           if (redundant) {
             removed++;
           }

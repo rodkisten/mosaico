@@ -36,8 +36,10 @@ export const GQL_OPS = {
   UserTweets: "D6z-FJI2pKuwEeYYxVIGbg/UserTweets",
   UserTweetsAndReplies: "FmuxExUC21Xn_C2NwtX5sQ/UserTweetsAndReplies",
   UsersByRestIds: "ubfbnAM4qTlMTOYleYhXSg/UsersByRestIds",
-  membersSliceTimeline_Query: "woAp_YdzAdqnWDrqLTNpAw/membersSliceTimeline_Query",
-  moderatorsSliceTimeline_Query: "0oYT9GRiWUhrz5xoqFE9uw/moderatorsSliceTimeline_Query",
+  membersSliceTimeline_Query:
+    "woAp_YdzAdqnWDrqLTNpAw/membersSliceTimeline_Query",
+  moderatorsSliceTimeline_Query:
+    "0oYT9GRiWUhrz5xoqFE9uw/moderatorsSliceTimeline_Query",
 };
 // GQL_OPS_CODEGEN
 
@@ -116,7 +118,11 @@ const USER_PROFILE_FEATURES = {
 /**
  * Deduplica itens entre páginas adjacentes e tweets fixados sem crescer infinitamente.
  */
-async function* parsedPages(rawPages, parser, { limit = -1, accept = null } = {}) {
+async function* parsedPages(
+  rawPages,
+  parser,
+  { limit = -1, accept = null } = {},
+) {
   let firstIds = new Set();
   const recentIds = []; // janela deslizante de no máximo 10 páginas
   let count = 0;
@@ -127,8 +133,8 @@ async function* parsedPages(rawPages, parser, { limit = -1, accept = null } = {}
       const seenIds = new Set(firstIds);
       for (const windowSet of recentIds) {
         for (const id of windowSet) {
-seenIds.add(id);
-}
+          seenIds.add(id);
+        }
       }
 
       const pageIds = new Set();
@@ -145,8 +151,8 @@ seenIds.add(id);
       if (firstIds.size > 0) {
         recentIds.push(pageIds);
         if (recentIds.length > 10) {
-recentIds.shift();
-}
+          recentIds.shift();
+        }
       } else {
         firstIds = pageIds;
       }
@@ -232,8 +238,8 @@ export class API {
 
     seen.clear();
     for (const k of keys) {
-seen.add(k);
-}
+      seen.add(k);
+    }
     return false;
   }
 
@@ -244,11 +250,17 @@ seen.add(k);
   }
 
   #extractEntries(obj) {
-    const els = getByPath(obj, "entries") ?? getByPath(obj, "items_results") ?? [];
+    const els =
+      getByPath(obj, "entries") ?? getByPath(obj, "items_results") ?? [];
     if (els.length > 0 && els[0] && "entryId" in els[0]) {
-      const ignoredPrefixes = ["cursor-", "messageprompt-", "module-", "who-to-follow-"];
+      const ignoredPrefixes = [
+        "cursor-",
+        "messageprompt-",
+        "module-",
+        "who-to-follow-",
+      ];
       return els.filter(
-        (x) => !ignoredPrefixes.some((prefix) => x.entryId?.startsWith(prefix))
+        (x) => !ignoredPrefixes.some((prefix) => x.entryId?.startsWith(prefix)),
       );
     }
     return els;
@@ -257,7 +269,7 @@ seen.add(k);
   async *#gqlItems(
     op,
     kv,
-    { ft = {}, limit = -1, cursorType = "Bottom", toggles = null } = {}
+    { ft = {}, limit = -1, cursorType = "Bottom", toggles = null } = {},
   ) {
     const queue = op.split("/").pop();
     let cursor = null;
@@ -291,8 +303,8 @@ seen.add(k);
           params: encodeParams(params),
         });
         if (!rep) {
-return;
-}
+          return;
+        }
 
         const obj = typeof rep.json === "function" ? await rep.json() : rep;
         const entries = this.#extractEntries(obj);
@@ -303,7 +315,13 @@ return;
           return;
         }
 
-        const step = this.#checkPaginationEnd(rep, entries, cursor, count, limit);
+        const step = this.#checkPaginationEnd(
+          rep,
+          entries,
+          cursor,
+          count,
+          limit,
+        );
         count = step.total;
         active = step.active;
 
@@ -311,7 +329,9 @@ return;
           if (cursor !== null) {
             emptyPages++;
             if (emptyPages >= 3) {
-              logger.debug(`${queue} – ${emptyPages} empty pages in a row, stopping`);
+              logger.debug(
+                `${queue} – ${emptyPages} empty pages in a row, stopping`,
+              );
               return;
             }
             continue;
@@ -361,7 +381,7 @@ return;
         querySource: "typed_query",
         ...kv,
       },
-      { limit, toggles: { withArticleRichContentState: false } }
+      { limit, toggles: { withArticleRichContentState: false } },
     );
   }
 
@@ -373,7 +393,7 @@ return;
     return parsedPages(
       this.searchRaw(q, { kv: { product: "People", ...kv } }),
       parseUsers,
-      { limit }
+      { limit },
     );
   }
 
@@ -383,7 +403,7 @@ return;
     return this.#gqlItem(
       GQL_OPS.UserByRestId,
       { userId: String(uid), withSafetyModeUserFields: true, ...kv },
-      { ft: USER_PROFILE_FEATURES }
+      { ft: USER_PROFILE_FEATURES },
     );
   }
 
@@ -404,7 +424,7 @@ return;
           verified_phone_label_enabled: false,
           responsive_web_graphql_timeline_navigation_enabled: true,
         },
-      }
+      },
     );
   }
 
@@ -417,7 +437,7 @@ return;
     return this.#gqlItem(
       GQL_OPS.UserByScreenName,
       { screen_name: login, withSafetyModeUserFields: true, ...kv },
-      { ft: USER_PROFILE_FEATURES }
+      { ft: USER_PROFILE_FEATURES },
     );
   }
 
@@ -430,7 +450,7 @@ return;
     return this.#gqlItem(
       GQL_OPS.AboutAccountQuery,
       { screenName: username, ...kv },
-      { ft: { responsive_web_graphql_timeline_navigation_enabled: true } }
+      { ft: { responsive_web_graphql_timeline_navigation_enabled: true } },
     );
   }
 
@@ -455,7 +475,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { toggles: ARTICLE_FIELD_TOGGLES }
+      { toggles: ARTICLE_FIELD_TOGGLES },
     );
   }
 
@@ -479,7 +499,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit, cursorType: "ShowMoreThreads" }
+      { limit, cursorType: "ShowMoreThreads" },
     );
   }
 
@@ -517,7 +537,7 @@ return;
           responsive_web_grok_analysis_button_from_backend: true,
           responsive_web_grok_image_annotation_enabled: true,
         },
-      }
+      },
     );
   }
 
@@ -535,7 +555,10 @@ return;
     return this.#gqlItems(
       GQL_OPS.Followers,
       { userId: String(uid), count: 20, includePromotedContent: false, ...kv },
-      { limit, ft: { responsive_web_twitter_article_notes_tab_enabled: false } }
+      {
+        limit,
+        ft: { responsive_web_twitter_article_notes_tab_enabled: false },
+      },
     );
   }
 
@@ -547,19 +570,21 @@ return;
     return this.#gqlItems(
       GQL_OPS.BlueVerifiedFollowers,
       { userId: String(uid), count: 20, includePromotedContent: false, ...kv },
-      { limit, ft: { responsive_web_twitter_article_notes_tab_enabled: true } }
+      { limit, ft: { responsive_web_twitter_article_notes_tab_enabled: true } },
     );
   }
 
   verifiedFollowers(uid, { limit = -1, kv = {} } = {}) {
-    return parsedPages(this.verifiedFollowersRaw(uid, { kv }), parseUsers, { limit });
+    return parsedPages(this.verifiedFollowersRaw(uid, { kv }), parseUsers, {
+      limit,
+    });
   }
 
   followingRaw(uid, { limit = -1, kv = {} } = {}) {
     return this.#gqlItems(
       GQL_OPS.Following,
       { userId: String(uid), count: 20, includePromotedContent: false, ...kv },
-      { limit }
+      { limit },
     );
   }
 
@@ -571,19 +596,21 @@ return;
     return this.#gqlItems(
       GQL_OPS.UserCreatorSubscriptions,
       { userId: String(uid), count: 20, includePromotedContent: false, ...kv },
-      { limit }
+      { limit },
     );
   }
 
   subscriptions(uid, { limit = -1, kv = {} } = {}) {
-    return parsedPages(this.subscriptionsRaw(uid, { kv }), parseUsers, { limit });
+    return parsedPages(this.subscriptionsRaw(uid, { kv }), parseUsers, {
+      limit,
+    });
   }
 
   retweetersRaw(twid, { limit = -1, kv = {} } = {}) {
     return this.#gqlItems(
       GQL_OPS.Retweeters,
       { tweetId: String(twid), count: 20, includePromotedContent: true, ...kv },
-      { limit }
+      { limit },
     );
   }
 
@@ -605,7 +632,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -625,7 +652,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -648,7 +675,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit, toggles: { withArticlePlainText: false } }
+      { limit, toggles: { withArticlePlainText: false } },
     );
   }
 
@@ -658,9 +685,9 @@ return;
       accept: (t) =>
         Boolean(
           t.media &&
-            (t.media.photos.length > 0 ||
-              t.media.videos.length > 0 ||
-              t.media.animated.length > 0)
+          (t.media.photos.length > 0 ||
+            t.media.videos.length > 0 ||
+            t.media.animated.length > 0),
         ),
     });
   }
@@ -671,7 +698,7 @@ return;
     return this.#gqlItems(
       GQL_OPS.ListLatestTweetsTimeline,
       { listId: String(listId), count: 20, ...kv },
-      { limit, toggles: { withArticleRichContentState: false } }
+      { limit, toggles: { withArticleRichContentState: false } },
     );
   }
 
@@ -685,12 +712,14 @@ return;
     return this.#gqlItems(
       GQL_OPS.ListMembers,
       { listId: String(listId), count: 20, ...kv },
-      { limit }
+      { limit },
     );
   }
 
   listMembers(listId, { limit = -1, kv = {} } = {}) {
-    return parsedPages(this.listMembersRaw(listId, { kv }), parseUsers, { limit });
+    return parsedPages(this.listMembersRaw(listId, { kv }), parseUsers, {
+      limit,
+    });
   }
 
   trendsRaw(trendId, { limit = -1, kv = {} } = {}) {
@@ -703,7 +732,7 @@ return;
         withQuickPromoteEligibilityTweetFields: true,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -715,7 +744,7 @@ return;
     return parsedPages(
       this.searchRaw(q, { kv: { querySource: "trend_click", ...kv } }),
       parseTweets,
-      { limit }
+      { limit },
     );
   }
 
@@ -731,7 +760,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit, ft: { graphql_timeline_v2_bookmark_timeline: true } }
+      { limit, ft: { graphql_timeline_v2_bookmark_timeline: true } },
     );
   }
 
@@ -750,7 +779,7 @@ return;
         includePromotedContent: false,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -758,7 +787,7 @@ return;
     return parsedPages(
       this.communityMembersRaw(communityId, { kv }),
       parseUsers,
-      { limit }
+      { limit },
     );
   }
 
@@ -771,7 +800,7 @@ return;
         includePromotedContent: false,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -779,7 +808,7 @@ return;
     return parsedPages(
       this.communityModeratorsRaw(communityId, { kv }),
       parseUsers,
-      { limit }
+      { limit },
     );
   }
 
@@ -798,7 +827,7 @@ return;
         withV2Timeline: true,
         ...kv,
       },
-      { limit }
+      { limit },
     );
   }
 
@@ -806,7 +835,7 @@ return;
     return parsedPages(
       this.communityTweetsRaw(communityId, { kv }),
       parseTweets,
-      { limit }
+      { limit },
     );
   }
 
@@ -819,7 +848,7 @@ return;
           c9s_list_members_action_api_enabled: false,
           c9s_superc9s_indication_enabled: false,
         },
-      }
+      },
     );
   }
 

@@ -41,13 +41,8 @@
       "TimelineTimelineCursor",
       "TimelineTerminateTimeline"
     ],
-    "cursor_type": [
-      "Top",
-      "Bottom"
-    ],
-    "direction": [
-      "Bottom"
-    ]
+    "cursor_type": ["Top", "Bottom"],
+    "direction": ["Bottom"]
   },
   "contracts": [
     {
@@ -127,9 +122,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -142,9 +135,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -188,18 +179,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -221,9 +208,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -268,9 +253,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -346,9 +329,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -396,18 +377,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -429,9 +406,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -475,9 +450,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -553,9 +526,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -603,18 +574,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -649,9 +616,7 @@
                                     "ext_playlists": [],
                                     "features": {},
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -663,9 +628,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -710,9 +673,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -788,9 +749,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -805,9 +764,7 @@
                                           "description": {
                                             "hashtags": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "text": "string"
                                               }
                                             ],
@@ -815,9 +772,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -861,18 +816,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -894,9 +845,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -940,9 +889,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -1018,9 +965,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -1037,9 +982,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -1083,18 +1026,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -1116,9 +1055,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -1162,9 +1099,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -1240,9 +1175,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -1290,18 +1223,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -1323,9 +1252,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -1370,9 +1297,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -1448,9 +1373,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -1467,9 +1390,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -1513,18 +1434,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -1564,9 +1481,7 @@
                                     },
                                     "ext_playlists": [],
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -1592,9 +1507,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -1642,9 +1555,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -1766,18 +1677,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -1799,9 +1706,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -1845,9 +1750,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -1969,18 +1872,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -2002,9 +1901,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -2049,9 +1946,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -2173,18 +2068,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -2219,9 +2110,7 @@
                                     "ext_playlists": [],
                                     "features": {},
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -2233,9 +2122,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -2280,9 +2167,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -2358,9 +2243,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -2408,18 +2291,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -2457,9 +2336,7 @@
                                     "ext_playlists": [],
                                     "features": {},
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -2471,9 +2348,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -2517,9 +2392,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -2641,18 +2514,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -2686,9 +2555,7 @@
                                     },
                                     "ext_playlists": [],
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -2709,9 +2576,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -2756,9 +2621,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -2845,9 +2708,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -2891,18 +2752,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -2924,9 +2781,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -2971,9 +2826,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -3049,9 +2902,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -3062,9 +2913,7 @@
                                           "description": {
                                             "user_mentions": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "is_unmentioned": "boolean",
                                                 "screen_name": "string"
                                               }
@@ -3109,18 +2958,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -3142,9 +2987,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -3188,9 +3031,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -3266,9 +3107,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -3279,9 +3118,7 @@
                                           "description": {
                                             "hashtags": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "text": "string"
                                               }
                                             ]
@@ -3325,18 +3162,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -3358,9 +3191,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -3405,9 +3236,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -3552,18 +3381,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -3585,9 +3410,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -3632,9 +3455,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -3710,9 +3531,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -3760,18 +3579,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -3793,9 +3608,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -3839,9 +3652,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -3917,9 +3728,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -3967,18 +3776,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -4000,9 +3805,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -4047,9 +3850,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -4171,18 +3972,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -4217,9 +4014,7 @@
                                     "ext_playlists": [],
                                     "features": {},
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -4231,9 +4026,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -4278,9 +4071,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -4356,9 +4147,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -4369,9 +4158,7 @@
                                           "description": {
                                             "hashtags": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "text": "string"
                                               }
                                             ]
@@ -4415,18 +4202,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -4461,9 +4244,7 @@
                                     },
                                     "ext_playlists": [],
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -4484,9 +4265,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -4530,9 +4309,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -4608,9 +4385,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -4658,18 +4433,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -4704,9 +4475,7 @@
                                     "ext_playlists": [],
                                     "features": {},
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -4718,9 +4487,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -4765,9 +4532,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -4843,9 +4608,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -4897,18 +4660,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -4930,9 +4689,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -4976,9 +4733,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -5054,9 +4809,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -5067,9 +4820,7 @@
                                           "description": {
                                             "user_mentions": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "is_unmentioned": "boolean",
                                                 "screen_name": "string"
                                               }
@@ -5114,18 +4865,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -5147,9 +4894,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -5194,9 +4939,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -5318,18 +5061,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -5351,9 +5090,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -5397,9 +5134,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -5486,9 +5221,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -5532,18 +5265,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -5565,9 +5294,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -5612,9 +5339,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -5690,9 +5415,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -5709,9 +5432,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -5755,18 +5476,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -5788,9 +5505,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -5835,9 +5550,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -5913,9 +5626,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -5926,9 +5637,7 @@
                                           "description": {
                                             "user_mentions": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "is_unmentioned": "boolean",
                                                 "screen_name": "string"
                                               }
@@ -5973,18 +5682,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -6006,9 +5711,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -6052,9 +5755,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -6130,9 +5831,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -6149,9 +5848,7 @@
                                               {
                                                 "display_url": "string",
                                                 "expanded_url": "string",
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "url": "string"
                                               }
                                             ]
@@ -6195,18 +5892,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -6228,9 +5921,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -6274,9 +5965,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -6352,9 +6041,7 @@
                                       },
                                       "parody_commentary_fan_label": "string",
                                       "pinned_items": {
-                                        "tweet_ids_str": [
-                                          "string"
-                                        ]
+                                        "tweet_ids_str": ["string"]
                                       },
                                       "privacy": {
                                         "protected": "boolean"
@@ -6365,9 +6052,7 @@
                                           "description": {
                                             "hashtags": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "text": "string"
                                               }
                                             ]
@@ -6411,18 +6096,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -6444,9 +6125,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -6491,9 +6170,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -6578,9 +6255,7 @@
                                           "description": {
                                             "hashtags": [
                                               {
-                                                "indices": [
-                                                  "number"
-                                                ],
+                                                "indices": ["number"],
                                                 "text": "string"
                                               }
                                             ]
@@ -6624,18 +6299,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -6657,9 +6328,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -6703,9 +6372,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },
@@ -6831,18 +6498,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -6864,9 +6527,7 @@
                                 "mention_entities": [
                                   {
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "screen_name": "string"
                                   }
                                 ],
@@ -6910,9 +6571,7 @@
                     ],
                     "metadata": {
                       "conversation_metadata": {
-                        "all_tweet_ids": [
-                          "string"
-                        ]
+                        "all_tweet_ids": ["string"]
                       }
                     }
                   },

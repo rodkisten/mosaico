@@ -69,12 +69,8 @@
         "TimelineTrend",
         "TimelineTimelineCursor"
       ],
-      "direction": [
-        "Bottom"
-      ],
-      "cursor_type": [
-        "Top"
-      ]
+      "direction": ["Bottom"],
+      "cursor_type": ["Top"]
     },
     "requests": 45,
     "unavailable": 37,
@@ -93,9 +89,7 @@
     "variables": {},
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 48,
     "unavailable": 0,
@@ -136,10 +130,7 @@
         "TimelineUser",
         "TimelineTimelineCursor"
       ],
-      "cursor_type": [
-        "Bottom",
-        "Top"
-      ]
+      "cursor_type": ["Bottom", "Top"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -180,10 +171,7 @@
         "TimelineUser",
         "TimelineTimelineCursor"
       ],
-      "cursor_type": [
-        "Bottom",
-        "Top"
-      ]
+      "cursor_type": ["Bottom", "Top"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -217,14 +205,8 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "TimelineAddEntries",
-        "TimelineTimelineCursor"
-      ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ]
+      "__typename": ["TimelineAddEntries", "TimelineTimelineCursor"],
+      "cursor_type": ["Top", "Bottom"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -263,9 +245,7 @@
       "cursor": "null",
       "enableRanking": true,
       "requestContext": "string",
-      "seenTweetIds": [
-        "string"
-      ],
+      "seenTweetIds": ["string"],
       "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
       "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
       "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
@@ -299,10 +279,7 @@
         "TweetResults",
         "NoteTweet"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ]
+      "cursor_type": ["Top", "Bottom"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -324,10 +301,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "ApiImage",
-        "User"
-      ]
+      "__typename": ["ApiImage", "User"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -370,13 +344,8 @@
         "TimelineTimelineCursor",
         "TimelineTerminateTimeline"
       ],
-      "cursor_type": [
-        "Bottom",
-        "Top"
-      ],
-      "direction": [
-        "Bottom"
-      ]
+      "cursor_type": ["Bottom", "Top"],
+      "direction": ["Bottom"]
     },
     "requests": 14,
     "unavailable": 5,
@@ -421,15 +390,9 @@
         "TimelineAddEntries",
         "TimelineTimelineCursor"
       ],
-      "direction": [
-        "Bottom"
-      ],
-      "list_display_type": [
-        "ListWithPin"
-      ],
-      "cursor_type": [
-        "Bottom"
-      ]
+      "direction": ["Bottom"],
+      "list_display_type": ["ListWithPin"],
+      "cursor_type": ["Bottom"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -470,10 +433,7 @@
         "User",
         "TimelineTimelineCursor"
       ],
-      "cursor_type": [
-        "Bottom",
-        "Top"
-      ]
+      "cursor_type": ["Bottom", "Top"]
     },
     "requests": 7,
     "unavailable": 1,
@@ -524,10 +484,7 @@
         "TimelineClearEntriesUnreadState",
         "TimelineMarkEntriesUnreadGreaterThanSortIndex"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ]
+      "cursor_type": ["Top", "Bottom"]
     },
     "requests": 3,
     "unavailable": 0,
@@ -544,16 +501,12 @@
       "200": 5
     },
     "variables": {
-      "userIds": [
-        "string"
-      ],
+      "userIds": ["string"],
       "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 5,
     "unavailable": 0,
@@ -620,13 +573,8 @@
         "TimelineTerminateTimeline",
         "ApiMediaEntityTag"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ],
-      "direction": [
-        "TopAndBottom"
-      ]
+      "cursor_type": ["Top", "Bottom"],
+      "direction": ["TopAndBottom"]
     },
     "requests": 13,
     "unavailable": 0,
@@ -650,9 +598,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -671,16 +617,12 @@
     },
     "variables": {
       "participantRestIds": [],
-      "socialProofRestIds": [
-        "string"
-      ],
+      "socialProofRestIds": ["string"],
       "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 44,
     "unavailable": 36,
@@ -730,13 +672,8 @@
         "TimelineTimelineCursor",
         "TimelineTerminateTimeline"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ],
-      "direction": [
-        "Bottom"
-      ]
+      "cursor_type": ["Top", "Bottom"],
+      "direction": ["Bottom"]
     },
     "requests": 3,
     "unavailable": 0,
@@ -782,10 +719,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User",
-        "TimelineUrl"
-      ]
+      "__typename": ["User", "TimelineUrl"]
     },
     "requests": 28,
     "unavailable": 3,
@@ -829,11 +763,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User",
-        "UserBio",
-        "UserRelationshipCounts"
-      ]
+      "__typename": ["User", "UserBio", "UserRelationshipCounts"]
     },
     "requests": 16,
     "unavailable": 2,
@@ -881,10 +811,7 @@
         "UrlsEntity",
         "TimelineTimelineCursor"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ]
+      "cursor_type": ["Top", "Bottom"]
     },
     "requests": 1,
     "unavailable": 0,
@@ -912,9 +839,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 3,
     "unavailable": 0,
@@ -961,13 +886,8 @@
         "TimelineTimelineCursor",
         "TimelineTerminateTimeline"
       ],
-      "cursor_type": [
-        "Top",
-        "Bottom"
-      ],
-      "direction": [
-        "Bottom"
-      ]
+      "cursor_type": ["Top", "Bottom"],
+      "direction": ["Bottom"]
     },
     "requests": 2,
     "unavailable": 0,
@@ -1010,9 +930,7 @@
     },
     "features": {},
     "enums": {
-      "__typename": [
-        "User"
-      ]
+      "__typename": ["User"]
     },
     "requests": 41,
     "unavailable": 32,

@@ -5,7 +5,12 @@
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { DEFAULT_SETTINGS } from "@/config/defaults.js";
 import { DOM_SELECTORS } from "@/selectors.js";
-export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) {
+export function studioPageBridge(
+  page,
+  channel,
+  defaultSettings,
+  runtimeLimits,
+) {
   "use strict";
 
   if (page.__rodxStudioNetworkV3) {
@@ -60,14 +65,19 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     try {
       active = JSON.parse(raw || "{}");
       if (active.route !== path) {
-        active = JSON.parse(page.sessionStorage.getItem("rodx:feed:routes") || "{}")[path] || {};
+        active =
+          JSON.parse(page.sessionStorage.getItem("rodx:feed:routes") || "{}")[
+            path
+          ] || {};
       }
     } catch {}
     let defaults = { ...defaultSettings.feed };
     try {
       defaults = {
         ...defaults,
-        ...JSON.parse(page.localStorage.getItem("rodx:studio:runtime:v3") || "{}").feedDefaults,
+        ...JSON.parse(
+          page.localStorage.getItem("rodx:studio:runtime:v3") || "{}",
+        ).feedDefaults,
       };
     } catch {}
     active = {
@@ -158,14 +168,20 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       return false;
     }
     const actual = unwrap(legacy.retweeted_status_result?.result) || t;
-    const media = actual.legacy?.extended_entities?.media || actual.legacy?.entities?.media || [];
+    const media =
+      actual.legacy?.extended_entities?.media ||
+      actual.legacy?.entities?.media ||
+      [];
     if (
       settings.media === "media" &&
       !media.some((m) => ["photo", "video", "animated_gif"].includes(m.type))
     ) {
       return false;
     }
-    if (settings.media === "video" && !media.some((m) => m.type === "video" || m.type === "animated_gif")) {
+    if (
+      settings.media === "video" &&
+      !media.some((m) => m.type === "video" || m.type === "animated_gif")
+    ) {
       return false;
     }
     if (
@@ -176,10 +192,16 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       return false;
     }
     const id = String(t.rest_id || legacy.id_str || "");
-    if (settings._seen?.has(id) || settings._seen?.has(String(actual.rest_id || ""))) {
+    if (
+      settings._seen?.has(id) ||
+      settings._seen?.has(String(actual.rest_id || ""))
+    ) {
       return false;
     }
-    const words = actual.note_tweet?.note_tweet_results?.result?.text || actual.legacy?.full_text || "";
+    const words =
+      actual.note_tweet?.note_tweet_results?.result?.text ||
+      actual.legacy?.full_text ||
+      "";
     const urls = (actual.legacy?.entities?.urls || []).flatMap((u) =>
       [u.expanded_url, u.unwound_url, u.url].filter(Boolean),
     );
@@ -187,7 +209,11 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       if (
         rule.kind === "textre"
           ? !rule.re.test(words.slice(0, runtimeLimits.maxPatternCharacters))
-          : !urls.some((url) => rule.re.test(String(url).slice(0, runtimeLimits.maxPatternCharacters)))
+          : !urls.some((url) =>
+              rule.re.test(
+                String(url).slice(0, runtimeLimits.maxPatternCharacters),
+              ),
+            )
       ) {
         return false;
       }
@@ -242,12 +268,16 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       }
       for (const value of Object.values(node)) {
         if (Array.isArray(value)) {
-          const slots = value.map((v, i) => (listNode(v) ? i : -1)).filter((i) => i >= 0);
+          const slots = value
+            .map((v, i) => (listNode(v) ? i : -1))
+            .filter((i) => i >= 0);
           if (slots.length > 1) {
             const sorted = slots
               .map((i) => value[i])
               .sort((a, b) =>
-                String(listNode(a).name || listNode(a).legacy?.name || "").localeCompare(
+                String(
+                  listNode(a).name || listNode(a).legacy?.name || "",
+                ).localeCompare(
                   String(listNode(b).name || listNode(b).legacy?.name || ""),
                   "pt-BR",
                   { sensitivity: "base", numeric: true },
@@ -316,7 +346,9 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
             .map((m) => {
               const variants = (m.video_info.variants || [])
                 .filter(
-                  (v) => v.content_type === "video/mp4" && /^https:\/\/video\.twimg\.com\//.test(v.url || ""),
+                  (v) =>
+                    v.content_type === "video/mp4" &&
+                    /^https:\/\/video\.twimg\.com\//.test(v.url || ""),
                 )
                 .sort((a, b) => (a.bitrate || 0) - (b.bitrate || 0));
               return {
@@ -345,7 +377,8 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     }
     if (
       relevant(url) &&
-      (!/\/SearchTimeline(?:\?|$)/.test(url) || /list(?::|%3A)/i.test(decodeURIComponent(url)))
+      (!/\/SearchTimeline(?:\?|$)/.test(url) ||
+        /list(?::|%3A)/i.test(decodeURIComponent(url)))
     ) {
       emit("response", {
         url,
@@ -359,15 +392,21 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
   let traceSequence = 0;
   const TRACE_LIMIT_BYTES = runtimeLimits.defaultTraceLimitBytes;
   function traceBodyLimit() {
-    const configured = Number(doc.documentElement?.getAttribute("data-rodx-inspect-body-limit"));
-    return Number.isFinite(configured) && configured >= runtimeLimits.minimumTraceLimitBytes
+    const configured = Number(
+      doc.documentElement?.getAttribute("data-rodx-inspect-body-limit"),
+    );
+    return Number.isFinite(configured) &&
+      configured >= runtimeLimits.minimumTraceLimitBytes
       ? Math.min(runtimeLimits.maximumTraceLimitBytes, configured)
       : TRACE_LIMIT_BYTES;
   }
   const graphqlRequest = (url) => {
     try {
       const target = new URL(String(url), location.href);
-      return /^https?:$/.test(target.protocol) && /\/graphql(?:\/|$)/i.test(target.pathname);
+      return (
+        /^https?:$/.test(target.protocol) &&
+        /\/graphql(?:\/|$)/i.test(target.pathname)
+      );
     } catch {
       return false;
     }
@@ -386,28 +425,52 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
   const xhrResponseHeaders = (xhr) => {
     const result = {};
     try {
-      for (const line of String(xhr.getAllResponseHeaders() || "").split(/\r?\n/)) {
+      for (const line of String(xhr.getAllResponseHeaders() || "").split(
+        /\r?\n/,
+      )) {
         const i = line.indexOf(":");
         if (i > 0) {
-          result[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+          result[line.slice(0, i).trim().toLowerCase()] = line
+            .slice(i + 1)
+            .trim();
         }
       }
     } catch {}
     return result;
   };
-  function traceBegin(kind, url, method, requestHeaders, body, origin = "page") {
-    if (!graphqlRequest(url) || doc.documentElement?.getAttribute("data-rodx-inspect-paused") === "true") {
+  function traceBegin(
+    kind,
+    url,
+    method,
+    requestHeaders,
+    body,
+    origin = "page",
+  ) {
+    if (
+      !graphqlRequest(url) ||
+      doc.documentElement?.getAttribute("data-rodx-inspect-paused") === "true"
+    ) {
       return null;
     }
     const id = ++traceSequence;
     const start = performance.now();
     const target = new URL(String(url), location.href);
     const segments = target.pathname.split("/").filter(Boolean);
-    const graphqlAt = segments.findIndex((part) => part.toLowerCase() === "graphql");
-    const queryId = graphqlAt >= 0 && segments.length > graphqlAt + 2 ? segments[graphqlAt + 1] : "";
-    let operationName = target.searchParams.get("operationName") || (queryId ? segments[graphqlAt + 2] : "");
+    const graphqlAt = segments.findIndex(
+      (part) => part.toLowerCase() === "graphql",
+    );
+    const queryId =
+      graphqlAt >= 0 && segments.length > graphqlAt + 2
+        ? segments[graphqlAt + 1]
+        : "";
+    let operationName =
+      target.searchParams.get("operationName") ||
+      (queryId ? segments[graphqlAt + 2] : "");
     let batchCount = 0;
-    if (typeof body === "string" && body.length < runtimeLimits.maxRequestBodyCharacters) {
+    if (
+      typeof body === "string" &&
+      body.length < runtimeLimits.maxRequestBodyCharacters
+    ) {
       try {
         const parsed = JSON.parse(body);
         const operations = Array.isArray(parsed) ? parsed : [parsed];
@@ -420,7 +483,9 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
         }
       } catch {}
     }
-    const content = traceClip(typeof body === "string" ? body : body == null ? "" : null);
+    const content = traceClip(
+      typeof body === "string" ? body : body == null ? "" : null,
+    );
     emit("inspect", {
       phase: "request",
       operationName,
@@ -465,12 +530,15 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     if (bytes.byteLength <= bytesLimit) {
       return { raw, retained: true, size: bytes.byteLength };
     }
-    const truncated = new page.TextDecoder().decode(bytes.subarray(0, bytesLimit));
+    const truncated = new page.TextDecoder().decode(
+      bytes.subarray(0, bytesLimit),
+    );
     return { raw: truncated, retained: false, size: bytes.byteLength };
   }
   function traceFinishText(trace, response, raw, filtered = null, note = "") {
     const content = traceClip(raw);
-    const modified = filtered !== null && filtered !== raw ? traceClip(filtered) : null;
+    const modified =
+      filtered !== null && filtered !== raw ? traceClip(filtered) : null;
     traceFinish(trace, {
       status: Number(response?.status) || 0,
       statusText: String(response?.statusText || ""),
@@ -480,7 +548,8 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       originalBytes: content.size,
       filteredBody: modified?.raw ?? null,
       filteredRetained: modified?.retained ?? true,
-      note: note || (!content.retained ? "Resposta excede limite da captura" : ""),
+      note:
+        note || (!content.retained ? "Resposta excede limite da captura" : ""),
     });
   }
   async function traceReadStream(stream) {
@@ -495,7 +564,10 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       timedOut = false,
       timer;
     const deadline = new Promise((resolve) => {
-      timer = setTimeout(() => resolve({ timeout: true }), runtimeLimits.bodyReadTimeoutMs);
+      timer = setTimeout(
+        () => resolve({ timeout: true }),
+        runtimeLimits.bodyReadTimeoutMs,
+      );
     });
     try {
       for (;;) {
@@ -572,7 +644,13 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
         note: content.note,
       });
     } catch (error) {
-      traceFinishText(trace, response, null, null, "Captura passiva falhou: " + String(error?.message));
+      traceFinishText(
+        trace,
+        response,
+        null,
+        null,
+        "Captura passiva falhou: " + String(error?.message),
+      );
     }
   }
   function traceError(trace, error) {
@@ -604,9 +682,21 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     const method = init?.method || input?.method || "GET";
     const inputHeaders = traceHeaders(input?.headers);
     const initHeaders = traceHeaders(init?.headers);
-    const trace = traceBegin("fetch", url, method, { ...inputHeaders, ...initHeaders }, init?.body, "page");
+    const trace = traceBegin(
+      "fetch",
+      url,
+      method,
+      { ...inputHeaders, ...initHeaders },
+      init?.body,
+      "page",
+    );
     let requestCopy;
-    if (trace && init?.body == null && input instanceof page.Request && !/^(GET|HEAD)$/i.test(method)) {
+    if (
+      trace &&
+      init?.body == null &&
+      input instanceof page.Request &&
+      !/^(GET|HEAD)$/i.test(method)
+    ) {
       try {
         requestCopy = input.clone();
       } catch {}
@@ -666,7 +756,10 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
           }
           const raw = await response.clone().text();
           // An old in-flight request cannot inherit a new route's filter/limit.
-          const body = requestRoute === location.pathname + location.search ? process(url, raw) : raw;
+          const body =
+            requestRoute === location.pathname + location.search
+              ? process(url, raw)
+              : raw;
           traceFinishText(trace, response, raw, body);
           if (body === raw) {
             return response;
@@ -791,7 +884,8 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
           } catch {}
         }
         const original = traceClip(raw);
-        const filtered = m.traceFiltered !== raw ? traceClip(m.traceFiltered) : null;
+        const filtered =
+          m.traceFiltered !== raw ? traceClip(m.traceFiltered) : null;
         traceFinish(trace, {
           status: Number(this.status || 0),
           statusText: String(this.statusText || ""),
@@ -803,7 +897,9 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
           filteredRetained: filtered?.retained ?? true,
           aborted: m.aborted || false,
           error: m.error || "",
-          note: !original.retained ? "Resposta não textual ou excede limite" : "",
+          note: !original.retained
+            ? "Resposta não textual ou excede limite"
+            : "",
         });
       };
       this.addEventListener("loadend", m.traceListener, { once: true });
@@ -820,8 +916,13 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     proto.setRequestHeader = function (k, v) {
       const m = meta.get(this);
       if (m) {
-        const key = Object.keys(m.headers).find((key) => key.toLowerCase() === String(k).toLowerCase()) || k;
-        m.headers[key] = m.headers[key] ? m.headers[key] + ", " + String(v) : String(v);
+        const key =
+          Object.keys(m.headers).find(
+            (key) => key.toLowerCase() === String(k).toLowerCase(),
+          ) || k;
+        m.headers[key] = m.headers[key]
+          ? m.headers[key] + ", " + String(v)
+          : String(v);
       }
       return Reflect.apply(set, this, arguments);
     };
@@ -860,7 +961,10 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
     let scriptTrace = null;
     try {
       const url = new URL(call.path, location.origin);
-      if (url.origin !== location.origin || !url.pathname.startsWith("/i/api/")) {
+      if (
+        url.origin !== location.origin ||
+        !url.pathname.startsWith("/i/api/")
+      ) {
         throw Error("URL inválida");
       }
       const method = String(call.method || "GET").toUpperCase();
@@ -870,21 +974,31 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       if (call.params) {
         for (const [k, v] of Object.entries(call.params)) {
           if (v !== null && v !== undefined) {
-            url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+            url.searchParams.set(
+              k,
+              typeof v === "object" ? JSON.stringify(v) : String(v),
+            );
           }
         }
       }
       if (!sessionReady || !headers.get("authorization")) {
-        throw Error("O X ainda não enviou uma requisição autenticada nesta sessão.");
+        throw Error(
+          "O X ainda não enviou uma requisição autenticada nesta sessão.",
+        );
       }
       const reqHeaders = new Headers(headers);
-      const csrf = decodeURIComponent(document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1] || "");
+      const csrf = decodeURIComponent(
+        document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1] || "",
+      );
       if (csrf) {
         reqHeaders.set("x-csrf-token", csrf);
       }
       reqHeaders.set("accept", "*/*");
       if (call.form) {
-        reqHeaders.set("content-type", "application/x-www-form-urlencoded;charset=UTF-8");
+        reqHeaders.set(
+          "content-type",
+          "application/x-www-form-urlencoded;charset=UTF-8",
+        );
       } else if (method === "POST") {
         reqHeaders.set("content-type", "application/json");
       }
@@ -898,7 +1012,14 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
       if (method === "GET") {
         controllers.set(call.id, controller);
       }
-      scriptTrace = traceBegin("fetch", url.toString(), method, reqHeaders, body, "script");
+      scriptTrace = traceBegin(
+        "fetch",
+        url.toString(),
+        method,
+        reqHeaders,
+        body,
+        "script",
+      );
       const r = await nativeFetch(url.toString(), {
         method,
         signal: controller.signal,
@@ -1005,7 +1126,10 @@ export function studioPageBridge(page, channel, defaultSettings, runtimeLimits) 
 export function connectStudioNetwork() {
   const Studio = useRuntime();
   const channel =
-    "rodx-studio-" + Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join("");
+    "rodx-studio-" +
+    Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) =>
+      n.toString(36),
+    ).join("");
   const pending = new Map(),
     buffer = [];
   let id = 0,
@@ -1017,7 +1141,14 @@ export function connectStudioNetwork() {
         detail: JSON.stringify(data),
       }),
     );
-  for (const type of ["status", "request", "response", "media", "result", "inspect"]) {
+  for (const type of [
+    "status",
+    "request",
+    "response",
+    "media",
+    "result",
+    "inspect",
+  ]) {
     document.addEventListener(channel + ":" + type, (event) => {
       let data;
       try {
@@ -1039,7 +1170,8 @@ export function connectStudioNetwork() {
       } else if (type === "inspect") {
         Studio.emit("network:inspect", data);
       } else if (type === "media") {
-        const cache = Studio.state.mediaSources || (Studio.state.mediaSources = new Map());
+        const cache =
+          Studio.state.mediaSources || (Studio.state.mediaSources = new Map());
         for (const item of data.items || []) {
           cache.set(item.id, item.media);
           if (cache.size > 160) {
@@ -1074,7 +1206,9 @@ export function connectStudioNetwork() {
     },
     request(path, options = {}) {
       if (!Studio.state.network.ready) {
-        return Promise.reject(Error("Ponte de rede indisponível. Recarregue o X."));
+        return Promise.reject(
+          Error("Ponte de rede indisponível. Recarregue o X."),
+        );
       }
       const { signal, ...safe } = options;
       if (signal?.aborted) {
@@ -1104,7 +1238,11 @@ export function connectStudioNetwork() {
               id: number,
             });
           }
-          reject(Error("Tempo esgotado na ponte. Verifique a ação antes de repetir."));
+          reject(
+            Error(
+              "Tempo esgotado na ponte. Verifique a ação antes de repetir.",
+            ),
+          );
         }, RUNTIME_LIMITS.networkBridge.connectStudioNetworkDelayMs);
         pending.set(number, {
           resolve,
@@ -1125,7 +1263,12 @@ export function connectStudioNetwork() {
   };
   try {
     if (typeof unsafeWindow !== "undefined") {
-      studioPageBridge(unsafeWindow, channel, DEFAULT_SETTINGS, RUNTIME_LIMITS.networkPageBridge);
+      studioPageBridge(
+        unsafeWindow,
+        channel,
+        DEFAULT_SETTINGS,
+        RUNTIME_LIMITS.networkPageBridge,
+      );
     }
   } catch {}
   const tried = new Set();
@@ -1140,7 +1283,8 @@ export function connectStudioNetwork() {
     if (!root) {
       return;
     }
-    const nonce = document.querySelector(DOM_SELECTORS.nonceScript)?.nonce || "";
+    const nonce =
+      document.querySelector(DOM_SELECTORS.nonceScript)?.nonce || "";
     if (tried.has(nonce)) {
       return;
     }

@@ -1,9 +1,20 @@
-import { useEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { componentClasses, searchCSS } from "@/userscripts/rodx-studio/ui/primitives.js";
+import {
+  useEffect,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
+import {
+  componentClasses,
+  searchCSS,
+} from "@/userscripts/rodx-studio/ui/primitives.js";
 import { classNames } from "@/userscripts/rodx-studio/ui/primitives.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { applyComponentStyle } from "@/core/css.js";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  RODX_SELECTORS,
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import {
   BLOCK_MEDIA,
   BLOCK_TYPES,
@@ -20,7 +31,10 @@ import { nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
 import { captureCurrent } from "@/userscripts/rodx-studio/search/actions.js";
-import { compactBlockTree, tray } from "@/userscripts/rodx-studio/search/block-editing.js";
+import {
+  compactBlockTree,
+  tray,
+} from "@/userscripts/rodx-studio/search/block-editing.js";
 import {
   blockStats,
   copyFields,
@@ -36,22 +50,38 @@ import {
   highlightQuery,
   highlightWithIssues,
 } from "@/userscripts/rodx-studio/search/highlight.tsx";
-import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import {
+  QueryEngine,
+  compileQuery,
+} from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
 import { analyzeDraft } from "@/userscripts/rodx-studio/search/validation.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
-import { useDeckSnapshot, useDeckStore, useStudioSnapshot } from "@/userscripts/rodx-studio/state/react.js";
+import {
+  useDeckSnapshot,
+  useDeckStore,
+  useStudioSnapshot,
+} from "@/userscripts/rodx-studio/state/react.js";
 import { gmAvailable } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { onClick, onFieldChange, onFileChange, onGroupToggle } from "@/userscripts/rodx-studio/ui/events.tsx";
+import {
+  onClick,
+  onFieldChange,
+  onFileChange,
+  onGroupToggle,
+} from "@/userscripts/rodx-studio/ui/events.tsx";
 
 const cx = (value: string) => classNames(componentClasses, value);
-const rootShadow = (): ShadowRoot | null => document.getElementById(`${IDENT}-root`)?.shadowRoot ?? null;
+const rootShadow = (): ShadowRoot | null =>
+  document.getElementById(`${IDENT}-root`)?.shadowRoot ?? null;
 
 // ============================================================================
 // 1. EXTRAÇÃO: theme-and-styles.ts (Tema dinâmico do X e cache de Shadow DOM)
 // ============================================================================
 
-const shadowStyleCache = new WeakMap<ShadowRoot, Map<string, HTMLStyleElement>>();
+const shadowStyleCache = new WeakMap<
+  ShadowRoot,
+  Map<string, HTMLStyleElement>
+>();
 
 export function applyXTheme(host: HTMLElement | null | undefined): void {
   if (!host) {
@@ -63,7 +93,8 @@ export function applyXTheme(host: HTMLElement | null | undefined): void {
     document.querySelector<HTMLElement>(DOM_SELECTORS.mainElement) ||
     document.body;
 
-  const color = getComputedStyle(element).color || getComputedStyle(document.body).color;
+  const color =
+    getComputedStyle(element).color || getComputedStyle(document.body).color;
   const rgb =
     color
       .match(/\d+(?:\.\d+)?/g)
@@ -86,10 +117,17 @@ export function applyXTheme(host: HTMLElement | null | undefined): void {
 
   host.style.setProperty("--rx-surface", palette[0], "important");
   host.style.setProperty("--rx-accent", "#1d9bf0", "important");
-  host.style.setProperty("--rx-accent-weak", "rgba(29,155,240,.11)", "important");
+  host.style.setProperty(
+    "--rx-accent-weak",
+    "rgba(29,155,240,.11)",
+    "important",
+  );
 }
 
-function ensureShadowStyles(root: ShadowRoot, styles: ReadonlyArray<readonly [string, string]>): void {
+function ensureShadowStyles(
+  root: ShadowRoot,
+  styles: ReadonlyArray<readonly [string, string]>,
+): void {
   let registered = shadowStyleCache.get(root);
   if (!registered) {
     registered = new Map();
@@ -114,7 +152,10 @@ function ensureShadowStyles(root: ShadowRoot, styles: ReadonlyArray<readonly [st
   }
 }
 
-export function ensureWorkbenchStyles(root: ShadowRoot, variant: "workspace" | "dock"): void {
+export function ensureWorkbenchStyles(
+  root: ShadowRoot,
+  variant: "workspace" | "dock",
+): void {
   root.host.setAttribute("data-rodx-workbench", variant);
   ensureShadowStyles(root, [["search.module", searchCSS]]);
 }
@@ -128,7 +169,9 @@ export function currentSearch() {
 }
 
 export function liveNativeQuery(): string {
-  const input = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+  const input = document.querySelector<HTMLInputElement>(
+    NATIVE_X_SELECTORS.nativeSearchInput,
+  );
   return input?.value?.trim() || nativeSearch()?.query || "";
 }
 
@@ -145,17 +188,27 @@ export function inspectNativeQuery(query: unknown) {
     const warnings = issues.filter((item) => item.level !== "error");
 
     if (errors.length) {
-      return { level: "error", message: `${errors.length} erro(s)`, details: issues };
+      return {
+        level: "error",
+        message: `${errors.length} erro(s)`,
+        details: issues,
+      };
     }
     if (warnings.length) {
-      return { level: "warning", message: `${warnings.length} aviso(s)`, details: issues };
+      return {
+        level: "warning",
+        message: `${warnings.length} aviso(s)`,
+        details: issues,
+      };
     }
     return { level: "ok", message: "✓ Sintaxe OK", details: [] };
   } catch (error: any) {
     return {
       level: "error",
       message: "✕ Erro de parsing",
-      details: [{ level: "error", message: error?.message || "Erro desconhecido" }],
+      details: [
+        { level: "error", message: error?.message || "Erro desconhecido" },
+      ],
     };
   }
 }
@@ -187,13 +240,19 @@ export function displayPreview(): void {
   mountView(el, () => highlightQuery(query));
 
   const badIds = new Set(errors.flatMap((i) => i.ids));
-  for (const node of root.querySelectorAll<HTMLElement>(RODX_SELECTORS.queryBlockOrChipNodes)) {
+  for (const node of root.querySelectorAll<HTMLElement>(
+    RODX_SELECTORS.queryBlockOrChipNodes,
+  )) {
     const nodeId = node.dataset.blockNode || node.dataset.chipNode;
-    const className = node.matches(RODX_SELECTORS.chipNodes) ? "bad" : "block-node-bad";
+    const className = node.matches(RODX_SELECTORS.chipNodes)
+      ? "bad"
+      : "block-node-bad";
     node.classList.toggle(className, Boolean(nodeId && badIds.has(nodeId)));
   }
 
-  const summary = root.querySelector<HTMLElement>(RODX_SELECTORS.analyzerSummary);
+  const summary = root.querySelector<HTMLElement>(
+    RODX_SELECTORS.analyzerSummary,
+  );
   if (summary) {
     summary.textContent = `${errors.length} erro(s) · ${issues.length - errors.length} aviso(s)`;
   }
@@ -203,12 +262,20 @@ export function displayPreview(): void {
     mountView(pane, () =>
       issues.length ? (
         issues.map((issue, idx) => (
-          <div key={`${issue.level}-${idx}`} className={cx("issue")} data-level={issue.level}>
+          <div
+            key={`${issue.level}-${idx}`}
+            className={cx("issue")}
+            data-level={issue.level}
+          >
             {issue.level === "error" ? "✕" : "⚠"} {issue.message}
             {issue.ids[0] && (
               <>
                 {" "}
-                <button className={cx("btn smol")} data-act="focus-block" data-id={issue.ids[0]}>
+                <button
+                  className={cx("btn smol")}
+                  data-act="focus-block"
+                  data-id={issue.ids[0]}
+                >
                   Ver bloco
                 </button>
               </>
@@ -217,13 +284,16 @@ export function displayPreview(): void {
         ))
       ) : (
         <div className={cx("issue")} data-level="ok">
-          ✓ Query compilada sem conflitos detectados. A disponibilidade dos operadores depende do X.
+          ✓ Query compilada sem conflitos detectados. A disponibilidade dos
+          operadores depende do X.
         </div>
       ),
     );
   }
 
-  const raw = root.querySelector<HTMLTextAreaElement>(RODX_SELECTORS.rawQueryField);
+  const raw = root.querySelector<HTMLTextAreaElement>(
+    RODX_SELECTORS.rawQueryField,
+  );
   if (raw && !state.rawDirty) {
     state.rawQueryDraft = query === PLACEHOLDER ? "" : query;
     raw.value = state.rawQueryDraft;
@@ -362,13 +432,17 @@ export function addChips(value: string, focus = true): void {
   }
 
   const removed = compactBlockTree(state.draft.blocks);
-  state.autoFixSummary = removed ? `${removed} duplicata(s) eliminada(s) automaticamente.` : "";
+  state.autoFixSummary = removed
+    ? `${removed} duplicata(s) eliminada(s) automaticamente.`
+    : "";
 
   renderTags();
   renderBlockEditor();
 
   if (focus) {
-    rootShadow()?.querySelector<HTMLInputElement>(RODX_SELECTORS.chipInput)?.focus();
+    rootShadow()
+      ?.querySelector<HTMLInputElement>(RODX_SELECTORS.chipInput)
+      ?.focus();
   }
 }
 
@@ -387,14 +461,18 @@ export function modifyBlocks(action: string, id = ""): void {
     root.children = [];
   } else if (action.startsWith("template-")) {
     const templates: Record<string, () => any> = {
-      "template-tag-or-word": () => newBlockGroup("OR", [newBlock("hashtag"), newBlock("keyword")]),
+      "template-tag-or-word": () =>
+        newBlockGroup("OR", [newBlock("hashtag"), newBlock("keyword")]),
       "template-tag-and-group": () =>
         newBlockGroup("AND", [
           newBlock("hashtag"),
           newBlockGroup("OR", [newBlock("hashtag"), newBlock("keyword")]),
         ]),
       "template-media-or": () =>
-        newBlockGroup("OR", [newBlock("media", "images"), newBlock("media", "videos")]),
+        newBlockGroup("OR", [
+          newBlock("media", "images"),
+          newBlock("media", "videos"),
+        ]),
     };
     const group = templates[action]?.();
     if (group) {
@@ -414,7 +492,11 @@ export function modifyBlocks(action: string, id = ""): void {
       }
       match.node.children.push(newBlockGroup("OR", [newBlock()]));
     } else {
-      const valid: Record<string, string> = { tag: "hashtag", keyword: "keyword", media: "media" };
+      const valid: Record<string, string> = {
+        tag: "hashtag",
+        keyword: "keyword",
+        media: "media",
+      };
       if (valid[type]) {
         match.node.children.push(newBlock(valid[type]));
       }
@@ -427,9 +509,15 @@ export function modifyBlocks(action: string, id = ""): void {
       if (action === "block-remove") {
         siblings.splice(index, 1);
       } else if (action === "block-up" && index > 0) {
-        [siblings[index - 1], siblings[index]] = [siblings[index], siblings[index - 1]];
+        [siblings[index - 1], siblings[index]] = [
+          siblings[index],
+          siblings[index - 1],
+        ];
       } else if (action === "block-down" && index < siblings.length - 1) {
-        [siblings[index + 1], siblings[index]] = [siblings[index], siblings[index + 1]];
+        [siblings[index + 1], siblings[index]] = [
+          siblings[index],
+          siblings[index + 1],
+        ];
       }
     }
   }
@@ -445,7 +533,8 @@ export function modifyBlocks(action: string, id = ""): void {
 export function editNativeSearch(): void {
   const state = getDeckState();
   captureCurrent();
-  state.message = "Busca convertida em blocos editáveis. Operadores desconhecidos ficam como blocos livres.";
+  state.message =
+    "Busca convertida em blocos editáveis. Operadores desconhecidos ficam como blocos livres.";
   renderRoot();
 }
 
@@ -453,7 +542,10 @@ export function editNativeSearch(): void {
 // 4. EXTRAÇÃO: components/fields-and-tags.tsx
 // ============================================================================
 
-export function renderField([key, title, type, data]: [string, string, string, any], draft: any): ReactNode {
+export function renderField(
+  [key, title, type, data]: [string, string, string, any],
+  draft: any,
+): ReactNode {
   const value = draft.fields[key] ?? "";
   const attr = { "data-field": key };
 
@@ -469,7 +561,15 @@ export function renderField([key, title, type, data]: [string, string, string, a
       </select>
     );
   } else if (type === "textarea") {
-    ctrl = <textarea className={cx("ctrl")} {...attr} placeholder={data} rows={3} value={value} />;
+    ctrl = (
+      <textarea
+        className={cx("ctrl")}
+        {...attr}
+        placeholder={data}
+        rows={3}
+        value={value}
+      />
+    );
   } else {
     ctrl = (
       <input
@@ -496,21 +596,34 @@ export function TagTray() {
   const state = useDeckSnapshot();
   const target = tray(state.draft);
   const issues = analyzeDraft(state.draft);
-  const bad = new Set(issues.filter((i) => i.level === "error").flatMap((i) => i.ids));
-  const icons: Record<string, string> = { hashtag: "＃", keyword: "⌕", phrase: "“”" };
+  const bad = new Set(
+    issues.filter((i) => i.level === "error").flatMap((i) => i.ids),
+  );
+  const icons: Record<string, string> = {
+    hashtag: "＃",
+    keyword: "⌕",
+    phrase: "“”",
+  };
 
   return (
-    <section className={cx("chip-tray")} aria-label="Editor de hashtags e termos">
+    <section
+      className={cx("chip-tray")}
+      aria-label="Editor de hashtags e termos"
+    >
       <div className={cx("row rx-search-workbench-row")}>
         <h2 className={cx("hero-title")}>＃ Hashtags e palavras</h2>
-        <button className={cx("op-pill")} data-act="toggle-tray" title="Alternar entre E e OU">
+        <button
+          className={cx("op-pill")}
+          data-act="toggle-tray"
+          title="Alternar entre E e OU"
+        >
           {target.op === "OR" ? "OU (OR)" : "E (AND)"} ⇄
         </button>
       </div>
 
       <p className={cx("hero-sub")}>
-        Digite normalmente e separe por <strong>vírgula</strong> ou Enter. Toque num chip para alternar entre
-        hashtag → palavra → frase exata. ✎ edita.
+        Digite normalmente e separe por <strong>vírgula</strong> ou Enter. Toque
+        num chip para alternar entre hashtag → palavra → frase exata. ✎ edita.
       </p>
 
       <div className={cx("chip-entry")} data-chip-entry="">
@@ -521,7 +634,12 @@ export function TagTray() {
             data-kind={block.type}
             data-chip-node={block.id}
           >
-            <button className={cx("chip-main")} title="Trocar tipo" data-act="chip-cycle" data-id={block.id}>
+            <button
+              className={cx("chip-main")}
+              title="Trocar tipo"
+              data-act="chip-cycle"
+              data-id={block.id}
+            >
               {icons[block.type] || "⌕"}{" "}
               {block.type === "hashtag"
                 ? `#${block.value.replace(/^#/, "")}`
@@ -529,10 +647,20 @@ export function TagTray() {
                   ? `“${block.value}”`
                   : block.value}
             </button>
-            <button className={cx("chip-edit")} title="Editar valor" data-act="chip-edit" data-id={block.id}>
+            <button
+              className={cx("chip-edit")}
+              title="Editar valor"
+              data-act="chip-edit"
+              data-id={block.id}
+            >
               ✎
             </button>
-            <button className={cx("chip-x")} title="Remover" data-act="chip-remove" data-id={block.id}>
+            <button
+              className={cx("chip-x")}
+              title="Remover"
+              data-act="chip-remove"
+              data-id={block.id}
+            >
               ×
             </button>
           </span>
@@ -548,7 +676,8 @@ export function TagTray() {
 
       <div className={cx("row rx-search-workbench-row-margin-top")}>
         <span className={cx("inline-label")}>
-          {target.children.length} termo(s) · toque no operador para mudar a combinação
+          {target.children.length} termo(s) · toque no operador para mudar a
+          combinação
         </span>
       </div>
     </section>
@@ -557,7 +686,9 @@ export function TagTray() {
 
 export function renderTags(): void {
   const state = getDeckState();
-  const container = rootShadow()?.querySelector<HTMLElement>(RODX_SELECTORS.tagTray);
+  const container = rootShadow()?.querySelector<HTMLElement>(
+    RODX_SELECTORS.tagTray,
+  );
   if (container && state.draft) {
     mountView(container, () => <TagTray />);
   }
@@ -570,20 +701,30 @@ export function renderTags(): void {
 export function SelectionList() {
   const state = useDeckSnapshot();
   return (
-    <section className={cx("rodx-selection-list rx-search-workbench-rodx-selection-list")}>
+    <section
+      className={cx(
+        "rodx-selection-list rx-search-workbench-rodx-selection-list",
+      )}
+    >
       <div className={cx("row rx-search-workbench-row-align-items")}>
         <strong>Seleções guardadas</strong>
-        <span className={cx("muted rx-search-workbench-muted")}>({state.selectionList.length})</span>
+        <span className={cx("muted rx-search-workbench-muted")}>
+          ({state.selectionList.length})
+        </span>
       </div>
 
       <p className={cx("muted")}>
-        Selecione uma palavra no post ou {"{uma frase inteira}"}, e guarde aqui para reutilizar.
+        Selecione uma palavra no post ou {"{uma frase inteira}"}, e guarde aqui
+        para reutilizar.
       </p>
 
       <div className={cx("row rx-search-workbench-row-flex-wrap-gap")}>
         {state.selectionList.length ? (
           state.selectionList.map((term: string, index: number) => (
-            <span key={`${term}-${index}`} className={cx("chip rx-search-workbench-chip")}>
+            <span
+              key={`${term}-${index}`}
+              className={cx("chip rx-search-workbench-chip")}
+            >
               <span>{term}</span>
               <button
                 className={cx("btn mini")}
@@ -624,11 +765,14 @@ export function Presets() {
   return (
     <>
       <SelectionList />
-      <section className={cx("preset-shelf")} aria-label="Biblioteca de presets">
+      <section
+        className={cx("preset-shelf")}
+        aria-label="Biblioteca de presets"
+      >
         <h3>Presets e baselines ({state.presets.length})</h3>
         <p className={cx("muted")}>
-          Salve uma query como receita reutilizável. Combine várias com E/OU e acrescente novas hashtags sem
-          alterar a receita original.
+          Salve uma query como receita reutilizável. Combine várias com E/OU e
+          acrescente novas hashtags sem alterar a receita original.
         </p>
 
         {state.presets.length ? (
@@ -643,13 +787,25 @@ export function Presets() {
               </div>
               <div className={cx("query-sm")}>{preset.query}</div>
               <div className={cx("preset-list")}>
-                <button className={cx("btn primary")} data-act="preset-insert" data-id={preset.id}>
+                <button
+                  className={cx("btn primary")}
+                  data-act="preset-insert"
+                  data-id={preset.id}
+                >
                   ＋ Adicionar à busca
                 </button>
-                <button className={cx("btn")} data-act="preset-edit" data-id={preset.id}>
+                <button
+                  className={cx("btn")}
+                  data-act="preset-edit"
+                  data-id={preset.id}
+                >
                   Editar base
                 </button>
-                <button className={cx("btn danger")} data-act="preset-delete" data-id={preset.id}>
+                <button
+                  className={cx("btn danger")}
+                  data-act="preset-delete"
+                  data-id={preset.id}
+                >
                   Excluir
                 </button>
               </div>
@@ -657,7 +813,8 @@ export function Presets() {
           ))
         ) : (
           <p className={cx("muted")}>
-            Nenhum preset salvo. Monte uma query no Editor e toque em Salvar preset.
+            Nenhum preset salvo. Monte uma query no Editor e toque em Salvar
+            preset.
           </p>
         )}
 
@@ -679,16 +836,25 @@ export function PresetShelf() {
       <div className={cx("preset-list")}>
         {state.presets.length ? (
           state.presets.map((p: any) => (
-            <button key={p.id} className={cx("btn smol")} data-act="preset-insert" data-id={p.id}>
+            <button
+              key={p.id}
+              className={cx("btn smol")}
+              data-act="preset-insert"
+              data-id={p.id}
+            >
               ＋ {p.name}
             </button>
           ))
         ) : (
-          <span className={cx("muted")}>Salve uma base abaixo para reutilizá-la depois.</span>
+          <span className={cx("muted")}>
+            Salve uma base abaixo para reutilizá-la depois.
+          </span>
         )}
       </div>
 
-      <div className={cx("row rx-search-workbench-row-margin-top-margin-top-11px")}>
+      <div
+        className={cx("row rx-search-workbench-row-margin-top-margin-top-11px")}
+      >
         <input
           className={cx("ctrl rx-search-workbench-ctrl")}
           maxLength={100}
@@ -707,8 +873,8 @@ export function PresetShelf() {
       </div>
 
       <p className={cx("inline-label")}>
-        Cada base salva a expressão completa atual. Inserir uma base cria novos blocos independentes para você
-        personalizar.
+        Cada base salva a expressão completa atual. Inserir uma base cria novos
+        blocos independentes para você personalizar.
       </p>
     </section>
   );
@@ -721,7 +887,11 @@ export function PresetShelf() {
 export function blockValueHTML(block: any): ReactNode {
   if (block.type === "media") {
     return (
-      <select className={cx("ctrl")} data-block-value={block.id} value={block.value}>
+      <select
+        className={cx("ctrl")}
+        data-block-value={block.id}
+        value={block.value}
+      >
         <option value="">Selecione mídia…</option>
         {BLOCK_MEDIA.map(([key, label]) => (
           <option key={key} value={key} selected={key === block.value}>
@@ -754,7 +924,11 @@ export function blockValueHTML(block: any): ReactNode {
 export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
   if (block.kind === "term") {
     return (
-      <div key={block.id} className={cx("block-term")} data-block-node={block.id}>
+      <div
+        key={block.id}
+        className={cx("block-term")}
+        data-block-node={block.id}
+      >
         <select
           className={cx("ctrl")}
           data-block-type={block.id}
@@ -770,8 +944,16 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
 
         {blockValueHTML(block)}
 
-        <label className={cx("block-neg")} title="Excluir resultados que correspondem a este bloco">
-          <input type="checkbox" data-block-not={block.id} checked={Boolean(block.not)} /> NÃO
+        <label
+          className={cx("block-neg")}
+          title="Excluir resultados que correspondem a este bloco"
+        >
+          <input
+            type="checkbox"
+            data-block-not={block.id}
+            checked={Boolean(block.not)}
+          />{" "}
+          NÃO
         </label>
 
         <button
@@ -813,7 +995,9 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
       aria-label="Grupo lógico"
     >
       <div className={cx("block-head")}>
-        <span className={cx("block-head-title")}>{isRoot ? "GRUPO PRINCIPAL" : "Subgrupo"}</span>
+        <span className={cx("block-head-title")}>
+          {isRoot ? "GRUPO PRINCIPAL" : "Subgrupo"}
+        </span>
         <span className={cx("hint-small")}>Combinar com</span>
         <button
           className={cx("op-pill")}
@@ -835,13 +1019,25 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
               {block.not ? "NÃO ativo" : "NÃO"}
             </button>
             <span className={cx("spacer")} />
-            <button className={cx("btn mini ghost")} data-act="block-up" data-id={block.id}>
+            <button
+              className={cx("btn mini ghost")}
+              data-act="block-up"
+              data-id={block.id}
+            >
               ↑
             </button>
-            <button className={cx("btn mini ghost")} data-act="block-down" data-id={block.id}>
+            <button
+              className={cx("btn mini ghost")}
+              data-act="block-down"
+              data-id={block.id}
+            >
               ↓
             </button>
-            <button className={cx("btn mini danger")} data-act="block-remove" data-id={block.id}>
+            <button
+              className={cx("btn mini danger")}
+              data-act="block-remove"
+              data-id={block.id}
+            >
               ×
             </button>
           </>
@@ -854,7 +1050,11 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
             <div key={child.id}>
               {i > 0 && (
                 <div className={cx("block-join")}>
-                  <button className={cx("op-pill")} data-act="block-toggle-op" data-id={block.id}>
+                  <button
+                    className={cx("op-pill")}
+                    data-act="block-toggle-op"
+                    data-id={block.id}
+                  >
                     {block.op === "OR" ? "OU ⇄" : "E ⇄"}
                   </button>
                 </div>
@@ -864,19 +1064,34 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
           ))
         ) : (
           <div className={cx("block-empty")}>
-            Adicione abaixo palavras, mídia e grupos, ou use o campo de hashtags acima.
+            Adicione abaixo palavras, mídia e grupos, ou use o campo de hashtags
+            acima.
           </div>
         )}
       </div>
 
-      <div className={cx("builder-buttons rx-search-workbench-builder-buttons")}>
-        <button className={cx("btn mini quick-add")} data-act="block-add-tag" data-id={block.id}>
+      <div
+        className={cx("builder-buttons rx-search-workbench-builder-buttons")}
+      >
+        <button
+          className={cx("btn mini quick-add")}
+          data-act="block-add-tag"
+          data-id={block.id}
+        >
           ＋ Hashtag
         </button>
-        <button className={cx("btn mini")} data-act="block-add-keyword" data-id={block.id}>
+        <button
+          className={cx("btn mini")}
+          data-act="block-add-keyword"
+          data-id={block.id}
+        >
           ＋ Palavra
         </button>
-        <button className={cx("btn mini")} data-act="block-add-media" data-id={block.id}>
+        <button
+          className={cx("btn mini")}
+          data-act="block-add-media"
+          data-id={block.id}
+        >
           ＋ Mídia
         </button>
         <button
@@ -896,7 +1111,10 @@ export function blockHTML(block: any, depth = 0, isRoot = false): ReactNode {
 export function BlockBuilder() {
   const state = useDeckSnapshot();
   return (
-    <section className={cx("builder")} aria-label="Construtor de busca por blocos">
+    <section
+      className={cx("builder")}
+      aria-label="Construtor de busca por blocos"
+    >
       <div className={cx("builder-header")}>
         <div>
           <h3 className={cx("hero-title")}>🧩 Montar query com blocos</h3>
@@ -906,8 +1124,15 @@ export function BlockBuilder() {
         </div>
       </div>
 
-      <div className={cx("builder-buttons rx-search-workbench-builder-buttons-margin-bottom")}>
-        <button className={cx("btn mini quick-add")} data-act="template-tag-or-word">
+      <div
+        className={cx(
+          "builder-buttons rx-search-workbench-builder-buttons-margin-bottom",
+        )}
+      >
+        <button
+          className={cx("btn mini quick-add")}
+          data-act="template-tag-or-word"
+        >
           ＃ Hashtag OU palavra
         </button>
         <button className={cx("btn mini")} data-act="template-tag-and-group">
@@ -921,12 +1146,15 @@ export function BlockBuilder() {
         </button>
       </div>
 
-      <div data-blocks-container="">{blockHTML(state.draft.blocks, 0, true)}</div>
+      <div data-blocks-container="">
+        {blockHTML(state.draft.blocks, 0, true)}
+      </div>
 
       <p className={cx("block-help")}>
-        <strong>E</strong> exige as duas condições. <strong>OU</strong> aceita qualquer uma.{" "}
-        <strong>NÃO</strong> exclui um termo. Grupos produzem <code>(... OR ...)</code>. Os filtros destacados
-        acima e os filtros avançados entram como <strong>E</strong> com a expressão dos blocos.
+        <strong>E</strong> exige as duas condições. <strong>OU</strong> aceita
+        qualquer uma. <strong>NÃO</strong> exclui um termo. Grupos produzem{" "}
+        <code>(... OR ...)</code>. Os filtros destacados acima e os filtros
+        avançados entram como <strong>E</strong> com a expressão dos blocos.
       </p>
     </section>
   );
@@ -934,7 +1162,9 @@ export function BlockBuilder() {
 
 export function renderBlockEditor(): void {
   const state = getDeckState();
-  const container = rootShadow()?.querySelector<HTMLElement>(RODX_SELECTORS.blocksContainer);
+  const container = rootShadow()?.querySelector<HTMLElement>(
+    RODX_SELECTORS.blocksContainer,
+  );
   if (container && state.draft) {
     mountView(container, () => blockHTML(state.draft.blocks, 0, true));
   }
@@ -999,8 +1229,12 @@ export function SearchEditor() {
         </div>
 
         <label className={cx("tog")}>
-          <input type="checkbox" data-meta="pinned" checked={Boolean(draft.pinned)} /> Mostrar como aba na
-          Home
+          <input
+            type="checkbox"
+            data-meta="pinned"
+            checked={Boolean(draft.pinned)}
+          />{" "}
+          Mostrar como aba na Home
         </label>
       </div>
 
@@ -1011,11 +1245,17 @@ export function SearchEditor() {
       <section className={cx("priority")} aria-label="Filtros de mídia">
         <h2 className={cx("hero-title")}>▣ Tipo de mídia</h2>
         <p className={cx("hero-sub")}>
-          Filtro global aplicado à query inteira. Para mídias alternativas, use um grupo OU no builder.
+          Filtro global aplicado à query inteira. Para mídias alternativas, use
+          um grupo OU no builder.
         </p>
         <div className={cx("priority-grid")}>
           {renderField(
-            ["media", "Tipo de mídia", "select", [["any", "Qualquer postagem"], ...BLOCK_MEDIA]],
+            [
+              "media",
+              "Tipo de mídia",
+              "select",
+              [["any", "Qualquer postagem"], ...BLOCK_MEDIA],
+            ],
             draft,
           )}
         </div>
@@ -1028,7 +1268,11 @@ export function SearchEditor() {
             <span className={cx("lab-status")} data-analyzer-summary="">
               Validando…
             </span>
-            <button className={cx("btn smol")} data-act="copy-query" title="Copiar query">
+            <button
+              className={cx("btn smol")}
+              data-act="copy-query"
+              title="Copiar query"
+            >
               ⧉ Copiar
             </button>
           </div>
@@ -1041,10 +1285,13 @@ export function SearchEditor() {
         <summary>⌘ Laboratório de parser · editar query manual</summary>
         <div className={cx("section-body workbench")}>
           <p className={cx("muted")}>
-            Cole ou escreva uma query com <strong>AND, OR, NOT e parênteses</strong>. O diagnóstico sublinha o
-            trecho incorreto e sugere a correção. <strong>links:domínio/**</strong>,{" "}
-            <strong>linksre:/expressão/i</strong> e <strong>textre:/expressão/i</strong> são filtros locais
-            que só atuam sobre posts carregados pelo X. Aplicar converte em blocos.
+            Cole ou escreva uma query com{" "}
+            <strong>AND, OR, NOT e parênteses</strong>. O diagnóstico sublinha o
+            trecho incorreto e sugere a correção.{" "}
+            <strong>links:domínio/**</strong>,{" "}
+            <strong>linksre:/expressão/i</strong> e{" "}
+            <strong>textre:/expressão/i</strong> são filtros locais que só atuam
+            sobre posts carregados pelo X. Aplicar converte em blocos.
           </p>
           <textarea
             className={cx("ctrl raw-code")}
@@ -1089,11 +1336,15 @@ export function SearchEditor() {
       ))}
 
       <p className={cx("muted hint")}>
-        O campo livre aceita qualquer operador do buscador web do X. Alguns filtros experimentais podem
-        depender de alterações da plataforma. A data final é tratada como inclusiva.
+        O campo livre aceita qualquer operador do buscador web do X. Alguns
+        filtros experimentais podem depender de alterações da plataforma. A data
+        final é tratada como inclusiva.
       </p>
 
-      <button className={cx("btn rx-search-workbench-btn")} data-act="block-fix">
+      <button
+        className={cx("btn rx-search-workbench-btn")}
+        data-act="block-fix"
+      >
         ✦ Corrigir duplicatas e filtros redundantes com segurança
       </button>
     </>
@@ -1111,7 +1362,10 @@ export function SavedSearches() {
           Crie uma busca avançada ou importe uma pesquisa que já esteja aberta.
         </span>
         <br />
-        <button className={cx("btn primary rx-search-workbench-btn-margin-top")} data-act="new">
+        <button
+          className={cx("btn primary rx-search-workbench-btn-margin-top")}
+          data-act="new"
+        >
           Criar primeira pesquisa
         </button>
       </div>
@@ -1125,7 +1379,11 @@ export function SavedSearches() {
         <button className={cx("btn primary")} data-act="new">
           + Nova pesquisa
         </button>
-        <button className={cx("btn")} data-act="capture" disabled={!currentSearch()}>
+        <button
+          className={cx("btn")}
+          data-act="capture"
+          disabled={!currentSearch()}
+        >
           Salvar busca atual
         </button>
       </div>
@@ -1137,21 +1395,33 @@ export function SavedSearches() {
               {s.icon} {s.name}
             </div>
             {s.pinned && <span className={cx("chip")}>Na Home</span>}
-            <span className={cx("chip")}>{SORTS.find(([key]) => key === s.sort)?.[1] || "Recentes"}</span>
+            <span className={cx("chip")}>
+              {SORTS.find(([key]) => key === s.sort)?.[1] || "Recentes"}
+            </span>
           </div>
 
           <div className={cx("query-sm")}>{s.query}</div>
           <div className={cx("muted")}>
-            {s.resultLimit ? `Até ${s.resultLimit} posts visíveis` : "Exibição ilimitada"} ·{" "}
-            {s.sort === "live" ? "Recentes" : "Busca nativa"}
+            {s.resultLimit
+              ? `Até ${s.resultLimit} posts visíveis`
+              : "Exibição ilimitada"}{" "}
+            · {s.sort === "live" ? "Recentes" : "Busca nativa"}
           </div>
 
           <div className={cx("saved-actions")}>
-            <button className={cx("btn smol primary")} data-act="open-search" data-id={s.id}>
+            <button
+              className={cx("btn smol primary")}
+              data-act="open-search"
+              data-id={s.id}
+            >
               Ver
             </button>
             {s.sort !== "live" && (
-              <button className={cx("btn smol")} data-act="open-recent" data-id={s.id}>
+              <button
+                className={cx("btn smol")}
+                data-act="open-recent"
+                data-id={s.id}
+              >
                 Recentes
               </button>
             )}
@@ -1161,10 +1431,19 @@ export function SavedSearches() {
             <button className={cx("btn smol")} data-act="pin" data-id={s.id}>
               {s.pinned ? "Desafixar" : "Fixar"}
             </button>
-            <button className={cx("btn smol")} data-act="duplicate" data-id={s.id}>
+            <button
+              className={cx("btn smol")}
+              data-act="duplicate"
+              data-id={s.id}
+            >
               Duplicar
             </button>
-            <button className={cx("btn smol")} data-act="up" data-id={s.id} disabled={i === 0}>
+            <button
+              className={cx("btn smol")}
+              data-act="up"
+              data-id={s.id}
+              disabled={i === 0}
+            >
               ↑
             </button>
             <button
@@ -1175,7 +1454,11 @@ export function SavedSearches() {
             >
               ↓
             </button>
-            <button className={cx("btn smol danger")} data-act="delete" data-id={s.id}>
+            <button
+              className={cx("btn smol danger")}
+              data-act="delete"
+              data-id={s.id}
+            >
               Excluir
             </button>
           </div>
@@ -1190,24 +1473,26 @@ export function DataSettings() {
   return (
     <div className={cx("stack")}>
       <div className={cx("banner")}>
-        Os dados abaixo pertencem exclusivamente à conta <strong>{state.accountLabel || "Conta não identificada"}</strong>. Não há
-        sincronização com os servidores do X.
+        Os dados abaixo pertencem exclusivamente à conta{" "}
+        <strong>{state.accountLabel || "Conta não identificada"}</strong>. Não
+        há sincronização com os servidores do X.
       </div>
 
       <section className={cx("section")}>
         <div className={cx("section-body")}>
           <strong>☁ Sincronização pessoal no D1</strong>
           <p className={cx("muted")}>
-            Pesquisas, presets, configurações visuais, histórico e vistos ficam separados por pessoa e por
-            conta do X. A chave pessoal é diferente do token compartilhado de envio ao Telegram. O modo local
-            continua funcionando sem ela.
+            Pesquisas, presets, configurações visuais, histórico e vistos ficam
+            separados por pessoa e por conta do X. A chave pessoal é diferente
+            do token compartilhado de envio ao Telegram. O modo local continua
+            funcionando sem ela.
           </p>
           <button className={cx("btn primary")} data-act="cloud-configure">
             Configurar chave pessoal
           </button>
           <p className={cx("muted")}>
-            Peça uma chave <code>rodx_...</code> criada pelo provisionamento do relay. Nunca coloque o token
-            do Telegram aqui.
+            Peça uma chave <code>rodx_...</code> criada pelo provisionamento do
+            relay. Nunca coloque o token do Telegram aqui.
           </p>
         </div>
       </section>
@@ -1216,8 +1501,9 @@ export function DataSettings() {
 
       <strong>Backup das suas pesquisas</strong>
       <p className={cx("muted")}>
-        Exporte um JSON de todas as pesquisas desta conta e importe no outro navegador ou dispositivo. A
-        importação nunca modifica pesquisas de outra conta.
+        Exporte um JSON de todas as pesquisas desta conta e importe no outro
+        navegador ou dispositivo. A importação nunca modifica pesquisas de outra
+        conta.
       </p>
       <button className={cx("btn")} data-act="export" disabled={!state.account}>
         ↓ Exportar JSON
@@ -1227,7 +1513,12 @@ export function DataSettings() {
 
       <div className={cx("field")}>
         <label>Importar arquivo .json</label>
-        <input className={cx("ctrl")} type="file" data-file="import" accept="application/json,.json" />
+        <input
+          className={cx("ctrl")}
+          type="file"
+          data-file="import"
+          accept="application/json,.json"
+        />
       </div>
 
       <div className={cx("field")}>
@@ -1239,8 +1530,8 @@ export function DataSettings() {
       </div>
 
       <p className={cx("muted")}>
-        Se IDs coincidirem, a pesquisa importada substituirá a existente na opção Mesclar. Faça um backup
-        antes de substituir tudo.
+        Se IDs coincidirem, a pesquisa importada substituirá a existente na
+        opção Mesclar. Faça um backup antes de substituir tudo.
       </p>
 
       <div className={cx("line")} />
@@ -1253,9 +1544,10 @@ export function DataSettings() {
             ? "GM storage (compartilhado entre x.com e twitter.com)"
             : "localStorage (separado por domínio)"}
         </strong>
-        . Identidade: <strong>{state.accountSource || "não detectada"}</strong>. Identificação de conta é
-        feita pelo perfil do usuário logado visível na interface. Se o identificador de sessão não estiver
-        acessível, o script usa o perfil conectado.
+        . Identidade: <strong>{state.accountSource || "não detectada"}</strong>.
+        Identificação de conta é feita pelo perfil do usuário logado visível na
+        interface. Se o identificador de sessão não estiver acessível, o script
+        usa o perfil conectado.
       </p>
 
       <div className={cx("field")}>
@@ -1272,12 +1564,14 @@ export function DataSettings() {
           </button>
         </div>
         <p className={cx("muted")}>
-          Use apenas se a detecção automática falhar. Ao trocar de conta, selecione a conta correta. Nenhum
-          token de sessão é salvo.
+          Use apenas se a detecção automática falhar. Ao trocar de conta,
+          selecione a conta correta. Nenhum token de sessão é salvo.
         </p>
       </div>
 
-      <p className={cx("muted")}>RodX Search Deck v{VERSION} · Atalho: Alt + Shift + S</p>
+      <p className={cx("muted")}>
+        RodX Search Deck v{VERSION} · Atalho: Alt + Shift + S
+      </p>
     </div>
   );
 }
@@ -1298,7 +1592,10 @@ export function VisualSettings() {
   };
 
   return (
-    <section className={cx("rodx-visual")} aria-label="Personalização da interface">
+    <section
+      className={cx("rodx-visual")}
+      aria-label="Personalização da interface"
+    >
       <h2 className={cx("hero-title")}>RodX Studio · módulos e desempenho</h2>
       <p className={cx("muted")}>
         {studio.network.ready
@@ -1309,7 +1606,11 @@ export function VisualSettings() {
       <div className={cx("grp")}>
         {Object.entries(studioModules).map(([key, label]) => (
           <label key={key} className={cx("tog")}>
-            <input type="checkbox" data-studio-module={key} checked={Boolean(studio.config.modules[key])} />
+            <input
+              type="checkbox"
+              data-studio-module={key}
+              checked={Boolean(studio.config.modules[key])}
+            />
             {label}
           </label>
         ))}
@@ -1317,12 +1618,24 @@ export function VisualSettings() {
 
       <div className={cx("field")}>
         <label>Orçamento entre módulos (ms)</label>
-        <input type="number" min="3" max="12" data-studio-budget="" value={studio.config.budgetMs} />
+        <input
+          type="number"
+          min="3"
+          max="12"
+          data-studio-budget=""
+          value={studio.config.budgetMs}
+        />
       </div>
 
       <div className={cx("field")}>
         <label>Agrupar atualizações do DOM (ms)</label>
-        <input type="number" min="60" max="500" data-studio-delay="" value={studio.config.scanDelayMs} />
+        <input
+          type="number"
+          min="60"
+          max="500"
+          data-studio-delay=""
+          value={studio.config.scanDelayMs}
+        />
       </div>
 
       <div className={cx("field")}>
@@ -1337,60 +1650,106 @@ export function VisualSettings() {
       </div>
 
       <button data-act="runtime-apply">Aplicar módulos e recarregar</button>
-      <button data-act="runtime-diagnostics">Copiar diagnóstico de desempenho</button>
+      <button data-act="runtime-diagnostics">
+        Copiar diagnóstico de desempenho
+      </button>
 
       <h2 className={cx("hero-title")}>Aparência da timeline</h2>
       <p className={cx("muted")}>
-        Tamanho de fonte, densidade e hashtags acompanham Home, buscas, perfis, bookmarks e threads. O input
-        nativo do X permanece sem alterações de layout.
+        Tamanho de fonte, densidade e hashtags acompanham Home, buscas, perfis,
+        bookmarks e threads. O input nativo do X permanece sem alterações de
+        layout.
       </p>
 
       <div className={cx("field")}>
         <label>
-          Espaçamento <strong data-visual-value="density">{v.density.toFixed(1)}×</strong>
+          Espaçamento{" "}
+          <strong data-visual-value="density">{v.density.toFixed(1)}×</strong>
         </label>
-        <input type="range" min="0.55" max="1.4" step="0.05" value={v.density} data-visual="density" />
+        <input
+          type="range"
+          min="0.55"
+          max="1.4"
+          step="0.05"
+          value={v.density}
+          data-visual="density"
+        />
       </div>
 
       <div className={cx("field")}>
         <label>
-          Fonte dos resultados <strong data-visual-value="font">{v.font}px</strong>
+          Fonte dos resultados{" "}
+          <strong data-visual-value="font">{v.font}px</strong>
         </label>
-        <input type="range" min="11" max="19" step="1" value={v.font} data-visual="font" />
+        <input
+          type="range"
+          min="11"
+          max="19"
+          step="1"
+          value={v.font}
+          data-visual="font"
+        />
       </div>
 
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="snap" checked={Boolean(v.snap)} /> Encaixe suave ao rolar (global)
+        <input type="checkbox" data-visual="snap" checked={Boolean(v.snap)} />{" "}
+        Encaixe suave ao rolar (global)
       </label>
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="compact" checked={Boolean(v.compact)} /> Usar densidade compacta
-        (tweets começam expandidos)
+        <input
+          type="checkbox"
+          data-visual="compact"
+          checked={Boolean(v.compact)}
+        />{" "}
+        Usar densidade compacta (tweets começam expandidos)
       </label>
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="colorfulTags" checked={Boolean(v.colorfulTags)} /> Hashtags com
-        fundo colorido
+        <input
+          type="checkbox"
+          data-visual="colorfulTags"
+          checked={Boolean(v.colorfulTags)}
+        />{" "}
+        Hashtags com fundo colorido
       </label>
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="blockTweetOpen" checked={Boolean(v.blockTweetOpen)} /> Bloquear
-        abertura do tweet ao tocar no conteúdo (desmarcar restaura o clique nativo)
+        <input
+          type="checkbox"
+          data-visual="blockTweetOpen"
+          checked={Boolean(v.blockTweetOpen)}
+        />{" "}
+        Bloquear abertura do tweet ao tocar no conteúdo (desmarcar restaura o
+        clique nativo)
       </label>
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="translatePosts" checked={Boolean(v.translatePosts)} /> Traduzir
-        automaticamente quando o X oferecer tradução
+        <input
+          type="checkbox"
+          data-visual="translatePosts"
+          checked={Boolean(v.translatePosts)}
+        />{" "}
+        Traduzir automaticamente quando o X oferecer tradução
       </label>
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="translateForeignTags" checked={Boolean(v.translateForeignTags)} />{" "}
+        <input
+          type="checkbox"
+          data-visual="translateForeignTags"
+          checked={Boolean(v.translateForeignTags)}
+        />{" "}
         Traduzir hashtags em outros idiomas (PT/ES/EN não recebem tradução)
       </label>
 
       <p className={cx("muted")}>
-        A tradução das hashtags usa o serviço público do Google Translate, quando disponível. As hashtags
-        originais no post não são alteradas. No Safari, pode haver bloqueio de rede.
+        A tradução das hashtags usa o serviço público do Google Translate,
+        quando disponível. As hashtags originais no post não são alteradas. No
+        Safari, pode haver bloqueio de rede.
       </p>
 
       <div className={cx("field")}>
         <label>Player de vídeo</label>
-        <select className={cx("ctrl")} data-visual="playerMode" value={v.playerMode}>
+        <select
+          className={cx("ctrl")}
+          data-visual="playerMode"
+          value={v.playerMode}
+        >
           {[
             ["videojs", "Video.js 10.3.0 (padrão)"],
             ["twitter", "Player normal do X"],
@@ -1404,18 +1763,26 @@ export function VisualSettings() {
       </div>
 
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="videoMute" checked={Boolean(v.videoMute)} /> Vídeos sempre mudos,
-        exceto ao tocar no volume
+        <input
+          type="checkbox"
+          data-visual="videoMute"
+          checked={Boolean(v.videoMute)}
+        />{" "}
+        Vídeos sempre mudos, exceto ao tocar no volume
       </label>
 
       <p className={cx("muted")}>
-        Resolução automática controlada pelo player do X (seletor desativado nesta versão).
+        Resolução automática controlada pelo player do X (seletor desativado
+        nesta versão).
       </p>
 
       <div className={cx("field")}>
         <label>
           Iniciar vídeo com{" "}
-          <strong data-visual-value="autoPlayEnterPercent">{v.autoPlayEnterPercent}%</strong> da mídia visível
+          <strong data-visual-value="autoPlayEnterPercent">
+            {v.autoPlayEnterPercent}%
+          </strong>{" "}
+          da mídia visível
         </label>
         <input
           type="range"
@@ -1430,7 +1797,10 @@ export function VisualSettings() {
       <div className={cx("field")}>
         <label>
           Pausar depois que{" "}
-          <strong data-visual-value="autoPauseExitPercent">{v.autoPauseExitPercent}%</strong> sair da tela
+          <strong data-visual-value="autoPauseExitPercent">
+            {v.autoPauseExitPercent}%
+          </strong>{" "}
+          sair da tela
         </label>
         <input
           type="range"
@@ -1443,24 +1813,35 @@ export function VisualSettings() {
       </div>
 
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="swipeToCloseVideo" checked={Boolean(v.swipeToCloseVideo)} />{" "}
+        <input
+          type="checkbox"
+          data-visual="swipeToCloseVideo"
+          checked={Boolean(v.swipeToCloseVideo)}
+        />{" "}
         Deslizar para baixo para sair do vídeo imersivo
       </label>
 
       <p className={cx("muted")}>
-        O início e a pausa usam limiares separados para não ficar oscilando ao rolar. A reprodução automática
-        ainda depende das permissões do Safari e do player do X.
+        O início e a pausa usam limiares separados para não ficar oscilando ao
+        rolar. A reprodução automática ainda depende das permissões do Safari e
+        do player do X.
       </p>
 
       <label className={cx("tog")}>
-        <input type="checkbox" data-visual="hideSeen" checked={Boolean(v.hideSeen)} /> Ocultar tweets já
-        vistos nesta conta
+        <input
+          type="checkbox"
+          data-visual="hideSeen"
+          checked={Boolean(v.hideSeen)}
+        />{" "}
+        Ocultar tweets já vistos nesta conta
       </label>
 
       <div className={cx("field")}>
         <label>
           Quanto do tweet deve estar na tela para marcar visto{" "}
-          <strong data-visual-value="viewedThreshold">{Math.round(v.viewedThreshold * 100)}%</strong>
+          <strong data-visual-value="viewedThreshold">
+            {Math.round(v.viewedThreshold * 100)}%
+          </strong>
         </label>
         <input
           type="range"
@@ -1475,7 +1856,9 @@ export function VisualSettings() {
       <div className={cx("field")}>
         <label>
           Tempo mínimo antes de registrar a leitura{" "}
-          <strong data-visual-value="seenDelayMs">{(v.seenDelayMs / 1000).toFixed(1)}s</strong>
+          <strong data-visual-value="seenDelayMs">
+            {(v.seenDelayMs / 1000).toFixed(1)}s
+          </strong>
         </label>
         <input
           type="range"
@@ -1488,9 +1871,9 @@ export function VisualSettings() {
       </div>
 
       <p className={cx("muted")}>
-        O tweet só é marcado como visto depois de cumprir esse tempo visível e sair{" "}
-        <strong>completamente</strong> da tela. Sair antes do tempo, trocar de aba ou ocultar o navegador não
-        conta.
+        O tweet só é marcado como visto depois de cumprir esse tempo visível e
+        sair <strong>completamente</strong> da tela. Sair antes do tempo, trocar
+        de aba ou ocultar o navegador não conta.
       </p>
     </section>
   );
@@ -1512,9 +1895,17 @@ export function Workspace() {
   }, [deck, state.draft, state.view]);
 
   const tabs: Array<{ act: string; label: string; view?: string }> = [
-    { act: "view-saved", label: `Salvas (${state.searches.length})`, view: "saved" },
+    {
+      act: "view-saved",
+      label: `Salvas (${state.searches.length})`,
+      view: "saved",
+    },
     { act: "view-editor", label: "Editor", view: "editor" },
-    { act: "view-presets", label: `Presets (${state.presets.length})`, view: "presets" },
+    {
+      act: "view-presets",
+      label: `Presets (${state.presets.length})`,
+      view: "presets",
+    },
     { act: "view-relay", label: "Telegram", view: "relay" },
     { act: "view-xrepost", label: "Vídeos X", view: "xrepost" },
     { act: "view-network", label: "REDE" },
@@ -1546,13 +1937,21 @@ export function Workspace() {
     if (state.view === "editor") {
       return (
         <>
-          <button className={cx("btn primary")} data-act="save" disabled={disabled || state.busy}>
+          <button
+            className={cx("btn primary")}
+            data-act="save"
+            disabled={disabled || state.busy}
+          >
             {state.editingId ? "Salvar alterações" : "Salvar pesquisa"}
           </button>
           <button className={cx("btn")} data-act="preview-search">
             Testar
           </button>
-          <button className={cx("btn")} data-act="capture" disabled={!currentSearch()}>
+          <button
+            className={cx("btn")}
+            data-act="capture"
+            disabled={!currentSearch()}
+          >
             Usar busca atual
           </button>
         </>
@@ -1578,7 +1977,11 @@ export function Workspace() {
       );
     }
     return (
-      <button className={cx("btn")} data-act="capture" disabled={!currentSearch()}>
+      <button
+        className={cx("btn")}
+        data-act="capture"
+        disabled={!currentSearch()}
+      >
         Capturar busca atual
       </button>
     );
@@ -1604,21 +2007,38 @@ export function Workspace() {
           <div className={cx("head-row")}>
             <div>
               <div className={cx("brand")}>⌕ RodX Search Deck</div>
-              <div className={cx("sub")}>Timelines e pesquisas avançadas para o X</div>
+              <div className={cx("sub")}>
+                Timelines e pesquisas avançadas para o X
+              </div>
             </div>
             <div className={cx("row")}>
-              <span className={cx("account")}>{state.accountLabel || "Conta não identificada"}</span>
-              <button className={cx("btn smol")} data-act="close" aria-label="Voltar ao X">
+              <span className={cx("account")}>
+                {state.accountLabel || "Conta não identificada"}
+              </span>
+              <button
+                className={cx("btn smol")}
+                data-act="close"
+                aria-label="Voltar ao X"
+              >
                 ✕ Fechar
               </button>
             </div>
           </div>
 
-          <div className={cx("tabs")} style={{ overflowX: "auto", flexWrap: "nowrap", touchAction: "pan-x" }}>
+          <div
+            className={cx("tabs")}
+            style={{
+              overflowX: "auto",
+              flexWrap: "nowrap",
+              touchAction: "pan-x",
+            }}
+          >
             {tabs.map((tab) => (
               <button
                 key={tab.act}
-                className={cx(`tab ${tab.view && state.view === tab.view ? "active" : ""}`)}
+                className={cx(
+                  `tab ${tab.view && state.view === tab.view ? "active" : ""}`,
+                )}
                 data-act={tab.act}
               >
                 {tab.label}
@@ -1638,12 +2058,18 @@ export function Workspace() {
             touchAction: "pan-y",
           }}
         >
-          {state.message && <div className={cx("message")}>{state.message}</div>}
-          {state.storageWarning && <div className={cx("storage-warning")}>⚠ {state.storageWarning}</div>}
+          {state.message && (
+            <div className={cx("message")}>{state.message}</div>
+          )}
+          {state.storageWarning && (
+            <div className={cx("storage-warning")}>
+              ⚠ {state.storageWarning}
+            </div>
+          )}
           {disabled && (
             <div className={cx("banner")}>
-              Conta não detectada. Abra a aba Backup para definir manualmente o @usuário, caso o X esconda os
-              dados da sessão.
+              Conta não detectada. Abra a aba Backup para definir manualmente o
+              @usuário, caso o X esconda os dados da sessão.
             </div>
           )}
           {renderBody()}
@@ -1680,9 +2106,14 @@ export function renderRoot(): void {
 
   applyXTheme(state.rootHost);
 
-  const oldBody = root.querySelector<HTMLElement>(RODX_SELECTORS.workspaceScrollArea);
-  const oldView = root.querySelector<HTMLElement>(RODX_SELECTORS.replPanel)?.dataset.view;
-  const restoreScroll = Boolean(state.open && oldBody && oldView === state.view);
+  const oldBody = root.querySelector<HTMLElement>(
+    RODX_SELECTORS.workspaceScrollArea,
+  );
+  const oldView = root.querySelector<HTMLElement>(RODX_SELECTORS.replPanel)
+    ?.dataset.view;
+  const restoreScroll = Boolean(
+    state.open && oldBody && oldView === state.view,
+  );
   const scrollTop = restoreScroll && oldBody ? oldBody.scrollTop : 0;
 
   mountView(root, () => (state.open ? <Workspace /> : ""));
@@ -1693,7 +2124,9 @@ export function renderRoot(): void {
   }
 
   if (restoreScroll) {
-    const body = root.querySelector<HTMLElement>(RODX_SELECTORS.workspaceScrollArea);
+    const body = root.querySelector<HTMLElement>(
+      RODX_SELECTORS.workspaceScrollArea,
+    );
     if (body) {
       body.scrollTop = scrollTop;
     }
@@ -1701,18 +2134,31 @@ export function renderRoot(): void {
 
   if (state.open && state.view === "editor") {
     displayPreview();
-    validateRawWorkbench(root.querySelector<HTMLTextAreaElement>(RODX_SELECTORS.rawQueryField)?.value || "");
+    validateRawWorkbench(
+      root.querySelector<HTMLTextAreaElement>(RODX_SELECTORS.rawQueryField)
+        ?.value || "",
+    );
   }
 }
 
-function DockNavigation({ active, onSearch }: { active: any; onSearch: boolean }) {
+function DockNavigation({
+  active,
+  onSearch,
+}: {
+  active: any;
+  onSearch: boolean;
+}) {
   const state = useDeckSnapshot();
   const studio = useStudioRuntime();
   const pinned = state.searches.filter((search: any) => search.pinned);
   const openStudioList = (event: ReactMouseEvent<HTMLElement>) => {
-    const button = (event.target as HTMLElement).closest<HTMLElement>(RODX_SELECTORS.studioListButtons);
+    const button = (event.target as HTMLElement).closest<HTMLElement>(
+      RODX_SELECTORS.studioListButtons,
+    );
     if (button?.dataset.studioList) {
-      studio.navigate(`${studioListIndex(studio)}/${button.dataset.studioList}`);
+      studio.navigate(
+        `${studioListIndex(studio)}/${button.dataset.studioList}`,
+      );
     }
   };
 
@@ -1723,13 +2169,22 @@ function DockNavigation({ active, onSearch }: { active: any; onSearch: boolean }
       aria-label="Timelines personalizadas"
       onClick={openStudioList}
     >
-      <span className={cx("dock-caption")}>{onSearch ? "Pesquisas" : "Minha Home"}</span>
-      <button data-act="home" className={cx(location.pathname === "/home" ? "active" : "")}>
+      <span className={cx("dock-caption")}>
+        {onSearch ? "Pesquisas" : "Minha Home"}
+      </span>
+      <button
+        data-act="home"
+        className={cx(location.pathname === "/home" ? "active" : "")}
+      >
         ⌂ Início
       </button>
 
       {pinned.map((search: any) => (
-        <span key={search.id} className={cx("rodx-dock-item")} data-drag-id={search.id}>
+        <span
+          key={search.id}
+          className={cx("rodx-dock-item")}
+          data-drag-id={search.id}
+        >
           <button
             className={cx("rodx-drag-handle")}
             draggable={false}
@@ -1742,7 +2197,11 @@ function DockNavigation({ active, onSearch }: { active: any; onSearch: boolean }
           <button
             data-act="open-search"
             data-id={search.id}
-            className={cx(active?.query === search.query && active.sort === search.sort ? "active" : "")}
+            className={cx(
+              active?.query === search.query && active.sort === search.sort
+                ? "active"
+                : "",
+            )}
             title={search.query}
           >
             {search.icon} {search.name}
@@ -1751,7 +2210,11 @@ function DockNavigation({ active, onSearch }: { active: any; onSearch: boolean }
       ))}
 
       {(studio.services.lists?.quickLists() || []).map((list: any) => (
-        <button key={list.id} data-studio-list={list.id} title={studio.services.lists.displayName(list)}>
+        <button
+          key={list.id}
+          data-studio-list={list.id}
+          title={studio.services.lists.displayName(list)}
+        >
           ☷ {studio.services.lists.displayName(list)}
         </button>
       ))}
@@ -1777,7 +2240,8 @@ export function renderDock(): void {
   applyXTheme(state.dockHost);
   const active = currentSearch();
   const onSearch = /^\/(?:search(?:\/|$)|hashtag\/)/.test(location.pathname);
-  const horizontalScroll = dock.querySelector<HTMLElement>(RODX_SELECTORS.searchDock)?.scrollLeft || 0;
+  const horizontalScroll =
+    dock.querySelector<HTMLElement>(RODX_SELECTORS.searchDock)?.scrollLeft || 0;
 
   mountView(dock, () => <DockNavigation active={active} onSearch={onSearch} />);
 
@@ -1852,7 +2316,9 @@ export function initializeRoot(): void {
   shadow.addEventListener(
     "touchstart",
     (event) => {
-      yStart = (event.target as HTMLElement).closest?.(RODX_SELECTORS.workspaceHeadRow)
+      yStart = (event.target as HTMLElement).closest?.(
+        RODX_SELECTORS.workspaceHeadRow,
+      )
         ? ((event as TouchEvent).touches[0]?.clientY ?? null)
         : null;
     },
@@ -1865,7 +2331,8 @@ export function initializeRoot(): void {
       if (yStart == null || !state.open) {
         return;
       }
-      const delta = ((event as TouchEvent).changedTouches[0]?.clientY ?? yStart) - yStart;
+      const delta =
+        ((event as TouchEvent).changedTouches[0]?.clientY ?? yStart) - yStart;
       yStart = null;
       if (delta > 110) {
         state.open = false;

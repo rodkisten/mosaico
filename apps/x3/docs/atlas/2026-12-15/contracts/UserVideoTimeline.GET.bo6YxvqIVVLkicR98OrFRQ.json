@@ -38,13 +38,8 @@
       "TimelineTimelineCursor",
       "TimelineTerminateTimeline"
     ],
-    "cursor_type": [
-      "Top",
-      "Bottom"
-    ],
-    "direction": [
-      "Bottom"
-    ]
+    "cursor_type": ["Top", "Bottom"],
+    "direction": ["Bottom"]
   },
   "contracts": [
     {
@@ -142,18 +137,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -189,9 +180,7 @@
                                     },
                                     "ext_playlists": [],
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",
@@ -342,18 +331,14 @@
                                 "details": {
                                   "cashtag_entities": [],
                                   "created_at_ms": "number",
-                                  "display_text_range": [
-                                    "number"
-                                  ],
+                                  "display_text_range": ["number"],
                                   "full_text": "string",
                                   "hashtag_entities": [],
                                   "smarttags": []
                                 },
                                 "edit_control": {
                                   "__typename": "string",
-                                  "edit_tweet_ids": [
-                                    "string"
-                                  ],
+                                  "edit_tweet_ids": ["string"],
                                   "editable_until_msecs": "string",
                                   "edits_remaining": "string",
                                   "is_edit_eligible": "boolean"
@@ -392,9 +377,7 @@
                                     },
                                     "ext_playlists": [],
                                     "id_str": "string",
-                                    "indices": [
-                                      "number"
-                                    ],
+                                    "indices": ["number"],
                                     "media_url_https": "string",
                                     "original_info": {
                                       "height": "number",

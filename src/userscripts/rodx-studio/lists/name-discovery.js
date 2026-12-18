@@ -6,58 +6,70 @@ export function discoverListNames(document, href, clean) {
     try {
       const u = new URL(value, url);
       return u.origin === url.origin
-        ? u.pathname.match(/^\/(?:(?:i|[A-Za-z0-9_]{1,15})\/)?lists\/(\d+)(?:\/|$)/)?.[1] || ""
+        ? u.pathname.match(
+            /^\/(?:(?:i|[A-Za-z0-9_]{1,15})\/)?lists\/(\d+)(?:\/|$)/,
+          )?.[1] || ""
         : "";
     } catch {
       return "";
     }
   };
-  const own = '[id^="rodx-"],#x-lists-studio-root,#xls-homebar,#xls-list-toolbar';
+  const own =
+    '[id^="rodx-"],#x-lists-studio-root,#xls-homebar,#xls-list-toolbar';
   function name(value, title = false) {
     let text = String(value || "")
       .replace(/\s+/g, " ")
       .trim();
     if (title) {
-      text = text.replace(/^\(\d+\)\s*/, "").replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
+      text = text
+        .replace(/^\(\d+\)\s*/, "")
+        .replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
       const quoted = text.match(/[“"]([^”"]+)[”"]/);
       if (quoted) {
-text = quoted[1];
-}
-      else if (text.includes(" / ")) {
-text = text.split(" / ").at(-1);
-}
+        text = quoted[1];
+      } else if (text.includes(" / ")) {
+        text = text.split(" / ").at(-1);
+      }
       text = text.replace(/\s*\(@[A-Za-z0-9_]+\)\s*$/, "");
     }
-    text = text.replace(/^(?:view list|open list|ver lista|abrir lista)\s*:?\s*/i, "");
+    text = text.replace(
+      /^(?:view list|open list|ver lista|abrir lista)\s*:?\s*/i,
+      "",
+    );
     if (
       /^@|https?:|^(?:X|Twitter|Lists?|Listas?|For you|Para você|Home|Início|Members|Membros|Pinned|Fixadas|Suggested Lists|Listas sugeridas)$/i.test(
         text,
       )
-    )
-      {
-return "";
-}
+    ) {
+      return "";
+    }
     return clean(text);
   }
   function add(id, value, source, evidence) {
     const label = name(value, source !== "card");
-    if (id && label && !result.has(id))
-      {
-result.set(id, { id, name: label, nameSource: source, nameEvidence: evidence });
-}
+    if (id && label && !result.has(id)) {
+      result.set(id, {
+        id,
+        name: label,
+        nameSource: source,
+        nameEvidence: evidence,
+      });
+    }
   }
-  for (const anchor of document.querySelectorAll(NATIVE_X_SELECTORS.listLinks)) {
+  for (const anchor of document.querySelectorAll(
+    NATIVE_X_SELECTORS.listLinks,
+  )) {
     if (anchor.closest(NATIVE_X_SELECTORS.articleUserCellsOrOwnedRoot(own))) {
-continue;
-}
+      continue;
+    }
     const id = idOf(anchor.getAttribute("href"));
     if (!id) {
-continue;
-}
+      continue;
+    }
     const heading = anchor.querySelector(NATIVE_X_SELECTORS.listCardHeadings);
-    const leaves = [...anchor.querySelectorAll(DOM_SELECTORS.autoDirectionText)].filter(
-      (el) => !el.children.length,
-    );
+    const leaves = [
+      ...anchor.querySelectorAll(DOM_SELECTORS.autoDirectionText),
+    ].filter((el) => !el.children.length);
     const candidates = [
       heading?.textContent,
       anchor.getAttribute("title"),
@@ -65,24 +77,37 @@ continue;
       ...leaves.map((el) => el.textContent),
     ];
     if (!anchor.children.length) {
-candidates.push(anchor.textContent);
-}
+      candidates.push(anchor.textContent);
+    }
     const combined = anchor.textContent || "";
-    const firstLine = combined.match(/^(.*?)\s*[·•]\s*[\d.,]+\s*(?:membros?|members?)/i)?.[1];
-    const label = name(firstLine) || candidates.map((v) => name(v)).find(Boolean);
+    const firstLine = combined.match(
+      /^(.*?)\s*[·•]\s*[\d.,]+\s*(?:membros?|members?)/i,
+    )?.[1];
+    const label =
+      name(firstLine) || candidates.map((v) => name(v)).find(Boolean);
     if (label) {
-add(id, label, "card", new URL(anchor.getAttribute("href"), url).pathname);
-}
+      add(
+        id,
+        label,
+        "card",
+        new URL(anchor.getAttribute("href"), url).pathname,
+      );
+    }
   }
   const routeId = idOf(url.href);
   if (routeId && !/\/(members|followers)\/?$/.test(url.pathname)) {
     const primary =
       document.querySelector(NATIVE_X_SELECTORS.primaryColumn) ||
       document.querySelector(DOM_SELECTORS.mainElement);
-    const headings = [...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || [])].filter(
-      (el) => !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) && !el.closest(NATIVE_X_SELECTORS.listLinks),
+    const headings = [
+      ...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || []),
+    ].filter(
+      (el) =>
+        !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) &&
+        !el.closest(NATIVE_X_SELECTORS.listLinks),
     );
-    const heading = headings.map((el) => name(el.textContent)).find(Boolean) || "";
+    const heading =
+      headings.map((el) => name(el.textContent)).find(Boolean) || "";
     const canonical = document.querySelector(DOM_SELECTORS.canonicalLink)?.href;
     const metaUrl = document.querySelector(DOM_SELECTORS.openGraphUrl)?.content;
     const bound = idOf(canonical || metaUrl || "") === routeId;

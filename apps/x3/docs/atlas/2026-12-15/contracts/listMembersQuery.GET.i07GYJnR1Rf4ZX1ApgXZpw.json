@@ -34,13 +34,8 @@
       "TimelineTimelineCursor",
       "TimelineTerminateTimeline"
     ],
-    "cursor_type": [
-      "Bottom",
-      "Top"
-    ],
-    "direction": [
-      "Bottom"
-    ]
+    "cursor_type": ["Bottom", "Top"],
+    "direction": ["Bottom"]
   },
   "contracts": [
     {
@@ -95,9 +90,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -227,17 +220,13 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -306,9 +295,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ]
@@ -384,9 +371,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -455,9 +440,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ],
@@ -465,9 +448,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -626,9 +607,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ]
@@ -759,9 +738,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -829,9 +806,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -992,9 +967,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -1064,9 +1037,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -1197,9 +1168,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ]
@@ -1396,9 +1365,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -1591,9 +1558,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -1662,9 +1627,7 @@
                                   "description": {
                                     "hashtags": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "text": "string"
                                       }
                                     ]
@@ -1836,9 +1799,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -1960,17 +1921,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "screen_name": "string"
                                       }
                                     ]
@@ -1995,17 +1952,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -2076,17 +2029,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -2165,9 +2114,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -2229,9 +2176,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
@@ -2257,9 +2202,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -2349,9 +2292,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
@@ -2377,9 +2318,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -2449,9 +2388,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -2521,17 +2458,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -2600,9 +2533,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -2825,9 +2756,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
@@ -2853,9 +2782,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -2986,9 +2913,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -3129,17 +3054,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -3239,9 +3160,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -3302,9 +3221,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
@@ -3330,9 +3247,7 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ]
@@ -3463,17 +3378,13 @@
                                       {
                                         "display_url": "string",
                                         "expanded_url": "string",
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "url": "string"
                                       }
                                     ],
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }
@@ -3613,9 +3524,7 @@
                                   "description": {
                                     "user_mentions": [
                                       {
-                                        "indices": [
-                                          "number"
-                                        ],
+                                        "indices": ["number"],
                                         "is_unmentioned": "boolean",
                                         "screen_name": "string"
                                       }

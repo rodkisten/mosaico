@@ -4,14 +4,30 @@ import { PREFIX, SORTS } from "@/userscripts/rodx-studio/config/search.js";
 import { bindRuntimeCallback } from "@/core/runtime-scope.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { normalizeLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
-import { copyFields, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
-import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import {
+  copyFields,
+  normalizeBlockTree,
+} from "@/userscripts/rodx-studio/search/blocks.js";
+import {
+  QueryEngine,
+  compileQuery,
+} from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { uid } from "@/userscripts/rodx-studio/shared/text.js";
-import { getDeckState, normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
+import {
+  getDeckState,
+  normalizeVisual,
+} from "@/userscripts/rodx-studio/state/deck.js";
 import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 
-type ChangeListener = (key: string, previous: unknown, value: unknown, remote: boolean) => void;
-declare const GM_addValueChangeListener: undefined | ((key: string, listener: ChangeListener) => number);
+type ChangeListener = (
+  key: string,
+  previous: unknown,
+  value: unknown,
+  remote: boolean,
+) => void;
+declare const GM_addValueChangeListener:
+  | undefined
+  | ((key: string, listener: ChangeListener) => number);
 declare const GM_removeValueChangeListener: undefined | ((id: number) => void);
 
 const gmStorage = createGMStorage();
@@ -53,8 +69,14 @@ export const recoveryKey = (accountKey) => `${PREFIX}recovery:${accountKey}`;
 
 export function recoveryRead(accountKey) {
   try {
-    const value = JSON.parse(localStorage.getItem(recoveryKey(accountKey)) || "null");
-    return value && Array.isArray(value.searches) && Array.isArray(value.presets) ? value : null;
+    const value = JSON.parse(
+      localStorage.getItem(recoveryKey(accountKey)) || "null",
+    );
+    return value &&
+      Array.isArray(value.searches) &&
+      Array.isArray(value.presets)
+      ? value
+      : null;
   } catch (_) {
     return null;
   }
@@ -73,13 +95,23 @@ export function normalizedSearch(value) {
   if (!value || typeof value !== "object") {
     return null;
   }
-  const id = typeof value.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(value.id) ? value.id : uid();
+  const id =
+    typeof value.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(value.id)
+      ? value.id
+      : uid();
   const fields = copyFields(value.fields);
   const blocks = normalizeBlockTree(value.blocks);
   const query = QueryEngine.normalized(
-    (typeof value.query === "string" ? value.query : compileQuery(fields)).trim(),
+    (typeof value.query === "string"
+      ? value.query
+      : compileQuery(fields)
+    ).trim(),
   );
-  if (query && !Object.values(fields).some((v) => v && v !== "any") && !blocks.children.length) {
+  if (
+    query &&
+    !Object.values(fields).some((v) => v && v !== "any") &&
+    !blocks.children.length
+  ) {
     fields.extra = query; // Preserve raw queries from older backups only.
   }
   if (!query || query.length > 8000) {
@@ -118,7 +150,10 @@ export function normalizedPreset(value) {
     return null;
   }
   return {
-    id: typeof value.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(value.id) ? value.id : uid(),
+    id:
+      typeof value.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(value.id)
+        ? value.id
+        : uid(),
     name,
     query,
     description: String(value.description || "").slice(0, 300),
@@ -148,12 +183,17 @@ export function verifyStateStored(actual, desired) {
     Array.isArray(actual.presets) &&
     actual.searches.length === desired.searches.length &&
     actual.presets.length === desired.presets.length &&
-    JSON.stringify(normalizeVisual(actual.visual)) === JSON.stringify(normalizeVisual(desired.visual)) &&
+    JSON.stringify(normalizeVisual(actual.visual)) ===
+      JSON.stringify(normalizeVisual(desired.visual)) &&
     actual.searches.every(
-      (item, index) => item.id === desired.searches[index].id && item.query === desired.searches[index].query,
+      (item, index) =>
+        item.id === desired.searches[index].id &&
+        item.query === desired.searches[index].query,
     ) &&
     actual.presets.every(
-      (item, index) => item.id === desired.presets[index].id && item.query === desired.presets[index].query,
+      (item, index) =>
+        item.id === desired.presets[index].id &&
+        item.query === desired.presets[index].query,
     )
   );
 }
@@ -194,7 +234,10 @@ export async function loadAccount(identity) {
   state.storageWarning = "";
   state.saveError = "";
   state.openedGroups = new Set(["words", "people"]);
-  if (state.valueListenerId != null && typeof GM_removeValueChangeListener === "function") {
+  if (
+    state.valueListenerId != null &&
+    typeof GM_removeValueChangeListener === "function"
+  ) {
     GM_removeValueChangeListener(state.valueListenerId);
     state.valueListenerId = null;
   }
@@ -214,8 +257,13 @@ export async function loadAccount(identity) {
     }
     const recovered = recoveryRead(key);
     let value = freshAccountState(primary, recovered);
-    if (recovered && value === recovered && (!primary || primary.updatedAt !== recovered.updatedAt)) {
-      state.storageWarning = "Pesquisas recuperadas do backup local deste navegador.";
+    if (
+      recovered &&
+      value === recovered &&
+      (!primary || primary.updatedAt !== recovered.updatedAt)
+    ) {
+      state.storageWarning =
+        "Pesquisas recuperadas do backup local deste navegador.";
     }
     if (signal.aborted || state.accountGeneration !== generation) {
       return;
@@ -228,7 +276,10 @@ export async function loadAccount(identity) {
       if (signal.aborted || state.accountGeneration !== generation) {
         return;
       }
-      if ((!binding || binding === identity.id) && (!previousId || previousId === keyId)) {
+      if (
+        (!binding || binding === identity.id) &&
+        (!previousId || previousId === keyId)
+      ) {
         const old = await storage.get(PREFIX + identity.handle);
         if (signal.aborted || state.accountGeneration !== generation) {
           return;
@@ -252,8 +303,12 @@ export async function loadAccount(identity) {
       ? value.searches.map(normalizedSearch).filter(Boolean)
       : [];
     const used = new Set();
-    state.searches = state.searches.filter((item) => !used.has(item.id) && used.add(item.id));
-    state.presets = Array.isArray(value?.presets) ? value.presets.map(normalizedPreset).filter(Boolean) : [];
+    state.searches = state.searches.filter(
+      (item) => !used.has(item.id) && used.add(item.id),
+    );
+    state.presets = Array.isArray(value?.presets)
+      ? value.presets.map(normalizedPreset).filter(Boolean)
+      : [];
     state.visual = normalizeVisual(value?.visual);
     state.selectionList = Array.isArray(value?.selectionList)
       ? value.selectionList.filter((v) => typeof v === "string").slice(0, 150)
@@ -267,27 +322,35 @@ export async function loadAccount(identity) {
     return;
   }
   if (gmAvailable && typeof GM_addValueChangeListener === "function") {
-    const listenerId = GM_addValueChangeListener(key, (_key, _old, value, remote) => {
-      if (signal.aborted || !remote || state.account !== keyId) {
-        return;
-      }
-      const decoded = decodeStore(value);
-      state.searches = Array.isArray(decoded?.searches)
-        ? decoded.searches.map(normalizedSearch).filter(Boolean)
-        : [];
-      state.presets = Array.isArray(decoded?.presets)
-        ? decoded.presets.map(normalizedPreset).filter(Boolean)
-        : [];
-      state.selectionList = Array.isArray(decoded?.selectionList)
-        ? decoded.selectionList.filter((v) => typeof v === "string").slice(0, 150)
-        : [];
-      if (!signal.aborted) {
-        bindRuntimeCallback(repaint, Studio.ctx)();
-      }
-    });
+    const listenerId = GM_addValueChangeListener(
+      key,
+      (_key, _old, value, remote) => {
+        if (signal.aborted || !remote || state.account !== keyId) {
+          return;
+        }
+        const decoded = decodeStore(value);
+        state.searches = Array.isArray(decoded?.searches)
+          ? decoded.searches.map(normalizedSearch).filter(Boolean)
+          : [];
+        state.presets = Array.isArray(decoded?.presets)
+          ? decoded.presets.map(normalizedPreset).filter(Boolean)
+          : [];
+        state.selectionList = Array.isArray(decoded?.selectionList)
+          ? decoded.selectionList
+              .filter((v) => typeof v === "string")
+              .slice(0, 150)
+          : [];
+        if (!signal.aborted) {
+          bindRuntimeCallback(repaint, Studio.ctx)();
+        }
+      },
+    );
     state.valueListenerId = listenerId;
     Studio.ctx.onDispose(() => {
-      if (state.valueListenerId === listenerId && typeof GM_removeValueChangeListener === "function") {
+      if (
+        state.valueListenerId === listenerId &&
+        typeof GM_removeValueChangeListener === "function"
+      ) {
         GM_removeValueChangeListener(listenerId);
         state.valueListenerId = null;
       }
@@ -357,10 +420,15 @@ export async function saveState() {
         state.storageWarning = "";
       } catch (error) {
         if (!backedUp) {
-          throw new Error(`Falha ao salvar: ${error.message}. Faça um backup JSON.`);
+          throw new Error(
+            `Falha ao salvar: ${error.message}. Faça um backup JSON.`,
+          );
         }
         state.storageWarning = `GM Storage indisponível: dados preservados neste navegador. ${error.message}`;
-        console.warn("[RodX] Salvamento recuperável, sem confirmação GM:", error);
+        console.warn(
+          "[RodX] Salvamento recuperável, sem confirmação GM:",
+          error,
+        );
       }
     });
   await state.pendingWrites;

@@ -16,7 +16,9 @@ export interface GMResponse<T = unknown> {
   responseText?: string;
 }
 
-export function gmRequest<T = unknown>(options: GMRequestOptions): Promise<GMResponse<T>> {
+export function gmRequest<T = unknown>(
+  options: GMRequestOptions,
+): Promise<GMResponse<T>> {
   const gm =
     typeof GM_xmlhttpRequest === "function"
       ? GM_xmlhttpRequest
@@ -25,7 +27,9 @@ export function gmRequest<T = unknown>(options: GMRequestOptions): Promise<GMRes
         : null;
 
   if (!gm) {
-    return Promise.reject(new Error("Seu gerenciador não permite requisições HTTP via GM."));
+    return Promise.reject(
+      new Error("Seu gerenciador não permite requisições HTTP via GM."),
+    );
   }
 
   return new Promise((resolve, reject) => {
@@ -49,7 +53,11 @@ export function gmRequest<T = unknown>(options: GMRequestOptions): Promise<GMRes
       gm({
         method: "GET",
         ...options,
-        onload: (response: { status?: number; response: T; responseText?: string }) => {
+        onload: (response: {
+          status?: number;
+          response: T;
+          responseText?: string;
+        }) => {
           const status = Number(response.status);
           if (status >= 200 && status < 300) {
             finishSuccess({
@@ -71,7 +79,10 @@ export function gmRequest<T = unknown>(options: GMRequestOptions): Promise<GMRes
   });
 }
 
-export async function gmDownload(url: string, filename: string): Promise<boolean> {
+export async function gmDownload(
+  url: string,
+  filename: string,
+): Promise<boolean> {
   const gmd =
     typeof GM_download === "function"
       ? GM_download

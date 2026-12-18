@@ -42,8 +42,15 @@ import { scheduleRefresh } from "@/userscripts/rodx-studio/lists/client.js";
 // share one rate-limit and error-redaction pipeline.
 
 const MAX_GRAPH_NODES = 30_000;
-const LIST_ID_KEYS = ["listId", "list_id", "list_id_str", "listIdStr", "id"] as const;
-const SENSITIVE_PARAM_RE = /(?:auth|token|csrf|ct0|cookie|secret|password|bearer)/i;
+const LIST_ID_KEYS = [
+  "listId",
+  "list_id",
+  "list_id_str",
+  "listIdStr",
+  "id",
+] as const;
+const SENSITIVE_PARAM_RE =
+  /(?:auth|token|csrf|ct0|cookie|secret|password|bearer)/i;
 const ALLOWED_TEMPLATE_OPS_RE =
   /^(ListByRestId|ListById|ListDetails|ListLookup|ListMembers|ListLatestTweetsTimeline|ListTweetsTimeline|SearchTimeline|UserByScreenName|ListAddMember|UserLists|ListsManagementPageTimeline|ListOwnerships|ListSubscriptions)$/i;
 
@@ -98,7 +105,9 @@ function resolveListIdKey(vars: Record<string, unknown>): string | undefined {
   return LIST_ID_KEYS.find((key) => key in vars);
 }
 
-function redactSensitiveParams(params: Record<string, string>): Record<string, string> {
+function redactSensitiveParams(
+  params: Record<string, string>,
+): Record<string, string> {
   const clean: Record<string, string> = {};
   for (const [key, value] of Object.entries(params)) {
     if (!SENSITIVE_PARAM_RE.test(key)) {
@@ -154,7 +163,10 @@ export function listOperation(url: string): boolean {
   if (!/\/(?:i\/api\/)?(?:graphql|2\/lists|1\.1\/lists)/i.test(url)) {
     return false;
   }
-  return /list/i.test(url) || (operationName(url) === "SearchTimeline" && Boolean(responseListId(url)));
+  return (
+    /list/i.test(url) ||
+    (operationName(url) === "SearchTimeline" && Boolean(responseListId(url)))
+  );
 }
 
 export function responseListId(url: string): string {
@@ -172,7 +184,9 @@ export function responseListId(url: string): string {
         return String(vars[key]);
       }
     }
-    const query = String(vars.rawQuery || vars.query || u.searchParams.get("q") || "");
+    const query = String(
+      vars.rawQuery || vars.query || u.searchParams.get("q") || "",
+    );
     const listFromSearch = query.match(/(?:^|\s)list:(\d{1,30})(?=\s|$)/i)?.[1];
     return listFromSearch || u.pathname.match(LIST_URL_RE)?.[1] || "";
   } catch {
@@ -180,13 +194,19 @@ export function responseListId(url: string): string {
   }
 }
 
-export function parseApiListObject(obj: unknown, parentKey = "", path = ""): ParsedListSummary | null {
+export function parseApiListObject(
+  obj: unknown,
+  parentKey = "",
+  path = "",
+): ParsedListSummary | null {
   if (!isRecord(obj)) {
     return null;
   }
   const legacy = isRecord(obj.legacy) ? obj.legacy : {};
   const type = String(obj.__typename || "");
-  const isTypedList = /^(?:List|TwitterList|ListWithMembers|ListResult)$/i.test(type);
+  const isTypedList = /^(?:List|TwitterList|ListWithMembers|ListResult)$/i.test(
+    type,
+  );
   if (/^(?:User|Tweet|TimelineTweet|Media|UserResults)$/i.test(type)) {
     return null;
   }
@@ -206,7 +226,10 @@ export function parseApiListObject(obj: unknown, parentKey = "", path = ""): Par
   const hasListMetadata = listFields.some((k) => k in obj || k in legacy);
   if (
     !isTypedList &&
-    !(hasListMetadata && (listContext || "member_count" in obj || "member_count" in legacy))
+    !(
+      hasListMetadata &&
+      (listContext || "member_count" in obj || "member_count" in legacy)
+    )
   ) {
     return null;
   }
@@ -223,7 +246,9 @@ export function parseApiListObject(obj: unknown, parentKey = "", path = ""): Par
   if (!validListId(id)) {
     return null;
   }
-  const name = cleanListName(obj.name || legacy.name || obj.title || legacy.title || "");
+  const name = cleanListName(
+    obj.name || legacy.name || obj.title || legacy.title || "",
+  );
   if (!name) {
     return null;
   }
@@ -234,14 +259,20 @@ export function parseApiListObject(obj: unknown, parentKey = "", path = ""): Par
   };
 }
 
-export async function ingestListResponse(data: unknown, url: string): Promise<void> {
+export async function ingestListResponse(
+  data: unknown,
+  url: string,
+): Promise<void> {
   if (!isRecord(data) && !Array.isArray(data)) {
     return;
   }
   const isMembers = /listmembers|list_members|membersoflist/i.test(url);
   const sourceId = responseListId(url) || (isMembers ? routeListId() : "");
   const foundLists = new Map<string, ParsedListSummary>();
-  const foundUsers = new Map<string, { username: string; name: string; userId: string }>();
+  const foundUsers = new Map<
+    string,
+    { username: string; name: string; userId: string }
+  >();
 
   for (const [obj, parentKey, path] of walkGraphqlObjects(data)) {
     const result = parseApiListObject(obj, parentKey, path);
@@ -251,15 +282,22 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
     const legacy = isRecord(obj.legacy) ? obj.legacy : {};
     const core = isRecord(obj.core) ? obj.core : {};
     if (isMembers && validListId(sourceId)) {
-      const username = obj.screen_name || legacy.screen_name || core.screen_name;
+      const username =
+        obj.screen_name || legacy.screen_name || core.screen_name;
       const type = String(obj.__typename || "");
-      if (validHandle(username) && (/^User$/i.test(type) || "legacy" in obj || "screen_name" in obj)) {
+      if (
+        validHandle(username) &&
+        (/^User$/i.test(type) || "legacy" in obj || "screen_name" in obj)
+      ) {
         const userId = String(obj.rest_id || obj.id_str || legacy.id_str || "");
         const normalizedUsername = String(username).toLowerCase();
         const previous = foundUsers.get(normalizedUsername);
         foundUsers.set(normalizedUsername, {
           username: String(username),
-          name: String(legacy.name || core.name || obj.name || "").slice(0, 150),
+          name: String(legacy.name || core.name || obj.name || "").slice(
+            0,
+            150,
+          ),
           userId: validListId(userId) ? userId : previous?.userId || "",
         });
       }
@@ -276,14 +314,23 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
 
   if (isMembers && validListId(sourceId) && foundUsers.size) {
     const previous = await membersFor(sourceId);
-    type KnownMember = { username: string; name?: string; userId?: string; discoveredAt?: number };
+    type KnownMember = {
+      username: string;
+      name?: string;
+      userId?: string;
+      discoveredAt?: number;
+    };
     const known = new Map<string, KnownMember>(
       previous.map((m: KnownMember) => [m.username.toLowerCase(), m] as const),
     );
     const updates = [];
     for (const user of foundUsers.values()) {
       const old = known.get(user.username.toLowerCase());
-      if (!old || (user.name && old.name !== user.name) || (user.userId && old.userId !== user.userId)) {
+      if (
+        !old ||
+        (user.name && old.name !== user.name) ||
+        (user.userId && old.userId !== user.userId)
+      ) {
         updates.push({
           key: `${sourceId}:${user.username.toLowerCase()}`,
           listId: sourceId,
@@ -316,7 +363,10 @@ export async function ingestListResponse(data: unknown, url: string): Promise<vo
 export let requestTemplates: Record<string, RequestTemplate> = {};
 
 export function initializeListsRequestTemplates(): void {
-  requestTemplates = useRuntime().slice("apiTemplates", loadJSON(API_TEMPLATES_KEY, {}));
+  requestTemplates = useRuntime().slice(
+    "apiTemplates",
+    loadJSON(API_TEMPLATES_KEY, {}),
+  );
 }
 
 export let sessionAuth: SessionAuthState = {
@@ -343,7 +393,9 @@ export function initializeRodX_lists_151(): void {
 
 export function csrfCookie(): string {
   try {
-    return decodeURIComponent(document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1] || "");
+    return decodeURIComponent(
+      document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1] || "",
+    );
   } catch {
     return "";
   }
@@ -351,7 +403,11 @@ export function csrfCookie(): string {
 
 export function operationName(url: string): string {
   try {
-    return new URL(url, location.origin).pathname.match(/\/graphql\/[^/]+\/([A-Za-z0-9_]+)$/)?.[1] || "";
+    return (
+      new URL(url, location.origin).pathname.match(
+        /\/graphql\/[^/]+\/([A-Za-z0-9_]+)$/,
+      )?.[1] || ""
+    );
   } catch {
     return "";
   }
@@ -364,8 +420,13 @@ export function rememberTemplate(url: string, method = "GET", body = ""): void {
   }
   try {
     const u = new URL(url, location.origin);
-    const jsonBody = typeof body === "string" && body.startsWith("{") ? safeParseJsonObject(body) : null;
-    const safeParams = redactSensitiveParams(Object.fromEntries(u.searchParams));
+    const jsonBody =
+      typeof body === "string" && body.startsWith("{")
+        ? safeParseJsonObject(body)
+        : null;
+    const safeParams = redactSensitiveParams(
+      Object.fromEntries(u.searchParams),
+    );
 
     // Do not persist user search queries or pagination cursors when learning request shapes.
     if (op === "SearchTimeline") {
@@ -414,7 +475,12 @@ export function rememberTemplate(url: string, method = "GET", body = ""): void {
   }
 }
 
-export function recordObservedRequest(url: string, method: string, _headers: unknown, body: string): void {
+export function recordObservedRequest(
+  url: string,
+  method: string,
+  _headers: unknown,
+  body: string,
+): void {
   const pathname = (() => {
     try {
       return new URL(url, location.origin).pathname;
@@ -470,7 +536,9 @@ export function initializeListsBridgeRequest(): void {
 }
 
 export function initializeRodX_lists_160(): void {
-  state.bridgeStatus = bridgeReady ? "Ponte única ativa" : "Conectando ponte única";
+  state.bridgeStatus = bridgeReady
+    ? "Ponte única ativa"
+    : "Conectando ponte única";
 }
 
 export function initializeRodX_lists_161(): void {
@@ -537,7 +605,10 @@ export async function requestInternal(
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== null && value !== undefined) {
-        url.searchParams.set(key, typeof value === "object" ? JSON.stringify(value) : String(value));
+        url.searchParams.set(
+          key,
+          typeof value === "object" ? JSON.stringify(value) : String(value),
+        );
       }
     }
   }
@@ -550,21 +621,39 @@ export async function requestInternal(
   const retryHeader = String(result.retryAfter || "");
   const retryAfter = /^\d+$/.test(retryHeader)
     ? Number(retryHeader)
-    : Math.max(0, Math.ceil(((Date.parse(retryHeader) || 0) - Date.now()) / 1000));
+    : Math.max(
+        0,
+        Math.ceil(((Date.parse(retryHeader) || 0) - Date.now()) / 1000),
+      );
   const status = Number(result.status || 0);
   const data = isRecord(result.data) ? result.data : null;
-  const firstError = Array.isArray(data?.errors) && isRecord(data.errors[0]) ? data.errors[0] : null;
+  const firstError =
+    Array.isArray(data?.errors) && isRecord(data.errors[0])
+      ? data.errors[0]
+      : null;
 
   if (status === 429) {
     const cooldown = retryAfter || 900;
-    sessionStorage.setItem(`${APP}:rate-low-until`, String(Date.now() + cooldown * 1000));
-    throw new InternalAPIError("HTTP 429: limite do X atingido. Fila pausada.", 429, cooldown);
+    sessionStorage.setItem(
+      `${APP}:rate-low-until`,
+      String(Date.now() + cooldown * 1000),
+    );
+    throw new InternalAPIError(
+      "HTTP 429: limite do X atingido. Fila pausada.",
+      429,
+      cooldown,
+    );
   }
   if (status === 401 || status === 403) {
-    throw new InternalAPIError(`HTTP ${status}: sessão/permissão do X impede a ação.`, status);
+    throw new InternalAPIError(
+      `HTTP ${status}: sessão/permissão do X impede a ação.`,
+      status,
+    );
   }
   if (!status) {
-    throw new InternalAPIError(String(result.error || "Erro de conexão na ponte de requests."));
+    throw new InternalAPIError(
+      String(result.error || "Erro de conexão na ponte de requests."),
+    );
   }
   if (status < 200 || status >= 300) {
     throw new InternalAPIError(
@@ -573,11 +662,21 @@ export async function requestInternal(
     );
   }
   if (Array.isArray(data?.errors) && data.errors.length > 0) {
-    throw new InternalAPIError(String(firstError?.message || "Erro da API").slice(0, 180), status);
+    throw new InternalAPIError(
+      String(firstError?.message || "Erro da API").slice(0, 180),
+      status,
+    );
   }
-  if (result.remaining !== null && result.remaining !== undefined && Number(result.remaining) <= 1) {
+  if (
+    result.remaining !== null &&
+    result.remaining !== undefined &&
+    Number(result.remaining) <= 1
+  ) {
     const reset = Number(result.reset || 0);
-    sessionStorage.setItem(`${APP}:rate-low-until`, String(reset ? reset * 1000 : Date.now() + 900_000));
+    sessionStorage.setItem(
+      `${APP}:rate-low-until`,
+      String(reset ? reset * 1000 : Date.now() + 900_000),
+    );
   }
   return result.data;
 }
@@ -611,7 +710,8 @@ export function bottomCursor(data: unknown): string {
     const content = isRecord(node.content) ? node.content : null;
     const candidate = node.value ?? content?.value;
     if (
-      (node.cursorType === "Bottom" || /cursor-bottom/i.test(String(node.entryId || ""))) &&
+      (node.cursorType === "Bottom" ||
+        /cursor-bottom/i.test(String(node.entryId || ""))) &&
       typeof candidate === "string"
     ) {
       return candidate;
@@ -622,7 +722,10 @@ export function bottomCursor(data: unknown): string {
 
 export async function syncListMembersApi(
   id: string,
-  { maxPages = 8, manual = false }: { maxPages?: number; manual?: boolean } = {},
+  {
+    maxPages = 8,
+    manual = false,
+  }: { maxPages?: number; manual?: boolean } = {},
 ): Promise<{ pages: number; complete: boolean }> {
   const t = requestTemplates.ListMembers;
   if (!t) {
@@ -642,13 +745,17 @@ export async function syncListMembersApi(
       break; // Safari suspends background timers and connections.
     }
     const baseVars = safeParseJsonObject(t.params.variables);
-    const vars: Record<string, unknown> = "list_id" in baseVars ? { list_id: id } : { listId: id };
+    const vars: Record<string, unknown> =
+      "list_id" in baseVars ? { list_id: id } : { listId: id };
     if (cursor) {
       vars.cursor = cursor;
     }
     const r = templateRequest("ListMembers", vars, cursor ? [] : ["cursor"]);
     const data = await requestInternal(r.path, { params: r.params });
-    await ingestListResponse(data, `${r.path}?${new URLSearchParams(r.params)}`);
+    await ingestListResponse(
+      data,
+      `${r.path}?${new URLSearchParams(r.params)}`,
+    );
     pages++;
     state.scanCount = (await membersFor(id)).length;
 
@@ -662,9 +769,13 @@ export async function syncListMembersApi(
     cursor = next;
     localStorage.setItem(memberCursorKey(id), cursor);
 
-    const blocked = Number(sessionStorage.getItem(`${APP}:rate-low-until`) || 0);
+    const blocked = Number(
+      sessionStorage.getItem(`${APP}:rate-low-until`) || 0,
+    );
     if (blocked > Date.now()) {
-      throw new Error("O X informou que a cota de requests está quase esgotada. Coleta pausada.");
+      throw new Error(
+        "O X informou que a cota de requests está quase esgotada. Coleta pausada.",
+      );
     }
     if (i < count - 1) {
       await sleep(5000); // Avoid burst pagination.
@@ -700,9 +811,9 @@ export async function refreshListName(id: string) {
   }
 
   const task = (async () => {
-    const op = (["ListByRestId", "ListById", "ListDetails", "ListLookup"] as const).find(
-      (name) => requestTemplates[name],
-    );
+    const op = (
+      ["ListByRestId", "ListById", "ListDetails", "ListLookup"] as const
+    ).find((name) => requestTemplates[name]);
     const template = op ? requestTemplates[op] : undefined;
     let error = "";
     let updated = false;
@@ -714,11 +825,13 @@ export async function refreshListName(id: string) {
           template.method === "POST"
             ? safeParseJsonObject(template.readPayload?.variables)
             : safeParseJsonObject(template.params.variables);
-        const key = (["listId", "list_id", "list_id_str", "id"] as const).find((k) =>
-          /^\d+$/.test(String(vars[k] || "")),
+        const key = (["listId", "list_id", "list_id_str", "id"] as const).find(
+          (k) => /^\d+$/.test(String(vars[k] || "")),
         );
         if (!key) {
-          throw new Error("A consulta observada não fornece variável segura para o ID.");
+          throw new Error(
+            "A consulta observada não fornece variável segura para o ID.",
+          );
         }
 
         const params = { ...template.params };
@@ -755,14 +868,22 @@ export async function refreshListName(id: string) {
           }
         }
 
-        await ingestListResponse(response, `${template.path}?${new URLSearchParams(params)}`);
+        await ingestListResponse(
+          response,
+          `${template.path}?${new URLSearchParams(params)}`,
+        );
         if (evidence) {
           const current = await getOne("lists", normalizedId);
-          await put("lists", { ...current, apiName: evidence.name, nameVerifiedAt: now() });
+          await put("lists", {
+            ...current,
+            apiName: evidence.name,
+            nameVerifiedAt: now(),
+          });
           updated = true;
           useRuntime().emit("lists:names-ready");
         } else {
-          error = "A resposta não contém nome válido associado ao ID desta lista.";
+          error =
+            "A resposta não contém nome válido associado ao ID desta lista.";
         }
       } catch (cause) {
         error = cause instanceof Error ? cause.message : String(cause);
@@ -770,7 +891,8 @@ export async function refreshListName(id: string) {
         clearTimeout(timer);
       }
     } else {
-      error = "Abra uma lista no X para aprender uma consulta real de metadados.";
+      error =
+        "Abra uma lista no X para aprender uma consulta real de metadados.";
     }
 
     await refresh();
@@ -784,7 +906,10 @@ export async function refreshListName(id: string) {
 // TODO(extract): Migrate `showListNameDialog` from imperative `useRuntime().menu.open` fields/actions
 // to a shadcn/Radix Dialog or Vaul Drawer inside the Shadow DOM UI once the shared modal
 // primitive is wired into this script (Rules 1, 4, 5 & Section 10).
-export async function showListNameDialog(id: string, refreshFirst = true): Promise<void> {
+export async function showListNameDialog(
+  id: string,
+  refreshFirst = true,
+): Promise<void> {
   const current = await getOne("lists", id);
   if (!current) {
     throw new Error("Lista não encontrada.");
@@ -799,7 +924,9 @@ export async function showListNameDialog(id: string, refreshFirst = true): Promi
   }
   const row = (outcome.current || current) as Record<string, unknown>;
   const label = `${displayListName(row)} · ID ${id}`;
-  const source = row.alias ? "Alias local" : String(row.nameSource || "pendente");
+  const source = row.alias
+    ? "Alias local"
+    : String(row.nameSource || "pendente");
 
   useRuntime().menu.open({
     id: `rodx-list-name-${id}`,
@@ -836,7 +963,12 @@ export async function showListNameDialog(id: string, refreshFirst = true): Promi
         role: "custom",
         handler: async () => {
           const record = await getOne("lists", id);
-          await put("lists", { ...record, alias: "", aliasAt: now(), syncedAt: now() });
+          await put("lists", {
+            ...record,
+            alias: "",
+            aliasAt: now(),
+            syncedAt: now(),
+          });
           await refresh();
           useRuntime().emit("lists:names-ready");
         },
@@ -868,13 +1000,21 @@ export function initializeListsNameRefreshBusy(): void {
 }
 
 export function scheduleNameRefresh(delay = 7000): void {
-  if (nameRefreshTimer || nameRefreshBusy || document.hidden || !settings.autoSyncApi) {
+  if (
+    nameRefreshTimer ||
+    nameRefreshBusy ||
+    document.hidden ||
+    !settings.autoSyncApi
+  ) {
     return;
   }
   nameRefreshTimer = setTimeout(() => {
     nameRefreshTimer = null;
     refreshPendingListNames().catch((e: unknown) =>
-      console.debug("[X Lists Studio] Name refresh:", e instanceof Error ? e.message : e),
+      console.debug(
+        "[X Lists Studio] Name refresh:",
+        e instanceof Error ? e.message : e,
+      ),
     );
   }, delay);
 }
@@ -902,14 +1042,18 @@ export async function refreshPendingListNames(): Promise<void> {
 
   const rawLedger: unknown = loadJSON(NAME_REFRESH_LEDGER_KEY, []);
   const ledger = (Array.isArray(rawLedger) ? rawLedger : []).filter(
-    (x): x is number => typeof x === "number" && Number.isFinite(x) && Date.now() - x < 86_400_000,
+    (x): x is number =>
+      typeof x === "number" &&
+      Number.isFinite(x) &&
+      Date.now() - x < 86_400_000,
   );
   const lastHour = ledger.filter((x) => Date.now() - x < 3_600_000).length;
   if (lastHour >= 12 || ledger.length >= 40) {
     return;
   }
 
-  const lists: Array<{ id: string; nameVerifiedAt?: string }> = await getAll("lists");
+  const lists: Array<{ id: string; nameVerifiedAt?: string }> =
+    await getAll("lists");
   const target = lists
     .filter(
       (l) =>
@@ -936,14 +1080,22 @@ export async function refreshPendingListNames(): Promise<void> {
 
   try {
     const request = templateRequest("ListByRestId", { [key]: target.id });
-    const data = await requestInternal(request.path, { params: request.params });
-    await ingestListResponse(data, `${request.path}?${new URLSearchParams(request.params)}`);
+    const data = await requestInternal(request.path, {
+      params: request.params,
+    });
+    await ingestListResponse(
+      data,
+      `${request.path}?${new URLSearchParams(request.params)}`,
+    );
   } catch (err) {
     const status = err instanceof InternalAPIError ? err.status : 0;
     if (status === 429 || status === 401 || status === 403) {
       return;
     }
-    console.debug("[X Lists Studio] List metadata unavailable:", err instanceof Error ? err.message : err);
+    console.debug(
+      "[X Lists Studio] List metadata unavailable:",
+      err instanceof Error ? err.message : err,
+    );
   } finally {
     nameRefreshBusy = false;
     if (!document.hidden) {
@@ -965,7 +1117,13 @@ export function initializeListsAutoSyncBusy(): void {
 }
 
 export async function tryAutoRead(): Promise<void> {
-  if (!settings.autoSyncApi || autoSyncBusy || document.hidden || state.scan || queueRunning) {
+  if (
+    !settings.autoSyncApi ||
+    autoSyncBusy ||
+    document.hidden ||
+    state.scan ||
+    queueRunning
+  ) {
     return;
   }
   const id = routeListId();
@@ -996,7 +1154,10 @@ export async function tryAutoRead(): Promise<void> {
       await syncListMembersApi(id, { maxPages: 2 });
     }
   } catch (err) {
-    console.debug("[X Lists Studio] Leitura interna indisponível:", err instanceof Error ? err.message : err);
+    console.debug(
+      "[X Lists Studio] Leitura interna indisponível:",
+      err instanceof Error ? err.message : err,
+    );
   } finally {
     autoSyncBusy = false;
   }

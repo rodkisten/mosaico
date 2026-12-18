@@ -1,7 +1,15 @@
 import { MAX_VISIBLE } from "@/userscripts/rodx-studio/config/search.js";
-import { currentFullQuery, normalizeLimit, visibleLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import {
+  currentFullQuery,
+  normalizeLimit,
+  visibleLimit,
+} from "@/userscripts/rodx-studio/feeds/local-limits.js";
 import { parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
-import { QueryEngine, compileQuery, hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import {
+  QueryEngine,
+  compileQuery,
+  hrefFor,
+} from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { importNativeSearch } from "@/userscripts/rodx-studio/search/query-parser.js";
 import { synchronizeDraftForSave } from "@/userscripts/rodx-studio/search/validation.js";
 import { uid } from "@/userscripts/rodx-studio/shared/text.js";
@@ -9,7 +17,12 @@ import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
-import { blankDraft, currentSearch, inspectNativeQuery, renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
+import {
+  blankDraft,
+  currentSearch,
+  inspectNativeQuery,
+  renderRoot,
+} from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function newDraft() {
   const state = getDeckState();
@@ -38,7 +51,9 @@ export function captureCurrent() {
   }
   const diagnostic = inspectNativeQuery(parseLocalDirectives(candidate).native);
   if (diagnostic.level === "error") {
-    throw new Error(`A pesquisa tem erros: ${diagnostic.details[0]?.message || "verifique os operadores"}`);
+    throw new Error(
+      `A pesquisa tem erros: ${diagnostic.details[0]?.message || "verifique os operadores"}`,
+    );
   }
   state.editingId = null;
   state.presetEditingId = null;
@@ -52,7 +67,8 @@ export function captureCurrent() {
   state.open = true;
   state.view = "editor";
   state.message =
-    imported.warning || "Pesquisa importada em blocos editáveis, incluindo grupos E/OU e hashtags.";
+    imported.warning ||
+    "Pesquisa importada em blocos editáveis, incluindo grupos E/OU e hashtags.";
   renderRoot();
 }
 
@@ -77,7 +93,8 @@ export function editSearch(id) {
     blocks: imported.blocks,
     presetName: "",
   };
-  state.message = imported.warning || "Query salva reconstruída em blocos editáveis.";
+  state.message =
+    imported.warning || "Query salva reconstruída em blocos editáveis.";
   state.view = "editor";
   state.open = true;
   state.message = "";
@@ -92,7 +109,9 @@ export function getPreviewQuery() {
   const query =
     state.rawDirty && state.rawQueryDraft.trim()
       ? QueryEngine.normalized(state.rawQueryDraft)
-      : QueryEngine.normalized(compileQuery(state.draft.fields, state.draft.blocks));
+      : QueryEngine.normalized(
+          compileQuery(state.draft.fields, state.draft.blocks),
+        );
   if (!query) {
     throw new Error("Preencha pelo menos um campo de pesquisa.");
   }
@@ -144,7 +163,9 @@ export async function saveDraft() {
   const previous = state.searches.slice();
   try {
     if (existing) {
-      state.searches = state.searches.map((s) => (s.id === existing.id ? record : s));
+      state.searches = state.searches.map((s) =>
+        s.id === existing.id ? record : s,
+      );
     } else {
       state.searches = [...state.searches, record];
     }
@@ -207,10 +228,16 @@ export async function actionForSearch(action, id) {
     });
   }
   if (action === "up" && index > 0) {
-    [state.searches[index - 1], state.searches[index]] = [state.searches[index], state.searches[index - 1]];
+    [state.searches[index - 1], state.searches[index]] = [
+      state.searches[index],
+      state.searches[index - 1],
+    ];
   }
   if (action === "down" && index < state.searches.length - 1) {
-    [state.searches[index + 1], state.searches[index]] = [state.searches[index], state.searches[index + 1]];
+    [state.searches[index + 1], state.searches[index]] = [
+      state.searches[index],
+      state.searches[index + 1],
+    ];
   }
   try {
     await saveState();

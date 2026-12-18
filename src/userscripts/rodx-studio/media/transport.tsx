@@ -1,11 +1,16 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { mountView, disposeView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
+import {
+  mountView,
+  disposeView,
+} from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import VolumeMutedIcon from "@/assets/icons/volume-muted.svg?component";
 import VolumeOnIcon from "@/assets/icons/volume-on.svg?component";
 import { NATIVE_X_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
 import transportCSS from "@/styles/extracted/userscripts-rodx-studio-media-transport-1.css?inline";
-import styles, { css } from "@/userscripts/rodx-studio/ui/components.module.css";
+import styles, {
+  css,
+} from "@/userscripts/rodx-studio/ui/components.module.css";
 import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
 import type { StudioRuntime } from "@/userscripts/rodx-studio/core/studio-runtime.js";
 
@@ -41,7 +46,9 @@ const VIDEO_SYNC_EVENTS = [
 ] as const;
 
 function formatTime(value: number): string {
-  const totalSeconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+  const totalSeconds = Number.isFinite(value)
+    ? Math.max(0, Math.floor(value))
+    : 0;
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
@@ -70,7 +77,9 @@ function ensureTransportStyles(Studio: StudioRuntime): void {
   if (document.getElementById(TRANSPORT_STYLE_ID)) {
     return;
   }
-  Studio.ctx?.ui?.pageStyle(`${transportCSS}\n${css}`, { id: TRANSPORT_STYLE_ID });
+  Studio.ctx?.ui?.pageStyle(`${transportCSS}\n${css}`, {
+    id: TRANSPORT_STYLE_ID,
+  });
 }
 
 export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
@@ -103,7 +112,9 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     });
 
     if (!scrubbingRef.current) {
-      setPosition(duration > 0 ? Math.round((time / duration) * SEEK_RESOLUTION) : 0);
+      setPosition(
+        duration > 0 ? Math.round((time / duration) * SEEK_RESOLUTION) : 0,
+      );
     }
   }, [video]);
 
@@ -184,7 +195,9 @@ export const VideoControls: React.FC<VideoControlsProps> = ({ video }) => {
     event.stopPropagation();
   }, []);
 
-  const displayedTime = scrubbing ? (playback.duration * position) / SEEK_RESOLUTION : playback.time;
+  const displayedTime = scrubbing
+    ? (playback.duration * position) / SEEK_RESOLUTION
+    : playback.time;
 
   return (
     <div
@@ -264,22 +277,35 @@ export function initializeDeckVideoTransport(): VideoTransportController {
         }
       }
 
-      const videos = document.querySelectorAll<HTMLVideoElement>(NATIVE_X_SELECTORS.visiblePageVideos);
+      const videos = document.querySelectorAll<HTMLVideoElement>(
+        NATIVE_X_SELECTORS.visiblePageVideos,
+      );
 
       for (const video of videos) {
-        if (installed.get(video)?.isConnected || video.closest(RODX_SELECTORS.videoTransport)) {
+        if (
+          installed.get(video)?.isConnected ||
+          video.closest(RODX_SELECTORS.videoTransport)
+        ) {
           continue;
         }
 
         const wrapper =
-          video.closest<HTMLElement>(NATIVE_X_SELECTORS.legacyVideoPlayerWrappers) || video.parentElement;
+          video.closest<HTMLElement>(
+            NATIVE_X_SELECTORS.legacyVideoPlayerWrappers,
+          ) || video.parentElement;
 
-        if (!wrapper || wrapper.querySelector(RODX_SELECTORS.directVideoTransport)) {
+        if (
+          !wrapper ||
+          wrapper.querySelector(RODX_SELECTORS.directVideoTransport)
+        ) {
           continue;
         }
 
         const rect = wrapper.getBoundingClientRect();
-        if (rect.width > 0 && (rect.width < MIN_WRAPPER_WIDTH || rect.height < MIN_WRAPPER_HEIGHT)) {
+        if (
+          rect.width > 0 &&
+          (rect.width < MIN_WRAPPER_WIDTH || rect.height < MIN_WRAPPER_HEIGHT)
+        ) {
           continue;
         }
 

@@ -39,7 +39,10 @@ export function tick() {
     if (detected.key !== state.accountCandidate) {
       state.accountCandidate = detected.key;
       state.accountCandidateSince = now;
-      setTimeout(() => Studio.queue("identity.navigation"), RUNTIME_LIMITS.identityNavigation.tickDelayMs);
+      setTimeout(
+        () => Studio.queue("identity.navigation"),
+        RUNTIME_LIMITS.identityNavigation.tickDelayMs,
+      );
     }
     // A numeric ID is stable even while X is updating its desktop/mobile menu.
     // Fallback handles require a short stable interval to avoid stale-account reads.

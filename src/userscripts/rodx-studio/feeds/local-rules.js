@@ -15,7 +15,11 @@ export function parseLocalDirectives(source) {
     .replace(/\s+/g, " ")
     .trim();
   return {
-    native: native || (local.some((x) => x.kind === "links" || x.kind === "linksre") ? "filter:links" : ""),
+    native:
+      native ||
+      (local.some((x) => x.kind === "links" || x.kind === "linksre")
+        ? "filter:links"
+        : ""),
     local,
   };
 }
@@ -27,8 +31,8 @@ export function escapeRegex(text) {
 export function compileLocalRule(rule) {
   const raw = rule.pattern;
   if (raw.length > 180) {
-throw new Error("Padrão local muito longo (máximo: 180 caracteres).");
-}
+    throw new Error("Padrão local muito longo (máximo: 180 caracteres).");
+  }
   let re;
   if (rule.kind === "links") {
     // Glob: * stays inside URL path, ** crosses slash boundaries.
@@ -39,26 +43,25 @@ throw new Error("Padrão local muito longo (máximo: 180 caracteres).");
         expression += ".*";
         i++;
       } else if (glob[i] === "*") {
-expression += "[^/]*";
-}
-      else if (glob[i] === "?") {
-expression += ".";
-}
-      else {
-expression += escapeRegex(glob[i]);
-}
+        expression += "[^/]*";
+      } else if (glob[i] === "?") {
+        expression += ".";
+      } else {
+        expression += escapeRegex(glob[i]);
+      }
     }
     re = new RegExp("^(?:https?:\\/\\/)?" + expression + "$", "i");
   } else {
     const m = raw.match(/^\/(.*)\/([i]?)$/s);
     if (!m) {
-throw new Error(`${rule.kind}: use /expressão/i`);
-}
+      throw new Error(`${rule.kind}: use /expressão/i`);
+    }
     const pattern = m[1];
-    if (/\\[1-9]|\(\?[:=!<]|\([^)]*\)[+*{]/.test(pattern))
-      {
-throw new Error("Regex avançada/quantificadores aninhados não são aceitos por segurança.");
-}
+    if (/\\[1-9]|\(\?[:=!<]|\([^)]*\)[+*{]/.test(pattern)) {
+      throw new Error(
+        "Regex avançada/quantificadores aninhados não são aceitos por segurança.",
+      );
+    }
     re = new RegExp(pattern, m[2]);
   }
   return {

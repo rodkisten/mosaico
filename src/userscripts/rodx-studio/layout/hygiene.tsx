@@ -2,7 +2,12 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import GrokReplacementSVGIcon from "@/assets/icons/grok-replacement.svg?component";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, COMPOSITE_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import {
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+  COMPOSITE_SELECTORS,
+  RODX_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-layout-hygiene-1.css?inline";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -31,7 +36,8 @@ const EVENT_TYPES = {
 
 const REGEX_PATTERNS = {
   grokText: /\bgrok\b/i,
-  inlineMore: /^(?:show more|read more|mostrar mais|ver mais|ler mais|mostra mais|afficher plus|voir plus)$/i,
+  inlineMore:
+    /^(?:show more|read more|mostrar mais|ver mais|ler mais|mostra mais|afficher plus|voir plus)$/i,
   emptyHref: /^#?$/,
 } as const;
 
@@ -80,7 +86,9 @@ export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
         article
           .querySelector<HTMLAnchorElement>(DOM_SELECTORS.timestamps)
           ?.closest<HTMLAnchorElement>(NATIVE_X_SELECTORS.statusLinks) ||
-        article.querySelector<HTMLAnchorElement>(NATIVE_X_SELECTORS.statusLinks);
+        article.querySelector<HTMLAnchorElement>(
+          NATIVE_X_SELECTORS.statusLinks,
+        );
 
       if (!anchor) {
         showRodxToast(UI_TEXTS.nativeTweetNotFound, "error");
@@ -95,25 +103,35 @@ export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
       button.className = CSS_CLASSES.grokReplacement;
       button.title = UI_TEXTS.openTweetTitle;
       button.setAttribute("aria-label", UI_TEXTS.openTweetTitle);
-      button.addEventListener("click", (event: MouseEvent) => openTweet(article, event));
+      button.addEventListener("click", (event: MouseEvent) =>
+        openTweet(article, event),
+      );
 
       mountView(button, () => <GrokReplacementSVGIcon />);
 
       // Pointerup and touchend must not trigger the article's open handler.
       for (const type of [EVENT_TYPES.pointerUp, EVENT_TYPES.touchEnd]) {
-        button.addEventListener(type, (event: Event) => event.stopPropagation(), {
-          passive: true,
-        });
+        button.addEventListener(
+          type,
+          (event: Event) => event.stopPropagation(),
+          {
+            passive: true,
+          },
+        );
       }
       return button;
     }
 
     function replaceTweetGrok(article: HTMLElement): void {
       const controls = Array.from(
-        article.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.grokActionCandidates()),
+        article.querySelectorAll<HTMLElement>(
+          NATIVE_X_SELECTORS.grokActionCandidates(),
+        ),
       ).filter((el) => !el.closest(COMPOSITE_SELECTORS.tweetTextOrReplacement));
 
-      let replacement = article.querySelector<HTMLElement>(RODX_SELECTORS.grokReplacement);
+      let replacement = article.querySelector<HTMLElement>(
+        RODX_SELECTORS.grokReplacement,
+      );
       if (controls.length) {
         const original = controls[0];
         if (!replacement) {
@@ -129,7 +147,9 @@ export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
         replacement.remove();
       }
 
-      const oldOpen = article.querySelector<HTMLElement>(RODX_SELECTORS.expandResultAction);
+      const oldOpen = article.querySelector<HTMLElement>(
+        RODX_SELECTORS.expandResultAction,
+      );
       if (oldOpen) {
         oldOpen.hidden = Boolean(controls.length);
       }
@@ -145,9 +165,13 @@ export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
         }
         el.classList.add(CSS_CLASSES.nativeGrokHidden);
       }
-      for (const element of root.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.dropdownOptions)) {
+      for (const element of root.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.dropdownOptions,
+      )) {
         if (
-          REGEX_PATTERNS.grokText.test(element.innerText || element.textContent || "") ||
+          REGEX_PATTERNS.grokText.test(
+            element.innerText || element.textContent || "",
+          ) ||
           REGEX_PATTERNS.grokText.test(element.getAttribute("aria-label") || "")
         ) {
           element.classList.add(CSS_CLASSES.nativeGrokHidden);
@@ -156,16 +180,25 @@ export function initializeDeckXInterfaceHygiene(): XInterfaceHygieneController {
     }
 
     function expandInlineMore(root: ParentNode = document): void {
-      for (const control of root.querySelectorAll<HTMLElement>(INLINE_MORE_SELECTORS)) {
+      for (const control of root.querySelectorAll<HTMLElement>(
+        INLINE_MORE_SELECTORS,
+      )) {
         if (expanded.has(control)) {
           continue;
         }
-        if (!REGEX_PATTERNS.inlineMore.test((control.textContent || "").trim())) {
+        if (
+          !REGEX_PATTERNS.inlineMore.test((control.textContent || "").trim())
+        ) {
           continue;
         }
 
-        const link = control.closest<HTMLAnchorElement>(DOM_SELECTORS.linksWithHref);
-        if (link && !REGEX_PATTERNS.emptyHref.test(link.getAttribute("href") || "")) {
+        const link = control.closest<HTMLAnchorElement>(
+          DOM_SELECTORS.linksWithHref,
+        );
+        if (
+          link &&
+          !REGEX_PATTERNS.emptyHref.test(link.getAttribute("href") || "")
+        ) {
           continue;
         }
         if (control.closest(NATIVE_X_SELECTORS.tweetActionMenuItems)) {

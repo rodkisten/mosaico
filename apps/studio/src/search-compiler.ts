@@ -6,7 +6,6 @@ import {
   type Group,
 } from "../../../packages/x-query/src/index.js";
 
-
 function normalize(input: string) {
   return input
     .trim()

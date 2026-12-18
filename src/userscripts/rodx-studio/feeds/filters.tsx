@@ -1,10 +1,22 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import styles, { css as filterCSS } from "@/userscripts/rodx-studio/ui/components.module.css";
+import styles, {
+  css as filterCSS,
+} from "@/userscripts/rodx-studio/ui/components.module.css";
 import { useStudioRuntime } from "@/userscripts/rodx-studio/core/react.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
-import { RODX_SELECTORS, DOM_SELECTORS, NATIVE_X_SELECTORS } from "@/selectors.js";
-import { currentFullQuery, visibleLimit } from "@/userscripts/rodx-studio/feeds/local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import {
+  RODX_SELECTORS,
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+} from "@/selectors.js";
+import {
+  currentFullQuery,
+  visibleLimit,
+} from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import {
+  compileLocalRule,
+  parseLocalDirectives,
+} from "@/userscripts/rodx-studio/feeds/local-rules.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -35,10 +47,14 @@ export function initializeDeckFeedFilters() {
       if (list) {
         return "list:" + list[1];
       }
-      const user = p.match(/^\/([\w]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/);
+      const user = p.match(
+        /^\/([\w]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/,
+      );
       if (
         user &&
-        !/^(search|explore|notifications|messages|settings|i|compose|login|signup|lists)$/i.test(user[1])
+        !/^(search|explore|notifications|messages|settings|i|compose|login|signup|lists)$/i.test(
+          user[1],
+        )
       ) {
         return "profile:" + user[1].toLowerCase();
       }
@@ -50,7 +66,8 @@ export function initializeDeckFeedFilters() {
     function settings() {
       return (
         (location.pathname === "/search" &&
-        new URL(location.href).searchParams.get("q") === Studio.state.listSearch?.query
+        new URL(location.href).searchParams.get("q") ===
+          Studio.state.listSearch?.query
           ? Studio.state.listSearch
           : null) ||
         state.visual.feedFilters?.[scope()] ||
@@ -82,14 +99,19 @@ export function initializeDeckFeedFilters() {
         seen: state.visual.hideSeen ? [...state.seen.keys()].slice(-10000) : [],
       };
       const encoded = JSON.stringify(config);
-      document.documentElement.classList.toggle("rodx-snap-enabled", state.visual.snap === true);
+      document.documentElement.classList.toggle(
+        "rodx-snap-enabled",
+        state.visual.snap === true,
+      );
       if (encoded === lastPublished) {
         return;
       }
       lastPublished = encoded;
       document.documentElement.setAttribute("data-rodx-feed-config", encoded);
       try {
-        const saved = JSON.parse(sessionStorage.getItem("rodx:feed:routes") || "{}");
+        const saved = JSON.parse(
+          sessionStorage.getItem("rodx:feed:routes") || "{}",
+        );
         saved[location.pathname] = config;
         const keys = Object.keys(saved);
         for (const key of keys.slice(0, Math.max(0, keys.length - 100))) {
@@ -97,14 +119,21 @@ export function initializeDeckFeedFilters() {
         }
         sessionStorage.setItem("rodx:feed:routes", JSON.stringify(saved));
       } catch (_) {}
-      document.documentElement.classList.toggle("rodx-snap-enabled", state.visual.snap === true);
+      document.documentElement.classList.toggle(
+        "rodx-snap-enabled",
+        state.visual.snap === true,
+      );
     }
     function local() {
       // Restore any stale cosmetic flags. Do not resize virtualized tweet cells.
       document
         .querySelectorAll<HTMLElement>(RODX_SELECTORS.filteredFeedElements)
         .forEach((el) =>
-          el.classList.remove("rodx-feed-filtered", "rodx-feed-filtered-cell", "rodx-who-to-follow"),
+          el.classList.remove(
+            "rodx-feed-filtered",
+            "rodx-feed-filtered-cell",
+            "rodx-who-to-follow",
+          ),
         );
     }
     function render() {
@@ -117,7 +146,11 @@ export function initializeDeckFeedFilters() {
             all: "Todos",
           }[config.media] || "Imagens e vídeos";
       mountView(shadow, () => (
-        <FeedFilterButton summary={summary} reposts={config.reposts !== false} snap={state.visual.snap} />
+        <FeedFilterButton
+          summary={summary}
+          reposts={config.reposts !== false}
+          snap={state.visual.snap}
+        />
       ));
     }
     async function change(event) {
@@ -146,15 +179,26 @@ export function initializeDeckFeedFilters() {
           const list = Studio.services.lists;
           Object.assign(list.settings, {
             hideReposts: !config.reposts,
-            media: config.media === "video" ? "videos" : config.media === "image" ? "images" : "all",
+            media:
+              config.media === "video"
+                ? "videos"
+                : config.media === "image"
+                  ? "images"
+                  : "all",
           });
           list.presets[id] = {
             ...list.presets[id],
             hideReposts: !config.reposts,
             media: list.settings.media,
           };
-          localStorage.setItem("xls-v1:list-presets", JSON.stringify(list.presets));
-          localStorage.setItem("xls-v1:settings", JSON.stringify(list.settings));
+          localStorage.setItem(
+            "xls-v1:list-presets",
+            JSON.stringify(list.presets),
+          );
+          localStorage.setItem(
+            "xls-v1:settings",
+            JSON.stringify(list.settings),
+          );
         }
       }
       publish();
@@ -197,7 +241,10 @@ export function initializeDeckFeedFilters() {
       });
       shadow.addEventListener(
         "change",
-        (e) => void change(e).catch((error) => showRodxToast(error.message, "error")),
+        (e) =>
+          void change(e).catch((error) =>
+            showRodxToast(error.message, "error"),
+          ),
       );
       shadow.addEventListener("click", (e) => {
         if (e.target.closest(RODX_SELECTORS.feedRefreshControls)) {
@@ -230,7 +277,11 @@ export function initializeDeckFeedFilters() {
   return controller;
 }
 
-export function FeedFilterButton(props: { summary: string; reposts: boolean; snap: boolean }) {
+export function FeedFilterButton(props: {
+  summary: string;
+  reposts: boolean;
+  snap: boolean;
+}) {
   const Studio = useStudioRuntime();
   return (
     <>

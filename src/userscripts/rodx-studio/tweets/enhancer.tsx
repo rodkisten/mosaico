@@ -2,10 +2,21 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import BookmarkSVGIcon from "@/assets/icons/bookmark.svg?component";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, RODX_SELECTORS, COMPOSITE_SELECTORS } from "@/selectors.js";
+import {
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+  RODX_SELECTORS,
+  COMPOSITE_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-tweets-enhancer-1.css?inline";
-import { currentFullQuery, nativeSearch } from "@/userscripts/rodx-studio/feeds/local-limits.js";
-import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import {
+  currentFullQuery,
+  nativeSearch,
+} from "@/userscripts/rodx-studio/feeds/local-limits.js";
+import {
+  compileLocalRule,
+  parseLocalDirectives,
+} from "@/userscripts/rodx-studio/feeds/local-rules.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
@@ -69,7 +80,8 @@ const REGEX_PATTERNS = {
   positiveHashtag: /(?<![\w#-])#[\p{L}\p{M}\p{N}_]+/gu,
   negativeHashtag: /-#[\p{L}\p{M}\p{N}_]+/gu,
   hashtagOnly: /^(?:\s*#[\\p{L}\\p{M}\\p{N}_]+[\s,;]*)+$/u,
-  hashtagMulti: /(?:#[\\p{L}\\p{M}\\p{N}_]+[\s,;]+){1,}#[\\p{L}\\p{M}\\p{N}_]+/u,
+  hashtagMulti:
+    /(?:#[\\p{L}\\p{M}\\p{N}_]+[\s,;]+){1,}#[\\p{L}\\p{M}\\p{N}_]+/u,
   bookmarkMenuMatch:
     /^(?:bookmark|save to bookmarks|salvar nos itens salvos|adicionar aos itens salvos|remove bookmark|remover dos itens salvos|remover marcador)/i,
   bookmarkTestIdMatch: /^(?:bookmark|removeBookmark)$/,
@@ -107,7 +119,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
         article
           .querySelector<HTMLAnchorElement>(DOM_SELECTORS.timestamps)
           ?.closest(NATIVE_X_SELECTORS.statusLinks) ||
-        article.querySelector<HTMLAnchorElement>(NATIVE_X_SELECTORS.statusLinks);
+        article.querySelector<HTMLAnchorElement>(
+          NATIVE_X_SELECTORS.statusLinks,
+        );
       return link?.getAttribute("href")?.match(REGEX_PATTERNS.uid)?.[1] || "";
     }
 
@@ -157,7 +171,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
     }
 
     function nativeQueryInput(): HTMLInputElement | null {
-      return document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nestedNativeSearchInput);
+      return document.querySelector<HTMLInputElement>(
+        NATIVE_X_SELECTORS.nestedNativeSearchInput,
+      );
     }
 
     function nativeQueryText(): string {
@@ -168,14 +184,23 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
     function queryHashtags(): { positive: Set<string>; negative: Set<string> } {
       const source = nativeQueryText();
       return {
-        positive: new Set((source.match(REGEX_PATTERNS.positiveHashtag) || []).map(normalizedTag)),
+        positive: new Set(
+          (source.match(REGEX_PATTERNS.positiveHashtag) || []).map(
+            normalizedTag,
+          ),
+        ),
         negative: new Set(
-          (source.match(REGEX_PATTERNS.negativeHashtag) || []).map((v) => normalizedTag(v.slice(1))),
+          (source.match(REGEX_PATTERNS.negativeHashtag) || []).map((v) =>
+            normalizedTag(v.slice(1)),
+          ),
         ),
       };
     }
 
-    function appendToNativeSearch(tag: string, mode: "add" | "exclude" = "add"): boolean {
+    function appendToNativeSearch(
+      tag: string,
+      mode: "add" | "exclude" = "add",
+    ): boolean {
       Studio.services.nativeQueryTags?.modify(tag, mode);
       return true;
     }
@@ -186,9 +211,15 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
 
     function findActions(article: HTMLElement): HTMLElement | null {
       const reply = article.querySelector(COMPOSITE_SELECTORS.replyButton);
-      const retweet = article.querySelector(NATIVE_X_SELECTORS.retweetToggleButtons);
+      const retweet = article.querySelector(
+        NATIVE_X_SELECTORS.retweetToggleButtons,
+      );
       const share = article.querySelector(NATIVE_X_SELECTORS.shareButton);
-      return (reply || retweet || share)?.closest<HTMLElement>(DOM_SELECTORS.actionGroups) || null;
+      return (
+        (reply || retweet || share)?.closest<HTMLElement>(
+          DOM_SELECTORS.actionGroups,
+        ) || null
+      );
     }
 
     function collectHashtags(article: HTMLElement): HashtagInfo[] {
@@ -198,8 +229,12 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       }
       const found = new Map<string, HashtagInfo>();
 
-      for (const anchor of text.querySelectorAll(NATIVE_X_SELECTORS.encodedHashtagLinks)) {
-        const t = (anchor.textContent || "").trim().match(/#[\p{L}\p{N}_]+/u)?.[0];
+      for (const anchor of text.querySelectorAll(
+        NATIVE_X_SELECTORS.encodedHashtagLinks,
+      )) {
+        const t = (anchor.textContent || "")
+          .trim()
+          .match(/#[\p{L}\p{N}_]+/u)?.[0];
         if (t && !found.has(normalizedTag(t))) {
           found.set(normalizedTag(t), {
             tag: t,
@@ -221,14 +256,18 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
     }
 
     function removeOldInlineButtons(article: HTMLElement): void {
-      for (const old of article.querySelectorAll(RODX_SELECTORS.externalTagAddButtons)) {
+      for (const old of article.querySelectorAll(
+        RODX_SELECTORS.externalTagAddButtons,
+      )) {
         old.remove();
       }
     }
 
     function refreshAllHashtagStates(): void {
       const { positive, negative } = queryHashtags();
-      for (const item of document.querySelectorAll<HTMLElement>(RODX_SELECTORS.hashtagItems)) {
+      for (const item of document.querySelectorAll<HTMLElement>(
+        RODX_SELECTORS.hashtagItems,
+      )) {
         const tagAttr = item.dataset.tag;
         if (!tagAttr) {
           continue;
@@ -239,29 +278,44 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
 
         item.dataset.selected = yes ? "1" : "0";
         item.dataset.excluded = no ? "1" : "0";
-        item.dataset.color = state.visual.colorfulTags && !yes && !no ? "1" : "0";
+        item.dataset.color =
+          state.visual.colorfulTags && !yes && !no ? "1" : "0";
 
-        const add = item.querySelector<HTMLElement>(RODX_SELECTORS.tagAddButton);
+        const add = item.querySelector<HTMLElement>(
+          RODX_SELECTORS.tagAddButton,
+        );
         if (add) {
           add.hidden = yes;
         }
 
-        const remove = item.querySelector<HTMLElement>(RODX_SELECTORS.tagExcludeButton);
+        const remove = item.querySelector<HTMLElement>(
+          RODX_SELECTORS.tagExcludeButton,
+        );
         if (remove) {
           remove.hidden = no;
         }
       }
     }
 
-    function suppressNativeHashtagList(article: HTMLElement, tags: HashtagInfo[]): void {
-      const text = article.querySelector<HTMLElement>(NATIVE_X_SELECTORS.nativeTweetText);
+    function suppressNativeHashtagList(
+      article: HTMLElement,
+      tags: HashtagInfo[],
+    ): void {
+      const text = article.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.nativeTweetText,
+      );
       if (!text) {
         return;
       }
 
       text.classList.remove(CSS_CLASSES.nativeOnlyTags);
-      for (const node of text.querySelectorAll(RODX_SELECTORS.nativeTagArtifacts)) {
-        node.classList.remove(CSS_CLASSES.nativeTagTail, CSS_CLASSES.nativeTagSource);
+      for (const node of text.querySelectorAll(
+        RODX_SELECTORS.nativeTagArtifacts,
+      )) {
+        node.classList.remove(
+          CSS_CLASSES.nativeTagTail,
+          CSS_CLASSES.nativeTagSource,
+        );
       }
       if (tags.length < 2) {
         return;
@@ -302,7 +356,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       }
 
       const lines = (text.innerText || text.textContent || "").split(/\n+/);
-      const listLines = lines.filter((line) => onlyTags.test(line.trim()) && multi.test(line.trim()));
+      const listLines = lines.filter(
+        (line) => onlyTags.test(line.trim()) && multi.test(line.trim()),
+      );
       if (!listLines.length) {
         return;
       }
@@ -313,7 +369,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           .map((tag) => tag.normalize("NFKC").toLocaleLowerCase()),
       );
 
-      for (const anchor of text.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.hashtagLinks)) {
+      for (const anchor of text.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.hashtagLinks,
+      )) {
         if (anchor.closest(RODX_SELECTORS.nativeTagSource)) {
           continue;
         }
@@ -324,22 +382,36 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
         }
 
         const parentText = (anchor.parentElement?.textContent || "").trim();
-        if (parentText && !onlyTags.test(parentText) && /[\p{L}\p{N}]/u.test(parentText.replace(tag, ""))) {
+        if (
+          parentText &&
+          !onlyTags.test(parentText) &&
+          /[\p{L}\p{N}]/u.test(parentText.replace(tag, ""))
+        ) {
           continue;
         }
         anchor.classList.add(CSS_CLASSES.nativeTagSource);
       }
 
-      const breaks = Array.from(text.querySelectorAll<HTMLElement>(DOM_SELECTORS.lineBreaks));
-      for (const source of text.querySelectorAll<HTMLElement>(RODX_SELECTORS.nativeTagSource)) {
+      const breaks = Array.from(
+        text.querySelectorAll<HTMLElement>(DOM_SELECTORS.lineBreaks),
+      );
+      for (const source of text.querySelectorAll<HTMLElement>(
+        RODX_SELECTORS.nativeTagSource,
+      )) {
         let previous: ChildNode | null = source.previousSibling;
         let steps = 0;
         while (previous && steps++ < 5) {
-          if (previous.nodeType === Node.TEXT_NODE && !(previous.textContent || "").trim()) {
+          if (
+            previous.nodeType === Node.TEXT_NODE &&
+            !(previous.textContent || "").trim()
+          ) {
             previous = previous.previousSibling;
             continue;
           }
-          if (previous.nodeType === Node.ELEMENT_NODE && (previous as HTMLElement).tagName === "BR") {
+          if (
+            previous.nodeType === Node.ELEMENT_NODE &&
+            (previous as HTMLElement).tagName === "BR"
+          ) {
             (previous as HTMLElement).classList.add(CSS_CLASSES.nativeTagTail);
             previous = previous.previousSibling;
             continue;
@@ -359,7 +431,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
     function addHashtagBtns(article: HTMLElement): void {
       removeOldInlineButtons(article);
       const tags = collectHashtags(article);
-      let tray = article.querySelector<HTMLDivElement>(RODX_SELECTORS.scopedHashtagContainer);
+      let tray = article.querySelector<HTMLDivElement>(
+        RODX_SELECTORS.scopedHashtagContainer,
+      );
       if (!tags.length) {
         tray?.remove();
         return;
@@ -373,7 +447,10 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       }
 
       if (actions?.parentElement) {
-        if (tray.parentElement !== actions.parentElement || tray.nextElementSibling !== actions) {
+        if (
+          tray.parentElement !== actions.parentElement ||
+          tray.nextElementSibling !== actions
+        ) {
           actions.before(tray);
         }
       } else if (!tray.isConnected) {
@@ -393,8 +470,18 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           link.textContent = tag;
           item.append(link);
           for (const [mode, symbol, className, title] of [
-            ["include", "+", CSS_CLASSES.tagAdd, `Adicionar ${tag} à pesquisa nativa`],
-            ["exclude", "−", CSS_CLASSES.tagExclude, `Excluir ${tag} da pesquisa`],
+            [
+              "include",
+              "+",
+              CSS_CLASSES.tagAdd,
+              `Adicionar ${tag} à pesquisa nativa`,
+            ],
+            [
+              "exclude",
+              "−",
+              CSS_CLASSES.tagExclude,
+              `Excluir ${tag} da pesquisa`,
+            ],
           ] as const) {
             const button = document.createElement("button");
             button.type = "button";
@@ -421,7 +508,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       if (state.visual.translateForeignTags) {
         Studio.services.foreignTags?.scan(tray);
       } else {
-        for (const item of tray.querySelectorAll<HTMLElement>(RODX_SELECTORS.hashtagItems)) {
+        for (const item of tray.querySelectorAll<HTMLElement>(
+          RODX_SELECTORS.hashtagItems,
+        )) {
           item.hidden = false;
           item.querySelector(RODX_SELECTORS.tagTranslation)?.remove();
         }
@@ -436,10 +525,16 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       if (!group) {
         return;
       }
-      const native = group.querySelector<HTMLElement>(NATIVE_X_SELECTORS.bookmarkToggleButtons);
+      const native = group.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.bookmarkToggleButtons,
+      );
       const visibleNative =
-        native && native.getClientRects().length && getComputedStyle(native).display !== "none";
-      const existing = group.querySelector<HTMLElement>(RODX_SELECTORS.bookmarkButton);
+        native &&
+        native.getClientRects().length &&
+        getComputedStyle(native).display !== "none";
+      const existing = group.querySelector<HTMLElement>(
+        RODX_SELECTORS.bookmarkButton,
+      );
 
       if (visibleNative) {
         existing?.remove();
@@ -459,7 +554,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
         event.stopPropagation();
         const menuButton =
           article.querySelector<HTMLElement>(NATIVE_X_SELECTORS.tweetCaret) ||
-          article.querySelector<HTMLElement>(DOM_SELECTORS.localizedMoreButtons);
+          article.querySelector<HTMLElement>(
+            DOM_SELECTORS.localizedMoreButtons,
+          );
 
         if (!menuButton) {
           btn.title = UI_TEXTS.bookmarkMenuError;
@@ -482,12 +579,22 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
             return;
           }
           const options = Array.from(
-            document.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.bookmarkMenuItems),
-          ).filter((el) => !article.contains(el) && el.getClientRects().length > 0);
+            document.querySelectorAll<HTMLElement>(
+              NATIVE_X_SELECTORS.bookmarkMenuItems,
+            ),
+          ).filter(
+            (el) => !article.contains(el) && el.getClientRects().length > 0,
+          );
 
           const target =
-            options.find((el) => REGEX_PATTERNS.bookmarkMenuMatch.test((el.textContent || "").trim())) ||
-            options.find((el) => REGEX_PATTERNS.bookmarkTestIdMatch.test(el.dataset.testid || ""));
+            options.find((el) =>
+              REGEX_PATTERNS.bookmarkMenuMatch.test(
+                (el.textContent || "").trim(),
+              ),
+            ) ||
+            options.find((el) =>
+              REGEX_PATTERNS.bookmarkTestIdMatch.test(el.dataset.testid || ""),
+            );
 
           if (!target) {
             return;
@@ -502,14 +609,19 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           childList: true,
           subtree: true,
         });
-        timeout = setTimeout(finish, RUNTIME_LIMITS.tweetsEnhancer.finishDelayMs);
+        timeout = setTimeout(
+          finish,
+          RUNTIME_LIMITS.tweetsEnhancer.finishDelayMs,
+        );
         menuButton.click();
         setTimeout(choose, 0);
       });
 
       mountView(btn, () => <BookmarkSVGIcon />);
 
-      const share = group.querySelector<HTMLElement>(NATIVE_X_SELECTORS.shareButton);
+      const share = group.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.shareButton,
+      );
       if (share?.parentElement?.parentElement === group) {
         share.parentElement.before(btn);
       } else {
@@ -526,15 +638,23 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       if (state.readObserver || document.visibilityState !== "visible") {
         return;
       }
-      const getHeight = (): number => window.innerHeight || document.documentElement.clientHeight;
+      const getHeight = (): number =>
+        window.innerHeight || document.documentElement.clientHeight;
 
       function fullyOutside(rect: DOMRectReadOnly): boolean {
         const viewportHeight = getHeight();
         return rect.bottom <= 0 || rect.top >= viewportHeight;
       }
 
-      function sufficientlyVisible(rect: DOMRectReadOnly, visiblePixels: number, ratio: number): boolean {
-        return ratio >= state.visual.viewedThreshold || (rect.height > 440 && visiblePixels >= 220);
+      function sufficientlyVisible(
+        rect: DOMRectReadOnly,
+        visiblePixels: number,
+        ratio: number,
+      ): boolean {
+        return (
+          ratio >= state.visual.viewedThreshold ||
+          (rect.height > 440 && visiblePixels >= 220)
+        );
       }
 
       function pause(article: HTMLElement, progress: ReadProgress): void {
@@ -547,7 +667,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       }
 
       function valid(progress: ReadProgress, article: HTMLElement): boolean {
-        const timelineCell = article.closest<HTMLElement>(NATIVE_X_SELECTORS.timelineCells);
+        const timelineCell = article.closest<HTMLElement>(
+          NATIVE_X_SELECTORS.timelineCells,
+        );
         return (
           progress.account === state.account &&
           progress.id === postId(article) &&
@@ -567,8 +689,14 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
               continue;
             }
 
-            let progress = state.readProgress.get(article) as ReadProgress | undefined;
-            if (!progress || progress.id !== id || progress.account !== state.account) {
+            let progress = state.readProgress.get(article) as
+              | ReadProgress
+              | undefined;
+            if (
+              !progress ||
+              progress.id !== id ||
+              progress.account !== state.account
+            ) {
               if (progress) {
                 pause(article, progress);
               }
@@ -602,7 +730,11 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
             }
             if (
               !entry.isIntersecting ||
-              !sufficientlyVisible(rect, entry.intersectionRect.height, entry.intersectionRatio)
+              !sufficientlyVisible(
+                rect,
+                entry.intersectionRect.height,
+                entry.intersectionRatio,
+              )
             ) {
               pause(article, progress);
               continue;
@@ -624,9 +756,12 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
               const nowRect = article.getBoundingClientRect();
               const intersectionHeight = Math.max(
                 0,
-                Math.min(nowRect.bottom, getHeight()) - Math.max(0, nowRect.top),
+                Math.min(nowRect.bottom, getHeight()) -
+                  Math.max(0, nowRect.top),
               );
-              const ratio = nowRect.height ? intersectionHeight / nowRect.height : 0;
+              const ratio = nowRect.height
+                ? intersectionHeight / nowRect.height
+                : 0;
               if (!sufficientlyVisible(nowRect, intersectionHeight, ratio)) {
                 progress!.started = 0;
                 return;
@@ -638,7 +773,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           }
         },
         {
-          threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.65, 0.75, 0.9, 1],
+          threshold: [
+            0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.65, 0.75, 0.9, 1,
+          ],
         },
       );
 
@@ -653,9 +790,11 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           state.readObserver?.disconnect();
           state.readObserver = null;
           state.readProgress = new WeakMap<HTMLElement, ReadProgress>();
-          document.querySelectorAll<HTMLElement>(RODX_SELECTORS.observedElements).forEach((article) => {
-            delete article.dataset.rodxObserved;
-          });
+          document
+            .querySelectorAll<HTMLElement>(RODX_SELECTORS.observedElements)
+            .forEach((article) => {
+              delete article.dataset.rodxObserved;
+            });
         });
       }
     }
@@ -667,16 +806,30 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
 
       document.body?.classList.toggle(
         "rodx-search-page",
-        Boolean(current && [SORT_MODES.live, SORT_MODES.top].includes(current.sort as any)),
+        Boolean(
+          current &&
+          [SORT_MODES.live, SORT_MODES.top].includes(current.sort as any),
+        ),
       );
 
-      if (!current || ![SORT_MODES.live, SORT_MODES.top].includes(current.sort as any)) {
+      if (
+        !current ||
+        ![SORT_MODES.live, SORT_MODES.top].includes(current.sort as any)
+      ) {
         for (const article of Studio.dom.nodes(XDOM.tweet)) {
           if (!(article instanceof HTMLElement)) {
             continue;
           }
-          article.style.setProperty("--rodx-font", state.visual.font + "px", "important");
-          article.style.setProperty("--rodx-dense", String(state.visual.density), "important");
+          article.style.setProperty(
+            "--rodx-font",
+            state.visual.font + "px",
+            "important",
+          );
+          article.style.setProperty(
+            "--rodx-dense",
+            String(state.visual.density),
+            "important",
+          );
           article.dataset.rodxTight = state.visual.density < 0.9 ? "1" : "0";
           addHashtagBtns(article);
           ensureBookmark(article);
@@ -687,28 +840,45 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
       ensureStyle();
       setupReader();
       const local = currentRules();
-      const main = document.querySelector<HTMLElement>(NATIVE_X_SELECTORS.primaryColumn);
+      const main = document.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.primaryColumn,
+      );
       if (!main) {
         return;
       }
 
-      const matches = main.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.nativeTweets);
+      const matches = main.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.nativeTweets,
+      );
       for (const article of matches) {
         const id = postId(article);
         if (!id) {
           continue;
         }
-        const cell = article.closest<HTMLElement>(NATIVE_X_SELECTORS.timelineCells) || article;
+        const cell =
+          article.closest<HTMLElement>(NATIVE_X_SELECTORS.timelineCells) ||
+          article;
 
-        if (cell.dataset.rodxUnmatched === "1" || cell.dataset.rodxLimited === "1") {
+        if (
+          cell.dataset.rodxUnmatched === "1" ||
+          cell.dataset.rodxLimited === "1"
+        ) {
           cell.style.removeProperty("display");
         }
 
         delete cell.dataset.rodxUnmatched;
         delete cell.dataset.rodxLimited;
 
-        article.style.setProperty("--rodx-font", state.visual.font + "px", "important");
-        article.style.setProperty("--rodx-dense", String(state.visual.density), "important");
+        article.style.setProperty(
+          "--rodx-font",
+          state.visual.font + "px",
+          "important",
+        );
+        article.style.setProperty(
+          "--rodx-dense",
+          String(state.visual.density),
+          "important",
+        );
         article.dataset.rodxTight = state.visual.density < 0.9 ? "1" : "0";
 
         setSeen(article, id);
@@ -732,7 +902,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
               article
                 .querySelector<HTMLElement>(DOM_SELECTORS.timestamps)
                 ?.closest<HTMLElement>(NATIVE_X_SELECTORS.statusLinks) ||
-              article.querySelector<HTMLElement>(NATIVE_X_SELECTORS.statusLinks);
+              article.querySelector<HTMLElement>(
+                NATIVE_X_SELECTORS.statusLinks,
+              );
 
             if (!anchor) {
               showRodxToast(UI_TEXTS.toastAnchorError, "error");
@@ -771,7 +943,9 @@ export function initializeDeckResultEnhancer(): ResultEnhancerController {
           targetActions.append(actions);
         }
 
-        const exp = actions.querySelector<HTMLElement>(RODX_SELECTORS.expandAction);
+        const exp = actions.querySelector<HTMLElement>(
+          RODX_SELECTORS.expandAction,
+        );
         if (exp) {
           exp.textContent = UI_TEXTS.expandSymbol;
           exp.title = UI_TEXTS.expandTitle;

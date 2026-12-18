@@ -1,22 +1,42 @@
-import { compileLocalRule, parseLocalDirectives } from "@/userscripts/rodx-studio/feeds/local-rules.js";
-import { compactBlockTree, signature } from "@/userscripts/rodx-studio/search/block-editing.js";
-import { compileBlockTerm, compileBlockTree, copyFields, emptyBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
+import {
+  compileLocalRule,
+  parseLocalDirectives,
+} from "@/userscripts/rodx-studio/feeds/local-rules.js";
+import {
+  compactBlockTree,
+  signature,
+} from "@/userscripts/rodx-studio/search/block-editing.js";
+import {
+  compileBlockTerm,
+  compileBlockTree,
+  copyFields,
+  emptyBlockTree,
+} from "@/userscripts/rodx-studio/search/blocks.js";
 import { diagnosticSpans } from "@/userscripts/rodx-studio/search/highlight.tsx";
-import { QueryEngine, compileQuery } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import {
+  QueryEngine,
+  compileQuery,
+} from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { parseQueryBlocks } from "@/userscripts/rodx-studio/search/query-parser.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
 export function canonicalizeQuery(source) {
   const raw = String(source || "").trim();
   if (!raw) {
-throw new Error("Informe uma query para salvar.");
-}
-  const diagnostic = diagnosticSpans(raw).find((item) => item.severity === "error");
+    throw new Error("Informe uma query para salvar.");
+  }
+  const diagnostic = diagnosticSpans(raw).find(
+    (item) => item.severity === "error",
+  );
   if (diagnostic) {
-throw new Error(`${diagnostic.message}. ${diagnostic.suggestion || ""}`.trim());
-}
+    throw new Error(
+      `${diagnostic.message}. ${diagnostic.suggestion || ""}`.trim(),
+    );
+  }
   const parts = parseLocalDirectives(raw);
-  const blocks = parts.native ? parseQueryBlocks(parts.native) : emptyBlockTree();
+  const blocks = parts.native
+    ? parseQueryBlocks(parts.native)
+    : emptyBlockTree();
   const removed = compactBlockTree(blocks);
   const checked = analyzeDraft({
     fields: copyFields(),
@@ -24,17 +44,19 @@ throw new Error(`${diagnostic.message}. ${diagnostic.suggestion || ""}`.trim());
   });
   const fatal = checked.find((issue) => issue.level === "error");
   if (fatal) {
-throw new Error(fatal.message);
-}
+    throw new Error(fatal.message);
+  }
   // Preserve local operators, validated separately from native X operators.
   for (const rule of parts.local) {
-compileLocalRule(rule);
-}
+    compileLocalRule(rule);
+  }
   const local = parts.local.map((rule) => `${rule.kind}:${rule.pattern}`);
-  const query = QueryEngine.normalized([compileBlockTree(blocks), ...local].filter(Boolean).join(" "));
+  const query = QueryEngine.normalized(
+    [compileBlockTree(blocks), ...local].filter(Boolean).join(" "),
+  );
   if (!query) {
-throw new Error("A query ficou vazia após normalização.");
-}
+    throw new Error("A query ficou vazia após normalização.");
+  }
   return {
     query,
     blocks,
@@ -45,8 +67,8 @@ throw new Error("A query ficou vazia após normalização.");
 export function synchronizeDraftForSave() {
   const state = getDeckState();
   if (!state.draft) {
-throw new Error("Nenhuma pesquisa em edição.");
-}
+    throw new Error("Nenhuma pesquisa em edição.");
+  }
   // Users expect Save to parse the latest text they typed, without needing
   // to press a separate Apply button in the query lab.
   const text = state.rawDirty
@@ -77,8 +99,8 @@ export function analyzeDraft(draft) {
   const scan = (node) => {
     if (node.kind === "term") {
       if (!String(node.value || "").trim()) {
-return;
-}
+        return;
+      }
       try {
         compileBlockTerm(node);
       } catch (e) {
@@ -90,40 +112,41 @@ return;
     for (const child of node.children) {
       scan(child);
       if (child.kind === "term" && !String(child.value || "").trim()) {
-continue;
-}
+        continue;
+      }
       const key = signature(child);
-      if (map.has(key))
-        {
-flag("error", "duplicate", `Bloco duplicado: ${key.slice(0, 75)}. Use Corrigir duplicatas.`, [
-          child.id,
-          map.get(key),
-        ]);
-}
-      else {
-map.set(key, child.id);
-}
+      if (map.has(key)) {
+        flag(
+          "error",
+          "duplicate",
+          `Bloco duplicado: ${key.slice(0, 75)}. Use Corrigir duplicatas.`,
+          [child.id, map.get(key)],
+        );
+      } else {
+        map.set(key, child.id);
+      }
     }
     if (node.op !== "AND") {
-return;
-}
+      return;
+    }
     // Only direct mandatory terms of an AND group can be contradictory;
     // a child OR group represents alternatives and cannot be flattened.
-    const terms = node.children.filter((c) => c.kind === "term" && c.value.trim());
+    const terms = node.children.filter(
+      (c) => c.kind === "term" && c.value.trim(),
+    );
     const positive = new Map(),
       negative = new Map();
     for (const term of terms) {
       const key = `${term.type}:${term.value.replace(/^#/, "").toLocaleLowerCase()}`;
       const same = term.not ? positive.get(key) : negative.get(key);
-      if (same)
-        {
-flag(
+      if (same) {
+        flag(
           "error",
           "contradiction",
           `Conflito: ${term.value} está sendo exigido e excluído ao mesmo tempo.`,
           [same, term.id],
         );
-}
+      }
       (term.not ? negative : positive).set(key, term.id);
     }
     const media = terms.filter((c) => c.type === "media" && !c.not);
@@ -153,15 +176,19 @@ flag(
       return;
     }
     if (node.not || node.op !== "AND") {
-return;
-}
+      return;
+    }
     node.children.forEach(walk);
   };
   walk(draft.blocks);
   const fieldMedia = draft.fields.media;
   if (fieldMedia !== "any") {
     const mismatched = mandatory.filter(
-      (t) => t.type === "media" && !t.not && t.value !== "media" && t.value !== fieldMedia,
+      (t) =>
+        t.type === "media" &&
+        !t.not &&
+        t.value !== "media" &&
+        t.value !== fieldMedia,
     );
     if (mismatched.length && fieldMedia !== "media") {
       flag(

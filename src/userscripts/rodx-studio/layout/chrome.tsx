@@ -2,7 +2,11 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+  RODX_SELECTORS,
+} from "@/selectors.js";
 import { NATIVE_X_SELECTORS as XDOM } from "@/selectors.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 
@@ -18,10 +22,16 @@ function studioContextLabel(Studio): string {
   const listId = path.match(/\/(?:[\w]{1,15}\/)?lists\/(\d+)/)?.[1];
   if (listId) {
     const row = Studio.services.lists?.all().find((item) => item.id === listId);
-    return "Lista · " + (row ? Studio.services.lists.displayName(row) : "lista " + listId);
+    return (
+      "Lista · " +
+      (row ? Studio.services.lists.displayName(row) : "lista " + listId)
+    );
   }
-  const user = path.match(/^\/([\w]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/)?.[1];
-  return user && !/^(home|explore|notifications|messages|settings|bookmarks|i)$/.test(user)
+  const user = path.match(
+    /^\/([\w]{1,15})(?:\/(?:media|with_replies|highlights|articles))?\/?$/,
+  )?.[1];
+  return user &&
+    !/^(home|explore|notifications|messages|settings|bookmarks|i)$/.test(user)
     ? "Perfil · @" + user
     : "";
 }
@@ -99,7 +109,10 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
         return;
       }
       hidden = value;
-      document.documentElement.classList.toggle(CSS_CLASSES.chromeHidden, value);
+      document.documentElement.classList.toggle(
+        CSS_CLASSES.chromeHidden,
+        value,
+      );
     }
 
     function discover(): void {
@@ -110,7 +123,9 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
         return;
       }
 
-      for (const seed of main.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.stickyChromeCandidates)) {
+      for (const seed of main.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.stickyChromeCandidates,
+      )) {
         if (seed.closest(DOM_SELECTORS.articles)) {
           continue;
         }
@@ -128,12 +143,16 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
         }
       }
 
-      for (const node of document.querySelectorAll<HTMLElement>(RODX_SELECTORS.studioNavigationRoots)) {
+      for (const node of document.querySelectorAll<HTMLElement>(
+        RODX_SELECTORS.studioNavigationRoots,
+      )) {
         chrome.add(node);
       }
 
       // Mobile X sometimes places its main toolbar outside the primary column.
-      for (const node of document.querySelectorAll<HTMLElement>(DOM_SELECTORS.bannerHeader)) {
+      for (const node of document.querySelectorAll<HTMLElement>(
+        DOM_SELECTORS.bannerHeader,
+      )) {
         const r = node.getBoundingClientRect();
         if (
           innerWidth < CHROME_METRICS.mobileWidthThreshold &&
@@ -174,21 +193,41 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
       const foreground = getComputedStyle(main).color;
       const rgb = foreground.match(/[\d.]+/g) || [];
       const light =
-        Number(rgb[0] || 0) * 0.21 + Number(rgb[1] || 0) * 0.72 + Number(rgb[2] || 0) * 0.07 > 140;
+        Number(rgb[0] || 0) * 0.21 +
+          Number(rgb[1] || 0) * 0.72 +
+          Number(rgb[2] || 0) * 0.07 >
+        140;
       const background =
-        colors.find((c) => c && c !== "transparent" && !/rgba\([^)]*,\s*0\s*\)$/.test(c)) ||
-        (light ? "#000" : "#fff");
+        colors.find(
+          (c) => c && c !== "transparent" && !/rgba\([^)]*,\s*0\s*\)$/.test(c),
+        ) || (light ? "#000" : "#fff");
 
-      document.documentElement.style.setProperty("--rodx-bar-bg", background, "important");
-      document.documentElement.style.setProperty("--rodx-bar-fg", foreground, "important");
+      document.documentElement.style.setProperty(
+        "--rodx-bar-bg",
+        background,
+        "important",
+      );
+      document.documentElement.style.setProperty(
+        "--rodx-bar-fg",
+        foreground,
+        "important",
+      );
     }
 
     function offset(): number {
       let bottom = 0;
       const nodes = Array.from(chrome)
-        .filter((node) => node.isConnected && !(hidden && node.id?.startsWith("rodx-")))
+        .filter(
+          (node) =>
+            node.isConnected && !(hidden && node.id?.startsWith("rodx-")),
+        )
         .map((node) => ({ node, rect: node.getBoundingClientRect() }))
-        .filter(({ rect }) => rect.height > 0 && rect.bottom > 0 && rect.top < CHROME_METRICS.maxOffsetLimit)
+        .filter(
+          ({ rect }) =>
+            rect.height > 0 &&
+            rect.bottom > 0 &&
+            rect.top < CHROME_METRICS.maxOffsetLimit,
+        )
         .sort((a, b) => a.rect.top - b.rect.top);
 
       for (const { rect } of nodes) {
@@ -217,8 +256,13 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
           continue;
         }
         const r = article.getBoundingClientRect();
-        if (r.top <= top + CHROME_METRICS.pinTopBuffer && r.bottom > top + CHROME_METRICS.pinBottomBuffer) {
-          candidate = (article as ParentNode).querySelector<HTMLElement>(RODX_SELECTORS.tweetTopbar);
+        if (
+          r.top <= top + CHROME_METRICS.pinTopBuffer &&
+          r.bottom > top + CHROME_METRICS.pinBottomBuffer
+        ) {
+          candidate = (article as ParentNode).querySelector<HTMLElement>(
+            RODX_SELECTORS.tweetTopbar,
+          );
           if (candidate) {
             break;
           }
@@ -265,12 +309,21 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
       }
 
       const contextLabel = studioContextLabel(Studio);
-      if (portal.dataset.sourceText !== candidate.textContent || active !== candidate) {
-        portal.replaceChildren(...Array.from(candidate.childNodes).map((node) => node.cloneNode(true)));
+      if (
+        portal.dataset.sourceText !== candidate.textContent ||
+        active !== candidate
+      ) {
+        portal.replaceChildren(
+          ...Array.from(candidate.childNodes).map((node) =>
+            node.cloneNode(true),
+          ),
+        );
         portal.dataset.sourceText = candidate.textContent || "";
       }
 
-      let context = portal.querySelector<HTMLElement>(RODX_SELECTORS.tweetContextLabel);
+      let context = portal.querySelector<HTMLElement>(
+        RODX_SELECTORS.tweetContextLabel,
+      );
       if (!context) {
         context = document.createElement("small");
         context.dataset[DATA_ATTRS.rodxContext] = "1";
@@ -306,12 +359,18 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
       candidate.classList.add(CSS_CLASSES.topbarFloatingSource);
       portal.hidden = false;
 
-      const articlesContainer = candidate.closest<HTMLElement>(DOM_SELECTORS.articles);
+      const articlesContainer = candidate.closest<HTMLElement>(
+        DOM_SELECTORS.articles,
+      );
       const rect = articlesContainer
         ? articlesContainer.getBoundingClientRect()
         : { left: 0, width: innerWidth };
 
-      portal.style.setProperty("left", Math.max(0, rect.left) + "px", "important");
+      portal.style.setProperty(
+        "left",
+        Math.max(0, rect.left) + "px",
+        "important",
+      );
       portal.style.setProperty(
         "width",
         Math.min(innerWidth - Math.max(0, rect.left), rect.width) + "px",
@@ -344,7 +403,11 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
       }
 
       const top = offset();
-      document.documentElement.style.setProperty("--rodx-chrome-offset", top + "px", "important");
+      document.documentElement.style.setProperty(
+        "--rodx-chrome-offset",
+        top + "px",
+        "important",
+      );
       pin(top);
     }
 
@@ -403,7 +466,10 @@ export function initializeDeckScrollChrome(): ScrollChromeController {
       () => {
         request();
         clearTimeout(settleTimer);
-        settleTimer = setTimeout(settle, RUNTIME_LIMITS.layoutChrome.settleDelayMs);
+        settleTimer = setTimeout(
+          settle,
+          RUNTIME_LIMITS.layoutChrome.settleDelayMs,
+        );
       },
       {
         passive: true,

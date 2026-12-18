@@ -1,7 +1,7 @@
-import { PREFIX } from '../config/search.js';
-import { parseLocalDirectives } from '../feeds/local-rules.js';
-import { getDeckState } from '../state/deck.js';
-export { QueryEngine, compileQuery } from './compiler-core.js';
+import { PREFIX } from "../config/search.js";
+import { parseLocalDirectives } from "../feeds/local-rules.js";
+import { getDeckState } from "../state/deck.js";
+export { QueryEngine, compileQuery } from "./compiler-core.js";
 
 export function hrefFor(query, sort = "live") {
   const u = new URL("/search", location.origin);

@@ -160,10 +160,13 @@ lists.get("/refresh/:id", authenticate, async (c) => {
 lists.post("/refresh/:id/pages", authenticate, async (c) => {
   const parsed = page.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success)
-    return c.json({
-      error: "INVALID_INPUT",
-      issues: parsed.error.issues.map(({ path, code }) => ({ path, code })),
-    }, 400);
+    return c.json(
+      {
+        error: "INVALID_INPUT",
+        issues: parsed.error.issues.map(({ path, code }) => ({ path, code })),
+      },
+      400,
+    );
   const db = c.env.DB;
   const key = c.req.param("id");
   const v = parsed.data;

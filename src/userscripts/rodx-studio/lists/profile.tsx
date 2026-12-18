@@ -1,7 +1,11 @@
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { NATIVE_X_SELECTORS, DOM_SELECTORS, RODX_SELECTORS } from "@/selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+  RODX_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-lists-profile-1.css?inline";
 import { VERSION } from "@/userscripts/rodx-studio/config/search.js";
 import { studioListIndex } from "@/userscripts/rodx-studio/lists/access.tsx";
@@ -76,7 +80,8 @@ export function initializeDeckProfileLists() {
     function listLink(item) {
       const a = document.createElement("a");
       a.href = studioListIndex(Studio) + "/" + item.id;
-      const record = Studio.services.lists?.all().find((x) => x.id === item.id) || item;
+      const record =
+        Studio.services.lists?.all().find((x) => x.id === item.id) || item;
       const name = Studio.services.lists?.displayName(record) || item.name;
       a.textContent = name;
       a.title = name;
@@ -93,10 +98,15 @@ export function initializeDeckProfileLists() {
         document.querySelector<HTMLElement>(DOM_SELECTORS.mainContent);
       const trigger =
         primary?.querySelector(NATIVE_X_SELECTORS.userActions) ||
-        [...(primary?.querySelectorAll(DOM_SELECTORS.interactiveButtons) || [])].find(
+        [
+          ...(primary?.querySelectorAll(DOM_SELECTORS.interactiveButtons) ||
+            []),
+        ].find(
           (el) =>
             !el.closest(DOM_SELECTORS.articles) &&
-            /^(?:more|mais|más|plus|more options|mais opções)$/i.test(el.getAttribute("aria-label") || ""),
+            /^(?:more|mais|más|plus|more options|mais opções)$/i.test(
+              el.getAttribute("aria-label") || "",
+            ),
         );
       if (!trigger) {
         showRodxToast(
@@ -106,15 +116,18 @@ export function initializeDeckProfileLists() {
         return;
       }
       (trigger as HTMLElement).click();
-      const label = /(?:add.*remove.*lists?|adicionar.*(?:remover|listas)|agregar.*listas|añadir.*listas)/i;
+      const label =
+        /(?:add.*remove.*lists?|adicionar.*(?:remover|listas)|agregar.*listas|añadir.*listas)/i;
       for (let attempt = 0; attempt < 25; attempt++) {
-        await new Promise<any>((resolve) => setTimeout(resolve, RUNTIME_LIMITS.listsProfile.resolveDelayMs));
+        await new Promise<any>((resolve) =>
+          setTimeout(resolve, RUNTIME_LIMITS.listsProfile.resolveDelayMs),
+        );
         if (profile() !== expected) {
           return;
         }
-        const action = [...document.querySelectorAll<HTMLElement>(DOM_SELECTORS.menuItems)].find((el) =>
-          label.test(el.textContent || ""),
-        );
+        const action = [
+          ...document.querySelectorAll<HTMLElement>(DOM_SELECTORS.menuItems),
+        ].find((el) => label.test(el.textContent || ""));
         if (!action) {
           continue;
         }
@@ -122,7 +135,10 @@ export function initializeDeckProfileLists() {
         cache.delete(account + ":" + handle.toLowerCase());
         return;
       }
-      showRodxToast("O X não mostrou a opção de listas neste perfil. Verifique o menu do perfil.", "error");
+      showRodxToast(
+        "O X não mostrou a opção de listas neste perfil. Verifique o menu do perfil.",
+        "error",
+      );
     }
     function showAll() {
       modal?.remove();
@@ -137,13 +153,18 @@ export function initializeDeckProfileLists() {
       body.className = "all-items";
       items.forEach((item) => body.append(listLink(item)));
       if (!items.length) {
-        body.textContent = loading ? "Carregando as listas públicas…" : error || "Nenhuma lista disponível.";
+        body.textContent = loading
+          ? "Carregando as listas públicas…"
+          : error || "Nenhuma lista disponível.";
       }
       const footer = document.createElement("footer");
       const native = document.createElement("a");
       native.href = membershipURL();
       native.textContent = "Ver todas no X";
-      footer.append(button("＋ Adicionar às minhas listas", addToLists), native);
+      footer.append(
+        button("＋ Adicionar às minhas listas", addToLists),
+        native,
+      );
       modal.append(header, body, footer);
       modal.addEventListener("click", (event) => {
         if (event.target === modal) {
@@ -166,9 +187,13 @@ export function initializeDeckProfileLists() {
         row.setAttribute("aria-label", "Listas deste perfil");
         shadow.append(style, row);
       }
-      const oldScroll = row.querySelector(RODX_SELECTORS.listStrip)?.scrollLeft || 0;
+      const oldScroll =
+        row.querySelector(RODX_SELECTORS.listStrip)?.scrollLeft || 0;
       row.replaceChildren();
-      const title = button("Listas" + (items.length ? " · " + items.length : ""), showAll);
+      const title = button(
+        "Listas" + (items.length ? " · " + items.length : ""),
+        showAll,
+      );
       title.title = "RodX " + VERSION + " — listas deste perfil";
       row.append(title);
       const strip = document.createElement("div");
@@ -194,7 +219,10 @@ export function initializeDeckProfileLists() {
       native.style.setProperty("white-space", "nowrap", "important");
       row.append(strip, native, button("＋", addToLists));
       row.lastChild.title = "Adicionar/remover das minhas listas";
-      row.lastChild.setAttribute("aria-label", "Adicionar/remover das minhas listas");
+      row.lastChild.setAttribute(
+        "aria-label",
+        "Adicionar/remover das minhas listas",
+      );
       strip.scrollLeft = oldScroll;
       const body = modal?.querySelector(RODX_SELECTORS.allListItems);
       if (body && items.length) {
@@ -214,9 +242,15 @@ export function initializeDeckProfileLists() {
       const expectedHandle = handle,
         expectedAccount = account;
       const controller = requestController;
-      const timeout = setTimeout(() => controller.abort(), RUNTIME_LIMITS.listsProfile.loadDelayMs);
+      const timeout = setTimeout(
+        () => controller.abort(),
+        RUNTIME_LIMITS.listsProfile.loadDelayMs,
+      );
       try {
-        const loaded = await Studio.services.xClientLists?.memberships(handle, controller.signal);
+        const loaded = await Studio.services.xClientLists?.memberships(
+          handle,
+          controller.signal,
+        );
         if (
           handle !== expectedHandle ||
           account !== expectedAccount ||
@@ -230,12 +264,17 @@ export function initializeDeckProfileLists() {
           ...item,
           name:
             Studio.services.lists?.displayName(
-              Studio.services.lists?.all().find((x) => x.id === item.id) || item,
+              Studio.services.lists?.all().find((x) => x.id === item.id) ||
+                item,
             ) || item.name,
         }));
         remember();
       } catch (reason) {
-        if (handle !== expectedHandle || account !== expectedAccount || requestController !== controller) {
+        if (
+          handle !== expectedHandle ||
+          account !== expectedAccount ||
+          requestController !== controller
+        ) {
           return;
         }
         error =
@@ -244,7 +283,11 @@ export function initializeDeckProfileLists() {
             : String(reason.message || reason);
       } finally {
         clearTimeout(timeout);
-        if (handle === expectedHandle && account === expectedAccount && requestController === controller) {
+        if (
+          handle === expectedHandle &&
+          account === expectedAccount &&
+          requestController === controller
+        ) {
           loading = false;
           render();
         }
@@ -267,26 +310,34 @@ export function initializeDeckProfileLists() {
         };
       }
       // Mobile X does not consistently expose the desktop column/tab roles.
-      const reply = [...main.querySelectorAll<HTMLElement>(DOM_SELECTORS.linksWithHref)].find(
+      const reply = [
+        ...main.querySelectorAll<HTMLElement>(DOM_SELECTORS.linksWithHref),
+      ].find(
         (a) =>
           a.getAttribute("href")?.replace(/\/$/, "").toLowerCase() ===
           "/" + current.toLowerCase() + "/with_replies",
       );
       if (reply) {
-        const block = reply.closest(NATIVE_X_SELECTORS.listNavigation) || reply.parentElement;
+        const block =
+          reply.closest(NATIVE_X_SELECTORS.listNavigation) ||
+          reply.parentElement;
         return {
           parent: block.parentElement,
           before: block,
         };
       }
-      const bio = main.querySelector<HTMLElement>(NATIVE_X_SELECTORS.profileDescription);
+      const bio = main.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.profileDescription,
+      );
       if (bio) {
         return {
           parent: bio.parentElement,
           before: bio.nextSibling,
         };
       }
-      const name = main.querySelector<HTMLElement>(NATIVE_X_SELECTORS.profileHeaderIdentity);
+      const name = main.querySelector<HTMLElement>(
+        NATIVE_X_SELECTORS.profileHeaderIdentity,
+      );
       if (name && !name.closest(DOM_SELECTORS.articles)) {
         return {
           parent: name.parentElement,
@@ -297,7 +348,10 @@ export function initializeDeckProfileLists() {
     }
     function scan() {
       const current = profile();
-      if (!current || (handle && (handle !== current || account !== state.account))) {
+      if (
+        !current ||
+        (handle && (handle !== current || account !== state.account))
+      ) {
         stop();
         host?.remove();
         host = shadow = null;

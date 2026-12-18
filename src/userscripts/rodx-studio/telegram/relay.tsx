@@ -3,14 +3,22 @@ import { mountView } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 import { RUNTIME_LIMITS, HTTP_STATUS } from "@/config/runtime.js";
 import { createDefaults } from "@/config/defaults.js";
 import TelegramSendSVGIcon from "@/assets/icons/telegram-send.svg?component";
-import { RODX_SELECTORS, NATIVE_X_SELECTORS, DOM_SELECTORS, COMPOSITE_SELECTORS } from "@/selectors.js";
+import {
+  RODX_SELECTORS,
+  NATIVE_X_SELECTORS,
+  DOM_SELECTORS,
+  COMPOSITE_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-telegram-relay-1.css?inline";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { identityLabel } from "@/userscripts/rodx-studio/identity/account.js";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  gmAvailable,
+  storage,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 
 export function initializeDeckRelay() {
@@ -21,7 +29,8 @@ export function initializeDeckRelay() {
     const DEFAULT_URL = createDefaults("relay").url;
     const STATUS_TTL = RUNTIME_LIMITS.telegramRelay.statusCacheTtlMs;
     const MAX_CHECK = RUNTIME_LIMITS.telegramRelay.statusCheckBatchSize;
-    const TWITTER_STATUS = /^\/(?:i\/web\/status\/|[^/]+\/status\/)(\d{8,25})(?:\/|$)/;
+    const TWITTER_STATUS =
+      /^\/(?:i\/web\/status\/|[^/]+\/status\/)(\d{8,25})(?:\/|$)/;
     const DEFAULTS = createDefaults("relay");
     let settings = {
       ...DEFAULTS,
@@ -59,12 +68,17 @@ export function initializeDeckRelay() {
     function validUrl(value) {
       const url = new URL(String(value || "").trim());
       if (url.protocol !== "https:" || url.username || url.password) {
-        throw new Error("O endereço do relay precisa ser HTTPS e não pode conter credenciais.");
+        throw new Error(
+          "O endereço do relay precisa ser HTTPS e não pode conter credenciais.",
+        );
       }
       if (!url.hostname || url.search || url.hash) {
         throw new Error("Informe apenas a URL HTTPS base do relay.");
       }
-      const base = url.pathname.replace(/\/(?:send|media\/check|resolve-and-send|health)\/?$/i, "");
+      const base = url.pathname.replace(
+        /\/(?:send|media\/check|resolve-and-send|health)\/?$/i,
+        "",
+      );
       return `${url.origin}${base.replace(/\/+$/, "")}`;
     }
     function endpoint(path) {
@@ -91,12 +105,16 @@ export function initializeDeckRelay() {
             {"\n        "}
             <div className={"banner rx-relay-banner"}>
               {"✈ "}
-              <b>{isOn ? "Botão Telegram ativado" : "Botão Telegram desativado"}</b>
+              <b>
+                {isOn ? "Botão Telegram ativado" : "Botão Telegram desativado"}
+              </b>
               {"\n          · Destino padrão "}
               {clean(settings.channels || DEFAULTS.channels)}
               {".\n          "}
               <details className={"rx-relay-details"}>
-                <summary className={"rx-relay-summary"}>{"Sobre segurança e confirmação"}</summary>
+                <summary className={"rx-relay-summary"}>
+                  {"Sobre segurança e confirmação"}
+                </summary>
                 {
                   "\n            O Worker/D1 confirma os envios; o script nunca marca um post como enviado\n            só por ter sido clicado. O token não entra nos backups das buscas.\n          "
                 }
@@ -136,7 +154,11 @@ export function initializeDeckRelay() {
                 placeholder={
                   settings.token
                     ? "Token ativo (••••" +
-                      clean(settings.token.slice(-RUNTIME_LIMITS.telegramRelay.tokenPreviewCharacters)) +
+                      clean(
+                        settings.token.slice(
+                          -RUNTIME_LIMITS.telegramRelay.tokenPreviewCharacters,
+                        ),
+                      ) +
                       ") · substitua se necessário"
                     : "Cole o RELAY_TOKEN"
                 }
@@ -155,18 +177,26 @@ export function initializeDeckRelay() {
             </div>
             {"\n        "}
             <div className={"field"}>
-              <label>{"Canais e tópicos (separados por vírgula ou linha)"}</label>
+              <label>
+                {"Canais e tópicos (separados por vírgula ou linha)"}
+              </label>
               {"\n          "}
               <textarea
                 className={"ctrl"}
                 data-relay={"channels"}
                 rows={3}
                 placeholder={"-1003991698263:65"}
-                value={"\n                " + clean(settings.channels) + "\n              "}
+                value={
+                  "\n                " +
+                  clean(settings.channels) +
+                  "\n              "
+                }
               />
               {"\n          "}
               <p className={"muted"}>
-                {"Use identificadores de destino aceitos pelo seu relay,\n            inclusive "}
+                {
+                  "Use identificadores de destino aceitos pelo seu relay,\n            inclusive "
+                }
                 <code>{"chat_id:thread_id"}</code>
                 {
                   ". Configure pelo menos um para conferir\n            exatamente em quais tópicos um post já foi enviado."
@@ -239,7 +269,8 @@ export function initializeDeckRelay() {
     }
     function getForm() {
       const root = state.rootShadow;
-      const field = (name) => root?.querySelector(RODX_SELECTORS.relayFieldByName(name));
+      const field = (name) =>
+        root?.querySelector(RODX_SELECTORS.relayFieldByName(name));
       return {
         enabled: Boolean(field("enabled")?.checked),
         url: String(field("url")?.value || ""),
@@ -252,7 +283,9 @@ export function initializeDeckRelay() {
     }
     async function save() {
       if (!gmAvailable) {
-        throw new Error("Sem GM Storage: por segurança, não salvo credenciais no localStorage do X.");
+        throw new Error(
+          "Sem GM Storage: por segurança, não salvo credenciais no localStorage do X.",
+        );
       }
       if (!identity) {
         throw new Error("Identifique primeiro sua conta do X.");
@@ -277,7 +310,9 @@ export function initializeDeckRelay() {
         throw new Error("Informe o Bearer token.");
       }
       if (normalized.enabled && !normalized.channels) {
-        throw new Error("Informe pelo menos um canal ou tópico para a confirmação D1.");
+        throw new Error(
+          "Informe pelo menos um canal ou tópico para a confirmação D1.",
+        );
       }
       await storage.set(KEY + identity, normalized);
       settings = normalized;
@@ -337,7 +372,9 @@ export function initializeDeckRelay() {
         if (loaded && typeof loaded === "object") {
           // Legacy 2.2 could store an unfinished disabled relay with no token/destination.
           // Treat this state as never configured, without overriding an intentional off.
-          const neverConfigured = !String(loaded.token || "").trim() || !String(loaded.channels || "").trim();
+          const neverConfigured =
+            !String(loaded.token || "").trim() ||
+            !String(loaded.channels || "").trim();
           settings = {
             ...DEFAULTS,
             enabled: neverConfigured ? true : loaded.enabled !== false,
@@ -376,7 +413,12 @@ export function initializeDeckRelay() {
       };
     }
     async function applyPreferences(account, preferences) {
-      if (!preferences || !gmAvailable || !account || typeof preferences !== "object") {
+      if (
+        !preferences ||
+        !gmAvailable ||
+        !account ||
+        typeof preferences !== "object"
+      ) {
         return;
       }
       const original = (await storage.get(KEY + account)) || {
@@ -386,10 +428,9 @@ export function initializeDeckRelay() {
         ...original,
         enabled: preferences.enabled !== false,
         url: validUrl(preferences.url || original.url || DEFAULT_URL),
-        channels: String(preferences.channels || original.channels || DEFAULTS.channels).slice(
-          0,
-          RUNTIME_LIMITS.telegramRelay.channelSelectionMaxCharacters,
-        ),
+        channels: String(
+          preferences.channels || original.channels || DEFAULTS.channels,
+        ).slice(0, RUNTIME_LIMITS.telegramRelay.channelSelectionMaxCharacters),
         autoCheck: preferences.autoCheck !== false,
         labelSent: preferences.labelSent !== false,
       };
@@ -416,7 +457,9 @@ export function initializeDeckRelay() {
             : null;
       if (!request) {
         return Promise.reject(
-          new Error("Seu gerenciador não oferece GM_xmlhttpRequest. Verifique as permissões do script."),
+          new Error(
+            "Seu gerenciador não oferece GM_xmlhttpRequest. Verifique as permissões do script.",
+          ),
         );
       }
       return new Promise<any>((resolve, reject) => {
@@ -448,7 +491,11 @@ export function initializeDeckRelay() {
             try {
               data = JSON.parse(String(response.responseText || "{}"));
             } catch {
-              reject(new Error(`Relay retornou JSON inválido (HTTP ${response.status}).`));
+              reject(
+                new Error(
+                  `Relay retornou JSON inválido (HTTP ${response.status}).`,
+                ),
+              );
               return;
             }
             resolve({
@@ -489,7 +536,9 @@ export function initializeDeckRelay() {
     function containsVideo(article) {
       // Keep images, GIF previews represented only as images, and link cards
       // free of the Telegram button. Retest as lazy-loaded video mounts.
-      return Boolean(article.querySelector(NATIVE_X_SELECTORS.videoAndPlayerContainers()));
+      return Boolean(
+        article.querySelector(NATIVE_X_SELECTORS.videoAndPlayerContainers()),
+      );
     }
     function parsePost(article) {
       if (!(article instanceof Element)) {
@@ -500,25 +549,36 @@ export function initializeDeckRelay() {
         ?.closest(NATIVE_X_SELECTORS.statusLinks);
       const links = [
         timeLink,
-        ...article.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.statusLinks),
+        ...article.querySelectorAll<HTMLElement>(
+          NATIVE_X_SELECTORS.statusLinks,
+        ),
       ].filter(Boolean);
       for (const a of links) {
         try {
-          const parsed = new URL((a as HTMLAnchorElement).href, location.origin);
+          const parsed = new URL(
+            (a as HTMLAnchorElement).href,
+            location.origin,
+          );
           const match = parsed.pathname.match(TWITTER_STATUS);
           if (!match) {
             continue;
           }
           const id = match[1];
-          const owner = parsed.pathname.match(/^\/([^/]+)\/status\//)?.[1] || "";
+          const owner =
+            parsed.pathname.match(/^\/([^/]+)\/status\//)?.[1] || "";
           const text =
-            article.querySelector<HTMLElement>(NATIVE_X_SELECTORS.nativeTweetText)?.innerText || "";
+            article.querySelector<HTMLElement>(
+              NATIVE_X_SELECTORS.nativeTweetText,
+            )?.innerText || "";
           return {
             id,
             key: `twitter:${id}`,
             url: `https://x.com/${owner && owner !== "i" ? owner : "i/web"}/status/${id}`,
             author: owner && owner !== "i" ? `@${owner}` : "",
-            text: String(text).slice(0, RUNTIME_LIMITS.telegramRelay.sourceExcerptMaxCharacters),
+            text: String(text).slice(
+              0,
+              RUNTIME_LIMITS.telegramRelay.sourceExcerptMaxCharacters,
+            ),
             isVideo: containsVideo(article),
           };
         } catch {
@@ -548,7 +608,10 @@ export function initializeDeckRelay() {
           RUNTIME_LIMITS.telegramRelay.captionReservedCodePoints,
       );
       const words = [...post.text.replace(/\s+/g, " ").trim()];
-      const body = words.length > allowance ? words.slice(0, allowance - 1).join("") + "…" : words.join("");
+      const body =
+        words.length > allowance
+          ? words.slice(0, allowance - 1).join("") + "…"
+          : words.join("");
       return (
         <>
           <b>{label}</b>
@@ -560,7 +623,9 @@ export function initializeDeckRelay() {
     }
     function currentStatus(post) {
       const existing = status.get(post.key);
-      return existing && existing.signature === channels().join("|") ? existing : null;
+      return existing && existing.signature === channels().join("|")
+        ? existing
+        : null;
     }
     function confirmedChannels(post) {
       const entry = currentStatus(post);
@@ -577,7 +642,9 @@ export function initializeDeckRelay() {
       const delivering = inFlight.has(card.post.key);
       const sending = delivering || clicking.has(card.post.key);
       const allSent =
-        entry?.known === true && destinations.length && destinations.every((ch) => sent.includes(ch));
+        entry?.known === true &&
+        destinations.length &&
+        destinations.every((ch) => sent.includes(ch));
       const partial = entry?.known === true && sent.length > 0 && !allSent;
       const checkingNow = entry?.checking === true;
       button.dataset.relayState = sending
@@ -616,11 +683,19 @@ export function initializeDeckRelay() {
           : entry?.error || "Enviar post e mídias ao Telegram Relay";
     }
     function queue(post, force = false) {
-      if (!settings.enabled || (!settings.autoCheck && !force) || !channels().length) {
+      if (
+        !settings.enabled ||
+        (!settings.autoCheck && !force) ||
+        !channels().length
+      ) {
         return;
       }
       const entry = currentStatus(post);
-      if (!force && entry && (entry.checking || Date.now() - entry.at < STATUS_TTL)) {
+      if (
+        !force &&
+        entry &&
+        (entry.checking || Date.now() - entry.at < STATUS_TTL)
+      ) {
         return;
       }
       checkQueue.set(post.key, post);
@@ -633,7 +708,10 @@ export function initializeDeckRelay() {
       });
       paintAll(post.key);
       if (!checkTimer) {
-        checkTimer = setTimeout(runQueuedChecks, RUNTIME_LIMITS.telegramRelay.statusCheckDebounceMs);
+        checkTimer = setTimeout(
+          runQueuedChecks,
+          RUNTIME_LIMITS.telegramRelay.statusCheckDebounceMs,
+        );
       }
     }
     function paintAll(key) {
@@ -655,7 +733,9 @@ export function initializeDeckRelay() {
       }
       const myEpoch = epoch;
       const requestChannels = channels();
-      const entries = [...new Map<any, any>(posts.map((p) => [p.key, p])).values()];
+      const entries = [
+        ...new Map<any, any>(posts.map((p) => [p.key, p])).values(),
+      ];
       for (let offset = 0; offset < entries.length; offset += MAX_CHECK) {
         const slice = entries.slice(offset, offset + MAX_CHECK);
         const stamps = new Map<any, any>(
@@ -685,7 +765,9 @@ export function initializeDeckRelay() {
             response.status >= HTTP_STATUS.redirectBoundary ||
             response.data?.ok === false
           ) {
-            throw new Error(String(response.data?.error || `HTTP ${response.status}`));
+            throw new Error(
+              String(response.data?.error || `HTTP ${response.status}`),
+            );
           }
           const list = Array.isArray(response.data?.results)
             ? response.data.results
@@ -699,14 +781,16 @@ export function initializeDeckRelay() {
             const item =
               list.find(
                 (record) =>
-                  String(record?.provider || "twitter").toLowerCase() === "twitter" &&
+                  String(record?.provider || "twitter").toLowerCase() ===
+                    "twitter" &&
                   String(record?.mediaId || "") === post.id &&
                   (record?.index == null || Number(record.index) === i),
               ) || list[i];
             const matches =
               item &&
               (!item.mediaId || String(item.mediaId) === post.id) &&
-              (!item.provider || String(item.provider).toLowerCase() === "twitter") &&
+              (!item.provider ||
+                String(item.provider).toLowerCase() === "twitter") &&
               (!item.mediaKey || item.mediaKey === post.key);
             if (!matches) {
               status.set(post.key, {
@@ -779,7 +863,10 @@ export function initializeDeckRelay() {
       } finally {
         checking = false;
         if (checkQueue.size && !checkTimer) {
-          checkTimer = setTimeout(runQueuedChecks, RUNTIME_LIMITS.telegramRelay.queuedCheckRetryMs);
+          checkTimer = setTimeout(
+            runQueuedChecks,
+            RUNTIME_LIMITS.telegramRelay.queuedCheckRetryMs,
+          );
         }
       }
     }
@@ -798,7 +885,10 @@ export function initializeDeckRelay() {
       node.textContent = message;
       node.dataset.kind = kind;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => node.remove(), RUNTIME_LIMITS.telegramRelay.noticeDurationMs);
+      toastTimer = setTimeout(
+        () => node.remove(),
+        RUNTIME_LIMITS.telegramRelay.noticeDurationMs,
+      );
     }
     function removeConfirm() {
       state.rootShadow?.querySelector(RODX_SELECTORS.relayConfirm)?.remove();
@@ -852,14 +942,18 @@ export function initializeDeckRelay() {
         </>
       ));
       state.rootShadow?.append(wrapper);
-      wrapper.querySelector<HTMLElement>(RODX_SELECTORS.relayForceAction)?.focus();
+      wrapper
+        .querySelector<HTMLElement>(RODX_SELECTORS.relayForceAction)
+        ?.focus();
     }
     function handleConfirm(action) {
       const pending = confirmState;
       confirmState = null;
       removeConfirm();
       if (action === "relay-force" && pending) {
-        void pending.onAccept().catch((error) => notice(error.message, "error"));
+        void pending
+          .onAccept()
+          .catch((error) => notice(error.message, "error"));
       }
     }
     async function sendRequest(post, destinations, force = false) {
@@ -890,7 +984,9 @@ export function initializeDeckRelay() {
         response.status === HTTP_STATUS.forbidden ||
         response.status === HTTP_STATUS.notFound
       ) {
-        throw new Error(String(data.error || data.message || `Relay HTTP ${response.status}`));
+        throw new Error(
+          String(data.error || data.message || `Relay HTTP ${response.status}`),
+        );
       }
       // 207 partial and 409 already_sent are authoritative outcomes to reconcile.
       if (
@@ -902,7 +998,9 @@ export function initializeDeckRelay() {
           HTTP_STATUS.conflict,
         ].includes(response.status)
       ) {
-        throw new Error(String(data.error || data.message || `Relay HTTP ${response.status}`));
+        throw new Error(
+          String(data.error || data.message || `Relay HTTP ${response.status}`),
+        );
       }
       return {
         data,
@@ -922,7 +1020,9 @@ export function initializeDeckRelay() {
           if (activeEpoch !== epoch) {
             return;
           }
-          const siblings = Array.isArray(result.data?.deliveries) ? result.data.deliveries : [];
+          const siblings = Array.isArray(result.data?.deliveries)
+            ? result.data.deliveries
+            : [];
           const failures = result.data?.channels?.notSent || [];
           const conflicted = failures
             .filter((c) => String(c.reason || "") === "already_sent")
@@ -943,9 +1043,14 @@ export function initializeDeckRelay() {
           if (!left.length) {
             notice("✓ Enviado e confirmado pelo relay.", "success");
           } else if (confirmed.length) {
-            notice(`Envio parcial: ${confirmed.length}/${channels().length} destinos confirmados.`, "info");
+            notice(
+              `Envio parcial: ${confirmed.length}/${channels().length} destinos confirmados.`,
+              "info",
+            );
           } else if (duplicate || siblings.length) {
-            notice("Relay respondeu, mas a entrega ainda não foi confirmada no D1.");
+            notice(
+              "Relay respondeu, mas a entrega ainda não foi confirmada no D1.",
+            );
           } else {
             notice("Envio solicitado. Confira o status no relay.");
           }
@@ -963,7 +1068,10 @@ export function initializeDeckRelay() {
             }
             const count = confirmedChannels(post).length;
             if (count) {
-              notice(`Relay com erro; ${count}/${channels().length} destinos constam no D1.`, "error");
+              notice(
+                `Relay com erro; ${count}/${channels().length} destinos constam no D1.`,
+                "error",
+              );
             }
           }
           throw error;
@@ -997,7 +1105,10 @@ export function initializeDeckRelay() {
         try {
           await checkNow([post]);
         } catch (error) {
-          notice(`Não consegui conferir o histórico: ${error.message}`, "error");
+          notice(
+            `Não consegui conferir o histórico: ${error.message}`,
+            "error",
+          );
           return;
         }
         if (initiatingEpoch !== epoch || initiatingAccount !== identity) {
@@ -1070,7 +1181,9 @@ export function initializeDeckRelay() {
         previous.button?.remove();
       }
       const action =
-        article.querySelector(COMPOSITE_SELECTORS.replyButton)?.closest(DOM_SELECTORS.actionGroups) ||
+        article
+          .querySelector(COMPOSITE_SELECTORS.replyButton)
+          ?.closest(DOM_SELECTORS.actionGroups) ||
         article.querySelector(DOM_SELECTORS.actionGroups);
       const container = action || article;
       const button = document.createElement("button");
@@ -1081,7 +1194,9 @@ export function initializeDeckRelay() {
       button.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        void onPostClick(post).catch((error) => notice(error.message || "Falha no envio.", "error"));
+        void onPostClick(post).catch((error) =>
+          notice(error.message || "Falha no envio.", "error"),
+        );
       });
       container.append(button);
       article.dataset.rodxRelayId = post.id;
@@ -1099,7 +1214,9 @@ export function initializeDeckRelay() {
       if (!video) {
         return;
       }
-      const wrapper = video.closest(NATIVE_X_SELECTORS.tweetVideoContainers) || video.parentElement;
+      const wrapper =
+        video.closest(NATIVE_X_SELECTORS.tweetVideoContainers) ||
+        video.parentElement;
       if (!wrapper) {
         return;
       }
@@ -1153,12 +1270,17 @@ export function initializeDeckRelay() {
         return;
       }
       const now = Date.now();
-      if (!force && now - lastScan < RUNTIME_LIMITS.telegramRelay.scanThrottleMs) {
+      if (
+        !force &&
+        now - lastScan < RUNTIME_LIMITS.telegramRelay.scanThrottleMs
+      ) {
         return;
       }
       lastScan = now;
       ensureStyle();
-      const articles = document.querySelectorAll<HTMLElement>(NATIVE_X_SELECTORS.tweetArticleContainers);
+      const articles = document.querySelectorAll<HTMLElement>(
+        NATIVE_X_SELECTORS.tweetArticleContainers,
+      );
       let count = 0;
       for (const article of articles) {
         if (count++ >= RUNTIME_LIMITS.telegramRelay.maxArticlesPerScan) {
@@ -1182,7 +1304,8 @@ export function initializeDeckRelay() {
         if (
           !overlay.button.isConnected ||
           !overlay.wrapper.isConnected ||
-          overlay.wrapper.closest(NATIVE_X_SELECTORS.nativeTweets)?.dataset.rodxRelayId !== overlay.post.id
+          overlay.wrapper.closest(NATIVE_X_SELECTORS.nativeTweets)?.dataset
+            .rodxRelayId !== overlay.post.id
         ) {
           overlay.button.remove();
           videoOverlays.delete(key);
@@ -1201,7 +1324,9 @@ export function initializeDeckRelay() {
       if (status.size > RUNTIME_LIMITS.telegramRelay.statusCacheHighWaterMark) {
         const active = new Set(cards.keys());
         for (const key of status.keys()) {
-          if (status.size <= RUNTIME_LIMITS.telegramRelay.statusCacheLowWaterMark) {
+          if (
+            status.size <= RUNTIME_LIMITS.telegramRelay.statusCacheLowWaterMark
+          ) {
             break;
           }
           if (!active.has(key)) {
@@ -1219,7 +1344,12 @@ export function initializeDeckRelay() {
       }
     }
     function scanImmersive(viewer) {
-      if (!settings.enabled || !identity || !viewer?.id || !viewer.video?.isConnected) {
+      if (
+        !settings.enabled ||
+        !identity ||
+        !viewer?.id ||
+        !viewer.video?.isConnected
+      ) {
         viewerButton?.remove();
         viewerButton = null;
         viewerCard = null;
@@ -1235,7 +1365,10 @@ export function initializeDeckRelay() {
         text:
           viewer.layer
             .querySelector(NATIVE_X_SELECTORS.nativeTweetText)
-            ?.innerText?.slice(0, RUNTIME_LIMITS.telegramRelay.sourceExcerptMaxCharacters) || "",
+            ?.innerText?.slice(
+              0,
+              RUNTIME_LIMITS.telegramRelay.sourceExcerptMaxCharacters,
+            ) || "",
         isVideo: true,
       };
       if (
@@ -1273,13 +1406,17 @@ export function initializeDeckRelay() {
       paint(viewerCard);
     }
     async function refresh() {
-      const visible = [...cards.values()].filter((c) => c.article.isConnected).map((c) => c.post);
+      const visible = [...cards.values()]
+        .filter((c) => c.article.isConnected)
+        .map((c) => c.post);
       if (!visible.length) {
         notice("Nenhum post identificado nesta tela.");
         return;
       }
       status.clear();
-      await checkNow(visible.slice(0, RUNTIME_LIMITS.telegramRelay.manualRefreshBatchSize));
+      await checkNow(
+        visible.slice(0, RUNTIME_LIMITS.telegramRelay.manualRefreshBatchSize),
+      );
       notice("Status consultado no Worker/D1.", "success");
     }
     async function health() {
@@ -1288,7 +1425,10 @@ export function initializeDeckRelay() {
         method: "GET",
         timeout: RUNTIME_LIMITS.telegramRelay.healthTimeoutMs,
       });
-      if (response.status >= HTTP_STATUS.ok && response.status < HTTP_STATUS.redirectBoundary) {
+      if (
+        response.status >= HTTP_STATUS.ok &&
+        response.status < HTTP_STATUS.redirectBoundary
+      ) {
         notice("Relay conectado ✓", "success");
       } else {
         throw new Error(`Relay HTTP ${response.status}.`);

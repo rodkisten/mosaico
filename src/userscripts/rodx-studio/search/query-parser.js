@@ -12,52 +12,53 @@ import {
 export function parseQueryBlocks(input) {
   const source = String(input || "").trim();
   if (!source) {
-return emptyBlockTree();
-}
+    return emptyBlockTree();
+  }
   if (source.length > 8000) {
-throw new Error("Busca maior que 8.000 caracteres.");
-}
+    throw new Error("Busca maior que 8.000 caracteres.");
+  }
   const lexed = [];
   const re = /\s+|\(|\)|"(?:\\.|[^"\\])*"|[^\s()"]+|"/gu;
   let consumed = 0;
   for (const found of source.matchAll(re)) {
     if (found.index !== consumed) {
-throw new Error("Sintaxe de busca não reconhecida.");
-}
+      throw new Error("Sintaxe de busca não reconhecida.");
+    }
     consumed += found[0].length;
-    if (!/^\s+$/.test(found[0]))
-      {
-lexed.push({
+    if (!/^\s+$/.test(found[0])) {
+      lexed.push({
         value: found[0],
         start: found.index,
         end: consumed,
       });
-}
+    }
     if (lexed.length > MAX_BLOCK_NODES * 3) {
-throw new Error("Busca tem muitos termos.");
-}
+      throw new Error("Busca tem muitos termos.");
+    }
   }
   if (consumed !== source.length) {
-throw new Error("Busca contém caracteres não reconhecidos.");
-}
+    throw new Error("Busca contém caracteres não reconhecidos.");
+  }
   let i = 0;
   const at = () => lexed[i]?.value;
   const join = (op, parts) => {
     if (parts.length === 1) {
-return parts[0];
-}
+      return parts[0];
+    }
     return newBlockGroup(op, parts);
   };
   function makeTerm(token, negative = false) {
     if (!token) {
-throw new Error("Termo vazio.");
-}
+      throw new Error("Termo vazio.");
+    }
     let kind = "raw",
       value = token;
     if (/^#[\p{L}\p{N}\p{M}_]+$/u.test(token)) {
       kind = "hashtag";
       value = token;
-    } else if (/^filter:(media|images|twimg|videos|native_video)$/i.test(token)) {
+    } else if (
+      /^filter:(media|images|twimg|videos|native_video)$/i.test(token)
+    ) {
       kind = "media";
       value = token.slice(7).toLowerCase();
     } else if (/^from:[a-z0-9_]{1,15}$/i.test(token)) {
@@ -80,8 +81,8 @@ throw new Error("Termo vazio.");
   }
   function unary(depth) {
     if (depth >= MAX_BLOCK_DEPTH) {
-throw new Error("A busca tem grupos profundos demais.");
-}
+      throw new Error("A busca tem grupos profundos demais.");
+    }
     let neg = false;
     while (at() === "-" || /^NOT$/i.test(at() || "")) {
       neg = !neg;
@@ -96,12 +97,12 @@ throw new Error("A busca tem grupos profundos demais.");
       i++;
       const inner = orExpr(depth + 1);
       if (at() !== ")") {
-throw new Error("Faltou fechar parêntese.");
-}
+        throw new Error("Faltou fechar parêntese.");
+      }
       i++;
       if (neg) {
-inner.not = !inner.not;
-}
+        inner.not = !inner.not;
+      }
       return inner;
     }
     i++;
@@ -117,8 +118,8 @@ inner.not = !inner.not;
       if (/^AND$/i.test(at() || "")) {
         i++;
         if (!at()) {
-throw new Error("AND incompleto.");
-}
+          throw new Error("AND incompleto.");
+        }
       }
       parts.push(unary(depth));
     }
@@ -134,21 +135,22 @@ throw new Error("AND incompleto.");
   }
   const tree = orExpr(0);
   if (i !== lexed.length) {
-throw new Error("Parênteses ou operadores não reconhecidos.");
-}
-  const root = tree.kind === "group" && !tree.not ? tree : newBlockGroup("AND", [tree]);
+    throw new Error("Parênteses ou operadores não reconhecidos.");
+  }
+  const root =
+    tree.kind === "group" && !tree.not ? tree : newBlockGroup("AND", [tree]);
   const count = blockStats(root);
   if (count > MAX_BLOCK_NODES) {
-throw new Error("Limite de blocos atingido.");
-}
+    throw new Error("Limite de blocos atingido.");
+  }
   // normalizeBlockTree would silently truncate at depth 4. Never allow that.
   const validateDepth = (node, depth = 0) => {
     if (depth >= MAX_BLOCK_DEPTH) {
-throw new Error("Limite de aninhamento atingido.");
-}
+      throw new Error("Limite de aninhamento atingido.");
+    }
     if (node.kind === "group") {
-node.children.forEach((c) => validateDepth(c, depth + 1));
-}
+      node.children.forEach((c) => validateDepth(c, depth + 1));
+    }
   };
   validateDepth(root);
   compileBlockTree(root); // Validate that the resulting expression is compilable.
@@ -193,8 +195,8 @@ export function parseNativeQuery(query) {
   const fields = copyFields();
   const q = String(query || "").trim();
   if (!q) {
-return fields;
-}
+    return fields;
+  }
   // For complex expressions, preserve the exact query as authored by the user.
   if (/(?:\(|\)|\bOR\b|\s-[^\s])/i.test(q)) {
     fields.extra = q;
@@ -204,44 +206,35 @@ return fields;
   for (const part of q.match(/"[^"\n]*"|\S+/g) || []) {
     let m;
     if (/^#[^\s#]+$/.test(part)) {
-fields.hashtags += (fields.hashtags ? " " : "") + part;
-}
-    else if ((m = part.match(/^lang:([a-z]{2,3})$/i))) {
-fields.lang = m[1].toLowerCase();
-}
-    else if ((m = part.match(/^from:([\w]{1,15})$/i))) {
-fields.from += `${fields.from ? "," : ""}${m[1]}`;
-}
-    else if ((m = part.match(/^to:([\w]{1,15})$/i))) {
-fields.to += `${fields.to ? "," : ""}${m[1]}`;
-}
-    else if ((m = part.match(/^since:(\d{4}-\d{2}-\d{2})$/i))) {
-fields.since = m[1];
-}
-    else if ((m = part.match(/^until:(\d{4}-\d{2}-\d{2})$/i))) {
+      fields.hashtags += (fields.hashtags ? " " : "") + part;
+    } else if ((m = part.match(/^lang:([a-z]{2,3})$/i))) {
+      fields.lang = m[1].toLowerCase();
+    } else if ((m = part.match(/^from:([\w]{1,15})$/i))) {
+      fields.from += `${fields.from ? "," : ""}${m[1]}`;
+    } else if ((m = part.match(/^to:([\w]{1,15})$/i))) {
+      fields.to += `${fields.to ? "," : ""}${m[1]}`;
+    } else if ((m = part.match(/^since:(\d{4}-\d{2}-\d{2})$/i))) {
+      fields.since = m[1];
+    } else if ((m = part.match(/^until:(\d{4}-\d{2}-\d{2})$/i))) {
       // Don't alter the semantics of an exclusive until: operator.
       remaining.push(part);
     } else if ((m = part.match(/^min_faves:(\d+)$/i))) {
-fields.minLikes = m[1];
-}
-    else if ((m = part.match(/^min_retweets:(\d+)$/i))) {
-fields.minReposts = m[1];
-}
-    else if ((m = part.match(/^min_replies:(\d+)$/i))) {
-fields.minReplies = m[1];
-}
-    else if ((m = part.match(/^within_time:(\d+[smhdw])$/i))) {
-fields.withinTime = m[1];
-}
-    else if (/^"[^"\n]+"$/.test(part) && !fields.exact) {
-fields.exact = part.slice(1, -1);
-}
-    else if (/^(?:filter:images|filter:native_video|filter:media)$/.test(part)) {
-fields.media = part.slice(7);
-}
-    else {
-remaining.push(part);
-}
+      fields.minLikes = m[1];
+    } else if ((m = part.match(/^min_retweets:(\d+)$/i))) {
+      fields.minReposts = m[1];
+    } else if ((m = part.match(/^min_replies:(\d+)$/i))) {
+      fields.minReplies = m[1];
+    } else if ((m = part.match(/^within_time:(\d+[smhdw])$/i))) {
+      fields.withinTime = m[1];
+    } else if (/^"[^"\n]+"$/.test(part) && !fields.exact) {
+      fields.exact = part.slice(1, -1);
+    } else if (
+      /^(?:filter:images|filter:native_video|filter:media)$/.test(part)
+    ) {
+      fields.media = part.slice(7);
+    } else {
+      remaining.push(part);
+    }
   }
   // Unknown operators and additional words stay untouched, with no data loss.
   fields.extra = remaining.join(" ");

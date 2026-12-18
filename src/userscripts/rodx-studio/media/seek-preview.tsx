@@ -2,11 +2,16 @@ import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, MEDIA_COMPONENT_SELECTORS } from "@/selectors.js";
+import {
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+  MEDIA_COMPONENT_SELECTORS,
+} from "@/selectors.js";
 import extractedCSS1 from "@/styles/extracted/userscripts-rodx-studio-media-seek-preview-1.css?inline";
 export function createSeekPreviews(Studio, getOptions) {
   const entries = new Map(),
-    sources = Studio.state.mediaSources || (Studio.state.mediaSources = new Map());
+    sources =
+      Studio.state.mediaSources || (Studio.state.mediaSources = new Map());
   let active = null,
     controller = null,
     decoder = null,
@@ -53,10 +58,14 @@ export function createSeekPreviews(Studio, getOptions) {
   function source(item) {
     const video = item.video,
       article = video.closest(DOM_SELECTORS.articles);
-    const id = [...(article?.querySelectorAll(NATIVE_X_SELECTORS.statusLinks) || [])]
+    const id = [
+      ...(article?.querySelectorAll(NATIVE_X_SELECTORS.statusLinks) || []),
+    ]
       .map((a) => a.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1])
       .find(Boolean);
-    const index = article ? [...article.querySelectorAll(DOM_SELECTORS.videos)].indexOf(video) : 0;
+    const index = article
+      ? [...article.querySelectorAll(DOM_SELECTORS.videos)].indexOf(video)
+      : 0;
     const media = sources.get(id)?.[index] || sources.get(id)?.[0];
     return (
       media?.url ||
@@ -96,7 +105,9 @@ export function createSeekPreviews(Studio, getOptions) {
     });
   }
   function publish(item) {
-    const list = [...item.frames.values()].sort((a, b) => a.startTime - b.startTime);
+    const list = [...item.frames.values()].sort(
+      (a, b) => a.startTime - b.startTime,
+    );
     item.thumbnail.thumbnails = list;
     item.thumbnail.requestUpdate?.();
     item.thumbnail.dataset.rodxPreview = list.length ? "frame" : "unavailable";
@@ -114,7 +125,8 @@ export function createSeekPreviews(Studio, getOptions) {
     const url = source(item);
     if (!url) {
       item.thumbnail.dataset.rodxPreview = "unavailable";
-      item.thumbnail.title = "O X não forneceu uma fonte MP4 ou storyboard para a prévia.";
+      item.thumbnail.title =
+        "O X não forneceu uma fonte MP4 ou storyboard para a prévia.";
       return;
     }
     if (active !== item) {
@@ -145,7 +157,10 @@ export function createSeekPreviews(Studio, getOptions) {
       if (sequence !== serial || signal.aborted) {
         return;
       }
-      const target = Math.max(0.01, Math.min(bucket, Math.max(0.01, video.duration - 0.1)));
+      const target = Math.max(
+        0.01,
+        Math.min(bucket, Math.max(0.01, video.duration - 0.1)),
+      );
       if (Math.abs(video.currentTime - target) > 0.05 || video.readyState < 2) {
         const seeked = wait(video, "seeked", signal);
         video.currentTime = target;
@@ -155,12 +170,19 @@ export function createSeekPreviews(Studio, getOptions) {
         return;
       }
       const width = 240,
-        height = Math.max(1, Math.round((width * (video.videoHeight || 9)) / (video.videoWidth || 16)));
+        height = Math.max(
+          1,
+          Math.round(
+            (width * (video.videoHeight || 9)) / (video.videoWidth || 16),
+          ),
+        );
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       canvas.getContext("2d").drawImage(video, 0, 0, width, height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.65));
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.65),
+      );
       if (!blob || sequence !== serial || signal.aborted) {
         return;
       }
@@ -191,7 +213,8 @@ export function createSeekPreviews(Studio, getOptions) {
       if (error.name !== "AbortError") {
         item.failed = true;
         item.thumbnail.dataset.rodxPreview = "unavailable";
-        item.thumbnail.title = "Prévia indisponível: a fonte não permite decodificação/CORS.";
+        item.thumbnail.title =
+          "Prévia indisponível: a fonte não permite decodificação/CORS.";
         release();
       }
     }
@@ -209,15 +232,22 @@ export function createSeekPreviews(Studio, getOptions) {
     if (item) {
       cleanup(video);
     }
-    const slider = root.querySelector(MEDIA_COMPONENT_SELECTORS.mediaTimeSlider),
-      thumbnail = root.querySelector(MEDIA_COMPONENT_SELECTORS.mediaSliderThumbnail);
+    const slider = root.querySelector(
+        MEDIA_COMPONENT_SELECTORS.mediaTimeSlider,
+      ),
+      thumbnail = root.querySelector(
+        MEDIA_COMPONENT_SELECTORS.mediaSliderThumbnail,
+      );
     if (!slider || !thumbnail) {
       return;
     }
     const style = document.createElement("style");
     style.dataset.rodxPlaybackStyle = "1";
     style.textContent = extractedCSS1;
-    skin.toggleAttribute("data-rodx-no-dim", getOptions().videoPauseDim !== true);
+    skin.toggleAttribute(
+      "data-rodx-no-dim",
+      getOptions().videoPauseDim !== true,
+    );
     root.append(style);
     const abort = new AbortController();
     item = {
@@ -242,7 +272,8 @@ export function createSeekPreviews(Studio, getOptions) {
       if (!Number.isFinite(x)) {
         return;
       }
-      const time = Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * video.duration;
+      const time =
+        Math.max(0, Math.min(1, (x - rect.left) / rect.width)) * video.duration;
       clearTimeout(timer);
       timer = window.setTimeout(
         () => void capture(item, time),
@@ -261,7 +292,12 @@ export function createSeekPreviews(Studio, getOptions) {
       passive: true,
       signal: abort.signal,
     });
-    for (const type of ["pointerup", "pointercancel", "pointerleave", "touchend"]) {
+    for (const type of [
+      "pointerup",
+      "pointercancel",
+      "pointerleave",
+      "touchend",
+    ]) {
       slider.addEventListener(
         type,
         () => {
@@ -283,7 +319,10 @@ export function createSeekPreviews(Studio, getOptions) {
         cleanup(video);
         continue;
       }
-      item.skin.toggleAttribute("data-rodx-no-dim", getOptions().videoPauseDim !== true);
+      item.skin.toggleAttribute(
+        "data-rodx-no-dim",
+        getOptions().videoPauseDim !== true,
+      );
       if (!getOptions().seekPreviews) {
         item.thumbnail.dataset.rodxPreview = "unavailable";
         if (active === item) {

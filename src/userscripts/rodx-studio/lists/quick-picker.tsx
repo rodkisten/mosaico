@@ -35,12 +35,21 @@ export function initializeListsShell() {
 export function initializeRodX_lists_80() {
   mountView(shell, () => (
     <>
-      <button type={"button"} className={cx("fab")} id={"xls-fab"} aria-label={"Abrir X Lists Studio"}>
+      <button
+        type={"button"}
+        className={cx("fab")}
+        id={"xls-fab"}
+        aria-label={"Abrir X Lists Studio"}
+      >
         {"☷ Lists"}
       </button>
       {"\n    "}
       <div className={cx("overlay")} id={"xls-overlay"}>
-        <section className={cx("panel")} role={"dialog"} aria-label={"X Lists Studio"}>
+        <section
+          className={cx("panel")}
+          role={"dialog"}
+          aria-label={"X Lists Studio"}
+        >
           {"\n      "}
           <div className={cx("top")}>
             <div className={cx("brand")}>
@@ -48,7 +57,11 @@ export function initializeRodX_lists_80() {
               <small>{"Gerencie, filtre, copie e restaure"}</small>
             </div>
             {"\n        "}
-            <button className={cx("btn ghost")} data-action={"close"} aria-label={"Fechar painel"}>
+            <button
+              className={cx("btn ghost")}
+              data-action={"close"}
+              aria-label={"Fechar painel"}
+            >
               {"✕"}
             </button>
           </div>
@@ -136,7 +149,12 @@ export function initializeRodX_lists_83() {
         <div className={cx("quick-status")} id={"xls-quick-status"}></div>
         {"\n    "}
       </section>
-      <div className={cx("quick-toast")} id={"xls-quick-toast"} role={"status"} aria-live={"polite"}></div>
+      <div
+        className={cx("quick-toast")}
+        id={"xls-quick-toast"}
+        role={"status"}
+        aria-live={"polite"}
+      ></div>
     </>
   ));
 }
@@ -206,7 +224,9 @@ export function initializeListsNoteHTML() {
   noteHTML = () =>
     state.message ? (
       <>
-        <div className={cx(["notice ", state.messageType].join(""))}>{state.message}</div>
+        <div className={cx(["notice ", state.messageType].join(""))}>
+          {state.message}
+        </div>
       </>
     ) : (
       ""
@@ -219,7 +239,10 @@ export function initializeListsOptionsHTML() {
   optionsHTML = (value, options) =>
     options.map(([id, label]) => (
       <>
-        <option value={id} selected={(id === value ? "selected" : "") === "selected"}>
+        <option
+          value={id}
+          selected={(id === value ? "selected" : "") === "selected"}
+        >
           {label}
         </option>
       </>
@@ -232,7 +255,9 @@ export function initializeListsListOptions() {
   listOptions = (selected = "", ignore = "") =>
     optionsHTML(
       selected,
-      state.lists.filter((x) => x.id !== ignore).map((x) => [x.id, displayListName(x)]),
+      state.lists
+        .filter((x) => x.id !== ignore)
+        .map((x) => [x.id, displayListName(x)]),
     );
 }
 
@@ -352,14 +377,18 @@ export function renderQuickOptions() {
     return;
   }
   const term = normalize(quickSearchValue);
-  const byId = new Map<any, any>(state.lists.map((row) => [String(row.id), row]));
+  const byId = new Map<any, any>(
+    state.lists.map((row) => [String(row.id), row]),
+  );
   const known = new Set(quickOrder);
   const stable = [
     ...quickOrder.map((id) => byId.get(id)).filter(Boolean),
     ...orderedQuickLists().filter((row) => !known.has(String(row.id))),
   ];
   const lists = stable.filter(
-    (l) => normalize(displayListName(l)).includes(term) || String(l.id).includes(term),
+    (l) =>
+      normalize(displayListName(l)).includes(term) ||
+      String(l.id).includes(term),
   );
   mountView(
     quickOptions,
@@ -378,7 +407,9 @@ export function renderQuickOptions() {
               disabled={(already ? "disabled" : "") === "disabled"}
             >
               {"\n        "}
-              <span className={cx("rx-quick-picker-list-icon")}>{last ? "★" : frequent ? "◷" : "☷"}</span>
+              <span className={cx("rx-quick-picker-list-icon")}>
+                {last ? "★" : frequent ? "◷" : "☷"}
+              </span>
               {"\n        "}
               <span className={cx("copy")}>
                 {displayListName(l)}
@@ -391,7 +422,9 @@ export function renderQuickOptions() {
                 </small>
               </span>
               {"\n        "}
-              <span className={cx("checkmark")}>{already ? "Origem" : "Adicionar"}</span>
+              <span className={cx("checkmark")}>
+                {already ? "Origem" : "Adicionar"}
+              </span>
             </button>
           </>
         );
@@ -410,7 +443,11 @@ export function renderQuickOptions() {
 }
 
 export function refreshQuickPickerIfOpen() {
-  if (quickUser && quickPicker.classList.contains("open") && !quickSearchValue) {
+  if (
+    quickUser &&
+    quickPicker.classList.contains("open") &&
+    !quickSearchValue
+  ) {
     renderQuickOptions();
   }
 }
@@ -432,11 +469,16 @@ export async function openQuickPicker(user, anchor) {
   quickOrder = orderedQuickLists().map((row) => String(row.id));
   quickSearchValue = "";
   quickSearch.value = "";
-  qs(RODX_SELECTORS.quickPickerTitle, shadow).textContent = `@${quickUser.username}`;
+  qs(RODX_SELECTORS.quickPickerTitle, shadow).textContent =
+    `@${quickUser.username}`;
   qs(RODX_SELECTORS.quickPickerSubtitle, shadow).textContent =
     "Adição individual imediata, confirmada pelo X";
-  qs(RODX_SELECTORS.quickPickerFollow, shadow).checked = Boolean(settings.quickAddFollow);
-  qs(RODX_SELECTORS.quickPickerReposts, shadow).checked = Boolean(settings.quickAddDisableReposts);
+  qs(RODX_SELECTORS.quickPickerFollow, shadow).checked = Boolean(
+    settings.quickAddFollow,
+  );
+  qs(RODX_SELECTORS.quickPickerReposts, shadow).checked = Boolean(
+    settings.quickAddDisableReposts,
+  );
   quickBackdrop.classList.add("open");
   quickPicker.classList.add("open");
   renderQuickOptions();
@@ -448,7 +490,10 @@ export function initializeRodX_lists_112() {
 }
 
 export function initializeRodX_lists_113() {
-  qs(RODX_SELECTORS.quickPickerClose, shadow).addEventListener("click", closeQuickPicker);
+  qs(RODX_SELECTORS.quickPickerClose, shadow).addEventListener(
+    "click",
+    closeQuickPicker,
+  );
 }
 
 export function initializeRodX_lists_114() {

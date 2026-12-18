@@ -182,7 +182,10 @@ function deepCloneValue<T>(value: T): T {
   }
   if (value !== null && typeof value === OBJECT_TYPE_NAME) {
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, deepCloneValue(item)]),
+      Object.entries(value as Record<string, unknown>).map(([key, item]) => [
+        key,
+        deepCloneValue(item),
+      ]),
     ) as unknown as T;
   }
   return value;
@@ -198,7 +201,9 @@ function deepFreezeObject<T>(value: T): T {
   return value;
 }
 
-function validateSectionKeyExists(section: string): asserts section is DefaultSettingsSectionKey {
+function validateSectionKeyExists(
+  section: string,
+): asserts section is DefaultSettingsSectionKey {
   if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, section)) {
     throw new Error(`${UNKNOWN_SECTION_ERROR_PREFIX}${section}`);
   }
@@ -343,7 +348,9 @@ export const DEFAULT_SETTINGS: DefaultSettingsSchema = deepFreezeObject({
 // ============================================================================
 // Função Principal Exportada
 // ============================================================================
-export function createDefaults<K extends DefaultSettingsSectionKey>(section: K): DefaultSettingsSchema[K] {
+export function createDefaults<K extends DefaultSettingsSectionKey>(
+  section: K,
+): DefaultSettingsSchema[K] {
   validateSectionKeyExists(section);
   return deepCloneValue(DEFAULT_SETTINGS[section]);
 }

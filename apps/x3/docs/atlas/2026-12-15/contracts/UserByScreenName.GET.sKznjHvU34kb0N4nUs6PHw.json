@@ -15,10 +15,7 @@
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "User",
-      "TimelineUrl"
-    ]
+    "__typename": ["User", "TimelineUrl"]
   },
   "contracts": [
     {
@@ -720,9 +717,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -749,9 +744,7 @@
             },
             "id": "string",
             "legacy": {
-              "withheld_in_countries": [
-                "string"
-              ],
+              "withheld_in_countries": ["string"],
               "withheld_scope": "string"
             },
             "profile_bio": {
@@ -762,9 +755,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -842,9 +833,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -966,9 +955,7 @@
                 "description": {
                   "symbols": [
                     {
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "text": "string"
                     }
                   ],
@@ -976,9 +963,7 @@
                     {
                       "display_url": "string",
                       "expanded_url": "string",
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "url": "string"
                     }
                   ]
@@ -1099,9 +1084,7 @@
                 "description": {
                   "hashtags": [
                     {
-                      "indices": [
-                        "number"
-                      ],
+                      "indices": ["number"],
                       "text": "string"
                     }
                   ]

@@ -1,27 +1,15 @@
 {
   "AudienceMenuCommunitiesQuery.GET.LN1_2kNl4elvVxLqEERgFw.json": {
-    "$.data.viewer_v2.has_community_memberships": [
-      "boolean"
-    ]
+    "$.data.viewer_v2.has_community_memberships": ["boolean"]
   },
   "earlyActiveUserRequestQuery.GET.eF_trhdiASWp7e54EDSldQ.json": {
-    "$.data.user_type": [
-      "string"
-    ]
+    "$.data.user_type": ["string"]
   },
   "exploreSidebarQuery.GET.4OA5wg0cfvX7vRLuOXC_-g.json": {
-    "$.data.explore_sidebar.id": [
-      "string"
-    ],
-    "$.data.explore_sidebar.timeline.id": [
-      "string"
-    ],
-    "$.data.explore_sidebar.timeline.instructions[].__typename": [
-      "string"
-    ],
-    "$.data.explore_sidebar.timeline.instructions[].direction": [
-      "string"
-    ],
+    "$.data.explore_sidebar.id": ["string"],
+    "$.data.explore_sidebar.timeline.id": ["string"],
+    "$.data.explore_sidebar.timeline.instructions[].__typename": ["string"],
+    "$.data.explore_sidebar.timeline.instructions[].direction": ["string"],
     "$.data.explore_sidebar.timeline.instructions[].entries[].content.__typename": [
       "string"
     ],
@@ -126,12 +114,8 @@
     ]
   },
   "fetchNotificationBadgeCountsQuery.GET.44jSdcLLVhIoTe3bkLZ_zA.json": {
-    "$.data.viewer_v2.user_results.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.__typename": [
-      "string"
-    ],
+    "$.data.viewer_v2.user_results.id": ["string"],
+    "$.data.viewer_v2.user_results.result.__typename": ["string"],
     "$.data.viewer_v2.user_results.result.badge_counts.grok_bot_primary_unread_count": [
       "number"
     ],
@@ -144,17 +128,11 @@
     "$.data.viewer_v2.user_results.result.badge_counts.xchat_unread_count": [
       "number"
     ],
-    "$.data.viewer_v2.user_results.result.id": [
-      "string"
-    ]
+    "$.data.viewer_v2.user_results.result.id": ["string"]
   },
   "followersQuery.GET.77o2oeiwNucDwK9os3ZLpQ.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
     "$.data.user_result_by_screen_name.result.followers_timeline.id": [
       "string"
     ],
@@ -290,20 +268,12 @@
     "$.data.user_result_by_screen_name.result.followers_timeline.timeline.instructions[].entries[].sort_index": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.rest_id": [
-      "string"
-    ]
+    "$.data.user_result_by_screen_name.result.id": ["string"],
+    "$.data.user_result_by_screen_name.result.rest_id": ["string"]
   },
   "followingQuery.GET.WPEcyBXb9nEz2OZGoDPsyg.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
     "$.data.user_result_by_screen_name.result.following_timeline.id": [
       "string"
     ],
@@ -469,20 +439,12 @@
     "$.data.user_result_by_screen_name.result.following_timeline.timeline.instructions[].entries[].sort_index": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ]
+    "$.data.user_result_by_screen_name.result.id": ["string"]
   },
   "genericTimelineQuery.GET.v0qVfRKbIqAlVUTpG51lZw.json": {
-    "$.data.timeline.id": [
-      "string"
-    ],
-    "$.data.timeline.timeline.id": [
-      "string"
-    ],
-    "$.data.timeline.timeline.instructions[].__typename": [
-      "string"
-    ],
+    "$.data.timeline.id": ["string"],
+    "$.data.timeline.timeline.id": ["string"],
+    "$.data.timeline.timeline.instructions[].__typename": ["string"],
     "$.data.timeline.timeline.instructions[].entries[].content.__typename": [
       "string"
     ],
@@ -492,28 +454,16 @@
     "$.data.timeline.timeline.instructions[].entries[].content.value": [
       "string"
     ],
-    "$.data.timeline.timeline.instructions[].entries[].entry_id": [
-      "string"
-    ],
-    "$.data.timeline.timeline.instructions[].entries[].sort_index": [
-      "string"
-    ]
+    "$.data.timeline.timeline.instructions[].entries[].entry_id": ["string"],
+    "$.data.timeline.timeline.instructions[].entries[].sort_index": ["string"]
   },
   "grokTabEducationQuery.GET.4fWOBmgRzCRVRSQqYTtB0Q.json": {
-    "$.data.viewer.get_client_education_flags[].flag": [
-      "string"
-    ],
-    "$.data.viewer.get_client_education_flags[].timestamp": [
-      "number"
-    ]
+    "$.data.viewer.get_client_education_flags[].flag": ["string"],
+    "$.data.viewer.get_client_education_flags[].timestamp": ["number"]
   },
   "HomeLatestTimelineQuery.POST.CVZvhREi2oL7lz6SZLrg-w.json": {
-    "$.data.home.home_timeline_urt.id": [
-      "string"
-    ],
-    "$.data.home.home_timeline_urt.instructions[].__typename": [
-      "string"
-    ],
+    "$.data.home.home_timeline_urt.id": ["string"],
+    "$.data.home.home_timeline_urt.instructions[].__typename": ["string"],
     "$.data.home.home_timeline_urt.instructions[].entries[].content.__typename": [
       "string"
     ],
@@ -2170,85 +2120,49 @@
     "$.data.home.home_timeline_urt.response_objects.feedback_actions[].value.prompt": [
       "string"
     ],
-    "$.data.home.id": [
-      "string"
-    ]
+    "$.data.home.id": ["string"]
   },
   "listHoverCardBodyQuery.GET.ZNHGabnYFBwMOfJjp6inGw.json": {
-    "$.data.list_by_rest_id_v2.default_banner_media.id": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.default_banner_media.id": ["string"],
     "$.data.list_by_rest_id_v2.default_banner_media.media_info.__typename": [
       "string"
     ],
     "$.data.list_by_rest_id_v2.default_banner_media.media_info.original_img_url": [
       "string"
     ],
-    "$.data.list_by_rest_id_v2.description": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.following": [
-      "boolean"
-    ],
-    "$.data.list_by_rest_id_v2.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.member_count": [
-      "number"
-    ],
-    "$.data.list_by_rest_id_v2.mode": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.name": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.owner_results.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.owner_results.result.__typename": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.description": ["string"],
+    "$.data.list_by_rest_id_v2.following": ["boolean"],
+    "$.data.list_by_rest_id_v2.id": ["string"],
+    "$.data.list_by_rest_id_v2.member_count": ["number"],
+    "$.data.list_by_rest_id_v2.mode": ["string"],
+    "$.data.list_by_rest_id_v2.name": ["string"],
+    "$.data.list_by_rest_id_v2.owner_results.id": ["string"],
+    "$.data.list_by_rest_id_v2.owner_results.result.__typename": ["string"],
     "$.data.list_by_rest_id_v2.owner_results.result.avatar.image_url": [
       "string"
     ],
-    "$.data.list_by_rest_id_v2.owner_results.result.core.name": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.owner_results.result.core.name": ["string"],
     "$.data.list_by_rest_id_v2.owner_results.result.core.screen_name": [
       "string"
     ],
-    "$.data.list_by_rest_id_v2.owner_results.result.id": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.owner_results.result.id": ["string"],
     "$.data.list_by_rest_id_v2.owner_results.result.privacy.protected": [
       "boolean"
     ],
-    "$.data.list_by_rest_id_v2.owner_results.result.rest_id": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.owner_results.result.rest_id": ["string"],
     "$.data.list_by_rest_id_v2.owner_results.result.super_followed_by": [
       "boolean"
     ],
     "$.data.list_by_rest_id_v2.owner_results.result.verification.is_blue_verified": [
       "boolean"
     ],
-    "$.data.list_by_rest_id_v2.rest_id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.subscriber_count": [
-      "number"
-    ]
+    "$.data.list_by_rest_id_v2.rest_id": ["string"],
+    "$.data.list_by_rest_id_v2.subscriber_count": ["number"]
   },
   "listMembersQuery.GET.i07GYJnR1Rf4ZX1ApgXZpw.json": {
-    "$.data.list_by_rest_id_v2.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.members_timeline.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.members_timeline.timeline.id": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.id": ["string"],
+    "$.data.list_by_rest_id_v2.members_timeline.id": ["string"],
+    "$.data.list_by_rest_id_v2.members_timeline.timeline.id": ["string"],
     "$.data.list_by_rest_id_v2.members_timeline.timeline.instructions[].__typename": [
       "string"
     ],
@@ -2425,12 +2339,8 @@
     ]
   },
   "listsManagementQuery.GET.3WXu0Ab7894Hzi_RxXKNvg.json": {
-    "$.data.viewer_v2.list_management_timeline.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.list_management_timeline.timeline.id": [
-      "string"
-    ],
+    "$.data.viewer_v2.list_management_timeline.id": ["string"],
+    "$.data.viewer_v2.list_management_timeline.timeline.id": ["string"],
     "$.data.viewer_v2.list_management_timeline.timeline.instructions[].__typename": [
       "string"
     ],
@@ -2583,15 +2493,9 @@
     ]
   },
   "listSubscribersQuery.GET.BqgsYDQ6__khkiw3depJzw.json": {
-    "$.data.list_by_rest_id_v2.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.subscribers_timeline.id": [
-      "string"
-    ],
-    "$.data.list_by_rest_id_v2.subscribers_timeline.timeline.id": [
-      "string"
-    ],
+    "$.data.list_by_rest_id_v2.id": ["string"],
+    "$.data.list_by_rest_id_v2.subscribers_timeline.id": ["string"],
+    "$.data.list_by_rest_id_v2.subscribers_timeline.timeline.id": ["string"],
     "$.data.list_by_rest_id_v2.subscribers_timeline.timeline.instructions[].__typename": [
       "string"
     ],
@@ -2711,18 +2615,10 @@
     ]
   },
   "NotificationsTimeline.GET.BL1jLAvsL_XFJa4JB7dTPw.json": {
-    "$.data.viewer_v2.user_results.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.__typename": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.notification_timeline.id": [
-      "string"
-    ],
+    "$.data.viewer_v2.user_results.id": ["string"],
+    "$.data.viewer_v2.user_results.result.__typename": ["string"],
+    "$.data.viewer_v2.user_results.result.id": ["string"],
+    "$.data.viewer_v2.user_results.result.notification_timeline.id": ["string"],
     "$.data.viewer_v2.user_results.result.notification_timeline.timeline.id": [
       "string"
     ],
@@ -3196,36 +3092,16 @@
     ]
   },
   "relevantPeopleSidebarUsersQuery.GET.GSXo-ojuDLWw-y4Q9SEicQ.json": {
-    "$.data.user_results_by_rest_ids[].id": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.__typename": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.avatar.image_url": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.core.name": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.core.screen_name": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.follow_request_sent": [
-      "boolean"
-    ],
-    "$.data.user_results_by_rest_ids[].result.id": [
-      "string"
-    ],
-    "$.data.user_results_by_rest_ids[].result.is_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_results_by_rest_ids[].result.is_following": [
-      "boolean"
-    ],
-    "$.data.user_results_by_rest_ids[].result.privacy.protected": [
-      "boolean"
-    ],
+    "$.data.user_results_by_rest_ids[].id": ["string"],
+    "$.data.user_results_by_rest_ids[].result.__typename": ["string"],
+    "$.data.user_results_by_rest_ids[].result.avatar.image_url": ["string"],
+    "$.data.user_results_by_rest_ids[].result.core.name": ["string"],
+    "$.data.user_results_by_rest_ids[].result.core.screen_name": ["string"],
+    "$.data.user_results_by_rest_ids[].result.follow_request_sent": ["boolean"],
+    "$.data.user_results_by_rest_ids[].result.id": ["string"],
+    "$.data.user_results_by_rest_ids[].result.is_followed_by": ["boolean"],
+    "$.data.user_results_by_rest_ids[].result.is_following": ["boolean"],
+    "$.data.user_results_by_rest_ids[].result.privacy.protected": ["boolean"],
     "$.data.user_results_by_rest_ids[].result.profile_bio.description": [
       "string"
     ],
@@ -3247,9 +3123,7 @@
     "$.data.user_results_by_rest_ids[].result.profile_bio.entities.description.urls[].url": [
       "string"
     ],
-    "$.data.user_results_by_rest_ids[].result.profile_image_shape": [
-      "string"
-    ],
+    "$.data.user_results_by_rest_ids[].result.profile_image_shape": ["string"],
     "$.data.user_results_by_rest_ids[].result.relationship_perspectives.blocking": [
       "boolean"
     ],
@@ -3259,32 +3133,20 @@
     "$.data.user_results_by_rest_ids[].result.relationship_perspectives.following": [
       "boolean"
     ],
-    "$.data.user_results_by_rest_ids[].result.rest_id": [
-      "string"
-    ],
+    "$.data.user_results_by_rest_ids[].result.rest_id": ["string"],
     "$.data.user_results_by_rest_ids[].result.super_follow_eligible": [
       "boolean"
     ],
-    "$.data.user_results_by_rest_ids[].result.super_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_results_by_rest_ids[].result.super_following": [
-      "boolean"
-    ],
+    "$.data.user_results_by_rest_ids[].result.super_followed_by": ["boolean"],
+    "$.data.user_results_by_rest_ids[].result.super_following": ["boolean"],
     "$.data.user_results_by_rest_ids[].result.verification.is_blue_verified": [
       "boolean"
     ]
   },
   "SearchByRawQuery.GET.JKJbDfeFWFa_bF1tWC3lag.json": {
-    "$.data.search_by_raw_query.id": [
-      "string"
-    ],
-    "$.data.search_by_raw_query.search_timeline.id": [
-      "string"
-    ],
-    "$.data.search_by_raw_query.search_timeline.timeline.id": [
-      "string"
-    ],
+    "$.data.search_by_raw_query.id": ["string"],
+    "$.data.search_by_raw_query.search_timeline.id": ["string"],
+    "$.data.search_by_raw_query.search_timeline.timeline.id": ["string"],
     "$.data.search_by_raw_query.search_timeline.timeline.instructions[].__typename": [
       "string"
     ],
@@ -5909,70 +5771,30 @@
     ]
   },
   "sportsRailScoresFollowsQuery.GET.mCx0DCAbLUpUa-1C2RIl8A.json": {
-    "$.data.viewer_v2.user_results.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.__typename": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.id": [
-      "string"
-    ],
-    "$.data.viewer_v2.user_results.result.mlb.is_following": [
-      "boolean"
-    ],
-    "$.data.viewer_v2.user_results.result.nba.is_following": [
-      "boolean"
-    ],
-    "$.data.viewer_v2.user_results.result.nfl.is_following": [
-      "boolean"
-    ],
-    "$.data.viewer_v2.user_results.result.nhl.is_following": [
-      "boolean"
-    ]
+    "$.data.viewer_v2.user_results.id": ["string"],
+    "$.data.viewer_v2.user_results.result.__typename": ["string"],
+    "$.data.viewer_v2.user_results.result.id": ["string"],
+    "$.data.viewer_v2.user_results.result.mlb.is_following": ["boolean"],
+    "$.data.viewer_v2.user_results.result.nba.is_following": ["boolean"],
+    "$.data.viewer_v2.user_results.result.nfl.is_following": ["boolean"],
+    "$.data.viewer_v2.user_results.result.nhl.is_following": ["boolean"]
   },
   "threadSidebarUsersQuery.GET.L9b1ZxcR413MGhS1PeTZ6Q.json": {
-    "$.data.socialProof[].id": [
-      "string"
-    ],
-    "$.data.socialProof[].result.__typename": [
-      "string"
-    ],
-    "$.data.socialProof[].result.avatar.image_url": [
-      "string"
-    ],
-    "$.data.socialProof[].result.core.name": [
-      "string"
-    ],
-    "$.data.socialProof[].result.core.screen_name": [
-      "string"
-    ],
-    "$.data.socialProof[].result.id": [
-      "string"
-    ],
-    "$.data.socialProof[].result.privacy.protected": [
-      "boolean"
-    ],
-    "$.data.socialProof[].result.profile_image_outline": [
-      "string"
-    ],
-    "$.data.socialProof[].result.profile_image_shape": [
-      "string"
-    ],
-    "$.data.socialProof[].result.rest_id": [
-      "string"
-    ],
-    "$.data.socialProof[].result.super_followed_by": [
-      "boolean"
-    ],
-    "$.data.socialProof[].result.verification.is_blue_verified": [
-      "boolean"
-    ]
+    "$.data.socialProof[].id": ["string"],
+    "$.data.socialProof[].result.__typename": ["string"],
+    "$.data.socialProof[].result.avatar.image_url": ["string"],
+    "$.data.socialProof[].result.core.name": ["string"],
+    "$.data.socialProof[].result.core.screen_name": ["string"],
+    "$.data.socialProof[].result.id": ["string"],
+    "$.data.socialProof[].result.privacy.protected": ["boolean"],
+    "$.data.socialProof[].result.profile_image_outline": ["string"],
+    "$.data.socialProof[].result.profile_image_shape": ["string"],
+    "$.data.socialProof[].result.rest_id": ["string"],
+    "$.data.socialProof[].result.super_followed_by": ["boolean"],
+    "$.data.socialProof[].result.verification.is_blue_verified": ["boolean"]
   },
   "TweetDetail.GET.ihAVwY06tGsCRvmznoGmLQ.json": {
-    "$.data.threaded_conversation_with_injections_v2.id": [
-      "string"
-    ],
+    "$.data.threaded_conversation_with_injections_v2.id": ["string"],
     "$.data.threaded_conversation_with_injections_v2.instructions[].__typename": [
       "string"
     ],
@@ -6356,44 +6178,26 @@
     ]
   },
   "usePremiumPaywallOnLoadMutation.POST.r9rnGJU8tm-ScpuvCr7cLw.json": {
-    "$.data.journeys_to_route_path.__typename": [
-      "string"
-    ],
+    "$.data.journeys_to_route_path.__typename": ["string"],
     "$.data.journeys_to_route_path.occurred_moment_config.__typename": [
       "string"
     ]
   },
   "UserByScreenName.GET.sKznjHvU34kb0N4nUs6PHw.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.avatar.image_url": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.banner.image_url": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
+    "$.data.user_result_by_screen_name.result.avatar.image_url": ["string"],
+    "$.data.user_result_by_screen_name.result.banner.image_url": ["string"],
     "$.data.user_result_by_screen_name.result.can_view_expanded_profile": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.core.created_at_ms": [
-      "number"
-    ],
-    "$.data.user_result_by_screen_name.result.core.name": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.core.screen_name": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.core.created_at_ms": ["number"],
+    "$.data.user_result_by_screen_name.result.core.name": ["string"],
+    "$.data.user_result_by_screen_name.result.core.screen_name": ["string"],
     "$.data.user_result_by_screen_name.result.creator_subscriptions_count": [
       "number"
     ],
-    "$.data.user_result_by_screen_name.result.follow_request_sent": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.follow_request_sent": ["boolean"],
     "$.data.user_result_by_screen_name.result.grok_translated_bio_with_availability.is_available": [
       "boolean"
     ],
@@ -6406,21 +6210,13 @@
     "$.data.user_result_by_screen_name.result.highlights_info.highlighted_tweets": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.is_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.is_following": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.id": ["string"],
+    "$.data.user_result_by_screen_name.result.is_followed_by": ["boolean"],
+    "$.data.user_result_by_screen_name.result.is_following": ["boolean"],
     "$.data.user_result_by_screen_name.result.is_profile_translatable": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.legacy.can_dm": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.legacy.can_dm": ["boolean"],
     "$.data.user_result_by_screen_name.result.legacy.notifications": [
       "boolean"
     ],
@@ -6433,24 +6229,16 @@
     "$.data.user_result_by_screen_name.result.legacy.withheld_scope": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.location.location": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.location.location": ["string"],
     "$.data.user_result_by_screen_name.result.parody_commentary_fan_label": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.possibly_sensitive": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.privacy.protected": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.possibly_sensitive": ["boolean"],
+    "$.data.user_result_by_screen_name.result.privacy.protected": ["boolean"],
     "$.data.user_result_by_screen_name.result.professional.category[].name": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.professional.id": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.professional.id": ["string"],
     "$.data.user_result_by_screen_name.result.profile_bio.description": [
       "string"
     ],
@@ -6490,9 +6278,7 @@
     "$.data.user_result_by_screen_name.result.profile_description_language": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.profile_image_shape": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.profile_image_shape": ["string"],
     "$.data.user_result_by_screen_name.result.profile_metadata.profile_interstitial_type": [
       "string"
     ],
@@ -6517,36 +6303,24 @@
     "$.data.user_result_by_screen_name.result.relationship_perspectives.muting": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.rest_id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.subscribers_count": [
-      "number"
-    ],
+    "$.data.user_result_by_screen_name.result.rest_id": ["string"],
+    "$.data.user_result_by_screen_name.result.subscribers_count": ["number"],
     "$.data.user_result_by_screen_name.result.super_follow_eligible": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.super_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.super_following": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.super_followed_by": ["boolean"],
+    "$.data.user_result_by_screen_name.result.super_following": ["boolean"],
     "$.data.user_result_by_screen_name.result.tweet_counts.media_tweets": [
       "number"
     ],
-    "$.data.user_result_by_screen_name.result.tweet_counts.tweets": [
-      "number"
-    ],
+    "$.data.user_result_by_screen_name.result.tweet_counts.tweets": ["number"],
     "$.data.user_result_by_screen_name.result.user_seed_tweet_count": [
       "number"
     ],
     "$.data.user_result_by_screen_name.result.verification.is_blue_verified": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.verification_info.id": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.verification_info.id": ["string"],
     "$.data.user_result_by_screen_name.result.verification_info.reason.description.entities[].from_index": [
       "number"
     ],
@@ -6570,50 +6344,26 @@
     ]
   },
   "useReportNotificationsSeenMutation.POST.qjVBYvf1WsIVu0SsR3jW_Q.json": {
-    "$.data.user_set_notification_last_seen_cursor.cursor": [
-      "string"
-    ]
+    "$.data.user_set_notification_last_seen_cursor.cursor": ["string"]
   },
   "userHoverCardBodyQuery.GET.N4LoBm43gYyNF0YDrzNL9Q.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.avatar.image_url": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.banner.image_url": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.core.name": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.core.screen_name": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
+    "$.data.user_result_by_screen_name.result.avatar.image_url": ["string"],
+    "$.data.user_result_by_screen_name.result.banner.image_url": ["string"],
+    "$.data.user_result_by_screen_name.result.core.name": ["string"],
+    "$.data.user_result_by_screen_name.result.core.screen_name": ["string"],
     "$.data.user_result_by_screen_name.result.creator_subscriptions_count": [
       "number"
     ],
-    "$.data.user_result_by_screen_name.result.follow_request_sent": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.follow_request_sent": ["boolean"],
     "$.data.user_result_by_screen_name.result.has_hidden_subscriptions_on_profile": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.is_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.is_following": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.privacy.protected": [
-      "boolean"
-    ],
+    "$.data.user_result_by_screen_name.result.id": ["string"],
+    "$.data.user_result_by_screen_name.result.is_followed_by": ["boolean"],
+    "$.data.user_result_by_screen_name.result.is_following": ["boolean"],
+    "$.data.user_result_by_screen_name.result.privacy.protected": ["boolean"],
     "$.data.user_result_by_screen_name.result.profile_bio.__typename": [
       "string"
     ],
@@ -6653,9 +6403,7 @@
     "$.data.user_result_by_screen_name.result.profile_bio.entities.description.user_mentions[].screen_name": [
       "string"
     ],
-    "$.data.user_result_by_screen_name.result.profile_image_shape": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.result.profile_image_shape": ["string"],
     "$.data.user_result_by_screen_name.result.relationship_counts.__typename": [
       "string"
     ],
@@ -6677,38 +6425,22 @@
     "$.data.user_result_by_screen_name.result.relationship_perspectives.following": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.rest_id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.subscribers_count": [
-      "number"
-    ],
+    "$.data.user_result_by_screen_name.result.rest_id": ["string"],
+    "$.data.user_result_by_screen_name.result.subscribers_count": ["number"],
     "$.data.user_result_by_screen_name.result.super_follow_eligible": [
       "boolean"
     ],
-    "$.data.user_result_by_screen_name.result.super_followed_by": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.super_following": [
-      "boolean"
-    ],
-    "$.data.user_result_by_screen_name.result.tweet_counts.tweets": [
-      "number"
-    ],
+    "$.data.user_result_by_screen_name.result.super_followed_by": ["boolean"],
+    "$.data.user_result_by_screen_name.result.super_following": ["boolean"],
+    "$.data.user_result_by_screen_name.result.tweet_counts.tweets": ["number"],
     "$.data.user_result_by_screen_name.result.verification.is_blue_verified": [
       "boolean"
     ]
   },
   "UserOriginalsTimeline.GET._zdBsNGUEaJro8iltDOEaQ.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
+    "$.data.user_result_by_screen_name.result.id": ["string"],
     "$.data.user_result_by_screen_name.result.profile_user_originals_timeline.id": [
       "string"
     ],
@@ -7038,26 +6770,14 @@
     ]
   },
   "UserSportsProfile.GET.2JTQ4N9GAl5P0eMTR9TD5Q.json": {
-    "$.data.user_results.id": [
-      "string"
-    ],
-    "$.data.user_results.result.__typename": [
-      "string"
-    ],
-    "$.data.user_results.result.id": [
-      "string"
-    ]
+    "$.data.user_results.id": ["string"],
+    "$.data.user_results.result.__typename": ["string"],
+    "$.data.user_results.result.id": ["string"]
   },
   "UserVideoTimeline.GET.bo6YxvqIVVLkicR98OrFRQ.json": {
-    "$.data.user_result_by_screen_name.id": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.__typename": [
-      "string"
-    ],
-    "$.data.user_result_by_screen_name.result.id": [
-      "string"
-    ],
+    "$.data.user_result_by_screen_name.id": ["string"],
+    "$.data.user_result_by_screen_name.result.__typename": ["string"],
+    "$.data.user_result_by_screen_name.result.id": ["string"],
     "$.data.user_result_by_screen_name.result.profile_user_video_timeline.id": [
       "string"
     ],
@@ -7355,12 +7075,8 @@
   },
   "videoPreferencesQuery.GET.L01JfkMNREhjO68QT8uhkA.json": {},
   "whoToFollowListQuery.GET.veV1d9uUf_g0PZeS3oQ06A.json": {
-    "$.data.sidebar_user_recommendations[].token": [
-      "string"
-    ],
-    "$.data.sidebar_user_recommendations[].user_results.id": [
-      "string"
-    ],
+    "$.data.sidebar_user_recommendations[].token": ["string"],
+    "$.data.sidebar_user_recommendations[].user_results.id": ["string"],
     "$.data.sidebar_user_recommendations[].user_results.result.__typename": [
       "string"
     ],
@@ -7376,9 +7092,7 @@
     "$.data.sidebar_user_recommendations[].user_results.result.follow_request_sent": [
       "boolean"
     ],
-    "$.data.sidebar_user_recommendations[].user_results.result.id": [
-      "string"
-    ],
+    "$.data.sidebar_user_recommendations[].user_results.result.id": ["string"],
     "$.data.sidebar_user_recommendations[].user_results.result.identity_profile_labels_highlighted_label.label.badge.url": [
       "string"
     ],

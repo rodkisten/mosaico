@@ -12,8 +12,8 @@ export function initializeListsRefreshScheduled() {
 
 export function scheduleRefresh() {
   if (refreshScheduled) {
-return;
-}
+    return;
+  }
   refreshScheduled = true;
   setTimeout(() => {
     refreshScheduled = false;

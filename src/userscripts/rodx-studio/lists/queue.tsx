@@ -6,7 +6,11 @@ import {
   requestTemplates,
   templateRequest,
 } from "@/userscripts/rodx-studio/lists/graphql.js";
-import { currentList, notice, toggle } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
+import {
+  currentList,
+  notice,
+  toggle,
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   APP,
   QUEUE_LEASE_KEY,
@@ -53,26 +57,38 @@ export function initializeListsMAX_WRITES_DAY() {
 export let queueDelay;
 
 export function initializeListsQueueDelay() {
-  queueDelay = () => Math.max(60, Math.min(3600, Number(settings.queueIntervalSeconds) || 90)) * 1000;
+  queueDelay = () =>
+    Math.max(60, Math.min(3600, Number(settings.queueIntervalSeconds) || 90)) *
+    1000;
 }
 
 export function writeLedger() {
   const cutoff = Date.now() - 86400000;
-  return loadJSON(WRITE_LEDGER_KEY, []).filter((ms) => Number(ms) > cutoff && Number(ms) <= Date.now());
+  return loadJSON(WRITE_LEDGER_KEY, []).filter(
+    (ms) => Number(ms) > cutoff && Number(ms) <= Date.now(),
+  );
 }
 
 export function reserveWrite() {
   const ledger = writeLedger();
   const hourly = ledger.filter((ms) => ms > Date.now() - 3600000);
   if (hourly.length >= MAX_WRITES_HOUR) {
-    throw new Error("Limite local: 10 alterações/hora. Fila pausada; retome mais tarde.");
+    throw new Error(
+      "Limite local: 10 alterações/hora. Fila pausada; retome mais tarde.",
+    );
   }
   if (ledger.length >= MAX_WRITES_DAY) {
-    throw new Error("Limite local: 40 alterações/24 h. Fila pausada; retome amanhã.");
+    throw new Error(
+      "Limite local: 40 alterações/24 h. Fila pausada; retome amanhã.",
+    );
   }
-  const blockedUntil = Number(sessionStorage.getItem(`${APP}:rate-low-until`) || 0);
+  const blockedUntil = Number(
+    sessionStorage.getItem(`${APP}:rate-low-until`) || 0,
+  );
   if (blockedUntil > Date.now()) {
-    throw new Error("O X informou cota quase esgotada. Fila pausada até a janela de limite terminar.");
+    throw new Error(
+      "O X informou cota quase esgotada. Fila pausada até a janela de limite terminar.",
+    );
   }
   ledger.push(Date.now()); // Reserva conservadora inclusive quando a rede falha.
   localStorage.setItem(WRITE_LEDGER_KEY, JSON.stringify(ledger));
@@ -108,7 +124,9 @@ export function makeQueue(members) {
   }
   const unique = [
     ...new Map<any, any>(
-      members.filter((m) => validHandle(m.username)).map((m) => [m.username.toLowerCase(), m]),
+      members
+        .filter((m) => validHandle(m.username))
+        .map((m) => [m.username.toLowerCase(), m]),
     ).values(),
   ];
   if (!unique.length) {
@@ -116,7 +134,10 @@ export function makeQueue(members) {
   }
   const active = readQueue();
   if (active && !["done", "cancelled"].includes(active.status)) {
-    return notice("Pause/cancele a fila existente antes de iniciar outra.", "error");
+    return notice(
+      "Pause/cancele a fila existente antes de iniciar outra.",
+      "error",
+    );
   }
   const text = `Copiar ${unique.length} membro(s) para ${target.name}?\nSeguir: ${state.follow ? "SIM" : "NÃO"} · Desativar reposts: ${state.disableReposts ? "SIM" : "NÃO"}\n\nRequests internos em série, máximo de 10 escritas/hora e 40/24h, com pausa em limites. Nenhuma ação será revertida automaticamente.`;
   if (!window.confirm(text)) {
@@ -155,7 +176,11 @@ export function makeQueue(members) {
   runQueue();
 }
 
-export async function enqueueQuickAdd(user, targetId, { follow = false, disableReposts = false } = {}) {
+export async function enqueueQuickAdd(
+  user,
+  targetId,
+  { follow = false, disableReposts = false } = {},
+) {
   if (!validHandle(user.username) || !validListId(targetId)) {
     throw new Error("Usuário ou lista inválidos.");
   }
@@ -169,7 +194,8 @@ export async function enqueueQuickAdd(user, targetId, { follow = false, disableR
   let q = readQueue();
   if (q && q.status === "running" && !queueRunning) {
     q.status = "paused";
-    q.lastError = "Execução anterior interrompida. Verifique a fila e retome manualmente.";
+    q.lastError =
+      "Execução anterior interrompida. Verifique a fila e retome manualmente.";
     saveQueue(q);
   }
   if (q && !["done", "cancelled"].includes(q.status)) {
@@ -240,7 +266,9 @@ export function initializeListsQueueWait() {
 export async function resolveUserId(username) {
   // Primeira fonte: ID numérico persistido em respostas User da própria timeline.
   const matches = (await getAll("members")).find(
-    (m) => m.username.toLowerCase() === username.toLowerCase() && validListId(m.userId),
+    (m) =>
+      m.username.toLowerCase() === username.toLowerCase() &&
+      validListId(m.userId),
   );
   if (matches) {
     return matches.userId;
@@ -248,7 +276,9 @@ export async function resolveUserId(username) {
   if (!requestTemplates.UserByScreenName) {
     return "";
   }
-  const vars = JSON.parse(requestTemplates.UserByScreenName.params.variables || "{}");
+  const vars = JSON.parse(
+    requestTemplates.UserByScreenName.params.variables || "{}",
+  );
   const key = "screen_name" in vars ? "screen_name" : "screenName";
   const r = templateRequest("UserByScreenName", {
     [key]: username,
@@ -257,10 +287,14 @@ export async function resolveUserId(username) {
     params: r.params,
   });
   const response = result as {
-    data?: { user?: { result?: { rest_id?: unknown; legacy?: { id_str?: unknown } } } };
+    data?: {
+      user?: { result?: { rest_id?: unknown; legacy?: { id_str?: unknown } } };
+    };
   } | null;
   const id = String(
-    response?.data?.user?.result?.rest_id || response?.data?.user?.result?.legacy?.id_str || "",
+    response?.data?.user?.result?.rest_id ||
+      response?.data?.user?.result?.legacy?.id_str ||
+      "",
   );
   return validListId(id) ? id : "";
 }
@@ -277,18 +311,26 @@ export async function addMemberInternal(listId, userId, username) {
     const t = requestTemplates.ListAddMember;
     const queryId = t?.path?.split("/")[4] || "vWPi0CTMoPFsjsL6W4IynQ";
     const features = t?.features || DEFAULT_MUTATION_FEATURES;
-    const result = await requestInternal(`/i/api/graphql/${queryId}/ListAddMember`, {
-      method: "POST",
-      payload: {
-        variables: {
-          listId,
-          userId,
+    const result = await requestInternal(
+      `/i/api/graphql/${queryId}/ListAddMember`,
+      {
+        method: "POST",
+        payload: {
+          variables: {
+            listId,
+            userId,
+          },
+          features,
+          queryId,
         },
-        features,
-        queryId,
       },
-    });
-    if (!result || typeof result !== "object" || !("data" in result) || !result.data) {
+    );
+    if (
+      !result ||
+      typeof result !== "object" ||
+      !("data" in result) ||
+      !result.data
+    ) {
       throw new Error("O X não confirmou a inclusão GraphQL.");
     }
     return;
@@ -347,7 +389,10 @@ export function pauseQueue(reason, retryAfter = 0) {
     task.status = "error";
     task.error = reason;
     // A ausência de resposta inequívoca não prova que o X rejeitou a escrita.
-    task.uncertain = /^(?:HTTP 5\d\d|Failed to fetch|Load failed|NetworkError|Tempo esgotado)/i.test(reason);
+    task.uncertain =
+      /^(?:HTTP 5\d\d|Failed to fetch|Load failed|NetworkError|Tempo esgotado)/i.test(
+        reason,
+      );
   }
   saveQueue(q);
   notice(reason, "error");
@@ -375,7 +420,10 @@ export async function runQueue() {
         "Autenticação interna ainda não identificada. Navegue no X normalmente e retome a fila.",
       );
     }
-    while ((q = readQueue())?.status === "running" && q.index < q.tasks.length) {
+    while (
+      (q = readQueue())?.status === "running" &&
+      q.index < q.tasks.length
+    ) {
       acquireLease();
       if (!navigator.onLine) {
         throw new Error("Sem conexão.");
@@ -394,7 +442,12 @@ export async function runQueue() {
       if (!validHandle(task.username)) {
         throw new Error("Membro com @usuário inválido.");
       }
-      if (task.status === "processing" && !task.copied && !task.followDone && !task.repostsDone) {
+      if (
+        task.status === "processing" &&
+        !task.copied &&
+        !task.followDone &&
+        !task.repostsDone
+      ) {
         throw new Error(
           "A última tentativa foi interrompida em andamento; confira o destino antes de continuar.",
         );
@@ -404,7 +457,9 @@ export async function runQueue() {
       if (!task.copied) {
         const targetId = task.targetId || q.targetId;
         const known = await membersFor(targetId);
-        const already = known.some((m) => m.username.toLowerCase() === task.username.toLowerCase());
+        const already = known.some(
+          (m) => m.username.toLowerCase() === task.username.toLowerCase(),
+        );
         if (!already) {
           if (!task.userId) {
             task.userId = await resolveUserId(task.username);
@@ -414,7 +469,9 @@ export async function runQueue() {
           saveQueue(q);
           await addMemberInternal(targetId, task.userId, task.username);
         } else {
-          task.warnings.push("Já consta no cache local do destino; não foi reenviado.");
+          task.warnings.push(
+            "Já consta no cache local do destino; não foi reenviado.",
+          );
         }
         q = readQueue();
         q.tasks[q.index].copied = true;
@@ -435,7 +492,10 @@ export async function runQueue() {
         q.tasks[q.index].followDone = true;
         saveQueue(q);
       }
-      if ((task.disableReposts ?? q.disableReposts) && !q.tasks[q.index].repostsDone) {
+      if (
+        (task.disableReposts ?? q.disableReposts) &&
+        !q.tasks[q.index].repostsDone
+      ) {
         q = readQueue();
         if (q.status !== "running") {
           throw new Error("Fila pausada");
@@ -459,7 +519,10 @@ export async function runQueue() {
       saveQueue(q);
       scheduleRefresh();
       if (q.status === "done") {
-        notice("Merge enviado e confirmado nas respostas recebidas. Revise a lista no X.", "ok");
+        notice(
+          "Merge enviado e confirmado nas respostas recebidas. Revise a lista no X.",
+          "ok",
+        );
         break;
       }
       await queueWait(Math.max(0, (q.nextAt || 0) - Date.now()));
@@ -485,7 +548,10 @@ export function downloadBlob(name, text, type) {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), RUNTIME_LIMITS.listsQueue.downloadBlobDelayMs);
+  setTimeout(
+    () => URL.revokeObjectURL(url),
+    RUNTIME_LIMITS.listsQueue.downloadBlobDelayMs,
+  );
 }
 
 export async function exportJSON() {
@@ -510,5 +576,8 @@ export async function exportJSON() {
     JSON.stringify(backup, null, 2),
     "application/json",
   );
-  notice(`Backup com ${backup.lists.length} listas e ${backup.members.length} membros gerado.`, "ok");
+  notice(
+    `Backup com ${backup.lists.length} listas e ${backup.members.length} membros gerado.`,
+    "ok",
+  );
 }

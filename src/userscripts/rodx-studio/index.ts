@@ -22,7 +22,11 @@ const DOCK_ACTIONS = {
   saved: { id: "saved", label: "Pesquisas", panel: "saved" as const },
   editor: { id: "editor", label: "Editor", panel: "editor" as const },
   presets: { id: "presets", label: "Presets", panel: "presets" as const },
-  settings: { id: "rodx-settings", label: "Preferências do X", panel: "visual" as const },
+  settings: {
+    id: "rodx-settings",
+    label: "Preferências do X",
+    panel: "visual" as const,
+  },
   filters: { id: "rodx-feed-filters", label: "Filtros do feed" },
 } as const;
 
@@ -38,16 +42,25 @@ declare global {
 // ============================================================================
 function hasRodXAlreadyStarted(win: Window & typeof globalThis): boolean {
   const lease = win[WINDOW_RODX_FLAG];
-  return lease === true || (typeof lease === "object" && lease !== null && !lease.signal.aborted);
+  return (
+    lease === true ||
+    (typeof lease === "object" && lease !== null && !lease.signal.aborted)
+  );
 }
 
-function markRodXAsStarted(win: Window & typeof globalThis, ctx: ScriptContext): RodXLease {
+function markRodXAsStarted(
+  win: Window & typeof globalThis,
+  ctx: ScriptContext,
+): RodXLease {
   const lease = { signal: ctx.signal };
   win[WINDOW_RODX_FLAG] = lease;
   return lease;
 }
 
-function releaseRodXLease(win: Window & typeof globalThis, lease: RodXLease): void {
+function releaseRodXLease(
+  win: Window & typeof globalThis,
+  lease: RodXLease,
+): void {
   try {
     if (win[WINDOW_RODX_FLAG] !== lease) {
       return;
@@ -86,11 +99,16 @@ function scheduleDeckInitialization(ctx: ScriptContext): Promise<void> {
       }, ctx),
       { once: true },
     );
-    ctx.onDispose(() => reject(new Error("RodX disposed before deck initialization")));
+    ctx.onDispose(() =>
+      reject(new Error("RodX disposed before deck initialization")),
+    );
   });
 }
 
-function registerStudioDockActions(ctx: ScriptContext, studio: StudioRuntime): void {
+function registerStudioDockActions(
+  ctx: ScriptContext,
+  studio: StudioRuntime,
+): void {
   ctx.dock?.register([
     {
       id: DOCK_ACTIONS.saved.id,
@@ -149,7 +167,9 @@ export async function startRodX(): Promise<StudioRuntime | undefined> {
   try {
     ui.pageStyle(tokens, { id: "rodx-design-tokens" });
     stage = "shared mount";
-    configureSharedMount((component, target) => ui.mountReact(component, target));
+    configureSharedMount((component, target) =>
+      ui.mountReact(component, target),
+    );
     stage = "network";
     const studio = initializeNetwork();
     stage = "deck";

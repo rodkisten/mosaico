@@ -42,10 +42,7 @@
       "TimelineClearEntriesUnreadState",
       "TimelineMarkEntriesUnreadGreaterThanSortIndex"
     ],
-    "cursor_type": [
-      "Top",
-      "Bottom"
-    ]
+    "cursor_type": ["Top", "Bottom"]
   },
   "contracts": [
     {
@@ -184,9 +181,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -268,18 +263,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -293,9 +284,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -401,15 +390,11 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [
                                             {
-                                              "indices": [
-                                                "number"
-                                              ],
+                                              "indices": ["number"],
                                               "text": "string"
                                             }
                                           ],
@@ -417,9 +402,7 @@
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -430,9 +413,7 @@
                                         "media_entities2": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -444,9 +425,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -601,18 +580,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -662,9 +637,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -678,9 +651,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -703,9 +674,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -717,9 +686,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -856,18 +823,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -917,9 +880,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -933,9 +894,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -958,9 +917,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -972,9 +929,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -1201,18 +1156,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -1265,9 +1216,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -1281,9 +1230,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -1306,9 +1253,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -1320,9 +1265,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -1456,18 +1399,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -1517,9 +1456,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -1533,9 +1470,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -1543,9 +1478,7 @@
                                               "mention_entities": [
                                                 {
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "screen_name": "string"
                                                 }
                                               ],
@@ -1566,9 +1499,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -1580,9 +1511,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -1719,18 +1648,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -1780,9 +1705,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -1796,9 +1719,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -1812,9 +1733,7 @@
                                                 {
                                                   "display_url": "string",
                                                   "expanded_url": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "url": "string"
                                                 }
                                               ],
@@ -1830,9 +1749,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -1844,9 +1761,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -1858,9 +1773,7 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -1988,18 +1901,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -2049,9 +1958,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -2065,9 +1972,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -2075,9 +1980,7 @@
                                               "mention_entities": [
                                                 {
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "screen_name": "string"
                                                 }
                                               ],
@@ -2098,9 +2001,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -2112,9 +2013,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -2271,18 +2170,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -2296,9 +2191,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -2310,9 +2203,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -2450,18 +2341,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -2479,9 +2366,7 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -2612,18 +2497,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -2673,9 +2554,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -2689,9 +2568,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -2705,9 +2582,7 @@
                                                 {
                                                   "display_url": "string",
                                                   "expanded_url": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "url": "string"
                                                 }
                                               ],
@@ -2721,9 +2596,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -2735,16 +2608,12 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           },
                                           {
                                             "display_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -2879,9 +2748,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -2963,18 +2830,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -2988,9 +2851,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -3040,9 +2901,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -3124,18 +2983,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -3146,9 +3001,7 @@
                                         "media_entities2": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -3198,9 +3051,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -3285,18 +3136,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -3314,9 +3161,7 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -3446,18 +3291,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -3468,9 +3309,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -3618,18 +3457,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -3640,9 +3475,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -3841,18 +3674,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -3863,9 +3692,7 @@
                                         "media_entities2": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -4006,18 +3833,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -4067,9 +3890,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -4083,9 +3904,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -4108,9 +3927,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -4122,9 +3939,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -4316,18 +4131,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -4377,9 +4188,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -4393,9 +4202,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -4418,9 +4225,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -4432,9 +4237,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -4658,18 +4461,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -4719,9 +4518,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -4735,9 +4532,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -4751,9 +4546,7 @@
                                                 {
                                                   "display_url": "string",
                                                   "expanded_url": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "url": "string"
                                                 }
                                               ],
@@ -4767,9 +4560,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],
@@ -4781,9 +4572,7 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -4876,18 +4665,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -4901,9 +4686,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -4953,9 +4736,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -5040,18 +4821,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -5065,9 +4842,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -5117,9 +4892,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -5201,18 +4974,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -5230,9 +4999,7 @@
                                           {
                                             "display_url": "string",
                                             "expanded_url": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "url": "string"
                                           }
                                         ],
@@ -5271,9 +5038,7 @@
                               "client_event_info": {
                                 "element": "string"
                               },
-                              "feedback_keys": [
-                                "string"
-                              ],
+                              "feedback_keys": ["string"],
                               "feedback_metadata": "string"
                             },
                             "itemContent": {
@@ -5355,18 +5120,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -5471,18 +5232,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -5493,9 +5250,7 @@
                                         "media_entities2": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -5639,18 +5394,14 @@
                                         },
                                         "details": {
                                           "cashtag_entities": [],
-                                          "display_text_range": [
-                                            "number"
-                                          ],
+                                          "display_text_range": ["number"],
                                           "full_text": "string",
                                           "hashtag_entities": [],
                                           "smarttags": []
                                         },
                                         "edit_control": {
                                           "__typename": "string",
-                                          "edit_tweet_ids": [
-                                            "string"
-                                          ]
+                                          "edit_tweet_ids": ["string"]
                                         },
                                         "id": "string",
                                         "legacy": {
@@ -5703,9 +5454,7 @@
                                               },
                                               "edit_control": {
                                                 "__typename": "string",
-                                                "edit_tweet_ids": [
-                                                  "string"
-                                                ]
+                                                "edit_tweet_ids": ["string"]
                                               },
                                               "id": "string",
                                               "legacy": {
@@ -5719,9 +5468,7 @@
                                                     "monetizable": "boolean"
                                                   },
                                                   "id_str": "string",
-                                                  "indices": [
-                                                    "number"
-                                                  ],
+                                                  "indices": ["number"],
                                                   "media_url_https": "string",
                                                   "type": "string"
                                                 }
@@ -5744,9 +5491,7 @@
                                               "monetizable": "boolean"
                                             },
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "media_url_https": "string",
                                             "original_info": {
                                               "height": "number",
@@ -5758,9 +5503,7 @@
                                         "mention_entities": [
                                           {
                                             "id_str": "string",
-                                            "indices": [
-                                              "number"
-                                            ],
+                                            "indices": ["number"],
                                             "screen_name": "string"
                                           }
                                         ],

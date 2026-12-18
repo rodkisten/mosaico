@@ -8,16 +8,12 @@
     "200": 5
   },
   "variables": {
-    "userIds": [
-      "string"
-    ],
+    "userIds": ["string"],
     "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "User"
-    ]
+    "__typename": ["User"]
   },
   "contracts": [
     {
@@ -96,9 +92,7 @@
                       {
                         "display_url": "string",
                         "expanded_url": "string",
-                        "indices": [
-                          "number"
-                        ],
+                        "indices": ["number"],
                         "url": "string"
                       }
                     ]
@@ -151,9 +145,7 @@
                   "description": {
                     "hashtags": [
                       {
-                        "indices": [
-                          "number"
-                        ],
+                        "indices": ["number"],
                         "text": "string"
                       }
                     ],
@@ -161,9 +153,7 @@
                       {
                         "display_url": "string",
                         "expanded_url": "string",
-                        "indices": [
-                          "number"
-                        ],
+                        "indices": ["number"],
                         "url": "string"
                       }
                     ]
@@ -212,9 +202,7 @@
                       {
                         "display_url": "string",
                         "expanded_url": "string",
-                        "indices": [
-                          "number"
-                        ],
+                        "indices": ["number"],
                         "url": "string"
                       }
                     ]

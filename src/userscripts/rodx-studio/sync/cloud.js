@@ -4,8 +4,15 @@ import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
-import { gmAvailable, recoveryWrite, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { normalizedPreset, normalizedSearch } from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  gmAvailable,
+  recoveryWrite,
+  storage,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  normalizedPreset,
+  normalizedSearch,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
 import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
@@ -29,7 +36,9 @@ export function initializeDeckCloudSync() {
     });
     const config = () => {
       if (!configPromise) {
-        configPromise = gmAvailable ? storage.get(STORAGE_KEY).catch(() => null) : Promise.resolve(null);
+        configPromise = gmAvailable
+          ? storage.get(STORAGE_KEY).catch(() => null)
+          : Promise.resolve(null);
       }
       return configPromise;
     };
@@ -91,15 +100,22 @@ export function initializeDeckCloudSync() {
               if (response.status >= 200 && response.status < 300) {
                 finish(resolve, data);
               } else {
-                const error = new Error(data.error || `Relay HTTP ${response.status}`);
+                const error = new Error(
+                  data.error || `Relay HTTP ${response.status}`,
+                );
                 error.status = response.status;
                 error.remote = data;
                 finish(reject, error);
               }
             },
             onerror: () => finish(reject, new Error("Sem conexão com o relay")),
-            ontimeout: () => finish(reject, new Error("Tempo limite de sincronização excedido")),
-            onabort: () => finish(reject, new DOMException("Request aborted", "AbortError")),
+            ontimeout: () =>
+              finish(
+                reject,
+                new Error("Tempo limite de sincronização excedido"),
+              ),
+            onabort: () =>
+              finish(reject, new DOMException("Request aborted", "AbortError")),
           });
           if (signal.aborted) {
             handle?.abort?.();
@@ -118,7 +134,10 @@ export function initializeDeckCloudSync() {
       if (signal.aborted) {
         return;
       }
-      const token = prompt("Chave pessoal RodX (rodx_…); deixe vazio para desativar", cfg?.token || "");
+      const token = prompt(
+        "Chave pessoal RodX (rodx_…); deixe vazio para desativar",
+        cfg?.token || "",
+      );
       if (token == null) {
         return;
       }
@@ -212,19 +231,29 @@ export function initializeDeckCloudSync() {
             const result = await request("PUT", "/snapshot", {
               account,
               baseRevision: revision.get(account),
-              data: { ...payload, studioDatabase: database, runtimePreferences: { ...Studio.config } },
+              data: {
+                ...payload,
+                studioDatabase: database,
+                runtimePreferences: { ...Studio.config },
+              },
             });
             if (signal.aborted || !result) {
               return;
             }
             revision.set(account, result.revision);
-            const verified = await request("GET", `/snapshot?account=${encodeURIComponent(account)}`);
+            const verified = await request(
+              "GET",
+              `/snapshot?account=${encodeURIComponent(account)}`,
+            );
             if (
               database &&
               (!verified?.data?.studioDatabase ||
-                verified.data.studioDatabase.members?.length !== database.members.length)
+                verified.data.studioDatabase.members?.length !==
+                  database.members.length)
             ) {
-              throw new Error("O relay não confirmou o banco completo. Cópia local preservada.");
+              throw new Error(
+                "O relay não confirmou o banco completo. Cópia local preservada.",
+              );
             }
           } catch (error) {
             if (error.status === 409) {
@@ -262,7 +291,11 @@ export function initializeDeckCloudSync() {
         return;
       }
       let offset = 0;
-      for (let i = 0; i < 1000 && !signal.aborted && state.account === account; i++) {
+      for (
+        let i = 0;
+        i < 1000 && !signal.aborted && state.account === account;
+        i++
+      ) {
         const remote = await request(
           "GET",
           `/history?account=${encodeURIComponent(account)}&limit=500&offset=${offset}`,
@@ -278,7 +311,11 @@ export function initializeDeckCloudSync() {
       }
       // Upload current local history after remote merge. Batched, idempotent.
       offset = 0;
-      for (let i = 0; i < 1000 && !signal.aborted && state.account === account; i++) {
+      for (
+        let i = 0;
+        i < 1000 && !signal.aborted && state.account === account;
+        i++
+      ) {
         const local = await searchHistory.exportPage(account, offset, 100);
         if (signal.aborted || state.account !== account || !local.rows.length) {
           break;
@@ -295,7 +332,11 @@ export function initializeDeckCloudSync() {
     }
     async function reconcileSeen(account) {
       let offset = 0;
-      for (let i = 0; i < 100 && !signal.aborted && state.account === account; i++) {
+      for (
+        let i = 0;
+        i < 100 && !signal.aborted && state.account === account;
+        i++
+      ) {
         const result = await request(
           "GET",
           `/seen?account=${encodeURIComponent(account)}&limit=1000&offset=${offset}`,
@@ -319,7 +360,11 @@ export function initializeDeckCloudSync() {
       }
       Studio.services.seen?.flushSoon();
       const local = [...state.seen.entries()];
-      for (let i = 0; i < local.length && !signal.aborted && state.account === account; i += 100) {
+      for (
+        let i = 0;
+        i < local.length && !signal.aborted && state.account === account;
+        i += 100
+      ) {
         await request("POST", "/seen", {
           account,
           entries: local.slice(i, i + 100).map(([id, at]) => ({
@@ -334,7 +379,10 @@ export function initializeDeckCloudSync() {
         return;
       }
       try {
-        const remote = await request("GET", `/snapshot?account=${encodeURIComponent(account)}`);
+        const remote = await request(
+          "GET",
+          `/snapshot?account=${encodeURIComponent(account)}`,
+        );
         if (
           signal.aborted ||
           !remote ||
@@ -345,40 +393,71 @@ export function initializeDeckCloudSync() {
         }
         revision.set(account, remote.revision);
         const local = await storage.get(PREFIX + account).catch(() => null);
-        if (signal.aborted || state.account !== account || state.accountGeneration !== generation) {
+        if (
+          signal.aborted ||
+          state.account !== account ||
+          state.accountGeneration !== generation
+        ) {
           return;
         }
         if (remote.data) {
           const remoteTime = Date.parse(remote.data.updatedAt || "") || 0;
           const localTime = Date.parse(local?.updatedAt || "") || 0;
           if (remoteTime > localTime) {
-            if (local && localTime && JSON.stringify(local) !== JSON.stringify(remote.data)) {
+            if (
+              local &&
+              localTime &&
+              JSON.stringify(local) !== JSON.stringify(remote.data)
+            ) {
               try {
-                localStorage.setItem(PREFIX + "cloud-before-import:" + account, JSON.stringify(local));
+                localStorage.setItem(
+                  PREFIX + "cloud-before-import:" + account,
+                  JSON.stringify(local),
+                );
               } catch (_) {
                 /* Recoverable through GM Storage if space is full. */
               }
             }
             // Only accepted after the account/generation checks above.
-            state.searches = (remote.data.searches || []).map(normalizedSearch).filter(Boolean);
-            state.presets = (remote.data.presets || []).map(normalizedPreset).filter(Boolean);
+            state.searches = (remote.data.searches || [])
+              .map(normalizedSearch)
+              .filter(Boolean);
+            state.presets = (remote.data.presets || [])
+              .map(normalizedPreset)
+              .filter(Boolean);
             state.visual = normalizeVisual(remote.data.visual);
             if (remote.data.studioDatabase) {
-              await Studio.services.lists?.importDatabase(remote.data.studioDatabase);
+              await Studio.services.lists?.importDatabase(
+                remote.data.studioDatabase,
+              );
             }
-            if (signal.aborted || state.account !== account || state.accountGeneration !== generation) {
+            if (
+              signal.aborted ||
+              state.account !== account ||
+              state.accountGeneration !== generation
+            ) {
               return;
             }
             if (remote.data.runtimePreferences) {
               Studio.configure(remote.data.runtimePreferences);
             }
-            state.selectionList = (remote.data.selectionList || []).slice(0, 150);
+            state.selectionList = (remote.data.selectionList || []).slice(
+              0,
+              150,
+            );
             if (remote.data.relayPreferences) {
-              await Studio.services.relay?.applyPreferences(account, remote.data.relayPreferences);
+              await Studio.services.relay?.applyPreferences(
+                account,
+                remote.data.relayPreferences,
+              );
             }
             await storage.set(PREFIX + account, remote.data);
             recoveryWrite(PREFIX + account, remote.data);
-            if (!signal.aborted && state.account === account && state.accountGeneration === generation) {
+            if (
+              !signal.aborted &&
+              state.account === account &&
+              state.accountGeneration === generation
+            ) {
               render();
             }
           } else if (local && localTime > remoteTime) {
@@ -388,8 +467,12 @@ export function initializeDeckCloudSync() {
           queueSnapshot(local);
         }
         // History and seen are independent from the snapshot and never truncated.
-        void reconcileHistory(account).catch((err) => console.warn("[RodX cloud history]", err));
-        void reconcileSeen(account).catch((err) => console.warn("[RodX cloud seen]", err));
+        void reconcileHistory(account).catch((err) =>
+          console.warn("[RodX cloud history]", err),
+        );
+        void reconcileSeen(account).catch((err) =>
+          console.warn("[RodX cloud seen]", err),
+        );
       } catch (error) {
         if (signal.aborted) {
           return;

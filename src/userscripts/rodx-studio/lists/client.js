@@ -39,18 +39,25 @@ export function initializeDeckXClientLists() {
           .map((s) => s.src)
           .filter(
             (src) =>
-              /^https:\/\/abs\.twimg\.com\/responsive-web\//.test(src) && /\/main\.[^/]+\.js/.test(src),
+              /^https:\/\/abs\.twimg\.com\/responsive-web\//.test(src) &&
+              /\/main\.[^/]+\.js/.test(src),
           );
         if (!urls.length) {
           throw Error("Bundle principal do X não encontrado.");
         }
         const text = await source(urls[0]);
         const operations = new Map();
-        for (const match of text.matchAll(/queryId:["']([^"']+)["'],operationName:["']([^"']+)["']/g)) {
+        for (const match of text.matchAll(
+          /queryId:["']([^"']+)["'],operationName:["']([^"']+)["']/g,
+        )) {
           const context = text.slice(match.index, match.index + 5000);
-          const featureText = context.match(/featureSwitches:\[([^\]]*)\]/)?.[1] || "";
+          const featureText =
+            context.match(/featureSwitches:\[([^\]]*)\]/)?.[1] || "";
           const features = Object.fromEntries(
-            [...featureText.matchAll(/["']([^"']+)["']/g)].map((m) => [m[1], false]),
+            [...featureText.matchAll(/["']([^"']+)["']/g)].map((m) => [
+              m[1],
+              false,
+            ]),
           );
           operations.set(match[2], {
             id: match[1],
@@ -83,7 +90,9 @@ export function initializeDeckXClientLists() {
       const c = await client();
       const op = c.operations.get(name);
       if (!op) {
-        throw Error("Operação " + name + " não encontrada no cliente atual do X.");
+        throw Error(
+          "Operação " + name + " não encontrada no cliente atual do X.",
+        );
       }
       return api(
         "/i/api/graphql/" + op.id + "/" + name,
@@ -141,7 +150,9 @@ export function initializeDeckXClientLists() {
           if (node.cursorType === "Bottom") {
             next = node.value;
           }
-          Object.values(node).forEach((value) => (Array.isArray(value) ? value.forEach(walk) : walk(value)));
+          Object.values(node).forEach((value) =>
+            Array.isArray(value) ? value.forEach(walk) : walk(value),
+          );
         }
         walk(response);
         if (!next || next === cursor) {
@@ -157,15 +168,24 @@ export function initializeDeckXClientLists() {
       let cursor = "-1";
       const lists = new Map();
       for (let page = 0; page < 10 && cursor !== "0"; page++) {
-        const url = new URL("/i/api/1.1/lists/memberships.json", location.origin);
+        const url = new URL(
+          "/i/api/1.1/lists/memberships.json",
+          location.origin,
+        );
         url.search = new URLSearchParams({
           screen_name: handle,
           count: "200",
           cursor,
         }).toString();
-        const data = await api(url.pathname, Object.fromEntries(url.searchParams), signal);
+        const data = await api(
+          url.pathname,
+          Object.fromEntries(url.searchParams),
+          signal,
+        );
         if (!Array.isArray(data.lists)) {
-          throw Error(data.errors?.[0]?.message || "Resposta de listas inesperada.");
+          throw Error(
+            data.errors?.[0]?.message || "Resposta de listas inesperada.",
+          );
         }
         for (const list of data.lists) {
           const id = String(list.id_str || "");
@@ -268,20 +288,25 @@ export function discoverListNames(document, href, clean) {
     try {
       const u = new URL(value, url);
       return u.origin === url.origin
-        ? u.pathname.match(/^\/(?:(?:i|[A-Za-z0-9_]{1,15})\/)?lists\/(\d+)(?:\/|$)/)?.[1] || ""
+        ? u.pathname.match(
+            /^\/(?:(?:i|[A-Za-z0-9_]{1,15})\/)?lists\/(\d+)(?:\/|$)/,
+          )?.[1] || ""
         : "";
     } catch {
       return "";
     }
   };
-  const own = '[id^="rodx-"],#x-lists-studio-root,#xls-homebar,#xls-list-toolbar';
+  const own =
+    '[id^="rodx-"],#x-lists-studio-root,#xls-homebar,#xls-list-toolbar';
 
   function name(value, title = false) {
     let text = String(value || "")
       .replace(/\s+/g, " ")
       .trim();
     if (title) {
-      text = text.replace(/^\(\d+\)\s*/, "").replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
+      text = text
+        .replace(/^\(\d+\)\s*/, "")
+        .replace(/\s*(?:\/|\||[-–—])\s*(?:X|Twitter)\s*$/i, "");
       const quoted = text.match(/[“"]([^”"]+)[”"]/);
       if (quoted) {
         text = quoted[1];
@@ -290,7 +315,10 @@ export function discoverListNames(document, href, clean) {
       }
       text = text.replace(/\s*\(@[A-Za-z0-9_]+\)\s*$/, "");
     }
-    text = text.replace(/^(?:view list|open list|ver lista|abrir lista)\s*:?\s*/i, "");
+    text = text.replace(
+      /^(?:view list|open list|ver lista|abrir lista)\s*:?\s*/i,
+      "",
+    );
     if (
       /^@|https?:|^(?:X|Twitter|Lists?|Listas?|For you|Para você|Home|Início|Members|Membros|Pinned|Fixadas|Suggested Lists|Listas sugeridas)$/i.test(
         text,
@@ -304,11 +332,18 @@ export function discoverListNames(document, href, clean) {
   function add(id, value, source, evidence) {
     const label = name(value, source !== "card");
     if (id && label && !result.has(id)) {
-      result.set(id, { id, name: label, nameSource: source, nameEvidence: evidence });
+      result.set(id, {
+        id,
+        name: label,
+        nameSource: source,
+        nameEvidence: evidence,
+      });
     }
   }
 
-  for (const anchor of document.querySelectorAll(NATIVE_X_SELECTORS.listLinks)) {
+  for (const anchor of document.querySelectorAll(
+    NATIVE_X_SELECTORS.listLinks,
+  )) {
     if (anchor.closest(NATIVE_X_SELECTORS.articleUserCellsOrOwnedRoot(own))) {
       continue;
     }
@@ -317,9 +352,9 @@ export function discoverListNames(document, href, clean) {
       continue;
     }
     const heading = anchor.querySelector(NATIVE_X_SELECTORS.listCardHeadings);
-    const leaves = [...anchor.querySelectorAll(DOM_SELECTORS.autoDirectionText)].filter(
-      (el) => !el.children.length,
-    );
+    const leaves = [
+      ...anchor.querySelectorAll(DOM_SELECTORS.autoDirectionText),
+    ].filter((el) => !el.children.length);
     const candidates = [
       heading?.textContent,
       anchor.getAttribute("title"),
@@ -330,10 +365,18 @@ export function discoverListNames(document, href, clean) {
       candidates.push(anchor.textContent);
     }
     const combined = anchor.textContent || "";
-    const firstLine = combined.match(/^(.*?)\s*[·•]\s*[\d.,]+\s*(?:membros?|members?)/i)?.[1];
-    const label = name(firstLine) || candidates.map((v) => name(v)).find(Boolean);
+    const firstLine = combined.match(
+      /^(.*?)\s*[·•]\s*[\d.,]+\s*(?:membros?|members?)/i,
+    )?.[1];
+    const label =
+      name(firstLine) || candidates.map((v) => name(v)).find(Boolean);
     if (label) {
-      add(id, label, "card", new URL(anchor.getAttribute("href"), url).pathname);
+      add(
+        id,
+        label,
+        "card",
+        new URL(anchor.getAttribute("href"), url).pathname,
+      );
     }
   }
 
@@ -342,10 +385,15 @@ export function discoverListNames(document, href, clean) {
     const primary =
       document.querySelector(NATIVE_X_SELECTORS.primaryColumn) ||
       document.querySelector(DOM_SELECTORS.mainElement);
-    const headings = [...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || [])].filter(
-      (el) => !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) && !el.closest(NATIVE_X_SELECTORS.listLinks),
+    const headings = [
+      ...(primary?.querySelectorAll(NATIVE_X_SELECTORS.listPageHeadings) || []),
+    ].filter(
+      (el) =>
+        !el.closest(DOM_SELECTORS.articleOrOwnedRoot(own)) &&
+        !el.closest(NATIVE_X_SELECTORS.listLinks),
     );
-    const heading = headings.map((el) => name(el.textContent)).find(Boolean) || "";
+    const heading =
+      headings.map((el) => name(el.textContent)).find(Boolean) || "";
     const canonical = document.querySelector(DOM_SELECTORS.canonicalLink)?.href;
     const metaUrl = document.querySelector(DOM_SELECTORS.openGraphUrl)?.content;
     const bound = idOf(canonical || metaUrl || "") === routeId;

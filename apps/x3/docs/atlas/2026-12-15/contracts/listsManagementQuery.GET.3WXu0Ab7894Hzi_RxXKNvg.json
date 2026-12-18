@@ -36,15 +36,9 @@
       "TimelineAddEntries",
       "TimelineTimelineCursor"
     ],
-    "direction": [
-      "Bottom"
-    ],
-    "list_display_type": [
-      "ListWithPin"
-    ],
-    "cursor_type": [
-      "Bottom"
-    ]
+    "direction": ["Bottom"],
+    "list_display_type": ["ListWithPin"],
+    "cursor_type": ["Bottom"]
   },
   "contracts": [
     {
@@ -89,9 +83,7 @@
                                 "original_img_url": "string"
                               }
                             },
-                            "facepile_urls": [
-                              "string"
-                            ],
+                            "facepile_urls": ["string"],
                             "followers_context": "string",
                             "following": "boolean",
                             "id": "string",
@@ -153,9 +145,7 @@
                                 "original_img_url": "string"
                               }
                             },
-                            "facepile_urls": [
-                              "string"
-                            ],
+                            "facepile_urls": ["string"],
                             "following": "boolean",
                             "id": "string",
                             "members_context": "string",
@@ -394,9 +384,7 @@
                                 "original_img_url": "string"
                               }
                             },
-                            "facepile_urls": [
-                              "string"
-                            ],
+                            "facepile_urls": ["string"],
                             "followers_context": "string",
                             "following": "boolean",
                             "id": "string",

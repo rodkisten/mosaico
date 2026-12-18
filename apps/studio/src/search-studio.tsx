@@ -12,7 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
-export function SearchStudio({ input, catalog, administrative = false, defaultLists = [] }: {
+export function SearchStudio({
+  input,
+  catalog,
+  administrative = false,
+  defaultLists = [],
+}: {
   input: string;
   catalog: ReturnType<typeof useSearchLists>;
   administrative?: boolean;
@@ -65,7 +70,9 @@ export function SearchStudio({ input, catalog, administrative = false, defaultLi
           </h1>
         </div>
         {administrative && (
-          <a href="/" className="text-sm text-muted-foreground">Studio</a>
+          <a href="/" className="text-sm text-muted-foreground">
+            Studio
+          </a>
         )}
       </header>
       <Card>
@@ -178,7 +185,10 @@ export function SearchStudio({ input, catalog, administrative = false, defaultLi
           ) : (
             <label className="block space-y-1">
               IDs de listas excluídas
-              <Textarea value={lists} onChange={(e) => setLists(e.target.value)} />
+              <Textarea
+                value={lists}
+                onChange={(e) => setLists(e.target.value)}
+              />
             </label>
           )}
           <label className="block space-y-1">

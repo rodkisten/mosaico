@@ -10,7 +10,10 @@ import {
   saveDraft,
 } from "@/userscripts/rodx-studio/search/actions.js";
 import { compactBlockTree } from "@/userscripts/rodx-studio/search/block-editing.js";
-import { findBlockNode, normalizeBlockTree } from "@/userscripts/rodx-studio/search/blocks.js";
+import {
+  findBlockNode,
+  normalizeBlockTree,
+} from "@/userscripts/rodx-studio/search/blocks.js";
 import {
   applyRawBlocks,
   chipAction,
@@ -20,11 +23,20 @@ import {
   savePreset,
   toggleBlockOperator,
 } from "@/userscripts/rodx-studio/search/presets.js";
-import { QueryEngine, hrefFor } from "@/userscripts/rodx-studio/search/query-compiler.js";
+import {
+  QueryEngine,
+  hrefFor,
+} from "@/userscripts/rodx-studio/search/query-compiler.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
 import { normalizeVisual } from "@/userscripts/rodx-studio/state/deck.js";
-import { loadAccount, saveState } from "@/userscripts/rodx-studio/storage/persistence.js";
-import { exportJSON, importJSON } from "@/userscripts/rodx-studio/storage/backup.tsx";
+import {
+  loadAccount,
+  saveState,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  exportJSON,
+  importJSON,
+} from "@/userscripts/rodx-studio/storage/backup.tsx";
 import { repaint } from "@/userscripts/rodx-studio/ui/dock.tsx";
 import {
   addChips,
@@ -51,12 +63,20 @@ export async function performAction(action, id = "") {
       };
       root
         .querySelectorAll(RODX_SELECTORS.studioModuleSetting)
-        .forEach((input) => (modules[input.dataset.studioModule] = input.checked));
+        .forEach(
+          (input) => (modules[input.dataset.studioModule] = input.checked),
+        );
       useRuntime().configure({
         modules,
-        budgetMs: Number(root.querySelector(RODX_SELECTORS.studioBudgetSetting).value),
-        scanDelayMs: Number(root.querySelector(RODX_SELECTORS.studioDelaySetting).value),
-        frecencyHalfLifeDays: Number(root.querySelector(RODX_SELECTORS.studioHalfLifeSetting).value),
+        budgetMs: Number(
+          root.querySelector(RODX_SELECTORS.studioBudgetSetting).value,
+        ),
+        scanDelayMs: Number(
+          root.querySelector(RODX_SELECTORS.studioDelaySetting).value,
+        ),
+        frecencyHalfLifeDays: Number(
+          root.querySelector(RODX_SELECTORS.studioHalfLifeSetting).value,
+        ),
       });
       location.reload();
       return;
@@ -136,7 +156,9 @@ export async function performAction(action, id = "") {
     case "edit-current-native":
       return editNativeSearch();
     case "set-manual-account": {
-      const raw = state.rootShadow?.querySelector(RODX_SELECTORS.manualAccountField)?.value || "";
+      const raw =
+        state.rootShadow?.querySelector(RODX_SELECTORS.manualAccountField)
+          ?.value || "";
       const handle = raw.trim().replace(/^@/, "").toLowerCase();
       if (!/^[a-z0-9_]{1,15}$/.test(handle)) {
         throw new Error("Informe um @usuário válido.");
@@ -144,7 +166,8 @@ export async function performAction(action, id = "") {
       state.manualAccount = handle;
       const identity = extractIdentity();
       if (identity.id || (identity.handle && identity.handle !== handle)) {
-        state.message = "O X já identificou uma conta automaticamente. Não alterei a conta ativa.";
+        state.message =
+          "O X já identificou uma conta automaticamente. Não alterei a conta ativa.";
         return renderRoot();
       }
       await loadAccount(identity);
@@ -200,9 +223,11 @@ export async function performAction(action, id = "") {
       return;
     }
     case "focus-block": {
-      const item = [...(state.rootShadow?.querySelectorAll(RODX_SELECTORS.queryBlockOrChipNodes) || [])].find(
-        (el) => el.dataset.blockNode === id || el.dataset.chipNode === id,
-      );
+      const item = [
+        ...(state.rootShadow?.querySelectorAll(
+          RODX_SELECTORS.queryBlockOrChipNodes,
+        ) || []),
+      ].find((el) => el.dataset.blockNode === id || el.dataset.chipNode === id);
       item?.scrollIntoView({
         behavior: "smooth",
         block: "center",
@@ -243,7 +268,9 @@ export async function performAction(action, id = "") {
         const copied = document.execCommand("copy");
         ta.remove();
         if (!copied) {
-          throw new Error("Permissão de copiar bloqueada. Selecione o texto no preview para copiar.");
+          throw new Error(
+            "Permissão de copiar bloqueada. Selecione o texto no preview para copiar.",
+          );
         }
       }
       state.message = "Query copiada.";
@@ -267,7 +294,9 @@ export async function performAction(action, id = "") {
 
 export function onClick(event) {
   const state = getDeckState();
-  const selectionButton = event.target.closest?.(RODX_SELECTORS.selectionActions);
+  const selectionButton = event.target.closest?.(
+    RODX_SELECTORS.selectionActions,
+  );
   if (selectionButton) {
     event.preventDefault();
     const index = Number(selectionButton.dataset.index),
@@ -280,12 +309,18 @@ export function onClick(event) {
       } else if (term.startsWith("#")) {
         useRuntime().services.nativeQueryTags?.modify(
           term,
-          selectionButton.dataset.act === "selection-exclude" ? "exclude" : "add",
+          selectionButton.dataset.act === "selection-exclude"
+            ? "exclude"
+            : "add",
         );
       } else {
         const old = useRuntime().services.nativeQueryTags?.current() || "",
           mode = selectionButton.dataset.act === "selection-exclude";
-        const updated = QueryEngine.termChange(old, term, mode ? "exclude" : "add");
+        const updated = QueryEngine.termChange(
+          old,
+          term,
+          mode ? "exclude" : "add",
+        );
         if (!useRuntime().services.nativeQueryTags?.write(updated)) {
           showRodxToast("Abra a busca nativa do X.");
         }
@@ -299,7 +334,10 @@ export function onClick(event) {
     if (issue) {
       const raw = state.rootShadow?.querySelector(RODX_SELECTORS.rawQueryField);
       raw?.focus();
-      raw?.setSelectionRange(Number(issue.dataset.rawPosition), Number(issue.dataset.rawEnd));
+      raw?.setSelectionRange(
+        Number(issue.dataset.rawPosition),
+        Number(issue.dataset.rawEnd),
+      );
       return;
     }
     return;
@@ -337,7 +375,9 @@ export function onFieldChange(event) {
       ...state.visual,
       [name]: v,
     });
-    const label = state.rootShadow?.querySelector(RODX_SELECTORS.visualValueByName(name));
+    const label = state.rootShadow?.querySelector(
+      RODX_SELECTORS.visualValueByName(name),
+    );
     if (label) {
       label.textContent =
         name === "font"
@@ -346,7 +386,8 @@ export function onFieldChange(event) {
             ? `${Math.round(state.visual.viewedThreshold * 100)}%`
             : name === "seenDelayMs"
               ? `${(state.visual.seenDelayMs / 1000).toFixed(1)}s`
-              : name === "autoPlayEnterPercent" || name === "autoPauseExitPercent"
+              : name === "autoPlayEnterPercent" ||
+                  name === "autoPauseExitPercent"
                 ? `${state.visual[name]}%`
                 : `${state.visual.density.toFixed(1)}×`;
     }
@@ -394,7 +435,9 @@ export function onFieldChange(event) {
           renderRoot();
         }
       }
-      state.rootShadow?.querySelector(RODX_SELECTORS.chipInput)?.setAttribute("data-pending", carry || "");
+      state.rootShadow
+        ?.querySelector(RODX_SELECTORS.chipInput)
+        ?.setAttribute("data-pending", carry || "");
       const current = state.rootShadow?.querySelector(RODX_SELECTORS.chipInput);
       if (current) {
         current.value = carry || "";
@@ -438,7 +481,8 @@ export function onFieldChange(event) {
   if (target.dataset.field) {
     state.draft.fields[target.dataset.field] = target.value;
   } else {
-    state.draft[target.dataset.meta] = target.type === "checkbox" ? target.checked : target.value;
+    state.draft[target.dataset.meta] =
+      target.type === "checkbox" ? target.checked : target.value;
   }
   displayPreview();
 }
@@ -462,7 +506,9 @@ export async function onFileChange(event) {
     return;
   }
   const file = event.target.files?.[0];
-  const strategy = state.rootShadow.querySelector(RODX_SELECTORS.importStrategy)?.value || "merge";
+  const strategy =
+    state.rootShadow.querySelector(RODX_SELECTORS.importStrategy)?.value ||
+    "merge";
   try {
     await importJSON(file, strategy);
   } catch (err) {

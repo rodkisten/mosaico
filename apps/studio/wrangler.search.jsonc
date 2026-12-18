@@ -6,11 +6,11 @@
   "routes": [
     {
       "pattern": "search.mosaico.migos.club",
-      "custom_domain": true
-    }
+      "custom_domain": true,
+    },
   ],
   "assets": {
     "directory": "./dist-search",
-    "not_found_handling": "single-page-application"
-  }
+    "not_found_handling": "single-page-application",
+  },
 }

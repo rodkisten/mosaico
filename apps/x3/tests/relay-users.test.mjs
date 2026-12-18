@@ -1,17 +1,17 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { parseRelayUsers } from '../src/relay-users.ts';
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseRelayUsers } from "../src/relay-users.ts";
 
-const user = (id = '123', handle = 'fixture') => ({
+const user = (id = "123", handle = "fixture") => ({
   content: {
     itemContent: {
       user_results: {
         result: {
-          __typename: 'User',
+          __typename: "User",
           rest_id: id,
           core: {
             screen_name: handle,
-            name: 'Fixture User',
+            name: "Fixture User",
           },
         },
       },
@@ -21,15 +21,15 @@ const user = (id = '123', handle = 'fixture') => ({
 
 const cursor = {
   content: {
-    cursor_type: 'Bottom',
-    value: 'next-page',
+    cursor_type: "Bottom",
+    value: "next-page",
   },
 };
 
-const page = (entries, kind = 'members', extra = []) => ({
+const page = (entries, kind = "members", extra = []) => ({
   data: {
     list_by_rest_id_v2: {
-      [kind + '_timeline']: {
+      [kind + "_timeline"]: {
         timeline: {
           instructions: [{ entries }, ...extra],
         },
@@ -38,48 +38,48 @@ const page = (entries, kind = 'members', extra = []) => ({
   },
 });
 
-test('parses numeric member identity', () => {
-  const result = parseRelayUsers(page([user()]), '100');
+test("parses numeric member identity", () => {
+  const result = parseRelayUsers(page([user()]), "100");
   assert.equal(result.members.length, 1);
-  assert.equal(result.members[0].userId, '123');
-  assert.equal(result.members[0].listId, '100');
-  assert.equal(result.members[0].handle, 'fixture');
+  assert.equal(result.members[0].userId, "123");
+  assert.equal(result.members[0].listId, "100");
+  assert.equal(result.members[0].handle, "fixture");
 });
 
-test('deduplicates members by identity', () => {
-  const result = parseRelayUsers(page([user(), user()]), '100');
+test("deduplicates members by identity", () => {
+  const result = parseRelayUsers(page([user(), user()]), "100");
   assert.equal(result.members.length, 1);
 });
 
-test('rejects invalid numeric identities', () => {
-  const result = parseRelayUsers(page([user('invalid')]), '100');
+test("rejects invalid numeric identities", () => {
+  const result = parseRelayUsers(page([user("invalid")]), "100");
   assert.equal(result.members.length, 0);
 });
 
-test('rejects invalid handles', () => {
-  const result = parseRelayUsers(page([user('123', 'invalid handle')]), '100');
+test("rejects invalid handles", () => {
+  const result = parseRelayUsers(page([user("123", "invalid handle")]), "100");
   assert.equal(result.members.length, 0);
 });
 
-test('extracts bottom cursor', () => {
-  const result = parseRelayUsers(page([user(), cursor]), '100');
-  assert.equal(result.cursor, 'next-page');
+test("extracts bottom cursor", () => {
+  const result = parseRelayUsers(page([user(), cursor]), "100");
+  assert.equal(result.cursor, "next-page");
 });
 
-test('respects bottom termination', () => {
+test("respects bottom termination", () => {
   const result = parseRelayUsers(
-    page([cursor], 'members', [
+    page([cursor], "members", [
       {
-        __typename: 'TimelineTerminateTimeline',
-        direction: 'Bottom',
+        __typename: "TimelineTerminateTimeline",
+        direction: "Bottom",
       },
     ]),
-    '100',
+    "100",
   );
   assert.equal(result.terminated, true);
   assert.equal(result.cursor, undefined);
 });
 
-test('rejects malformed timeline', () => {
-  assert.throws(() => parseRelayUsers({}, '100'));
+test("rejects malformed timeline", () => {
+  assert.throws(() => parseRelayUsers({}, "100"));
 });

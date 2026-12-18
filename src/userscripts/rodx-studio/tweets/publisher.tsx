@@ -9,7 +9,10 @@ import extractedCSS2 from "@/styles/extracted/userscripts-rodx-studio-tweets-pub
 import { PREFIX } from "@/userscripts/rodx-studio/config/search.js";
 import { html } from "@/userscripts/rodx-studio/shared/text.js";
 import { getDeckState } from "@/userscripts/rodx-studio/state/deck.js";
-import { gmAvailable, storage } from "@/userscripts/rodx-studio/storage/persistence.js";
+import {
+  gmAvailable,
+  storage,
+} from "@/userscripts/rodx-studio/storage/persistence.js";
 import { renderRoot } from "@/userscripts/rodx-studio/ui/search-workbench.tsx";
 import { showRodxToast } from "@/userscripts/rodx-studio/ui/runtime.tsx";
 
@@ -50,21 +53,31 @@ export function initializeDeckXRepost() {
       const raw = String(input || "").replace(/\r\n?/g, "\n");
       // Telegram HTML is not a caption format accepted by X or Instagram. The parser is inert.
       // Plain text containing angle brackets stays plain text unless recognizable markup exists.
-      const looksLikeMarkup = /<\/?(?:b|strong|i|em|u|s|a|span|code|br|p)(?:\s|>)/i.test(raw);
+      const looksLikeMarkup =
+        /<\/?(?:b|strong|i|em|u|s|a|span|code|br|p)(?:\s|>)/i.test(raw);
       let result = raw;
       let origin = "";
       if (looksLikeMarkup) {
         const parsed = new DOMParser().parseFromString(raw, "text/html");
-        for (const br of parsed.body.querySelectorAll<HTMLElement>(DOM_SELECTORS.lineBreaks)) {
+        for (const br of parsed.body.querySelectorAll<HTMLElement>(
+          DOM_SELECTORS.lineBreaks,
+        )) {
           br.replaceWith("\n");
         }
-        for (const block of parsed.body.querySelectorAll<HTMLElement>(DOM_SELECTORS.paragraphs)) {
+        for (const block of parsed.body.querySelectorAll<HTMLElement>(
+          DOM_SELECTORS.paragraphs,
+        )) {
           block.append("\n");
         }
-        for (const anchor of parsed.body.querySelectorAll<HTMLElement>(DOM_SELECTORS.linksWithHref)) {
+        for (const anchor of parsed.body.querySelectorAll<HTMLElement>(
+          DOM_SELECTORS.linksWithHref,
+        )) {
           const label = String(anchor.textContent || "").trim();
           const href = safeSource(anchor.getAttribute("href"));
-          if (href && /^(?:abrir (?:no|o) x|open (?:in|on) x|ver (?:no )?x)$/i.test(label)) {
+          if (
+            href &&
+            /^(?:abrir (?:no|o) x|open (?:in|on) x|ver (?:no )?x)$/i.test(label)
+          ) {
             origin ||= href;
             anchor.remove();
           }
@@ -101,18 +114,26 @@ export function initializeDeckXRepost() {
         ) {
           return "";
         }
-        const legacy = url.pathname.match(/^\/i\/web\/status\/(\d{8,25})(?:\/|$)/);
+        const legacy = url.pathname.match(
+          /^\/i\/web\/status\/(\d{8,25})(?:\/|$)/,
+        );
         if (legacy) {
           return `${url.origin}/i/status/${legacy[1]}`;
         }
-        return /^\/(?:[A-Za-z0-9_]{1,15}|i)\/status\/\d{8,25}(?:\/|$)/.test(url.pathname) ? url.href : "";
+        return /^\/(?:[A-Za-z0-9_]{1,15}|i)\/status\/\d{8,25}(?:\/|$)/.test(
+          url.pathname,
+        )
+          ? url.href
+          : "";
       } catch {
         return "";
       }
     }
     function timeLabel(seconds) {
       const date = new Date(Number(seconds) * 1000);
-      return Number.isFinite(date.getTime()) ? date.toLocaleString("pt-BR") : "Não informado";
+      return Number.isFinite(date.getTime())
+        ? date.toLocaleString("pt-BR")
+        : "Não informado";
     }
     function retryAfter(headerString) {
       const line = String(headerString || "")
@@ -127,12 +148,19 @@ export function initializeDeckXRepost() {
         return Math.min(120_000, Math.max(0, seconds * 1000));
       }
       const time = Date.parse(value);
-      return Number.isFinite(time) ? Math.min(120_000, Math.max(0, time - Date.now())) : 0;
+      return Number.isFinite(time)
+        ? Math.min(120_000, Math.max(0, time - Date.now()))
+        : 0;
     }
     function sleep(ms) {
       return new Promise<any>((resolve) => setTimeout(resolve, ms));
     }
-    async function call(path, method = "GET", payload = null, options: Record<string, any> = {}) {
+    async function call(
+      path,
+      method = "GET",
+      payload = null,
+      options: Record<string, any> = {},
+    ) {
       const relay = Studio.services.relay;
       if (!relay?.configured()) {
         throw Error("Configure o token do Telegram Relay primeiro.");
@@ -143,13 +171,20 @@ export function initializeDeckXRepost() {
       for (let attempt = 0; attempt <= retries; attempt++) {
         let result;
         try {
-          result = await relay.transport({ path, method, payload, timeout: options.timeout || 30_000 });
+          result = await relay.transport({
+            path,
+            method,
+            payload,
+            timeout: options.timeout || 30_000,
+          });
         } catch (cause) {
           last = cause;
           if (attempt === retries) {
             throw cause;
           }
-          await sleep(Math.min(12_000, 850 * 2 ** attempt) * (0.7 + Math.random() * 0.6));
+          await sleep(
+            Math.min(12_000, 850 * 2 ** attempt) * (0.7 + Math.random() * 0.6),
+          );
           continue;
         }
         const status = Number(result.status);
@@ -160,7 +195,8 @@ export function initializeDeckXRepost() {
         if (attempt === retries || ![429, 502, 503, 504].includes(status)) {
           throw last;
         }
-        const backoff = Math.min(20_000, 1000 * 2 ** attempt) * (0.7 + Math.random() * 0.6);
+        const backoff =
+          Math.min(20_000, 1000 * 2 ** attempt) * (0.7 + Math.random() * 0.6);
         await sleep(Math.max(backoff, retryAfter(result.headers)));
       }
       throw last || Error("Falha de comunicação com a fila D1.");
@@ -186,7 +222,10 @@ export function initializeDeckXRepost() {
       videoLoads.clear();
       preferences = { ...defaults };
       try {
-        const record = account && gmAvailable ? await storage.get(PREFS_KEY + account) : null;
+        const record =
+          account && gmAvailable
+            ? await storage.get(PREFS_KEY + account)
+            : null;
         if (generation === pageEpoch && record && typeof record === "object") {
           const fromPreviousVersion = record.shareMode == null;
           preferences = {
@@ -211,10 +250,16 @@ export function initializeDeckXRepost() {
       }
       const shadow = state.rootShadow;
       const modeField = shadow?.querySelector(RODX_SELECTORS.repostShareMode);
-      const destinationField = shadow?.querySelector(RODX_SELECTORS.repostDestination);
-      const queueField = shadow?.querySelector(RODX_SELECTORS.repostEnqueueAfterTelegram);
+      const destinationField = shadow?.querySelector(
+        RODX_SELECTORS.repostDestination,
+      );
+      const queueField = shadow?.querySelector(
+        RODX_SELECTORS.repostEnqueueAfterTelegram,
+      );
       const copyField = shadow?.querySelector(RODX_SELECTORS.repostCopyCaption);
-      const urlField = shadow?.querySelector(RODX_SELECTORS.repostIncludeSourceUrl);
+      const urlField = shadow?.querySelector(
+        RODX_SELECTORS.repostIncludeSourceUrl,
+      );
       preferences = {
         shareMode: ["direct", "review", "off"].includes(modeField?.value)
           ? modeField.value
@@ -245,7 +290,8 @@ export function initializeDeckXRepost() {
     }
     async function refresh(force = false) {
       if (!Studio.services.relay?.configured()) {
-        error = "Configure primeiro o token pessoal do Telegram Relay na aba Telegram.";
+        error =
+          "Configure primeiro o token pessoal do Telegram Relay na aba Telegram.";
         requestRefresh();
         return;
       }
@@ -262,8 +308,13 @@ export function initializeDeckXRepost() {
       pendingPromise = (async () => {
         const results = await Promise.allSettled(
           STATUSES.map(async (status) => {
-            const response = await call(`/x/repost/queue?status=${status}&limit=${MAX_ROWS}`);
-            return { status, entries: Array.isArray(response.items) ? response.items : [] };
+            const response = await call(
+              `/x/repost/queue?status=${status}&limit=${MAX_ROWS}`,
+            );
+            return {
+              status,
+              entries: Array.isArray(response.items) ? response.items : [],
+            };
           }),
         );
         if (myEpoch !== pageEpoch) {
@@ -313,7 +364,10 @@ export function initializeDeckXRepost() {
       const list = rows.get(view) || [];
       return (
         <>
-          <section className={"rodx-xrepost"} aria-label={"Fila de vídeos no X"}>
+          <section
+            className={"rodx-xrepost"}
+            aria-label={"Fila de vídeos no X"}
+          >
             {"\n            "}
             <style>{extractedCSS1}</style>
             {"\n            "}
@@ -335,7 +389,11 @@ export function initializeDeckXRepost() {
               {"\n            "}
             </div>
             {"\n            "}
-            <div className={"xr-choices"} role={"tablist"} aria-label={"Estados da fila"}>
+            <div
+              className={"xr-choices"}
+              role={"tablist"}
+              aria-label={"Estados da fila"}
+            >
               {"\n              "}
               {STATUSES.map((status) => (
                 <>
@@ -343,7 +401,9 @@ export function initializeDeckXRepost() {
                     type={"button"}
                     role={"tab"}
                     aria-selected={view === status ? "true" : "false"}
-                    className={["btn ", view === status ? "primary" : ""].join("")}
+                    className={["btn ", view === status ? "primary" : ""].join(
+                      "",
+                    )}
                     data-act={"xrepost-tab"}
                     data-id={status}
                   >
@@ -378,7 +438,9 @@ export function initializeDeckXRepost() {
             {"\n            "}
             {!list.length ? (
               <>
-                <p className={"muted"}>{"Nenhum registro nesta categoria. Toque em Atualizar D1."}</p>
+                <p className={"muted"}>
+                  {"Nenhum registro nesta categoria. Toque em Atualizar D1."}
+                </p>
               </>
             ) : (
               ""
@@ -388,14 +450,18 @@ export function initializeDeckXRepost() {
               <>
                 <article className={"xr-item"}>
                   {"\n              "}
-                  <div className={"xr-caption"}>{escapeText(shareCaption(item) || "Sem legenda")}</div>
+                  <div className={"xr-caption"}>
+                    {escapeText(shareCaption(item) || "Sem legenda")}
+                  </div>
                   {"\n              "}
                   <p className={"xr-meta"}>
                     {escapeText(item.status)}
                     {" · "}
                     {escapeText(timeLabel(item.scheduled_at))}
                     {"\n                "}
-                    {item.posted_at ? ` · publicado ${escapeText(timeLabel(item.posted_at))}` : ""}
+                    {item.posted_at
+                      ? ` · publicado ${escapeText(timeLabel(item.posted_at))}`
+                      : ""}
                   </p>
                   {"\n              "}
                   <p className={"xr-meta"}>
@@ -438,8 +504,14 @@ export function initializeDeckXRepost() {
                           {"🎞 Compartilhar vídeo"}
                         </button>
                         {"\n                    "}
-                        <button className={"btn"} data-act={"xrepost-edit"} data-id={escapeText(item.id)}>
-                          {"\n                      ✎ Editar legenda\n                    "}
+                        <button
+                          className={"btn"}
+                          data-act={"xrepost-edit"}
+                          data-id={escapeText(item.id)}
+                        >
+                          {
+                            "\n                      ✎ Editar legenda\n                    "
+                          }
                         </button>
                       </>
                     ) : (
@@ -448,7 +520,11 @@ export function initializeDeckXRepost() {
                     {"\n                "}
                     {item.status === "queued" ? (
                       <>
-                        <button className={"btn"} data-act={"xrepost-delay"} data-id={escapeText(item.id)}>
+                        <button
+                          className={"btn"}
+                          data-act={"xrepost-delay"}
+                          data-id={escapeText(item.id)}
+                        >
                           {"Adiar 1 h"}
                         </button>
                       </>
@@ -456,7 +532,11 @@ export function initializeDeckXRepost() {
                       ""
                     )}
                     {"\n                "}
-                    <button className={"btn"} data-act={"xrepost-copy"} data-id={escapeText(item.id)}>
+                    <button
+                      className={"btn"}
+                      data-act={"xrepost-copy"}
+                      data-id={escapeText(item.id)}
+                    >
                       {"Copiar legenda"}
                     </button>
                     {"\n              "}
@@ -478,20 +558,34 @@ export function initializeDeckXRepost() {
               {"\n              "}
               <label className={"rx-repost-share-mode-field"}>
                 {"\n                Destino preferido\n                "}
-                <select className={"btn rx-publisher-btn"} data-xrepost-setting={"destination"}>
+                <select
+                  className={"btn rx-publisher-btn"}
+                  data-xrepost-setting={"destination"}
+                >
                   {"\n                  "}
                   <option
                     value={"instagram"}
-                    selected={(preferences.destination === "instagram" ? "selected" : "") === "selected"}
+                    selected={
+                      (preferences.destination === "instagram"
+                        ? "selected"
+                        : "") === "selected"
+                    }
                   >
-                    {"\n                    Instagram (selecionar na folha do iPhone)\n                  "}
+                    {
+                      "\n                    Instagram (selecionar na folha do iPhone)\n                  "
+                    }
                   </option>
                   {"\n                  "}
                   <option
                     value={"x"}
-                    selected={(preferences.destination === "x" ? "selected" : "") === "selected"}
+                    selected={
+                      (preferences.destination === "x" ? "selected" : "") ===
+                      "selected"
+                    }
                   >
-                    {"\n                    X / Twitter (selecionar na folha do iPhone)\n                  "}
+                    {
+                      "\n                    X / Twitter (selecionar na folha do iPhone)\n                  "
+                    }
                   </option>
                   {"\n                "}
                 </select>
@@ -500,11 +594,17 @@ export function initializeDeckXRepost() {
               {"\n              "}
               <label className={"rx-repost-destination-field"}>
                 {"\n                Fluxo de publicação\n                "}
-                <select className={"btn rx-publisher-btn-width"} data-xrepost-setting={"shareMode"}>
+                <select
+                  className={"btn rx-publisher-btn-width"}
+                  data-xrepost-setting={"shareMode"}
+                >
                   {"\n                  "}
                   <option
                     value={"direct"}
-                    selected={(preferences.shareMode === "direct" ? "selected" : "") === "selected"}
+                    selected={
+                      (preferences.shareMode === "direct" ? "selected" : "") ===
+                      "selected"
+                    }
                   >
                     {
                       "\n                    Direto: preparar MP4 e compartilhar com um toque\n                  "
@@ -513,16 +613,26 @@ export function initializeDeckXRepost() {
                   {"\n                  "}
                   <option
                     value={"review"}
-                    selected={(preferences.shareMode === "review" ? "selected" : "") === "selected"}
+                    selected={
+                      (preferences.shareMode === "review" ? "selected" : "") ===
+                      "selected"
+                    }
                   >
-                    {"\n                    Revisar: abrir editor de legenda primeiro\n                  "}
+                    {
+                      "\n                    Revisar: abrir editor de legenda primeiro\n                  "
+                    }
                   </option>
                   {"\n                  "}
                   <option
                     value={"off"}
-                    selected={(preferences.shareMode === "off" ? "selected" : "") === "selected"}
+                    selected={
+                      (preferences.shareMode === "off" ? "selected" : "") ===
+                      "selected"
+                    }
                   >
-                    {"\n                    Não abrir nada após o Telegram\n                  "}
+                    {
+                      "\n                    Não abrir nada após o Telegram\n                  "
+                    }
                   </option>
                   {"\n                "}
                 </select>
@@ -534,9 +644,14 @@ export function initializeDeckXRepost() {
                 <input
                   type={"checkbox"}
                   data-xrepost-setting={"enqueueAfterTelegram"}
-                  checked={(preferences.enqueueAfterTelegram ? "checked" : "") === "checked"}
+                  checked={
+                    (preferences.enqueueAfterTelegram ? "checked" : "") ===
+                    "checked"
+                  }
                 />
-                {"\n                Garantir registro no D1 após confirmação\n              "}
+                {
+                  "\n                Garantir registro no D1 após confirmação\n              "
+                }
               </label>
               {"\n              "}
               <label className={"tog"}>
@@ -544,9 +659,14 @@ export function initializeDeckXRepost() {
                 <input
                   type={"checkbox"}
                   data-xrepost-setting={"copyCaptionOnShare"}
-                  checked={(preferences.copyCaptionOnShare ? "checked" : "") === "checked"}
+                  checked={
+                    (preferences.copyCaptionOnShare ? "checked" : "") ===
+                    "checked"
+                  }
                 />
-                {"\n                Tentar copiar legenda ao compartilhar\n              "}
+                {
+                  "\n                Tentar copiar legenda ao compartilhar\n              "
+                }
               </label>
               {"\n              "}
               <label className={"tog"}>
@@ -554,9 +674,14 @@ export function initializeDeckXRepost() {
                 <input
                   type={"checkbox"}
                   data-xrepost-setting={"includeSourceUrl"}
-                  checked={(preferences.includeSourceUrl ? "checked" : "") === "checked"}
+                  checked={
+                    (preferences.includeSourceUrl ? "checked" : "") ===
+                    "checked"
+                  }
                 />
-                {"\n                Acrescentar link do tweet original à legenda\n              "}
+                {
+                  "\n                Acrescentar link do tweet original à legenda\n              "
+                }
               </label>
               {"\n              "}
               <p className={"muted rx-publisher-muted"}>
@@ -579,11 +704,15 @@ export function initializeDeckXRepost() {
       if (!post?.isVideo || !post.id) {
         return;
       }
-      const sourceUrl = safeSource(post.url) || safeSource(`https://x.com/i/status/${post.id}`);
+      const sourceUrl =
+        safeSource(post.url) || safeSource(`https://x.com/i/status/${post.id}`);
       if (!sourceUrl) {
         return;
       }
-      if (preferences.shareMode === "off" && !preferences.enqueueAfterTelegram) {
+      if (
+        preferences.shareMode === "off" &&
+        !preferences.enqueueAfterTelegram
+      ) {
         return;
       }
       const identifier = `${account}:${post.id}`;
@@ -591,10 +720,13 @@ export function initializeDeckXRepost() {
         return;
       }
       const promise = (async () => {
-        const caption = normalizeCaption([post.author, post.text].filter(Boolean).join("\n\n"), {
-          includeSourceUrl: preferences.includeSourceUrl,
-          sourceUrl,
-        });
+        const caption = normalizeCaption(
+          [post.author, post.text].filter(Boolean).join("\n\n"),
+          {
+            includeSourceUrl: preferences.includeSourceUrl,
+            sourceUrl,
+          },
+        );
         let item = null;
         if (preferences.enqueueAfterTelegram) {
           try {
@@ -608,7 +740,13 @@ export function initializeDeckXRepost() {
                 return;
               }
               const previous = rows.get(item.status) || [];
-              rows.set(item.status, [item, ...previous.filter((r) => r.id !== item.id)].slice(0, MAX_ROWS));
+              rows.set(
+                item.status,
+                [item, ...previous.filter((r) => r.id !== item.id)].slice(
+                  0,
+                  MAX_ROWS,
+                ),
+              );
             }
           } catch (cause) {
             // Could have reached D1 despite a timeout. Show an uncertain state, never repost blindly.
@@ -662,27 +800,38 @@ export function initializeDeckXRepost() {
     }
     async function confirmPublished(item, postUrl = "") {
       if (!currentClaim?.claim_token || currentClaim.id !== item.id) {
-        throw Error("Primeiro reserve o próximo item vencido. Não marco posts sem lease D1.");
+        throw Error(
+          "Primeiro reserve o próximo item vencido. Não marco posts sem lease D1.",
+        );
       }
       if (String(postUrl).trim() && !safeSource(postUrl)) {
         throw Error("A URL do post não é uma URL válida de status do X.");
       }
-      const result = await call(`/x/repost/queue/${encodeURIComponent(item.id)}`, "PATCH", {
-        action: "posted",
-        claimToken: currentClaim.claim_token,
-        postUrl: safeSource(postUrl) || "",
-      });
+      const result = await call(
+        `/x/repost/queue/${encodeURIComponent(item.id)}`,
+        "PATCH",
+        {
+          action: "posted",
+          claimToken: currentClaim.claim_token,
+          postUrl: safeSource(postUrl) || "",
+        },
+      );
       currentClaim = null;
       await refresh(true);
       showRodxToast(
-        result.item?.status === "posted" ? "Publicado confirmado no D1. ✓" : "Status retornado pelo D1.",
+        result.item?.status === "posted"
+          ? "Publicado confirmado no D1. ✓"
+          : "Status retornado pelo D1.",
       );
     }
     async function delay(item) {
-      if (!window.confirm("Adiar este item por pelo menos uma hora na fila D1?")) {
+      if (
+        !window.confirm("Adiar este item por pelo menos uma hora na fila D1?")
+      ) {
         return;
       }
-      const schedule = Math.floor(Date.now() / 1000) + 3600 + Math.floor(Math.random() * 600);
+      const schedule =
+        Math.floor(Date.now() / 1000) + 3600 + Math.floor(Math.random() * 600);
       await call(`/x/repost/queue/${encodeURIComponent(item.id)}`, "PATCH", {
         action: "reschedule",
         scheduledAt: schedule,
@@ -694,7 +843,8 @@ export function initializeDeckXRepost() {
     }
     function openCompose(item) {
       const source = safeSource(item.source_url);
-      const claimOwned = currentClaim?.id === item.id && Boolean(currentClaim?.claim_token);
+      const claimOwned =
+        currentClaim?.id === item.id && Boolean(currentClaim?.claim_token);
       const original = shareCaption(item);
       Studio.menu.open({
         id: "rodx-xrepost-compose",
@@ -744,7 +894,9 @@ export function initializeDeckXRepost() {
             role: "custom",
             close: false,
             handler: async (ctx) => {
-              await navigator.clipboard.writeText(normalizeCaption(ctx.values.caption));
+              await navigator.clipboard.writeText(
+                normalizeCaption(ctx.values.caption),
+              );
               showRodxToast("Legenda copiada.");
             },
           },
@@ -765,11 +917,14 @@ export function initializeDeckXRepost() {
             handler: async (ctx) => {
               const text = normalizeCaption(ctx.values.caption);
               // Native X intent; file upload and final submission are user-controlled.
-              const url = "https://x.com/intent/post?text=" + encodeURIComponent(text);
+              const url =
+                "https://x.com/intent/post?text=" + encodeURIComponent(text);
               const popup = window.open(url, "_blank", "noopener,noreferrer");
               if (!popup) {
                 await navigator.clipboard.writeText(text);
-                showRodxToast("Popup bloqueada: legenda copiada. Abra o compositor do X.");
+                showRodxToast(
+                  "Popup bloqueada: legenda copiada. Abra o compositor do X.",
+                );
               }
             },
           },
@@ -784,7 +939,10 @@ export function initializeDeckXRepost() {
                     if (!window.confirm("O vídeo já aparece publicado no X?")) {
                       return;
                     }
-                    await confirmPublished(item, String(ctx.values.postUrl || ""));
+                    await confirmPublished(
+                      item,
+                      String(ctx.values.postUrl || ""),
+                    );
                   },
                 },
               ]
@@ -817,17 +975,27 @@ export function initializeDeckXRepost() {
           url,
           responseType: "arraybuffer",
           timeout: RUNTIME_LIMITS.tweetsPublisher.requestVideoTimeout,
-          headers: privateUrl ? { Authorization: "Bearer " + Studio.services.relay?.tokenForTransfer() } : {},
+          headers: privateUrl
+            ? {
+                Authorization:
+                  "Bearer " + Studio.services.relay?.tokenForTransfer(),
+              }
+            : {},
           onload(result) {
             const code = Number(result.status);
             const contentType =
-              String(result.responseHeaders || "").match(/^content-type:\s*([^\r\n]+)/im)?.[1] || "video/mp4";
+              String(result.responseHeaders || "").match(
+                /^content-type:\s*([^\r\n]+)/im,
+              )?.[1] || "video/mp4";
             const bytes = result.response;
             const buffer =
               bytes instanceof ArrayBuffer
                 ? bytes
                 : ArrayBuffer.isView(bytes)
-                  ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+                  ? bytes.buffer.slice(
+                      bytes.byteOffset,
+                      bytes.byteOffset + bytes.byteLength,
+                    )
                   : null;
             if (
               code >= 200 &&
@@ -837,7 +1005,12 @@ export function initializeDeckXRepost() {
               buffer.byteLength <= 85_000_000 &&
               !/json|html/i.test(contentType)
             ) {
-              settle(resolve, new Blob([new Uint8Array(buffer).slice().buffer], { type: "video/mp4" }));
+              settle(
+                resolve,
+                new Blob([new Uint8Array(buffer).slice().buffer], {
+                  type: "video/mp4",
+                }),
+              );
             } else {
               settle(reject, Error(`MP4 não disponível (HTTP ${code}).`));
             }
@@ -855,7 +1028,9 @@ export function initializeDeckXRepost() {
       const generation = pageEpoch;
       const sources = [
         {
-          url: Studio.services.relay?.relayUrl() + `/x/repost/queue/${encodeURIComponent(item.id)}/media`,
+          url:
+            Studio.services.relay?.relayUrl() +
+            `/x/repost/queue/${encodeURIComponent(item.id)}/media`,
           auth: true,
         },
       ];
@@ -938,35 +1113,72 @@ export function initializeDeckXRepost() {
           {"\n            "}
           <style>{extractedCSS2}</style>
           {"\n            "}
-          <p className={"rdx-ds-status"} data-share-status={""} role={"status"} aria-live={"polite"}>
-            {"\n              Preparando o vídeo do Relay para o iPhone…\n            "}
+          <p
+            className={"rdx-ds-status"}
+            data-share-status={""}
+            role={"status"}
+            aria-live={"polite"}
+          >
+            {
+              "\n              Preparando o vídeo do Relay para o iPhone…\n            "
+            }
           </p>
           {"\n            "}
           <label className={"rx-repost-caption-field"}>
-            {"\n              Legenda (sem tags HTML, com @/usuario)\n              "}
-            <textarea className={"rdx-ds-caption"} data-share-caption={""} spellCheck={"false"}></textarea>
+            {
+              "\n              Legenda (sem tags HTML, com @/usuario)\n              "
+            }
+            <textarea
+              className={"rdx-ds-caption"}
+              data-share-caption={""}
+              spellCheck={"false"}
+            ></textarea>
             {"\n            "}
           </label>
           {"\n            "}
           <div className={"rdx-ds-buttons"}>
             {"\n              "}
-            <button type={"button"} className={"btn primary"} data-share-action={"native"} disabled={true}>
-              {"\n                🎞 Compartilhar vídeo no iPhone\n              "}
+            <button
+              type={"button"}
+              className={"btn primary"}
+              data-share-action={"native"}
+              disabled={true}
+            >
+              {
+                "\n                🎞 Compartilhar vídeo no iPhone\n              "
+              }
             </button>
             {"\n              "}
-            <button type={"button"} className={"btn"} data-share-action={"copy"}>
+            <button
+              type={"button"}
+              className={"btn"}
+              data-share-action={"copy"}
+            >
               {"Copiar legenda"}
             </button>
             {"\n              "}
-            <button type={"button"} className={"btn"} data-share-action={"save"} disabled={true}>
+            <button
+              type={"button"}
+              className={"btn"}
+              data-share-action={"save"}
+              disabled={true}
+            >
               {"Salvar MP4"}
             </button>
             {"\n              "}
-            <button type={"button"} className={"btn"} data-share-action={"review"}>
+            <button
+              type={"button"}
+              className={"btn"}
+              data-share-action={"review"}
+            >
               {"Editar detalhes"}
             </button>
             {"\n              "}
-            <button type={"button"} className={"btn"} data-share-action={"source"}>
+            <button
+              type={"button"}
+              className={"btn"}
+              data-share-action={"source"}
+            >
               {"Ver tweet original"}
             </button>
             {"\n            "}
@@ -986,26 +1198,47 @@ export function initializeDeckXRepost() {
           {"\n          "}
         </>
       ));
-      const textArea = panel.querySelector<HTMLElement>(RODX_SELECTORS.shareCaption);
-      const statusElement = panel.querySelector<HTMLElement>(RODX_SELECTORS.shareStatus);
-      const nativeButton = panel.querySelector<HTMLElement>(RODX_SELECTORS.shareNativeAction);
-      const saveButton = panel.querySelector<HTMLElement>(RODX_SELECTORS.shareSaveAction);
+      const textArea = panel.querySelector<HTMLElement>(
+        RODX_SELECTORS.shareCaption,
+      );
+      const statusElement = panel.querySelector<HTMLElement>(
+        RODX_SELECTORS.shareStatus,
+      );
+      const nativeButton = panel.querySelector<HTMLElement>(
+        RODX_SELECTORS.shareNativeAction,
+      );
+      const saveButton = panel.querySelector<HTMLElement>(
+        RODX_SELECTORS.shareSaveAction,
+      );
       (textArea as HTMLInputElement).value = caption;
       const source = safeSource(item.source_url);
       if (!source) {
-        (panel.querySelector<HTMLElement>(RODX_SELECTORS.shareSourceAction) as HTMLButtonElement).disabled =
-          true;
+        (
+          panel.querySelector<HTMLElement>(
+            RODX_SELECTORS.shareSourceAction,
+          ) as HTMLButtonElement
+        ).disabled = true;
       }
 
       function status(message, isError = false) {
         statusElement.textContent = message;
-        statusElement.style.setProperty("color", isError ? "#f4212e" : "inherit", "important");
+        statusElement.style.setProperty(
+          "color",
+          isError ? "#f4212e" : "inherit",
+          "important",
+        );
       }
       // No user-activation-consuming API is called before navigator.share() during the click.
       // Download is asynchronous and must finish BEFORE the user taps this button on Safari.
       panel.addEventListener("click", (event) => {
-        const button = (event.target as HTMLElement).closest(RODX_SELECTORS.shareActions);
-        if (!button || !panel.contains(button) || (button as HTMLButtonElement).disabled) {
+        const button = (event.target as HTMLElement).closest(
+          RODX_SELECTORS.shareActions,
+        );
+        if (
+          !button ||
+          !panel.contains(button) ||
+          (button as HTMLButtonElement).disabled
+        ) {
           return;
         }
         const actionName = (button as HTMLElement).dataset.shareAction;
@@ -1013,19 +1246,30 @@ export function initializeDeckXRepost() {
         if (actionName === "native") {
           const record = preparedFiles.get(item.id);
           if (!record?.blob) {
-            status("O MP4 ainda não está disponível. Tente novamente pelo painel.", true);
+            status(
+              "O MP4 ainda não está disponível. Tente novamente pelo painel.",
+              true,
+            );
             return;
           }
-          const file = new File([record.blob], `rodx-${item.id}.mp4`, { type: "video/mp4" });
+          const file = new File([record.blob], `rodx-${item.id}.mp4`, {
+            type: "video/mp4",
+          });
           if (
             typeof navigator.share !== "function" ||
             typeof navigator.canShare !== "function" ||
             !navigator.canShare({ files: [file] })
           ) {
-            status("Compartilhar MP4 não está disponível neste Safari. Use Salvar MP4.", true);
+            status(
+              "Compartilhar MP4 não está disponível neste Safari. Use Salvar MP4.",
+              true,
+            );
             return;
           }
-          if (preferences.copyCaptionOnShare && navigator.clipboard?.writeText) {
+          if (
+            preferences.copyCaptionOnShare &&
+            navigator.clipboard?.writeText
+          ) {
             // Best effort, never block the physical share gesture when the clipboard is denied.
             try {
               void navigator.clipboard.writeText(text).catch(() => {});
@@ -1038,15 +1282,23 @@ export function initializeDeckXRepost() {
             const share = navigator.share({ files: [file], text });
             void share
               .then(() => {
-                status("Arquivo entregue à folha do iPhone. Confirme a publicação separadamente no D1.");
+                status(
+                  "Arquivo entregue à folha do iPhone. Confirme a publicação separadamente no D1.",
+                );
               })
               .catch((cause) => {
                 if (cause?.name !== "AbortError") {
-                  status(`Compartilhamento indisponível: ${cause.message || cause}`, true);
+                  status(
+                    `Compartilhamento indisponível: ${cause.message || cause}`,
+                    true,
+                  );
                 }
               });
           } catch (cause) {
-            status(`Não foi possível abrir o compartilhamento: ${cause.message || cause}`, true);
+            status(
+              `Não foi possível abrir o compartilhamento: ${cause.message || cause}`,
+              true,
+            );
           }
           return;
         }
@@ -1054,9 +1306,13 @@ export function initializeDeckXRepost() {
           void navigator.clipboard
             .writeText(text)
             .then(() => {
-              status("Legenda copiada. Cole no editor do aplicativo escolhido.");
+              status(
+                "Legenda copiada. Cole no editor do aplicativo escolhido.",
+              );
             })
-            .catch((cause) => status(`Não foi possível copiar: ${cause.message}`, true));
+            .catch((cause) =>
+              status(`Não foi possível copiar: ${cause.message}`, true),
+            );
         } else if (actionName === "save") {
           try {
             downloadPreparedVideo(item);
@@ -1075,11 +1331,21 @@ export function initializeDeckXRepost() {
         presentation: "bottom-sheet",
         size: "md",
         store: { persist: false },
-        fields: [{ type: "custom", name: "shareReady", chrome: "bare", render: () => panel }],
+        fields: [
+          {
+            type: "custom",
+            name: "shareReady",
+            chrome: "bare",
+            render: () => panel,
+          },
+        ],
         actions: [{ id: "close", label: "Fechar", role: "cancel" }],
       });
       if (!item.id) {
-        status("O Relay não confirmou um registro D1. Revise a fila antes de compartilhar.", true);
+        status(
+          "O Relay não confirmou um registro D1. Revise a fila antes de compartilhar.",
+          true,
+        );
         return;
       }
       const expectedAccount = account;

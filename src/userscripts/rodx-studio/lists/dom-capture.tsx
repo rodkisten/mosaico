@@ -1,10 +1,21 @@
 import { RUNTIME_LIMITS } from "@/config/runtime.js";
 import { applyComponentStyle } from "@/core/css.js";
-import { NATIVE_X_SELECTORS, RODX_SELECTORS, DOM_SELECTORS } from "@/selectors.js";
+import {
+  NATIVE_X_SELECTORS,
+  RODX_SELECTORS,
+  DOM_SELECTORS,
+} from "@/selectors.js";
 import { useRuntime } from "@/userscripts/rodx-studio/core/runtime.js";
-import { scheduleNameRefresh, syncListMembersApi } from "@/userscripts/rodx-studio/lists/graphql.js";
+import {
+  scheduleNameRefresh,
+  syncListMembersApi,
+} from "@/userscripts/rodx-studio/lists/graphql.js";
 import { discoverListNames } from "@/userscripts/rodx-studio/lists/client.js";
-import { notice, openQuickPicker, quickToast } from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
+import {
+  notice,
+  openQuickPicker,
+  quickToast,
+} from "@/userscripts/rodx-studio/lists/quick-picker.tsx";
 import {
   LIST_URL_RE,
   cleanListName,
@@ -24,7 +35,10 @@ import {
   validHandle,
   validListId,
 } from "@/userscripts/rodx-studio/lists/render.tsx";
-import { host, scheduleRefresh } from "@/userscripts/rodx-studio/lists/client.js";
+import {
+  host,
+  scheduleRefresh,
+} from "@/userscripts/rodx-studio/lists/client.js";
 
 export function drawHomeBar() {
   useRuntime().emit("lists:dock");
@@ -85,7 +99,11 @@ export async function captureVisibleLists() {
       if (previous?.name === item.name && at - previous.at < 120000) {
         continue;
       }
-      changed = (await upsertList(item.id, { ...item, nameObservedAt: new Date().toISOString() })) || changed;
+      changed =
+        (await upsertList(item.id, {
+          ...item,
+          nameObservedAt: new Date().toISOString(),
+        })) || changed;
       lastListCaptures.set(key, { name: item.name, at });
     }
     const ids = new Set(
@@ -130,7 +148,9 @@ export async function captureVisibleLists() {
 }
 
 export function findUserCells(root = document) {
-  return qsa(NATIVE_X_SELECTORS.userCells, root).filter((el) => !host.contains(el));
+  return qsa(NATIVE_X_SELECTORS.userCells, root).filter(
+    (el) => !host.contains(el),
+  );
 }
 
 export function extractUser(cell) {
@@ -138,14 +158,22 @@ export function extractUser(cell) {
   // User cells may contain several profile links: prefer the one with the
   // exact @handle, not the name link or a quoted/linked profile.
   let anchor = anchors.find((a) => {
-    const match = (a.getAttribute("href") || "").match(/^\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/);
-    return match && normalize(a.textContent).includes("@" + normalize(match[1]));
+    const match = (a.getAttribute("href") || "").match(
+      /^\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/,
+    );
+    return (
+      match && normalize(a.textContent).includes("@" + normalize(match[1]))
+    );
   });
   anchor ||= anchors.find((a) => {
-    const match = (a.getAttribute("href") || "").match(/^\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/);
+    const match = (a.getAttribute("href") || "").match(
+      /^\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/,
+    );
     return (
       match &&
-      !/^(home|explore|i|search|messages|notifications|settings|compose|login|signup)$/i.test(match[1])
+      !/^(home|explore|i|search|messages|notifications|settings|compose|login|signup)$/i.test(
+        match[1],
+      )
     );
   });
   if (!anchor) {
@@ -174,7 +202,9 @@ export function getMemberScope() {
   }
   // Safari mobile often opens the members modal even with a /members URL.
   // Prefer the visible dialog over an unrelated background column.
-  const dialogs = qsa(DOM_SELECTORS.dialogs).filter((dialog) => dialog.getClientRects().length);
+  const dialogs = qsa(DOM_SELECTORS.dialogs).filter(
+    (dialog) => dialog.getClientRects().length,
+  );
   for (const dialog of dialogs) {
     const title = [
       dialog.getAttribute("aria-label"),
@@ -184,14 +214,18 @@ export function getMemberScope() {
       .join(" ")
       .trim();
     if (
-      /(?:list\s+members|members\s+of|membros\s+da\s+lista|membros\s+de|membros|members)/i.test(title) &&
+      /(?:list\s+members|members\s+of|membros\s+da\s+lista|membros\s+de|membros|members)/i.test(
+        title,
+      ) &&
       findUserCells(dialog).length
     ) {
       return dialog;
     }
   }
   const candidate = dialogs.find((d) =>
-    /lista de membros|list members|membros da lista/i.test(d.textContent?.slice(0, 160) || ""),
+    /lista de membros|list members|membros da lista/i.test(
+      d.textContent?.slice(0, 160) || "",
+    ),
   );
   if (candidate) {
     return candidate;
@@ -260,7 +294,8 @@ export function attachMemberPickers() {
     }
     const follow = cell.querySelector(NATIVE_X_SELECTORS.nativeFollowButtons);
     const actions =
-      follow?.parentElement || cell.querySelector(NATIVE_X_SELECTORS.userActions)?.parentElement;
+      follow?.parentElement ||
+      cell.querySelector(NATIVE_X_SELECTORS.userActions)?.parentElement;
     if (actions) {
       const b = quickButton({
         ...user,
@@ -332,7 +367,9 @@ export async function captureMembers() {
       }
     });
     const existing = await membersFor(id);
-    const oldMap = new Map<any, any>(existing.map((m) => [m.username.toLowerCase(), m]));
+    const oldMap = new Map<any, any>(
+      existing.map((m) => [m.username.toLowerCase(), m]),
+    );
     const updates = [];
     for (const user of users.values()) {
       const old = oldMap.get(user.username.toLowerCase());

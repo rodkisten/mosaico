@@ -6,4 +6,4 @@ export {
   requireAccountTokens,
   dateUTCPlusOne,
   numberFilter,
-} from '../../shared/search-text.js';
+} from "../../shared/search-text.js";

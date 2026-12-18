@@ -12,15 +12,22 @@ export interface PlayerPreferenceController {
 export function initializeDeckPlayerPreference(): PlayerPreferenceController {
   const Studio = useRuntime();
   const state = getDeckState();
-  const needsRodX = () => state.visual.playerMode === "rodx" || state.visual.playerMode === "videojs";
+  const needsRodX = () =>
+    state.visual.playerMode === "rodx" || state.visual.playerMode === "videojs";
   const controller = {
     needsRodX,
     scan() {
-      for (const video of document.querySelectorAll<HTMLVideoElement>(NATIVE_X_SELECTORS.visiblePageVideos)) {
-        const wrapper = video.closest(NATIVE_X_SELECTORS.videoComponentWrappers) || video.parentElement;
-        wrapper?.querySelectorAll<HTMLElement>(RODX_SELECTORS.videoTransport).forEach((bar) => {
-          bar.hidden = !needsRodX();
-        });
+      for (const video of document.querySelectorAll<HTMLVideoElement>(
+        NATIVE_X_SELECTORS.visiblePageVideos,
+      )) {
+        const wrapper =
+          video.closest(NATIVE_X_SELECTORS.videoComponentWrappers) ||
+          video.parentElement;
+        wrapper
+          ?.querySelectorAll<HTMLElement>(RODX_SELECTORS.videoTransport)
+          .forEach((bar) => {
+            bar.hidden = !needsRodX();
+          });
       }
     },
   };

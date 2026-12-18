@@ -39,15 +39,20 @@ interface TwirrlResponse {
 
 // TODO: extract to constants/media-download.ts
 const TWR_ENDPOINT = "https://api.twirrl.app/video";
-const TWR_VERSION = "ab8222fb13a47e82c36032c4ddcc622dc0d33f0e8f852b5b420085b9fd32c94e";
+const TWR_VERSION =
+  "ab8222fb13a47e82c36032c4ddcc622dc0d33f0e8f852b5b420085b9fd32c94e";
 const STYLE_ELEMENT_ID = "rodx-immersive-download-css";
 const BUTTON_ELEMENT_ID = "rodx-immersive-download";
 const CACHE_TTL_MS = 600_000;
 const CACHE_MAX_ENTRIES = 100;
 const SCAN_THROTTLE_MS = 500;
 
-declare const GM_xmlhttpRequest: ((details: Record<string, unknown>) => unknown) | undefined;
-declare const GM_download: ((details: Record<string, unknown>) => Promise<void> | void) | undefined;
+declare const GM_xmlhttpRequest:
+  | ((details: Record<string, unknown>) => unknown)
+  | undefined;
+declare const GM_download:
+  | ((details: Record<string, unknown>) => Promise<void> | void)
+  | undefined;
 declare const GM:
   | {
       xmlHttpRequest?: (details: Record<string, unknown>) => unknown;
@@ -87,13 +92,19 @@ function gmRequest<T = unknown>(args: {
         : null;
 
   if (!gm) {
-    return Promise.reject(new Error("Seu gerenciador não permite downloads HTTP via GM."));
+    return Promise.reject(
+      new Error("Seu gerenciador não permite downloads HTTP via GM."),
+    );
   }
 
   return new Promise((resolve, reject) => {
     let settled = false;
 
-    const finishSuccess = (data: { status: number; response: T; responseText?: string }) => {
+    const finishSuccess = (data: {
+      status: number;
+      response: T;
+      responseText?: string;
+    }) => {
       if (!settled) {
         settled = true;
         resolve(data);
@@ -110,7 +121,11 @@ function gmRequest<T = unknown>(args: {
     try {
       gm({
         ...args,
-        onload: (response: { status?: number; response: T; responseText?: string }) => {
+        onload: (response: {
+          status?: number;
+          response: T;
+          responseText?: string;
+        }) => {
           const status = Number(response.status);
           if (status >= 200 && status < 300) {
             finishSuccess({
@@ -137,7 +152,10 @@ function sanitizeMediaUrl(value: unknown): string {
   try {
     const url = new URL(String(value || "").replaceAll("&amp;", "&"));
     // The resolver is not trusted to return arbitrary off-domain URLs.
-    if (url.protocol !== "https:" || !/^(?:video|pbs)\.twimg\.com$/i.test(url.hostname)) {
+    if (
+      url.protocol !== "https:" ||
+      !/^(?:video|pbs)\.twimg\.com$/i.test(url.hostname)
+    ) {
       return "";
     }
     if (!/\.mp4(?:$|\?)/i.test(url.href) && !/\/video\//i.test(url.pathname)) {
@@ -197,7 +215,9 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         return null;
       }
 
-      const videos = Array.from(layer.querySelectorAll<HTMLVideoElement>(DOM_SELECTORS.videos));
+      const videos = Array.from(
+        layer.querySelectorAll<HTMLVideoElement>(DOM_SELECTORS.videos),
+      );
       const visible = videos.filter((element) => {
         const rect = element.getBoundingClientRect();
         const computed = getComputedStyle(element);
@@ -216,11 +236,16 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         return null;
       }
 
-      const isViewer = Boolean(layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.mediaViewerRoots()));
+      const isViewer = Boolean(
+        layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.mediaViewerRoots()),
+      );
       const route = location.pathname.match(/\/status\/(\d{8,25})(?:\/|$)/);
       const isVideoRoute = /\/status\/\d+\/video\/\d+/.test(location.pathname);
       const nativePlayerInStatus = Boolean(
-        route && layer.querySelector<HTMLVideoElement>(NATIVE_X_SELECTORS.playableVideoContainers()),
+        route &&
+        layer.querySelector<HTMLVideoElement>(
+          NATIVE_X_SELECTORS.playableVideoContainers(),
+        ),
       );
 
       if (!isViewer && !isVideoRoute && !nativePlayerInStatus) {
@@ -233,22 +258,31 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         return rb.width * rb.height - ra.width * ra.height;
       })[0];
 
-      const related = video.closest(NATIVE_X_SELECTORS.tweetOrDialogContainers) || layer;
+      const related =
+        video.closest(NATIVE_X_SELECTORS.tweetOrDialogContainers) || layer;
       const link =
         related.querySelector<HTMLElement>(NATIVE_X_SELECTORS.statusLinks) ||
         layer.querySelector<HTMLElement>(NATIVE_X_SELECTORS.statusLinks);
 
-      const id = route?.[1] || link?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] || "";
+      const id =
+        route?.[1] ||
+        link?.getAttribute("href")?.match(/\/status\/(\d+)/)?.[1] ||
+        "";
       if (!id) {
         return null;
       }
 
       const owner =
-        link?.getAttribute("href")?.match(/^\/([a-zA-Z0-9_]{1,15})\/status\//)?.[1] ||
+        link
+          ?.getAttribute("href")
+          ?.match(/^\/([a-zA-Z0-9_]{1,15})\/status\//)?.[1] ||
         location.pathname.match(/^\/([a-zA-Z0-9_]{1,15})\/status\//)?.[1];
       const author = owner && !["i", "web"].includes(owner) ? owner : "i";
       const url = `https://x.com/${author}/status/${id}`;
-      const videoIndex = Math.max(0, Number(location.pathname.match(/\/video\/(\d+)/)?.[1] || 1) - 1);
+      const videoIndex = Math.max(
+        0,
+        Number(location.pathname.match(/\/video\/(\d+)/)?.[1] || 1) - 1,
+      );
 
       return {
         layer,
@@ -290,7 +324,9 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
     }
 
     async function resolveMP4(viewer: LocatedVideoViewer): Promise<string> {
-      const directUrl = sanitizeMediaUrl(viewer.video.currentSrc || viewer.video.src);
+      const directUrl = sanitizeMediaUrl(
+        viewer.video.currentSrc || viewer.video.src,
+      );
       if (directUrl) {
         return directUrl;
       }
@@ -321,7 +357,9 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
 
       let data: TwirrlResponse;
       try {
-        data = JSON.parse(String(response.responseText || response.response || "{}"));
+        data = JSON.parse(
+          String(response.responseText || response.response || "{}"),
+        );
       } catch {
         throw new Error("Resolver retornou resposta inválida.");
       }
@@ -334,21 +372,30 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
           .filter((url) => Boolean(url) && /\.mp4(?:$|\?)/i.test(url)),
       }));
 
-      let matched = candidates.find((x) => x.index === viewer.videoIndex && x.links.length > 0);
+      let matched = candidates.find(
+        (x) => x.index === viewer.videoIndex && x.links.length > 0,
+      );
       if (!matched && viewer.videoIndex === 0) {
         matched = candidates.find((x) => x.links.length > 0);
       }
 
       if (!matched) {
-        throw new Error("Não encontrei um MP4 que corresponda ao vídeo selecionado.");
+        throw new Error(
+          "Não encontrei um MP4 que corresponda ao vídeo selecionado.",
+        );
       }
 
-      const bestUrl = matched.links.sort((a, b) => rankResolution(b) - rankResolution(a))[0];
+      const bestUrl = matched.links.sort(
+        (a, b) => rankResolution(b) - rankResolution(a),
+      )[0];
       writeCache(viewer.key, bestUrl);
       return bestUrl;
     }
 
-    async function downloadViaGM(url: string, filename: string): Promise<boolean> {
+    async function downloadViaGM(
+      url: string,
+      filename: string,
+    ): Promise<boolean> {
       const gmd =
         typeof GM_download === "function"
           ? GM_download
@@ -395,12 +442,18 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         });
         return true;
       } catch (error) {
-        console.warn("[RodX Download] GM_download falhou. Tentando blob:", error);
+        console.warn(
+          "[RodX Download] GM_download falhou. Tentando blob:",
+          error,
+        );
         return false;
       }
     }
 
-    async function downloadMedia(url: string, filename: string): Promise<"downloaded" | "opened"> {
+    async function downloadMedia(
+      url: string,
+      filename: string,
+    ): Promise<"downloaded" | "opened"> {
       if (await downloadViaGM(url, filename)) {
         return "downloaded";
       }
@@ -417,7 +470,10 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
           timeout: RUNTIME_LIMITS.mediaDownload.downloadTimeout,
           onprogress: (e) => {
             if (e.lengthComputable && e.total > 0) {
-              const pct = Math.max(1, Math.min(99, Math.round((e.loaded / e.total) * 100)));
+              const pct = Math.max(
+                1,
+                Math.min(99, Math.round((e.loaded / e.total) * 100)),
+              );
               setLabel(`${pct}%`);
             }
           },
@@ -450,12 +506,16 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
         // A visible link lets Safari users save through the iOS Share menu,
         // rather than pretending the content was downloaded.
         const message = getErrorMessage(error);
-        const shouldOpen = window.confirm(`${message}\nAbrir MP4 em uma aba para salvar pelo Safari?`);
+        const shouldOpen = window.confirm(
+          `${message}\nAbrir MP4 em uma aba para salvar pelo Safari?`,
+        );
 
         if (shouldOpen) {
           const tab = window.open(url, "_blank", "noopener,noreferrer");
           if (!tab) {
-            throw new Error("Safari bloqueou a nova aba. Abra o link MP4 a partir do X.");
+            throw new Error(
+              "Safari bloqueou a nova aba. Abra o link MP4 a partir do X.",
+            );
           }
           return "opened";
         }
@@ -487,7 +547,10 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
           throw new Error("O vídeo aberto mudou durante a preparação.");
         }
 
-        const outcome = await downloadMedia(mp4Url, `X-${current.id}-${current.videoIndex + 1}.mp4`);
+        const outcome = await downloadMedia(
+          mp4Url,
+          `X-${current.id}-${current.videoIndex + 1}.mp4`,
+        );
         setLabel(outcome === "opened" ? "MP4 aberto" : "Baixado ✓");
 
         await new Promise<void>((resolve) =>
@@ -522,7 +585,11 @@ export function initializeDeckImmersiveDownload(): ImmersiveDownloadController {
 
       ensureStyle();
 
-      if (!button || !button.isConnected || button.parentElement !== viewer.layer) {
+      if (
+        !button ||
+        !button.isConnected ||
+        button.parentElement !== viewer.layer
+      ) {
         button?.remove();
         button = document.createElement("button");
         button.type = "button";

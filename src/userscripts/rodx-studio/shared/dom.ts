@@ -1,5 +1,8 @@
 // Shared DOM, Shadow DOM, and style injection helpers
-export function ensureGlobalStyle(id: string, cssText: string): HTMLStyleElement {
+export function ensureGlobalStyle(
+  id: string,
+  cssText: string,
+): HTMLStyleElement {
   let styleEl = document.getElementById(id) as HTMLStyleElement | null;
   if (!styleEl) {
     styleEl = document.createElement("style");

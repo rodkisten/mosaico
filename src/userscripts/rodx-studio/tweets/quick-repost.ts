@@ -22,14 +22,21 @@ export function initializeDeckQuickRepost(): void {
         }
 
         const target = event.target as HTMLElement | null;
-        const button = target?.closest?.(NATIVE_X_SELECTORS.retweetToggleButtons) as HTMLElement | null;
+        const button = target?.closest?.(
+          NATIVE_X_SELECTORS.retweetToggleButtons,
+        ) as HTMLElement | null;
 
-        if (!button || button.closest(NATIVE_X_SELECTORS.retweetConfirmButtons)) {
+        if (
+          !button ||
+          button.closest(NATIVE_X_SELECTORS.retweetConfirmButtons)
+        ) {
           return;
         }
 
         const undo = button.getAttribute("data-testid") === "unretweet";
-        const selector = undo ? '[data-testid="unretweetConfirm"]' : '[data-testid="retweetConfirm"]';
+        const selector = undo
+          ? '[data-testid="unretweetConfirm"]'
+          : '[data-testid="retweetConfirm"]';
 
         let observer: MutationObserver | null = null;
         let timeout: ReturnType<typeof setTimeout> | null = null;
@@ -43,7 +50,9 @@ export function initializeDeckQuickRepost(): void {
         };
 
         const confirm = (): void => {
-          const matches = Array.from(document.querySelectorAll<HTMLElement>(selector));
+          const matches = Array.from(
+            document.querySelectorAll<HTMLElement>(selector),
+          );
           const visible = matches.find((candidate) => {
             const rect = candidate.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0;
@@ -66,7 +75,10 @@ export function initializeDeckQuickRepost(): void {
           subtree: true,
         });
 
-        timeout = setTimeout(stop, RUNTIME_LIMITS.tweetsQuickRepost.stopDelayMs);
+        timeout = setTimeout(
+          stop,
+          RUNTIME_LIMITS.tweetsQuickRepost.stopDelayMs,
+        );
         setTimeout(confirm, 0);
       },
       true,

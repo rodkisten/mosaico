@@ -38,7 +38,14 @@ export function initializeDeckSelectionPopover() {
       if (singleTag || (singleWord && !braced) || (quoted && !braced)) {
         return content;
       }
-      return '"' + content.replace(/^"|"$/g, "").replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+      return (
+        '"' +
+        content
+          .replace(/^"|"$/g, "")
+          .replace(/\\/g, "\\\\")
+          .replace(/"/g, '\\"') +
+        '"'
+      );
     };
     const show = () => {
       const selection = window.getSelection();
@@ -90,26 +97,41 @@ export function initializeDeckSelectionPopover() {
           e.stopPropagation();
           if (act === "list") {
             const key = term.toLocaleLowerCase();
-            if (!state.selectionList.some((x) => x.toLocaleLowerCase() === key)) {
+            if (
+              !state.selectionList.some((x) => x.toLocaleLowerCase() === key)
+            ) {
               state.selectionList.push(term);
-              void saveState().catch((error) => showRodxToast(error.message, "error"));
+              void saveState().catch((error) =>
+                showRodxToast(error.message, "error"),
+              );
             }
             showRodxToast("Seleção guardada nesta conta.");
           } else if (term.startsWith("#")) {
-            Studio.services.nativeQueryTags?.modify(term, act === "exclude" ? "exclude" : "add");
+            Studio.services.nativeQueryTags?.modify(
+              term,
+              act === "exclude" ? "exclude" : "add",
+            );
           } else {
             const raw = Studio.services.nativeQueryTags?.current() || "";
             const without = raw.trim();
             let changed;
             try {
-              changed = QueryEngine.termChange(without, term, act === "exclude" ? "exclude" : "add");
+              changed = QueryEngine.termChange(
+                without,
+                term,
+                act === "exclude" ? "exclude" : "add",
+              );
             } catch (error) {
               showRodxToast(error.message, "error");
               return;
             }
-            const native = document.querySelector<HTMLInputElement>(NATIVE_X_SELECTORS.nativeSearchInput);
+            const native = document.querySelector<HTMLInputElement>(
+              NATIVE_X_SELECTORS.nativeSearchInput,
+            );
             if (native) {
-              Studio.services.nativeQueryTags?.write(QueryEngine.normalized(changed));
+              Studio.services.nativeQueryTags?.write(
+                QueryEngine.normalized(changed),
+              );
             } else {
               showRodxToast("Abra a busca para adicionar a palavra.");
             }
@@ -131,7 +153,10 @@ export function initializeDeckSelectionPopover() {
       );
       const y = Math.max(
         10,
-        Math.min(window.innerHeight - node.offsetHeight - 10, rect.top - node.offsetHeight - 8),
+        Math.min(
+          window.innerHeight - node.offsetHeight - 10,
+          rect.top - node.offsetHeight - 8,
+        ),
       );
       node.style.setProperty("left", x + "px", "important");
       node.style.setProperty("top", y + "px", "important");

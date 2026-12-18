@@ -1,6 +1,10 @@
 import { mountView } from "../ui/runtime.tsx";
 import { applyComponentStyle } from "../../../core/css.js";
-import { DOM_SELECTORS, NATIVE_X_SELECTORS, RODX_SELECTORS } from "../../../selectors.js";
+import {
+  DOM_SELECTORS,
+  NATIVE_X_SELECTORS,
+  RODX_SELECTORS,
+} from "../../../selectors.js";
 import extractedCSS1 from "../../../styles/extracted/userscripts-rodx-studio-search-list-typeahead-1.css?inline";
 export function installListTypeahead(Studio) {
   let host,
@@ -24,7 +28,9 @@ export function installListTypeahead(Studio) {
       value = input.value;
     const next = value.slice(0, start) + "list:" + row.id + value.slice(end);
     Object.getOwnPropertyDescriptor(
-      input.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype,
+      input.tagName === "TEXTAREA"
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype,
       "value",
     ).set.call(input, next);
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -52,7 +58,11 @@ export function installListTypeahead(Studio) {
     start = token.index;
     end = token.index + token[0].length;
     const raw = token[1].toLocaleLowerCase();
-    const term = (Studio.services.lists?.all() || []).some((row) => row.id === raw) ? "" : raw;
+    const term = (Studio.services.lists?.all() || []).some(
+      (row) => row.id === raw,
+    )
+      ? ""
+      : raw;
     choices = (Studio.services.lists?.all() || [])
       .filter(
         (row) =>
@@ -71,7 +81,11 @@ export function installListTypeahead(Studio) {
     }
     const r = input.getBoundingClientRect();
     applyComponentStyle(host, "rx-list-typeahead-host", false);
-    host.style.setProperty("--rodx-anchor-left", String(Math.max(4, r.left)) + "px", "important");
+    host.style.setProperty(
+      "--rodx-anchor-left",
+      String(Math.max(4, r.left)) + "px",
+      "important",
+    );
     host.style.setProperty(
       "--rodx-anchor-top",
       String(Math.min(innerHeight - 100, r.bottom + 4)) + "px",
@@ -99,7 +113,8 @@ export function installListTypeahead(Studio) {
       button.type = "button";
       button.setAttribute("role", "option");
       button.setAttribute("aria-selected", String(i === index));
-      button.textContent = Studio.services.lists.displayName(row) + " · " + row.id;
+      button.textContent =
+        Studio.services.lists.displayName(row) + " · " + row.id;
       button.onpointerdown = (e) => {
         e.preventDefault();
         choose(row);
@@ -107,11 +122,13 @@ export function installListTypeahead(Studio) {
       list.append(button);
     });
     if (!choices.length) {
-      list.textContent = "Nenhuma lista local. Abra suas Listas para sincronizar.";
+      list.textContent =
+        "Nenhuma lista local. Abra suas Listas para sincronizar.";
     }
   }
   const isSearch = (el) =>
-    el?.matches?.(NATIVE_X_SELECTORS.searchQueryFields) && !el.closest?.(RODX_SELECTORS.quickSearchButton);
+    el?.matches?.(NATIVE_X_SELECTORS.searchQueryFields) &&
+    !el.closest?.(RODX_SELECTORS.quickSearchButton);
   document.addEventListener(
     "input",
     (e) => {
@@ -147,11 +164,15 @@ export function installListTypeahead(Studio) {
       if (["ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
         index =
-          (index + (e.key === "ArrowDown" ? 1 : -1) + Math.max(1, choices.length)) %
+          (index +
+            (e.key === "ArrowDown" ? 1 : -1) +
+            Math.max(1, choices.length)) %
           Math.max(1, choices.length);
         root
           .querySelectorAll(DOM_SELECTORS.buttons)
-          .forEach((b, i) => b.setAttribute("aria-selected", String(i === index)));
+          .forEach((b, i) =>
+            b.setAttribute("aria-selected", String(i === index)),
+          );
       }
       if (e.key === "Enter" && choices.length) {
         e.preventDefault();

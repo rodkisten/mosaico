@@ -10,16 +10,12 @@
   },
   "variables": {
     "participantRestIds": [],
-    "socialProofRestIds": [
-      "string"
-    ],
+    "socialProofRestIds": ["string"],
     "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
   },
   "features": {},
   "enums": {
-    "__typename": [
-      "User"
-    ]
+    "__typename": ["User"]
   },
   "contracts": [
     {

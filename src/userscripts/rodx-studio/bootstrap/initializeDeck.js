@@ -68,7 +68,10 @@ import { initializeDeckSearchHistory } from "@/userscripts/rodx-studio/search/hi
 import { initializeDeckQuickUI } from "@/userscripts/rodx-studio/ui/quick-actions.tsx";
 
 // Only leaf controllers with no required bootstrap dependents are recoverable.
-const optionalInitializers = new Set([initializeDeckDirectLinks, initializeDeckNativeTranslation]);
+const optionalInitializers = new Set([
+  initializeDeckDirectLinks,
+  initializeDeckNativeTranslation,
+]);
 
 async function runInitializers(...initializers) {
   const ctx = useRuntime();
@@ -79,7 +82,10 @@ async function runInitializers(...initializers) {
       script: "rodx-studio",
       source: "broto." + event.id,
       message:
-        event.phase + (event.durationMs === undefined ? "" : " (" + event.durationMs.toFixed(1) + " ms)"),
+        event.phase +
+        (event.durationMs === undefined
+          ? ""
+          : " (" + event.durationMs.toFixed(1) + " ms)"),
     });
   });
   ctx.onDispose(() => {
@@ -107,7 +113,10 @@ async function runInitializers(...initializers) {
           priority: "interactive",
           setup(feature) {
             const service = initialize(feature.signal);
-            const key = initialize === initializeDeckDirectLinks ? "directLinks" : "nativeTranslation";
+            const key =
+              initialize === initializeDeckDirectLinks
+                ? "directLinks"
+                : "nativeTranslation";
             feature.onDispose(() => {
               if (ctx.services[key] === service) {
                 delete ctx.services[key];
