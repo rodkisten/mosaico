@@ -1,6 +1,6 @@
 import { accountId, read, save } from './list-cache';
 import { mosaicoListCatalog } from './list-api';
-import { hasMosaicoCredential, validateMosaicoCredential } from './mosaico-client';
+import { hasMosaicoCredential, validateMosaicoCredential, mosaicoPages } from './mosaico-client';
 import { syncMosaicoList } from './mosaico-sync';
 import { uploadSnapshot, type Snapshot } from './mosaico-refresh';
 
@@ -106,6 +106,22 @@ export async function runMosaicoSync(ids?: string[]) {
         if (requested.some((id) => !owned.has(id)))
           throw Error('Lista não confirmada como própria');
         const pending = [...new Set([...state.pending, ...requested])];
+        try {
+          const remote = await mosaicoPages<{ id: string; member_count: number; refreshed_at?: string | number | null }>(account, '/lists');
+          const byId = new Map(remote.map((row) => [row.id, row]));
+          const local = new Map(catalog.map((row) => [row.id, row]));
+          const priority = (id: string) => {
+            const cloud = byId.get(id);
+            const count = local.get(id)?.memberCount;
+            if (!cloud || !cloud.refreshed_at) return 0;
+            if (count !== undefined && count !== cloud.member_count) return 1;
+            return 2;
+          };
+          pending.sort((a, b) => priority(a) - priority(b));
+        } catch {
+          // A failed comparison must not prevent the requested sync.
+        }
+        if (account !== accountId()) throw Error('Conta alterada');
         if (!pending.every((id) => /^\d{1,30}$/.test(id))) throw Error('Lista inválida');
         await persist({ pending, error: null });
         const attempted = new Set<string>();
