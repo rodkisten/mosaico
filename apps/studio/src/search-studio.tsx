@@ -1,17 +1,14 @@
+import { SearchFilters } from "./search-filters";
+import { SearchEngagement } from "./search-engagement";
 import { compileSearch, normalize } from "./search-compiler";
 import type { useSearchLists } from "./search-list-catalog";
 import { useEffect, useState } from "react";
 import { readSearchPreferences, restorePreference } from "./search-preferences";
-import { ListPicker } from "./search-list-picker";
 import { QueryEditor } from "./search-query-editor";
 import { SearchResultCard } from "./search-result-card";
 import { SearchLibrary } from "./search-library";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
 
 function normalizeInitialQuery(input: string) {
   try {
@@ -198,124 +195,39 @@ export function SearchStudio({
           </div>
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Engajamento</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {(
-            [
-              ["Curtidas", likes, setLikes, 1000],
-              ["Reposts", shares, setShares, 500],
-              ["Respostas", comments, setComments, 100],
-            ] as const
-          ).map(([label, value, setter, max]) => (
-            <div key={label} className="space-y-3">
-              <div className="flex justify-between">
-                <span>{label}</span>
-                <span className="tabular-nums">{value}</span>
-              </div>
-              <Slider
-                aria-label={label}
-                value={[value]}
-                max={max}
-                onValueChange={(next) =>
-                  setter(Array.isArray(next) ? (next[0] ?? 0) : next)
-                }
-              />
-            </div>
-          ))}
-          <div className="grid grid-cols-2 gap-2">
-            <label>
-              Desde
-              <Input
-                type="date"
-                value={since}
-                onChange={(e) => setSince(e.target.value)}
-              />
-            </label>
-            <label>
-              Até
-              <Input
-                type="date"
-                value={until}
-                onChange={(e) => setUntil(e.target.value)}
-              />
-            </label>
-          </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Filtros</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {(
-            [
-              ["Somente vídeos nativos", video, setVideo],
-              ["Excluir respostas", replies, setReplies],
-              ["Excluir reposts", reposts, setReposts],
-              ["Debug", debug, setDebug],
-            ] as const
-          ).map(([label, value, setter]) => (
-            <label key={label} className="flex items-center justify-between">
-              {label}
-              <Switch checked={value} onCheckedChange={setter} />
-            </label>
-          ))}
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-muted/30 p-3">
-            <input
-              type="checkbox"
-              checked={excludeAllLists}
-              onChange={(event) => setExcludeAllLists(event.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-foreground"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block font-medium">
-                Excluir de todas as minhas listas
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                {catalogIds.length
-                  ? catalogIds.length + " listas do catálogo · -list:ID"
-                  : "Sincronize o catálogo para carregar suas listas."}
-              </span>
-            </span>
-          </label>
-          {administrative ? (
-            <ListPicker
-              catalog={catalog}
-              value={lists.split(/\s+/).filter(Boolean)}
-              onChange={(ids) => setLists(ids.join("\n"))}
-            />
-          ) : (
-            <label className="block space-y-1">
-              IDs de listas excluídas
-              <Textarea
-                className="field-sizing-content min-h-10 resize-none !text-base"
-                value={lists}
-                onChange={(e) => setLists(e.target.value)}
-              />
-            </label>
-          )}
-          <label className="block space-y-1">
-            Usuários excluídos
-            <Textarea
-              className="field-sizing-content min-h-10 resize-none !text-base"
-              value={users}
-              onChange={(e) => setUsers(e.target.value)}
-            />
-          </label>
-          <label className="block space-y-1">
-            Outros filtros
-            <QueryEditor
-              lists={catalog.lists}
-              label="Outros filtros"
-              value={extra}
-              onChange={setExtra}
-            />
-          </label>
-        </CardContent>
-      </Card>
+      <SearchEngagement
+        likes={likes}
+        shares={shares}
+        comments={comments}
+        since={since}
+        until={until}
+        setLikes={setLikes}
+        setShares={setShares}
+        setComments={setComments}
+        setSince={setSince}
+        setUntil={setUntil}
+      />
+      <SearchFilters
+        catalog={catalog}
+        catalogIds={catalogIds}
+        administrative={administrative}
+        video={video}
+        replies={replies}
+        reposts={reposts}
+        debug={debug}
+        excludeAllLists={excludeAllLists}
+        lists={lists}
+        users={users}
+        extra={extra}
+        setVideo={setVideo}
+        setReplies={setReplies}
+        setReposts={setReposts}
+        setDebug={setDebug}
+        setExcludeAllLists={setExcludeAllLists}
+        setLists={setLists}
+        setUsers={setUsers}
+        setExtra={setExtra}
+      />
       <SearchResultCard
         result={result}
         error={

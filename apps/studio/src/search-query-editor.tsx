@@ -1,17 +1,25 @@
+import { QueryTokenPill } from "./search-query-token-pill";
 import { useState } from "react";
-import { Undo2, Redo2, ChevronDown } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from "@/components/ui/dropdown-menu";
+import { Undo2, Redo2 } from "lucide-react";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
+
+function suggestNativeTerms(
+  draft: string,
+  match: RegExpExecArray | null,
+  nativeTerms: string[],
+) {
+  return !match && draft.trim()
+    ? nativeTerms
+        .filter(
+          (term) =>
+            term.toLowerCase().startsWith(draft.toLowerCase()) &&
+            term !== draft,
+        )
+        .slice(0, 6)
+    : [];
+}
 
 export function QueryEditor({
   value,
@@ -93,16 +101,7 @@ export function QueryEditor({
     "until:",
     "OR",
   ];
-  const termSuggestions =
-    !match && draft.trim()
-      ? nativeTerms
-          .filter(
-            (term) =>
-              term.toLowerCase().startsWith(draft.toLowerCase()) &&
-              term !== draft,
-          )
-          .slice(0, 6)
-      : [];
+  const termSuggestions = suggestNativeTerms(draft, match, nativeTerms);
   const suggestions = match
     ? lists
         .filter((list) =>
@@ -154,133 +153,19 @@ export function QueryEditor({
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1">
-            {tokens.map((token) => {
-              const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
-              const list = listMatch
-                ? lists.find((item) => item.id === listMatch[2])
-                : undefined;
-              const negative = token.value.startsWith("-");
-              const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
-              return (
-                <span
-                  key={token.start}
-                  className={
-                    "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-[13px] " +
-                    (negative
-                      ? "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground"
-                      : operator
-                        ? "text-muted-foreground"
-                        : "border border-border bg-secondary text-secondary-foreground")
-                  }
-                >
-                  {listMatch && <ListAvatar list={list} />}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      className="flex min-w-0 items-center gap-1"
-                      title={token.value}
-                    >
-                      <span className="truncate">
-                        {listMatch && negative ? "− " : ""}
-                        {list?.name ??
-                          (listMatch
-                            ? "Lista · " + listMatch[2].slice(-6)
-                            : token.value)}
-                      </span>
-                      <ChevronDown className="size-3 shrink-0 opacity-50" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-48">
-                      {listMatch && lists.length > 0 && (
-                        <DropdownMenuSub>
-                          <DropdownMenuSubTrigger>
-                            Trocar lista
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuSubContent className="max-h-64 w-56 overflow-y-auto">
-                            {lists.map((candidate) => (
-                              <DropdownMenuItem
-                                key={candidate.id}
-                                disabled={candidate.id === listMatch[2]}
-                                onClick={() =>
-                                  change(
-                                    value.slice(0, token.start) +
-                                      listMatch[1] +
-                                      "list:" +
-                                      candidate.id +
-                                      value.slice(token.end),
-                                  )
-                                }
-                              >
-                                <ListAvatar list={candidate} />
-                                <span className="truncate">
-                                  {candidate.name}
-                                </span>
-                              </DropdownMenuItem>
-                            ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuSub>
-                      )}
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setEdit({
-                            start: token.start,
-                            end: token.end,
-                            source: value,
-                          });
-                          setDraft(token.value);
-                        }}
-                      >
-                        Editar termo
-                      </DropdownMenuItem>
-                      {!operator && (
-                        <DropdownMenuItem
-                          onClick={() =>
-                            change(
-                              value.slice(0, token.start) +
-                                (negative
-                                  ? token.value.slice(1)
-                                  : "-" + token.value) +
-                                value.slice(token.end),
-                            )
-                          }
-                        >
-                          {negative ? "Incluir" : "Excluir"}
-                        </DropdownMenuItem>
-                      )}
-                      <DropdownMenuItem
-                        onClick={() => {
-                          void navigator.clipboard
-                            .writeText(token.value)
-                            .catch(() => {});
-                        }}
-                      >
-                        Copiar termo
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={() =>
-                          change(
-                            value.slice(0, token.start) +
-                              value.slice(token.end),
-                          )
-                        }
-                      >
-                        Remover
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  <button
-                    type="button"
-                    aria-label={"Remover " + token.value}
-                    onClick={() =>
-                      change(
-                        value.slice(0, token.start) + value.slice(token.end),
-                      )
-                    }
-                  >
-                    ×
-                  </button>
-                </span>
-              );
-            })}
+            {tokens.map((token) => (
+              <QueryTokenPill
+                key={token.start}
+                token={token}
+                lists={lists}
+                value={value}
+                change={change}
+                onEdit={(next) => {
+                  setEdit(next);
+                  setDraft(token.value);
+                }}
+              />
+            ))}
             <input
               aria-label={label}
               value={draft}

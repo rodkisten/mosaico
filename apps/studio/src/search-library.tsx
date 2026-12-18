@@ -1,15 +1,5 @@
+import { useSearchLibrary, type Entry } from "./use-search-library";
 import { useState } from "react";
-
-type Entry = {
-  id?: string;
-  name?: string;
-  query?: string;
-  kind?: string;
-  value?: string;
-  label?: string;
-  sort?: string;
-};
-type Tab = "queries" | "history" | "favorites" | "drafts";
 
 export function SearchLibrary({
   query,
@@ -20,52 +10,11 @@ export function SearchLibrary({
   result: string;
   onLoad: (query: string) => void;
 }) {
-  const [token, setToken] = useState(() => {
-    try {
-      return localStorage.getItem("mosaico.search.memory.token") ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const [tab, setTab] = useState<Tab>("queries");
-  const [items, setItems] = useState<Entry[]>([]);
   const [name, setName] = useState("");
   const [editing, setEditing] = useState<Entry | null>(null);
   const [favorite, setFavorite] = useState("");
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function request(path: Tab, method = "GET", body?: object) {
-    const response = await fetch("/api/memory/" + path, {
-      method,
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-    });
-    if (!response.ok)
-      throw new Error("Memória indisponível (" + response.status + ")");
-    return response.json();
-  }
-  async function run(path: Tab, method = "GET", body?: object) {
-    setBusy(true);
-    setStatus("");
-    try {
-      if (method !== "GET") await request(path, method, body);
-      const data = await request(path);
-      if (!Array.isArray(data)) throw new Error("Resposta inválida");
-      setItems(data);
-      setTab(path);
-      setStatus("Sincronizado");
-    } catch (error) {
-      setStatus(
-        error instanceof Error ? error.message : "Falha na sincronização",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { token, setToken, tab, items, status, setStatus, busy, run } =
+    useSearchLibrary();
   return (
     <details className="rounded-xl border bg-card p-3">
       <summary className="cursor-pointer font-medium">

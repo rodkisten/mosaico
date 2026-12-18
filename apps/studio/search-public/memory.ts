@@ -9,6 +9,125 @@ const headers = { "Cache-Control": "no-store" };
 const reply = (data: unknown, status = 200) =>
   Response.json(data, { status, headers });
 
+type StringReader = (key: string, max: number, empty?: boolean) => string;
+
+function deleteQuery(db: MemoryDB, str: StringReader): Statement {
+  return db
+    .prepare("DELETE FROM search_queries WHERE id=?")
+    .bind(str("id", 80));
+}
+
+function saveQuery(
+  db: MemoryDB,
+  str: StringReader,
+  method: string,
+  body: Record<string, unknown>,
+  prefs: () => string,
+): Statement {
+  return db
+    .prepare(
+      "INSERT INTO search_queries(id,name,query,preferences,pinned) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,query=excluded.query,preferences=excluded.preferences,pinned=excluded.pinned,updated_at=unixepoch()",
+    )
+    .bind(
+      method === "POST" ? crypto.randomUUID() : str("id", 80),
+      str("name", 160),
+      str("query", 8000),
+      prefs(),
+      body.pinned === true ? 1 : 0,
+    );
+}
+
+function saveHistory(db: MemoryDB, str: StringReader): Statement {
+  const sort = str("sort", 4);
+  if (sort !== "live" && sort !== "top") throw new Error("Invalid sort");
+  return db
+    .prepare(
+      "INSERT INTO search_history(id,query,sort) VALUES(?,?,?) ON CONFLICT(query,sort) DO UPDATE SET use_count=use_count+1,last_used_at=unixepoch()",
+    )
+    .bind(crypto.randomUUID(), str("query", 8000), sort);
+}
+
+function deleteHistory(db: MemoryDB, str: StringReader): Statement {
+  return db
+    .prepare("DELETE FROM search_history WHERE id=?")
+    .bind(str("id", 80));
+}
+
+function mutateFavorite(
+  db: MemoryDB,
+  str: StringReader,
+  method: string,
+  body: Record<string, unknown>,
+): Statement {
+  const kind = str("kind", 7);
+  const value = str("value", 300);
+  if (!["user", "hashtag", "list"].includes(kind))
+    throw new Error("Invalid kind");
+  return method === "DELETE"
+    ? db
+        .prepare("DELETE FROM search_favorites WHERE kind=? AND value=?")
+        .bind(kind, value)
+    : db
+        .prepare(
+          "INSERT INTO search_favorites(kind,value,label) VALUES(?,?,?) ON CONFLICT(kind,value) DO UPDATE SET label=excluded.label",
+        )
+        .bind(
+          kind,
+          value,
+          typeof body.label === "string" ? str("label", 300, true) : null,
+        );
+}
+
+function saveDraft(
+  db: MemoryDB,
+  str: StringReader,
+  prefs: () => string,
+): Statement {
+  return db
+    .prepare(
+      "INSERT INTO search_drafts(id,query,preferences) VALUES('default',?,?) ON CONFLICT(id) DO UPDATE SET query=excluded.query,preferences=excluded.preferences,revision=revision+1,updated_at=unixepoch()",
+    )
+    .bind(str("query", 8000, true), prefs());
+}
+
+function mutation(
+  db: MemoryDB,
+  path: string,
+  method: string,
+  body: Record<string, unknown>,
+): Statement | null {
+  const str = (key: string, max: number, empty = false): string => {
+    const value = body[key];
+    if (
+      typeof value !== "string" ||
+      value.length > max ||
+      (!empty && !value.trim())
+    )
+      throw new Error("Invalid " + key);
+    return value;
+  };
+  const prefs = () => JSON.stringify(body.preferences ?? {});
+  if (path === "queries" && method === "DELETE") {
+    return deleteQuery(db, str);
+  }
+  if (path === "queries" && (method === "POST" || method === "PUT")) {
+    return saveQuery(db, str, method, body, prefs);
+  }
+  if (path === "history" && method === "POST") {
+    return saveHistory(db, str);
+  }
+  if (path === "history" && method === "DELETE") {
+    return deleteHistory(db, str);
+  }
+  if (path === "favorites") {
+    return mutateFavorite(db, str, method, body);
+  }
+  if (path === "drafts" && method === "PUT") {
+    return saveDraft(db, str, prefs);
+  }
+  return null;
+}
+
 export async function memory(request: Request, db: MemoryDB, token?: string) {
   if (!token || request.headers.get("Authorization") !== "Bearer " + token) {
     return reply({ error: "Unauthorized" }, 401);
@@ -35,72 +154,8 @@ export async function memory(request: Request, db: MemoryDB, token?: string) {
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object" || Array.isArray(body))
       return reply({ error: "Invalid body" }, 400);
-    const str = (key: string, max: number, empty = false): string => {
-      const value = body[key];
-      if (
-        typeof value !== "string" ||
-        value.length > max ||
-        (!empty && !value.trim())
-      )
-        throw new Error("Invalid " + key);
-      return value;
-    };
-    const prefs = () => JSON.stringify(body.preferences ?? {});
-    let statement: Statement;
-    if (path === "queries" && method === "DELETE") {
-      statement = db
-        .prepare("DELETE FROM search_queries WHERE id=?")
-        .bind(str("id", 80));
-    } else if (path === "queries" && (method === "POST" || method === "PUT")) {
-      statement = db
-        .prepare(
-          "INSERT INTO search_queries(id,name,query,preferences,pinned) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,query=excluded.query,preferences=excluded.preferences,pinned=excluded.pinned,updated_at=unixepoch()",
-        )
-        .bind(
-          method === "POST" ? crypto.randomUUID() : str("id", 80),
-          str("name", 160),
-          str("query", 8000),
-          prefs(),
-          body.pinned === true ? 1 : 0,
-        );
-    } else if (path === "history" && method === "POST") {
-      const sort = str("sort", 4);
-      if (sort !== "live" && sort !== "top") throw new Error("Invalid sort");
-      statement = db
-        .prepare(
-          "INSERT INTO search_history(id,query,sort) VALUES(?,?,?) ON CONFLICT(query,sort) DO UPDATE SET use_count=use_count+1,last_used_at=unixepoch()",
-        )
-        .bind(crypto.randomUUID(), str("query", 8000), sort);
-    } else if (path === "history" && method === "DELETE") {
-      statement = db
-        .prepare("DELETE FROM search_history WHERE id=?")
-        .bind(str("id", 80));
-    } else if (path === "favorites") {
-      const kind = str("kind", 7);
-      const value = str("value", 300);
-      if (!["user", "hashtag", "list"].includes(kind))
-        throw new Error("Invalid kind");
-      statement =
-        method === "DELETE"
-          ? db
-              .prepare("DELETE FROM search_favorites WHERE kind=? AND value=?")
-              .bind(kind, value)
-          : db
-              .prepare(
-                "INSERT INTO search_favorites(kind,value,label) VALUES(?,?,?) ON CONFLICT(kind,value) DO UPDATE SET label=excluded.label",
-              )
-              .bind(
-                kind,
-                value,
-                typeof body.label === "string" ? str("label", 300, true) : null,
-              );
-    } else if (path === "drafts" && method === "PUT") {
-      statement = db
-        .prepare(
-          "INSERT INTO search_drafts(id,query,preferences) VALUES('default',?,?) ON CONFLICT(id) DO UPDATE SET query=excluded.query,preferences=excluded.preferences,revision=revision+1,updated_at=unixepoch()",
-        )
-        .bind(str("query", 8000, true), prefs());
-    } else {
+    const statement = mutation(db, path, method, body);
+    if (!statement) {
       return reply({ error: "Not found" }, 404);
     }
     await statement.run();

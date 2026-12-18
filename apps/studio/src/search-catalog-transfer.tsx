@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { List } from "./search-list-catalog";
 import { Button } from "@/components/ui/button";
 
@@ -25,7 +25,7 @@ export function parseCatalog(value: unknown): List[] {
       name: item.name,
       member_count: 0,
       image_url:
-        typeof image === "string" && /^https:\/\/pbs\.twimg\.com\//.test(image)
+        typeof image === "string" && image.startsWith("https://pbs.twimg.com/")
           ? image
           : null,
     });
@@ -42,7 +42,7 @@ export function useLocalCatalog() {
     }
   });
   const [error, setError] = useState("");
-  async function refresh(token: string) {
+  const refresh = useCallback(async (token: string) => {
     try {
       const response = await fetch("/api/catalog", {
         headers: { Authorization: "Bearer " + token },
@@ -57,26 +57,19 @@ export function useLocalCatalog() {
     } catch {
       setError("Não foi possível sincronizar as listas. Verifique a chave.");
     }
-  }
+  }, []);
   useEffect(() => {
     try {
       const token = localStorage.getItem(key + ".token");
-      if (token) void refresh(token);
+      if (!token) return;
+      const timer = setTimeout(() => {
+        void refresh(token);
+      }, 0);
+      return () => clearTimeout(timer);
     } catch {
       // Storage is optional.
     }
-  }, []);
-  async function importFile(file: File) {
-    try {
-      if (file.size > 2_000_000) throw Error("Arquivo muito grande");
-      const next = parseCatalog(JSON.parse(await file.text()));
-      localStorage.setItem(key, JSON.stringify(next));
-      setLists(next);
-      setError("");
-    } catch {
-      setError("Não foi possível importar o catálogo.");
-    }
-  }
+  }, [refresh]);
   function clear() {
     try {
       localStorage.removeItem(key);
