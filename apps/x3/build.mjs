@@ -1,3 +1,4 @@
+import { resolveBuildIdentity } from "./release/build-context.mjs";
 import { build } from "esbuild";
 
 import { readFile, writeFile } from "node:fs/promises";
@@ -6,8 +7,7 @@ import { channelIdentity } from "./release/identity.mjs";
 
 import { parseVersion, compareVersions } from "./release/version.mjs";
 
-const branch =
-  process.env.X3_RELEASE_BRANCH ?? process.env.GITHUB_REF_NAME ?? "main";
+const branch = resolveBuildIdentity().branch;
 
 const identity = channelIdentity(branch);
 
