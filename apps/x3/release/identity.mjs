@@ -35,10 +35,9 @@ export function channelIdentity(branch) {
 
   const metaFile = file.replace(/\.user\.js$/, ".meta.js");
 
-  const ref = branch.split("/").map(encodeURIComponent).join("/");
-
-  const base =
-    "https://raw.githubusercontent.com/" + `rodkisten/mosaico/${ref}/apps/x3`;
+  const base = stable
+    ? "https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3"
+    : `https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/${id}`;
 
   return {
     id,

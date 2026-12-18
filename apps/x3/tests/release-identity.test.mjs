@@ -46,12 +46,14 @@ test("similar branch names do not collide", () => {
   );
 });
 
-test("channel tracks its own branch", () => {
-  const channel = channelIdentity("feat/x3-turbo");
+test("channel tracks its persistent distribution", () => {
+  const identity = channelIdentity("feat/x3-turbo");
 
-  assert.match(channel.updateUrl, /\/feat\/x3-turbo\/apps\/x3\//);
+  assert.ok(
+    identity.downloadUrl.includes(`/x3-releases/channels/${identity.id}/`),
+  );
 
-  assert.match(channel.downloadUrl, /x3\.channel\.user\.js$/);
+  assert.ok(identity.updateUrl.endsWith("/x3.channel.meta.js"));
 });
 
 test("registry and unrelated branches are rejected", () => {
