@@ -1,0 +1,88 @@
+import { useState } from "react";
+import type { List } from "./list-cache";
+import { previewSmartList } from "./smart-list-preview";
+
+export function SmartListsPanel({ lists }: { lists: List[] }) {
+  const [sources, setSources] = useState<string[]>([]);
+  const [target, setTarget] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+
+  async function preview() {
+    setBusy(true);
+    setError("");
+    setStatus("");
+    try {
+      const { plan } = await previewSmartList(
+        { targetId: target, sourceIds: sources },
+        AbortSignal.timeout(120_000),
+      );
+      setStatus(
+        plan.complete
+          ? `${plan.desiredCount} membros · +${plan.additions.length} · −${plan.removals.length}`
+          : "Snapshot incompleto. Nenhuma alteração autorizada.",
+      );
+    } catch (cause) {
+      setError(String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">
+      <summary className="xthree:cursor-pointer xthree:font-semibold">
+        Smart Lists
+      </summary>
+      <fieldset disabled={busy} className="xthree:mt-3 xthree:grid xthree:gap-3">
+        <label>
+          Lista master
+          <select
+            className="xthree:block xthree:w-full xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            value={target}
+            onChange={(event) => {
+              const id = event.target.value;
+              setTarget(id);
+              setSources((old) => old.filter((source) => source !== id));
+              setStatus("");
+            }}
+          >
+            <option value="">Selecione o destino</option>
+            {lists.map((list) => (
+              <option key={list.id} value={list.id}>{list.name}</option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={() => {
+          setSources(lists.filter((list) => list.id !== target).map((list) => list.id));
+          setStatus("");
+        }}>
+          Selecionar todas as origens
+        </button>
+        <div className="xthree:max-h-56 xthree:overflow-y-auto">
+          {lists.filter((list) => list.id !== target).map((list) => (
+            <label key={list.id} className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2">
+              <input type="checkbox" checked={sources.includes(list.id)}
+                onChange={(event) => {
+                  setSources((old) => event.target.checked
+                    ? [...old, list.id]
+                    : old.filter((id) => id !== list.id));
+                  setStatus("");
+                }}
+              />
+              {list.name}
+            </label>
+          ))}
+        </div>
+        <button type="button" disabled={!target || !sources.length}
+          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          onClick={() => void preview()}>
+          {busy ? "Consultando…" : "Simular sincronização"}
+        </button>
+      </fieldset>
+      {status && <p role="status">{status}</p>}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}
