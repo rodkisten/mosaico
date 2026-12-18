@@ -17,5 +17,8 @@ export function readSmartListHistory(owner: string): SmartListRun[] {
 
 export function recordSmartListRun(owner: string, run: SmartListRun) {
   const history = readSmartListHistory(owner);
-  localStorage.setItem(key(owner), JSON.stringify([run, ...history].slice(0, 100)));
+  localStorage.setItem(
+    key(owner),
+    JSON.stringify([run, ...history].slice(0, 100)),
+  );
 }
