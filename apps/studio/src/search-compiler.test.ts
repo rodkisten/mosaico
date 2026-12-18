@@ -44,14 +44,22 @@ test("preserves OR groups and places managed filters last", () => {
 });
 
 test("deduplicates global filters without removing nested terms", () => {
-  const output = compile("(react OR filter:native_video) filter:native_video filter:native_video");
+  const output = compile(
+    "(react OR filter:native_video) filter:native_video filter:native_video",
+  );
   assert.equal(output.error, "");
-  assert.ok(output.result.startsWith("(react OR filter:native_video) filter:native_video "));
+  assert.ok(
+    output.result.startsWith(
+      "(react OR filter:native_video) filter:native_video ",
+    ),
+  );
 });
 
 test("rejects unsupported URLs and invalid dates", () => {
   assert.ok(compile("https://example.com/test").error);
-  assert.ok(compile("react", { since: "2026-12-18", until: "2026-12-17" }).error);
+  assert.ok(
+    compile("react", { since: "2026-12-18", until: "2026-12-17" }).error,
+  );
 });
 
 test("rejects empty search and invalid excluded list IDs", () => {

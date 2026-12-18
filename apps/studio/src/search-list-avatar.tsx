@@ -7,7 +7,9 @@ export function ListAvatar({ list }: { list?: List }) {
   const url = list?.avatarUrl ?? list?.avatar_url;
   return (
     <span className="inline-grid size-6 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
-      {typeof url === "string" && url.startsWith("https://") && failed !== url ? (
+      {typeof url === "string" &&
+      url.startsWith("https://") &&
+      failed !== url ? (
         <img
           src={url}
           alt=""

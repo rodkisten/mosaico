@@ -52,7 +52,7 @@ export function ListManager({ query }: { query: string }) {
     ])
       .then(([u, o, r]) => {
         if (cancelled) return;
-          setUsers(u as User[]);
+        setUsers(u as User[]);
         setOperations(o as Sync[]);
         setRefreshes(r as Sync[]);
         setStatus("");
