@@ -235,6 +235,26 @@ export function hideDiscovery(enabled: boolean) {
     }
   }
 
+  if (enabled) {
+    const suggestions = document.querySelectorAll(
+      '[data-who-to-follow], [aria-label="Who to follow" i], [aria-label="Quem seguir" i], [data-testid="whoToFollow"]',
+    );
+    for (const node of suggestions) {
+      if (node.closest('#x3-root, article, nav')) continue;
+      if (node.matches('main, [role="main"]')) continue;
+      targets.add(node);
+    }
+
+    for (const heading of document.querySelectorAll('main h2, main h3, aside h2, aside h3')) {
+      if (!/^(Who to follow|Quem seguir|Suggested for you|Sugestões para você|Sugeridos|Suggested accounts|Contas sugeridas)$/i.test(heading.textContent?.trim() ?? '')) continue;
+      if (heading.closest('#x3-root, article, nav')) continue;
+      const section = heading.closest('section, li, [data-testid="cellInnerDiv"]');
+      if (!section || section.querySelector('article, main, nav')) continue;
+      if (section.querySelectorAll('h2, h3').length !== 1) continue;
+      targets.add(section);
+    }
+  }
+
   document.querySelectorAll('[' + marker + ']').forEach((node) => {
     if (!targets.has(node)) node.removeAttribute(marker);
   });
