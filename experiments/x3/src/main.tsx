@@ -22,7 +22,7 @@ import { NativeSearch } from './native-search';
 import { ProfileLists } from './ProfileLists';
 import { QuickAddPortals } from './QuickAddPortals';
 import { installQuickRepost } from './quick-repost';
-import { loadSettings, useSettings, type Settings } from './settings';
+import { cachedSettings, loadSettings, useSettings, type Settings } from './settings';
 import tailwind from './generated.css';
 import { useEffect, useState, useRef } from 'react';
 import { ListPanel, FeatureToggle } from './ListPanel';
@@ -496,23 +496,36 @@ function mountApp() {
       onRecoverableError: (e) => debug('react', 'error', 'recoverable', String(e)),
     });
     performance.mark('x3:settings-start');
+    const render = (initial: Settings) =>
+      app.render(
+        <QueryClientProvider client={queryClient}>
+          <App initial={initial} />
+        </QueryClientProvider>,
+      );
+    const cached = turboEnabled() ? cachedSettings() : null;
+    if (cached) {
+      host.dataset.x3SettingsSource = 'cache';
+      render(cached);
+    }
     void loadSettings()
       .then((initial) => {
         performance.mark('x3:settings-ready');
         performance.measure('x3:settings', 'x3:settings-start', 'x3:settings-ready');
-        app.render(
-          <QueryClientProvider client={queryClient}>
-            <App initial={initial} />
-          </QueryClientProvider>,
-        );
+        if (!cached) {
+          host.dataset.x3SettingsSource = 'indexeddb';
+          render(initial);
+        } else {
+          window.dispatchEvent(new CustomEvent('x3:settings-hydrated', { detail: initial }));
+        }
       })
-      .catch((e) =>
-        app.render(
+      .catch((e) => {
+        debug('settings', 'error', 'bootstrap', String(e));
+        if (!cached) app.render(
           <button className="launch" onClick={() => location.reload()} title={String(e)}>
             X3: erro no IndexedDB · tentar novamente
           </button>,
-        ),
-      );
+        );
+      });
   }
 }
 if (turboEnabled() && document.body && document.head) mountApp();
