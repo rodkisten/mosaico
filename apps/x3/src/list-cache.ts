@@ -1,3 +1,4 @@
+import { databaseName } from "./channel";
 import { profileHandle } from "./profile-resolver";
 import { ownerCandidate, classifyOwner } from "./list-identity";
 import { validListImage } from "./list-image";
@@ -25,7 +26,7 @@ export function accountId() {
 }
 function database() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open("x3-lists", 1);
+    const req = indexedDB.open(databaseName("x3-lists"), 1);
     req.onupgradeneeded = () => req.result.createObjectStore("cache");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

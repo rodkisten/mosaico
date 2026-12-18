@@ -1,3 +1,5 @@
+import { storageKey } from "./channel";
+import { databaseName } from "./channel";
 import { useCallback, useEffect, useState } from "react";
 
 declare function GM_getValue(key: string, fallback: boolean): boolean;
@@ -28,7 +30,9 @@ const cacheKey = "x3:settings-cache:v1";
 
 export function cachedSettings(): Settings | null {
   try {
-    const value = JSON.parse(localStorage.getItem(cacheKey) ?? "null");
+    const value = JSON.parse(
+      localStorage.getItem(storageKey(cacheKey)) ?? "null",
+    );
     if (
       !value ||
       !Object.keys(defaults).every((key) => typeof value[key] === "boolean")
@@ -44,13 +48,13 @@ export function cachedSettings(): Settings | null {
 
 function cacheSettings(settings: Settings) {
   try {
-    localStorage.setItem(cacheKey, JSON.stringify(settings));
+    localStorage.setItem(storageKey(cacheKey), JSON.stringify(settings));
   } catch {}
 }
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("x3-settings", 1);
+    const req = indexedDB.open(databaseName("x3-settings"), 1);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains("preferences")) {
         req.result.createObjectStore("preferences");
@@ -100,7 +104,7 @@ export async function loadSettings(): Promise<Settings> {
       dirty = true;
       next[key] =
         typeof GM_getValue === "function"
-          ? GM_getValue(key, defaults[key])
+          ? channelGetValue(key, defaults[key])
           : defaults[key];
     }
   }
@@ -123,7 +127,7 @@ export function useSettings(initial: Settings) {
   useEffect(() => {
     const channel =
       typeof BroadcastChannel === "function"
-        ? new BroadcastChannel("x3-settings")
+        ? new BroadcastChannel(storageKey("x3-settings"))
         : null;
     if (channel)
       channel.onmessage = () => {
@@ -168,7 +172,7 @@ export function useSettings(initial: Settings) {
               await loadSettings();
               setError("");
               if (typeof BroadcastChannel === "function") {
-                const channel = new BroadcastChannel("x3-settings");
+                const channel = new BroadcastChannel(storageKey("x3-settings"));
                 channel.postMessage("updated");
                 channel.close();
               }
@@ -184,4 +188,11 @@ export function useSettings(initial: Settings) {
   );
 
   return { settings, bind, error, saving };
+}
+
+function channelGetValue(
+  key: Parameters<typeof GM_getValue>[0],
+  value: Parameters<typeof GM_getValue>[1],
+): ReturnType<typeof GM_getValue> {
+  return GM_getValue(storageKey(key), value);
 }

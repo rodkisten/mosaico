@@ -1,3 +1,4 @@
+import { storageKey } from "./channel";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
@@ -23,7 +24,9 @@ function normalize(value: unknown): ShellRoute {
 function restore() {
   try {
     return normalize(
-      JSON.parse(sessionStorage.getItem("x3:shell-route") ?? "null"),
+      JSON.parse(
+        sessionStorage.getItem(storageKey("x3:shell-route")) ?? "null",
+      ),
     );
   } catch {
     return normalize(null);
@@ -43,7 +46,10 @@ shellHistory.subscribe(() => {
     listId: new URLSearchParams(loc.search).get("listId"),
   });
   try {
-    sessionStorage.setItem("x3:shell-route", JSON.stringify(current));
+    sessionStorage.setItem(
+      storageKey("x3:shell-route"),
+      JSON.stringify(current),
+    );
   } catch {}
   for (const listener of listeners) listener();
 });
