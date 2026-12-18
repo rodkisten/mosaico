@@ -22,7 +22,14 @@ export function help() {
   ].join("\n");
 }
 
+import { readCompletion } from "./completion-protocol.mjs";
+
 export async function run(argv, io = console) {
+  if (argv[0] === "__orb" && argv[1] === "complete") {
+    io.log(JSON.stringify(await readCompletion()));
+    return 0;
+  }
+
   const json = argv.includes("--json");
 
   const args = argv.filter((arg) => arg !== "--json");

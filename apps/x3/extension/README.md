@@ -118,3 +118,19 @@ worktree when developing multiple X3 features.
     cd "$(cat "$HOME/.config/x3/multichannel-worktree")"
 
 The primary Mosaico checkout remains independent.
+
+## Native completion
+
+The extension implements Orb's `__orb complete`
+protocol using JSON input and output.
+
+Completion is local and does not require network
+requests or release catalog availability.
+
+Branch suggestions are discovered from local
+and remote-tracking Git references.
+
+    orb complete-plugin x3 --cursor 0 --prefix ins
+
+The existing Orb shell integration can consume
+the extension's completion candidates.
