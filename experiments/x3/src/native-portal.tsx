@@ -1,3 +1,4 @@
+import { observeDom } from './dom-scheduler';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -19,9 +20,7 @@ export function NativePortal({
       return;
     }
     let host: HTMLElement | null = null;
-    let frame = 0;
     const reconcile = () => {
-      frame = 0;
       const anchor = document.querySelector(selector);
       if (!anchor) {
         host?.remove();
@@ -37,14 +36,10 @@ export function NativePortal({
       anchor.after(host);
       setTarget(host);
     };
-    const observer = new MutationObserver(() => {
-      if (!frame) frame = requestAnimationFrame(reconcile);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const unsubscribe = observeDom(reconcile);
     reconcile();
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      unsubscribe();
       host?.remove();
       setTarget(null);
     };
