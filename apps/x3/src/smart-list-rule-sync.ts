@@ -1,27 +1,19 @@
-import { mosaicoRequest } from "./mosaico-client";
-import { hasMosaicoCredential } from "./mosaico-client";
+import { hasMosaicoCredential, mosaicoRequest } from "./mosaico-client";
+import {
+  blockSmartList,
+  readSmartListConflict,
+  smartListConfiguration,
+  smartListSyncDecision,
+} from "./smart-list-conflict";
 import {
   fetchRemoteSmartLists,
   upsertRemoteSmartList,
 } from "./smart-list-remote";
-import {
-  readSmartLists,
-  updateSmartLists,
-  type SmartListSchedule,
-} from "./smart-list-store";
-
-function configuration(rule: SmartListSchedule) {
-  return JSON.stringify([
-    rule.targetId,
-    [...rule.sourceIds].sort(),
-    rule.enabled,
-    rule.allowRemovals,
-    rule.intervalMs,
-  ]);
-}
+import { readSmartLists, updateSmartLists } from "./smart-list-store";
 
 export async function syncSmartListRules(owner: string) {
   if (!(await hasMosaicoCredential(owner))) return;
+
   const remote = await fetchRemoteSmartLists(owner);
   const local = readSmartLists(owner);
   const key = "x3:smart-list-revisions:" + owner;
@@ -29,69 +21,105 @@ export async function syncSmartListRules(owner: string) {
     string,
     number
   >;
+
+  const persist = () => localStorage.setItem(key, JSON.stringify(revisions));
+
   for (const [id, revision] of Object.entries(revisions)) {
     if (local.some((rule) => rule.id === id)) continue;
-    if (
-      localStorage.getItem("x3:smart-list-delete:" + owner + ":" + id) !== "1"
-    )
-      continue;
+    if (readSmartListConflict(owner, id)) continue;
+
+    const deleted = localStorage.getItem(`x3:smart-list-delete:${owner}:${id}`);
+
+    if (deleted !== "1") continue;
+
     const current = remote.find((rule) => rule.id === id);
     if (!current) continue;
+
     if (current.revision !== revision || current.enabled) {
-      throw Error("Exclusão em conflito: " + id);
+      blockSmartList(owner, id, "revision");
+      continue;
     }
-    await mosaicoRequest(
-      owner,
-      "POST",
-      "/smart-lists/" + owner + "/" + id + "/delete",
-      { revision },
-    );
+
+    await mosaicoRequest(owner, "POST", `/smart-lists/${owner}/${id}/delete`, {
+      revision,
+    });
   }
-  // Recover only previously unseen rules, paused until explicitly reviewed.
-  const missing = remote.filter(
-    (item) =>
-      !local.some((rule) => rule.id === item.id) &&
-      localStorage.getItem("x3:smart-list-delete:" + owner + ":" + item.id) !==
-        "1",
-  );
-  if (missing.length) {
-    await updateSmartLists(owner, (rules) => [
-      ...rules,
-      ...missing
-        .filter((item) => !rules.some((rule) => rule.id === item.id))
-        .map(({ revision: _revision, ...rule }) => ({
+
+  for (const item of remote) {
+    if (local.some((rule) => rule.id === item.id)) continue;
+
+    if (
+      localStorage.getItem(`x3:smart-list-delete:${owner}:${item.id}`) === "1"
+    ) {
+      continue;
+    }
+
+    await updateSmartLists(owner, (rules) => {
+      if (rules.some((rule) => rule.id === item.id)) {
+        return rules;
+      }
+
+      blockSmartList(owner, item.id, "recovered");
+
+      const { revision: _revision, ...rule } = item;
+
+      return [
+        ...rules,
+        {
           ...rule,
           enabled: false,
           allowRemovals: false,
-        })),
-    ]);
-    for (const item of missing) revisions[item.id] = item.revision;
-    localStorage.setItem(key, JSON.stringify(revisions));
+        },
+      ];
+    });
+
+    revisions[item.id] = item.revision;
+    persist();
   }
+
   for (const rule of local) {
     const current = remote.find((item) => item.id === rule.id);
-    if (current && configuration(current) === configuration(rule)) {
-      revisions[rule.id] = current.revision;
+
+    const latest = readSmartLists(owner).find((item) => item.id === rule.id);
+
+    if (
+      !latest ||
+      smartListConfiguration(latest) !== smartListConfiguration(rule)
+    ) {
       continue;
     }
-    if (current && revisions[rule.id] !== current.revision) {
-      await updateSmartLists(owner, (rules) =>
-        rules.map((item) =>
-          item.id === rule.id ? { ...item, enabled: false } : item,
-        ),
+
+    const decision = smartListSyncDecision(
+      latest,
+      current,
+      revisions[rule.id],
+      Boolean(readSmartListConflict(owner, rule.id)),
+    );
+
+    if (decision === "blocked") continue;
+
+    if (decision === "unchanged" && current) {
+      revisions[rule.id] = current.revision;
+      persist();
+      continue;
+    }
+
+    if (decision === "conflict" || decision === "missing") {
+      blockSmartList(
+        owner,
+        rule.id,
+        decision === "missing" ? "missing" : "revision",
       );
-      throw Error("Conflito de regra Smart List: " + rule.id);
+      continue;
     }
-    if (!current && revisions[rule.id]) {
-      throw Error("Regra remota ausente: " + rule.id);
-    }
+
     const result = await upsertRemoteSmartList(
       owner,
-      rule,
+      latest,
       current?.revision ?? 0,
     );
+
     revisions[rule.id] = result.revision;
-    localStorage.setItem(key, JSON.stringify(revisions));
+    persist();
   }
-  localStorage.setItem(key, JSON.stringify(revisions));
 }

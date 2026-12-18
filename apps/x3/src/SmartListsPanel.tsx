@@ -1,3 +1,4 @@
+import { readSmartListConflict } from "./smart-list-conflict";
 import { useEffect, useState } from "react";
 import { readSmartListHistory } from "./smart-list-history";
 import type { SmartListRun } from "./smart-list-history";
@@ -38,6 +39,10 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
 
   async function saveRule() {
     if (!owner || owner !== accountId()) return;
+    if (editing && readSmartListConflict(owner, editing)) {
+      setError("Regra bloqueada: revisão remota necessária.");
+      return;
+    }
     try {
       setRules(
         await updateSmartLists(owner, (old) => [
@@ -64,6 +69,10 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
 
   async function changeRule(id: string, action: "toggle" | "now" | "delete") {
     if (!owner || owner !== accountId()) return;
+    if (readSmartListConflict(owner, id)) {
+      setError("Regra bloqueada: revisão remota necessária.");
+      return;
+    }
     try {
       setRules(
         await updateSmartLists(owner, (old) =>
@@ -226,7 +235,11 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             </strong>
             <p>
               {rule.sourceIds.length} origens · {rule.intervalMs / 60_000} min ·{" "}
-              {rule.enabled ? "Ativa" : "Pausada"}
+              {owner && readSmartListConflict(owner, rule.id)
+                ? "Bloqueada: revisão remota necessária"
+                : rule.enabled
+                  ? "Ativa"
+                  : "Pausada"}
             </p>
             <div className="xthree:flex xthree:gap-3">
               <button

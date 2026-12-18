@@ -1,3 +1,4 @@
+import { readSmartListConflict } from "./smart-list-conflict";
 import { acquireSmartListLease } from "./smart-list-lease";
 import { syncSmartListRules } from "./smart-list-rule-sync";
 import {
@@ -57,7 +58,10 @@ export function startSmartListScheduler(
               });
             }
             const rule = readSmartLists(owner).find(
-              (item) => item.enabled && item.nextRunAt <= Date.now(),
+              (item) =>
+                item.enabled &&
+                !readSmartListConflict(owner, item.id) &&
+                item.nextRunAt <= Date.now(),
             );
             if (!rule) return;
             await updateSmartLists(owner, (rules) =>
@@ -69,6 +73,9 @@ export function startSmartListScheduler(
             );
             const assertRuleCurrent = () => {
               lease.assert();
+              if (readSmartListConflict(owner, rule.id)) {
+                throw Error("Regra bloqueada para revisão");
+              }
               const current = readSmartLists(owner).find(
                 (item) => item.id === rule.id,
               );
