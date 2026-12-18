@@ -1,5 +1,5 @@
 import {
-  compileBlockTerm,
+  serializeNative as serialize,
   parseQueryBlocks,
   parseLocalDirectives,
   type Node,
@@ -45,25 +45,6 @@ export function normalize(input: string) {
     .join(" ");
 }
 
-function serialize(
-  node: Node,
-  parent?: Group["op"],
-  inverted = false,
-): string {
-  const negative = Boolean(node.not) !== inverted;
-  if (node.kind === "term") {
-    const value = node.type === "raw"
-      ? node.value
-      : compileBlockTerm({ ...node, not: false });
-    return negative ? "-" + value : value;
-  }
-  const op = negative ? (node.op === "AND" ? "OR" : "AND") : node.op;
-  const parts = [...new Set(node.children
-    .map((child) => serialize(child, op, negative))
-    .filter(Boolean))];
-  const value = parts.join(op === "OR" ? " OR " : " ");
-  return parts.length > 1 && parent && parent !== op ? "(" + value + ")" : value;
-}
 
 function conjuncts(node: Node): Node[] {
   return node.kind === "group" && node.op === "AND" && !node.not
