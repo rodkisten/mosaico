@@ -475,7 +475,6 @@ export async function fetchRelayUsers(listId: string, signal: AbortSignal): Prom
     seen.add(result.cursor);
     cursor = result.cursor;
   }
-
 }
 
 export async function setRepost(tweetId: string, repost: boolean, signal: AbortSignal) {

@@ -33,7 +33,9 @@ function createQueue(scope: 'x' | 'mosaico') {
     const execute = async () => {
       signal.throwIfAborted();
       if (!owner || owner !== accountId()) throw Error('Conta alterada');
-      const delay = Math.ceil(Math.max(0, nextAt - Date.now()) + (scope === 'x' ? 750 + Math.random() * 500 : 0));
+      const delay = Math.ceil(
+        Math.max(0, nextAt - Date.now()) + (scope === 'x' ? 750 + Math.random() * 500 : 0),
+      );
       debug(
         scope === 'x' ? 'mutation' : 'mosaico-mutation',
         'waiting',
@@ -64,7 +66,8 @@ function createQueue(scope: 'x' | 'mosaico') {
         if (!signal.aborted) failures = Math.min(failures + 1, 6);
         throw error;
       } finally {
-        if (scope === 'x' || failures > 0) deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
+        if (scope === 'x' || failures > 0)
+          deferMutations(Date.now() + Math.min(60000, 1000 * 2 ** failures));
       }
     };
     const coordinated = async () => {
