@@ -15,6 +15,21 @@ export async function syncSmartListRules(owner: string) {
   const local = readSmartLists(owner);
   const key = "x3:smart-list-revisions:" + owner;
   const revisions = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, number>;
+  // Recover only previously unseen rules, paused until explicitly reviewed.
+  const missing = remote.filter((item) =>
+    !local.some((rule) => rule.id === item.id) && !revisions[item.id],
+  );
+  if (missing.length) {
+    await updateSmartLists(owner, (rules) => [
+      ...rules,
+      ...missing.filter((item) => !rules.some((rule) => rule.id === item.id))
+        .map(({ revision: _revision, ...rule }) => ({
+          ...rule, enabled: false, allowRemovals: false,
+        })),
+    ]);
+    for (const item of missing) revisions[item.id] = item.revision;
+    localStorage.setItem(key, JSON.stringify(revisions));
+  }
   for (const rule of local) {
     const current = remote.find((item) => item.id === rule.id);
     if (current && configuration(current) === configuration(rule)) {
