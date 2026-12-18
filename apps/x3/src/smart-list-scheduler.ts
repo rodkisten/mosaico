@@ -51,12 +51,30 @@ export function startSmartListScheduler(
             )
               throw Error("Regra pausada ou alterada");
           };
+          const startedAt = Date.now();
+          recordSmartListRun(owner, {
+            ruleId: rule.id,
+            at: startedAt,
+            status: "running",
+            added: 0,
+            removed: 0,
+          });
           const result = await executeSmartListStep(
             rule,
             signal,
             rule.allowRemovals,
             assertRuleCurrent,
-          );
+          ).catch((error: unknown) => {
+            recordSmartListRun(owner, {
+              ruleId: rule.id,
+              at: Date.now(),
+              status: signal.aborted ? "interrupted" : "failed",
+              added: 0,
+              removed: 0,
+              error: String(error),
+            });
+            throw error;
+          });
           recordSmartListRun(owner, {
             ruleId: rule.id,
             at: Date.now(),
