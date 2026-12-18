@@ -1,0 +1,27 @@
+{
+  "operation": "useReportNotificationsSeenMutation",
+  "queryId": "qjVBYvf1WsIVu0SsR3jW_Q",
+  "method": "POST",
+  "origin": "https://api.x.com",
+  "path": "/graphql/qjVBYvf1WsIVu0SsR3jW_Q/useReportNotificationsSeenMutation",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {
+    "cursor": "string",
+    "timelineType": "string"
+  },
+  "features": {},
+  "enums": {},
+  "contracts": [
+    {
+      "data": {
+        "user_set_notification_last_seen_cursor": {
+          "cursor": "string"
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

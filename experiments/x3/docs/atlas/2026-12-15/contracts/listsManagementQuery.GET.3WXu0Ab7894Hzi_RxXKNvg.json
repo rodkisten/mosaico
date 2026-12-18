@@ -1,0 +1,460 @@
+{
+  "operation": "listsManagementQuery",
+  "queryId": "3WXu0Ab7894Hzi_RxXKNvg",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/3WXu0Ab7894Hzi_RxXKNvg/listsManagementQuery",
+  "statuses": {
+    "200": 1
+  },
+  "variables": {
+    "count": "number",
+    "cursor": "string",
+    "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+    "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+    "__relay_internal__pv__composerv2enabledrelayprovider": false,
+    "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+    "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "TimelineTerminateTimeline",
+      "TimelineAddToModule",
+      "TimelineTimelineItem",
+      "TimelineTwitterList",
+      "List",
+      "ApiImage",
+      "User",
+      "ApiMedia",
+      "TimelineAddEntries",
+      "TimelineTimelineCursor"
+    ],
+    "direction": [
+      "Bottom"
+    ],
+    "list_display_type": [
+      "ListWithPin"
+    ],
+    "cursor_type": [
+      "Bottom"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "viewer_v2": {
+          "list_management_timeline": {
+            "id": "string",
+            "timeline": {
+              "id": "string",
+              "instructions": [
+                {
+                  "__typename": "string",
+                  "direction": "string"
+                },
+                {
+                  "__typename": "string",
+                  "module_entry_id": "string",
+                  "module_items": [
+                    {
+                      "entry_id": "string",
+                      "item": {
+                        "__typename": "string",
+                        "client_event_info": {
+                          "component": "string",
+                          "details": {
+                            "timelines_details": {
+                              "injection_type": "string"
+                            }
+                          },
+                          "element": "string"
+                        },
+                        "itemContent": {
+                          "__isTimelineTimelineItemContent": "string",
+                          "__typename": "string",
+                          "list": {
+                            "__typename": "string",
+                            "accessibility": "string",
+                            "default_banner_media": {
+                              "id": "string",
+                              "media_info": {
+                                "__typename": "string",
+                                "original_img_url": "string"
+                              }
+                            },
+                            "facepile_urls": [
+                              "string"
+                            ],
+                            "followers_context": "string",
+                            "following": "boolean",
+                            "id": "string",
+                            "members_context": "string",
+                            "name": "string",
+                            "owner_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "avatar": {
+                                  "image_url": "string"
+                                },
+                                "core": {
+                                  "name": "string",
+                                  "screen_name": "string"
+                                },
+                                "id": "string",
+                                "identity_profile_labels_highlighted_label": {},
+                                "privacy": {
+                                  "protected": "boolean"
+                                },
+                                "profile_image_shape": "string",
+                                "super_followed_by": "boolean",
+                                "verification": {
+                                  "is_blue_verified": "boolean"
+                                }
+                              }
+                            },
+                            "pinning": "boolean",
+                            "rest_id": "string"
+                          },
+                          "list_display_type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "entry_id": "string",
+                      "item": {
+                        "__typename": "string",
+                        "client_event_info": {
+                          "component": "string",
+                          "details": {
+                            "timelines_details": {
+                              "injection_type": "string"
+                            }
+                          },
+                          "element": "string"
+                        },
+                        "itemContent": {
+                          "__isTimelineTimelineItemContent": "string",
+                          "__typename": "string",
+                          "list": {
+                            "__typename": "string",
+                            "accessibility": "string",
+                            "default_banner_media": {
+                              "id": "string",
+                              "media_info": {
+                                "__typename": "string",
+                                "original_img_url": "string"
+                              }
+                            },
+                            "facepile_urls": [
+                              "string"
+                            ],
+                            "following": "boolean",
+                            "id": "string",
+                            "members_context": "string",
+                            "name": "string",
+                            "owner_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "avatar": {
+                                  "image_url": "string"
+                                },
+                                "core": {
+                                  "name": "string",
+                                  "screen_name": "string"
+                                },
+                                "id": "string",
+                                "identity_profile_labels_highlighted_label": {},
+                                "privacy": {
+                                  "protected": "boolean"
+                                },
+                                "profile_image_shape": "string",
+                                "super_followed_by": "boolean",
+                                "verification": {
+                                  "is_blue_verified": "boolean"
+                                }
+                              }
+                            },
+                            "pinning": "boolean",
+                            "rest_id": "string"
+                          },
+                          "list_display_type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "entry_id": "string",
+                      "item": {
+                        "__typename": "string",
+                        "client_event_info": {
+                          "component": "string",
+                          "details": {
+                            "timelines_details": {
+                              "injection_type": "string"
+                            }
+                          },
+                          "element": "string"
+                        },
+                        "itemContent": {
+                          "__isTimelineTimelineItemContent": "string",
+                          "__typename": "string",
+                          "list": {
+                            "__typename": "string",
+                            "accessibility": "string",
+                            "custom_banner_media_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "id": "string",
+                                "media_info": {
+                                  "__typename": "string",
+                                  "original_img_height": "number",
+                                  "original_img_url": "string",
+                                  "original_img_width": "number",
+                                  "salient_rect": {
+                                    "height": "number",
+                                    "left": "number",
+                                    "top": "number",
+                                    "width": "number"
+                                  }
+                                }
+                              }
+                            },
+                            "default_banner_media": {
+                              "id": "string",
+                              "media_info": {
+                                "__typename": "string",
+                                "original_img_url": "string"
+                              }
+                            },
+                            "facepile_urls": [],
+                            "following": "boolean",
+                            "id": "string",
+                            "members_context": "string",
+                            "name": "string",
+                            "owner_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "avatar": {
+                                  "image_url": "string"
+                                },
+                                "core": {
+                                  "name": "string",
+                                  "screen_name": "string"
+                                },
+                                "id": "string",
+                                "identity_profile_labels_highlighted_label": {},
+                                "privacy": {
+                                  "protected": "boolean"
+                                },
+                                "profile_image_shape": "string",
+                                "super_followed_by": "boolean",
+                                "verification": {
+                                  "is_blue_verified": "boolean"
+                                }
+                              }
+                            },
+                            "pinning": "boolean",
+                            "rest_id": "string"
+                          },
+                          "list_display_type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "entry_id": "string",
+                      "item": {
+                        "__typename": "string",
+                        "client_event_info": {
+                          "component": "string",
+                          "details": {
+                            "timelines_details": {
+                              "injection_type": "string"
+                            }
+                          },
+                          "element": "string"
+                        },
+                        "itemContent": {
+                          "__isTimelineTimelineItemContent": "string",
+                          "__typename": "string",
+                          "list": {
+                            "__typename": "string",
+                            "accessibility": "string",
+                            "custom_banner_media_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "id": "string",
+                                "media_info": {
+                                  "__typename": "string",
+                                  "original_img_height": "number",
+                                  "original_img_url": "string",
+                                  "original_img_width": "number",
+                                  "salient_rect": {
+                                    "height": "number",
+                                    "left": "number",
+                                    "top": "number",
+                                    "width": "number"
+                                  }
+                                }
+                              }
+                            },
+                            "default_banner_media": {
+                              "id": "string",
+                              "media_info": {
+                                "__typename": "string",
+                                "original_img_url": "string"
+                              }
+                            },
+                            "facepile_urls": [],
+                            "following": "boolean",
+                            "id": "string",
+                            "name": "string",
+                            "owner_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "avatar": {
+                                  "image_url": "string"
+                                },
+                                "core": {
+                                  "name": "string",
+                                  "screen_name": "string"
+                                },
+                                "id": "string",
+                                "identity_profile_labels_highlighted_label": {},
+                                "privacy": {
+                                  "protected": "boolean"
+                                },
+                                "profile_image_shape": "string",
+                                "super_followed_by": "boolean",
+                                "verification": {
+                                  "is_blue_verified": "boolean"
+                                }
+                              }
+                            },
+                            "pinning": "boolean",
+                            "rest_id": "string"
+                          },
+                          "list_display_type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "entry_id": "string",
+                      "item": {
+                        "__typename": "string",
+                        "client_event_info": {
+                          "component": "string",
+                          "details": {
+                            "timelines_details": {
+                              "injection_type": "string"
+                            }
+                          },
+                          "element": "string"
+                        },
+                        "itemContent": {
+                          "__isTimelineTimelineItemContent": "string",
+                          "__typename": "string",
+                          "list": {
+                            "__typename": "string",
+                            "accessibility": "string",
+                            "custom_banner_media_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "id": "string",
+                                "media_info": {
+                                  "__typename": "string",
+                                  "original_img_height": "number",
+                                  "original_img_url": "string",
+                                  "original_img_width": "number",
+                                  "salient_rect": {
+                                    "height": "number",
+                                    "left": "number",
+                                    "top": "number",
+                                    "width": "number"
+                                  }
+                                }
+                              }
+                            },
+                            "default_banner_media": {
+                              "id": "string",
+                              "media_info": {
+                                "__typename": "string",
+                                "original_img_url": "string"
+                              }
+                            },
+                            "facepile_urls": [
+                              "string"
+                            ],
+                            "followers_context": "string",
+                            "following": "boolean",
+                            "id": "string",
+                            "members_context": "string",
+                            "name": "string",
+                            "owner_results": {
+                              "id": "string",
+                              "result": {
+                                "__typename": "string",
+                                "avatar": {
+                                  "image_url": "string"
+                                },
+                                "core": {
+                                  "name": "string",
+                                  "screen_name": "string"
+                                },
+                                "id": "string",
+                                "identity_profile_labels_highlighted_label": {},
+                                "privacy": {
+                                  "protected": "boolean"
+                                },
+                                "profile_image_shape": "string",
+                                "super_followed_by": "boolean",
+                                "verification": {
+                                  "is_blue_verified": "boolean"
+                                }
+                              }
+                            },
+                            "pinning": "boolean",
+                            "rest_id": "string"
+                          },
+                          "list_display_type": "string"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "__typename": "string",
+                  "entries": [
+                    {
+                      "content": {
+                        "__typename": "string",
+                        "cursor_type": "string",
+                        "value": "string"
+                      },
+                      "entry_id": "string",
+                      "sort_index": "string"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "requests": 1,
+  "unavailable": 0
+}

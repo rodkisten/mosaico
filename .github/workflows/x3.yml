@@ -1,0 +1,90 @@
+name: 🧪 X3
+on:
+  push:
+    branches:
+      - main
+      - '**x3**'
+    paths:
+      - 'experiments/x3/src/**'
+      - 'experiments/x3/e2e/**'
+      - 'experiments/x3/tests/**'
+      - 'experiments/x3/pnpm-lock.yaml'
+      - 'src/userscripts/rodx-studio/search/**'
+      - 'src/userscripts/rodx-studio/config/search.js'
+      - 'src/userscripts/rodx-studio/feeds/local-rules.js'
+      - 'src/userscripts/rodx-studio/shared/text.js'
+      - 'src/userscripts/shared/**'
+      - 'src/config/defaults.js'
+      - 'experiments/x3/package.json'
+      - 'experiments/x3/build.mjs'
+      - 'experiments/x3/tsconfig.json'
+      - '.github/workflows/x3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: x3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/x3
+    steps:
+      - name: 🔑 Rod GitHub App
+        id: app-token
+        uses: rodkisten/github/app-token@main
+        with:
+          app-id: ${{ secrets.BOT_APP_ID || vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: 📦 Install central standards
+        continue-on-error: true
+        uses: rodkisten/github/execute@main
+        with:
+          node-version: '24'
+          package-manager: pnpm
+          install: auto
+          script: ':'
+    
+      - name: 🎨 Oxfmt
+        continue-on-error: true
+        working-directory: .
+        run: | 
+          pnpm exec rod-standards format -c node_modules/@rodkisten/code-standards/oxfmt.json experiments/x3/src experiments/x3/build.mjs experiments/x3/package.json experiments/x3/tsconfig.json
+      
+      - name: 🔍 Oxlint · GitHub annotations
+        working-directory: .
+        continue-on-error: true
+        run: pnpm exec oxlint --format github experiments/x3/src
+     
+      - name: 🔑 Configure publication identity
+        env:
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "${BOT_SLUG}[bot]"
+          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
+      - run: npm install --no-audit --no-fund --package-lock=false
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Install isolated browser tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Validate userscript before publication
+        run: node e2e/smoke.mjs
+      - name: 📦 Commit bundle
+        run: |
+          git add -u -- src build.mjs package.json tsconfig.json
+          git add x3.user.js x3.meta.js
+          git diff --cached --quiet && exit 0
+          git commit -m 'chore(x3): publish userscript [skip ci]'
+          git push origin HEAD:"${GITHUB_REF_NAME}"

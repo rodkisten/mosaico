@@ -1,0 +1,23 @@
+{
+  "operation": "earlyActiveUserRequestQuery",
+  "queryId": "eF_trhdiASWp7e54EDSldQ",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/eF_trhdiASWp7e54EDSldQ/earlyActiveUserRequestQuery",
+  "statuses": {
+    "200": 10,
+    "429": 38
+  },
+  "variables": {},
+  "features": {},
+  "enums": {},
+  "contracts": [
+    {
+      "data": {
+        "user_type": "string"
+      }
+    }
+  ],
+  "requests": 48,
+  "unavailable": 39
+}

@@ -1,0 +1,41 @@
+{
+  "operation": "UserSportsProfile",
+  "queryId": "2JTQ4N9GAl5P0eMTR9TD5Q",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/2JTQ4N9GAl5P0eMTR9TD5Q/UserSportsProfile",
+  "statuses": {
+    "200": 3
+  },
+  "variables": {
+    "rest_id": "string",
+    "includeRoster": false,
+    "includeSchedule": true,
+    "includeNbaGames": true,
+    "includeNhlGames": true,
+    "includeSoccerGames": false,
+    "start_time": "string",
+    "end_time": "string"
+  },
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "user_results": {
+          "id": "string",
+          "result": {
+            "__typename": "string",
+            "id": "string"
+          }
+        }
+      }
+    }
+  ],
+  "requests": 3,
+  "unavailable": 0
+}
