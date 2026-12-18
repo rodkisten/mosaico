@@ -7,7 +7,12 @@ import { Download, RefreshCw, Copy } from "lucide-react";
 import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
 import { ListCard } from "./list-card";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { ListAvatar } from "./search-list-avatar";
 import { SyncPanel, type Sync } from "./sync-panel";
 
@@ -201,7 +206,9 @@ export function ListManager({ query }: { query: string }) {
           <div className="flex items-center gap-3 pr-10">
             {activeList && <ListAvatar list={activeList} />}
             <div>
-              <DialogTitle>{activeList?.name ?? "Todos os membros"}</DialogTitle>
+              <DialogTitle>
+                {activeList?.name ?? "Todos os membros"}
+              </DialogTitle>
               <DialogDescription>{visible.length} membros</DialogDescription>
             </div>
           </div>
@@ -212,47 +219,48 @@ export function ListManager({ query }: { query: string }) {
             onChange={(e) => setMemberQuery(e.target.value)}
             className="rounded-xl border border-white/10 bg-zinc-900 p-3 text-base"
           />
-          <p role="status" className="text-xs text-zinc-400">{status}</p>
-      {active && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button disabled={busy} onClick={() => void act("refresh")}>
-            <RefreshCw /> Atualizar no X
-          </Button>
-          <select
-            aria-label="Lista de destino"
-            className="rounded-xl border border-white/10 bg-zinc-900 p-2"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          >
-            <option value="">Destino</option>
-            {lists
-              .filter((l) => l.id !== active)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-          </select>
-          <Button
-            disabled={
-              busy || !target || !selected.length || selected.length > 80
-            }
-            onClick={() => void act("copy")}
-          >
-            <Copy /> Copiar {selected.length}
-          </Button>
-        </div>
-      )}
+          <p role="status" className="text-xs text-zinc-400">
+            {status}
+          </p>
+          {active && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button disabled={busy} onClick={() => void act("refresh")}>
+                <RefreshCw /> Atualizar no X
+              </Button>
+              <select
+                aria-label="Lista de destino"
+                className="rounded-xl border border-white/10 bg-zinc-900 p-2"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                <option value="">Destino</option>
+                {lists
+                  .filter((l) => l.id !== active)
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+              <Button
+                disabled={
+                  busy || !target || !selected.length || selected.length > 80
+                }
+                onClick={() => void act("copy")}
+              >
+                <Copy /> Copiar {selected.length}
+              </Button>
+            </div>
+          )}
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <ListUsers
-        visible={visible}
-        lists={lists}
-        active={active}
-        selected={selected}
-        setSelected={setSelected}
-      />
-
+            <ListUsers
+              visible={visible}
+              lists={lists}
+              active={active}
+              selected={selected}
+              setSelected={setSelected}
+            />
           </div>
         </DialogContent>
       </Dialog>
