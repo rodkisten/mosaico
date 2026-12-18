@@ -15,6 +15,7 @@ export function QueryEditor({
 }) {
   const editor = useRef<HTMLTextAreaElement>(null);
   const [caret, setCaret] = useState(0);
+  const [active, setActive] = useState(0);
   const [dismissed, setDismissed] = useState(false);
   const match = /(?:^|[\s(])(-?list:)([^\s()]*)$/i.exec(value.slice(0, caret));
   const suggestions =
@@ -99,11 +100,22 @@ export function QueryEditor({
           onChange={(e) => {
             setCaret(e.target.selectionStart);
             setDismissed(false);
+            setActive(0);
             onChange(e.target.value);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onKeyDown={(e) => {
             if (e.key === "Escape") setDismissed(true);
+            if (e.nativeEvent.isComposing || !suggestions.length) return;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              const delta = e.key === "ArrowDown" ? 1 : -1;
+              setActive((n) => (n + delta + suggestions.length) % suggestions.length);
+            } else if (e.key === "Enter" || e.key === "Tab") {
+              if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+              e.preventDefault();
+              insert(suggestions[active % suggestions.length].id);
+            }
           }}
           onScroll={(e) =>
             setScroll({
@@ -125,11 +137,11 @@ export function QueryEditor({
           <p className="px-2 py-1 text-xs text-muted-foreground">
             {match?.[1].startsWith("-") ? "Excluir lista" : "Incluir lista"}
           </p>
-          {suggestions.map((list) => (
+          {suggestions.map((list, index) => (
             <button
               key={list.id}
               type="button"
-              className="flex w-full items-center justify-between rounded-lg p-2 text-left hover:bg-muted"
+              className={"flex w-full items-center justify-between rounded-lg p-2 text-left hover:bg-muted " + (index === active % suggestions.length ? "bg-muted ring-1 ring-orange-500" : "")}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insert(list.id)}
             >
