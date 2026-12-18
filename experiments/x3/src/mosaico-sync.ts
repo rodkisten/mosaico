@@ -1,7 +1,7 @@
 import { debug } from './debug';
-import { accountId } from './list-cache';
+import { accountId, read } from './list-cache';
 import { mosaicoListCatalog, fetchMembers, resolveUser } from './list-api';
-import { uploadSnapshot } from './mosaico-refresh';
+import { uploadSnapshot, type Snapshot } from './mosaico-refresh';
 
 export async function syncMosaicoList(
   listId: string,
@@ -23,6 +23,13 @@ export async function syncMosaicoList(
     const ownerId =
       list.ownerId ?? (list.ownerHandle ? await resolveUser(list.ownerHandle, signal) : undefined);
     if (!ownerId) throw Error('Proprietário numérico não confirmado: ' + list.name);
+    const pending = await read<{ snapshot: Snapshot } | null>('mosaico:pending:' + listId, null, account);
+    if (pending?.snapshot && pending.snapshot.ownerId === account && pending.snapshot.listId === listId) {
+      trace('attempt', 'Retomar snapshot persistido');
+      await uploadSnapshot(account, pending.snapshot, progress, trace);
+      trace('complete', 'Snapshot pendente entregue');
+      return;
+    }
     debug('mosaico-sync', 'attempt', 'capturar membros', listId + ' · proprietário confirmado');
     trace('attempt', 'Capturar membros');
     const members = await fetchMembers(listId, signal);
