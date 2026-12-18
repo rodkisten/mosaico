@@ -1,3 +1,4 @@
+import { recordSmartListRun } from "./smart-list-history";
 import { accountId } from "./list-cache";
 import { executeSmartListStep } from "./smart-list-executor";
 import { subscribeSocialActions } from "./social-events";
@@ -56,6 +57,13 @@ export function startSmartListScheduler(
             rule.allowRemovals,
             assertRuleCurrent,
           );
+          recordSmartListRun(owner, {
+            ruleId: rule.id,
+            at: Date.now(),
+            status: result.status,
+            added: result.status === "added" ? result.userIds.length : 0,
+            removed: result.status === "removed" ? 1 : 0,
+          });
           if (
             (result.status === "added" || result.status === "removed") &&
             result.remaining
