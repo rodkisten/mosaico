@@ -17,8 +17,11 @@ export function serializeNative(node, parent, inverted = false) {
         .filter(Boolean),
     ),
   ];
+  if (node.children.length === 1) {
+    return serializeNative(node.children[0], parent, negative);
+  }
   const value = parts.join(op === "OR" ? " OR " : " ");
-  return parts.length > 1 && parent && parent !== op
+  return parts.length > 0 && parent && parent !== op
     ? "(" + value + ")"
     : value;
 }
