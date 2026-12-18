@@ -550,7 +550,12 @@ async function listSlotsById(
           id: list.rest_id,
           name: list.name,
           ownerId: viewerId,
-          memberCount: typeof list.member_count === 'number' && Number.isSafeInteger(list.member_count) && list.member_count >= 0 ? list.member_count : undefined,
+          memberCount:
+            typeof list.member_count === 'number' &&
+            Number.isSafeInteger(list.member_count) &&
+            list.member_count >= 0
+              ? list.member_count
+              : undefined,
           image:
             findListImage(list.custom_banner_media_results) ??
             findListImage(list.default_banner_media),

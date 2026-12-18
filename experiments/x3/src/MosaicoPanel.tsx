@@ -370,7 +370,11 @@ export function MosaicoPanel() {
                   : l.ownerHandle
                     ? '@' + l.ownerHandle
                     : 'Propriedade não confirmada'}{' '}
-                · {l.memberCount === undefined ? 'X: contagem indisponível' : 'X: ' + l.memberCount + ' membros'} · {cloud ? 'Nuvem: ' + cloud.member_count : 'Não sincronizada'}
+                ·{' '}
+                {l.memberCount === undefined
+                  ? 'X: contagem indisponível'
+                  : 'X: ' + l.memberCount + ' membros'}{' '}
+                · {cloud ? 'Nuvem: ' + cloud.member_count : 'Não sincronizada'}
               </small>
               <small role="status" className={error ? 'xthree:text-red-500' : 'xthree:opacity-70'}>
                 {active
