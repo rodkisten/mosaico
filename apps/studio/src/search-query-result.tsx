@@ -1,0 +1,64 @@
+import type { List } from "./search-list-catalog";
+import {
+  diagnosticSpans,
+  tokenize,
+} from "../../../packages/x-query/src/index.js";
+
+export function QueryPreview({
+  query,
+  lists,
+}: {
+  query: string;
+  lists: List[];
+}) {
+  let tokens: ReturnType<typeof tokenize> = [];
+  try {
+    tokens = tokenize(query);
+  } catch {
+    return <p>{query}</p>;
+  }
+  const issues = diagnosticSpans(query);
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-3 text-sm">
+        {tokens.map((token) => {
+          const list = /^(-?)list:(\d+)$/.exec(token.value);
+          const color = token.value.startsWith("-")
+            ? "text-rose-400"
+            : /^(AND|OR|NOT)$/i.test(token.value)
+              ? "text-violet-400"
+              : token.value.startsWith("#")
+                ? "text-sky-400"
+                : token.value.startsWith('"')
+                  ? "text-emerald-400"
+                  : /:/.test(token.value)
+                    ? "text-orange-400"
+                    : "";
+          return list ? (
+            <span
+              key={token.start}
+              className="rounded-md border px-2 py-1 text-xs"
+            >
+              {list[1] ? "Excluir: " : "Lista: "}
+              {lists.find((l) => l.id === list[2])?.name ?? "Não identificada"}
+            </span>
+          ) : (
+            <span key={token.start} className={color}>
+              {token.value}
+            </span>
+          );
+        })}
+      </div>
+      {issues.map((issue, i) => (
+        <p
+          key={i}
+          className={
+            issue.severity === "error" ? "text-red-400" : "text-amber-400"
+          }
+        >
+          {issue.message}. {issue.suggestion}
+        </p>
+      ))}
+    </div>
+  );
+}

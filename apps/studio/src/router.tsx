@@ -8,9 +8,7 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     Wrap: ({ children }) => (
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),
   });
 }

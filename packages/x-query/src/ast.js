@@ -9,9 +9,10 @@ import { uid } from "./text.js";
 
 export const copyFields = (value) => {
   const result = { ...EMPTY_FIELDS };
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return result;
   for (const key of Object.keys(result)) {
-    if (typeof value[key] === 'string') result[key] = value[key].slice(0, 8000);
+    if (typeof value[key] === "string") result[key] = value[key].slice(0, 8000);
   }
   return result;
 };
@@ -43,17 +44,27 @@ export function normalizeBlockTree(source) {
   const used = new Set();
   let count = 0;
   function clean(node, depth) {
-    if (!node || typeof node !== "object" || count >= MAX_BLOCK_NODES || depth >= MAX_BLOCK_DEPTH) {
+    if (
+      !node ||
+      typeof node !== "object" ||
+      count >= MAX_BLOCK_NODES ||
+      depth >= MAX_BLOCK_DEPTH
+    ) {
       return null;
     }
     count++;
-    let id = typeof node.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(node.id) ? node.id : uid();
+    let id =
+      typeof node.id === "string" && /^[a-zA-Z0-9_-]{1,110}$/.test(node.id)
+        ? node.id
+        : uid();
     if (used.has(id)) {
       id = uid();
     }
     used.add(id);
     if (node.kind === "term") {
-      const type = BLOCK_TYPES.some(([key]) => key === node.type) ? node.type : "raw";
+      const type = BLOCK_TYPES.some(([key]) => key === node.type)
+        ? node.type
+        : "raw";
       const value = String(node.value ?? "").slice(0, 4000);
       return {
         id,
@@ -96,7 +107,9 @@ export function compileBlockTerm(block) {
     term = `#${tag}`;
   } else if (block.type === "keyword") {
     if (/\s|[()"#:]/.test(value) || /^(AND|OR|NOT)$/i.test(value)) {
-      throw new Error(`Palavra-chave inválida: ${value}. Use “Frase exata” para várias palavras.`);
+      throw new Error(
+        `Palavra-chave inválida: ${value}. Use “Frase exata” para várias palavras.`,
+      );
     }
     term = value;
   } else if (block.type === "phrase") {
@@ -138,12 +151,19 @@ export function compileBlockTree(root) {
     if (node.kind !== "group") {
       throw new Error("Bloco inválido.");
     }
-    const parts = (node.children || []).map((child) => walk(child, depth + 1)).filter(Boolean);
+    const parts = (node.children || [])
+      .map((child) => walk(child, depth + 1))
+      .filter(Boolean);
     if (!parts.length) {
       return "";
     }
-    const joined = parts.length === 1 ? parts[0] : `(${parts.join(node.op === "OR" ? " OR " : " ")})`;
-    return node.not && joined ? `-${joined.startsWith("(") ? joined : "(" + joined + ")"}` : joined;
+    const joined =
+      parts.length === 1
+        ? parts[0]
+        : `(${parts.join(node.op === "OR" ? " OR " : " ")})`;
+    return node.not && joined
+      ? `-${joined.startsWith("(") ? joined : "(" + joined + ")"}`
+      : joined;
   }
   return walk(root);
 }

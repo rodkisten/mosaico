@@ -1,0 +1,163 @@
+import {
+  compileBlockTerm,
+  parseQueryBlocks,
+  parseLocalDirectives,
+  type Node,
+  type Group,
+} from "../../../packages/x-query/src/index.js";
+
+export const defaults = [
+  "1174844444815822849",
+  "2117352477142192570",
+  "2116994232741224502",
+];
+
+function normalize(input: string) {
+  return input
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => {
+      if (!/^https?:\/\//i.test(line)) return line.trim();
+      const url = new URL(line);
+      if (!/^(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com$/i.test(url.hostname)) {
+        throw new Error("URL não suportada");
+      }
+      const list = url.pathname.match(/^\/i\/lists\/(\d+)\/?$/);
+      const tweet = url.pathname.match(
+        /^\/(?:[\w]+|i\/web)\/status\/(\d+)\/?$/,
+      );
+      const user = url.pathname.match(/^\/([a-z0-9_]{1,15})\/?$/i);
+      if (list) return "list:" + list[1];
+      if (tweet) return "conversation_id:" + tweet[1];
+      if (
+        user &&
+        !/^(home|search|explore|settings|notifications|messages|i)$/i.test(
+          user[1],
+        )
+      ) {
+        return "from:" + user[1];
+      }
+      throw new Error("URL do X não suportada");
+    })
+    .join(" ");
+}
+
+function serialize(node: Node, parent?: Group["op"]): string {
+  if (node.kind === "term") {
+    const value = node.type === "raw" ? node.value : compileBlockTerm(node);
+    return node.type === "raw" && node.not ? "-" + value : value;
+  }
+  const value = node.children
+    .map((child) => serialize(child, node.op))
+    .filter(Boolean)
+    .join(node.op === "OR" ? " OR " : " ");
+  if (node.not) return "-(" + value + ")";
+  return node.op === "OR" && parent === "AND" ? "(" + value + ")" : value;
+}
+
+function conjuncts(node: Node): Node[] {
+  return node.kind === "group" && node.op === "AND" && !node.not
+    ? node.children.flatMap(conjuncts)
+    : [node];
+}
+
+export function parse(query: string): Group {
+  if (parseLocalDirectives(query).local.length) {
+    throw new Error("Operadores locais exigem o XStudio.");
+  }
+  return parseQueryBlocks(query);
+}
+
+type SearchInput = {
+  query: string;
+  custom: string;
+  extra: string;
+  video: boolean;
+  replies: boolean;
+  reposts: boolean;
+  lists: string;
+  users: string;
+  likes: number;
+  shares: number;
+  comments: number;
+  since: string;
+  until: string;
+};
+
+function buildFilters(input: SearchInput, ids: string[], handles: string[]) {
+  const {
+    likes,
+    shares,
+    comments,
+    since,
+    until,
+    replies,
+    reposts,
+    extra,
+    video,
+  } = input;
+  return [
+    likes ? "min_faves:" + likes : "",
+    shares ? "min_retweets:" + shares : "",
+    comments ? "min_replies:" + comments : "",
+    since ? "since:" + since : "",
+    until ? "until:" + until : "",
+    replies ? "-filter:replies" : "",
+    reposts ? "-filter:retweets" : "",
+    extra.trim() ? "(" + extra.trim() + ")" : "",
+    video ? "filter:native_video" : "",
+    ...ids.map((id) => "-list:" + id),
+    ...handles.map((u) => "-from:" + u),
+  ].filter(Boolean);
+}
+
+export function compileSearch(input: SearchInput) {
+  const { query, custom, lists, users, since, until } = input;
+  let result = "";
+  let error = "";
+  try {
+    const ids = lists.split(/[\s,]+/).filter(Boolean);
+    if (ids.some((id) => !/^\d+$/.test(id)))
+      throw new Error("ID de lista inválido");
+    const handles = users
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map((u) => u.replace(/^@/, ""));
+    if (handles.some((u) => !/^[a-z0-9_]{1,15}$/i.test(u)))
+      throw new Error("Usuário inválido");
+    const filters = buildFilters(input, ids, handles);
+
+    const content = normalize(query);
+    const managed = new Set([
+      ...filters,
+      ...defaults.map((id) => "-list:" + id),
+      "filter:native_video",
+    ]);
+    if (since && until && since >= until)
+      throw new Error("Intervalo de datas inválido");
+    const managedKeys = new Set(
+      [...managed].flatMap((value) =>
+        conjuncts(parse(value)).map((node) => serialize(node, "AND")),
+      ),
+    );
+    const clean = (value: string) =>
+      conjuncts(parse(value))
+        .map((node) => serialize(node, "AND"))
+        .filter((value) => value && !managedKeys.has(value));
+    result = [
+      ...new Set([
+        ...clean(custom),
+        ...clean(content),
+        ...filters.flatMap((value) =>
+          conjuncts(parse(value)).map((node) => serialize(node, "AND")),
+        ),
+      ]),
+    ].join(" ");
+    parse(result);
+    if (!content && !custom.trim()) throw new Error("Informe uma pesquisa");
+  } catch (cause) {
+    error = cause instanceof Error ? cause.message : "Query inválida";
+  }
+  return { result, error };
+}

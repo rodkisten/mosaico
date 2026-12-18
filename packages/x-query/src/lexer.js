@@ -15,23 +15,22 @@ export function tokenize(input) {
   let consumed = 0;
   for (const found of source.matchAll(re)) {
     if (found.index !== consumed) {
-throw new Error("Sintaxe de busca não reconhecida.");
-}
+      throw new Error("Sintaxe de busca não reconhecida.");
+    }
     consumed += found[0].length;
-    if (!/^\s+$/.test(found[0]))
-      {
-lexed.push({
+    if (!/^\s+$/.test(found[0])) {
+      lexed.push({
         value: found[0],
         start: found.index,
         end: consumed,
       });
-}
+    }
     if (lexed.length > MAX_BLOCK_NODES * 3) {
-throw new Error("Busca tem muitos termos.");
-}
+      throw new Error("Busca tem muitos termos.");
+    }
   }
   if (consumed !== source.length) {
-throw new Error("Busca contém caracteres não reconhecidos.");
-}
+    throw new Error("Busca contém caracteres não reconhecidos.");
+  }
   return lexed;
 }

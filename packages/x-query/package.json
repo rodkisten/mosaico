@@ -2,6 +2,7 @@
   "name": "@rodkisten/x-query",
   "version": "0.1.0",
   "type": "module",
+  "types": "./src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -10,6 +11,5 @@
   },
   "scripts": {
     "test": "node --test"
-  },
-  "types": "./src/index.d.ts"
+  }
 }

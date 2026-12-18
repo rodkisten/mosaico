@@ -55,7 +55,11 @@ export function copyFields(value?: unknown): SearchFields;
 export function normalizeBlockTree(source: unknown): Group;
 export function blockStats(root: Node): number;
 export function depthOfNode(root: Node, id: string, depth?: number): number;
-export function findBlockNode(root: Node, id: string, parent?: Group | null): {
+export function findBlockNode(
+  root: Node,
+  id: string,
+  parent?: Group | null,
+): {
   node: Node;
   parent: Group | null;
 } | null;
@@ -64,7 +68,10 @@ export function parseLocalDirectives(source: string): {
   local: LocalRule[];
 };
 export function escapeRegex(text: string): string;
-export function compileQuery(source: SearchFields, blocks?: Group | null): string;
+export function compileQuery(
+  source: SearchFields,
+  blocks?: Group | null,
+): string;
 export const QueryEngine: {
   normalized(query: string): string;
 };
