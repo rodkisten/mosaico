@@ -1,4 +1,4 @@
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown, Star, Hash, AtSign, UserRound } from "lucide-react";
 import { toggleFavoriteTerm, useFavoriteTerms } from "./search-favorite-terms";
 import {
   DropdownMenu,
@@ -40,6 +40,9 @@ export function QueryTokenPill({
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
     : undefined;
+  const hashtag = /^-?#[\\p{L}\\p{N}_]+$/u.test(token.value);
+  const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
+  const author = /^-?(?:from|to):[a-z0-9_]{1,15}$/i.test(token.value);
   const negative = token.value.startsWith("-");
   const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
   return (
@@ -54,6 +57,9 @@ export function QueryTokenPill({
       }
     >
       {listMatch && <ListAvatar list={list} />}
+      {hashtag && <Hash className="size-4 shrink-0 text-muted-foreground" />}
+      {mention && <AtSign className="size-4 shrink-0 text-muted-foreground" />}
+      {author && <UserRound className="size-4 shrink-0 text-muted-foreground" />}
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex min-w-0 items-center gap-1"
@@ -66,7 +72,8 @@ export function QueryTokenPill({
           </span>
           <ChevronDown className="size-3 shrink-0 opacity-50" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-48">
+        <DropdownMenuContent className="w-56">
+          {(hashtag || mention || author) && <DropdownMenuItem onClick={() => window.open(hashtag ? "https://x.com/search?q=" + encodeURIComponent(token.value.replace(/^-/, "")) : "https://x.com/" + token.value.replace(/^-?(?:@|from:|to:)/, ""), "_blank", "noopener,noreferrer")}>{hashtag ? "Explorar hashtag" : "Abrir perfil"}</DropdownMenuItem>}
           {listMatch && lists.length > 0 && (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>Trocar lista</DropdownMenuSubTrigger>

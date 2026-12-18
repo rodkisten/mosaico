@@ -65,13 +65,13 @@ export function SearchStudio({
       )
     : lists;
   const [users, setUsers] = useState(restorePreference(saved.users, ""));
-  const [likes, setLikes] = useState(restorePreference(saved.likes, 0));
-  const [shares, setShares] = useState(restorePreference(saved.shares, 0));
+  const [likes, setLikes] = useState(0);
+  const [shares, setShares] = useState(0);
   const [comments, setComments] = useState(
     restorePreference(saved.comments, 0),
   );
-  const [since, setSince] = useState(restorePreference(saved.since, ""));
-  const [until, setUntil] = useState(restorePreference(saved.until, ""));
+  const [since, setSince] = useState("");
+  const [until, setUntil] = useState("");
   const [debug, setDebug] = useState(restorePreference(saved.debug, false));
 
   useEffect(() => {

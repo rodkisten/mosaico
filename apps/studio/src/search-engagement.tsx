@@ -36,19 +36,29 @@ export function SearchEngagement({
       <CardContent className="space-y-5">
         {(
           [
-            ["Curtidas", likes, setLikes, 1000],
-            ["Reposts", shares, setShares, 500],
+            ["Curtidas", likes, setLikes, 5000],
+            ["Reposts", shares, setShares, 5000],
             ["Respostas", comments, setComments, 100],
           ] as const
         ).map(([label, value, setter, max]) => (
           <div key={label} className="space-y-3">
             <div className="flex justify-between">
               <span>{label}</span>
-              <span className="tabular-nums">{value}</span>
+              <Input
+                aria-label={label + " mínimas"}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={label === "Respostas" ? max : 100000}
+                step={1}
+                value={value}
+                className="h-8 w-28 text-right tabular-nums !text-base"
+                onChange={(event) => setter(Math.max(0, Math.min(label === "Respostas" ? max : 100000, Math.trunc(Number(event.target.value) || 0))))}
+              />
             </div>
             <Slider
               aria-label={label}
-              value={[value]}
+              value={[Math.min(value, max)]}
               max={max}
               onValueChange={(next) =>
                 setter(Array.isArray(next) ? (next[0] ?? 0) : next)

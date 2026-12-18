@@ -58,7 +58,7 @@ export function SearchResultCard({
             </p>
           )}
           <Button
-            className="h-9 w-full rounded-full"
+            className="h-9 w-full rounded-full bg-[#1DA1F2] text-white hover:bg-[#168bd2]"
             disabled={!!error}
             onClick={() => {
               recordSearch(result, sort);
