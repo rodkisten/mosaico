@@ -32,7 +32,7 @@ export async function syncFavoriteTerms() {
   if (!token) return;
   syncing = true;
   try {
-    const headers = { Authorization: [REDACTED] + token, "Content-Type": "application/json" };
+    const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
     const request = (method: string, term?: string) => fetch("/api/memory/terms", {
       method, headers, cache: "no-store",
       ...(term === undefined ? {} : { body: JSON.stringify({ term }) }),

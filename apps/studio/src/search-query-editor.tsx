@@ -86,6 +86,7 @@ export function QueryEditor({
     );
   }
   function append(term: string) {
+    if (!term.trim() || (edit && edit.source !== value)) return;
     change(
       edit && edit.source === value
         ? value.slice(0, edit.start) + term.trim() + value.slice(edit.end)
@@ -211,7 +212,7 @@ export function QueryEditor({
               <button
                 type="button"
                 className="rounded-full bg-muted px-2 py-1"
-                onClick={() => append(draft)}
+                onClick={(event) => { event.preventDefault(); event.stopPropagation(); append(draft); }}
               >
                 {edit ? "Salvar" : "+"}
               </button>
