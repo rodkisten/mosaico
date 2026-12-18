@@ -56,7 +56,7 @@ export function registerSmartLists(
   app.put("/smart-lists/:owner/:id", authenticate, async (c) => {
     const owner = ownerId.safeParse(c.req.param("owner"));
     const parsed = ruleSchema
-      .extend({ revision: z.number().int().nonnegative() })
+      .safeExtend({ revision: z.number().int().nonnegative() })
       .safeParse(await c.req.json().catch(() => null));
     if (
       !owner.success ||
