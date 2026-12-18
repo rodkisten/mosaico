@@ -1,3 +1,9 @@
+import {
+  selectRelayBatch,
+  relayCheckPayload,
+  relayBatchPayload,
+  confirmedRelayIndexes,
+} from "./relay-batch";
 import { RelayHttpError, parseRetryAfter, relayRetryAt } from "./relay-retry";
 import {
   withRelayLock,
@@ -66,6 +72,7 @@ type Delivery = {
   nextAt: number;
   createdAt: number;
   sentAt?: number;
+  uncertain?: boolean;
   error?: string;
 };
 const locks = new Map<string, Promise<void>>();
@@ -191,6 +198,7 @@ function request(
   config: Config,
   path: string,
   body?: unknown,
+  reconcile = false,
 ): Promise<unknown> {
   const url = endpoint(config, path);
   if (!config.token.trim()) throw Error("Token necessário");
@@ -200,7 +208,7 @@ function request(
       url,
       anonymous: true,
       redirect: "error",
-      timeout: 60000,
+      timeout: path === "/batch" ? 300000 : 60000,
       headers: {
         Authorization: "Bearer " + config.token.trim(),
         "Content-Type": "application/json",
@@ -226,7 +234,16 @@ function request(
             );
           }
 
-          if (res.status < 200 || res.status >= 300 || value?.ok === false) {
+          const batchOutcome =
+            reconcile &&
+            path === "/batch" &&
+            [200, 207, 409, 502].includes(res.status) &&
+            Array.isArray(value?.results);
+
+          if (
+            !batchOutcome &&
+            (res.status < 200 || res.status >= 300 || value?.ok === false)
+          ) {
             throw new RelayHttpError(
               "HTTP " +
                 res.status +
@@ -421,81 +438,211 @@ async function drain(account: string) {
   }
 }
 
-async function drainOne(account: string) {
-  if (!/^\d+$/.test(account) || !navigator.onLine) return;
-  try {
-    const config = await load(account);
-    if (!config.enabled || account !== accountId()) return;
-    const row = (await readQueue(account)).find(
-      (item) => !item.sentAt && item.nextAt <= Date.now(),
+async function confirmRows(
+  account: string,
+  config: Config,
+  rows: Delivery[],
+): Promise<Set<string>> {
+  if (!rows.length) return new Set();
+
+  const response = await request(
+    config,
+    "/media/check",
+    relayCheckPayload(rows),
+  );
+
+  const indexes = confirmedRelayIndexes(response, rows.length);
+
+  const confirmed = new Set(
+    rows.filter((_, index) => indexes.has(index)).map((row) => row.id),
+  );
+
+  if (confirmed.size) {
+    await mutateQueue(account, (items) =>
+      items.map((item) =>
+        confirmed.has(item.id) && !item.sentAt
+          ? {
+              ...item,
+              sentAt: Date.now(),
+              uncertain: false,
+              error: undefined,
+            }
+          : item,
+      ),
     );
-    if (!row) return;
-    if (row.origin !== config.url) {
-      await mutateQueue(account, (rows) =>
-        rows.map((item) =>
-          item === row || (item.id === row.id && !item.sentAt)
-            ? {
-                ...item,
-                error:
-                  "Destino alterado. Restaure a URL original para retomar.",
-                nextAt: Date.now() + 300000,
-              }
-            : item,
-        ),
-      );
-      return;
-    }
-    deferRelay(account, Date.now() + 5000);
-    status.set(account, "Enviando mídia…");
-    debug("relay", "attempt", row.action, row.url);
-    try {
-      await request(config, "/resolve-and-send", {
-        url: row.url,
-        force: false,
-        includeThumbnail: false,
-        ...(row.channel.trim() ? { channel: row.channel.trim() } : {}),
-        metadata: { source: "x3", action: row.action },
-      });
-      await mutateQueue(account, (rows) =>
-        rows.map((item) =>
-          item.id === row.id && !item.sentAt
-            ? {
-                ...item,
-                sentAt: Date.now(),
-                error: undefined,
-                attempts: item.attempts + 1,
-              }
-            : item,
-        ),
-      );
-      status.set(account, "Último envio confirmado");
-      deferRelay(account, Date.now() + 5000);
-      debug("relay", "ok", row.action, row.url);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      const retryAt = relayRetryAt(error, row.attempts);
+  }
 
-      await mutateQueue(account, (rows) =>
-        rows.map((item) =>
-          item.id === row.id && !item.sentAt
-            ? {
-                ...item,
-                error: message,
-                attempts: item.attempts + 1,
-                nextAt: retryAt,
-              }
-            : item,
-        ),
-      );
-      status.set(account, "Entrega adiada · " + message);
-      deferRelay(account, retryAt);
+  return confirmed;
+}
 
-      debug("relay", "error", row.action, message);
-    }
-  } catch {
-    status.set(account, "Falha ao acessar fila local");
+async function holdRows(
+  account: string,
+  rows: Delivery[],
+  message: string,
+  uncertain: boolean,
+  nextAt: number,
+) {
+  const ids = new Set(rows.map((row) => row.id));
+
+  await mutateQueue(account, (items) =>
+    items.map((item) =>
+      ids.has(item.id) && !item.sentAt
+        ? {
+            ...item,
+            uncertain,
+            error: message,
+            attempts: item.attempts + 1,
+            nextAt,
+          }
+        : item,
+    ),
+  );
+}
+
+async function reconcileUncertain(
+  account: string,
+  config: Config,
+  rows: Delivery[],
+) {
+  const first = rows.find(
+    (row) =>
+      !row.sentAt &&
+      row.uncertain &&
+      row.origin === config.url &&
+      row.nextAt <= Date.now(),
+  );
+
+  if (!first) return;
+
+  const pending = rows
+    .filter(
+      (row) =>
+        !row.sentAt &&
+        row.uncertain &&
+        row.origin === first.origin &&
+        row.channel === first.channel &&
+        row.nextAt <= Date.now(),
+    )
+    .slice(0, 5);
+
+  try {
+    await confirmRows(account, config, pending);
+  } finally {
+    const ids = new Set(pending.map((row) => row.id));
+
+    await mutateQueue(account, (items) =>
+      items.map((item) =>
+        ids.has(item.id) && !item.sentAt
+          ? { ...item, nextAt: Date.now() + 60000 }
+          : item,
+      ),
+    );
   }
 }
+
+async function drainOne(account: string) {
+  if (!/^\\d+$/.test(account) || !navigator.onLine) return;
+
+  try {
+    const config = await load(account);
+
+    if (!config.enabled || account !== accountId()) return;
+
+    const rows = await readQueue(account);
+
+    await reconcileUncertain(account, config, rows);
+
+    const batch = selectRelayBatch(await readQueue(account), config.url);
+
+    if (!batch.length) return;
+
+    status.set(account, `Verificando ${batch.length} tweets`);
+
+    let previous: Set<string>;
+
+    try {
+      previous = await confirmRows(account, config, batch);
+    } catch (error) {
+      const nextAt = relayRetryAt(error, batch[0].attempts);
+
+      await holdRows(
+        account,
+        batch,
+        "Falha na verificação prévia: " +
+          detail({ error: String(error) }, config.token),
+        false,
+        nextAt,
+      );
+
+      deferRelay(account, nextAt);
+      return;
+    }
+
+    const pending = batch.filter((row) => !previous.has(row.id));
+
+    if (!pending.length) return;
+
+    if (account !== accountId()) return;
+
+    // Persist uncertainty BEFORE performing a remote write.
+    // A closed tab or crash must not silently replay the batch.
+    await holdRows(
+      account,
+      pending,
+      "Aguardando confirmação do servidor",
+      true,
+      Date.now() + 360000,
+    );
+
+    status.set(account, `Enviando lote de ${pending.length} tweets`);
+
+    let outcome = "Resposta recebida";
+
+    try {
+      await request(config, "/batch", relayBatchPayload(pending), true);
+    } catch (error) {
+      outcome = detail({ error: String(error) }, config.token);
+    }
+
+    try {
+      const confirmed = await confirmRows(account, config, pending);
+
+      const remaining = pending.filter((row) => !confirmed.has(row.id));
+
+      const remainingIds = new Set(remaining.map((row) => row.id));
+
+      await mutateQueue(account, (items) =>
+        items.map((item) =>
+          remainingIds.has(item.id) && !item.sentAt
+            ? {
+                ...item,
+                uncertain: true,
+                error: outcome + ". Entrega não confirmada no D1.",
+                nextAt: Date.now() + 60000,
+              }
+            : item,
+        ),
+      );
+
+      status.set(
+        account,
+        `${confirmed.size}/${pending.length} confirmados no D1`,
+      );
+    } catch (error) {
+      status.set(
+        account,
+        "Resultado pendente de reconciliação: " +
+          detail({ error: String(error) }, config.token),
+      );
+    }
+
+    deferRelay(account, Date.now() + 5000);
+  } catch (error) {
+    status.set(account, String(error));
+    deferRelay(account, Date.now() + 60000);
+  }
+}
+
 export function RelayPanel() {
   const rows = useRelayQueue();
   const [account, setAccount] = useState(accountId);
@@ -731,14 +878,20 @@ export function RelayPanel() {
         onClick={() => {
           void mutateQueue(account, (items) =>
             items.map((item) =>
-              item.sentAt ? item : { ...item, nextAt: Date.now() },
+              item.sentAt
+                ? item
+                : {
+                    ...item,
+                    uncertain: false,
+                    nextAt: Date.now(),
+                  },
             ),
           )
             .then(() => drain(account))
             .catch(() => setMessage("Falha ao atualizar fila"));
         }}
       >
-        Retomar fila <RelayBadge />
+        Reconciliar e retomar fila <RelayBadge />
       </button>
       {rows.length === 0 && <small>Nenhuma entrega registrada</small>}
       {[...rows]
