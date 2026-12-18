@@ -29,13 +29,18 @@ const cacheKey = 'x3:settings-cache:v1';
 export function cachedSettings(): Settings | null {
   try {
     const value = JSON.parse(localStorage.getItem(cacheKey) ?? 'null');
-    if (!value || !Object.keys(defaults).every(key => typeof value[key] === 'boolean')) return null;
-    return Object.fromEntries(Object.keys(defaults).map(key => [key, value[key]])) as Settings;
-  } catch { return null; }
+    if (!value || !Object.keys(defaults).every((key) => typeof value[key] === 'boolean'))
+      return null;
+    return Object.fromEntries(Object.keys(defaults).map((key) => [key, value[key]])) as Settings;
+  } catch {
+    return null;
+  }
 }
 
 function cacheSettings(settings: Settings) {
-  try { localStorage.setItem(cacheKey, JSON.stringify(settings)); } catch {}
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify(settings));
+  } catch {}
 }
 
 function open(): Promise<IDBDatabase> {

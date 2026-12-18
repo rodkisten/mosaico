@@ -520,11 +520,12 @@ function mountApp() {
       })
       .catch((e) => {
         debug('settings', 'error', 'bootstrap', String(e));
-        if (!cached) app.render(
-          <button className="launch" onClick={() => location.reload()} title={String(e)}>
-            X3: erro no IndexedDB · tentar novamente
-          </button>,
-        );
+        if (!cached)
+          app.render(
+            <button className="launch" onClick={() => location.reload()} title={String(e)}>
+              X3: erro no IndexedDB · tentar novamente
+            </button>,
+          );
       });
   }
 }
