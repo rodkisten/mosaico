@@ -30,6 +30,9 @@ jobs:
             pnpm test
             cd apps/studio
             test -f dist-search/index.html
+            for selector in '.max-w-xl' '.space-y-4' '.bg-card' '.rounded-xl' '.flex'; do
+              grep -Fq "$selector" dist-search/assets/*.css || { echo "Missing Tailwind selector: $selector"; exit 1; }
+            done
             if grep -rE 'LISTS_API_TOKEN|dev\.mosaico\.migos\.club/v1|1174844444815822849|2117352477142192570|2116994232741224502' dist-search; then
               echo "Private material detected in public assets"
               exit 1
