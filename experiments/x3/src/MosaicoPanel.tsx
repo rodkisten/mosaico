@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountId, type List } from './list-cache';
+import { accountId, read, type List } from './list-cache';
 import { mosaicoListCatalog } from './list-api';
 import {
   configureMosaico,
@@ -98,6 +98,11 @@ export function MosaicoPanel() {
     queryFn: () => readSyncState(account),
     enabled: Boolean(account),
     refetchInterval: 5000,
+  });
+  const { data: audits } = useQuery({
+    queryKey: ['mosaico-audits', account, lists.map((l) => l.id), state?.lastSuccess],
+    enabled: Boolean(account) && lists.length > 0,
+    queryFn: async () => Object.fromEntries(await Promise.all(lists.map(async (l) => [l.id, await read<{ available: boolean; added?: number; removed?: number; retained?: number; at: number } | null>('mosaico:audit:' + l.id, null, account)] as const))),
   });
   const [prefs, setPrefs] = useState<SyncPreferences>({ enabled: false, intervalMinutes: 15 });
   const [progress, setProgress] = useState<[number, number]>([0, 0]);
@@ -390,6 +395,7 @@ export function MosaicoPanel() {
                         : 'Aguardando primeira sincronização'}
               </small>
               {(active || error || pending.has(l.id)) && <ListTrace id={l.id} events={events} />}
+              {audits?.[l.id]?.available && <small className="xthree:block xthree:opacity-70">Última auditoria: +{audits[l.id]?.added} / −{audits[l.id]?.removed} · {audits[l.id]?.retained} mantidos · {new Date(audits[l.id]!.at).toLocaleString()}</small>}
               {active && (
                 <progress
                   className="xthree:w-full xthree:accent-[#1d9bf0]"
