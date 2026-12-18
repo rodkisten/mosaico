@@ -105,7 +105,11 @@ export async function syncMosaicoList(
       'sincronização confirmada',
       listId + ' · ' + members.length + ' membros',
     );
-    await save('mosaico:audit:' + listId, { ...audit, available: audit !== null, at: Date.now(), count: nativeIds.size }, account).catch(() => trace('warning', 'Auditoria não persistida'));
+    await save(
+      'mosaico:audit:' + listId,
+      { ...audit, available: audit !== null, at: Date.now(), count: nativeIds.size },
+      account,
+    ).catch(() => trace('warning', 'Auditoria não persistida'));
     trace('complete', 'Sincronização concluída');
   } catch (error) {
     trace(signal.aborted ? 'cancelled' : 'error', String(error));
