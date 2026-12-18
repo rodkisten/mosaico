@@ -27,13 +27,13 @@ export function QueryPreview({
           const color = token.value.startsWith("-")
             ? "text-rose-400"
             : /^(AND|OR|NOT)$/i.test(token.value)
-              ? "text-violet-400"
+              ? "font-semibold text-foreground"
               : token.value.startsWith("#")
-                ? "text-sky-400"
+                ? "text-muted-foreground"
                 : token.value.startsWith('"')
                   ? "text-emerald-400"
                   : /:/.test(token.value)
-                    ? "text-orange-400"
+                    ? "text-foreground"
                     : "";
           return list ? (
             <span
@@ -55,7 +55,7 @@ export function QueryPreview({
         <p
           key={i}
           className={
-            issue.severity === "error" ? "text-red-400" : "text-amber-400"
+            issue.severity === "error" ? "text-red-400" : "text-muted-foreground"
           }
         >
           {issue.message}. {issue.suggestion}

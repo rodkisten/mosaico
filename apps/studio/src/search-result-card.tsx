@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { recordSearch } from "./search-memory-client";
 import { tokenize } from "../../../packages/x-query/src/index.js";
 import { parse } from "./search-compiler";
 import type { useSearchLists } from "./search-list-catalog";
@@ -60,6 +61,7 @@ export function SearchResultCard({
           className="h-9 w-full rounded-full"
           disabled={!!error}
           onClick={() => {
+            recordSearch(result, sort);
             window.location.href = native;
           }}
         >
@@ -71,6 +73,7 @@ export function SearchResultCard({
           variant="outline"
           disabled={!!error}
           onClick={() => {
+            recordSearch(result, sort);
             window.location.href = web;
           }}
         >
