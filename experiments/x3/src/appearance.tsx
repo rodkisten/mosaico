@@ -48,15 +48,27 @@ const languages: Record<string, string> = {
 };
 
 function compactProfile() {
-  const handle = location.pathname.match(/^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i)?.[1];
+  const handle = location.pathname.match(
+    /^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i,
+  )?.[1];
   if (!handle) return;
   const outside = (e: Element) => !e.closest('article,[role="article"],#x3-root');
-  const following = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .find(e => outside(e) && e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/following');
+  const following = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).find(
+    (e) =>
+      outside(e) &&
+      e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/following',
+  );
   if (!following) return;
-  const followers = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .find(e => outside(e) && e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/followers');
-  const bio = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="UserDescription"],[id$="-bio"],[data-profile-bio]')).find(outside);
+  const followers = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).find(
+    (e) =>
+      outside(e) &&
+      e.pathname.toLowerCase().replace(/\/$/, '') === '/' + handle.toLowerCase() + '/followers',
+  );
+  const bio = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '[data-testid="UserDescription"],[id$="-bio"],[data-profile-bio]',
+    ),
+  ).find(outside);
   if (bio) bio.setAttribute('data-x3-profile-bio', '');
   if (followers && following.parentElement === followers.parentElement)
     following.parentElement?.setAttribute('data-x3-profile-counts', '');
@@ -69,16 +81,17 @@ function compactProfile() {
 
 function reconcile(spaces: boolean) {
   compactProfile();
-  for (const button of document.querySelectorAll<HTMLElement>(
-    'button, [role="button"]',
-  )) {
+  for (const button of document.querySelectorAll<HTMLElement>('button, [role="button"]')) {
     const action = (button.textContent ?? '').trim();
     const row = button.parentElement;
     const label = Array.from(row?.children ?? [])
       .map((child) => child.textContent?.trim() ?? '')
       .find((value) => /^(traduzido do|translated from)/i.test(value));
     const showTranslation = /^(mostrar tradução|show translation)$/i.test(action);
-    if (!row || (!showTranslation && (!label || !/^(mostrar original|show original)$/i.test(action)))) {
+    if (
+      !row ||
+      (!showTranslation && (!label || !/^(mostrar original|show original)$/i.test(action)))
+    ) {
       button.removeAttribute('data-x3-language');
       row?.removeAttribute('data-x3-translation-row');
       continue;
@@ -92,10 +105,7 @@ function reconcile(spaces: boolean) {
       normalize(label ?? '').includes(normalize(key)),
     );
     row.setAttribute('data-x3-translation-row', '');
-    button.setAttribute(
-      'data-x3-language',
-      language ? languages[language]! : '🌐 UND',
-    );
+    button.setAttribute('data-x3-language', language ? languages[language]! : '🌐 UND');
     button.setAttribute('aria-label', label ? action + ' · ' + label : action);
   }
   for (const element of document.querySelectorAll('[data-x3-space-surface]'))
