@@ -31,8 +31,11 @@ import { createRoot } from 'react-dom/client';
 import { AppearanceControls, useAppearance } from './appearance';
 import { reconcileAds, reconcileGrok, reconcileLists } from './features';
 function turboEnabled() {
-  try { return localStorage.getItem('x3:turbo-mount') !== '0'; }
-  catch { return true; }
+  try {
+    return localStorage.getItem('x3:turbo-mount') !== '0';
+  } catch {
+    return true;
+  }
 }
 function App({ initial }: { initial: Settings }) {
   const [turbo, setTurbo] = useState(turboEnabled);
@@ -40,8 +43,13 @@ function App({ initial }: { initial: Settings }) {
   useEffect(() => {
     if (!turbo) return installMosaicoAutoSync();
     let cleanup: (() => void) | undefined;
-    const timer = window.setTimeout(() => { cleanup = installMosaicoAutoSync(); }, 1200);
-    return () => { clearTimeout(timer); cleanup?.(); };
+    const timer = window.setTimeout(() => {
+      cleanup = installMosaicoAutoSync();
+    }, 1200);
+    return () => {
+      clearTimeout(timer);
+      cleanup?.();
+    };
   }, [turbo]);
   useEffect(() => {
     performance.mark('x3:react-ready');
@@ -204,193 +212,218 @@ function App({ initial }: { initial: Settings }) {
               ×
             </button>
           </header>
-          {(!turbo || drawerOpen) && (handle && quick ? (
-            <QuickAddPanel key={handle} handle={handle} onClose={() => setHandle('')} />
-          ) : (
-            <>
-              <Tabs.Root
-                value={
-                  (tab === 'lists' && !manager) || (tab === 'search' && !search) ? 'settings' : tab
-                }
-                onValueChange={(v) => setTab(v as typeof tab)}
-              >
-                <Tabs.List className="x3-tabs" aria-label="X3">
-                  <Tabs.Trigger data-testid="x3-tab-settings" value="settings">
-                    Ajustes
-                  </Tabs.Trigger>
+          {(!turbo || drawerOpen) &&
+            (handle && quick ? (
+              <QuickAddPanel key={handle} handle={handle} onClose={() => setHandle('')} />
+            ) : (
+              <>
+                <Tabs.Root
+                  value={
+                    (tab === 'lists' && !manager) || (tab === 'search' && !search)
+                      ? 'settings'
+                      : tab
+                  }
+                  onValueChange={(v) => setTab(v as typeof tab)}
+                >
+                  <Tabs.List className="x3-tabs" aria-label="X3">
+                    <Tabs.Trigger data-testid="x3-tab-settings" value="settings">
+                      Ajustes
+                    </Tabs.Trigger>
+                    {search && (
+                      <Tabs.Trigger data-testid="x3-tab-search" value="search">
+                        Busca
+                      </Tabs.Trigger>
+                    )}
+                    {manager && (
+                      <Tabs.Trigger data-testid="x3-tab-lists" value="lists">
+                        Listas
+                      </Tabs.Trigger>
+                    )}
+                    <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
+                    <Tabs.Trigger value="relay">
+                      Relay <RelayBadge />
+                    </Tabs.Trigger>
+                    <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
+                      Debug
+                    </Tabs.Trigger>
+                  </Tabs.List>
                   {search && (
-                    <Tabs.Trigger data-testid="x3-tab-search" value="search">
-                      Busca
-                    </Tabs.Trigger>
+                    <Tabs.Content
+                      value="search"
+                      forceMount={!turbo ? true : undefined}
+                      hidden={tab !== 'search'}
+                    >
+                      <SearchPanel />
+                    </Tabs.Content>
                   )}
-                  {manager && (
-                    <Tabs.Trigger data-testid="x3-tab-lists" value="lists">
-                      Listas
-                    </Tabs.Trigger>
-                  )}
-                  <Tabs.Trigger value="mosaico">Mosaico</Tabs.Trigger>
-                  <Tabs.Trigger value="relay">
-                    Relay <RelayBadge />
-                  </Tabs.Trigger>
-                  <Tabs.Trigger data-testid="x3-tab-debug" value="debug">
-                    Debug
-                  </Tabs.Trigger>
-                </Tabs.List>
-                {search && (
-                  <Tabs.Content value="search" forceMount={!turbo ? true : undefined} hidden={tab !== 'search'}>
-                    <SearchPanel />
+                  <Tabs.Content
+                    value="relay"
+                    forceMount={!turbo ? true : undefined}
+                    hidden={tab !== 'relay'}
+                  >
+                    <RelayPanel />
                   </Tabs.Content>
-                )}
-                <Tabs.Content value="relay" forceMount={!turbo ? true : undefined} hidden={tab !== 'relay'}>
-                  <RelayPanel />
-                </Tabs.Content>
-                <Tabs.Content value="mosaico">
-                  <MosaicoPanel />
-                </Tabs.Content>
-                <Tabs.Content value="debug" forceMount={!turbo ? true : undefined} hidden={tab !== 'debug'}>
-                  <DebugPanel
-                    onInspect={() => {
-                      dialog.current?.close();
-                      inspectNext(() => {
-                        setTab('debug');
-                        if (!dialog.current?.open) dialog.current?.showModal();
-                      });
-                    }}
-                  />
-                </Tabs.Content>
-                <Tabs.Content value="settings" forceMount={!turbo ? true : undefined} hidden={tab !== 'settings'}>
-                  <UpdatePanel status={update} />
-                  <FeatureToggle
-                    title="Montagem turbo"
-                    description="Painéis sob demanda e serviços em segundo plano"
-                    checked={turbo}
-                    onChange={(value) => {
-                      setTurbo(value);
-                      try { localStorage.setItem('x3:turbo-mount', value ? '1' : '0'); } catch {}
-                    }}
-                  />
+                  <Tabs.Content value="mosaico">
+                    <MosaicoPanel />
+                  </Tabs.Content>
+                  <Tabs.Content
+                    value="debug"
+                    forceMount={!turbo ? true : undefined}
+                    hidden={tab !== 'debug'}
+                  >
+                    <DebugPanel
+                      onInspect={() => {
+                        dialog.current?.close();
+                        inspectNext(() => {
+                          setTab('debug');
+                          if (!dialog.current?.open) dialog.current?.showModal();
+                        });
+                      }}
+                    />
+                  </Tabs.Content>
+                  <Tabs.Content
+                    value="settings"
+                    forceMount={!turbo ? true : undefined}
+                    hidden={tab !== 'settings'}
+                  >
+                    <UpdatePanel status={update} />
+                    <FeatureToggle
+                      title="Montagem turbo"
+                      description="Painéis sob demanda e serviços em segundo plano"
+                      checked={turbo}
+                      onChange={(value) => {
+                        setTurbo(value);
+                        try {
+                          localStorage.setItem('x3:turbo-mount', value ? '1' : '0');
+                        } catch {}
+                      }}
+                    />
 
-                  <FeatureToggle
-                    title="Ocultar anúncios"
-                    description="Ocultar publicações patrocinadas identificadas pelo X"
-                    checked={ads}
-                    onChange={setAds}
-                  />
-                  <label>
-                    <span>
-                      Remove Grok<small>Hide Grok across X</small>
-                    </span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={grok}
-                      onChange={(e) => setGrok(e.target.checked)}
+                    <FeatureToggle
+                      title="Ocultar anúncios"
+                      description="Ocultar publicações patrocinadas identificadas pelo X"
+                      checked={ads}
+                      onChange={setAds}
                     />
-                  </label>
-                  <AppearanceControls {...appearance} />
-                  <FeatureToggle
-                    title="Ocultar Spaces"
-                    description="Remover Spaces da navegação do X"
-                    checked={spaces}
-                    onChange={setSpaces}
-                  />
-                  <label>
-                    <span>
-                      Lists<small>Add Lists to navigation</small>
-                    </span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={lists}
-                      onChange={(e) => setLists(e.target.checked)}
+                    <label>
+                      <span>
+                        Remove Grok<small>Hide Grok across X</small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={grok}
+                        onChange={(e) => setGrok(e.target.checked)}
+                      />
+                    </label>
+                    <AppearanceControls {...appearance} />
+                    <FeatureToggle
+                      title="Ocultar Spaces"
+                      description="Remover Spaces da navegação do X"
+                      checked={spaces}
+                      onChange={setSpaces}
                     />
-                  </label>
-                  <FeatureToggle
-                    title="Search Studio"
-                    description="Busca avançada"
-                    checked={search}
-                    onChange={setSearch}
-                  />
-                  <FeatureToggle
-                    title="Remover descoberta"
-                    description="Ocultar sugestões de listas"
-                    checked={discovery}
-                    onChange={setDiscovery}
-                  />
-                  <FeatureToggle
-                    title="Gerenciador"
-                    description="Mostrar listas detectadas"
-                    checked={manager}
-                    onChange={setManager}
-                  />
-                  <FeatureToggle
-                    title="Capturar membros"
-                    description="Guardar membros visíveis localmente"
-                    checked={capture}
-                    onChange={setCapture}
-                  />
-                  <FeatureToggle
-                    title="Sincronização automática"
-                    description="Atualizar listas visitadas a cada cinco minutos"
-                    checked={autoSync}
-                    onChange={setAutoSync}
-                  />
-                  <FeatureToggle
-                    title="Timeline de vídeos"
-                    description="Busca de vídeos por lista"
-                    checked={timeline}
-                    onChange={setTimeline}
-                  />
-                  <FeatureToggle
-                    title="Retweet com um clique"
-                    description="Republicar diretamente pelo botão nativo"
-                    checked={repost}
-                    onChange={setRepost}
-                  />
-                  <FeatureToggle
-                    title="Adição rápida"
-                    description="Adicionar perfis a listas"
-                    checked={quick}
-                    onChange={setQuick}
-                  />
-                  <FeatureToggle
-                    title="Listas no perfil"
-                    description="Mostrar listas conhecidas no cache local"
-                    checked={profileLists}
-                    onChange={setProfileLists}
-                  />
-                  <FeatureToggle
-                    title="Abrir lista nativa"
-                    description="Desativado: abrir timeline de pesquisa"
-                    checked={profileNative}
-                    onChange={setProfileNative}
-                  />
-                  <FeatureToggle
-                    title="Última lista"
-                    description="Atalho de inclusão com um clique"
-                    checked={recent}
-                    onChange={setRecent}
-                  />
-                  <FeatureToggle
-                    title="Copiar membros"
-                    description="Adicionar membros a outra lista"
-                    checked={copyEnabled}
-                    onChange={setCopyEnabled}
-                  />
-                </Tabs.Content>
-                {manager && (
-                  <Tabs.Content value="lists" forceMount={!turbo ? true : undefined} hidden={tab !== 'lists'}>
-                    <ListPanel
-                      autoSync={autoSync}
-                      capture={capture}
-                      timeline={timeline}
-                      copyEnabled={copyEnabled}
+                    <label>
+                      <span>
+                        Lists<small>Add Lists to navigation</small>
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={lists}
+                        onChange={(e) => setLists(e.target.checked)}
+                      />
+                    </label>
+                    <FeatureToggle
+                      title="Search Studio"
+                      description="Busca avançada"
+                      checked={search}
+                      onChange={setSearch}
+                    />
+                    <FeatureToggle
+                      title="Remover descoberta"
+                      description="Ocultar sugestões de listas"
+                      checked={discovery}
+                      onChange={setDiscovery}
+                    />
+                    <FeatureToggle
+                      title="Gerenciador"
+                      description="Mostrar listas detectadas"
+                      checked={manager}
+                      onChange={setManager}
+                    />
+                    <FeatureToggle
+                      title="Capturar membros"
+                      description="Guardar membros visíveis localmente"
+                      checked={capture}
+                      onChange={setCapture}
+                    />
+                    <FeatureToggle
+                      title="Sincronização automática"
+                      description="Atualizar listas visitadas a cada cinco minutos"
+                      checked={autoSync}
+                      onChange={setAutoSync}
+                    />
+                    <FeatureToggle
+                      title="Timeline de vídeos"
+                      description="Busca de vídeos por lista"
+                      checked={timeline}
+                      onChange={setTimeline}
+                    />
+                    <FeatureToggle
+                      title="Retweet com um clique"
+                      description="Republicar diretamente pelo botão nativo"
+                      checked={repost}
+                      onChange={setRepost}
+                    />
+                    <FeatureToggle
+                      title="Adição rápida"
+                      description="Adicionar perfis a listas"
+                      checked={quick}
+                      onChange={setQuick}
+                    />
+                    <FeatureToggle
+                      title="Listas no perfil"
+                      description="Mostrar listas conhecidas no cache local"
+                      checked={profileLists}
+                      onChange={setProfileLists}
+                    />
+                    <FeatureToggle
+                      title="Abrir lista nativa"
+                      description="Desativado: abrir timeline de pesquisa"
+                      checked={profileNative}
+                      onChange={setProfileNative}
+                    />
+                    <FeatureToggle
+                      title="Última lista"
+                      description="Atalho de inclusão com um clique"
+                      checked={recent}
+                      onChange={setRecent}
+                    />
+                    <FeatureToggle
+                      title="Copiar membros"
+                      description="Adicionar membros a outra lista"
+                      checked={copyEnabled}
+                      onChange={setCopyEnabled}
                     />
                   </Tabs.Content>
-                )}
-              </Tabs.Root>
-            </>
-          ))}
+                  {manager && (
+                    <Tabs.Content
+                      value="lists"
+                      forceMount={!turbo ? true : undefined}
+                      hidden={tab !== 'lists'}
+                    >
+                      <ListPanel
+                        autoSync={autoSync}
+                        capture={capture}
+                        timeline={timeline}
+                        copyEnabled={copyEnabled}
+                      />
+                    </Tabs.Content>
+                  )}
+                </Tabs.Root>
+              </>
+            ))}
         </section>
       </dialog>
     </>
