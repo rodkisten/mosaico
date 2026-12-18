@@ -1,3 +1,4 @@
+import { useSearchAutosave } from "./use-search-autosave";
 import { SearchFilters } from "./search-filters";
 import { SearchEngagement } from "./search-engagement";
 import { compileSearch, normalize } from "./search-compiler";
@@ -119,6 +120,7 @@ export function SearchStudio({
     excludeAllLists,
   ]);
 
+  const syncStatus = useSearchAutosave(!administrative, storageKey, JSON.stringify({ query, custom, extra, sort, video, replies, reposts, lists, users, likes, shares, comments, since, until, debug, excludeAllLists }));
   const { result, error } = compileSearch({
     managedListIds: defaultLists,
     query,
@@ -159,6 +161,7 @@ export function SearchStudio({
           onLoad={setQuery}
         />
       )}
+      {syncStatus && <p role="status" className="text-xs text-muted-foreground">{syncStatus}</p>}
       <Card>
         <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
