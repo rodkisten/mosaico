@@ -1,3 +1,4 @@
+import { observeDom } from './dom-scheduler';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMutation } from '@tanstack/react-query';
@@ -129,10 +130,8 @@ export function QuickAddPortals({
       return;
     }
     const hosts = new Map<Element, Slot>();
-    let sequence = 0,
-      frame = 0;
+    let sequence = 0;
     const reconcile = () => {
-      frame = 0;
       const wanted = new Map(quickAddTargets().map((x) => [x.target, x.handle]));
       let changed = false;
       for (const [target, slot] of hosts)
@@ -151,14 +150,10 @@ export function QuickAddPortals({
         }
       if (changed) setSlots([...hosts.values()]);
     };
-    const observer = new MutationObserver(() => {
-      if (!frame) frame = requestAnimationFrame(reconcile);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const unsubscribe = observeDom(reconcile);
     reconcile();
     return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
+      unsubscribe();
       for (const slot of hosts.values()) slot.host.remove();
       setSlots([]);
     };
