@@ -113,6 +113,7 @@ export async function syncMosaicoList(
       {
         listId,
         name: list.name,
+        imageUrl: list.image,
         ownerId,
         members: members.map((m) => {
           if (!m.userId) throw Error("Membro sem identidade numérica");

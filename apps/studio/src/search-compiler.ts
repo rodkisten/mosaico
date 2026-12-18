@@ -1,21 +1,29 @@
 import {
-  compileBlockTerm,
+  serializeNative as serialize,
   parseQueryBlocks,
   parseLocalDirectives,
   type Node,
   type Group,
 } from "../../../packages/x-query/src/index.js";
 
-function normalize(input: string) {
+export function normalize(input: string) {
   return input
     .trim()
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => {
+      const handle = line.trim().match(/^@([a-z0-9_]{1,15})$/i);
+      if (handle) return "from:" + handle[1];
       if (!/^https?:\/\//i.test(line)) return line.trim();
       const url = new URL(line);
       if (!/^(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com$/i.test(url.hostname)) {
         throw new Error("URL não suportada");
+      }
+      if (url.username || url.password) throw Error("URL inválida");
+      if (/^\/search\/?$/.test(url.pathname)) {
+        const query = url.searchParams.get("q")?.trim();
+        if (!query) throw Error("URL de pesquisa sem query");
+        return "(" + query + ")";
       }
       const list = url.pathname.match(/^\/i\/lists\/(\d+)\/?$/);
       const tweet = url.pathname.match(
@@ -37,18 +45,6 @@ function normalize(input: string) {
     .join(" ");
 }
 
-function serialize(node: Node, parent?: Group["op"]): string {
-  if (node.kind === "term") {
-    const value = node.type === "raw" ? node.value : compileBlockTerm(node);
-    return node.type === "raw" && node.not ? "-" + value : value;
-  }
-  const value = node.children
-    .map((child) => serialize(child, node.op))
-    .filter(Boolean)
-    .join(node.op === "OR" ? " OR " : " ");
-  if (node.not) return "-(" + value + ")";
-  return node.op === "OR" && parent === "AND" ? "(" + value + ")" : value;
-}
 
 function conjuncts(node: Node): Node[] {
   return node.kind === "group" && node.op === "AND" && !node.not
@@ -124,11 +120,8 @@ export function compileSearch(input: SearchInput) {
     const filters = buildFilters(input, ids, handles);
 
     const content = normalize(query);
-    const managed = new Set([
-      ...filters,
-      ...(input.managedListIds ?? []).map((id) => "-list:" + id),
-      "filter:native_video",
-    ]);
+    // Imported constraints are authored terms, not disposable UI defaults.
+    const managed = new Set(filters);
     if (since && until && since >= until)
       throw new Error("Intervalo de datas inválido");
     const managedKeys = new Set(

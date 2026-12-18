@@ -6,6 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Download, RefreshCw, Copy } from "lucide-react";
 import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
+import { ListCard } from "./list-card";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { ListAvatar } from "./search-list-avatar";
 import { SyncPanel, type Sync } from "./sync-panel";
 
 type User = {
@@ -21,6 +29,9 @@ export function ListManager({ query }: { query: string }) {
   const [operations, setOperations] = useState<Sync[]>([]);
   const [refreshes, setRefreshes] = useState<Sync[]>([]);
   const [active, setActive] = useState("");
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [memberQuery, setMemberQuery] = useState("");
+  const activeList = lists.find((l) => l.id === active);
   const [target, setTarget] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState("Carregando…");
@@ -72,7 +83,7 @@ export function ListManager({ query }: { query: string }) {
       (!active || u.listIds.includes(active)) &&
       ((u.profile.name ?? "") + " " + u.profile.username)
         .toLowerCase()
-        .includes(query.toLowerCase()),
+        .includes((detailOpen ? memberQuery : query).toLowerCase()),
   );
   async function act(action: "refresh" | "copy" | "backup") {
     setBusy(true);
@@ -152,7 +163,12 @@ export function ListManager({ query }: { query: string }) {
           <Download /> Backup
         </Button>
       </div>
-      <SyncPanel refreshes={refreshes} operations={operations} />
+      <details className="rounded-xl border border-white/10 p-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          Sincronização
+        </summary>
+        <SyncPanel refreshes={refreshes} operations={operations} />
+      </details>
       <p role="status" className="text-sm text-zinc-400">
         {status}
       </p>
@@ -162,61 +178,92 @@ export function ListManager({ query }: { query: string }) {
           onClick={() => {
             setActive("");
             setSelected([]);
+            setMemberQuery("");
+            setDetailOpen(true);
           }}
         >
           Todos
         </Button>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {lists.map((l) => (
-          <Button
+          <ListCard
             key={l.id}
-            variant={active === l.id ? "secondary" : "outline"}
-            onClick={() => {
+            list={l}
+            active={active === l.id}
+            onSelect={() => {
               setActive(l.id);
               setSelected([]);
               setTarget("");
+              setMemberQuery("");
+              setDetailOpen(true);
             }}
-          >
-            {l.name} · {l.member_count}
-          </Button>
+          />
         ))}
       </div>
-      {active && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button disabled={busy} onClick={() => void act("refresh")}>
-            <RefreshCw /> Atualizar no X
-          </Button>
-          <select
-            aria-label="Lista de destino"
-            className="rounded-xl border border-white/10 bg-zinc-900 p-2"
-            value={target}
-            onChange={(e) => setTarget(e.target.value)}
-          >
-            <option value="">Destino</option>
-            {lists
-              .filter((l) => l.id !== active)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-          </select>
-          <Button
-            disabled={
-              busy || !target || !selected.length || selected.length > 80
-            }
-            onClick={() => void act("copy")}
-          >
-            <Copy /> Copiar {selected.length}
-          </Button>
-        </div>
-      )}
-      <ListUsers
-        visible={visible}
-        lists={lists}
-        active={active}
-        selected={selected}
-        setSelected={setSelected}
-      />
+      <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
+        <DialogContent className="flex h-[90dvh] max-w-[calc(100%-1rem)] flex-col gap-3 overflow-hidden p-4 sm:max-w-2xl">
+          <div className="flex items-center gap-3 pr-10">
+            {activeList && <ListAvatar list={activeList} />}
+            <div>
+              <DialogTitle>
+                {activeList?.name ?? "Todos os membros"}
+              </DialogTitle>
+              <DialogDescription>{visible.length} membros</DialogDescription>
+            </div>
+          </div>
+          <input
+            aria-label="Pesquisar membros"
+            placeholder="Pesquisar membros"
+            value={memberQuery}
+            onChange={(e) => setMemberQuery(e.target.value)}
+            className="rounded-xl border border-white/10 bg-zinc-900 p-3 text-base"
+          />
+          <p role="status" className="text-xs text-zinc-400">
+            {status}
+          </p>
+          {active && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button disabled={busy} onClick={() => void act("refresh")}>
+                <RefreshCw /> Atualizar no X
+              </Button>
+              <select
+                aria-label="Lista de destino"
+                className="rounded-xl border border-white/10 bg-zinc-900 p-2"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+              >
+                <option value="">Destino</option>
+                {lists
+                  .filter((l) => l.id !== active)
+                  .map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+              </select>
+              <Button
+                disabled={
+                  busy || !target || !selected.length || selected.length > 80
+                }
+                onClick={() => void act("copy")}
+              >
+                <Copy /> Copiar {selected.length}
+              </Button>
+            </div>
+          )}
+
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <ListUsers
+              visible={visible}
+              lists={lists}
+              active={active}
+              selected={selected}
+              setSelected={setSelected}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

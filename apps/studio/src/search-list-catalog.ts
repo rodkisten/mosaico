@@ -5,6 +5,7 @@ export type List = {
   id: string;
   name: string;
   member_count: number;
+  image_url?: string | null;
   avatarUrl?: string;
   avatar_url?: string;
 };

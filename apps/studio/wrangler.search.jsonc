@@ -1,6 +1,8 @@
 {
   "name": "mosaico-search",
   "compatibility_date": "2026-12-15",
+  "main": "./search-public/worker.ts",
+  "d1_databases": [{ "binding": "DB", "database_name": "mosaico-db-dev", "database_id": "37d249aa-fb44-4f06-bc96-7d043839bb68" }],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
@@ -10,6 +12,8 @@
     },
   ],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/catalog"],
     "directory": "./dist-search",
     "not_found_handling": "single-page-application",
   },

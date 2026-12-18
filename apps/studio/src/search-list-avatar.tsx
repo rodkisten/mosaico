@@ -4,7 +4,7 @@ import type { List } from "./search-list-catalog";
 
 export function ListAvatar({ list }: { list?: List }) {
   const [failed, setFailed] = useState("");
-  const url = list?.avatarUrl ?? list?.avatar_url;
+  const url = list?.image_url || list?.avatarUrl || list?.avatar_url;
   return (
     <span className="inline-grid size-6 shrink-0 place-items-center overflow-hidden rounded-md bg-muted">
       {typeof url === "string" &&

@@ -1,6 +1,7 @@
-import { compileSearch } from "./search-compiler";
+import { compileSearch, normalize } from "./search-compiler";
 import type { useSearchLists } from "./search-list-catalog";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readSearchPreferences, restorePreference } from "./search-preferences";
 import { ListPicker } from "./search-list-picker";
 import { QueryEditor } from "./search-query-editor";
 import { SearchResultCard } from "./search-result-card";
@@ -10,6 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+
+function normalizeInitialQuery(input: string) {
+  try {
+    return normalize(input);
+  } catch {
+    return input;
+  }
+}
 
 export function SearchStudio({
   input,
@@ -22,21 +31,37 @@ export function SearchStudio({
   administrative?: boolean;
   defaultLists?: string[];
 }) {
-  const [query, setQuery] = useState(input);
-  const [custom, setCustom] = useState("");
-  const [extra, setExtra] = useState("");
-  const [sort, setSort] = useState("live");
-  const [video, setVideo] = useState(true);
-  const [replies, setReplies] = useState(false);
-  const [reposts, setReposts] = useState(false);
-  const [lists, setLists] = useState(defaultLists.join("\n"));
-  const [users, setUsers] = useState("");
-  const [likes, setLikes] = useState(0);
-  const [shares, setShares] = useState(0);
-  const [comments, setComments] = useState(0);
-  const [since, setSince] = useState("");
-  const [until, setUntil] = useState("");
-  const [debug, setDebug] = useState(false);
+  const storageKey = administrative
+    ? "mosaico.search.admin.v1"
+    : "mosaico.search.public.v1";
+  const [saved] = useState(() => readSearchPreferences(storageKey));
+  const initialQuery = input.trim() || restorePreference(saved.query, "");
+  const [query, setQuery] = useState(normalizeInitialQuery(initialQuery));
+  const [custom, setCustom] = useState(restorePreference(saved.custom, ""));
+  const [extra, setExtra] = useState(restorePreference(saved.extra, ""));
+  const [sort, setSort] = useState(restorePreference(saved.sort, "live"));
+  const [video, setVideo] = useState(restorePreference(saved.video, true));
+  const [replies, setReplies] = useState(restorePreference(saved.replies, false));
+  const [reposts, setReposts] = useState(restorePreference(saved.reposts, false));
+  const [lists, setLists] = useState(restorePreference(saved.lists, defaultLists.join("\n")));
+  const [users, setUsers] = useState(restorePreference(saved.users, ""));
+  const [likes, setLikes] = useState(restorePreference(saved.likes, 0));
+  const [shares, setShares] = useState(restorePreference(saved.shares, 0));
+  const [comments, setComments] = useState(restorePreference(saved.comments, 0));
+  const [since, setSince] = useState(restorePreference(saved.since, ""));
+  const [until, setUntil] = useState(restorePreference(saved.until, ""));
+  const [debug, setDebug] = useState(restorePreference(saved.debug, false));
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ query, custom, extra, sort, video, replies, reposts, lists, users, likes, shares, comments, since, until, debug }),
+      );
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  }, [storageKey, query, custom, extra, sort, video, replies, reposts, lists, users, likes, shares, comments, since, until, debug]);
 
   const { result, error } = compileSearch({
     managedListIds: defaultLists,
@@ -55,7 +80,7 @@ export function SearchStudio({
     until,
   });
   return (
-    <main className="mx-auto max-w-xl space-y-4 px-4 pb-12 pt-6">
+    <main className="mx-auto max-w-xl space-y-4 px-4 text-[13px] [&_label]:text-[13px] [&_button]:text-[13px] [&_input]:text-[13px] [&_textarea]:text-[13px] [&_select]:text-[13px] pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium text-orange-500">Mosaico · X</p>
@@ -180,6 +205,7 @@ export function SearchStudio({
             <label className="block space-y-1">
               IDs de listas excluídas
               <Textarea
+                className="field-sizing-content min-h-10 resize-none !text-base"
                 value={lists}
                 onChange={(e) => setLists(e.target.value)}
               />
@@ -188,6 +214,7 @@ export function SearchStudio({
           <label className="block space-y-1">
             Usuários excluídos
             <Textarea
+              className="field-sizing-content min-h-10 resize-none !text-base"
               value={users}
               onChange={(e) => setUsers(e.target.value)}
             />
