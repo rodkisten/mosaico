@@ -1,0 +1,30 @@
+{
+  "operation": "grokTabEducationQuery",
+  "queryId": "4fWOBmgRzCRVRSQqYTtB0Q",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/4fWOBmgRzCRVRSQqYTtB0Q/grokTabEducationQuery",
+  "statuses": {
+    "200": 9,
+    "429": 38
+  },
+  "variables": {},
+  "features": {},
+  "enums": {},
+  "contracts": [
+    {
+      "data": {
+        "viewer": {
+          "get_client_education_flags": [
+            {
+              "flag": "string",
+              "timestamp": "number"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "requests": 47,
+  "unavailable": 37
+}

@@ -1,0 +1,1022 @@
+[
+  {
+    "operation": "AudienceMenuCommunitiesQuery",
+    "queryId": "LN1_2kNl4elvVxLqEERgFw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/LN1_2kNl4elvVxLqEERgFw/AudienceMenuCommunitiesQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {},
+    "features": {},
+    "enums": {},
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/AudienceMenuCommunitiesQuery.GET.LN1_2kNl4elvVxLqEERgFw.json"
+  },
+  {
+    "operation": "earlyActiveUserRequestQuery",
+    "queryId": "eF_trhdiASWp7e54EDSldQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/eF_trhdiASWp7e54EDSldQ/earlyActiveUserRequestQuery",
+    "statuses": {
+      "200": 10,
+      "429": 38
+    },
+    "variables": {},
+    "features": {},
+    "enums": {},
+    "requests": 48,
+    "unavailable": 39,
+    "contractCount": 1,
+    "file": "contracts/earlyActiveUserRequestQuery.GET.eF_trhdiASWp7e54EDSldQ.json"
+  },
+  {
+    "operation": "exploreSidebarQuery",
+    "queryId": "4OA5wg0cfvX7vRLuOXC_-g",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/4OA5wg0cfvX7vRLuOXC_-g/exploreSidebarQuery",
+    "statuses": {
+      "200": 7,
+      "429": 38
+    },
+    "variables": {
+      "trendCount": "number",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineClearCache",
+        "TimelineTerminateTimeline",
+        "TimelineAddEntries",
+        "TimelineTimelineModule",
+        "TimelineTimelineItem",
+        "TimelineTrend",
+        "TimelineTimelineCursor"
+      ],
+      "direction": [
+        "Bottom"
+      ],
+      "cursor_type": [
+        "Top"
+      ]
+    },
+    "requests": 45,
+    "unavailable": 37,
+    "contractCount": 1,
+    "file": "contracts/exploreSidebarQuery.GET.4OA5wg0cfvX7vRLuOXC_-g.json"
+  },
+  {
+    "operation": "fetchNotificationBadgeCountsQuery",
+    "queryId": "44jSdcLLVhIoTe3bkLZ_zA",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/44jSdcLLVhIoTe3bkLZ_zA/fetchNotificationBadgeCountsQuery",
+    "statuses": {
+      "200": 48
+    },
+    "variables": {},
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 48,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/fetchNotificationBadgeCountsQuery.GET.44jSdcLLVhIoTe3bkLZ_zA.json"
+  },
+  {
+    "operation": "followersQuery",
+    "queryId": "77o2oeiwNucDwK9os3ZLpQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/77o2oeiwNucDwK9os3ZLpQ/followersQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "screenName": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineUser",
+        "TimelineTimelineCursor"
+      ],
+      "cursor_type": [
+        "Bottom",
+        "Top"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/followersQuery.GET.77o2oeiwNucDwK9os3ZLpQ.json"
+  },
+  {
+    "operation": "followingQuery",
+    "queryId": "WPEcyBXb9nEz2OZGoDPsyg",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/WPEcyBXb9nEz2OZGoDPsyg/followingQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "screenName": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineUser",
+        "TimelineTimelineCursor"
+      ],
+      "cursor_type": [
+        "Bottom",
+        "Top"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/followingQuery.GET.WPEcyBXb9nEz2OZGoDPsyg.json"
+  },
+  {
+    "operation": "genericTimelineQuery",
+    "queryId": "v0qVfRKbIqAlVUTpG51lZw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/v0qVfRKbIqAlVUTpG51lZw/genericTimelineQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "timelineId": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineCursor"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/genericTimelineQuery.GET.v0qVfRKbIqAlVUTpG51lZw.json"
+  },
+  {
+    "operation": "grokTabEducationQuery",
+    "queryId": "4fWOBmgRzCRVRSQqYTtB0Q",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/4fWOBmgRzCRVRSQqYTtB0Q/grokTabEducationQuery",
+    "statuses": {
+      "200": 9,
+      "429": 38
+    },
+    "variables": {},
+    "features": {},
+    "enums": {},
+    "requests": 47,
+    "unavailable": 37,
+    "contractCount": 1,
+    "file": "contracts/grokTabEducationQuery.GET.4fWOBmgRzCRVRSQqYTtB0Q.json"
+  },
+  {
+    "operation": "HomeLatestTimelineQuery",
+    "queryId": "CVZvhREi2oL7lz6SZLrg-w",
+    "method": "POST",
+    "origin": "https://api.x.com",
+    "path": "/graphql/CVZvhREi2oL7lz6SZLrg-w/HomeLatestTimelineQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "count": "number",
+      "cursor": "null",
+      "enableRanking": true,
+      "requestContext": "string",
+      "seenTweetIds": [
+        "string"
+      ],
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineCursor",
+        "TimelineTimelineItem",
+        "TimelineTweet",
+        "Tweet",
+        "Card",
+        "User",
+        "EditControlInitial",
+        "ApiGrokTranslateResponse",
+        "ApiMediaEntity",
+        "TweetWithVisibilityResults",
+        "CtaLimitedActionPrompt",
+        "UrlsEntity",
+        "ApiMediaEntityTag",
+        "TimelineTimelineModule",
+        "TweetResults",
+        "NoteTweet"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/HomeLatestTimelineQuery.POST.CVZvhREi2oL7lz6SZLrg-w.json"
+  },
+  {
+    "operation": "listHoverCardBodyQuery",
+    "queryId": "ZNHGabnYFBwMOfJjp6inGw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/ZNHGabnYFBwMOfJjp6inGw/listHoverCardBodyQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "listId": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "ApiImage",
+        "User"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/listHoverCardBodyQuery.GET.ZNHGabnYFBwMOfJjp6inGw.json"
+  },
+  {
+    "operation": "listMembersQuery",
+    "queryId": "i07GYJnR1Rf4ZX1ApgXZpw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/i07GYJnR1Rf4ZX1ApgXZpw/listMembersQuery",
+    "statuses": {
+      "200": 10,
+      "429": 4
+    },
+    "variables": {
+      "listId": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineUser",
+        "User",
+        "TimelineTimelineCursor",
+        "TimelineTerminateTimeline"
+      ],
+      "cursor_type": [
+        "Bottom",
+        "Top"
+      ],
+      "direction": [
+        "Bottom"
+      ]
+    },
+    "requests": 14,
+    "unavailable": 5,
+    "contractCount": 9,
+    "file": "contracts/listMembersQuery.GET.i07GYJnR1Rf4ZX1ApgXZpw.json"
+  },
+  {
+    "operation": "listsManagementQuery",
+    "queryId": "3WXu0Ab7894Hzi_RxXKNvg",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/3WXu0Ab7894Hzi_RxXKNvg/listsManagementQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineTerminateTimeline",
+        "TimelineAddToModule",
+        "TimelineTimelineItem",
+        "TimelineTwitterList",
+        "List",
+        "ApiImage",
+        "User",
+        "ApiMedia",
+        "TimelineAddEntries",
+        "TimelineTimelineCursor"
+      ],
+      "direction": [
+        "Bottom"
+      ],
+      "list_display_type": [
+        "ListWithPin"
+      ],
+      "cursor_type": [
+        "Bottom"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/listsManagementQuery.GET.3WXu0Ab7894Hzi_RxXKNvg.json"
+  },
+  {
+    "operation": "listSubscribersQuery",
+    "queryId": "BqgsYDQ6__khkiw3depJzw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/BqgsYDQ6__khkiw3depJzw/listSubscribersQuery",
+    "statuses": {
+      "200": 7
+    },
+    "variables": {
+      "listId": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineUser",
+        "User",
+        "TimelineTimelineCursor"
+      ],
+      "cursor_type": [
+        "Bottom",
+        "Top"
+      ]
+    },
+    "requests": 7,
+    "unavailable": 1,
+    "contractCount": 4,
+    "file": "contracts/listSubscribersQuery.GET.BqgsYDQ6__khkiw3depJzw.json"
+  },
+  {
+    "operation": "NotificationsTimeline",
+    "queryId": "BL1jLAvsL_XFJa4JB7dTPw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/BL1jLAvsL_XFJa4JB7dTPw/NotificationsTimeline",
+    "statuses": {
+      "200": 3
+    },
+    "variables": {
+      "timelineType": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineAddEntries",
+        "TimelineTimelineCursor",
+        "TimelineTimelineItem",
+        "TimelineNotification",
+        "TimelineRichTextUser",
+        "TimelineRichTextList",
+        "TimelineNotificationAggregateUserActions",
+        "TimelineNotificationUserRef",
+        "TimelineRichText",
+        "TimelineNotificationTweetRef",
+        "Tweet",
+        "EditControlInitial",
+        "TimelineClearEntriesUnreadState",
+        "TimelineMarkEntriesUnreadGreaterThanSortIndex"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ]
+    },
+    "requests": 3,
+    "unavailable": 0,
+    "contractCount": 3,
+    "file": "contracts/NotificationsTimeline.GET.BL1jLAvsL_XFJa4JB7dTPw.json"
+  },
+  {
+    "operation": "relevantPeopleSidebarUsersQuery",
+    "queryId": "GSXo-ojuDLWw-y4Q9SEicQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/GSXo-ojuDLWw-y4Q9SEicQ/relevantPeopleSidebarUsersQuery",
+    "statuses": {
+      "200": 5
+    },
+    "variables": {
+      "userIds": [
+        "string"
+      ],
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 5,
+    "unavailable": 0,
+    "contractCount": 3,
+    "file": "contracts/relevantPeopleSidebarUsersQuery.GET.GSXo-ojuDLWw-y4Q9SEicQ.json"
+  },
+  {
+    "operation": "SearchByRawQuery",
+    "queryId": "JKJbDfeFWFa_bF1tWC3lag",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/JKJbDfeFWFa_bF1tWC3lag/SearchByRawQuery",
+    "statuses": {
+      "200": 13
+    },
+    "variables": {
+      "rawQuery": "string",
+      "product": "string",
+      "querySource": "string",
+      "count": "number",
+      "cursor": "string",
+      "withMediaGridTweet": true,
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineTweet",
+        "Tweet",
+        "User",
+        "EditControlInitial",
+        "ApiGrokTranslateResponse",
+        "TweetResults",
+        "ApiMediaEntity",
+        "NoteTweet",
+        "Card",
+        "LegacyCard",
+        "UrlsEntity",
+        "TimelineReplaceEntry",
+        "TimelineTimelineCursor",
+        "TimelineUser",
+        "TimelineAddToModule",
+        "TweetWithVisibilityResults",
+        "CtaLimitedActionPrompt",
+        "EditControlEdit",
+        "BirdwatchPivot",
+        "BirdwatchPivotCallToAction",
+        "TimelineUrl",
+        "TimelineRichText",
+        "ContentDisclosure",
+        "TimelineRichTextMention",
+        "TimelineTerminateTimeline",
+        "ApiMediaEntityTag"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ],
+      "direction": [
+        "TopAndBottom"
+      ]
+    },
+    "requests": 13,
+    "unavailable": 0,
+    "contractCount": 12,
+    "file": "contracts/SearchByRawQuery.GET.JKJbDfeFWFa_bF1tWC3lag.json"
+  },
+  {
+    "operation": "sportsRailScoresFollowsQuery",
+    "queryId": "mCx0DCAbLUpUa-1C2RIl8A",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/mCx0DCAbLUpUa-1C2RIl8A/sportsRailScoresFollowsQuery",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "with_nfl": true,
+      "with_mlb": true,
+      "with_nba": true,
+      "with_nhl": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/sportsRailScoresFollowsQuery.GET.mCx0DCAbLUpUa-1C2RIl8A.json"
+  },
+  {
+    "operation": "threadSidebarUsersQuery",
+    "queryId": "L9b1ZxcR413MGhS1PeTZ6Q",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/L9b1ZxcR413MGhS1PeTZ6Q/threadSidebarUsersQuery",
+    "statuses": {
+      "200": 7,
+      "429": 37
+    },
+    "variables": {
+      "participantRestIds": [],
+      "socialProofRestIds": [
+        "string"
+      ],
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 44,
+    "unavailable": 36,
+    "contractCount": 1,
+    "file": "contracts/threadSidebarUsersQuery.GET.L9b1ZxcR413MGhS1PeTZ6Q.json"
+  },
+  {
+    "operation": "TweetDetail",
+    "queryId": "ihAVwY06tGsCRvmznoGmLQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/ihAVwY06tGsCRvmznoGmLQ/TweetDetail",
+    "statuses": {
+      "200": 3
+    },
+    "variables": {
+      "cursor": "string",
+      "focalTweetId": "string",
+      "rankingMode": "null",
+      "referrer": "null",
+      "withFocalTweet": false,
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "TimelineAddEntries",
+        "TimelineTimelineModule",
+        "TimelineTimelineItem",
+        "TimelineTweet",
+        "Tweet",
+        "User",
+        "EditControlInitial",
+        "ApiGrokTranslateResponse",
+        "TweetResults",
+        "ApiMediaEntity",
+        "TimelineTimelineCursor",
+        "TimelineTerminateTimeline"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ],
+      "direction": [
+        "Bottom"
+      ]
+    },
+    "requests": 3,
+    "unavailable": 0,
+    "contractCount": 3,
+    "file": "contracts/TweetDetail.GET.ihAVwY06tGsCRvmznoGmLQ.json"
+  },
+  {
+    "operation": "usePremiumPaywallOnLoadMutation",
+    "queryId": "r9rnGJU8tm-ScpuvCr7cLw",
+    "method": "POST",
+    "origin": "https://api.x.com",
+    "path": "/graphql/r9rnGJU8tm-ScpuvCr7cLw/usePremiumPaywallOnLoadMutation",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {},
+    "features": {},
+    "enums": {
+      "__typename": [
+        "SubscriptionJourneysToRouteSuccess",
+        "SubscriptionJourneyNoActionConfig"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/usePremiumPaywallOnLoadMutation.POST.r9rnGJU8tm-ScpuvCr7cLw.json"
+  },
+  {
+    "operation": "UserByScreenName",
+    "queryId": "sKznjHvU34kb0N4nUs6PHw",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/sKznjHvU34kb0N4nUs6PHw/UserByScreenName",
+    "statuses": {
+      "200": 28
+    },
+    "variables": {
+      "screenName": "string",
+      "withIdentity": true,
+      "__relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineUrl"
+      ]
+    },
+    "requests": 28,
+    "unavailable": 3,
+    "contractCount": 12,
+    "file": "contracts/UserByScreenName.GET.sKznjHvU34kb0N4nUs6PHw.json"
+  },
+  {
+    "operation": "useReportNotificationsSeenMutation",
+    "queryId": "qjVBYvf1WsIVu0SsR3jW_Q",
+    "method": "POST",
+    "origin": "https://api.x.com",
+    "path": "/graphql/qjVBYvf1WsIVu0SsR3jW_Q/useReportNotificationsSeenMutation",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "cursor": "string",
+      "timelineType": "string"
+    },
+    "features": {},
+    "enums": {},
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/useReportNotificationsSeenMutation.POST.qjVBYvf1WsIVu0SsR3jW_Q.json"
+  },
+  {
+    "operation": "userHoverCardBodyQuery",
+    "queryId": "N4LoBm43gYyNF0YDrzNL9Q",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/N4LoBm43gYyNF0YDrzNL9Q/userHoverCardBodyQuery",
+    "statuses": {
+      "200": 16
+    },
+    "variables": {
+      "screenName": "string",
+      "withUser": true,
+      "__relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "UserBio",
+        "UserRelationshipCounts"
+      ]
+    },
+    "requests": 16,
+    "unavailable": 2,
+    "contractCount": 5,
+    "file": "contracts/userHoverCardBodyQuery.GET.N4LoBm43gYyNF0YDrzNL9Q.json"
+  },
+  {
+    "operation": "UserOriginalsTimeline",
+    "queryId": "_zdBsNGUEaJro8iltDOEaQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/_zdBsNGUEaJro8iltDOEaQ/UserOriginalsTimeline",
+    "statuses": {
+      "200": 1
+    },
+    "variables": {
+      "screenName": "string",
+      "count": "number",
+      "cursor": "string",
+      "sortByMostLiked": "null",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineTweet",
+        "Tweet",
+        "Card",
+        "EditControlInitial",
+        "ApiGrokTranslateResponse",
+        "ApiMediaEntity",
+        "UrlsEntity",
+        "TimelineTimelineCursor"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ]
+    },
+    "requests": 1,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/UserOriginalsTimeline.GET._zdBsNGUEaJro8iltDOEaQ.json"
+  },
+  {
+    "operation": "UserSportsProfile",
+    "queryId": "2JTQ4N9GAl5P0eMTR9TD5Q",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/2JTQ4N9GAl5P0eMTR9TD5Q/UserSportsProfile",
+    "statuses": {
+      "200": 3
+    },
+    "variables": {
+      "rest_id": "string",
+      "includeRoster": false,
+      "includeSchedule": true,
+      "includeNbaGames": true,
+      "includeNhlGames": true,
+      "includeSoccerGames": false,
+      "start_time": "string",
+      "end_time": "string"
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 3,
+    "unavailable": 0,
+    "contractCount": 1,
+    "file": "contracts/UserSportsProfile.GET.2JTQ4N9GAl5P0eMTR9TD5Q.json"
+  },
+  {
+    "operation": "UserVideoTimeline",
+    "queryId": "bo6YxvqIVVLkicR98OrFRQ",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/bo6YxvqIVVLkicR98OrFRQ/UserVideoTimeline",
+    "statuses": {
+      "200": 2
+    },
+    "variables": {
+      "screenName": "string",
+      "count": "number",
+      "cursor": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true,
+      "__relay_internal__pv__replydownvoteenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentspostctapostctafetchenabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsgrokanalyzepostrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationgroktranslatedpostenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestranslationnoteautotranslationenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetcomponentsmediavideochaptersfetchenabledrelayprovider": false,
+      "__relay_internal__pv__composerv2enabledrelayprovider": false,
+      "__relay_internal__pv__xclientsfeaturestweetliveeventpostcontextliveeventpostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider": true,
+      "__relay_internal__pv__timelineuserbioautotranslationrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User",
+        "TimelineAddEntries",
+        "TimelineTimelineItem",
+        "TimelineTweet",
+        "Tweet",
+        "Card",
+        "EditControlInitial",
+        "ApiGrokTranslateResponse",
+        "ApiMediaEntity",
+        "TimelineTimelineCursor",
+        "TimelineTerminateTimeline"
+      ],
+      "cursor_type": [
+        "Top",
+        "Bottom"
+      ],
+      "direction": [
+        "Bottom"
+      ]
+    },
+    "requests": 2,
+    "unavailable": 0,
+    "contractCount": 2,
+    "file": "contracts/UserVideoTimeline.GET.bo6YxvqIVVLkicR98OrFRQ.json"
+  },
+  {
+    "operation": "videoPreferencesQuery",
+    "queryId": "L01JfkMNREhjO68QT8uhkA",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/L01JfkMNREhjO68QT8uhkA/videoPreferencesQuery",
+    "statuses": {
+      "200": 10,
+      "429": 37
+    },
+    "variables": {
+      "device_id": "string"
+    },
+    "features": {},
+    "enums": {},
+    "requests": 47,
+    "unavailable": 36,
+    "contractCount": 1,
+    "file": "contracts/videoPreferencesQuery.GET.L01JfkMNREhjO68QT8uhkA.json"
+  },
+  {
+    "operation": "whoToFollowListQuery",
+    "queryId": "veV1d9uUf_g0PZeS3oQ06A",
+    "method": "GET",
+    "origin": "https://api.x.com",
+    "path": "/graphql/veV1d9uUf_g0PZeS3oQ06A/whoToFollowListQuery",
+    "statuses": {
+      "200": 8,
+      "429": 33
+    },
+    "variables": {
+      "profileUserId": "string",
+      "__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider": true
+    },
+    "features": {},
+    "enums": {
+      "__typename": [
+        "User"
+      ]
+    },
+    "requests": 41,
+    "unavailable": 32,
+    "contractCount": 5,
+    "file": "contracts/whoToFollowListQuery.GET.veV1d9uUf_g0PZeS3oQ06A.json"
+  }
+]

@@ -1,0 +1,104 @@
+name: 🧩 Mosaico X3
+
+on:
+  push:
+    branches:
+      - main
+      - '**x3**'
+    paths:
+      - 'apps/x3/src/**'
+      - 'apps/x3/tests/**'
+      - 'apps/x3/e2e/**'
+      - 'apps/x3/build.mjs'
+      - 'apps/x3/package.json'
+      - 'apps/x3/tsconfig.json'
+      - 'src/userscripts/**'
+      - 'src/config/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/x3.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: mosaico-x3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🔑 Rod GitHub App
+        id: app-token
+        uses: rodkisten/github/app-token@main
+        with:
+          app-id: ${{ secrets.BOT_APP_ID || vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: 📦 Install workspace
+        uses: rodkisten/github/execute@main
+        with:
+          node-version: '24'
+          package-manager: pnpm
+          install: auto
+          script: ':'
+
+      - name: 🎨 Format check
+        run: pnpm exec oxfmt --check apps/x3/src
+
+      - name: 🔍 Lint
+        run: pnpm exec oxlint --format github apps/x3/src
+
+      - name: 🔷 Typecheck
+        run: pnpm --filter @mosaico/x3 typecheck
+
+      - name: 🧪 Unit tests
+        run: pnpm --filter @mosaico/x3 test
+
+      - name: 📦 Build
+        run: pnpm --filter @mosaico/x3 build
+
+      - name: 🌐 Install browser
+        working-directory: apps/x3
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: 🧪 Browser smoke
+        working-directory: apps/x3
+        run: node e2e/smoke.mjs
+
+      - name: 🔑 Configure identity
+        env:
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          git config user.name "${BOT_SLUG}[bot]"
+          git config user.email "${BOT_SLUG}[bot]@users.noreply.github.com"
+
+      - name: 🚀 Publish bundle
+        run: |
+          git add apps/x3/x3.user.js
+          git add apps/x3/x3.meta.js
+
+          git diff --cached --quiet && exit 0
+
+          git commit -m 'chore(x3): publish userscript [skip ci]'
+
+          git fetch origin "${GITHUB_REF_NAME}"
+
+          test "$(git rev-parse HEAD^)" = \
+            "$(git rev-parse FETCH_HEAD)"
+
+          git push origin HEAD:"${GITHUB_REF_NAME}"

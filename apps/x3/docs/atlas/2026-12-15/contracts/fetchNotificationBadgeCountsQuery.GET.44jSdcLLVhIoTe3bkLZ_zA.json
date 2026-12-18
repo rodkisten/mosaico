@@ -1,0 +1,40 @@
+{
+  "operation": "fetchNotificationBadgeCountsQuery",
+  "queryId": "44jSdcLLVhIoTe3bkLZ_zA",
+  "method": "GET",
+  "origin": "https://api.x.com",
+  "path": "/graphql/44jSdcLLVhIoTe3bkLZ_zA/fetchNotificationBadgeCountsQuery",
+  "statuses": {
+    "200": 48
+  },
+  "variables": {},
+  "features": {},
+  "enums": {
+    "__typename": [
+      "User"
+    ]
+  },
+  "contracts": [
+    {
+      "data": {
+        "viewer_v2": {
+          "user_results": {
+            "id": "string",
+            "result": {
+              "__typename": "string",
+              "badge_counts": {
+                "grok_bot_primary_unread_count": "number",
+                "grok_bot_unread_conversations": "number",
+                "ntab_unread_count": "number",
+                "xchat_unread_count": "number"
+              },
+              "id": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "requests": 48,
+  "unavailable": 0
+}
