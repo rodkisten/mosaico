@@ -205,6 +205,7 @@ export function SearchStudio({
             <label className="block space-y-1">
               IDs de listas excluídas
               <Textarea
+                className="field-sizing-content min-h-10 resize-none !text-base"
                 value={lists}
                 onChange={(e) => setLists(e.target.value)}
               />
@@ -213,6 +214,7 @@ export function SearchStudio({
           <label className="block space-y-1">
             Usuários excluídos
             <Textarea
+              className="field-sizing-content min-h-10 resize-none !text-base"
               value={users}
               onChange={(e) => setUsers(e.target.value)}
             />
