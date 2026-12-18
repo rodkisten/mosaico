@@ -18,10 +18,9 @@ export function planSmartList(
     throw Error("Invalid smart list sources");
   }
 
-  const byList = new Map(snapshots.map((snapshot) => [
-    snapshot.listId,
-    snapshot,
-  ]));
+  const byList = new Map(
+    snapshots.map((snapshot) => [snapshot.listId, snapshot]),
+  );
   if (byList.size !== snapshots.length) {
     throw Error("Duplicate membership snapshots");
   }
@@ -44,15 +43,15 @@ export function planSmartList(
 
   const current = new Set(target?.userIds ?? []);
   const safe = Boolean(
-    target?.complete &&
-    [...current].every((id) => /^\d+$/.test(id)),
+    target?.complete && [...current].every((id) => /^\d+$/.test(id)),
   );
   const additions = safe
     ? [...desired].filter((id) => !current.has(id)).sort()
     : [];
-  const removals = safe && complete
-    ? [...current].filter((id) => !desired.has(id)).sort()
-    : [];
+  const removals =
+    safe && complete
+      ? [...current].filter((id) => !desired.has(id)).sort()
+      : [];
 
   return {
     additions,

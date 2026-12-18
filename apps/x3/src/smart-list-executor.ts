@@ -26,10 +26,17 @@ export async function executeSmartListStep(
         [...relevant].map((id) => [id, listRevision(owner, id)]),
       );
       const revisionChanged = () =>
-        [...revisions].some(([id, revision]) => listRevision(owner, id) !== revision);
+        [...revisions].some(
+          ([id, revision]) => listRevision(owner, id) !== revision,
+        );
       const unsubscribe = subscribeSocialActions((event) => {
         if ("listId" in event && relevant.has(event.listId)) {
-          if (event.action === "add-to-list" && event.listId === rule.targetId && event.userId === expectedAddition) return;
+          if (
+            event.action === "add-to-list" &&
+            event.listId === rule.targetId &&
+            event.userId === expectedAddition
+          )
+            return;
           changed = true;
         }
       });
@@ -63,7 +70,10 @@ export async function executeSmartListStep(
           return {
             status: "added" as const,
             userIds: added,
-            remaining: changed || plan.additions.length > added.length || plan.removals.length > 0,
+            remaining:
+              changed ||
+              plan.additions.length > added.length ||
+              plan.removals.length > 0,
           };
         }
         if (changed) return { status: "stale" as const, plan };
@@ -71,11 +81,17 @@ export async function executeSmartListStep(
         const removal = plan.removals[0];
         if (removal && allowRemovals) {
           await removeMember(rule.targetId, removal, signal, guard);
-          return { status: "removed" as const, userId: removal, remaining: plan.removals.length > 1 };
+          return {
+            status: "removed" as const,
+            userId: removal,
+            remaining: plan.removals.length > 1,
+          };
         }
 
         return {
-          status: removal ? "approval-required" as const : "synced" as const,
+          status: removal
+            ? ("approval-required" as const)
+            : ("synced" as const),
           plan,
         };
       } finally {

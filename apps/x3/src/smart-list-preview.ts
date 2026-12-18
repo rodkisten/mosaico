@@ -1,10 +1,7 @@
 import { accountId } from "./list-cache";
 import { fetchMembers } from "./list-api";
 import { planSmartList } from "./smart-list-plan";
-import type {
-  MembershipSnapshot,
-  SmartListRule,
-} from "./smart-list-plan";
+import type { MembershipSnapshot, SmartListRule } from "./smart-list-plan";
 
 export async function previewSmartList(
   rule: SmartListRule,

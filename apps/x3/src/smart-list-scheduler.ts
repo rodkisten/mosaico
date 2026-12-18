@@ -40,13 +40,17 @@ export function startSmartListScheduler(
           // Initial scheduler is read/add only until destructive
           // execution has passed integration and concurrency tests.
           const assertRuleCurrent = () => {
-            const current = readSmartLists(owner).find((item) => item.id === rule.id);
+            const current = readSmartLists(owner).find(
+              (item) => item.id === rule.id,
+            );
             if (
               !current?.enabled ||
               current.targetId !== rule.targetId ||
-              JSON.stringify(current.sourceIds) !== JSON.stringify(rule.sourceIds) ||
+              JSON.stringify(current.sourceIds) !==
+                JSON.stringify(rule.sourceIds) ||
               current.allowRemovals !== rule.allowRemovals
-            ) throw Error("Regra pausada ou alterada");
+            )
+              throw Error("Regra pausada ou alterada");
           };
           const result = await executeSmartListStep(
             rule,
@@ -58,7 +62,10 @@ export function startSmartListScheduler(
             await updateSmartLists(owner, (rules) =>
               rules.map((item) =>
                 item.id === rule.id && item.enabled
-                  ? { ...item, nextRunAt: Math.min(item.nextRunAt, Date.now() + 30_000) }
+                  ? {
+                      ...item,
+                      nextRunAt: Math.min(item.nextRunAt, Date.now() + 30_000),
+                    }
                   : item,
               ),
             );
