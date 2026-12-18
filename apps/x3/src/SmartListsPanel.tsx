@@ -1,3 +1,7 @@
+import {
+  approveSmartListRecovery,
+  recoverSmartList,
+} from "./smart-list-recovery";
 import { readSmartListConflict } from "./smart-list-conflict";
 import { useEffect, useState } from "react";
 import { readSmartListHistory } from "./smart-list-history";
@@ -12,6 +16,8 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
   const [sources, setSources] = useState<string[]>([]);
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reviewed, setReviewed] = useState<string | null>(null);
+
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
@@ -39,7 +45,11 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
 
   async function saveRule() {
     if (!owner || owner !== accountId()) return;
-    if (editing && readSmartListConflict(owner, editing)) {
+    if (
+      editing &&
+      readSmartListConflict(owner, editing) &&
+      reviewed !== editing
+    ) {
       setError("Regra bloqueada: revisão remota necessária.");
       return;
     }
@@ -58,6 +68,10 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           },
         ]),
       );
+      if (editing && reviewed === editing) {
+        approveSmartListRecovery(owner, editing);
+      }
+      setReviewed(null);
       setEditing(null);
       setAllowRemovals(false);
       setStatus("Regra salva e pausada.");
@@ -93,6 +107,34 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
       setError("");
     } catch (cause) {
       setError(String(cause));
+    }
+  }
+
+  async function reviewConflict(id: string) {
+    if (!owner || busy) return;
+
+    setBusy(true);
+    setError("");
+    setReviewed(null);
+
+    try {
+      const updated = await recoverSmartList(owner, id);
+      const rule = updated.find((item) => item.id === id);
+
+      if (!rule) throw Error("Regra não encontrada");
+
+      setRules(updated);
+      setTarget(rule.targetId);
+      setSources([...rule.sourceIds]);
+      setIntervalMinutes(rule.intervalMs / 60_000);
+      setAllowRemovals(false);
+      setEditing(id);
+      setReviewed(id);
+      setStatus("Versão remota carregada. Revise antes de confirmar.");
+    } catch (cause) {
+      setError(String(cause));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -241,6 +283,22 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
                   ? "Ativa"
                   : "Pausada"}
             </p>
+            {owner && readSmartListConflict(owner, rule.id) && (
+              <div className="xthree:my-2 xthree:grid xthree:gap-2">
+                <p role="status">
+                  A configuração remota precisa ser revisada. Nenhuma
+                  sincronização será executada.
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void reviewConflict(rule.id)}
+                  className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
+                >
+                  Carregar versão remota
+                </button>
+              </div>
+            )}
             <div className="xthree:flex xthree:gap-3">
               <button
                 type="button"

@@ -53,3 +53,7 @@ export function smartListSyncDecision(
 
   return revision === remote.revision ? "update" : "conflict";
 }
+
+export function clearSmartListConflict(owner: string, id: string) {
+  localStorage.removeItem(key(owner, id));
+}
