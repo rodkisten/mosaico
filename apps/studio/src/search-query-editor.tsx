@@ -127,6 +127,7 @@ export function QueryEditor({
     "since:",
     "until:",
     "OR",
+    "AND",
   ];
   const hashtagMatch = /^(-?)#(.*)$/u.exec(draft);
   const existing = new Set(hashtags(value));
@@ -186,7 +187,22 @@ export function QueryEditor({
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1">
-            {tokens.map((token) => (
+            {tokens.map((token, index) => (
+              <div key={token.start} className="contents">
+                {index > 0 && !/^(AND|OR|NOT|\))$/i.test(token.value) && !/^(AND|OR|NOT|\()$/i.test(tokens[index - 1].value) && (
+                  <button
+                    type="button"
+                    className="rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+                    title="Alternar operador lógico"
+                    onClick={() => {
+                      const previous = tokens[index - 1];
+                      const authors = /^from:/i.test(previous.value) && /^from:/i.test(token.value);
+                      change(value.slice(0, previous.end) + (authors ? " AND " : " OR ") + value.slice(token.start));
+                    }}
+                  >
+                    {/^from:/i.test(tokens[index - 1].value) && /^from:/i.test(token.value) ? "OR" : "AND"}
+                  </button>
+                )}
               <QueryTokenPill
                 key={token.start}
                 token={token}
@@ -198,6 +214,7 @@ export function QueryEditor({
                   setDraft(token.value);
                 }}
               />
+              </div>
             ))}
             <input
               aria-label={label}

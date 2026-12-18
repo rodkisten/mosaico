@@ -48,6 +48,19 @@ export function QueryTokenPill({
   const author = account?.role === "from:";
   const negative = token.value.startsWith("-");
   const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
+  if (/^(AND|OR)$/i.test(token.value)) {
+    const next = token.value.toUpperCase() === "OR" ? "AND" : "OR";
+    return (
+      <button
+        type="button"
+        title={"Alternar para " + next}
+        className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+        onClick={() => change(value.slice(0, token.start) + next + value.slice(token.end))}
+      >
+        {token.value.toUpperCase()}
+      </button>
+    );
+  }
   return (
     <span
       className={

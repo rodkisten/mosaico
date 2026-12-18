@@ -119,6 +119,10 @@ export function compileSearch(input: SearchInput) {
     const filters = buildFilters(input, ids, handles);
 
     const content = normalize(query);
+    const groupAuthors = (value: string) =>
+      value.replace(/(?<![\w:"-])from:[a-z0-9_]{1,15}(?:[ \t]+from:[a-z0-9_]{1,15})+(?![\w])/gi, (run) =>
+        "(" + run.split(/\s+/).join(" OR ") + ")",
+      );
     // Imported constraints are authored terms, not disposable UI defaults.
     const managed = new Set(filters);
     if (since && until && since >= until)
@@ -135,7 +139,7 @@ export function compileSearch(input: SearchInput) {
     result = [
       ...new Set([
         ...clean(custom),
-        ...clean(content),
+        ...clean(groupAuthors(content)),
         ...filters.flatMap((value) =>
           conjuncts(parse(value)).map((node) => serialize(node, "AND")),
         ),
