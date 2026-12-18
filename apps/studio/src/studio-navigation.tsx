@@ -1,5 +1,7 @@
 "use client";
 
+import { Link } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   LayoutGrid,
@@ -41,6 +43,10 @@ export function Navigation({
           {label}
         </Button>
       ))}
+      <Link to="/search" search={{ input: search.q }} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] hover:bg-muted md:flex-row md:justify-start md:px-3 md:text-sm">
+        <Search className="size-5" />
+        Pesquisa
+      </Link>
     </nav>
   );
 }
