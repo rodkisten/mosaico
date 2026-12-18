@@ -14,6 +14,7 @@ export function SearchLibrary({ query, result, onLoad }: {
   const [tab, setTab] = useState<Tab>("queries");
   const [items, setItems] = useState<Entry[]>([]);
   const [name, setName] = useState("");
+  const [favorite, setFavorite] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   async function request(path: Tab, method = "GET", body?: object) {
@@ -63,6 +64,19 @@ export function SearchLibrary({ query, result, onLoad }: {
         }}>
           <input aria-label="Nome da pesquisa" placeholder="Nome da pesquisa" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} className="min-w-0 flex-1 rounded-lg border bg-background px-2 !text-base" />
           <button disabled={!token || busy || !name.trim() || !result} className="rounded-lg bg-orange-500 px-3 py-2 text-black">Salvar</button>
+        </form>}
+        {tab === "favorites" && <form className="flex gap-2" onSubmit={(event) => {
+          event.preventDefault();
+          const match = /^(from:|list:|#)(.+)$/.exec(favorite.trim());
+          if (!match || !/^(?:[\\p{L}\\p{N}_]+)$/u.test(match[2]) || (match[1] === "list:" && !/^\\d+$/.test(match[2]))) {
+            setStatus("Use from:usuario, list:ID ou #hashtag");
+            return;
+          }
+          void run("favorites", "POST", { kind: match[1] === "from:" ? "user" : match[1] === "list:" ? "list" : "hashtag", value: match[2] });
+          setFavorite("");
+        }}>
+          <input aria-label="Novo favorito" placeholder="from:usuario ou #hashtag" value={favorite} onChange={(event) => setFavorite(event.target.value)} className="min-w-0 flex-1 rounded-lg border bg-background px-2 !text-base" />
+          <button disabled={!token || busy || !favorite.trim()} className="rounded-lg border px-3 py-2">Adicionar</button>
         </form>}
         {tab === "drafts" && <button type="button" disabled={!token || busy} className="rounded-lg border px-3 py-2" onClick={() => void run("drafts", "PUT", { query })}>Salvar rascunho</button>}
         <div className="divide-y">
