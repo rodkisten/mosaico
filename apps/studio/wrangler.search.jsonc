@@ -1,0 +1,16 @@
+{
+  "name": "mosaico-search",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "search.mosaico.migos.club",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist-search",
+    "not_found_handling": "single-page-application"
+  }
+}
