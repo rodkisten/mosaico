@@ -1,3 +1,4 @@
+import { ListAvatar } from "./search-list-avatar";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +64,7 @@ export function ListPicker({
                     )
                   }
                 />
+                <ListAvatar list={l} />
                 <span className="flex-1">{l.name}</span>
                 <span className="text-xs text-muted-foreground">
                   {l.member_count}
