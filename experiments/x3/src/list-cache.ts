@@ -7,6 +7,7 @@ export type List = {
   id: string;
   name: string;
   image?: string;
+  memberCount?: number;
   ownerId?: string;
   ownerHandle?: string;
   followed?: boolean;
