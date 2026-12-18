@@ -7,21 +7,22 @@ const updateUrl = `https://raw.githubusercontent.com/rodkisten/userscripts-cf/${
 const metaUrl = updateUrl.replace(/\.user\.js$/, '.meta.js');
 const previous = old.match(/@version\s+(\d+)\.(\d+)\.(\d+)/);
 const currentVersion = previous?.[0].split(/\s+/)[1] ?? '0.1.0';
-const compile = (version) => build({
-  entryPoints: ['src/main.tsx'],
-  bundle: true,
-  loader: { '.css': 'text' },
-  write: false,
-  minify: true,
-  format: 'iife',
-  target: 'es2022',
-  define: {
-    'process.env.NODE_ENV': '"production"',
-    __X3_DOWNLOAD_URL__: JSON.stringify(updateUrl),
-    __X3_VERSION__: JSON.stringify(version),
-  },
-  legalComments: 'inline',
-});
+const compile = (version) =>
+  build({
+    entryPoints: ['src/main.tsx'],
+    bundle: true,
+    loader: { '.css': 'text' },
+    write: false,
+    minify: true,
+    format: 'iife',
+    target: 'es2022',
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      __X3_DOWNLOAD_URL__: JSON.stringify(updateUrl),
+      __X3_VERSION__: JSON.stringify(version),
+    },
+    legalComments: 'inline',
+  });
 const body = (await compile(currentVersion)).outputFiles[0].text;
 const end = '// ==/UserScript==\n';
 if (
