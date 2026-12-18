@@ -25,9 +25,13 @@ if (!/^[a-zA-Z0-9._-]{1,128}$/.test(id ?? "")) {
   throw new Error("Invalid release ID");
 }
 
-const remote = execFileSync("git", ["remote", "get-url", "origin"], {
-  encoding: "utf8",
-}).trim();
+const remote = execFileSync(
+  "git",
+  ["config", "--local", "--get", "remote.origin.url"],
+  {
+    encoding: "utf8",
+  },
+).trim();
 
 const allowedRemotes = [
   "https://github.com/rodkisten/mosaico.git",
@@ -39,6 +43,32 @@ if (!allowedRemotes.includes(remote)) {
   throw new Error("Unexpected release repository");
 }
 
+const auth = spawnSync(
+  "git",
+  ["config", "--local", "--get-regexp", "^http\\..*\\.extraheader$"],
+  { encoding: "utf8" },
+);
+
+const inheritedEnv = { ...process.env };
+
+let configCount = Number(inheritedEnv.GIT_CONFIG_COUNT ?? 0);
+
+if (auth.status === 0) {
+  for (const line of auth.stdout.trim().split("\\n")) {
+    const separator = line.indexOf(" ");
+
+    if (separator < 1) continue;
+
+    inheritedEnv[`GIT_CONFIG_KEY_${configCount}`] = line.slice(0, separator);
+
+    inheritedEnv[`GIT_CONFIG_VALUE_${configCount}`] = line.slice(separator + 1);
+
+    configCount++;
+  }
+}
+
+inheritedEnv.GIT_CONFIG_COUNT = String(configCount);
+
 const directory = mkdtempSync(join(tmpdir(), "x3-release-"));
 
 const ref = `refs/heads/${registryBranch}`;
@@ -46,6 +76,7 @@ const ref = `refs/heads/${registryBranch}`;
 function git(args) {
   return execFileSync("git", args, {
     cwd: directory,
+    env: inheritedEnv,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   }).trim();
@@ -54,6 +85,7 @@ function git(args) {
 function push() {
   return spawnSync("git", ["push", "origin", `HEAD:${ref}`], {
     cwd: directory,
+    env: inheritedEnv,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -71,7 +103,7 @@ try {
     "41898282+github-actions[bot]@users.noreply.github.com",
   ]);
 
-  for (let attempt = 1; attempt <= 12; attempt++) {
+  for (let attempt = 1; attempt <= 32; attempt++) {
     const existing = git(["ls-remote", "--heads", "origin", ref]);
 
     const path = join(directory, "registry.json");
@@ -116,13 +148,13 @@ try {
       break;
     }
 
-    if (attempt === 12) {
-      throw new Error("Global release reservation failed after 12 attempts");
+    if (attempt === 32) {
+      throw new Error("Global release reservation failed after 32 attempts");
     }
 
-    console.error(`Reservation conflict or push failure; retry ${attempt}/12`);
+    console.error(`Reservation conflict or push failure; retry ${attempt}/32`);
 
-    await sleep(250 * attempt + Math.random() * 250);
+    await sleep(Math.min(1500, 100 * attempt) + Math.random() * 500);
   }
 } finally {
   rmSync(directory, {
