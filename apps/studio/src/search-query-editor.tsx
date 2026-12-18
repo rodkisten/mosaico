@@ -24,6 +24,68 @@ function suggestNativeTerms(
     : [];
 }
 
+function querySuggestions(draft: string, value: string, lists: List[], favorites: readonly string[], history: string[]) {
+  const match = /^(-?)list:(.*)$/i.exec(draft);
+  const nativeTerms = [
+    "filter:native_video",
+    "-filter:replies",
+    "-filter:retweets",
+    "from:",
+    "-from:",
+    "list:",
+    "-list:",
+    "min_faves:",
+    "min_retweets:",
+    "min_replies:",
+    "since:",
+    "until:",
+    "OR",
+    "AND",
+  ];
+  const hashtagMatch = /^(-?)#(.*)$/u.exec(draft);
+  const existing = new Set(hashtags(value));
+  const candidates = [...new Set([...history, ...favorites.flatMap(hashtags)])];
+  const termSuggestions = hashtagMatch
+    ? candidates.filter((term) => !existing.has(term) && term.startsWith("#" + hashtagMatch[2].toLowerCase())).slice(0, 8).map((term) => hashtagMatch[1] + term)
+    : suggestNativeTerms(draft, match, [...new Set([...favorites, ...nativeTerms])]);
+  const suggestions = match
+    ? lists
+        .filter((list) =>
+          (list.name + " " + list.id)
+            .toLowerCase()
+            .includes(match[2].toLowerCase()),
+        )
+        .slice(0, 8)
+    : [];
+  const options = match ? suggestions.map((list) => match[1] + "list:" + list.id) : termSuggestions;
+  return { match, suggestions, termSuggestions, options };
+}
+
+function HistoryToolbar({ past, future, undo, redo }: { past: string[]; future: string[]; undo: () => void; redo: () => void }) {
+  return (
+      <div className="flex justify-end gap-1">
+        <button
+          type="button"
+          aria-label="Desfazer"
+          disabled={!past.length}
+          onClick={undo}
+          className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
+        >
+          <Undo2 className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Refazer"
+          disabled={!future.length}
+          onClick={redo}
+          className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
+        >
+          <Redo2 className="size-4" />
+        </button>
+      </div>
+  );
+}
+
 export function QueryEditor({
   value,
   onChange,
@@ -112,39 +174,7 @@ export function QueryEditor({
     setEdit(null);
     setDraft("");
   }
-  const match = /^(-?)list:(.*)$/i.exec(draft);
-  const nativeTerms = [
-    "filter:native_video",
-    "-filter:replies",
-    "-filter:retweets",
-    "from:",
-    "-from:",
-    "list:",
-    "-list:",
-    "min_faves:",
-    "min_retweets:",
-    "min_replies:",
-    "since:",
-    "until:",
-    "OR",
-    "AND",
-  ];
-  const hashtagMatch = /^(-?)#(.*)$/u.exec(draft);
-  const existing = new Set(hashtags(value));
-  const candidates = [...new Set([...hashtagHistory.map((entry) => entry.term), ...favorites.flatMap(hashtags)])];
-  const termSuggestions = hashtagMatch
-    ? candidates.filter((term) => !existing.has(term) && term.startsWith("#" + hashtagMatch[2].toLowerCase())).slice(0, 8).map((term) => hashtagMatch[1] + term)
-    : suggestNativeTerms(draft, match, [...new Set([...favorites, ...nativeTerms])]);
-  const suggestions = match
-    ? lists
-        .filter((list) =>
-          (list.name + " " + list.id)
-            .toLowerCase()
-            .includes(match[2].toLowerCase()),
-        )
-        .slice(0, 8)
-    : [];
-  const options = match ? suggestions.map((list) => match[1] + "list:" + list.id) : termSuggestions;
+  const { match, suggestions, termSuggestions, options } = querySuggestions(draft, value, lists, favorites, hashtagHistory.map((entry) => entry.term));
   return (
     <div
       className="space-y-1"
@@ -157,26 +187,7 @@ export function QueryEditor({
         }
       }}
     >
-      <div className="flex justify-end gap-1">
-        <button
-          type="button"
-          aria-label="Desfazer"
-          disabled={!past.length}
-          onClick={undo}
-          className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
-        >
-          <Undo2 className="size-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Refazer"
-          disabled={!future.length}
-          onClick={redo}
-          className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
-        >
-          <Redo2 className="size-4" />
-        </button>
-      </div>
+      <HistoryToolbar past={past} future={future} undo={undo} redo={redo} />
       <div className="rounded-xl border bg-background p-2 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
         {raw ? (
           <textarea
