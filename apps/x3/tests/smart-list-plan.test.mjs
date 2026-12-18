@@ -10,16 +10,19 @@ const snapshot = (listId, userIds, complete = true) => ({
 });
 
 test("unions sources and reconciles both directions", () => {
-  assert.deepEqual(planSmartList(rule, [
-    snapshot("1", ["10", "20"]),
-    snapshot("2", ["20", "30"]),
-    snapshot("3", ["20", "40"]),
-  ]), {
-    additions: ["10", "30"],
-    removals: ["40"],
-    complete: true,
-    desiredCount: 3,
-  });
+  assert.deepEqual(
+    planSmartList(rule, [
+      snapshot("1", ["10", "20"]),
+      snapshot("2", ["20", "30"]),
+      snapshot("3", ["20", "40"]),
+    ]),
+    {
+      additions: ["10", "30"],
+      removals: ["40"],
+      complete: true,
+      desiredCount: 3,
+    },
+  );
 });
 
 test("keeps users present in another source", () => {
@@ -55,10 +58,15 @@ test("does not mutate an incomplete target", () => {
 });
 
 test("rejects self references", () => {
-  assert.throws(() => planSmartList({
-    targetId: "3",
-    sourceIds: ["3"],
-  }, []));
+  assert.throws(() =>
+    planSmartList(
+      {
+        targetId: "3",
+        sourceIds: ["3"],
+      },
+      [],
+    ),
+  );
 });
 
 test("unresolved source identity blocks removals", () => {
