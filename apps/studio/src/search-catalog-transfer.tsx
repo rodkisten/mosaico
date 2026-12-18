@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { List } from "./search-list-catalog";
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +34,30 @@ export function useLocalCatalog() {
     }
   });
   const [error, setError] = useState("");
+  async function refresh(token: string) {
+    try {
+      const response = await fetch("/api/catalog", {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error("Catálogo: " + response.status);
+      const next = parseCatalog(await response.json());
+      localStorage.setItem(key, JSON.stringify(next));
+      localStorage.setItem(key + ".token", token);
+      setLists(next);
+      setError("");
+    } catch {
+      setError("Não foi possível sincronizar as listas. Verifique a chave.");
+    }
+  }
+  useEffect(() => {
+    try {
+      const token = localStorage.getItem(key + ".token");
+      if (token) void refresh(token);
+    } catch {
+      // Storage is optional.
+    }
+  }, []);
   async function importFile(file: File) {
     try {
       if (file.size > 2_000_000) throw Error("Arquivo muito grande");
@@ -48,13 +72,14 @@ export function useLocalCatalog() {
   function clear() {
     try {
       localStorage.removeItem(key);
+      localStorage.removeItem(key + ".token");
       setLists([]);
       setError("");
     } catch {
       setError("Não foi possível limpar o catálogo.");
     }
   }
-  return { lists, error, importFile, clear };
+  return { lists, error, refresh, clear };
 }
 
 export function ExportCatalog({ lists }: { lists: List[] }) {
