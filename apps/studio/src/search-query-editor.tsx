@@ -117,6 +117,19 @@ function shouldShowSuggestions(raw: boolean, suggestions: readonly unknown[]) {
   return !raw && suggestions.length > 0;
 }
 
+function validateDraft(term: string) {
+  const clean = term.trim();
+  try {
+    if (/^-?#/.test(clean) && !/^-?#[\p{L}\p{N}_]+$/u.test(clean))
+      throw new Error("Hashtag inválida: use letras, números ou _.");
+    if (clean.endsWith(":")) throw new Error("Informe o valor do operador.");
+    if (!/^(OR|AND|NOT|\(|\))$/i.test(clean)) parse(clean);
+  } catch (error) {
+    return error instanceof Error ? error.message : "Termo inválido.";
+  }
+  return "";
+}
+
 export function QueryEditor({
   value,
   onChange,
@@ -188,14 +201,9 @@ export function QueryEditor({
       setFieldError("A query mudou. Cancele a edição.");
       return;
     }
-    const clean = term.trim();
-    try {
-      if (/^-?#/.test(clean) && !/^-?#[\p{L}\p{N}_]+$/u.test(clean))
-        throw new Error("Hashtag inválida: use letras, números ou _.");
-      if (clean.endsWith(":")) throw new Error("Informe o valor do operador.");
-      if (!/^(OR|AND|NOT|\(|\))$/i.test(clean)) parse(clean);
-    } catch (error) {
-      setFieldError(error instanceof Error ? error.message : "Termo inválido.");
+    const error = validateDraft(term);
+    if (error) {
+      setFieldError(error);
       return;
     }
     change(
