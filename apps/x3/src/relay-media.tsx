@@ -958,3 +958,7 @@ function channelGetValue(
 
 function channelSetValue(
   key: Parameters<typeof GM_setValue>[0],
+  value: Parameters<typeof GM_setValue>[1],
+): ReturnType<typeof GM_setValue> {
+  return GM_setValue(storageKey(key), value);
+}
