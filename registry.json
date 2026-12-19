@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.102",
+  "version": "0.1.103",
   "reservations": {
     "commit-3da33648849ca2bae156443d6339005be9fb5e3c1c86f5a22060bc855545dc48": {
       "branch": "main",
@@ -41,6 +41,11 @@
       "branch": "feat/x3-smart-lists",
       "commit": "180c6e2a3cdbf79468dcf82959eab685c61d7512",
       "version": "0.1.102"
+    },
+    "commit-d527a444f2f792706d09b8afe0d573fab4c6c8906d327a0a9339164bde574546": {
+      "branch": "feat/x3-smart-lists",
+      "commit": "f8eefc0727591453c6e897b5743fb59523562cea",
+      "version": "0.1.103"
     }
   },
   "channels": {
