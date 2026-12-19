@@ -133,6 +133,12 @@ export const GRAPHQL_OPERATIONS = {
     variables: null,
     liveVerified: false,
   },
+  Likes: {
+    enabled: true,
+    method: "GET",
+    variables: "userId, count, cursor",
+    liveVerified: false,
+  },
   Bookmarks: {
     enabled: false,
     method: "UNKNOWN",

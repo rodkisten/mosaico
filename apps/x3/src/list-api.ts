@@ -309,8 +309,10 @@ async function requestDirect(
           ? Date.parse(retry) - Date.now()
           : 0;
 
+    const resetAt = reset && /^\d+$/.test(reset) ? Number(reset) * 1000 : 0;
     cooldownUntil = Math.max(
       cooldownUntil,
+      Number.isSafeInteger(resetAt) ? resetAt + 1000 : 0,
       Date.now() + Math.max(300000, Number.isFinite(seconds) ? seconds : 0),
     );
 
@@ -340,6 +342,27 @@ async function requestDirect(
   });
   return data;
 }
+export async function fetchLikesPage(
+  count: number,
+  cursor: string | undefined,
+  signal: AbortSignal,
+) {
+  const userId = accountId();
+  if (!/^\d+$/.test(userId)) throw Error("Sessão indisponível");
+  if (!Number.isInteger(count) || count < 1 || count > 20)
+    throw Error("Quantidade por página inválida");
+  return request(
+    "Likes",
+    {
+      userId,
+      count,
+      ...(cursor ? { cursor } : {}),
+      includePromotedContent: false,
+    },
+    signal,
+  );
+}
+
 export async function ownedLists(signal: AbortSignal): Promise<List[]> {
   const lists = await relayLists(signal);
   return lists
