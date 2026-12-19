@@ -1,5 +1,5 @@
 import { useFavoriteTerms } from "./search-favorite-terms";
-import { QueryTokenPill } from "./search-query-token-pill";
+import { renderQueryTokens } from "./search-query-tokens";
 import { parse } from "./search-compiler";
 import { useId, useState } from "react";
 import { hashtags, useHashtags } from "./search-hashtags";
@@ -246,46 +246,16 @@ export function QueryEditor({
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1">
-            {tokens.map((token, index) => (
-              <div key={token.start} className="contents">
-                {index > 0 &&
-                  !/^(AND|OR|NOT|\))$/i.test(token.value) &&
-                  !/^(AND|OR|NOT|\()$/i.test(tokens[index - 1].value) && (
-                    <button
-                      type="button"
-                      className="rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
-                      title="Alternar operador lógico"
-                      onClick={() => {
-                        const previous = tokens[index - 1];
-                        const authors =
-                          /^from:/i.test(previous.value) &&
-                          /^from:/i.test(token.value);
-                        change(
-                          value.slice(0, previous.end) +
-                            (authors ? " AND " : " OR ") +
-                            value.slice(token.start),
-                        );
-                      }}
-                    >
-                      {/^from:/i.test(tokens[index - 1].value) &&
-                      /^from:/i.test(token.value)
-                        ? "OR"
-                        : "AND"}
-                    </button>
-                  )}
-                <QueryTokenPill
-                  key={token.start}
-                  token={token}
-                  lists={lists}
-                  value={value}
-                  change={change}
-                  onEdit={(next) => {
-                    setEdit(next);
-                    setDraft(token.value);
-                  }}
-                />
-              </div>
-            ))}
+            {renderQueryTokens({
+              tokens,
+              lists,
+              value,
+              change,
+              onEdit: (next, term) => {
+                setEdit(next);
+                setDraft(term);
+              },
+            })}
             <input
               aria-label={label}
               value={draft}
