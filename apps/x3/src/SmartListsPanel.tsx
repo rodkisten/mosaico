@@ -10,6 +10,7 @@ import { accountId } from "./list-cache";
 import { readSmartLists, updateSmartLists } from "./smart-list-store";
 import type { SmartListSchedule } from "./smart-list-store";
 import type { List } from "./list-cache";
+import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 
 export function SmartListsPanel({ lists }: { lists: List[] }) {
@@ -53,7 +54,12 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
       setError("Regra bloqueada: revisão remota necessária.");
       return;
     }
+    setBusy(true);
     try {
+      const own = await ownedLists(AbortSignal.timeout(120_000));
+      if (owner !== accountId()) throw Error("Conta alterada");
+      if (!own.some((list) => list.id === target))
+        throw Error("Destino não confirmado como lista própria.");
       setRules(
         await updateSmartLists(owner, (old) => [
           ...old.filter((rule) => rule.id !== editing),
@@ -78,6 +84,8 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
       setError("");
     } catch (cause) {
       setError(String(cause));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -181,13 +189,20 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             }}
           >
             <option value="">Selecione o destino</option>
-            {lists.map((list) => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
-            ))}
+            {lists
+              .filter((list) => list.ownership !== "external")
+              .map((list) => (
+                <option key={list.id} value={list.id}>
+                  {list.name}
+                  {list.ownership === "owned" ? "" : " (a confirmar)"}
+                </option>
+              ))}
           </select>
         </label>
+        <p className="xthree:text-xs xthree:opacity-70">
+          {lists.length} listas disponíveis. O destino será confirmado antes
+          de salvar.
+        </p>
         <button
           type="button"
           onClick={() => {

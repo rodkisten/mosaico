@@ -650,7 +650,7 @@ export function ListPanel({
               </NativeAction>
             )}
           </div>
-          <SmartListsPanel lists={verified} />
+          <SmartListsPanel lists={lists} />
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
             aria-label="Buscar listas"
