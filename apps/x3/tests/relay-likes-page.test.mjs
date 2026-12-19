@@ -31,7 +31,10 @@ test("extracts unique tweets and bottom cursor", () => {
       { content: { cursorType: "Bottom", value: "next" } },
     ]),
   );
-  assert.deepEqual(page.rows.map((row) => row.id), ["123", "456"]);
+  assert.deepEqual(
+    page.rows.map((row) => row.id),
+    ["123", "456"],
+  );
   assert.equal(page.cursor, "next");
 });
 

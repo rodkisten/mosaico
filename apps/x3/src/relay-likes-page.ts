@@ -28,7 +28,10 @@ export function parseLikesPage(raw: unknown) {
     for (const entry of entries) {
       const content = obj(obj(entry).content);
 
-      if (content.cursorType === "Bottom" && typeof content.value === "string") {
+      if (
+        content.cursorType === "Bottom" &&
+        typeof content.value === "string"
+      ) {
         cursor = content.value || undefined;
       }
 
