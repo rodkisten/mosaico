@@ -6,6 +6,11 @@ export function accountTerm(term: string) {
     negative: match[1],
     handle: match[3],
     role,
-    label: role === "from:" ? "Publicado por" : role === "to:" ? "Resposta para" : "Menção a",
+    label:
+      role === "from:"
+        ? "Publicado por"
+        : role === "to:"
+          ? "Resposta para"
+          : "Menção a",
   };
 }

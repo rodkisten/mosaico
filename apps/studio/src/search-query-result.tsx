@@ -48,7 +48,12 @@ export function QueryPreview({
             </span>
           ) : (
             <span key={token.start} className={color}>
-              {account ? (account.negative ? "− " : "") + account.label + " @" + account.handle : token.value}
+              {account
+                ? (account.negative ? "− " : "") +
+                  account.label +
+                  " @" +
+                  account.handle
+                : token.value}
             </span>
           );
         })}

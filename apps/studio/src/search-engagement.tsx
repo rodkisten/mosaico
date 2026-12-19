@@ -53,7 +53,17 @@ export function SearchEngagement({
                 step={1}
                 value={value}
                 className="h-8 w-28 text-right tabular-nums !text-base"
-                onChange={(event) => setter(Math.max(0, Math.min(label === "Respostas" ? max : 100000, Math.trunc(Number(event.target.value) || 0))))}
+                onChange={(event) =>
+                  setter(
+                    Math.max(
+                      0,
+                      Math.min(
+                        label === "Respostas" ? max : 100000,
+                        Math.trunc(Number(event.target.value) || 0),
+                      ),
+                    ),
+                  )
+                }
               />
             </div>
             <Slider
