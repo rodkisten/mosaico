@@ -1,0 +1,32 @@
+name: Smart Lists format once
+on:
+  push:
+    branches: [feat/x3-smart-lists]
+    paths: [.github/workflows/smart-lists-format-once.yml]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - run: pnpm format:check
+      - name: Export formatting patch
+        run: |
+          git diff --binary -- apps/studio packages/x-query tests > format.patch
+          git diff --stat -- apps/studio packages/x-query tests
+          echo 'FORMAT_PATCH_BEGIN'
+          cat format.patch
+          echo 'FORMAT_PATCH_END'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-lists-format-patch
+          path: format.patch
