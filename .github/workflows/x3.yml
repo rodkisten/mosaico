@@ -177,7 +177,7 @@ jobs:
 
           appendFileSync(
             process.env.GITHUB_ENV,
-            `X3_RELEASE_ID=commit-${id}\\n`,
+            `X3_RELEASE_ID=commit-${id}\n`,
           );
           JS
 
