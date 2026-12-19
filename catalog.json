@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "globalVersion": "0.1.105",
+  "globalVersion": "0.1.106",
   "channels": [
     {
       "id": "stable",
@@ -16,6 +16,21 @@
       "sha256": "f5eaeda616f750148764f744d859c3ccc098ccabea0392530283d963e1009139",
       "metadataSha256": "b0d3e90718d13dff108da14dd7a7be791ea615363174b643440ba51c2e0ff50c",
       "bytes": 509045
+    },
+    {
+      "id": "feat-x3-likes-relay-35a072e71ce16e18",
+      "branch": "feat/x3-likes-relay",
+      "name": "X3 · feat/x3-likes-relay",
+      "namespace": "club.migos.x3.feat-x3-likes-relay-35a072e71ce16e18",
+      "stable": false,
+      "version": "0.1.106",
+      "commit": "e68a8d39bc9e7d18b307ff4da06f9f1ef3acb168",
+      "downloadUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/feat-x3-likes-relay-35a072e71ce16e18/x3.channel.user.js",
+      "updateUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/feat-x3-likes-relay-35a072e71ce16e18/x3.channel.meta.js",
+      "publishedAt": "2026-12-19T00:58:12.210Z",
+      "sha256": "9b1a50c3dbab4be694e2c85d9de58a80ee1fd6bc6f650336c320eaad9420a07e",
+      "metadataSha256": "026f1952db2d196fdd739b5b453e57a24f6e9706d1bff47fdeb65e98a2c9f135",
+      "bytes": 520811
     },
     {
       "id": "feat-x3-smart-lists-ea648177443294ae",
