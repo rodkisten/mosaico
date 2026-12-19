@@ -61,7 +61,32 @@ export function ownLikesPath(): string | undefined {
   return match ? `/${match[1]}/likes` : undefined;
 }
 
+export function isPersonalLikesRoute(
+  pathname: string,
+  selectedTab = "",
+): boolean {
+  const path = pathname.replace(/\/$/, "").toLowerCase();
+
+  if (/^\/i\/(?:likes|history\/likes|bookmarks\/likes)$/.test(path)) {
+    return true;
+  }
+
+  return (
+    /^\/i\/(?:history|bookmarks)$/.test(path) &&
+    /^(?:curtidas|likes|liked posts|me gusta)$/i.test(selectedTab.trim())
+  );
+}
+
 export function isOwnLikesTimeline() {
+  const tabs = document.querySelectorAll(
+    '[role="tab"][aria-selected="true"], a[aria-current="page"]',
+  );
+  const selected = [...tabs]
+    .map((tab) => tab.textContent?.trim() ?? "")
+    .find((label) => /^(?:curtidas|likes|liked posts|me gusta)$/i.test(label));
+
+  if (isPersonalLikesRoute(location.pathname, selected)) return true;
+
   const path = ownLikesPath();
 
   return Boolean(

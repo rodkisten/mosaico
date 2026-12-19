@@ -58,6 +58,11 @@ export function RelayLikesPanel({
   }, [scope, enabled]);
 
   const navigate = () => {
+    if (isOwnLikesTimeline()) {
+      setMessage("Você já está na página de curtidas.");
+      return;
+    }
+
     const path = ownLikesPath();
 
     if (!path) {
