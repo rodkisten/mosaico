@@ -1,10 +1,10 @@
 import { useFavoriteTerms } from "./search-favorite-terms";
-import { QueryTokenPill } from "./search-query-token-pill";
+import { renderQueryTokens } from "./search-query-tokens";
 import { parse } from "./search-compiler";
 import { useId, useState } from "react";
-import { hashtagList, hashtags, useHashtags } from "./search-hashtags";
-import { Undo2, Redo2, Hash } from "lucide-react";
-import { ListAvatar } from "./search-list-avatar";
+import { hashtags, useHashtags } from "./search-hashtags";
+import { Undo2, Redo2 } from "lucide-react";
+import { renderQuerySuggestions } from "./search-query-suggestions";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
 
@@ -117,6 +117,19 @@ function shouldShowSuggestions(raw: boolean, suggestions: readonly unknown[]) {
   return !raw && suggestions.length > 0;
 }
 
+function validateDraft(term: string) {
+  const clean = term.trim();
+  try {
+    if (/^-?#/.test(clean) && !/^-?#[\p{L}\p{N}_]+$/u.test(clean))
+      throw new Error("Hashtag inválida: use letras, números ou _.");
+    if (clean.endsWith(":")) throw new Error("Informe o valor do operador.");
+    if (!/^(OR|AND|NOT|\(|\))$/i.test(clean)) parse(clean);
+  } catch (error) {
+    return error instanceof Error ? error.message : "Termo inválido.";
+  }
+  return "";
+}
+
 export function QueryEditor({
   value,
   onChange,
@@ -188,14 +201,9 @@ export function QueryEditor({
       setFieldError("A query mudou. Cancele a edição.");
       return;
     }
-    const clean = term.trim();
-    try {
-      if (/^-?#/.test(clean) && !/^-?#[\p{L}\p{N}_]+$/u.test(clean))
-        throw new Error("Hashtag inválida: use letras, números ou _.");
-      if (clean.endsWith(":")) throw new Error("Informe o valor do operador.");
-      if (!/^(OR|AND|NOT|\(|\))$/i.test(clean)) parse(clean);
-    } catch (error) {
-      setFieldError(error instanceof Error ? error.message : "Termo inválido.");
+    const error = validateDraft(term);
+    if (error) {
+      setFieldError(error);
       return;
     }
     change(
@@ -238,46 +246,16 @@ export function QueryEditor({
           />
         ) : (
           <div className="flex flex-wrap items-center gap-1">
-            {tokens.map((token, index) => (
-              <div key={token.start} className="contents">
-                {index > 0 &&
-                  !/^(AND|OR|NOT|\))$/i.test(token.value) &&
-                  !/^(AND|OR|NOT|\()$/i.test(tokens[index - 1].value) && (
-                    <button
-                      type="button"
-                      className="rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
-                      title="Alternar operador lógico"
-                      onClick={() => {
-                        const previous = tokens[index - 1];
-                        const authors =
-                          /^from:/i.test(previous.value) &&
-                          /^from:/i.test(token.value);
-                        change(
-                          value.slice(0, previous.end) +
-                            (authors ? " AND " : " OR ") +
-                            value.slice(token.start),
-                        );
-                      }}
-                    >
-                      {/^from:/i.test(tokens[index - 1].value) &&
-                      /^from:/i.test(token.value)
-                        ? "OR"
-                        : "AND"}
-                    </button>
-                  )}
-                <QueryTokenPill
-                  key={token.start}
-                  token={token}
-                  lists={lists}
-                  value={value}
-                  change={change}
-                  onEdit={(next) => {
-                    setEdit(next);
-                    setDraft(token.value);
-                  }}
-                />
-              </div>
-            ))}
+            {renderQueryTokens({
+              tokens,
+              lists,
+              value,
+              change,
+              onEdit: (next, term) => {
+                setEdit(next);
+                setDraft(term);
+              },
+            })}
             <input
               aria-label={label}
               value={draft}
@@ -372,53 +350,18 @@ export function QueryEditor({
             {fieldError}
           </p>
         )}
-        {showTerms && (
-          <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
-            {termSuggestions.map((term) => (
-              <button
-                type="button"
-                key={term}
-                className={
-                  "rounded-md border px-2 py-1 font-mono text-xs hover:bg-accent " +
-                  (options[active] === term
-                    ? "bg-accent ring-1 ring-ring"
-                    : "bg-muted")
-                }
-                onClick={() =>
-                  term.endsWith(":") ? setDraft(term) : append(term)
-                }
-              >
-                {/^-?#/.test(term) &&
-                  (hashtagList(term, lists) ? (
-                    <ListAvatar list={hashtagList(term, lists)} />
-                  ) : (
-                    <Hash className="inline size-3" />
-                  ))}{" "}
-                {term}
-              </button>
-            ))}
-          </div>
-        )}
-        {showLists && (
-          <div className="mt-2 grid gap-1 border-t pt-2">
-            {suggestions.map((list) => (
-              <button
-                type="button"
-                key={list.id}
-                className={
-                  "flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted " +
-                  (options[active] === (match?.[1] ?? "") + "list:" + list.id
-                    ? "bg-accent ring-1 ring-ring"
-                    : "")
-                }
-                onClick={() => append((match?.[1] ?? "") + "list:" + list.id)}
-              >
-                <ListAvatar list={list} />
-                {list.name}
-              </button>
-            ))}
-          </div>
-        )}
+        {renderQuerySuggestions({
+          showTerms,
+          showLists,
+          termSuggestions,
+          suggestions,
+          options,
+          active,
+          match,
+          lists,
+          setDraft,
+          append,
+        })}
       </div>
       <button
         type="button"
