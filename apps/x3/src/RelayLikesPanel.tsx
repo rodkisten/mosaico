@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  collectVisibleLikes,
-  isOwnLikesTimeline,
-  ownLikesPath,
-  splitLikes,
-  type RelayLike,
-} from "./relay-likes";
+import type { RelayLike } from "./relay-likes";
+import { fetchLikesPage } from "./list-api";
+import { parseLikesPage } from "./relay-likes-page";
 import {
   clearLikesHistory,
   readLikesHistory,
@@ -20,12 +16,6 @@ type Props = {
   enqueue: (rows: RelayLike[]) => Promise<number>;
 };
 
-function delay(ms: number) {
-  return new Promise<void>((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
-}
-
 export function RelayLikesPanel({
   enabled,
   account,
@@ -35,6 +25,7 @@ export function RelayLikesPanel({
   const scope = JSON.stringify([account, destination]);
 
   const [running, setRunning] = useState(false);
+  const [quantity, setQuantity] = useState("100");
   const [captured, setCaptured] = useState(0);
   const [queued, setQueued] = useState(0);
   const [message, setMessage] = useState("");
@@ -57,27 +48,12 @@ export function RelayLikesPanel({
     return () => stop.current?.abort();
   }, [scope, enabled]);
 
-  const navigate = () => {
-    if (isOwnLikesTimeline()) {
-      setMessage("Você já está na página de curtidas.");
-      return;
-    }
-
-    const path = ownLikesPath();
-
-    if (!path) {
-      setMessage("Não foi possível identificar seu perfil.");
-      return;
-    }
-
-    location.assign(path);
-  };
-
   const start = async () => {
     if (stop.current || !enabled) return;
 
-    if (!isOwnLikesTimeline()) {
-      navigate();
+    const limit = Number(quantity);
+    if (!Number.isSafeInteger(limit) || limit < 1) {
+      setMessage("Informe uma quantidade inteira positiva.");
       return;
     }
 
@@ -103,67 +79,48 @@ export function RelayLikesPanel({
 
           const history = readLikesHistory(scope);
           const seen = new Set(history.ids);
-          const session = new Set<string>();
-
           let total = history.queued;
-          let idle = 0;
+          let cursor = history.cursor;
+          let imported = 0;
+          const cursors = new Set<string>();
 
-          window.scrollTo({
-            top: 0,
-            behavior: "instant",
-          });
+          while (!controller.signal.aborted && imported < limit) {
+            const page = parseLikesPage(
+              await fetchLikesPage(
+                Math.min(20, limit - imported),
+                cursor,
+                controller.signal,
+              ),
+            );
+            controller.signal.throwIfAborted();
 
-          await delay(1500);
+            const pending = page.rows.filter((row) => !seen.has(row.id));
+            const batch = pending.slice(0, limit - imported);
 
-          while (!controller.signal.aborted) {
-            if (!isOwnLikesTimeline()) {
-              throw Error("Timeline alterada.");
-            }
-
-            const visible = collectVisibleLikes();
-
-            const discovered = visible.filter((row) => !session.has(row.id));
-
-            for (const row of discovered) {
-              session.add(row.id);
-            }
-
-            const pending = discovered.filter((row) => !seen.has(row.id));
-
-            for (const batch of splitLikes(pending)) {
-              controller.signal.throwIfAborted();
-
+            if (batch.length) {
               total += await enqueue(batch);
-
-              for (const row of batch) {
-                seen.add(row.id);
-              }
-
-              writeLikesHistory(scope, seen, total, history.startedAt);
-
-              setCaptured(seen.size);
-              setQueued(total);
-              setUpdatedAt(Date.now());
+              for (const row of batch) seen.add(row.id);
+              imported += batch.length;
             }
 
-            setMessage(`${session.size} tweets percorridos nesta sessão.`);
+            const partial = batch.length < pending.length;
+            const next = partial ? cursor : page.cursor;
+            writeLikesHistory(scope, seen, total, history.startedAt, next);
+            setCaptured(seen.size);
+            setQueued(total);
+            setUpdatedAt(Date.now());
+            setMessage(`${imported} de ${limit} curtidas importadas.`);
 
-            idle = discovered.length ? 0 : idle + 1;
-
-            if (idle >= 12) {
-              setMessage(
-                "Nenhum novo tweet encontrado. " +
-                  "Checkpoint salvo. A fila continua ativa.",
-              );
+            if (partial || imported >= limit) break;
+            if (!page.cursor) {
+              setMessage("Fim das curtidas. Fila preservada.");
               break;
             }
-
-            window.scrollBy({
-              top: Math.max(250, window.innerHeight * 0.65),
-              behavior: "instant",
-            });
-
-            await delay(1500);
+            if (page.cursor === cursor || cursors.has(page.cursor)) {
+              throw Error("Cursor repetido. Importação pausada.");
+            }
+            cursors.add(page.cursor);
+            cursor = page.cursor;
           }
         },
       );
@@ -212,7 +169,7 @@ export function RelayLikesPanel({
       <strong>Importar meus likes</strong>
 
       <small className="xthree:opacity-70">
-        Capture seus likes em lotes e envie pela fila persistente do Relay.
+        Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
       <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
@@ -230,6 +187,19 @@ export function RelayLikesPanel({
           <div className="xthree:text-xs">Adicionados à fila</div>
         </div>
       </div>
+
+      <label className="xthree:flex xthree:flex-col xthree:gap-1">
+        Quantidade de novas curtidas
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={quantity}
+          disabled={running}
+          onChange={(event) => setQuantity(event.target.value)}
+          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+        />
+      </label>
 
       {running && (
         <div className="xthree:h-1 xthree:overflow-hidden xthree:rounded-full xthree:bg-current/10">
@@ -253,10 +223,6 @@ export function RelayLikesPanel({
           : captured
             ? "Retomar importação"
             : "Importar meus likes"}
-      </button>
-
-      <button className={button} disabled={running} onClick={navigate}>
-        Abrir meus likes
       </button>
 
       {updatedAt > 0 && captured > 0 && (

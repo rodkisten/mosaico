@@ -6,6 +6,7 @@ export type LikesHistory = {
   queued: number;
   startedAt: number;
   updatedAt: number;
+  cursor?: string;
 };
 
 export function emptyLikesHistory(): LikesHistory {
@@ -37,7 +38,8 @@ export function readLikesHistory(scope: string): LikesHistory {
     ) ||
     !Number.isFinite(value.queued) ||
     !Number.isFinite(value.startedAt) ||
-    !Number.isFinite(value.updatedAt)
+    !Number.isFinite(value.updatedAt) ||
+    (value.cursor !== undefined && typeof value.cursor !== "string")
   ) {
     throw Error("Checkpoint de likes inválido.");
   }
@@ -50,12 +52,14 @@ export function writeLikesHistory(
   ids: Set<string>,
   queued: number,
   startedAt: number,
+  cursor?: string,
 ) {
   const history: LikesHistory = {
     version: 1,
     ids: [...ids],
     queued,
     startedAt,
+    cursor,
     updatedAt: Date.now(),
   };
 
