@@ -1,8 +1,12 @@
-import { matchAcceptance, parseRemoteJobs, remoteTerminal, tweetIdentity, type RemoteJob, type RemoteStatus } from "./relay-remote";
 import {
-  relayCheckPayload,
-  confirmedRelayIndexes,
-} from "./relay-batch";
+  matchAcceptance,
+  parseRemoteJobs,
+  remoteTerminal,
+  tweetIdentity,
+  type RemoteJob,
+  type RemoteStatus,
+} from "./relay-remote";
+import { relayCheckPayload, confirmedRelayIndexes } from "./relay-batch";
 import { RelayHttpError, parseRetryAfter, relayRetryAt } from "./relay-retry";
 import {
   withRelayLock,
@@ -522,7 +526,7 @@ async function reconcileUncertain(
       (row) =>
         !row.sentAt &&
         row.uncertain &&
-      !row.remoteId &&
+        !row.remoteId &&
         row.origin === first.origin &&
         row.channel === first.channel &&
         row.nextAt <= Date.now(),
@@ -545,20 +549,27 @@ async function reconcileUncertain(
 }
 
 async function applyRemoteJobs(account: string, jobs: Map<string, RemoteJob>) {
-  await mutateQueue(account, (items) => items.map((item) => {
-    const job = jobs.get(item.id);
-    if (!job || item.sentAt) return item;
-    return {
-      ...item,
-      remoteId: job.id,
-      remoteStatus: job.status,
-      remoteDestination: job.destination,
-      uncertain: job.status === "uncertain",
-      sentAt: job.status === "sent" ? (job.sentAt ? job.sentAt * 1000 : Date.now()) : undefined,
-      error: job.error,
-      nextAt: Date.now() + 15000,
-    };
-  }));
+  await mutateQueue(account, (items) =>
+    items.map((item) => {
+      const job = jobs.get(item.id);
+      if (!job || item.sentAt) return item;
+      return {
+        ...item,
+        remoteId: job.id,
+        remoteStatus: job.status,
+        remoteDestination: job.destination,
+        uncertain: job.status === "uncertain",
+        sentAt:
+          job.status === "sent"
+            ? job.sentAt
+              ? job.sentAt * 1000
+              : Date.now()
+            : undefined,
+        error: job.error,
+        nextAt: Date.now() + 15000,
+      };
+    }),
+  );
 }
 
 async function drainOne(account: string) {
@@ -567,34 +578,60 @@ async function drainOne(account: string) {
     const config = await load(account);
     if (!config.enabled || account !== accountId()) return;
     const rows = await readQueue(account);
-    const polling = rows.filter((row) => row.remoteId && !row.sentAt &&
-      !remoteTerminal(row.remoteStatus) && row.origin === config.url &&
-      row.nextAt <= Date.now()).slice(0, 50);
+    const polling = rows
+      .filter(
+        (row) =>
+          row.remoteId &&
+          !row.sentAt &&
+          !remoteTerminal(row.remoteStatus) &&
+          row.origin === config.url &&
+          row.nextAt <= Date.now(),
+      )
+      .slice(0, 50);
     if (polling.length) {
       const response = await request(config, "/relay/queue/status", {
         ids: [...new Set(polling.map((row) => row.remoteId))],
       });
-      const jobs = new Map(parseRemoteJobs(response).map((job) => [job.id, job]));
+      const jobs = new Map(
+        parseRemoteJobs(response).map((job) => [job.id, job]),
+      );
       const matched = new Map<string, RemoteJob>();
       for (const row of polling) {
         const job = jobs.get(row.remoteId!);
         if (!job) continue;
-        if (job.destination !== row.remoteDestination ||
-          tweetIdentity(job.url) !== tweetIdentity(row.url)) throw Error("Remote job identity mismatch");
+        if (
+          job.destination !== row.remoteDestination ||
+          tweetIdentity(job.url) !== tweetIdentity(row.url)
+        )
+          throw Error("Remote job identity mismatch");
         matched.set(row.id, job);
       }
       await applyRemoteJobs(account, matched);
     }
     await reconcileUncertain(account, config, rows);
-    const eligible = (await readQueue(account)).filter((row) =>
-      !row.sentAt && !row.uncertain && !row.remoteId &&
-      row.origin === config.url && row.nextAt <= Date.now() && tweetIdentity(row.url));
+    const eligible = (await readQueue(account)).filter(
+      (row) =>
+        !row.sentAt &&
+        !row.uncertain &&
+        !row.remoteId &&
+        row.origin === config.url &&
+        row.nextAt <= Date.now() &&
+        tweetIdentity(row.url),
+    );
     const first = eligible[0];
     if (!first || account !== accountId()) return;
-    const batch = eligible.filter((row) => row.channel === first.channel).slice(0, 50);
+    const batch = eligible
+      .filter((row) => row.channel === first.channel)
+      .slice(0, 50);
     // Default routing must be pinned before replaying an ambiguous submission.
     if (!first.channel.trim()) {
-      await holdRows(account, batch, "Selecione um destino numérico explícito para a fila remota.", false, Date.now() + 60000);
+      await holdRows(
+        account,
+        batch,
+        "Selecione um destino numérico explícito para a fila remota.",
+        false,
+        Date.now() + 60000,
+      );
       return;
     }
     try {
@@ -606,7 +643,13 @@ async function drainOne(account: string) {
       status.set(account, `${batch.length} tweets aceitos pela fila remota`);
     } catch (error) {
       const nextAt = relayRetryAt(error, first.attempts);
-      await holdRows(account, batch, detail({ error: String(error) }, config.token), false, nextAt);
+      await holdRows(
+        account,
+        batch,
+        detail({ error: String(error) }, config.token),
+        false,
+        nextAt,
+      );
       deferRelay(account, nextAt);
     }
   } catch (error) {
@@ -877,7 +920,8 @@ export function RelayPanel() {
               {row.action} ·{" "}
               {row.sentAt
                 ? "Enviado"
-                : row.remoteStatus ?? (row.uncertain ? "Entrega incerta" : "Fila local")}
+                : (row.remoteStatus ??
+                  (row.uncertain ? "Entrega incerta" : "Fila local"))}
             </strong>
             <a href={row.url} target="_blank" rel="noreferrer">
               {row.url}
