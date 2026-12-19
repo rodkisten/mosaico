@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3 · feat/x3-smart-lists
 // @namespace club.migos.x3.feat-x3-smart-lists-ea648177443294ae
-// @version 0.1.102
+// @version 0.1.103
 // @description X3 channel: feat/x3-smart-lists
 // @match https://x.com/*
 // @match https://twitter.com/*
