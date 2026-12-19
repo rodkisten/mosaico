@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "globalVersion": "0.1.109",
+  "globalVersion": "0.1.110",
   "channels": [
     {
       "id": "stable",
@@ -8,14 +8,14 @@
       "name": "X3",
       "namespace": "club.migos.x3",
       "stable": true,
-      "version": "0.1.109",
-      "commit": "4a6421a5ec57a343a396dffa64c202a673e6c04b",
+      "version": "0.1.110",
+      "commit": "126944afe3a3a93951e177690c3b5223a3d358d2",
       "downloadUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.user.js",
       "updateUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.meta.js",
-      "publishedAt": "2026-12-19T01:56:42.962Z",
-      "sha256": "402ba8c0c1cdad13377892b21cd3de911897ffcd1fbf0db768699baa268633a4",
-      "metadataSha256": "0bf9d5faa7fb8de426dd9b70f94478ae48810be87559c11777de702b709b7af2",
-      "bytes": 538704
+      "publishedAt": "2026-12-19T02:09:41.609Z",
+      "sha256": "ea53f801b015f5ae98f03b97d91397cb11f2be597601e7ec1f5e2573142fc2e3",
+      "metadataSha256": "a3dde8da550287ee816f63da11c804fb0575fa4a083eb72faedb439f76cf97ac",
+      "bytes": 538658
     },
     {
       "id": "feat-x3-likes-relay-35a072e71ce16e18",
