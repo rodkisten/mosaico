@@ -200,8 +200,8 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           </select>
         </label>
         <p className="xthree:text-xs xthree:opacity-70">
-          {lists.length} listas disponíveis. O destino será confirmado antes
-          de salvar.
+          {lists.length} listas disponíveis. O destino será confirmado antes de
+          salvar.
         </p>
         <button
           type="button"
