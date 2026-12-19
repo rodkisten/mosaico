@@ -17,7 +17,12 @@ function read<T>(name: string, fallback: T): T {
 export function readFavoriteTerms(): string[] {
   const items = read<unknown>(key, []);
   return Array.isArray(items)
-    ? items.filter((item): item is string => typeof item === "string" && item.length <= 300).slice(0, 500)
+    ? items
+        .filter(
+          (item): item is string =>
+            typeof item === "string" && item.length <= 300,
+        )
+        .slice(0, 500)
     : [];
 }
 
@@ -32,25 +37,46 @@ export async function syncFavoriteTerms() {
   if (!token) return;
   syncing = true;
   try {
-    const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
-    const request = (method: string, term?: string) => fetch("/api/memory/terms", {
-      method, headers, cache: "no-store",
-      ...(term === undefined ? {} : { body: JSON.stringify({ term }) }),
-    });
+    const headers = {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    };
+    const request = (method: string, term?: string) =>
+      fetch("/api/memory/terms", {
+        method,
+        headers,
+        cache: "no-store",
+        ...(term === undefined ? {} : { body: JSON.stringify({ term }) }),
+      });
     if (!localStorage.getItem(key + ".migrated")) {
       const pending = read<Mutation[]>(queueKey, []);
       const existing = new Set(pending.map((item) => item.term));
-      localStorage.setItem(queueKey, JSON.stringify([...readFavoriteTerms().filter((term) => !existing.has(term)).map((term) => ({ term, add: true, id: crypto.randomUUID() })), ...pending]));
+      localStorage.setItem(
+        queueKey,
+        JSON.stringify([
+          ...readFavoriteTerms()
+            .filter((term) => !existing.has(term))
+            .map((term) => ({ term, add: true, id: crypto.randomUUID() })),
+          ...pending,
+        ]),
+      );
       localStorage.setItem(key + ".migrated", "1");
     }
     for (const item of read<Mutation[]>(queueKey, [])) {
       const response = await request(item.add ? "POST" : "DELETE", item.term);
       if (!response.ok) throw new Error("Favorite sync failed");
-      localStorage.setItem(queueKey, JSON.stringify(read<Mutation[]>(queueKey, []).filter((entry) => entry.id !== item.id)));
+      localStorage.setItem(
+        queueKey,
+        JSON.stringify(
+          read<Mutation[]>(queueKey, []).filter(
+            (entry) => entry.id !== item.id,
+          ),
+        ),
+      );
     }
     const response = await request("GET");
     if (!response.ok) throw new Error("Favorite sync failed");
-    const rows = await response.json() as { term: string }[];
+    const rows = (await response.json()) as { term: string }[];
     const merged = new Set(rows.map((row) => row.term));
     for (const item of read<Mutation[]>(queueKey, [])) {
       if (item.add) merged.add(item.term);
@@ -69,7 +95,10 @@ export function toggleFavoriteTerm(term: string) {
   const items = readFavoriteTerms();
   const add = !items.includes(term);
   const pending = read<Mutation[]>(queueKey, []);
-  localStorage.setItem(queueKey, JSON.stringify([...pending, { term, add, id: crypto.randomUUID() }]));
+  localStorage.setItem(
+    queueKey,
+    JSON.stringify([...pending, { term, add, id: crypto.randomUUID() }]),
+  );
   save(add ? [term, ...items] : items.filter((item) => item !== term));
   void syncFavoriteTerms();
 }
@@ -78,7 +107,9 @@ export function useFavoriteTerms() {
   const [items, setItems] = useState<string[]>([]);
   useEffect(() => {
     const refresh = () => setItems(readFavoriteTerms());
-    const reconnect = () => { void syncFavoriteTerms(); };
+    const reconnect = () => {
+      void syncFavoriteTerms();
+    };
     refresh();
     reconnect();
     window.addEventListener(event, refresh);

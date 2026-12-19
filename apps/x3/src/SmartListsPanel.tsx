@@ -1,0 +1,361 @@
+import {
+  approveSmartListRecovery,
+  recoverSmartList,
+} from "./smart-list-recovery";
+import { readSmartListConflict } from "./smart-list-conflict";
+import { useEffect, useState } from "react";
+import { readSmartListHistory } from "./smart-list-history";
+import type { SmartListRun } from "./smart-list-history";
+import { accountId } from "./list-cache";
+import { readSmartLists, updateSmartLists } from "./smart-list-store";
+import type { SmartListSchedule } from "./smart-list-store";
+import type { List } from "./list-cache";
+import { previewSmartList } from "./smart-list-preview";
+
+export function SmartListsPanel({ lists }: { lists: List[] }) {
+  const [sources, setSources] = useState<string[]>([]);
+  const [target, setTarget] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reviewed, setReviewed] = useState<string | null>(null);
+
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+
+  const owner = accountId();
+  const [history, setHistory] = useState<SmartListRun[]>([]);
+  const [rules, setRules] = useState<SmartListSchedule[]>([]);
+  const [interval, setIntervalMinutes] = useState(15);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [allowRemovals, setAllowRemovals] = useState(false);
+
+  useEffect(() => {
+    if (!owner) return;
+    const refresh = () => {
+      try {
+        setRules(readSmartLists(owner));
+        setHistory(readSmartListHistory(owner));
+      } catch (cause) {
+        setError(String(cause));
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 2000);
+    return () => clearInterval(timer);
+  }, [owner]);
+
+  async function saveRule() {
+    if (!owner || owner !== accountId()) return;
+    if (
+      editing &&
+      readSmartListConflict(owner, editing) &&
+      reviewed !== editing
+    ) {
+      setError("Regra bloqueada: revisão remota necessária.");
+      return;
+    }
+    try {
+      setRules(
+        await updateSmartLists(owner, (old) => [
+          ...old.filter((rule) => rule.id !== editing),
+          {
+            id: editing ?? crypto.randomUUID(),
+            targetId: target,
+            sourceIds: sources,
+            intervalMs: interval * 60_000,
+            nextRunAt: Date.now(),
+            enabled: false,
+            allowRemovals,
+          },
+        ]),
+      );
+      if (editing && reviewed === editing) {
+        approveSmartListRecovery(owner, editing);
+      }
+      setReviewed(null);
+      setEditing(null);
+      setAllowRemovals(false);
+      setStatus("Regra salva e pausada.");
+      setError("");
+    } catch (cause) {
+      setError(String(cause));
+    }
+  }
+
+  async function changeRule(id: string, action: "toggle" | "now" | "delete") {
+    if (!owner || owner !== accountId()) return;
+    if (readSmartListConflict(owner, id)) {
+      setError("Regra bloqueada: revisão remota necessária.");
+      return;
+    }
+    try {
+      setRules(
+        await updateSmartLists(owner, (old) =>
+          action === "delete"
+            ? old.filter((rule) => rule.id !== id)
+            : old.map((rule) =>
+                rule.id !== id
+                  ? rule
+                  : {
+                      ...rule,
+                      enabled:
+                        action === "toggle" ? !rule.enabled : rule.enabled,
+                      nextRunAt: Date.now(),
+                    },
+              ),
+        ),
+      );
+      setError("");
+    } catch (cause) {
+      setError(String(cause));
+    }
+  }
+
+  async function reviewConflict(id: string) {
+    if (!owner || busy) return;
+
+    setBusy(true);
+    setError("");
+    setReviewed(null);
+
+    try {
+      const updated = await recoverSmartList(owner, id);
+      const rule = updated.find((item) => item.id === id);
+
+      if (!rule) throw Error("Regra não encontrada");
+
+      setRules(updated);
+      setTarget(rule.targetId);
+      setSources([...rule.sourceIds]);
+      setIntervalMinutes(rule.intervalMs / 60_000);
+      setAllowRemovals(false);
+      setEditing(id);
+      setReviewed(id);
+      setStatus("Versão remota carregada. Revise antes de confirmar.");
+    } catch (cause) {
+      setError(String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function preview() {
+    setBusy(true);
+    setError("");
+    setStatus("");
+    try {
+      const { plan } = await previewSmartList(
+        { targetId: target, sourceIds: sources },
+        AbortSignal.timeout(120_000),
+      );
+      setStatus(
+        plan.complete
+          ? `${plan.desiredCount} membros · +${plan.additions.length} · −${plan.removals.length}`
+          : "Snapshot incompleto. Nenhuma alteração autorizada.",
+      );
+    } catch (cause) {
+      setError(String(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">
+      <summary className="xthree:cursor-pointer xthree:font-semibold">
+        Smart Lists
+      </summary>
+      <fieldset
+        disabled={busy}
+        className="xthree:mt-3 xthree:grid xthree:gap-3"
+      >
+        <label>
+          Lista master
+          <select
+            className="xthree:block xthree:w-full xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            value={target}
+            onChange={(event) => {
+              const id = event.target.value;
+              setTarget(id);
+              setSources((old) => old.filter((source) => source !== id));
+              setStatus("");
+            }}
+          >
+            <option value="">Selecione o destino</option>
+            {lists.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            setSources(
+              lists.filter((list) => list.id !== target).map((list) => list.id),
+            );
+            setStatus("");
+          }}
+        >
+          Selecionar todas as origens
+        </button>
+        <div className="xthree:max-h-56 xthree:overflow-y-auto">
+          {lists
+            .filter((list) => list.id !== target)
+            .map((list) => (
+              <label
+                key={list.id}
+                className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2"
+              >
+                <input
+                  type="checkbox"
+                  checked={sources.includes(list.id)}
+                  onChange={(event) => {
+                    setSources((old) =>
+                      event.target.checked
+                        ? [...old, list.id]
+                        : old.filter((id) => id !== list.id),
+                    );
+                    setStatus("");
+                  }}
+                />
+                {list.name}
+              </label>
+            ))}
+        </div>
+        <button
+          type="button"
+          disabled={!target || !sources.length}
+          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          onClick={() => void preview()}
+        >
+          {busy ? "Consultando…" : "Simular sincronização"}
+        </button>
+        <label className="xthree:grid xthree:gap-1">
+          Intervalo (minutos)
+          <input
+            type="number"
+            min={1}
+            step={1}
+            value={interval}
+            onChange={(event) => setIntervalMinutes(Number(event.target.value))}
+            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+          />
+        </label>
+        <label className="xthree:flex xthree:items-start xthree:gap-2">
+          <input
+            type="checkbox"
+            checked={allowRemovals}
+            onChange={(event) => setAllowRemovals(event.target.checked)}
+          />
+          Autorizar remoção de membros ausentes de todas as origens
+        </label>
+        <button
+          type="button"
+          disabled={
+            !owner ||
+            !target ||
+            !sources.length ||
+            !Number.isInteger(interval) ||
+            interval < 1
+          }
+          onClick={() => void saveRule()}
+          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+        >
+          {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
+        </button>
+      </fieldset>
+      <div className="xthree:mt-3 xthree:grid xthree:gap-2">
+        {rules.map((rule) => (
+          <div
+            key={rule.id}
+            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
+          >
+            <strong>
+              {lists.find((list) => list.id === rule.targetId)?.name ??
+                rule.targetId}
+            </strong>
+            <p>
+              {rule.sourceIds.length} origens · {rule.intervalMs / 60_000} min ·{" "}
+              {owner && readSmartListConflict(owner, rule.id)
+                ? "Bloqueada: revisão remota necessária"
+                : rule.enabled
+                  ? "Ativa"
+                  : "Pausada"}
+            </p>
+            {owner && readSmartListConflict(owner, rule.id) && (
+              <div className="xthree:my-2 xthree:grid xthree:gap-2">
+                <p role="status">
+                  A configuração remota precisa ser revisada. Nenhuma
+                  sincronização será executada.
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void reviewConflict(rule.id)}
+                  className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
+                >
+                  Carregar versão remota
+                </button>
+              </div>
+            )}
+            <div className="xthree:flex xthree:gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditing(rule.id);
+                  setTarget(rule.targetId);
+                  setSources([...rule.sourceIds]);
+                  setIntervalMinutes(rule.intervalMs / 60_000);
+                  setAllowRemovals(rule.allowRemovals);
+                  setStatus("");
+                }}
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                disabled={rule.enabled}
+                onClick={() => void changeRule(rule.id, "delete")}
+              >
+                Excluir regra
+              </button>
+              <button
+                type="button"
+                onClick={() => void changeRule(rule.id, "toggle")}
+              >
+                {rule.enabled ? "Pausar" : "Ativar"}
+              </button>
+              <button
+                type="button"
+                disabled={!rule.enabled}
+                onClick={() => void changeRule(rule.id, "now")}
+              >
+                Marcar para sincronizar
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <details className="xthree:mt-3 xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2">
+        <summary>Histórico de sincronização ({history.length})</summary>
+        {history.slice(0, 20).map((run, index) => (
+          <div
+            key={run.ruleId + ":" + run.at + ":" + index}
+            className="xthree:border-b xthree:border-current/10 xthree:py-2"
+          >
+            <p>
+              {new Date(run.at).toLocaleString()} · {run.status}
+            </p>
+            <p>
+              +{run.added} · −{run.removed}
+            </p>
+            {run.error && <p role="alert">{run.error}</p>}
+          </div>
+        ))}
+      </details>
+      {status && <p role="status">{status}</p>}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  );
+}

@@ -35,7 +35,8 @@ import {
 import tailwind from "./generated.css";
 import { useEffect, useState, useRef } from "react";
 import { ListPanel, FeatureToggle } from "./ListPanel";
-import { hideDiscovery } from "./list-cache";
+import { accountId, hideDiscovery } from "./list-cache";
+import { startSmartListScheduler } from "./smart-list-scheduler";
 import { createRoot } from "react-dom/client";
 import { AppearanceControls, useAppearance } from "./appearance";
 import { reconcileAds, reconcileGrok, reconcileLists } from "./features";
@@ -87,6 +88,29 @@ function App({ initial }: { initial: Settings }) {
   const [discovery, setDiscovery] = bind("discovery");
   const [manager, setManager] = bind("manager");
   const [autoSync, setAutoSync] = bind("auto-sync");
+  useEffect(() => {
+    if (!autoSync) return;
+    let owner: string | undefined;
+    let stop: (() => void) | undefined;
+    const reconcile = () => {
+      const current = accountId() || undefined;
+      if (current === owner) return;
+      stop?.();
+      stop = undefined;
+      owner = current;
+      if (current) {
+        stop = startSmartListScheduler(current, (error) =>
+          debug("smart-lists", "error", "scheduler", String(error)),
+        );
+      }
+    };
+    reconcile();
+    const timer = window.setInterval(reconcile, 5000);
+    return () => {
+      clearInterval(timer);
+      stop?.();
+    };
+  }, [autoSync]);
 
   const [capture, setCapture] = bind("capture");
   const [timeline, setTimeline] = bind("timeline");

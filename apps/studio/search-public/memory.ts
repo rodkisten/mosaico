@@ -123,7 +123,9 @@ function mutation(
     const term = str("term", 300);
     return method === "DELETE"
       ? db.prepare("DELETE FROM search_terms WHERE term=?").bind(term)
-      : db.prepare("INSERT OR IGNORE INTO search_terms(term) VALUES(?)").bind(term);
+      : db
+          .prepare("INSERT OR IGNORE INTO search_terms(term) VALUES(?)")
+          .bind(term);
   }
   if (path === "favorites") {
     return mutateFavorite(db, str, method, body);
@@ -132,6 +134,37 @@ function mutation(
     return saveDraft(db, str, prefs);
   }
   return null;
+}
+
+async function patchDraft(request: Request, db: MemoryDB) {
+  try {
+    const raw = await request.text();
+    if (raw.length > 32768) return reply({ error: "Payload too large" }, 413);
+    const body = JSON.parse(raw);
+    if (
+      !Number.isSafeInteger(body.revision) ||
+      body.revision < 0 ||
+      typeof body.query !== "string" ||
+      body.query.length > 8000
+    )
+      return reply({ error: "Invalid draft" }, 400);
+    const preferences = JSON.stringify(body.preferences ?? {});
+    const sql =
+      body.revision === 0
+        ? "INSERT INTO search_drafts(id,query,preferences) VALUES('default',?,?) ON CONFLICT(id) DO NOTHING RETURNING revision"
+        : "UPDATE search_drafts SET query=?,preferences=?,revision=revision+1,updated_at=unixepoch() WHERE id='default' AND revision=? RETURNING revision";
+    const statement = db.prepare(sql);
+    const result = await (
+      body.revision === 0
+        ? statement.bind(body.query, preferences)
+        : statement.bind(body.query, preferences, body.revision)
+    ).all();
+    return result.results.length
+      ? reply(result.results[0])
+      : reply({ error: "Revision conflict" }, 409);
+  } catch {
+    return reply({ error: "Unable to save draft" }, 400);
+  }
 }
 
 export async function memory(request: Request, db: MemoryDB, token?: string) {
@@ -147,25 +180,12 @@ export async function memory(request: Request, db: MemoryDB, token?: string) {
       "SELECT * FROM search_history ORDER BY last_used_at DESC LIMIT 200",
     favorites:
       "SELECT * FROM search_favorites ORDER BY created_at DESC LIMIT 500",
-    terms: "SELECT term FROM search_terms ORDER BY created_at DESC, term LIMIT 500",
+    terms:
+      "SELECT term FROM search_terms ORDER BY created_at DESC, term LIMIT 500",
     drafts: "SELECT * FROM search_drafts WHERE id = 'default'",
   };
   if (path === "drafts" && method === "PATCH") {
-    try {
-      const raw = await request.text();
-      if (raw.length > 32768) return reply({ error: "Payload too large" }, 413);
-      const body = JSON.parse(raw);
-      if (!Number.isSafeInteger(body.revision) || body.revision < 0 || typeof body.query !== "string" || body.query.length > 8000) return reply({ error: "Invalid draft" }, 400);
-      const preferences = JSON.stringify(body.preferences ?? {});
-      const sql = body.revision === 0
-        ? "INSERT INTO search_drafts(id,query,preferences) VALUES('default',?,?) ON CONFLICT(id) DO NOTHING RETURNING revision"
-        : "UPDATE search_drafts SET query=?,preferences=?,revision=revision+1,updated_at=unixepoch() WHERE id='default' AND revision=? RETURNING revision";
-      const statement = db.prepare(sql);
-      const result = await (body.revision === 0 ? statement.bind(body.query, preferences) : statement.bind(body.query, preferences, body.revision)).all();
-      return result.results.length ? reply(result.results[0]) : reply({ error: "Revision conflict" }, 409);
-    } catch {
-      return reply({ error: "Unable to save draft" }, 400);
-    }
+    return patchDraft(request, db);
   }
   if (method === "GET" && Object.hasOwn(queries, path)) {
     return reply((await db.prepare(queries[path]).all()).results);

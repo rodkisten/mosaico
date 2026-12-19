@@ -6,7 +6,11 @@ const event = "mosaico:hashtags";
 type Entry = { term: string; count: number; last: number };
 
 export function hashtags(query: string): string[] {
-  return [...new Set((query.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((tag) => tag.toLowerCase()))];
+  return [
+    ...new Set(
+      (query.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((tag) => tag.toLowerCase()),
+    ),
+  ];
 }
 
 function read(): Entry[] {
@@ -22,9 +26,18 @@ export function recordHashtags(query: string) {
   try {
     const entries = new Map(read().map((entry) => [entry.term, entry]));
     for (const term of hashtags(query)) {
-      entries.set(term, { term, count: (entries.get(term)?.count ?? 0) + 1, last: Date.now() });
+      entries.set(term, {
+        term,
+        count: (entries.get(term)?.count ?? 0) + 1,
+        last: Date.now(),
+      });
     }
-    localStorage.setItem(key, JSON.stringify([...entries.values()].sort((a, b) => b.last - a.last).slice(0, 1000)));
+    localStorage.setItem(
+      key,
+      JSON.stringify(
+        [...entries.values()].sort((a, b) => b.last - a.last).slice(0, 1000),
+      ),
+    );
     window.dispatchEvent(new Event(event));
   } catch {
     // History is optional.
@@ -33,7 +46,9 @@ export function recordHashtags(query: string) {
 
 export function hashtagList(term: string, lists: List[]) {
   const name = term.replace(/^-?#/, "").toLowerCase();
-  return lists.find((list) => list.name.trim().replace(/^#/, "").toLowerCase() === name);
+  return lists.find(
+    (list) => list.name.trim().replace(/^#/, "").toLowerCase() === name,
+  );
 }
 
 export function useHashtags() {
@@ -45,14 +60,25 @@ export function useHashtags() {
       try {
         const token = localStorage.getItem("mosaico.search.memory.token");
         if (!token) return;
-        const response = await fetch("/api/memory/history", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const response = await fetch("/api/memory/history", {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store",
+        });
         if (!response.ok) return;
-        const rows = await response.json() as { query: string; use_count: number; last_used_at: number }[];
+        const rows = (await response.json()) as {
+          query: string;
+          use_count: number;
+          last_used_at: number;
+        }[];
         const entries = new Map<string, Entry>();
         for (const row of rows) {
           for (const term of hashtags(row.query)) {
             const old = entries.get(term);
-            entries.set(term, { term, count: (old?.count ?? 0) + row.use_count, last: Math.max(old?.last ?? 0, row.last_used_at * 1000) });
+            entries.set(term, {
+              term,
+              count: (old?.count ?? 0) + row.use_count,
+              last: Math.max(old?.last ?? 0, row.last_used_at * 1000),
+            });
           }
         }
         setRemote([...entries.values()]);
@@ -72,7 +98,13 @@ export function useHashtags() {
   const merged = new Map(local.map((entry) => [entry.term, entry]));
   for (const entry of remote) {
     const old = merged.get(entry.term);
-    merged.set(entry.term, { ...entry, count: Math.max(entry.count, old?.count ?? 0), last: Math.max(entry.last, old?.last ?? 0) });
+    merged.set(entry.term, {
+      ...entry,
+      count: Math.max(entry.count, old?.count ?? 0),
+      last: Math.max(entry.last, old?.last ?? 0),
+    });
   }
-  return [...merged.values()].sort((a, b) => b.count - a.count || b.last - a.last);
+  return [...merged.values()].sort(
+    (a, b) => b.count - a.count || b.last - a.last,
+  );
 }
