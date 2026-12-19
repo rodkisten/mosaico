@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.107",
+  "version": "0.1.108",
   "reservations": {
     "commit-3da33648849ca2bae156443d6339005be9fb5e3c1c86f5a22060bc855545dc48": {
       "branch": "main",
@@ -66,6 +66,11 @@
       "branch": "feat/x3-likes-relay-integration",
       "commit": "c1a7e5110cf6808e266f953d7a676d0445cb2e8d",
       "version": "0.1.107"
+    },
+    "commit-f18eeac6410c4fa36610100458cbf2165808d4861d931140c4dc6602655bd3f9": {
+      "branch": "main",
+      "commit": "c9f741237352fe4255ae7dc17a0e6c3d2c9bebee",
+      "version": "0.1.108"
     }
   },
   "channels": {
