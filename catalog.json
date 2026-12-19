@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "globalVersion": "0.1.103",
+  "globalVersion": "0.1.104",
   "channels": [
     {
       "id": "stable",
@@ -23,13 +23,13 @@
       "name": "X3 · feat/x3-smart-lists",
       "namespace": "club.migos.x3.feat-x3-smart-lists-ea648177443294ae",
       "stable": false,
-      "version": "0.1.103",
-      "commit": "f8eefc0727591453c6e897b5743fb59523562cea",
+      "version": "0.1.104",
+      "commit": "85af1cd47e7a7a65f960f9288386eba55b322254",
       "downloadUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/feat-x3-smart-lists-ea648177443294ae/x3.channel.user.js",
       "updateUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/feat-x3-smart-lists-ea648177443294ae/x3.channel.meta.js",
-      "publishedAt": "2026-12-19T00:50:53.534Z",
-      "sha256": "cd6cb92d8478731485a7b3ebdf8fc86f644810a1fcd8aa5bd05a06dcf1b15f3f",
-      "metadataSha256": "712c78476d7512d00a5888da1b6deeb7c8ce506fa43de9857e0d454c87eed459",
+      "publishedAt": "2026-12-19T00:53:36.690Z",
+      "sha256": "37dbcc2a303831ce640a4dd4ee3ebb7cd2a57850e9cc82078e16df3c73afc0b9",
+      "metadataSha256": "67b91ccfadc2719e4f4adc141865566b54dee0823b6f785554c52077bf53d273",
       "bytes": 527243
     }
   ]
