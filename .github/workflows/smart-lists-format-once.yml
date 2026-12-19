@@ -4,15 +4,16 @@ on:
     branches: [feat/x3-smart-lists]
     paths: [.github/workflows/smart-lists-format-once.yml]
 permissions:
-  contents: read
+  contents: write
   packages: read
 jobs:
   format:
+    if: github.ref == 'refs/heads/feat/x3-smart-lists'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
+          persist-credentials: true
       - name: Format workspace
         uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
         with:
@@ -24,12 +25,11 @@ jobs:
             set -euo pipefail
             pnpm format
             pnpm format:check
-            git diff --binary -- apps/studio packages/x-query tests > "$RUNNER_TEMP/format.patch"
-            git diff --stat -- apps/studio packages/x-query tests
-            echo 'FORMAT_PATCH_BEGIN'
-            cat "$RUNNER_TEMP/format.patch"
-            echo 'FORMAT_PATCH_END'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: smart-lists-format-patch
-          path: ${{ runner.temp }}/format.patch
+            git add -- apps/studio packages/x-query tests
+            git diff --cached --stat
+            git config user.name "Rod Costa"
+            git config user.email "rodkisten@users.noreply.github.com"
+            if ! git diff --cached --quiet; then
+              git commit -m "style: apply repository Oxfmt configuration"
+              git push origin HEAD:refs/heads/feat/x3-smart-lists
+            fi
