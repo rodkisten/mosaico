@@ -10,6 +10,7 @@ import {
   Clock,
   Bookmark,
   Settings,
+  Send,
 } from "lucide-react";
 import type { ShellProps } from "./studio-shell";
 
@@ -19,6 +20,7 @@ export const navigation = [
   { id: "profiles", label: "Perfis", icon: Users },
   { id: "recent", label: "Recentes", icon: Clock },
   { id: "collections", label: "Coleções", icon: Bookmark },
+  { id: "relay", label: "Relay", icon: Send },
   { id: "settings", label: "Ajustes", icon: Settings },
 ] as const;
 
