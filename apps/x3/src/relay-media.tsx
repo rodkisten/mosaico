@@ -161,13 +161,25 @@ export function useRelayQueue() {
   const [rows, setRows] = useState<Delivery[]>([]);
   useEffect(() => {
     let alive = true;
+    let refreshing = false;
+    let currentAccount = "";
     const refresh = async () => {
       const account = accountId();
+      if (account !== currentAccount) {
+        currentAccount = account;
+        setRows([]);
+      }
+      if (refreshing) return;
+      refreshing = true;
       try {
         const next = /^\d+$/.test(account) ? await readQueue(account) : [];
-        if (alive && account === accountId()) setRows(next);
+        if (alive && account === accountId() && account === currentAccount) {
+          setRows(next);
+        }
       } catch {
-        if (alive) setRows([]);
+        // Preserve the last successful snapshot on transient storage errors.
+      } finally {
+        refreshing = false;
       }
     };
     void refresh();
