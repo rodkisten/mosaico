@@ -63,6 +63,7 @@ function querySuggestions(
     : suggestNativeTerms(draft, match, [
         ...new Set([...favorites, ...nativeTerms]),
       ]);
+  
   const suggestions = match
     ? lists
         .filter((list) =>
@@ -72,6 +73,7 @@ function querySuggestions(
         )
         .slice(0, 8)
     : [];
+  
   const options = match
     ? suggestions.map((list) => match[1] + "list:" + list.id)
     : termSuggestions;
@@ -96,7 +98,7 @@ function renderHistoryToolbar({
         aria-label="Desfazer"
         disabled={!past.length}
         onClick={undo}
-        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
+        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15"
       >
         <Undo2 className="size-4" />
       </button>
@@ -105,7 +107,7 @@ function renderHistoryToolbar({
         aria-label="Refazer"
         disabled={!future.length}
         onClick={redo}
-        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-30"
+        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15"
       >
         <Redo2 className="size-4" />
       </button>
