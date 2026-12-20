@@ -169,3 +169,28 @@ files in the sidecar state directory. Development never targets production.
   rotate the shared API secret or enable production to work around this.
 - Live identity and membership contract validation, end-to-end copy, removal
   support, scheduling, and production publication remain incomplete.
+
+## Development credential rotation — 2026-12-20
+
+- User authorized rotation of the shared **development** credential.
+  Production was not changed. Existing X3 dev clients must update their token.
+- Orb provisioning script published at
+  `b5d34625d2a73b16515e2b8923b5bc7d1852b8ef`; Runner typecheck and tests
+  passed. VPS typecheck `2c9fb0cf-2ac4-478f-a31a-998b621215e0` passed at
+  the same SHA. Four focused tests passed on the VPS (job
+  `a9d7d9dc-d964-4bd6-9535-4b8f5c97a150`).
+- Preflight `cee19e51-49c4-4190-aee6-0fbd68f1912d` verified both dev
+  bindings and idle sidecar. Initial rotation updated both Workers but the
+  immediate API probe returned 401. The pending secret was retained and the
+  same rotation was resumed (job `99358685-8286-4a40-b532-773f68ae2879`).
+  Authenticated API dev returned HTTP 200; both protected files were installed.
+- Cloudflare confirmed active deployments for `mosaico-dev`
+  (`566e891d-c5ee-4f0e-ab75-b196a11e8851`) and `mosaico-studio-dev`
+  (`7295e168-502f-44f2-bcf1-4a729af52a98`). Studio's authenticated UI
+  was not exercised. No secret value was logged or committed.
+- Sidecar release `d4d28234-14ee-4c6d-8743-fc686c01f0f4` passed. Live
+  health: `mosaicoListDomain: true`, `mosaicoListEnvironment: development`,
+  zero sessions/captures and six registry versions.
+- Canonical secret path: `~/.config/rod/secrets/mosaico-api-dev-token`.
+  The sidecar uses its separately mounted protected copy. Live list contracts
+  and an explicitly scoped end-to-end queue mutation remain unverified.
