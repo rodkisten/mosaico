@@ -118,19 +118,6 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           {items.map((item, index) => (
             <RelayItem key={display(item.id ?? item.media_key ?? item.key) + index} {...{ item, section, stats, onChange }} />
           ))}
-                  {stats && records(stats.jobs).filter((entry) => entry.destination === item.key).map((entry) => (
-                    <span key={display(entry.status)} className="mr-2 text-xs text-zinc-400">{display(entry.status)}: {display(entry.count)}</span>
-                  ))}
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => onChange({ relayTab: "deliveries", relayDestination: display(item.key), relayOffset: 0 })}>Enviados</Button>
-                    <Button variant="outline" onClick={() => onChange({ relayTab: "queue", relayDestination: display(item.key), relayStatus: "", relayOffset: 0 })}>Fila</Button>
-                  </div>
-                </div>
-              )}
-              {typeof item.attempts === "number" && <p className="text-xs">Tentativas: {item.attempts}</p>}
-              {typeof item.send_count === "number" && <p className="text-xs">Envios: {item.send_count}</p>}
-            </article>
-          ))}
           <div className="flex gap-2">
             <Button variant="outline" disabled={offset === 0} onClick={() => onChange({ relayOffset: Math.max(0, offset - 50) })}>Anterior</Button>
             <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}>Próxima</Button>
@@ -195,5 +182,18 @@ function RelayItem({item,section,stats,onChange}: {item: Record<string, unknown>
                     <p key={display(entry.destination)} className="text-sm">
                       {display(entry.media)} mídias · {display(entry.sends)} envios
                     </p>
-          );
+                  ))}
+                  {stats && records(stats.jobs).filter((entry) => entry.destination === item.key).map((entry) => (
+                    <span key={display(entry.status)} className="mr-2 text-xs text-zinc-400">{display(entry.status)}: {display(entry.count)}</span>
+                  ))}
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => onChange({ relayTab: "deliveries", relayDestination: display(item.key), relayOffset: 0 })}>Enviados</Button>
+                    <Button variant="outline" onClick={() => onChange({ relayTab: "queue", relayDestination: display(item.key), relayStatus: "", relayOffset: 0 })}>Fila</Button>
+                  </div>
+                </div>
+              )}
+              {typeof item.attempts === "number" && <p className="text-xs">Tentativas: {item.attempts}</p>}
+              {typeof item.send_count === "number" && <p className="text-xs">Envios: {item.send_count}</p>}
+            </article>
+  );
 }
