@@ -119,16 +119,30 @@ async function readQueue(account: string): Promise<Delivery[]> {
 }
 function mutateQueue(
   account: string,
-  update: (rows: Delivery[]) => Delivery[],
+  update: (rows: Delivery[], delivered: Set<string>) => Delivery[],
 ) {
   const next = (locks.get(account) ?? Promise.resolve())
     .catch(() => {})
     .then(async () => {
       await withRelayLock(account, "queue", async () => {
-        await channelSetValue(
-          queueKey(account),
-          JSON.stringify(update(await readQueue(account))),
+        const rows = await readQueue(account);
+        const delivered = new Set<string>(
+          JSON.parse(await channelGetValue("relay:delivered:" + account, "[]")),
         );
+        const next = update(rows, delivered);
+        const retained = new Set(next.map((row) => row.id));
+        const removed = rows.filter((row) => row.sentAt && !retained.has(row.id));
+        if (removed.length) {
+          const key = "relay:delivered:" + account;
+          const known = new Set<string>(JSON.parse(await channelGetValue(key, "[]")));
+          for (const row of removed) {
+            const tweetId = tweetIdentity(row.url);
+            known.add(row.id);
+            if (tweetId) known.add(relayIdentity(tweetId, row.action, row.origin, row.channel));
+          }
+          await channelSetValue(key, JSON.stringify([...known]));
+        }
+        await channelSetValue(queueKey(account), JSON.stringify(next));
       });
     });
   locks.set(account, next);
@@ -390,11 +404,12 @@ function deliver(event: {
       config.channel,
     );
     let added = false;
-    await mutateQueue(event.account, (rows) => {
+    await mutateQueue(event.account, (rows, delivered) => {
+      if (delivered.has(id)) return rows;
       if (
         rows.some(
           (row) =>
-            row.id === id && (!row.sentAt || Date.now() - row.sentAt < 15000),
+            row.id === id,
         )
       )
         return rows;
@@ -499,7 +514,7 @@ async function enqueueRelayLikes(
 
   let added = 0;
 
-  await mutateQueue(account, (rows) => {
+  await mutateQueue(account, (rows, delivered) => {
     if (account !== accountId() || (guard && !guard())) return rows;
     const known = new Set(
       rows.map((row) => {
@@ -518,7 +533,7 @@ async function enqueueRelayLikes(
 
       const id = relayIdentity(tweet.id, action, config.url, config.channel);
 
-      if (known.has(id)) continue;
+      if (known.has(id) || delivered.has(id)) continue;
 
       known.add(id);
 
