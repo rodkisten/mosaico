@@ -1,0 +1,63 @@
+import { createConnection } from "node:net";
+import { randomUUID } from "node:crypto";
+import { Buffer } from "node:buffer";
+import { z } from "zod";
+import type { DomainRequest } from "./prisma-domain-transport.ts";
+
+const maxFrame = 256 * 1024;
+const reply = z.object({
+  version: z.literal(1),
+  id: z.string(),
+  ok: z.boolean(),
+  result: z.unknown().optional(),
+});
+
+export function createPrismaUnixRequest(
+  path: string,
+  timeoutMs = 35000,
+): DomainRequest {
+  if (!path.startsWith("/") || path.length > 4096)
+    throw new Error("INVALID_SOCKET_PATH");
+
+  return (operation, params) =>
+    new Promise((resolve, reject) => {
+      const id = randomUUID();
+      const frame = JSON.stringify({ version: 1, id, operation, params }) + "\n";
+      if (Buffer.byteLength(frame) > 32 * 1024) {
+        reject(new Error("FRAME_TOO_LARGE"));
+        return;
+      }
+      const socket = createConnection({ path });
+      let response = Buffer.alloc(0);
+      let finished = false;
+      function finish(error?: Error, result?: unknown) {
+        if (finished) return;
+        finished = true;
+        socket.destroy();
+        if (error) reject(error);
+        else resolve(result);
+      }
+      socket.setTimeout(timeoutMs);
+      socket.once("connect", () => socket.write(frame));
+      socket.once("timeout", () => finish(new Error("PRISMA_TIMEOUT")));
+      socket.once("error", () => finish(new Error("PRISMA_UNAVAILABLE")));
+      socket.once("close", () => finish(new Error("PRISMA_DISCONNECTED")));
+      socket.on("data", (chunk: Buffer) => {
+        if (response.length + chunk.length > maxFrame) {
+          finish(new Error("FRAME_TOO_LARGE"));
+          return;
+        }
+        response = Buffer.concat([response, chunk]);
+        const end = response.indexOf(10);
+        if (end < 0) return;
+        try {
+          const value = reply.parse(JSON.parse(response.toString("utf8")));
+          if (end !== response.length - 1 || value.id !== id || !value.ok)
+            throw new Error("PRISMA_PROTOCOL_ERROR");
+          finish(undefined, value.result);
+        } catch {
+          finish(new Error("PRISMA_PROTOCOL_ERROR"));
+        }
+      });
+    });
+}

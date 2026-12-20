@@ -1,4 +1,4 @@
-import type { PrismaListAction } from "./prisma-list-provider";
+import type { PrismaListAction } from "./prisma-list-provider.ts";
 
 export class PrismaRateLimitError extends Error {
   constructor(

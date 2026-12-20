@@ -4,13 +4,13 @@ import {
   PrismaListProvider,
   type PrismaListAction,
   type PrismaListTransport,
-} from "./prisma-list-provider";
+} from "./prisma-list-provider.ts";
 import {
   PrismaQueueClient,
   type QueueClaim,
   parseOperationPayload,
-} from "./prisma-operation-client";
-import { PrismaRateLimitError } from "./prisma-rate-limit";
+} from "./prisma-operation-client.ts";
+import { PrismaRateLimitError } from "./prisma-rate-limit.ts";
 
 class LeaseGuard implements MutationGuard {
   private lost = false;

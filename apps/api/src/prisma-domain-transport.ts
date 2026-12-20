@@ -4,8 +4,8 @@ import {
   type MembershipScope,
   type PrismaListAction,
   type PrismaListTransport,
-} from "./prisma-list-provider";
-import { PrismaRateLimitError } from "./prisma-rate-limit";
+} from "./prisma-list-provider.ts";
+import { PrismaRateLimitError } from "./prisma-rate-limit.ts";
 
 export type DomainRequest = (
   operation: "mosaico.list.identity" | "mosaico.list.inspect" | "mosaico.list.add",
