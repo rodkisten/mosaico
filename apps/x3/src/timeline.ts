@@ -42,6 +42,19 @@ export function timelineUrl(
   return "/search?" + params.toString();
 }
 
+export function timelineDeepLink(
+  id: string,
+  filters: TimelineFilters = DEFAULT_TIMELINE,
+) {
+  const params = new URLSearchParams({
+    query: timelineQuery(id, filters),
+  });
+
+  if (filters.latest) params.set("f", "live");
+
+  return "twitter://search?" + params.toString();
+}
+
 export function normalizeTimeline(value: unknown): TimelineFilters {
   const input =
     value && typeof value === "object"
