@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.164
+// @version 0.1.165
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: At.id,
       branch: At.branch,
-      version: "0.1.164",
+      version: "0.1.165",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function y7({ channel: e }) {
-    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.164" : a?.version, o = r ? au(e.version, r) : !1;
+    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.165" : a?.version, o = r ? au(e.version, r) : !1;
     return /* @__PURE__ */ (0, ta.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, ta.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, ta.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     n(s, "refresh");
     let l = {
       ...At,
-      version: "0.1.164",
+      version: "0.1.165",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === At.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, ta.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -16968,8 +16968,15 @@
   });
 
   // src/RelayChannelCombobox.tsx
-  function iU({ channels: e, value: t, onChange: a }) {
-    let [r, o] = (0, nU.useState)(""), i = [{ id: "", name: "Padr\xE3o do Relay" }, ...e.filter((s) => s.id)];
+  function iU({
+    channels: e,
+    value: t,
+    onChange: a
+  }) {
+    let [r, o] = (0, nU.useState)(""), i = [
+      { id: "", name: "Padr\xE3o do Relay" },
+      ...e.filter((s) => s.id)
+    ];
     for (let s of [t, r.trim()])
       md(s) && !i.some((l) => l.id === s) && i.push({ id: s, name: s });
     return /* @__PURE__ */ (0, qu.jsxs)(
@@ -20403,10 +20410,17 @@
       let _ = !0, q = /* @__PURE__ */ n(() => {
         try {
           let ie = Qi(h);
-          M(ie), I(Math.max(0, Math.ceil((vo(h) - Date.now()) / 1e3))), Promise.all(ie.map(async (oe) => {
-            let ne = await Ze("smart-list:pending:" + oe.targetId, null, h);
-            return [oe.id, ne?.sources === JSON.stringify([...oe.sourceIds].sort()) ? ne : { pending: [], confirmed: [] }];
-          })).then((oe) => {
+          M(ie), I(
+            Math.max(0, Math.ceil((vo(h) - Date.now()) / 1e3))
+          ), Promise.all(
+            ie.map(async (oe) => {
+              let ne = await Ze("smart-list:pending:" + oe.targetId, null, h);
+              return [
+                oe.id,
+                ne?.sources === JSON.stringify([...oe.sourceIds].sort()) ? ne : { pending: [], confirmed: [] }
+              ];
+            })
+          ).then((oe) => {
             _ && z() === h && C(Object.fromEntries(oe));
           }).catch(() => {
           }), T(Um(h));
@@ -22630,7 +22644,7 @@
 
   // src/updates.tsx
   function xV() {
-    let e = typeof GM_info > "u" ? "0.1.164" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.165" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -29971,7 +29985,14 @@ await Promise.resolve(title)`,
         )
       ] }),
       c && /* @__PURE__ */ (0, La.jsxs)("div", { className: "x3-actions", children: [
-        /* @__PURE__ */ (0, La.jsx)("button", { className: "native-action", onClick: () => void S(), children: "Copiar" }),
+        /* @__PURE__ */ (0, La.jsx)(
+          "button",
+          {
+            className: "native-action",
+            onClick: () => void S(),
+            children: "Copiar"
+          }
+        ),
         /* @__PURE__ */ (0, La.jsx)(
           "button",
           {
@@ -44731,7 +44752,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       At.stable ? "Stable" : At.branch,
                       " \xB7 ",
-                      "0.1.164"
+                      "0.1.165"
                     ]
                   }
                 )
@@ -45063,7 +45084,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.164", a.dataset.x3Version = "0.1.164", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.165", a.dataset.x3Version = "0.1.165", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + KG + `
