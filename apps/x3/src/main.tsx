@@ -209,13 +209,15 @@ function App({ initial }: { initial: Settings }) {
         data-testid="x3-launch"
         onClick={() => {
           setHandle("");
-          setTab("settings");
-          dialog.current?.showModal();
+          if ((tab === "lists" && !manager) || (tab === "search" && !search)) {
+            setTab("settings");
+          }
+          if (!dialog.current?.open) dialog.current?.showModal();
         }}
       >
         ⚙
         {update.latest && (
-          <span style={{ color: "#1d9bf0", marginLeft: 4 }}>●</span>
+          <span className="ml-1 text-[#1d9bf0]">●</span>
         )}
       </button>
       <dialog
