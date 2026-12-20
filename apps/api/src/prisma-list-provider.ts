@@ -8,7 +8,12 @@ export interface MembershipScope {
 
 export interface PrismaListTransport {
   accountId(): Promise<string>;
-  ownerId(listId: string, accountId: string): Promise<string>;
+  ownerId(listId: string, accountId: string, userId?: string): Promise<string>;
+  withLease?(lease: {
+    operationId: string;
+    leaseToken: string;
+    accountId: string;
+  }): PrismaListTransport;
   hasMember(scope: MembershipScope): Promise<boolean>;
   // The transport must bind the request to the expected account and owned
   // list, and revalidate that binding at dispatch. The callback is a lease
@@ -74,7 +79,7 @@ export class PrismaListProvider {
   private async dispatch(scope: MembershipScope, desired: boolean) {
     const authorizeDispatch = async () => {
       await this.guard.assertRateLimit(desired ? "add" : "remove");
-      await this.assertOwnership(scope.listId);
+      await this.assertOwnership(scope.listId, scope.userId);
       await this.guard.assertLease();
       await this.guard.assertDispatch?.(scope, desired);
     };
@@ -99,22 +104,29 @@ export class PrismaListProvider {
 
   private async readMembership(scope: MembershipScope): Promise<boolean> {
     await this.guard.assertLease();
-    await this.assertOwnership(scope.listId);
+    await this.assertOwnership(scope.listId, scope.userId);
     await this.guard.assertRateLimit("read");
     await this.guard.assertLease();
     const present = await this.transport.hasMember(scope);
-    await this.assertOwnership(scope.listId);
+    await this.assertOwnership(scope.listId, scope.userId);
     await this.guard.assertLease();
     return present;
   }
 
-  async assertOwnership(listId: string): Promise<void> {
-    if (![listId, this.expectedAccountId].every(validId)) {
+  async assertOwnership(listId: string, userId?: string): Promise<void> {
+    if (
+      ![listId, this.expectedAccountId].every(validId) ||
+      (userId !== undefined && !validId(userId))
+    ) {
       throw new Error("INVALID_ID");
     }
     await this.guard.assertRateLimit("read");
     await this.assertAccount();
-    const owner = await this.transport.ownerId(listId, this.expectedAccountId);
+    const owner = await this.transport.ownerId(
+      listId,
+      this.expectedAccountId,
+      userId,
+    );
     await this.assertAccount();
     if (owner !== this.expectedAccountId) {
       throw new Error("LIST_NOT_OWNED");

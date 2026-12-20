@@ -93,15 +93,25 @@ export class PrismaOperationExecutor {
     const provider = new PrismaListProvider(this.transport, guard, account);
 
     // Verify both lists before claiming; failed readiness consumes no attempt.
-    await provider.assertOwnership(payload.sourceListId);
-    await provider.assertOwnership(payload.targetListId);
+    await provider.assertOwnership(payload.sourceListId, payload.userIds[0]);
+    await provider.assertOwnership(payload.targetListId, payload.userIds[0]);
     const claim = await this.queue.claim(operation.id, account);
     guard.start(claim);
     try {
       if (claim.payload !== operation.payload) {
         throw new Error("PAYLOAD_CHANGED");
       }
-      await this.process(claim, provider, guard, payload);
+      const scoped = this.transport.withLease?.({
+        operationId: claim.id,
+        leaseToken: claim.lease_token,
+        accountId: claim.account_id,
+      });
+      await this.process(
+        claim,
+        scoped ? new PrismaListProvider(scoped, guard, account) : provider,
+        guard,
+        payload,
+      );
       await guard.assertLease();
       await guard.stop();
       await this.queue.result(claim, { status: "complete" });
