@@ -37,6 +37,7 @@ export function ListManager({
   const [users, setUsers] = useState<User[]>([]);
   const [operations, setOperations] = useState<Sync[]>([]);
   const [refreshes, setRefreshes] = useState<Sync[]>([]);
+  const [ownerScope, setOwnerScope] = useState("");
   const active = listSelection === "all" ? "" : listSelection;
   const detailOpen = listSelection !== "";
   const [memberQuery, setMemberQuery] = useState("");
@@ -55,7 +56,6 @@ export function ListManager({
   const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState("Carregando…");
   const [busy, setBusy] = useState(true);
-  const [ownerScope, setOwnerScope] = useState("");
   function selectList(id: string) {
     const selectedList = lists.find((list) => list.id === id);
     if (selectedList?.owner_id && selectedList.owner_id !== ownerScope)
