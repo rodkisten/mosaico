@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { RelayLike } from "./relay-likes";
 import { fetchLikesPage } from "./list-api";
 import { parseLikesPage } from "./relay-likes-page";
+import { importLikes } from "./relay-likes-import";
+import { debug } from "./debug";
+import { accountId } from "./list-cache";
 import {
   clearLikesHistory,
   readLikesHistory,
@@ -25,6 +28,7 @@ export function RelayLikesPanel({
   const scope = JSON.stringify([account, destination]);
 
   const [running, setRunning] = useState(false);
+  const [imported, setImported] = useState(0);
   const [quantity, setQuantity] = useState("100");
   const [captured, setCaptured] = useState(0);
   const [queued, setQueued] = useState(0);
@@ -67,6 +71,7 @@ export function RelayLikesPanel({
 
     stop.current = controller;
     setRunning(true);
+    setImported(0);
     setFailure(false);
     setMessage("Preparando importação…");
 
@@ -79,59 +84,52 @@ export function RelayLikesPanel({
             throw Error("Já existe uma importação em outra aba.");
           }
 
-          const history = readLikesHistory(scope);
-          const seen = new Set(history.ids);
-          let total = history.queued;
-          let cursor = history.cursor;
-          let imported = 0;
-          const cursors = new Set<string>();
-
-          while (!controller.signal.aborted && imported < limit) {
-            const page = parseLikesPage(
-              await fetchLikesPage(
-                Math.min(20, limit - imported),
-                cursor,
-                controller.signal,
-              ),
-            );
-            controller.signal.throwIfAborted();
-
-            const pending = page.rows.filter((row) => !seen.has(row.id));
-            const batch = pending.slice(0, limit - imported);
-
-            if (batch.length) {
-              total += await enqueue(batch);
-              for (const row of batch) seen.add(row.id);
-              imported += batch.length;
-            }
-
-            const partial = batch.length < pending.length;
-            const repeated =
-              page.cursor &&
-              (page.cursor === cursor || cursors.has(page.cursor));
-            const next = partial || repeated ? cursor : page.cursor;
-            writeLikesHistory(scope, seen, total, history.startedAt, next);
-            setCaptured(seen.size);
-            setQueued(total);
-            setUpdatedAt(Date.now());
-            setMessage(`${imported} de ${limit} curtidas importadas.`);
-
-            if (partial || imported >= limit) break;
-            if (!page.cursor) {
-              setMessage("Fim das curtidas. Fila preservada.");
-              break;
-            }
-            if (repeated) {
-              throw Error("Cursor repetido. Importação pausada.");
-            }
-            cursors.add(page.cursor);
-            cursor = page.cursor;
-          }
+          const result = await importLikes({
+            history: readLikesHistory(scope),
+            limit,
+            signal: controller.signal,
+            fetchPage: async (count, cursor) => {
+              if (account !== accountId()) throw Error("Conta alterada");
+              return parseLikesPage(
+                await fetchLikesPage(count, cursor, controller.signal),
+              );
+            },
+            enqueue,
+            checkpoint: (history, count) => {
+              writeLikesHistory(
+                scope,
+                new Set(history.ids),
+                history.queued,
+                history.startedAt,
+                history.cursor,
+              );
+              setCaptured(history.ids.length);
+              setQueued(history.queued);
+              setUpdatedAt(history.updatedAt);
+              setImported(count);
+              setMessage(`${count} de ${limit} curtidas importadas.`);
+            },
+          });
+          const ending =
+            result.reason === "end"
+              ? "Fim das curtidas. Fila preservada."
+              : result.reason === "page-budget"
+                ? "Limite de páginas desta rodada. Retome para continuar."
+                : `${result.imported} curtidas importadas. Fila preservada.`;
+          setMessage(ending);
+          debug(
+            "relay-likes",
+            "ok",
+            "import",
+            result.reason + " · " + result.imported,
+          );
         },
       );
     } catch (error) {
-      setFailure(true);
+      setFailure(!controller.signal.aborted);
       const detail = error instanceof Error ? error.message : String(error);
+      if (!controller.signal.aborted)
+        debug("relay-likes", "error", "import", detail);
       setMessage(detail + " · Checkpoint e fila preservados.");
     } finally {
       if (controller.signal.aborted) {
@@ -210,9 +208,12 @@ export function RelayLikesPanel({
       </label>
 
       {running && (
-        <div className="xthree:h-1 xthree:overflow-hidden xthree:rounded-full xthree:bg-current/10">
-          <div className="xthree:h-full xthree:w-1/2 xthree:animate-pulse xthree:rounded-full xthree:bg-current/50" />
-        </div>
+        <progress
+          aria-label="Progresso da importação"
+          className="xthree:w-full xthree:accent-[#1d9bf0]"
+          max={Number(quantity)}
+          value={imported}
+        />
       )}
 
       <button

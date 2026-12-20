@@ -3,6 +3,7 @@ import {
   parseRemoteJobs,
   remoteTerminal,
   tweetIdentity,
+  validRelayDestination,
   type RemoteJob,
   type RemoteStatus,
 } from "./relay-remote";
@@ -387,7 +388,9 @@ async function enqueueRelayLikes(
       "Destino ou credencial mudou. Salve as configurações antes de importar.",
     );
   }
-  endpoint(config, "/resolve-and-send");
+  if (!validRelayDestination(config.channel))
+    throw Error("Selecione um destino numérico válido antes de importar.");
+  endpoint(config, "/relay/queue");
 
   let added = 0;
 
@@ -634,7 +637,7 @@ async function drainOne(account: string) {
       .filter((row) => row.channel === first.channel)
       .slice(0, 50);
     // Default routing must be pinned before replaying an ambiguous submission.
-    if (!first.channel.trim()) {
+    if (!validRelayDestination(first.channel)) {
       await holdRows(
         account,
         batch,
@@ -834,7 +837,7 @@ export function RelayPanel() {
             value={config.channel}
             onChange={(e) => change("channel", e.target.value)}
           >
-            <option value="">Canal padrão</option>
+            <option value="">Selecione o destino</option>
             {config.channel &&
               !channels.some((c) => c.id === config.channel) && (
                 <option value={config.channel}>{config.channel}</option>
@@ -851,7 +854,7 @@ export function RelayPanel() {
             className={field}
             value={config.channel}
             onChange={(e) => change("channel", e.target.value)}
-            placeholder="Canal padrão"
+            placeholder="ID numérico do canal"
           />
         )}
       </div>
@@ -890,11 +893,22 @@ export function RelayPanel() {
         </div>
       )}
 
+      {!validRelayDestination(config.channel) && (
+        <small role="status">
+          Selecione um canal numérico explícito para importar e entregar
+          curtidas.
+        </small>
+      )}
       <RelayLikesPanel
+        key={JSON.stringify([account, config.url, config.channel])}
         destination={JSON.stringify([config.url, config.channel])}
         account={account}
         enabled={
-          ready && config.enabled && Boolean(config.token.trim()) && !busy
+          ready &&
+          config.enabled &&
+          Boolean(config.token.trim()) &&
+          validRelayDestination(config.channel) &&
+          !busy
         }
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />

@@ -27,6 +27,10 @@ const statuses = new Set([
   "cancelled",
 ]);
 
+export function validRelayDestination(value: string): boolean {
+  return /^-?\d+(?::\d+)?$/.test(value.trim());
+}
+
 export function tweetIdentity(value: string): string | undefined {
   try {
     const url = new URL(value);
@@ -62,7 +66,7 @@ export function parseRemoteJobs(value: unknown): RemoteJob[] {
       typeof job.url !== "string" ||
       !tweetIdentity(job.url) ||
       typeof job.destination !== "string" ||
-      !/^-?\d+(?::\d+)?$/.test(job.destination) ||
+      !validRelayDestination(job.destination) ||
       !statuses.has(job.status) ||
       !Number.isSafeInteger(job.attempts) ||
       job.attempts < 0

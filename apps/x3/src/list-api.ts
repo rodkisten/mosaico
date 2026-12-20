@@ -1,6 +1,7 @@
 import { findListImage } from "./list-image";
 import { emitSocialAction } from "./social-events";
 import { enqueueMutation, deferMutations } from "./mutation-queue";
+import { readXCooldown, deferXCooldown, xRateLimitUntil } from "./x-rate-limit";
 import { profileHandle } from "./profile-resolver";
 import { parseRelayUsers } from "./relay-users";
 import { parseRelayLists } from "./relay-lists";
@@ -17,10 +18,8 @@ type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {};
 type Operation = { id: string; features: Record<string, boolean> };
-let cooldownUntil = 0;
-
 function assertRateLimit() {
-  const remaining = cooldownUntil - Date.now();
+  const remaining = readXCooldown(accountId()) - Date.now();
   if (remaining > 0)
     throw Error(
       "X temporariamente limitado. Aguarde " +
@@ -140,13 +139,14 @@ function validateResponse(data: Obj, name: string) {
     throw Error("X não confirmou " + name);
   return data;
 }
-function request(
+async function request(
   name: string,
   variables: Obj,
   signal: AbortSignal,
   write = false,
   guard?: () => void,
 ) {
+  assertRateLimit();
   return enqueueMutation(
     signal,
     () => requestDirect(name, variables, signal, write, guard),
@@ -294,34 +294,17 @@ async function requestDirect(
     url.pathname,
     "HTTP " + response.status,
   );
-  const remaining = response.headers.get("x-rate-limit-remaining");
-  const reset = response.headers.get("x-rate-limit-reset");
-  if (remaining === "0" && reset && /^\d+$/.test(reset)) {
-    const until = Number(reset) * 1000;
-    if (Number.isSafeInteger(until) && until > Date.now()) {
-      cooldownUntil = Math.max(cooldownUntil, until + 1000);
-      deferMutations(cooldownUntil);
-    }
+  const until = xRateLimitUntil(
+    response.status,
+    response.headers.get("x-rate-limit-remaining"),
+    response.headers.get("x-rate-limit-reset"),
+    response.headers.get("Retry-After"),
+  );
+  if (until > Date.now()) {
+    deferXCooldown(account, until);
+    deferMutations(until);
   }
-  if (response.status === 429) {
-    const retry = response.headers.get("Retry-After");
-    const seconds =
-      retry && /^\d+$/.test(retry)
-        ? Number(retry) * 1000
-        : retry
-          ? Date.parse(retry) - Date.now()
-          : 0;
-
-    const resetAt = reset && /^\d+$/.test(reset) ? Number(reset) * 1000 : 0;
-    cooldownUntil = Math.max(
-      cooldownUntil,
-      Number.isSafeInteger(resetAt) ? resetAt + 1000 : 0,
-      Date.now() + Math.max(300000, Number.isFinite(seconds) ? seconds : 0),
-    );
-
-    deferMutations(cooldownUntil);
-    assertRateLimit();
-  }
+  if (response.status === 429) assertRateLimit();
 
   if (!response.ok) {
     if ([400, 404, 410].includes(response.status)) {
