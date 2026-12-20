@@ -11,7 +11,8 @@ import { readSmartListConflict } from "./smart-list-conflict";
 import { useEffect, useState } from "react";
 import { readSmartListHistory } from "./smart-list-history";
 import type { SmartListRun } from "./smart-list-history";
-import { accountId } from "./list-cache";
+import { readXCooldown } from "./x-rate-limit";
+import { accountId, read } from "./list-cache";
 import { readSmartLists, updateSmartLists } from "./smart-list-store";
 import type { SmartListSchedule } from "./smart-list-store";
 import type { List } from "./list-cache";
@@ -46,6 +47,8 @@ export function SmartListsPanel({
   const [error, setError] = useState("");
 
   const owner = accountId();
+  const [queues, setQueues] = useState<Record<string, { pending: string[]; confirmed: string[] }>>({});
+  const [cooldown, setCooldown] = useState(0);
   const [history, setHistory] = useState<SmartListRun[]>([]);
   const [rules, setRules] = useState<SmartListSchedule[]>([]);
   const [interval, setIntervalMinutes] = useState(15);
@@ -54,9 +57,18 @@ export function SmartListsPanel({
 
   useEffect(() => {
     if (!owner) return;
+    let active = true;
     const refresh = () => {
       try {
-        setRules(readSmartLists(owner));
+        const current = readSmartLists(owner);
+        setRules(current);
+        setCooldown(Math.max(0, Math.ceil((readXCooldown(owner) - Date.now()) / 1000)));
+        void Promise.all(current.map(async (rule) => {
+          const queue = await read<{ sources: string; pending: string[]; confirmed: string[] } | null>("smart-list:pending:" + rule.targetId, null, owner);
+          return [rule.id, queue?.sources === JSON.stringify([...rule.sourceIds].sort()) ? queue : { pending: [], confirmed: [] }] as const;
+        })).then((entries) => {
+          if (active && accountId() === owner) setQueues(Object.fromEntries(entries));
+        }).catch(() => {});
         setHistory(readSmartListHistory(owner));
       } catch (cause) {
         setError(String(cause));
@@ -64,7 +76,7 @@ export function SmartListsPanel({
     };
     refresh();
     const timer = setInterval(refresh, 2000);
-    return () => clearInterval(timer);
+    return () => { active = false; clearInterval(timer); };
   }, [owner]);
 
   async function saveRule() {
@@ -337,6 +349,7 @@ export function SmartListsPanel({
           {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
         </Button>
       </fieldset>
+      {cooldown > 0 && <Alert role="status">X em cooldown · {Math.floor(cooldown / 60)}m {cooldown % 60}s</Alert>}
       <div className="xthree:mt-3 xthree:grid xthree:gap-2">
         {rules.map((rule) => (
           <Card key={rule.id} className="xthree:p-3">
@@ -366,6 +379,12 @@ export function SmartListsPanel({
                 >
                   Carregar versão remota
                 </Button>
+              </div>
+            )}
+            {queues[rule.id] && (
+              <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2 xthree:text-sm">
+                <span>{queues[rule.id]?.pending.length ?? 0} pendentes</span>
+                <span>{queues[rule.id]?.confirmed.length ?? 0} confirmados</span>
               </div>
             )}
             <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
