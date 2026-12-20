@@ -271,6 +271,7 @@ export function SmartListsPanel({
               <label key={list.id} className="flex items-center gap-2 py-2">
                 <Checkbox
                   aria-label={list.name}
+                  disabled={busy}
                   checked={sources.includes(list.id)}
                   onCheckedChange={(checked) => {
                     setSources((old) =>
@@ -312,6 +313,7 @@ export function SmartListsPanel({
         <label className="flex items-center gap-2 py-2">
           <Checkbox
             aria-label="Autorizar remoção de membros ausentes de todas as origens"
+            disabled={busy}
             checked={allowRemovals}
             onCheckedChange={(checked) => setAllowRemovals(checked)}
           />
@@ -334,7 +336,7 @@ export function SmartListsPanel({
       </fieldset>
       <div className="mt-3 grid gap-2">
         {rules.map((rule) => (
-          <div key={rule.id} className="rounded-xl border border-current/15 p-3">
+          <Card key={rule.id} className="xthree:p-3">
             <strong>
               {lists.find((list) => list.id === rule.targetId)?.name ??
                 rule.targetId}
