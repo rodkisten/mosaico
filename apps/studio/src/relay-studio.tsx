@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { relayRequest, type Section } from "./relay-request";
 import { Button } from "@/components/ui/button";
 
-const tabs: { id: Section; label: string }[] = [
+type RelayTab = Exclude<Section, "channel-stats">;
+
+const tabs: { id: RelayTab; label: string }[] = [
   { id: "overview", label: "Visão geral" },
   { id: "queue", label: "Fila" },
   { id: "deliveries", label: "Enviados" },
@@ -25,11 +27,11 @@ function display(value: unknown): string {
 }
 
 export function RelayStudio({ section, offset, status, destination, onChange }: {
-  section: Section;
+  section: RelayTab;
   offset: number;
   status: string;
   destination: string;
-  onChange: (patch: { relayTab?: Section; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
+  onChange: (patch: { relayTab?: RelayTab; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
 }) {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
@@ -131,8 +133,8 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
 function first(item: Record<string, unknown>, keys: string[]) {
   return keys.map((key) => item[key]).find((value) => value != null);
 }
-type Change = (patch: { relayTab?: Section; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
-function RelayFilters({section,status,destination,onChange,channels}: {section: Section; status: string; destination: string; onChange: Change; channels: Record<string, unknown>[]}) {
+type Change = (patch: { relayTab?: RelayTab; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
+function RelayFilters({section,status,destination,onChange,channels}: {section: RelayTab; status: string; destination: string; onChange: Change; channels: Record<string, unknown>[]}) {
   return <>
       {(section === "queue" || section === "deliveries") && (
         <div className="flex flex-wrap gap-2">
@@ -170,7 +172,7 @@ function RelayFilters({section,status,destination,onChange,channels}: {section: 
       )}
   </>;
 }
-function RelayItem({item,section,stats,onChange}: {item: Record<string, unknown>; section: Section; stats: Record<string, unknown> | null; onChange: Change}) {
+function RelayItem({item,section,stats,onChange}: {item: Record<string, unknown>; section: RelayTab; stats: Record<string, unknown> | null; onChange: Change}) {
   return (
             <article
               className="space-y-1 rounded-xl border border-white/10 bg-zinc-900/50 p-4">
