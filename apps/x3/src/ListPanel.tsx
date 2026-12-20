@@ -20,6 +20,12 @@ import {
   type List,
   type Member,
 } from "./list-cache";
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `FeatureToggle` PARA `./FeatureToggle.tsx` 🚨
+// Motivo: Componente genérico de UI não deveria morar dentro de `ListPanel.tsx`
+// (viola `react/no-multi-comp`).
+// ============================================================================
 export function FeatureToggle({
   title,
   description,
@@ -41,6 +47,12 @@ export function FeatureToggle({
     </div>
   );
 }
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `NativeAction` PARA `./NativeAction.tsx` 🚨
+// Motivo: Wrapper simples de `NativeLink` exportado no mesmo arquivo de
+// `ListPanel` (viola `react/no-multi-comp`).
+// ============================================================================
 export function NativeAction({
   href,
   children,
@@ -54,6 +66,17 @@ export function NativeAction({
     </NativeLink>
   );
 }
+
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `ListPanel` 🚨
+// Motivo: Componente com ~450+ linhas acumulando:
+//   1. Persistência de destino padrão (`useListTarget`)
+//   2. Catálogo + sync manual + autoSync + DOM observation (`useListSync`)
+//   3. Seleção persistida por conta/lista (`useMemberSelection`)
+//   4. Cópia em lote com progresso/cancelamento (`useListCopy`)
+//   5. Tela de detalhe da lista (`<ListDetailView />`)
+//   6. Tela de catálogo de listas (`<ListCatalogView />`)
+// ============================================================================
 export function ListPanel({
   capture,
   timeline,
@@ -85,6 +108,12 @@ export function ListPanel({
   const [target, setTarget] = useState("");
   const [targetAccount, setTargetAccount] = useState("");
   const owner = accountId();
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useDefaultListTarget` PARA `./use-default-list-target.ts` 🚨
+  // Motivo: Carrega e salva `default-list-target` e `confirmed-owned-lists`
+  // isoladamente por conta.
+  // ==========================================================================
   useEffect(() => {
     let active = true;
     setTarget("");
@@ -110,6 +139,7 @@ export function ListPanel({
       active = false;
     };
   }, [owner]);
+
   function chooseTarget(id: string) {
     if (!owner || targetAccount !== owner || owner !== accountId()) return;
     setTarget(id);
@@ -117,6 +147,11 @@ export function ListPanel({
       setError(String(cause)),
     );
   }
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `refreshCatalog` E `refresh` PARA `./list-sync.ts` 🚨
+  // Motivo: Lógica de API + cache + lock não precisa estar acoplada ao render.
+  // ==========================================================================
   async function refreshCatalog(account: string, signal: AbortSignal) {
     const own = await ownedLists(signal);
     if (account !== accountId()) throw Error("Conta alterada");
@@ -133,8 +168,10 @@ export function ListPanel({
     await save("lists", merged, account);
     setLists(merged);
   }
+
   const [chosen, setChosen] = useState<string[]>([]);
   const [draftScope, setDraftScope] = useState("");
+
   async function refresh(id?: string) {
     if (lock.current) return;
     lock.current = true;
@@ -170,6 +207,12 @@ export function ListPanel({
       setBusy(false);
     }
   }
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `copy` + ESTADOS DE PROGRESSO PARA `useListCopy` 🚨
+  // Motivo: Gerencia `copying`, `copyStatus`, `reviewCopy`, `copyProgress`,
+  // `cancelCopy` e checkpoint de seleção — é um fluxo inteiro independente.
+  // ==========================================================================
   async function copy() {
     if (
       lock.current ||
@@ -270,6 +313,7 @@ export function ListPanel({
       setCopying(false);
     }
   }
+
   const { listId: selected } = useShellRoute();
   const setSelected = (listId: string) =>
     navigateShell({ tab: "lists", listId });
@@ -277,6 +321,12 @@ export function ListPanel({
   const draftAccount = accountId();
   const draftKey = "member-selection:" + selected;
   const scope = draftAccount + ":" + draftKey;
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useMemberSelection` PARA `./use-member-selection.ts` 🚨
+  // Motivo: Dois `useEffect` dedicados apenas a hidratar e persistir `chosen`
+  // por `scope` (conta + lista).
+  // ==========================================================================
   useEffect(() => {
     let active = true;
     setDraftScope("");
@@ -296,6 +346,7 @@ export function ListPanel({
       active = false;
     };
   }, [scope, draftAccount, draftKey, selected]);
+
   useEffect(() => {
     if (
       copying ||
@@ -308,6 +359,11 @@ export function ListPanel({
       setError(String(error)),
     );
   }, [chosen, copying, draftScope, scope, draftAccount, draftKey, selected]);
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useListAutoSync` PARA `./use-list-auto-sync.ts` 🚨
+  // Motivo: Polling a cada 15s acoplado ao `ListPanel` + `AbortController`.
+  // ==========================================================================
   useEffect(() => {
     if (!capture || !autoSync) return;
     let active = true;
@@ -369,6 +425,12 @@ export function ListPanel({
       clearInterval(timer);
     };
   }, [capture, autoSync]);
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useListDomObserver` PARA `./use-list-dom-observer.ts` 🚨
+  // Motivo: Polling a cada 1.5s para ler DOM (`discover`/`visibleMembers`) e
+  // mesclar com cache local.
+  // ==========================================================================
   useEffect(() => {
     let active = true;
     let busy = false;
@@ -459,10 +521,16 @@ export function ListPanel({
   const copyReviewKey = JSON.stringify([scope, target, chosen]);
   const reviewingCopy = reviewCopy === copyReviewKey;
   const targetName = ownLists.find((l) => l.id === target)?.name;
+
   return (
     <div className="x3-panel">
       {current ? (
         <>
+          {/* =================================================================
+              🚨 AGENT: EXTRAIR `<ListDetailView />` PARA `./ListDetailView.tsx` 🚨
+              Motivo: Toda a tela de detalhe da lista, filtro de membros,
+              `<CopyProgressCard />` e `<CopyReviewBar />` estão inline aqui.
+              ================================================================= */}
           <button
             className="self-start rounded-full px-3 py-2"
             disabled={busy}
@@ -659,6 +727,11 @@ export function ListPanel({
         </>
       ) : (
         <>
+          {/* =================================================================
+              🚨 AGENT: EXTRAIR `<ListCatalogView />` PARA `./ListCatalogView.tsx` 🚨
+              Motivo: Toda a tela de catálogo (header, seletor de destino padrão,
+              busca e skeletons) está inline no mesmo ternário.
+              ================================================================= */}
           <h3 className="text-xl font-bold tracking-tight">
             Minhas listas <small>{ownLists.length} listas próprias</small>
           </h3>
