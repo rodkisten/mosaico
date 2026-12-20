@@ -37,6 +37,7 @@ export function RelayLikesPanel({
 }: Props) {
   const scope = JSON.stringify([account, destination]);
   const lockName = storageKey(`relay:likes-import:${account}`);
+  const roundKey = storageKey("relay:likes-round:" + scope);
 
   const [running, setRunning] = useState(false);
   const [imported, setImported] = useState(0);
@@ -57,8 +58,15 @@ export function RelayLikesPanel({
       setCaptured(history.ids.length);
       setQueued(history.queued);
       setUpdatedAt(history.updatedAt);
-      setImported(0);
-      setActiveLimit(0);
+      const round = JSON.parse(localStorage.getItem(roundKey) ?? "null");
+      const validRound =
+        Number.isSafeInteger(round?.limit) &&
+        round.limit > 0 &&
+        Number.isSafeInteger(round?.count) &&
+        round.count >= 0 &&
+        round.count <= round.limit;
+      setImported(validRound ? round.count : 0);
+      setActiveLimit(validRound ? round.limit : 0);
       setFailure(false);
       setMessage("");
     } catch (error) {
@@ -69,7 +77,7 @@ export function RelayLikesPanel({
     return () => {
       stop.current?.abort();
     };
-  }, [scope, enabled]);
+  }, [scope, enabled, roundKey]);
 
   const start = async () => {
     if (stop.current || !enabled) return;
@@ -105,6 +113,7 @@ export function RelayLikesPanel({
             throw Error("Já existe uma importação em outra aba.");
           }
 
+          localStorage.setItem(roundKey, JSON.stringify({ limit, count: 0 }));
           const result = await importLikes({
             history: readLikesHistory(scope),
             limit,
@@ -127,6 +136,7 @@ export function RelayLikesPanel({
                 history.cursor,
               );
 
+              localStorage.setItem(roundKey, JSON.stringify({ limit, count }));
               if (controller.signal.aborted) return;
 
               setCaptured(history.ids.length);
@@ -196,6 +206,7 @@ export function RelayLikesPanel({
           }
 
           clearLikesHistory(scope);
+          localStorage.removeItem(roundKey);
 
           setCaptured(0);
           setQueued(0);
