@@ -1,3 +1,4 @@
+import { RelayChannelCombobox } from "./RelayChannelCombobox";
 import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -13,6 +14,7 @@ import {
   remoteTerminal,
   tweetIdentity,
   validRelayDestination,
+  validRelayPreference,
   type RemoteJob,
   type RemoteStatus,
 } from "./relay-remote";
@@ -424,7 +426,7 @@ async function enqueueRelayLikes(
       "Destino ou credencial mudou. Salve as configurações antes de importar.",
     );
   }
-  if (!validRelayDestination(config.channel))
+  if (!validRelayPreference(config.channel))
     throw Error("Selecione um destino numérico válido antes de importar.");
   endpoint(config, "/relay/queue");
 
@@ -668,11 +670,11 @@ async function drainOne(account: string) {
       .filter((row) => row.channel === first.channel)
       .slice(0, 50);
     // Default routing must be pinned before replaying an ambiguous submission.
-    if (!validRelayDestination(first.channel)) {
+    if (!validRelayPreference(first.channel)) {
       await holdRows(
         account,
         batch,
-        "Selecione um destino numérico explícito para a fila remota.",
+        "Destino inválido. Informe um ID numérico ou use o padrão.",
         false,
         Date.now() + 60000,
       );
@@ -680,7 +682,7 @@ async function drainOne(account: string) {
     }
     try {
       const response = await request(config, "/relay/queue", {
-        destination: first.channel.trim(),
+        destination: first.channel.trim() || undefined,
         items: batch.map((row) => ({ url: row.url, action: row.action })),
       });
       await applyRemoteJobs(account, config, matchAcceptance(batch, response));
@@ -694,7 +696,7 @@ async function drainOne(account: string) {
         account,
         batch,
         detail({ error: String(error) }, config.token),
-        false,
+        !first.channel.trim() && !(error instanceof RelayHttpError),
         nextAt,
       );
       deferRelay(account, nextAt);
@@ -889,33 +891,11 @@ export function RelayPanel() {
           {busy ? "Aguarde…" : "Verificar conexão"}
         </Button>
         <small>Canal de destino</small>
-        {channels.length ? (
-          <select
-            aria-label="Canal de destino"
-            className={field}
-            value={config.channel}
-            onChange={(e) => change("channel", e.target.value)}
-          >
-            <option value="">Selecione o destino</option>
-            {config.channel &&
-              !channels.some((c) => c.id === config.channel) && (
-                <option value={config.channel}>{config.channel}</option>
-              )}
-            {channels.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <Input
-            aria-label="Canal de destino"
-            className={field}
-            value={config.channel}
-            onChange={(e) => change("channel", e.target.value)}
-            placeholder="ID numérico do canal"
-          />
-        )}
+        <RelayChannelCombobox
+          channels={channels}
+          value={config.channel}
+          onChange={(value) => change("channel", value)}
+        />
       </Card>
       <h3>Gatilhos de envio</h3>
       <FeatureToggle
@@ -945,10 +925,9 @@ export function RelayPanel() {
       </Button>
       {message && <Alert role="status">{message}</Alert>}
 
-      {!validRelayDestination(config.channel) && (
+      {!validRelayPreference(config.channel) && (
         <small role="status">
-          Selecione um canal numérico explícito para importar e entregar
-          curtidas.
+          Informe um ID numérico válido ou deixe vazio para usar o padrão.
         </small>
       )}
       <RelayLikesPanel
@@ -959,7 +938,7 @@ export function RelayPanel() {
           ready &&
           config.enabled &&
           Boolean(config.token.trim()) &&
-          validRelayDestination(config.channel) &&
+          validRelayPreference(config.channel) &&
           !busy
         }
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
@@ -1036,7 +1015,7 @@ export function RelayPanel() {
               </a>
               <small>
                 {row.attempts} tentativas ·{" "}
-                {row.channel || "Sem destino definido"}
+                {row.remoteDestination || row.channel || "Padrão do Relay"}
               </small>
               {row.error && <p role="status">{row.error}</p>}
               {state === "blocked" && (
