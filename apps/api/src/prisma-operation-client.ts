@@ -30,14 +30,12 @@ const memberSchema = z.object({
   status: z.enum(["pending", "complete", "failed"]),
 });
 
-const claimSchema = operationSchema
-  .omit({ cooldown_until: true })
-  .extend({
-    account_id: id,
-    provider: z.literal("prisma"),
-    lease_token: z.uuid(),
-    lease_until: z.number().int(),
-  });
+const claimSchema = operationSchema.omit({ cooldown_until: true }).extend({
+  account_id: id,
+  provider: z.literal("prisma"),
+  lease_token: z.uuid(),
+  lease_until: z.number().int(),
+});
 
 export type QueueOperation = z.infer<typeof operationSchema>;
 export type OperationPayload = z.infer<typeof payloadSchema>;
@@ -118,21 +116,23 @@ export class PrismaQueueClient {
   }
 
   async heartbeat(claim: QueueClaim): Promise<number> {
-    const result = z.object({ leaseUntil: z.number().int() }).parse(
-      await this.json(
-        "/operations/" + claim.id + "/heartbeat",
-        "POST",
-        undefined,
-        claim.lease_token,
-      ),
-    );
+    const result = z
+      .object({ leaseUntil: z.number().int() })
+      .parse(
+        await this.json(
+          "/operations/" + claim.id + "/heartbeat",
+          "POST",
+          undefined,
+          claim.lease_token,
+        ),
+      );
     return result.leaseUntil;
   }
 
   async members(claim: QueueClaim) {
-    return z.array(memberSchema).parse(
-      await this.json("/operations/" + claim.id + "/members", "GET"),
-    );
+    return z
+      .array(memberSchema)
+      .parse(await this.json("/operations/" + claim.id + "/members", "GET"));
   }
 
   async authorizeMember(claim: QueueClaim, listId: string, userId: string) {

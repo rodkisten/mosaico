@@ -35,9 +35,28 @@
   `3cee8522-deb0-47f6-8571-70830e71e3b9` returned null. The documented
   query IDs remain historical evidence, not live authorization.
 
+## Studio and Prisma consumer
+
+- Studio URL-backed list selection, navigable query chips and queue progress:
+  `b91278aa38babc6ab6220927fdca949b9afeec79`.
+- Queue consumer with lease, checkpoint and retry reconciliation:
+  `6140aa693187c9d6b45541c7fbead25d593982da`.
+- Dispatch-time API authorization and failed-operation resume:
+  `1deb7a40fef03f60442e4318cc2a0a44202a6499`.
+- VPS API tests at `1a08301d67746f4282c6a06739461cb68a408f95`:
+  45 tests passed, both migration suites passed (job
+  `ca2f880a-9cb8-4425-b0b9-1dffb7566c27`).
+- Verify job `c577e79a-08c0-4e54-9f70-1593890476a8` reached Oxfmt
+  with zero lint errors, but failed formatting. This commit normalizes
+  the specific Prisma queue client with Oxfmt on the VPS.
+- Latest successful production deploy is not confirmed. Prisma must
+  remain disabled until authenticated transport and live contracts
+  are verified. No live X mutation has been run.
+
 ## Next action
 
-Complete Studio URL navigation and queue diagnostics. Implement a restricted
-authenticated Prisma domain operation with a dispatch-time fence before
-enabling the Prisma consumer. Validate all gates on the VPS and confirm
-production deployment.
+Validate the restricted Orb domain branch, connect its private socket to
+a dedicated server-side consumer with scoped authorization, and validate
+live contracts and account/ownership before activation. Wire the Studio
+resume control and authoritative active-account filtering. Rerun the full
+VPS gates and confirm production deployment.
