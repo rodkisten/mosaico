@@ -3,6 +3,10 @@ import { debug } from "./debug.ts";
 export function nativePath(value: string, origin: string): string {
   const url = new URL(value, origin);
 
+  if (url.protocol === "twitter:" && !url.username && !url.password) {
+    return url.href;
+  }
+
   if (
     url.origin !== origin ||
     url.username ||
