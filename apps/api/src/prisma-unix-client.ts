@@ -22,7 +22,8 @@ export function createPrismaUnixRequest(
   return (operation, params) =>
     new Promise((resolve, reject) => {
       const id = randomUUID();
-      const frame = JSON.stringify({ version: 1, id, operation, params }) + "\n";
+      const frame =
+        JSON.stringify({ version: 1, id, operation, params }) + "\n";
       if (Buffer.byteLength(frame) > 32 * 1024) {
         reject(new Error("FRAME_TOO_LARGE"));
         return;

@@ -8,7 +8,8 @@ import { createPrismaUnixRequest } from "../src/prisma-unix-client";
 let server: Server | undefined;
 let directory: string | undefined;
 afterEach(async () => {
-  if (server) await new Promise<void>((resolve) => server?.close(() => resolve()));
+  if (server)
+    await new Promise<void>((resolve) => server?.close(() => resolve()));
   if (directory) await rm(directory, { recursive: true, force: true });
   server = undefined;
   directory = undefined;

@@ -53,10 +53,40 @@
   remain disabled until authenticated transport and live contracts
   are verified. No live X mutation has been run.
 
-## Next action
+## Current checkpoint — private domain and VPS consumer
 
-Validate the restricted Orb domain branch, connect its private socket to
-a dedicated server-side consumer with scoped authorization, and validate
-live contracts and account/ownership before activation. Wire the Studio
-resume control and authoritative active-account filtering. Rerun the full
-VPS gates and confirm production deployment.
+- Studio resume action connected: `30aa939f58791d91c7a53f76ff92529cfc121a09`.
+- Mosaico private domain adapter: `fca94ef7c7e8dc1f9e937d215589f39e8711c21c`.
+- Mosaico one-shot Unix consumer: `729a34fbf1ac7613f5c85043b12105356b95cde7`.
+- VPS typecheck **passed** at `729a34fb` (job
+  `7f84a2a8-8905-4bbf-bc73-5830eedb7b4e`).
+- VPS API tests **50 passed**, 9 files, both migration regression suites passed
+  at the same SHA (job `840ffe5d-2c50-4603-84ee-a9193997f178`).
+- Orb branch `feat/prisma-mosaico-list-domain`, published
+  `1392540c8d57af95e27bab4147db4b325c8b2210`. Format, typecheck and test
+  runner gates passed (typecheck `d8c16e62-9e7e-405f-9f3a-15b7e07a6d18`,
+  tests `d69c13bf-1d23-463a-a35b-80fc0cc6aa21`); six focused local tests
+  also passed. Not merged or activated on production.
+- Private socket only; public HTTP bridge deliberately rejects the domain.
+  Node consumer is explicit one-shot, disabled without a configured session and
+  server-side token file. Do not schedule it until live validation.
+- Global VPS verify `c9173ca9-07c5-438d-9d94-f434736179ff` failed Oxfmt
+  across 67 files including concurrent work. Five integration-specific files were normalized with repository Oxfmt on
+  the VPS in this commit; sync-panel was concurrently modified and preserved.
+- X3 workflow `50629894196` succeeded at `30aa939`; Mosaico main workflow
+  `50629894206` failed Validate workspace. Workflows at `729a34fb` were
+  superseded/cancelled for main/X3; production deployment is not confirmed.
+
+## Remaining rollout gates
+
+1. Recover or re-observe the live list operation contracts in the current
+   Prisma registry; the historical capture is no longer available in it.
+   No guessed IDs or real test mutations have been used.
+2. Verify separate secret provisioning and the session socket ACL on the
+   actual VPS; merge/deploy the reviewed Orb branch and validate read-only
+   identity/ownership with the live session before authorizing a copy.
+3. Run an explicitly scoped end-to-end queue operation, verify rate limits,
+   confirmation and restart/fallback behavior. Only then enable scheduling.
+4. Source/destination Studio filtering still lacks authoritative active X
+   account identity; API and X3 enforce ownership at execution, not merely UI.
+5. Re-run global quality gates and confirm the production workflow.

@@ -52,7 +52,11 @@ async function main() {
   );
   // Durable queue claims and dispatch fences reject persisted cooldowns.
   // Transport rate-limit errors are persisted through result after a claim.
-  const executor = new PrismaOperationExecutor(queue, transport, async () => {});
+  const executor = new PrismaOperationExecutor(
+    queue,
+    transport,
+    async () => {},
+  );
   const result = await executor.runNext();
   console.log(JSON.stringify(result));
 }

@@ -159,7 +159,11 @@ export function ListManager({
         <summary className="cursor-pointer text-sm font-medium">
           Sincronização
         </summary>
-        <SyncPanel refreshes={refreshes} operations={operations} onResume={load} />
+        <SyncPanel
+          refreshes={refreshes}
+          operations={operations}
+          onResume={load}
+        />
       </details>
       <p role="status" className="text-sm text-zinc-400">
         {status}

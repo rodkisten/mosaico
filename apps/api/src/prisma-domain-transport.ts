@@ -8,7 +8,10 @@ import {
 import { PrismaRateLimitError } from "./prisma-rate-limit.ts";
 
 export type DomainRequest = (
-  operation: "mosaico.list.identity" | "mosaico.list.inspect" | "mosaico.list.add",
+  operation:
+    | "mosaico.list.identity"
+    | "mosaico.list.inspect"
+    | "mosaico.list.add",
   params: Record<string, string>,
 ) => Promise<unknown>;
 
