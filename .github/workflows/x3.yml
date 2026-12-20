@@ -42,6 +42,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+          cache: "pnpm"
 
       - name: Install workspace
         uses: rodkisten/github/execute@main
@@ -50,7 +51,32 @@ jobs:
           package-manager: pnpm
           install: auto
           script: ":"
-          
+
+      - name: Get Playwright version
+        id: playwright-version
+        working-directory: apps/x3
+        run: |
+          echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install Chromium browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: apps/x3
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Chromium system deps (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: apps/x3
+        run: pnpm exec playwright install-deps chromium
+
       - name: Typecheck
         run: pnpm --filter @mosaico/x3 typecheck
 
@@ -62,29 +88,26 @@ jobs:
           node apps/x3/extension/index.mjs --describe
           node apps/x3/extension/index.mjs info main --json
 
-      - name: Stable preview
-        env:
-          X3_RELEASE_BRANCH: main
-          X3_LOCAL_PREVIEW: "1"
-        run: pnpm --filter @mosaico/x3 build
-
-      - name: Experimental preview
-        env:
-          X3_RELEASE_BRANCH: feat/x3-ci
-          X3_LOCAL_PREVIEW: "1"
-        run: pnpm --filter @mosaico/x3 build
-
-      - name: Install browser
-        working-directory: apps/x3
-        run: pnpm exec playwright install --with-deps chromium
-
-     # - name: Multichannel regression
-     #   working-directory: apps/x3
-      #  env:
-      #    X3_TEST_BRANCH: feat/x3-ci
-      #  run: |
-       #   node e2e/channels.mjs
-       #   node e2e/channel-recovery.mjs
+      # Reative junto com o "Multichannel regression" abaixo
+      # - name: Stable preview
+      #   env:
+      #     X3_RELEASE_BRANCH: main
+      #     X3_LOCAL_PREVIEW: "1"
+      #   run: pnpm --filter @mosaico/x3 build
+      #
+      # - name: Experimental preview
+      #   env:
+      #     X3_RELEASE_BRANCH: feat/x3-ci
+      #     X3_LOCAL_PREVIEW: "1"
+      #   run: pnpm --filter @mosaico/x3 build
+      #
+      # - name: Multichannel regression
+      #   working-directory: apps/x3
+      #   env:
+      #     X3_TEST_BRANCH: feat/x3-ci
+      #   run: |
+      #     node e2e/channels.mjs
+      #     node e2e/channel-recovery.mjs
 
       - name: Candidate preview
         env:
@@ -172,6 +195,7 @@ jobs:
           [[ "$id" =~ ^[a-f0-9]{64}$ ]]
 
           printf 'X3_RELEASE_ID=commit-%s\n' "$id" >> "$GITHUB_ENV"
+
       - name: Reserve global version
         if: steps.eligibility.outputs.publish == 'true'
         env:
@@ -182,9 +206,7 @@ jobs:
           X3_RELEASE_FLOOR="$(node apps/x3/release/floor.mjs)"
           export X3_RELEASE_FLOOR
 
-          VERSION="$(
-            node apps/x3/release/reserve.mjs
-          )"
+          VERSION="$(node apps/x3/release/reserve.mjs)"
 
           echo "X3_RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "Reserved version: $VERSION"
