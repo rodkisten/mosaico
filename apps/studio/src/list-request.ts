@@ -17,8 +17,11 @@ function validMembers(value: unknown): value is string[] {
     value.every((x) => typeof x === "string" && /^\d{1,30}$/.test(x))
   );
 }
+function isOperationId(value: unknown): value is string {
+  return typeof value === "string" && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value);
+}
 function validate(value: unknown): Request {
-  if (!value || typeof value !== "object") throw new Error("Invalid request");
+  if (typeof value !== "object" || value === null) throw new Error("Invalid request");
   const v = value as Record<string, unknown>;
   const isId = (x: unknown): x is string =>
     typeof x === "string" && /^\d{1,30}$/.test(x);
@@ -34,25 +37,28 @@ function validate(value: unknown): Request {
       break;
     case "resume":
       if (
-        typeof v.id === "string" &&
-        /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(v.id)
+        isOperationId(v.id)
       )
         return { action: v.action, id: v.id };
       break;
     case "copy":
+      return validateCopy(v);
+  }
+  throw new Error("Invalid request");
+}
+function validateCopy(v: Record<string, unknown>): Request {
+  const isId = (x: unknown): x is string => typeof x === "string" && /^\d{1,30}$/.test(x);
       if (
         isId(v.sourceListId) &&
         isId(v.targetListId) &&
         validMembers(v.userIds)
       )
         return {
-          action: v.action,
+          action: "copy",
           sourceListId: v.sourceListId,
           targetListId: v.targetListId,
           userIds: v.userIds,
         };
-      break;
-  }
   throw new Error("Invalid request");
 }
 export const listRequest = createServerFn({ method: "POST" })
