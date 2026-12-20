@@ -1,6 +1,6 @@
 import { readXCooldown } from "./x-rate-limit";
 import { accountId, read, save } from "./list-cache";
-import { addMember, removeMember } from "./list-api";
+import { addMember, hasOwnedListMember, removeMember } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 import { listRevision, subscribeSocialActions } from "./social-events";
 import type { SmartListRule } from "./smart-list-plan";
@@ -63,6 +63,7 @@ export async function executeSmartListStep(
           sources: string;
           pending: string[];
           confirmed: string[];
+          inFlight?: string;
         } | null>(queueKey, null, owner);
         const sources = JSON.stringify([...rule.sourceIds].sort());
         const confirmed = new Set(
@@ -71,10 +72,11 @@ export async function executeSmartListStep(
             : [],
         );
         let pending = plan.additions.filter((id) => !confirmed.has(id));
+        let inFlight = previous?.sources === sources ? previous.inFlight : undefined;
         const persist = () =>
           save(
             queueKey,
-            { sources, pending, confirmed: [...confirmed] },
+            { sources, pending, confirmed: [...confirmed], inFlight },
             owner,
           );
         guard();
@@ -87,11 +89,19 @@ export async function executeSmartListStep(
           );
         }
         const added: string[] = [];
-        for (const addition of pending.slice(0, 10)) {
+        for (const addition of [...pending].sort((a, b) => Number(b === inFlight) - Number(a === inFlight)).slice(0, 10)) {
           signal.throwIfAborted();
           if (owner !== accountId() || changed) break;
           expectedAddition = addition;
-          await addMember(rule.targetId, addition, signal, guard);
+          const recovering = inFlight === addition;
+          inFlight = addition;
+          await persist();
+          guard();
+          if (!recovering || !(await hasOwnedListMember(rule.targetId, addition, signal))) {
+            guard();
+            await addMember(rule.targetId, addition, signal, guard);
+          }
+          inFlight = undefined;
           expectedAddition = undefined;
           revisions.set(rule.targetId, listRevision(owner, rule.targetId));
           added.push(addition);
