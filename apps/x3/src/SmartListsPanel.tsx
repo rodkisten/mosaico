@@ -191,7 +191,7 @@ export function SmartListsPanel({
   }
 
   return (
-    <details className="x3-card">
+    <details className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
       <summary className="xthree:cursor-pointer xthree:font-semibold">
         Smart Lists
       </summary>
@@ -203,7 +203,7 @@ export function SmartListsPanel({
           Lista master
           <select
             aria-label="Lista master"
-            className="x3-input"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
             value={target}
             onChange={(event) => {
               const id = event.target.value;
@@ -226,6 +226,7 @@ export function SmartListsPanel({
           <input
             aria-label="Buscar listas de origem"
             placeholder="Buscar origem…"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
             value={sourceQuery}
             onChange={(event) => setSourceQuery(event.target.value)}
           />
@@ -262,7 +263,7 @@ export function SmartListsPanel({
                   .includes(sourceQuery.trim().toLowerCase()),
             )
             .map((list) => (
-              <label key={list.id} className="x3-check-row">
+              <label key={list.id} className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2">
                 <input
                   type="checkbox"
                   aria-label={list.name}
@@ -301,10 +302,10 @@ export function SmartListsPanel({
             step={1}
             value={interval}
             onChange={(event) => setIntervalMinutes(Number(event.target.value))}
-            className="x3-input"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
           />
         </label>
-        <label className="x3-check-row">
+        <label className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2">
           <input
             type="checkbox"
             aria-label="Autorizar remoção de membros ausentes de todas as origens"
@@ -330,7 +331,7 @@ export function SmartListsPanel({
       </fieldset>
       <div className="xthree:mt-3 xthree:grid xthree:gap-2">
         {rules.map((rule) => (
-          <div key={rule.id} className="x3-card">
+          <div key={rule.id} className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
             <strong>
               {lists.find((list) => list.id === rule.targetId)?.name ??
                 rule.targetId}
@@ -359,7 +360,7 @@ export function SmartListsPanel({
                 </button>
               </div>
             )}
-            <div className="x3-actions">
+            <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -397,7 +398,7 @@ export function SmartListsPanel({
           </div>
         ))}
       </div>
-      <details className="xthree:mt-3 x3-card">
+      <details className="xthree:mt-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <summary>Histórico de sincronização ({history.length})</summary>
         {history.slice(0, 20).map((run, index) => (
           <div
