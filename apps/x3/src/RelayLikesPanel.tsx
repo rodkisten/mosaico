@@ -176,27 +176,27 @@ export function RelayLikesPanel({
     <Card className="xthree:p-3">
       <strong>Importar meus likes</strong>
 
-      <small className="opacity-70">
+      <small className="xthree:opacity-70">
         Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
       <div className="x3-metrics">
         <div className="x3-metric">
-          <strong className="text-xl tabular-nums">
+          <strong className="xthree:text-xl xthree:tabular-nums">
             {captured}
           </strong>
-          <div className="text-xs">Capturados</div>
+          <div className="xthree:text-xs">Capturados</div>
         </div>
 
         <div className="x3-metric">
-          <strong className="text-xl tabular-nums">
+          <strong className="xthree:text-xl xthree:tabular-nums">
             {queued}
           </strong>
-          <div className="text-xs">Adicionados à fila</div>
+          <div className="xthree:text-xs">Adicionados à fila</div>
         </div>
       </div>
 
-      <label className="flex flex-col gap-1">
+      <label className="xthree:flex xthree:flex-col xthree:gap-1">
         Quantidade de novas curtidas
         <Input
           type="number"
@@ -238,7 +238,7 @@ export function RelayLikesPanel({
       </Button>
 
       {updatedAt > 0 && captured > 0 && (
-        <small className="opacity-60">
+        <small className="xthree:opacity-60">
           Checkpoint: {new Date(updatedAt).toLocaleString()}
         </small>
       )}
