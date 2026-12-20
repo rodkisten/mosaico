@@ -22,7 +22,7 @@ import {
 import { RelayLikesPanel } from "./RelayLikesPanel";
 import type { RelayLike } from "./relay-likes";
 import { storageKey } from "./channel";
-import { subscribeSocialActions } from "./social-events";
+import { subscribeRelayIntents } from "./social-events";
 import { useEffect, useState } from "react";
 import { FeatureToggle } from "./ListPanel";
 import { accountId } from "./list-cache";
@@ -284,13 +284,13 @@ export function installRelayMedia() {
   const timer = window.setInterval(() => void drain(accountId()), 5000);
   const online = () => void drain(accountId());
   window.addEventListener("online", online);
-  const unsubscribe = subscribeSocialActions((event) => {
+  const unsubscribe = subscribeRelayIntents((event) => {
     if (
       !("tweetId" in event) ||
       !["retweet", "bookmark", "like"].includes(event.action)
     )
       return;
-    const account = accountId();
+    const account = event.account;
     lastCapture = event.action + " · " + event.tweetId;
     if (!/^\d+$/.test(account) || !/^\d+$/.test(event.tweetId)) {
       status.set(
@@ -311,6 +311,19 @@ export function installRelayMedia() {
     window.clearInterval(timer);
     window.removeEventListener("online", online);
   };
+}
+
+function relayToast(message: string, error = false) {
+  const host = document.querySelector("dialog[open]") ?? document.body;
+  host.querySelector("[data-x3-relay-toast]")?.remove();
+  const toast = document.createElement("div");
+  toast.dataset.x3RelayToast = "true";
+  toast.setAttribute("role", error ? "alert" : "status");
+  toast.className =
+    "xthree:fixed xthree:bottom-20 xthree:left-1/2 xthree:z-[2147483647] xthree:w-max xthree:max-w-[90vw] xthree:-translate-x-1/2 xthree:rounded-xl xthree:bg-neutral-900 xthree:px-4 xthree:py-3 xthree:text-sm xthree:text-white xthree:shadow-xl";
+  toast.textContent = message;
+  host.append(toast);
+  window.setTimeout(() => toast.remove(), 3500);
 }
 
 function deliver(event: {
@@ -343,10 +356,11 @@ function deliver(event: {
       config.url,
       config.channel,
     );
-    await mutateQueue(event.account, (rows) =>
-      rows.some((row) => row.id === id && !row.sentAt)
-        ? rows
-        : [
+    let added = false;
+    await mutateQueue(event.account, (rows) => {
+      if (rows.some((row) => row.id === id && (!row.sentAt || Date.now() - row.sentAt < 15000))) return rows;
+      added = true;
+      return [
             ...rows.filter(
               (row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000,
             ),
@@ -360,12 +374,17 @@ function deliver(event: {
               nextAt: Date.now() + 500 + Math.random() * 1000,
               createdAt: Date.now(),
             },
-          ],
-    );
+          ];
+    });
+    if (!added) return;
     status.set(event.account, "Mídia adicionada à fila");
+    if (event.account === accountId()) relayToast("Mídia adicionada à fila do Relay");
     debug("relay", "queued", event.action, event.url);
     void drain(event.account);
-  })().catch(() => status.set(event.account, "Falha ao persistir fila local"));
+  })().catch(() => {
+    status.set(event.account, "Falha ao persistir fila local");
+    if (event.account === accountId()) relayToast("Falha ao adicionar mídia à fila", true);
+  });
 }
 
 async function enqueueRelayLikes(
@@ -829,7 +848,7 @@ export function RelayPanel() {
       </div>
       <FeatureToggle
         title="Ativar Relay"
-        description="Enviar mídias de ações confirmadas"
+        description="Enviar mídias pela intenção, mesmo sem confirmação do X"
         checked={config.enabled}
         onChange={(value) => change("enabled", value)}
       />
@@ -891,19 +910,19 @@ export function RelayPanel() {
       <h3>Gatilhos de envio</h3>
       <FeatureToggle
         title="Curtir"
-        description="Likes confirmados"
+        description="Ao tentar curtir"
         checked={config.like}
         onChange={(value) => change("like", value)}
       />
       <FeatureToggle
         title="Repostar"
-        description="Retweets confirmados"
+        description="Ao tentar repostar"
         checked={config.retweet}
         onChange={(value) => change("retweet", value)}
       />
       <FeatureToggle
         title="Salvar"
-        description="Bookmarks confirmados"
+        description="Ao tentar salvar"
         checked={config.bookmark}
         onChange={(value) => change("bookmark", value)}
       />
