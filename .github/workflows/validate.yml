@@ -28,6 +28,7 @@ jobs:
           install: "true"
           script: |
             set -uo pipefail
+            set +e
             export FORCE_COLOR=1
 
             # Paleta ANSI

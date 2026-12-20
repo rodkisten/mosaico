@@ -134,12 +134,14 @@ files in the sidecar state directory. Development never targets production.
 - VPS API run at the same SHA succeeded: 52 tests, ten files, migration and
   smart-list lease regressions (job `1e23269a-5a28-4443-8f74-cdfa9fc8e375`).
 - Orb private domain review: https://github.com/rodkisten/orb/pull/66.
-  The explicit environment fix is prepared with SHA
-  `7e3cfff402766e5c44cf4d98c7fa308785cc9a10`; publication awaits Runner
-  typecheck `30da5e67-5d9d-47b7-940d-616d8e6db7d8` and test
-  `155e1c13-edda-4d2f-927b-2d6289b51d74`.
+  The explicit environment fix `7e3cfff402766e5c44cf4d98c7fa308785cc9a10`
+  is published; Runner typecheck `30da5e67-5d9d-47b7-940d-616d8e6db7d8`
+  and test `155e1c13-edda-4d2f-927b-2d6289b51d74` succeeded.
+- CI shared formatter conflicted with the Orb repository formatter. The
+  official patch workflow `50655241947` succeeded; the scoped six-file
+  formatting commit `200158defade83991367161ee90eb058422f0029` is published.
+  Runner typecheck and test succeeded and the shared formatter now passes.
 - Sidecar status job `2ccc70e8-07c9-4f2e-9d09-40da43dc448c` passed on
   Orb `d1e339b`: zero active sessions or captures, six contract versions.
   The VPS Orb checkout has unrelated untracked files; preserve these and
   use a clean release checkout. No sidecar replacement or live mutation.
-
