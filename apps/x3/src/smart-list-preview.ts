@@ -64,6 +64,7 @@ export async function previewSmartList(
         owner,
         rule,
         plan,
+        snapshots,
         capturedAt: Date.now(),
         source: "mosaico" as const,
       };
