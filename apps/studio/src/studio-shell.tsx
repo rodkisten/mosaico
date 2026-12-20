@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Logo } from "./studio-logo";
+import { RelayStudio } from "./relay-studio";
 import { ListManager } from "./list-manager";
 import { Navigation, navigation } from "./studio-navigation";
 import { Button } from "@/components/ui/button";
@@ -83,7 +84,9 @@ export function StudioShell({ search, onChange, children }: ShellProps) {
             ))}
           </div>
         </header>
-        {search.section === "lists" || search.section === "profiles" ? (
+        {search.section === "relay" ? (
+          <RelayStudio />
+        ) : search.section === "lists" || search.section === "profiles" ? (
           <ListManager query={search.q} />
         ) : search.section === "home" && !search.q ? (
           children
