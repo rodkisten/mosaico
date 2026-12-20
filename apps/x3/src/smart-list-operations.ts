@@ -109,7 +109,10 @@ export async function checkpointSmartListRemoteMember(
   }
 }
 
-export async function resumeRemoteOperation(owner: string, operationId: string) {
+export async function resumeRemoteOperation(
+  owner: string,
+  operationId: string,
+) {
   return mosaicoRequest<{ accepted: boolean; status: string }>(
     owner,
     "POST",
@@ -118,7 +121,10 @@ export async function resumeRemoteOperation(owner: string, operationId: string) 
   );
 }
 
-export async function cancelRemoteOperation(owner: string, operationId: string) {
+export async function cancelRemoteOperation(
+  owner: string,
+  operationId: string,
+) {
   return mosaicoRequest<{ accepted: boolean; status: string }>(
     owner,
     "POST",
