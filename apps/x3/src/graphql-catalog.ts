@@ -65,6 +65,15 @@ export const USER_PROFILE_FEATURES = {
 /** Documentation only. Historical names and candidates are not live-verified.
  * Runtime discovery must supply current IDs and feature switches.
  */
+export const LIKES_RELAY_FLAGS = {
+  __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+  __relay_internal__pv__replydownvoteenabledrelayprovider: false,
+  __relay_internal__pv__brandpartnerlabelenabledrelayprovider: false,
+  __relay_internal__pv__brandpartnerreviewenabledrelayprovider: false,
+  __relay_internal__pv__composerv2enabledrelayprovider: false,
+  __relay_internal__pv__timelineuserbioautotranslationrelayprovider: true,
+} as const;
+
 export const GRAPHQL_OPERATIONS = {
   listsManagementQuery: {
     enabled: true,
@@ -133,8 +142,14 @@ export const GRAPHQL_OPERATIONS = {
     variables: null,
     liveVerified: false,
   },
-  Likes: {
+  likesQuery: {
     enabled: true,
+    method: "GET",
+    variables: "userId, count, cursor, Relay flags",
+    liveVerified: true,
+  },
+  Likes: {
+    enabled: false,
     method: "GET",
     variables: "userId, count, cursor",
     liveVerified: false,
@@ -531,6 +546,15 @@ export const CAPTURED_OPERATIONS = [
     verified: true,
     responseKeys: ["unretweet"],
     variables: { tweetId: "string" },
+  },
+  {
+    operation: "likesQuery",
+    queryId: "kwtmtpE14sVcfYti69Je8g",
+    method: "GET",
+    endpoint: "https://api.x.com/graphql/kwtmtpE14sVcfYti69Je8g/likesQuery",
+    httpStatus: 200,
+    verified: true,
+    responseKeys: ["user_result_by_rest_id"],
   },
   {
     operation: "listAddMemberSlotQuery",

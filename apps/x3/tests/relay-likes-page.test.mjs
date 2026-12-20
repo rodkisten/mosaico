@@ -38,6 +38,49 @@ test("extracts unique tweets and bottom cursor", () => {
   assert.equal(page.cursor, "next");
 });
 
+test("accepts observed native Relay likesQuery response and snake-case cursor", () => {
+  const raw = {
+    data: {
+      user_result_by_rest_id: {
+        result: {
+          favorites_by_time_timeline_v2: {
+            timeline: {
+              instructions: [
+                {
+                  entries: [
+                    {
+                      content: {
+                        itemContent: {
+                          tweet_results: {
+                            rest_id: "123",
+                            result: { __typename: "Tweet" },
+                          },
+                        },
+                      },
+                    },
+                    {
+                      content: {
+                        itemContent: { tweet_results: { rest_id: "123" } },
+                      },
+                    },
+                    { content: { cursor_type: "Top", value: "top" } },
+                    { content: { cursor_type: "Bottom", value: "next" } },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  };
+  const page = parseLikesPage(raw);
+  assert.deepEqual(page.rows, [
+    { id: "123", url: "https://x.com/i/status/123" },
+  ]);
+  assert.equal(page.cursor, "next");
+});
+
 test("rejects unrecognized response rather than reporting completion", () => {
   assert.throws(() => parseLikesPage({ data: {} }));
 });

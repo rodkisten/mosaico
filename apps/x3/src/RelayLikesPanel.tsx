@@ -29,6 +29,7 @@ export function RelayLikesPanel({
   const [captured, setCaptured] = useState(0);
   const [queued, setQueued] = useState(0);
   const [message, setMessage] = useState("");
+  const [failure, setFailure] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(0);
 
   const stop = useRef<AbortController | null>(null);
@@ -66,7 +67,8 @@ export function RelayLikesPanel({
 
     stop.current = controller;
     setRunning(true);
-    setMessage("Preparando importação...");
+    setFailure(false);
+    setMessage("Preparando importação…");
 
     try {
       await navigator.locks.request(
@@ -104,7 +106,10 @@ export function RelayLikesPanel({
             }
 
             const partial = batch.length < pending.length;
-            const next = partial ? cursor : page.cursor;
+            const repeated =
+              page.cursor &&
+              (page.cursor === cursor || cursors.has(page.cursor));
+            const next = partial || repeated ? cursor : page.cursor;
             writeLikesHistory(scope, seen, total, history.startedAt, next);
             setCaptured(seen.size);
             setQueued(total);
@@ -116,7 +121,7 @@ export function RelayLikesPanel({
               setMessage("Fim das curtidas. Fila preservada.");
               break;
             }
-            if (page.cursor === cursor || cursors.has(page.cursor)) {
+            if (repeated) {
               throw Error("Cursor repetido. Importação pausada.");
             }
             cursors.add(page.cursor);
@@ -125,7 +130,9 @@ export function RelayLikesPanel({
         },
       );
     } catch (error) {
-      setMessage(String(error));
+      setFailure(true);
+      const detail = error instanceof Error ? error.message : String(error);
+      setMessage(detail + " · Checkpoint e fila preservados.");
     } finally {
       if (controller.signal.aborted) {
         setMessage("Captura pausada. Checkpoint preservado.");
@@ -195,6 +202,7 @@ export function RelayLikesPanel({
           min={1}
           step={1}
           value={quantity}
+          aria-label="Quantidade de novas curtidas"
           disabled={running}
           onChange={(event) => setQuantity(event.target.value)}
           className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
@@ -231,7 +239,14 @@ export function RelayLikesPanel({
         </small>
       )}
 
-      <small role="status">{message}</small>
+      {message && (
+        <div
+          role={failure ? "alert" : "status"}
+          className="xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-3"
+        >
+          {message}
+        </div>
+      )}
 
       <button
         className="xthree:self-start xthree:text-xs xthree:opacity-60"

@@ -363,6 +363,7 @@ function deliver(event: {
 async function enqueueRelayLikes(
   account: string,
   tweets: RelayLike[],
+  expected: Pick<Config, "url" | "channel" | "token">,
 ): Promise<number> {
   await configWrites.get(account);
 
@@ -377,6 +378,15 @@ async function enqueueRelayLikes(
     throw Error("Relay indisponível ou conta alterada");
   }
 
+  if (
+    config.url !== expected.url ||
+    config.channel !== expected.channel ||
+    config.token !== expected.token
+  ) {
+    throw Error(
+      "Destino ou credencial mudou. Salve as configurações antes de importar.",
+    );
+  }
   endpoint(config, "/resolve-and-send");
 
   let added = 0;
@@ -883,10 +893,27 @@ export function RelayPanel() {
       <RelayLikesPanel
         destination={JSON.stringify([config.url, config.channel])}
         account={account}
-        enabled={ready && config.enabled}
-        enqueue={(tweets) => enqueueRelayLikes(account, tweets)}
+        enabled={
+          ready && config.enabled && Boolean(config.token.trim()) && !busy
+        }
+        enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
+      <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
+        {[
+          ["Pendentes", rows.filter((row) => !row.sentAt).length],
+          ["Com erro", rows.filter((row) => !row.sentAt && row.error).length],
+          ["Enviadas", rows.filter((row) => row.sentAt).length],
+        ].map(([label, count]) => (
+          <div
+            key={label}
+            className="xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2"
+          >
+            <strong className="xthree:text-xl">{count}</strong>
+            <small>{label}</small>
+          </div>
+        ))}
+      </div>
       <button
         className={button}
         disabled={!ready || !rows.some((row) => !row.sentAt)}

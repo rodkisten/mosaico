@@ -209,7 +209,8 @@ async function requestDirect(
     name === "listsManagementQuery" ||
     name === "listMembersQuery" ||
     name === "UserByScreenName" ||
-    name === "listAddMemberSlotQuery";
+    name === "listAddMemberSlotQuery" ||
+    name === "likesQuery";
 
   if (write && (!observed?.endpoint || observed.source !== "network"))
     throw Error("Mutação nativa ainda não descoberta");
@@ -352,12 +353,11 @@ export async function fetchLikesPage(
   if (!Number.isInteger(count) || count < 1 || count > 20)
     throw Error("Quantidade por página inválida");
   return request(
-    "Likes",
+    "likesQuery",
     {
       userId,
       count,
-      ...(cursor ? { cursor } : {}),
-      includePromotedContent: false,
+      cursor: cursor ?? null,
     },
     signal,
   );
