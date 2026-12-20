@@ -187,10 +187,10 @@ export function SearchStudio({
           {syncStatus}
         </p>
       )}
-        <Card>
-          {/* <CardHeader>
+      <Card>
+        {/* <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
-        </CardHeader> */ }
+        </CardHeader> */}
         <CardContent className="space-y-3">
           <div className="space-y-1">
             <QueryEditor

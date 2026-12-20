@@ -63,7 +63,7 @@ function querySuggestions(
     : suggestNativeTerms(draft, match, [
         ...new Set([...favorites, ...nativeTerms]),
       ]);
-  
+
   const suggestions = match
     ? lists
         .filter((list) =>
@@ -73,7 +73,7 @@ function querySuggestions(
         )
         .slice(0, 8)
     : [];
-  
+
   const options = match
     ? suggestions.map((list) => match[1] + "list:" + list.id)
     : termSuggestions;

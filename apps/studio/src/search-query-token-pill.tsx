@@ -205,7 +205,9 @@ function renderTokenNavigation({
             )
           }
         >
-          {hashtag ? "Explorar hashtag no navegador" : "Abrir perfil no navegador"}
+          {hashtag
+            ? "Explorar hashtag no navegador"
+            : "Abrir perfil no navegador"}
         </DropdownMenuItem>
       )}
       {listMatch && lists.length > 0 && (
