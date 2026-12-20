@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3 · fix/x3-smart-list-accessibility
 // @namespace club.migos.x3.fix-x3-smart-list-accessibility-bab5b0d51bf9d57b
-// @version 0.1.123
+// @version 0.1.124
 // @description X3 channel: fix/x3-smart-list-accessibility
 // @match https://x.com/*
 // @match https://twitter.com/*
