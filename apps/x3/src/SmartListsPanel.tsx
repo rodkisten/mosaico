@@ -14,7 +14,6 @@ import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 
 export function SmartListsPanel({
-  lists,
   destinations,
   defaultTarget,
 }: {
@@ -22,6 +21,7 @@ export function SmartListsPanel({
   destinations: List[];
   defaultTarget: string;
 }) {
+  const lists = destinations;
   const [sources, setSources] = useState<string[]>([]);
   const [sourceQuery, setSourceQuery] = useState("");
   const [target, setTarget] = useState("");
@@ -76,8 +76,13 @@ export function SmartListsPanel({
     try {
       const own = await ownedLists(AbortSignal.timeout(120_000));
       if (owner !== accountId()) throw Error("Conta alterada");
-      if (!own.some((list) => list.id === target))
-        throw Error("Destino não confirmado como lista própria.");
+      const ownIds = new Set(own.map((list) => list.id));
+      if (!sources.length || sources.includes(target)) {
+        throw Error("Origens inválidas");
+      }
+      if ([target, ...sources].some((id) => !ownIds.has(id))) {
+        throw Error("Origem ou destino não confirmado como lista própria.");
+      }
       setRules(
         await updateSmartLists(owner, (old) => [
           ...old.filter((rule) => rule.id !== editing),
@@ -217,7 +222,7 @@ export function SmartListsPanel({
         </label>
         <div className="xthree:grid xthree:gap-1">
           <strong>Origens · {sources.length} selecionadas</strong>
-          <small>Listas próprias e seguidas podem ser origens.</small>
+          <small>Somente listas próprias podem ser origens.</small>
           <input
             aria-label="Buscar listas de origem"
             placeholder="Buscar origem…"
