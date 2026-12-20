@@ -90,8 +90,8 @@
   success.
 - X3 workflow `50631149972`: success.
 - Studio dev publication explicitly dispatched as `50631356531` on main
-  `c9bb199bb4421d35247e36bfb857b2a166fa2624`, status in progress at
-  this checkpoint.
+  `c9bb199bb4421d35247e36bfb857b2a166fa2624`: success. Build, Worker
+  publication and anonymous Cloudflare Access denial all verified.
 - Production deployment is **not confirmed**. Existing Actions environments
   are only api-dev and studio-dev; the main push workflow validates but
   does not publish production. Host Agent rejected the remote Wrangler
