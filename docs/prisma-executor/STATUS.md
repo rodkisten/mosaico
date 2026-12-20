@@ -18,10 +18,26 @@
 - Production Prisma execution remains disabled. Do not expose arbitrary
   scripts or substitute the sanitized contract registry for authentication.
 
+## Queue and X3
+
+- Queue provider/ownership/cooldown migration published: `ff521d38ad8139e6b63b3d73f2668418f07af56f`.
+- API tests at the exact SHA: 34 passed, migrations passed, scoped typecheck
+  and formatting passed (jobs `60b83461-7a42-4806-98c7-d15e47ea0b8a`,
+  `b215f582-21be-4b3b-81a3-efd277e32d71`,
+  `f4c2a33d-b0c5-4711-8265-bfd5029b71f6`).
+- X3 checkpoint, ownership and lease fencing published: `438c5757a11c9d1db71c6d966a013aee25d234da`.
+- VPS at `370717f6e9f294e50b9c16348f8fde463c4f0507`: X3 typecheck passed
+  and 308 tests passed (jobs `8e3ba7a8-45b1-4dde-ae78-27d6a2e48495`,
+  `f73b6f38-876b-4a91-bf2d-1143336a49c0`). Full verify failed on
+  concurrent Relay Studio lint errors, not on X3.
+- Live Prisma registry health: 5 operations, 6 versions, no list operation
+  observed in the retained registry page. Capture
+  `3cee8522-deb0-47f6-8571-70830e71e3b9` returned null. The documented
+  query IDs remain historical evidence, not live authorization.
+
 ## Next action
 
-Bind the existing operation queue to source and destination ownership and
-provider leases; harden X3 checkpoint recovery. Implement a restricted
+Complete Studio URL navigation and queue diagnostics. Implement a restricted
 authenticated Prisma domain operation with a dispatch-time fence before
 enabling the Prisma consumer. Validate all gates on the VPS and confirm
 production deployment.

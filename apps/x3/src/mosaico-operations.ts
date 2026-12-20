@@ -110,11 +110,9 @@ async function confirmMember(
 }
 
 async function recoverConfirmed(lease: OperationLease) {
-  const members =
-    await lease.request<Array<{ user_id: string; status: string }>>(
-      "GET",
-      "/members",
-    );
+  const members = await lease.request<
+    Array<{ user_id: string; status: string }>
+  >("GET", "/members");
   lease.guard();
   if (!Array.isArray(members)) throw Error("Checkpoints inválidos");
   return new Set(
@@ -176,12 +174,14 @@ async function executeClaim(
     await processCopy(lease, payload, progress);
   } catch (error) {
     const until = readXCooldown(account);
-    await lease.release({
-      status: "failed",
-      retry: true,
-      detail: "Cópia interrompida; checkpoints preservados.",
-      ...(until > Date.now() ? { cooldown: { action: "read", until } } : {}),
-    }).catch(() => {});
+    await lease
+      .release({
+        status: "failed",
+        retry: true,
+        detail: "Cópia interrompida; checkpoints preservados.",
+        ...(until > Date.now() ? { cooldown: { action: "read", until } } : {}),
+      })
+      .catch(() => {});
     throw error;
   } finally {
     lease.stop();
