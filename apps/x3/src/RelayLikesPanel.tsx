@@ -244,7 +244,10 @@ export function RelayLikesPanel({
       )}
 
       {message && (
-        <Alert role={failure ? "alert" : "status"} variant={failure ? "destructive" : "default"}>
+        <Alert
+          role={failure ? "alert" : "status"}
+          variant={failure ? "destructive" : "default"}
+        >
           {message}
         </Alert>
       )}

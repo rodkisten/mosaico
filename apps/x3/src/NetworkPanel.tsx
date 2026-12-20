@@ -184,9 +184,7 @@ export function NetworkPanel() {
             <small>
               {e.status ?? "pendente"} · {e.ms ?? 0} ms · {e.transport}
             </small>
-            <small className="break-all">
-              {e.queryId || e.endpoint}
-            </small>
+            <small className="break-all">{e.queryId || e.endpoint}</small>
             <small>
               {Object.keys(e.variables ?? {}).join(", ") ||
                 (e.parameterKeys ?? []).join(", ")}

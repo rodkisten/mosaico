@@ -293,10 +293,7 @@ export function QuickAddPanel({
         </div>
       )}
 
-      <div
-        ref={scrollRef}
-        className="max-h-[45vh] overflow-y-auto"
-      >
+      <div ref={scrollRef} className="max-h-[45vh] overflow-y-auto">
         <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
           {virtual.getVirtualItems().map((item) => {
             const l = filtered[item.index];

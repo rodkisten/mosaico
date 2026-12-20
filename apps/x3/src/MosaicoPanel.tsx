@@ -48,21 +48,15 @@ function ListTrace({
         Diagnóstico · {latest?.status ?? "Sem trace nesta sessão"}
       </summary>
       {latest && (
-        <small className="opacity-60">
-          Trace {latest.query.slice(0, 8)}
-        </small>
+        <small className="opacity-60">Trace {latest.query.slice(0, 8)}</small>
       )}
       <ol className="mt-2 space-y-2 border-l border-current/20 pl-3">
         {trace.map((e, i) => (
           <li key={i} className="break-all">
-            <strong
-              className={e.status === "error" ? "text-red-500" : ""}
-            >
+            <strong className={e.status === "error" ? "text-red-500" : ""}>
               {e.status}
             </strong>
-            <small className="block">
-              {e.detail.slice(id.length + 3)}
-            </small>
+            <small className="block">{e.detail.slice(id.length + 3)}</small>
             <small className="opacity-60">
               {new Date(e.time).toLocaleTimeString()}
             </small>
@@ -372,9 +366,7 @@ export function MosaicoPanel() {
             </small>
           </>
         )}
-        {state?.current && !state.total && (
-          <progress className="w-full" />
-        )}
+        {state?.current && !state.total && <progress className="w-full" />}
         <small>{state?.pending.length ?? 0} listas pendentes</small>
         {state?.error && (
           <p role="alert" className="text-red-500">

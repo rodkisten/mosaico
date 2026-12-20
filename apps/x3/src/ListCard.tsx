@@ -100,9 +100,7 @@ export function ListCard({
         <span
           className={
             "rounded-full px-2.5 py-1 text-[10px] " +
-            (verified
-              ? "bg-emerald-500/10 text-emerald-500"
-              : "bg-current/5")
+            (verified ? "bg-emerald-500/10 text-emerald-500" : "bg-current/5")
           }
         >
           {verified || list.ownership === "owned"

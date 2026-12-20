@@ -18,10 +18,7 @@ export function SearchLibrary({
       <strong>Favoritos</strong>
       {state.favorites.map((q) => (
         <div key={q} className="flex gap-2">
-          <button
-            className="flex-1 text-left"
-            onClick={() => onQuery(q)}
-          >
+          <button className="flex-1 text-left" onClick={() => onQuery(q)}>
             {q}
           </button>
           <button aria-label="Remover favorito" onClick={() => onFavorite(q)}>
@@ -42,10 +39,7 @@ export function SearchLibrary({
       <strong>Histórico</strong>
       {rankHistory(state.history).map((e) => (
         <div key={e.query} className="flex gap-2">
-          <button
-            className="flex-1 text-left"
-            onClick={() => onQuery(e.query)}
-          >
+          <button className="flex-1 text-left" onClick={() => onQuery(e.query)}>
             {e.query} <small>{e.uses} usos</small>
           </button>
           <button aria-label="Favoritar" onClick={() => onFavorite(e.query)}>

@@ -106,11 +106,17 @@ export function transformTailwindPrefixes(code, fileName) {
 
   function visit(node) {
     // 1. Atributo JSX className=...
-    if (ts.isJsxAttribute(node) && node.name.getText(sourceFile) === "className") {
+    if (
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sourceFile) === "className"
+    ) {
       if (node.initializer) {
         if (ts.isStringLiteral(node.initializer)) {
           recordStringEdit(node.initializer);
-        } else if (ts.isJsxExpression(node.initializer) && node.initializer.expression) {
+        } else if (
+          ts.isJsxExpression(node.initializer) &&
+          node.initializer.expression
+        ) {
           visitClassExpression(node.initializer.expression);
         }
       }

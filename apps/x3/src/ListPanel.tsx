@@ -37,11 +37,7 @@ export function FeatureToggle({
         {title}
         <small className="xthree:text-muted-foreground">{description}</small>
       </span>
-      <Switch
-        aria-label={title}
-        checked={checked}
-        onCheckedChange={onChange}
-      />
+      <Switch aria-label={title} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }
@@ -743,10 +739,7 @@ export function ListPanel({
             if (!items.length) return null;
 
             return (
-              <div
-                key={group.key}
-                className="flex flex-col gap-2"
-              >
+              <div key={group.key} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between py-2">
                   <strong>{group.title}</strong>
                   <small>{items.length}</small>
