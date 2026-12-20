@@ -1,5 +1,5 @@
 import { accountId } from "./list-cache";
-import { fetchMembers } from "./list-api";
+import { fetchMembers, ownedLists } from "./list-api";
 import { planSmartList } from "./smart-list-plan";
 import type { MembershipSnapshot, SmartListRule } from "./smart-list-plan";
 
@@ -12,6 +12,13 @@ export async function previewSmartList(
   const sources = new Set(rule.sourceIds);
   if (!sources.size || sources.has(rule.targetId)) {
     throw Error("Origens inválidas");
+  }
+
+  const own = new Set((await ownedLists(signal)).map((list) => list.id));
+  signal.throwIfAborted();
+  if (accountId() !== owner) throw Error("Conta alterada");
+  if ([...sources, rule.targetId].some((id) => !own.has(id))) {
+    throw Error("Origem ou destino não confirmado como lista própria.");
   }
 
   const snapshots: MembershipSnapshot[] = [];
