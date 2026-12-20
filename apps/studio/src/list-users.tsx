@@ -81,7 +81,8 @@ export function ListUsers({
                     event.ctrlKey ||
                     event.shiftKey ||
                     event.altKey
-                  ) return;
+                  )
+                    return;
                   event.preventDefault();
                   openXNative(
                     "twitter://user?screen_name=" +

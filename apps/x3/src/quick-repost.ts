@@ -24,8 +24,9 @@ export function installQuickRepost() {
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
     const article = button.closest(X_SELECTORS.tweet);
     const links = Array.from(
-      article?.querySelectorAll<HTMLAnchorElement>(X_SELECTORS.tweetPermalink) ??
-        [],
+      article?.querySelectorAll<HTMLAnchorElement>(
+        X_SELECTORS.tweetPermalink,
+      ) ?? [],
     );
     const ids = new Set(
       links
