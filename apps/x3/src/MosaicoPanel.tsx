@@ -28,6 +28,11 @@ import {
 import { FeatureToggle } from "./ListPanel";
 import { snapshot } from "./debug";
 
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `ListTrace` PARA `./ListTrace.tsx` 🚨
+// Motivo: Subcomponente de diagnóstico de trace que só é usado nas linhas de
+// lista; mantê-lo aqui polui o arquivo principal.
+// ============================================================================
 function ListTrace({
   id,
   events,
@@ -67,6 +72,10 @@ function ListTrace({
   );
 }
 
+// ============================================================================
+// 🚨 AGENT: EXTRAIR TIPOS `RemoteList` E `Operation` PARA `./mosaico-types.ts` 🚨
+// Motivo: Tipos de payload da API remota não pertencem ao componente de UI.
+// ============================================================================
 type RemoteList = {
   id: string;
   name: string;
@@ -85,14 +94,33 @@ type Operation = {
   failed_count?: number;
   detail?: string;
 };
+
 const action = "native-action min-h-11 font-semibold";
+
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `MosaicoPanel` 🚨
+// Motivo: Componente acumula 6 responsabilidades distintas:
+//   1. Polling de debug (`useDebugSnapshot`)
+//   2. Conexão/credencial e catálogo remoto (`useMosaicoConnection`)
+//   3. Estado/fila/preferências de sync (`useMosaicoSyncState`)
+//   4. Auditorias locais das listas (`useMosaicoAudits`)
+//   5. Backups export/import/share (`<MosaicoBackupSection />`)
+//   6. Lista de operações em lote (`<MosaicoOperationsSection />`)
+// ============================================================================
 export function MosaicoPanel() {
   const account = accountId();
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useDebugSnapshot` PARA `./use-debug-snapshot.ts` 🚨
+  // Motivo: `setInterval` de 1s no topo do painel força re-render do
+  // `MosaicoPanel` INTEIRO a cada segundo mesmo quando nenhum trace está aberto.
+  // ==========================================================================
   const [events, setEvents] = useState(snapshot);
   useEffect(() => {
     const timer = window.setInterval(() => setEvents(snapshot()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
   const [token, setToken] = useState("");
   const [connection, setConnection] = useState("Verificando…");
   const [connected, setConnected] = useState(false);
@@ -104,6 +132,11 @@ export function MosaicoPanel() {
   const [message, setMessage] = useState("");
   const queryClient = useQueryClient();
   const lastRemoteRefresh = useRef<number | null>(null);
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useMosaicoSyncState` E `useMosaicoAudits` PARA `./use-mosaico-sync.ts` 🚨
+  // Motivo: Isola React Query + listener de `syncEvent` + debounce de refresh remoto.
+  // ==========================================================================
   const syncKey = ["mosaico-sync-state", account];
   const { data: state } = useQuery({
     queryKey: syncKey,
@@ -148,6 +181,7 @@ export function MosaicoPanel() {
     raw: unknown;
     count: number;
   } | null>(null);
+
   const refresh = async () => {
     setConnected(false);
     if (!account || !(await hasMosaicoCredential(account))) {
@@ -172,6 +206,7 @@ export function MosaicoPanel() {
       setConnection(error instanceof Error ? error.message : "Indisponível");
     }
   };
+
   useEffect(() => {
     void refresh();
     void mosaicoListCatalog(AbortSignal.timeout(60000))
@@ -195,6 +230,7 @@ export function MosaicoPanel() {
       window.removeEventListener(syncEvent, listener);
     };
   }, [account]);
+
   useEffect(() => {
     if (
       !account ||
@@ -222,6 +258,7 @@ export function MosaicoPanel() {
       window.clearTimeout(timer);
     };
   }, [account, connected, state?.lastSuccess]);
+
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
@@ -252,8 +289,14 @@ export function MosaicoPanel() {
   const visible = lists.filter((l) =>
     l.name.toLowerCase().includes(filter.toLowerCase()),
   );
+
   return (
     <div className="x3-panel">
+      {/* =====================================================================
+          🚨 AGENT: EXTRAIR `<MosaicoCredentialCard />` PARA `./MosaicoCredentialCard.tsx` 🚨
+          Motivo: Estado de `token` só serve para este card e causa re-render no
+          painel inteiro a cada caractere digitado.
+          ===================================================================== */}
       <div className="x3-card">
         <h3>Mosaico Cloud</h3>
         <p role="status">
@@ -305,6 +348,7 @@ export function MosaicoPanel() {
           </button>
         </div>
       </div>
+
       <FeatureToggle
         title="Sincronização automática"
         description="Sincronizar listas em segundo plano"
@@ -337,6 +381,12 @@ export function MosaicoPanel() {
             new Date(state.lastSuccess).toLocaleString()
           : "Nenhuma sincronização concluída"}
       </p>
+
+      {/* =====================================================================
+          🚨 AGENT: EXTRAIR `<MosaicoSyncStatusCard />` PARA `./MosaicoSyncStatusCard.tsx` 🚨
+          Motivo: Card de status + barra de progresso + métricas pode ser
+          componente puro recebendo `state`, `lists` e `remoteCount`.
+          ===================================================================== */}
       <section className="x3-card" aria-live="polite">
         <strong>
           {state?.current
@@ -409,6 +459,7 @@ export function MosaicoPanel() {
           </div>
         ))}
       </section>
+
       <h3>Suas listas</h3>
       <input
         aria-label="Buscar listas"
@@ -495,6 +546,12 @@ export function MosaicoPanel() {
           </div>
         );
       })}
+
+      {/* =====================================================================
+          🚨 AGENT: EXTRAIR `<MosaicoOperationsSection />` PARA `./MosaicoOperationsSection.tsx` 🚨
+          Motivo: Seção independente que lista operações pendentes/running e
+          dispara `executeMosaicoCopy`.
+          ===================================================================== */}
       <h3>Operações</h3>
       {operations.map((o) => (
         <div key={o.id} className="list-row">
@@ -528,6 +585,12 @@ export function MosaicoPanel() {
           )}
         </div>
       ))}
+
+      {/* =====================================================================
+          🚨 AGENT: EXTRAIR `<MosaicoBackupSection />` PARA `./MosaicoBackupSection.tsx` 🚨
+          Motivo: Os estados `file` e `preview` pertencem apenas a export/import/share
+          de backup JSON.
+          ===================================================================== */}
       <h3>Backups</h3>
       <button
         className={action}
