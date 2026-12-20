@@ -3,6 +3,7 @@ import { NativeLink } from "./NativeLink";
 import { navigateShell, useShellRoute } from "./shell-router";
 import { profileListsPath } from "./profile-resolver";
 import { mergeMembers } from "./member-merge";
+import { runListCopy, type CopyProgress } from "./list-copy";
 import { ListCard, ListSkeleton } from "./ListCard";
 import { TimelinePanel } from "./TimelinePanel";
 import { debug } from "./debug";
@@ -190,16 +191,6 @@ export function ListPanel({
     if (!account) return;
 
     const destination = target;
-    const source = members;
-    const allowed = new Set(
-      source.filter((m) => m.listId === selected).map((m) => m.userId),
-    );
-
-    const queue = [...new Set(chosen)].filter(
-      (id) => allowed.has(id) && /^[0-9]+$/.test(id),
-    );
-
-    if (!queue.length) return;
 
     if (reviewCopy !== copyReviewKey) return;
     setReviewCopy("");
@@ -210,77 +201,61 @@ export function ListPanel({
     setCopying(true);
     setError("");
     setCopyStatus("Confirmando destino…");
-    setCopyProgress({ total: queue.length, done: 0, skipped: 0 });
 
-    let done = 0;
-    let skipped = 0;
-    let attempted: string | undefined;
+    let progress: CopyProgress = { total: chosen.length, done: 0, skipped: 0 };
+    const guard = () => {
+      if (account !== accountId()) throw Error("Conta alterada");
+    };
 
     try {
-      const own = await ownedLists(AbortSignal.timeout(120000));
+      const result = await runListCopy({
+        sourceId: selected,
+        targetId: destination,
+        chosen,
+        sourceMembers: members
+          .filter((m) => m.listId === selected)
+          .map((m) => m.userId),
+        guard,
+        cancelled: () => cancelCopy.current,
+        loadOwned: async () =>
+          (await ownedLists(AbortSignal.timeout(120000))).map((l) => l.id),
+        loadExisting: async () =>
+          (await fetchMembers(destination, AbortSignal.timeout(120000))).map(
+            (m) => m.userId,
+          ),
+        add: (id) =>
+          addMember(destination, id, AbortSignal.timeout(60000), guard),
+        checkpoint: async (remaining) => {
+          await save(draftKey, remaining, account);
+          guard();
+          setChosen(remaining);
+        },
+        report: (next) => {
+          progress = next;
+          setCopyProgress(next);
+        },
+        phase: setCopyStatus,
+      });
 
-      if (!own.some((l) => l.id === destination))
-        throw Error("Destino não confirmado");
-
-      if (account !== accountId()) throw Error("Conta alterada");
-
-      setCopyStatus("Verificando membros existentes…");
-
-      const existing = await fetchMembers(
-        destination,
-        AbortSignal.timeout(120000),
-      );
-      let remaining = [...chosen];
-      const present = new Set(existing.map((m) => m.userId));
-
-      for (const id of queue) {
-        if (cancelCopy.current) break;
-
-        if (account !== accountId()) throw Error("Conta alterada");
-
-        if (present.has(id)) {
-          skipped++;
-        } else {
-          setCopyStatus(
-            "Copiando " + (done + skipped + 1) + "/" + queue.length,
-          );
-          attempted = id;
-
-          await addMember(destination, id, AbortSignal.timeout(60000));
-
-          attempted = undefined;
-          present.add(id);
-          done++;
-        }
-
-        remaining = remaining.filter((value) => value !== id);
-        await save(draftKey, remaining, account);
-        if (account !== accountId()) throw Error("Conta alterada");
-        setChosen(remaining);
-        setCopyProgress({ total: queue.length, done, skipped });
-      }
-
-      if (account !== accountId()) throw Error("Conta alterada");
-
-      if (done) await save("recent-list", destination, account);
-
+      guard();
+      if (result.done) await save("recent-list", destination, account);
       setCopyStatus(
-        (cancelCopy.current ? "Cancelada. " : "Concluída. ") +
-          done +
+        (result.cancelled ? "Cancelada. " : "Concluída. ") +
+          result.done +
           " inclusões confirmadas · " +
-          skipped +
+          result.skipped +
           " já presentes",
       );
     } catch (error) {
       debug("lists", "error", "copy", String(error));
 
       setError(
-        done +
+        progress.done +
           " inclusões confirmadas · " +
-          skipped +
+          progress.skipped +
           " já presentes. " +
           String(error) +
-          (attempted
+          (progress.attempted
             ? " A próxima tentativa vai reconfirmar os membros do destino antes de repetir."
             : "") +
           " A seleção restante foi preservada.",
@@ -289,7 +264,7 @@ export function ListPanel({
       setCopyStatus("Cópia pausada · revise e retome");
     } finally {
       // Invalidate destination freshness after any attempted mutation.
-      if (done || attempted) {
+      if (progress.done || progress.attempted) {
         setLoaded((old) =>
           old.filter((key) => key !== "members:" + destination),
         );
@@ -327,12 +302,17 @@ export function ListPanel({
     };
   }, [scope, draftAccount, draftKey, selected]);
   useEffect(() => {
-    if (!selected || draftScope !== scope || draftAccount !== accountId())
+    if (
+      copying ||
+      !selected ||
+      draftScope !== scope ||
+      draftAccount !== accountId()
+    )
       return;
     void save(draftKey, chosen, draftAccount).catch((error) =>
       setError(String(error)),
     );
-  }, [chosen, draftScope, scope, draftAccount, draftKey, selected]);
+  }, [chosen, copying, draftScope, scope, draftAccount, draftKey, selected]);
   useEffect(() => {
     if (!capture || !autoSync) return;
     let active = true;
