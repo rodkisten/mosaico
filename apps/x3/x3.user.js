@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.165
+// @version 0.1.166
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: At.id,
       branch: At.branch,
-      version: "0.1.165",
+      version: "0.1.166",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function y7({ channel: e }) {
-    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.165" : a?.version, o = r ? au(e.version, r) : !1;
+    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.166" : a?.version, o = r ? au(e.version, r) : !1;
     return /* @__PURE__ */ (0, ta.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, ta.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, ta.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     n(s, "refresh");
     let l = {
       ...At,
-      version: "0.1.165",
+      version: "0.1.166",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === At.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, ta.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -20804,6 +20804,8 @@
   // src/native-navigation.ts
   function ute(e, t) {
     let a = new URL(e, t);
+    if (a.protocol === "twitter:" && !a.username && !a.password)
+      return a.href;
     if (a.origin !== t || a.username || a.password || !["https:", "http:"].includes(a.protocol))
       throw Error("Destino nativo inv\xE1lido");
     return a.pathname + a.search + a.hash;
@@ -22644,7 +22646,7 @@
 
   // src/updates.tsx
   function xV() {
-    let e = typeof GM_info > "u" ? "0.1.165" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.166" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -44752,7 +44754,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       At.stable ? "Stable" : At.branch,
                       " \xB7 ",
-                      "0.1.165"
+                      "0.1.166"
                     ]
                   }
                 )
@@ -45084,7 +45086,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.165", a.dataset.x3Version = "0.1.165", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.166", a.dataset.x3Version = "0.1.166", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + KG + `
