@@ -320,6 +320,7 @@ export function MosaicoPanel() {
       <label>
         Intervalo
         <select
+          aria-label="Intervalo de sincronização"
           value={prefs.intervalMinutes}
           disabled={busy}
           onChange={(e) =>

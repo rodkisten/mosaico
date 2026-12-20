@@ -103,6 +103,41 @@ try {
         assert.equal(await page.getByTestId("x3-dialog").isVisible(), true);
         const panel = page.getByRole("tabpanel");
         assert.equal(await panel.count(), 1);
+        if (name === "Relay") {
+          for (const label of [
+            "Ativar Relay",
+            "Curtir",
+            "Repostar",
+            "Salvar",
+          ]) {
+            assert.equal(
+              await panel
+                .getByRole("switch", { name: label, exact: true })
+                .count(),
+              1,
+            );
+          }
+        }
+        if (name === "Mosaico") {
+          assert.equal(
+            await panel
+              .getByRole("switch", {
+                name: "Sincronização automática",
+                exact: true,
+              })
+              .count(),
+            1,
+          );
+          assert.equal(
+            await panel
+              .getByRole("combobox", {
+                name: "Intervalo de sincronização",
+                exact: true,
+              })
+              .count(),
+            1,
+          );
+        }
         const close = page.getByTestId("x3-close");
         const before = await close.boundingBox();
         await panel.evaluate((el) => {

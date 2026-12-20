@@ -38,6 +38,7 @@ export function FeatureToggle({
       <input
         type="checkbox"
         role="switch"
+        aria-label={title}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
