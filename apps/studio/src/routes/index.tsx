@@ -19,6 +19,8 @@ function validateSearch(raw: Record<string, unknown>) {
   return {
     section: sections.find((value) => value === raw.section) ?? "home",
     platform: platforms.find((value) => value === raw.platform) ?? "all",
+    relayTab: (["overview", "queue", "deliveries", "channels", "media"] as const).find((value) => value === raw.relayTab) ?? "overview",
+    relayOffset: Math.min(100000, Math.max(0, Math.floor(Number(raw.relayOffset) || 0))),
     q: typeof raw.q === "string" ? raw.q : "",
   };
 }
