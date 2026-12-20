@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.163
+// @version 0.1.164
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: At.id,
       branch: At.branch,
-      version: "0.1.163",
+      version: "0.1.164",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function y7({ channel: e }) {
-    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.163" : a?.version, o = r ? au(e.version, r) : !1;
+    let t = e.branch === At.branch, a = k1(e.id, e.branch), r = t ? "0.1.164" : a?.version, o = r ? au(e.version, r) : !1;
     return /* @__PURE__ */ (0, ta.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, ta.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, ta.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     n(s, "refresh");
     let l = {
       ...At,
-      version: "0.1.163",
+      version: "0.1.164",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === At.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, ta.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -17496,9 +17496,11 @@
     for (let o of t.querySelectorAll(
       'a[href*="/lists/"]'
     )) {
-      let i = o.pathname.match(/\/lists\/(\d+)\/?$/)?.[1], s = o.closest('[role="link"]'), l = (s?.querySelector(".x-middot-group > div:first-child")?.textContent ?? o.textContent ?? "").trim();
-      if (i && l && l.length < 90 && s && o.origin === location.origin) {
-        let d = [...(s ?? o).querySelectorAll("img")].map((p) => p.currentSrc || p.src).find((p) => gd(p)), f = yU(s.innerText), m = wU(f, r);
+      let i = o.pathname.match(/\/lists\/(\d+)\/?$/)?.[1], s = o.closest('[role="link"]');
+      if (!i || !s || o.origin !== location.origin) continue;
+      let l = (s.querySelector(".x-middot-group > div:first-child")?.textContent ?? o.textContent ?? "").trim();
+      if (l && l.length < 90) {
+        let d = [...s.querySelectorAll("img")].map((p) => p.currentSrc || p.src).find((p) => gd(p)), f = yU(s.innerText), m = wU(f, r);
         a.set(i, {
           id: i,
           name: l,
@@ -17554,41 +17556,43 @@
     ), [...t.values()];
   }
   function RU(e) {
-    let t = "data-x3-discovery", r = [...document.querySelectorAll("main h2")].filter(
-      (i) => /^(Discover new Lists|Descubra novas listas)$/i.test(
-        i.textContent?.trim() ?? ""
-      )
-    ), o = /* @__PURE__ */ new Set();
-    if (e && /\/lists\/?$/.test(location.pathname))
-      for (let i of r) {
-        let s = i.closest("li");
-        if (!s || s.closest("#x3-root") || s.matches('main, nav, [role="main"]') || s.querySelector('main, nav, [role="main"]')) continue;
-        let l = [...s.querySelectorAll("h2")];
-        l.length === 1 && l[0] === i && o.add(s);
-      }
+    let t = "data-x3-discovery", a = /* @__PURE__ */ new Set();
     if (e) {
-      let i = document.querySelectorAll(
+      if (/\/lists\/?$/.test(location.pathname)) {
+        let i = [...document.querySelectorAll("main h2")].filter(
+          (s) => /^(Discover new Lists|Descubra novas listas)$/i.test(
+            s.textContent?.trim() ?? ""
+          )
+        );
+        for (let s of i) {
+          let l = s.closest("li");
+          if (!l || l.closest("#x3-root") || l.matches('main, nav, [role="main"]') || l.querySelector('main, nav, [role="main"]')) continue;
+          let c = [...l.querySelectorAll("h2")];
+          c.length === 1 && c[0] === s && a.add(l);
+        }
+      }
+      let r = document.querySelectorAll(
         '[data-who-to-follow], [aria-label="Who to follow" i], [aria-label="Quem seguir" i], [data-testid="whoToFollow"]'
       );
-      for (let s of i)
-        s.closest("#x3-root, article, nav") || s.matches('main, [role="main"]') || o.add(s);
-      for (let s of document.querySelectorAll(
+      for (let o of r)
+        o.closest("#x3-root, article, nav") || o.matches('main, [role="main"]') || a.add(o);
+      for (let o of document.querySelectorAll(
         "main h2, main h3, aside h2, aside h3"
       )) {
         if (!/^(Who to follow|Quem seguir|Suggested for you|Sugestões para você|Sugeridos|Suggested accounts|Contas sugeridas)$/i.test(
-          s.textContent?.trim() ?? ""
-        ) || s.closest("#x3-root, article, nav")) continue;
-        let l = s.closest(
+          o.textContent?.trim() ?? ""
+        ) || o.closest("#x3-root, article, nav")) continue;
+        let i = o.closest(
           'section, li, [data-testid="cellInnerDiv"]'
         );
-        !l || l.querySelector("article, main, nav") || l.querySelectorAll("h2, h3").length === 1 && o.add(l);
+        !i || i.querySelector("article, main, nav") || i.querySelectorAll("h2, h3").length === 1 && a.add(i);
       }
     }
-    document.querySelectorAll("[" + t + "]").forEach((i) => {
-      o.has(i) || i.removeAttribute(t);
+    document.querySelectorAll("[" + t + "]").forEach((r) => {
+      a.has(r) || r.removeAttribute(t);
     });
-    for (let i of o)
-      i.hasAttribute(t) || i.setAttribute(t, "");
+    for (let r of a)
+      r.hasAttribute(t) || r.setAttribute(t, "");
   }
   var Ct = v(() => {
     "use strict";
@@ -22626,7 +22630,7 @@
 
   // src/updates.tsx
   function xV() {
-    let e = typeof GM_info > "u" ? "0.1.163" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.164" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -44727,7 +44731,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       At.stable ? "Stable" : At.branch,
                       " \xB7 ",
-                      "0.1.163"
+                      "0.1.164"
                     ]
                   }
                 )
@@ -45059,7 +45063,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.163", a.dataset.x3Version = "0.1.163", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.164", a.dataset.x3Version = "0.1.164", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + KG + `
