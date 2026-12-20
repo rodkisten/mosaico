@@ -49,9 +49,9 @@ export function SmartListsPanel({
   const owner = accountId();
   const [queues, setQueues] = useState<
     Record<
-    string,
-    { pending: string[]; confirmed: string[]; remote?: unknown[] }
-  >
+      string,
+      { pending: string[]; confirmed: string[]; remote?: unknown[] }
+    >
   >({});
   const [cooldown, setCooldown] = useState(0);
   const [history, setHistory] = useState<SmartListRun[]>([]);
