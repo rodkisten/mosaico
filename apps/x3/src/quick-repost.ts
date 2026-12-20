@@ -1,6 +1,7 @@
 import { X_SELECTORS } from "./x-selectors";
 import { setRepost } from "./list-api";
 import { debug } from "./debug";
+import { emitRelayIntent } from "./social-events";
 
 export function installQuickRepost() {
   const pending = new Map<string, AbortController>();
@@ -42,6 +43,7 @@ export function installQuickRepost() {
     const repost = button.matches(X_SELECTORS.repost);
     const controller = new AbortController();
     pending.set(id, controller);
+    if (repost) emitRelayIntent({ action: "retweet", tweetId: id });
     button.querySelector("[data-x3-repost-error]")?.remove();
     button.removeAttribute("title");
     button.setAttribute("aria-busy", "true");
