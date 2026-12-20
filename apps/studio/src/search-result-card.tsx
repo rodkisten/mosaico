@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { openXNative } from "./x-native-link";
 import { recordSearch } from "./search-memory-client";
 import { tokenize } from "../../../packages/x-query/src/index.js";
 import { parse } from "./search-compiler";
@@ -62,7 +63,7 @@ export function SearchResultCard({
             disabled={!!error}
             onClick={() => {
               recordSearch(result, sort);
-              window.location.href = native;
+              openXNative(native, web);
             }}
           >
             Abrir no X
