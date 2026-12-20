@@ -120,7 +120,7 @@ export function SearchStudio({
     excludeAllLists,
   ]);
 
-  const syncStatus = useSearchAutosave(
+  useSearchAutosave(
     !administrative,
     storageKey,
     JSON.stringify({
@@ -182,11 +182,7 @@ export function SearchStudio({
           onLoad={setQuery}
         />
       )}
-      {/* {syncStatus && (
-        <p role="status" className="text-xs text-muted-foreground">
-          {syncStatus}
-        </p>
-      )} */}
+
       <Card>
         {/* <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
