@@ -234,8 +234,11 @@ try {
         await context.addCookies([
           { name: "twid", value: "u=" + account, url: "https://x.com" },
         ]);
+        await page.goto("about:blank");
         await page.goto(target.href);
-        await launch.click();
+        await launch.waitFor();
+        const dialog = page.getByTestId("x3-dialog");
+        if (!(await dialog.isVisible())) await launch.click();
         await page.getByRole("tab", { name: "Listas", exact: true }).click();
         return page.getByRole("combobox", {
           name: "Destino padrão",
