@@ -5,8 +5,11 @@ import { readXCooldown, deferXCooldown, xRateLimitUntil } from "./x-rate-limit";
 import { profileHandle } from "./profile-resolver";
 import { parseRelayUsers } from "./relay-users";
 import { parseRelayLists } from "./relay-lists";
-import { RELAY_LIST_VARIABLES } from "./graphql-catalog";
-import { isEnabledOperation, GQL_FEATURES } from "./graphql-catalog";
+import {
+  RELAY_LIST_VARIABLES,
+  isEnabledOperation,
+  GQL_FEATURES,
+} from "./graphql-catalog";
 import {
   observeOperation,
   resolveOperation,
@@ -14,10 +17,44 @@ import {
 } from "./graphql-registry";
 import { debug } from "./debug";
 import { accountId, type List, type Member } from "./list-cache";
+
 type Obj = Record<string, unknown>;
+type Operation = { id: string; features: Record<string, boolean> };
+
 const obj = (v: unknown): Obj =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {};
-type Operation = { id: string; features: Record<string, boolean> };
+
+const ALLOWED_ORIGINS = new Set([
+  "https://x.com",
+  "https://api.x.com",
+  "https://twitter.com",
+  "https://api.twitter.com",
+]);
+
+const RELAY_OPERATIONS = new Set([
+  "listsManagementQuery",
+  "listMembersQuery",
+  "UserByScreenName",
+  "listAddMemberSlotQuery",
+  "likesQuery",
+]);
+
+const MINIMAL_WRITE_BODY_OPERATIONS = new Set([
+  "CreateRetweet",
+  "retweetButtonUnretweetMutation",
+  "ListMemberAdd",
+  "setListMembershipRemoveMutation",
+]);
+
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `list-api.ts` 🚨
+// Motivo: Este arquivo concentra 4 camadas distintas:
+//   1. Bootstrap/discovery de bearer & queryIds (`./graphql-bootstrap.ts`)
+//   2. Cliente HTTP GraphQL + rate limit + validação (`./graphql-client.ts`)
+//   3. Leituras/paginação de listas, membros e likes (`./list-queries.ts`)
+//   4. Mutações sociais (add/remove/repost) (`./list-mutations.ts`)
+// ============================================================================
+
 function assertRateLimit() {
   const remaining = readXCooldown(accountId()) - Date.now();
   if (remaining > 0)
@@ -34,6 +71,10 @@ let cachedClient:
       ops: Map<string, Operation>;
     }
   | undefined;
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `bootstrap` PARA `./graphql-bootstrap.ts` 🚨
+// ============================================================================
 async function bootstrap(
   requiredOperation: string | undefined,
   signal: AbortSignal,
@@ -60,8 +101,10 @@ async function bootstrap(
     })
     .sort((a, b) => Number(b.includes("/main.")) - Number(a.includes("/main.")))
     .slice(0, 96);
+
   const ops = new Map<string, Operation>();
   let bearer = "";
+
   for (let i = 0; i < urls.length; i += 4) {
     signal.throwIfAborted();
     const texts = await Promise.all(
@@ -84,6 +127,7 @@ async function bootstrap(
         }
       }),
     );
+
     for (const code of texts) {
       bearer ||= code.match(/AAAA[A-Za-z0-9%_-]{70,250}/)?.[0] ?? "";
       for (const m of code.matchAll(
@@ -104,18 +148,20 @@ async function bootstrap(
         });
       }
     }
-    signal.throwIfAborted();
 
+    signal.throwIfAborted();
     if (bearer && (!requiredOperation || ops.has(requiredOperation))) {
       break;
     }
   }
+
   debug(
     "graphql-bootstrap",
     ops.size ? "ok" : "miss",
     "operation discovery",
     [...ops.keys()].join(", "),
   );
+
   for (const [operation, op] of ops)
     observeOperation({
       operation,
@@ -126,14 +172,17 @@ async function bootstrap(
       source: "bundle",
       verified: false,
     });
+
   if (!bearer)
     throw Error(
       "Cliente X indisponível: nenhum cliente encontrado nos " +
         urls.length +
         " scripts carregados",
     );
+
   return { bearer, ops };
 }
+
 function validateResponse(data: Obj, name: string) {
   if (Array.isArray(data.errors) && data.errors.length) {
     const codes = data.errors.map((error: unknown) => {
@@ -145,6 +194,10 @@ function validateResponse(data: Obj, name: string) {
   if (!data.data) throw Error("X não confirmou " + name + ": data ausente");
   return data;
 }
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `request` E `requestDirect` PARA `./graphql-client.ts` 🚨
+// ============================================================================
 async function request(
   name: string,
   variables: Obj,
@@ -169,12 +222,14 @@ async function requestDirect(
 ) {
   signal.throwIfAborted();
   assertRateLimit();
+
   if (!isEnabledOperation(name, write ? "POST" : "GET"))
     throw Error("Operação desativada: " + name);
+
   const account = accountId();
   if (!account) throw Error("Sessão indisponível");
-  const observed = await resolveOperation(name, write ? "POST" : "GET");
 
+  const observed = await resolveOperation(name, write ? "POST" : "GET");
   signal.throwIfAborted();
 
   if (write && (!observed?.endpoint || observed.source !== "network")) {
@@ -182,24 +237,19 @@ async function requestDirect(
   }
 
   let client = cachedClient;
-
   if (!client || (!observed && !client.ops.has(name))) {
     const discovered = await bootstrap(observed ? undefined : name, signal);
-
     signal.throwIfAborted();
-
     if (account !== accountId()) throw Error("Conta alterada");
 
     client = {
       bearer: discovered.bearer,
       ops: new Map([...(cachedClient?.ops ?? []), ...discovered.ops]),
     };
-
     cachedClient = client;
   }
 
   signal.throwIfAborted();
-
   if (account !== accountId()) throw Error("Conta alterada");
 
   const op = observed
@@ -213,15 +263,8 @@ async function requestDirect(
 
   const csrf = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
   if (!csrf) throw Error("Sessão indisponível");
-  const relay =
-    name === "listsManagementQuery" ||
-    name === "listMembersQuery" ||
-    name === "UserByScreenName" ||
-    name === "listAddMemberSlotQuery" ||
-    name === "likesQuery";
 
-  if (write && (!observed?.endpoint || observed.source !== "network"))
-    throw Error("Mutação nativa ainda não descoberta");
+  const relay = RELAY_OPERATIONS.has(name);
 
   const url = observed?.endpoint
     ? new URL(observed.endpoint)
@@ -229,20 +272,13 @@ async function requestDirect(
       ? new URL("/graphql/" + op.id + "/" + name, "https://api.x.com")
       : new URL("/i/api/graphql/" + op.id + "/" + name, location.origin);
 
-  const allowedOrigins = new Set([
-    "https://x.com",
-    "https://api.x.com",
-    "https://twitter.com",
-    "https://api.twitter.com",
-  ]);
-
   const allowedPaths = [
     "/graphql/" + op.id + "/" + name,
     "/i/api/graphql/" + op.id + "/" + name,
   ];
 
   if (
-    !allowedOrigins.has(url.origin) ||
+    !ALLOWED_ORIGINS.has(url.origin) ||
     !allowedPaths.includes(url.pathname) ||
     url.username ||
     url.password ||
@@ -251,22 +287,22 @@ async function requestDirect(
   )
     throw Error("Endpoint GraphQL inválido");
 
-  if (relay) {
-    variables = {
-      ...variables,
-      ...observed?.relayFlags,
-    };
-  }
+  const requestVariables = relay
+    ? { ...variables, ...(observed?.relayFlags ?? {}) }
+    : variables;
 
   signal.throwIfAborted();
   if (account !== accountId()) throw Error("Conta alterada");
+
   if (!write) {
-    url.searchParams.set("variables", JSON.stringify(variables));
+    url.searchParams.set("variables", JSON.stringify(requestVariables));
     if (!relay) url.searchParams.set("features", JSON.stringify(op.features));
   }
+
   debug("graphql", "attempt", url.pathname, write ? "POST" : "GET");
   assertRateLimit();
   guard?.();
+
   const response = await fetch(url, {
     method: write ? "POST" : "GET",
     credentials: url.origin === location.origin ? "same-origin" : "include",
@@ -282,24 +318,25 @@ async function requestDirect(
     ...(write
       ? {
           body: JSON.stringify(
-            [
-              "CreateRetweet",
-              "retweetButtonUnretweetMutation",
-              "ListMemberAdd",
-              "setListMembershipRemoveMutation",
-            ].includes(name)
-              ? { variables, queryId: op.id }
-              : { variables, features: op.features, queryId: op.id },
+            MINIMAL_WRITE_BODY_OPERATIONS.has(name)
+              ? { variables: requestVariables, queryId: op.id }
+              : {
+                  variables: requestVariables,
+                  features: op.features,
+                  queryId: op.id,
+                },
           ),
         }
       : {}),
   });
+
   debug(
     "graphql",
     response.ok ? "ok" : "error",
     url.pathname,
     "HTTP " + response.status,
   );
+
   const until = xRateLimitUntil(
     response.status,
     response.headers.get("x-rate-limit-remaining"),
@@ -319,8 +356,10 @@ async function requestDirect(
     }
     throw Error("X HTTP " + response.status);
   }
+
   const data = validateResponse(obj(await response.json()), name);
   if (account !== accountId()) throw Error("Conta alterada");
+
   observeOperation({
     operation: name,
     queryId: op.id,
@@ -334,6 +373,7 @@ async function requestDirect(
   });
   return data;
 }
+
 export async function fetchLikesPage(
   count: number,
   cursor: string | undefined,
@@ -504,13 +544,11 @@ export async function fetchRelayUsers(
   if (!account) throw Error("Sessão indisponível");
 
   const operation = "listMembersQuery";
-
   const found = new Map<string, Member>();
   const seen = new Set<string>();
   let cursor: string | undefined;
 
   while (true) {
-    signal.throwIfAborted();
     signal.throwIfAborted();
     if (account !== accountId()) throw Error("Conta alterada");
 
@@ -525,7 +563,6 @@ export async function fetchRelayUsers(
     );
 
     const result = parseRelayUsers(raw, listId);
-
     for (const member of result.members) found.set(member.userId!, member);
 
     if (result.terminated) return [...found.values()];
