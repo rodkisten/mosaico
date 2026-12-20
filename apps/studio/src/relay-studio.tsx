@@ -34,6 +34,22 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState("");
+  const [channels, setChannels] = useState<Record<string, unknown>[]>([]);
+  useEffect(() => {
+    let active = true;
+    void relayRequest({ data: { section: "channels", offset: 0 } }).then(
+      (result) => {
+        if (!active) return;
+        try {
+          setChannels(records(JSON.parse(result).channels));
+        } catch {
+          setChannels([]);
+        }
+      },
+      () => { if (active) setChannels([]); },
+    );
+    return () => { active = false; };
+  }, [revision]);
   useEffect(() => {
     let active = true;
     setData(null);
@@ -81,6 +97,19 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
               ))}
             </select>
           )}
+          <select aria-label="Canal cadastrado" value={destination}
+            className="max-w-full rounded-lg border border-white/10 bg-zinc-900 p-2 text-sm"
+            onChange={(event) => onChange({ relayDestination: event.target.value, relayOffset: 0 })}>
+            <option value="">Todos os canais</option>
+            {destination && !channels.some((channel) => channel.key === destination) && (
+              <option value={destination}>{destination}</option>
+            )}
+            {channels.filter((channel) => typeof channel.key === "string").map((channel) => (
+              <option key={String(channel.key)} value={String(channel.key)}>
+                {display(channel.name ?? channel.title ?? channel.key)}
+              </option>
+            ))}
+          </select>
           <form className="flex gap-2" key={destination} onSubmit={(event) => {
             event.preventDefault();
             const value = String(new FormData(event.currentTarget).get("destination") ?? "").trim();
@@ -109,7 +138,7 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           {items.map((item, index) => (
             <article key={display(item.id ?? item.media_key ?? item.key) + index}
               className="space-y-1 rounded-xl border border-white/10 bg-zinc-900/50 p-4">
-              <p className="break-all text-sm font-medium">{display(item.url ?? item.canonical_url ?? item.title ?? item.name ?? item.media_key ?? item.id)}</p>
+              <p className="break-all text-sm font-medium">{display(item.url ?? item.canonical_url ?? item.title ?? item.name ?? item.key ?? item.media_key ?? item.id)}</p>
               <p className="text-xs text-zinc-400">{display(item.destination ?? item.telegram_chat_title ?? item.channel_id ?? item.provider)} · {display(item.status ?? item.media_type)}</p>
               {typeof item.attempts === "number" && <p className="text-xs">Tentativas: {item.attempts}</p>}
               {typeof item.send_count === "number" && <p className="text-xs">Envios: {item.send_count}</p>}
