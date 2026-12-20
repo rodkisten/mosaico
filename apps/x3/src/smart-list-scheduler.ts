@@ -32,9 +32,9 @@ export function startSmartListScheduler(
       if (!navigator.locks) throw Error("Agendador exclusivo indisponível");
       await navigator.locks.request(
         "x3-smart-list-scheduler:" + owner,
-        { signal, ifAvailable: true },
+        { ifAvailable: true },
         async (lock) => {
-          if (!lock || accountId() !== owner) return;
+          if (!lock || signal.aborted || accountId() !== owner) return;
           const lease = await acquireSmartListLease(owner);
           try {
             await flushSmartListHistory(owner).catch(onError);
@@ -73,6 +73,7 @@ export function startSmartListScheduler(
               ),
             );
             const assertRuleCurrent = () => {
+              signal.throwIfAborted();
               lease.assert();
               if (readSmartListConflict(owner, rule.id)) {
                 throw Error("Regra bloqueada para revisão");
