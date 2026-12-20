@@ -718,7 +718,7 @@ export function RelayPanel() {
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [queueFilter, setQueueFilter] = useState("active");
+  const [queueFilter, setQueueFilter] = useState("all");
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -944,9 +944,10 @@ export function RelayPanel() {
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
-      <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
+      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
         {[
-          ["active", "Em andamento", queueGroups.active.length],
+          ["all", "Todas", rows.length],
+          ["active", "Pendentes", queueGroups.active.length],
           ["attention", "Revisar", queueGroups.attention.length],
           ["sent", "Enviadas", queueGroups.sent.length],
         ].map(([id, label, count]) => (
@@ -955,7 +956,7 @@ export function RelayPanel() {
             type="button"
             aria-pressed={queueFilter === id}
             onClick={() => setQueueFilter(String(id))}
-            className="xthree:!h-auto xthree:min-h-20 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
+            className="xthree:!h-auto xthree:min-h-12 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
           >
             <strong className="xthree:text-xl">{count}</strong>
             <small>{label}</small>
@@ -963,13 +964,6 @@ export function RelayPanel() {
         ))}
       </div>
       <div className="x3-actions">
-        <Button
-          className={button}
-          aria-pressed={queueFilter === "all"}
-          onClick={() => setQueueFilter("all")}
-        >
-          Todas ({rows.length})
-        </Button>
         <Button
           className={button}
           disabled={
@@ -992,7 +986,11 @@ export function RelayPanel() {
           Reconciliar e retomar fila
         </Button>
       </div>
-      {!visibleRows.length && <small>Nenhuma entrega nesta categoria</small>}
+      {!visibleRows.length && (
+        <small role="status">
+          {rows.length ? "Nenhuma entrega neste filtro" : "Fila vazia"}
+        </small>
+      )}
       {[...visibleRows]
         .reverse()
         .slice(0, 100)
@@ -1046,7 +1044,7 @@ export function RelayPanel() {
           );
         })}
       <Card className="xthree:p-3">
-        <strong>Atividade</strong>
+        <strong>Atividade desta sessão</strong>
         <p>Última ação capturada: {capture}</p>
         {!ready && (
           <p>Conta X não identificada ou configurações ainda não carregadas.</p>
