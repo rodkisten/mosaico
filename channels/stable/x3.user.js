@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.131
+// @version 0.1.132
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: Se.id,
       branch: Se.branch,
-      version: "0.1.131",
+      version: "0.1.132",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function VC({ channel: e }) {
-    let t = e.branch === Se.branch, n = oy(e.id, e.branch), r = t ? "0.1.131" : n?.version, a = r ? Ta(e.version, r) : !1;
+    let t = e.branch === Se.branch, n = oy(e.id, e.branch), r = t ? "0.1.132" : n?.version, a = r ? Ta(e.version, r) : !1;
     return /* @__PURE__ */ (0, qe.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, qe.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, qe.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     o(s, "refresh");
     let l = {
       ...Se,
-      version: "0.1.131",
+      version: "0.1.132",
       publishedAt: ""
     }, c = e?.channels ?? [], u = c.some((d) => d.id === Se.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, qe.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -4348,7 +4348,7 @@
         d(!1);
       }
     }
-    return o(ge, "preview"), /* @__PURE__ */ (0, ne.jsxs)("details", { className: "x3-card", children: [
+    return o(ge, "preview"), /* @__PURE__ */ (0, ne.jsxs)("details", { className: "xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
       /* @__PURE__ */ (0, ne.jsx)("summary", { className: "xthree:cursor-pointer xthree:font-semibold", children: "Smart Lists" }),
       /* @__PURE__ */ (0, ne.jsxs)(
         "fieldset",
@@ -4362,7 +4362,7 @@
                 "select",
                 {
                   "aria-label": "Lista master",
-                  className: "x3-input",
+                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
                   value: l,
                   onChange: (M) => {
                     let Y = M.target.value;
@@ -4387,6 +4387,7 @@
                 {
                   "aria-label": "Buscar listas de origem",
                   placeholder: "Buscar origem\u2026",
+                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
                   value: i,
                   onChange: (M) => s(M.target.value)
                 }
@@ -4416,7 +4417,7 @@
             ),
             /* @__PURE__ */ (0, ne.jsx)("div", { className: "xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2", children: n.filter(
               (M) => M.id !== l && M.name.toLowerCase().includes(i.trim().toLowerCase())
-            ).map((M) => /* @__PURE__ */ (0, ne.jsxs)("label", { className: "x3-check-row", children: [
+            ).map((M) => /* @__PURE__ */ (0, ne.jsxs)("label", { className: "xthree:flex xthree:items-center xthree:gap-2 xthree:py-2", children: [
               /* @__PURE__ */ (0, ne.jsx)(
                 "input",
                 {
@@ -4453,11 +4454,11 @@
                   step: 1,
                   value: q,
                   onChange: (M) => O(Number(M.target.value)),
-                  className: "x3-input"
+                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "x3-check-row", children: [
+            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "xthree:flex xthree:items-center xthree:gap-2 xthree:py-2", children: [
               /* @__PURE__ */ (0, ne.jsx)(
                 "input",
                 {
@@ -4482,7 +4483,7 @@
           ]
         }
       ),
-      /* @__PURE__ */ (0, ne.jsx)("div", { className: "xthree:mt-3 xthree:grid xthree:gap-2", children: w.map((M) => /* @__PURE__ */ (0, ne.jsxs)("div", { className: "x3-card", children: [
+      /* @__PURE__ */ (0, ne.jsx)("div", { className: "xthree:mt-3 xthree:grid xthree:gap-2", children: w.map((M) => /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
         /* @__PURE__ */ (0, ne.jsx)("strong", { children: n.find((Y) => Y.id === M.targetId)?.name ?? M.targetId }),
         /* @__PURE__ */ (0, ne.jsxs)("p", { children: [
           M.sourceIds.length,
@@ -4505,7 +4506,7 @@
             }
           )
         ] }),
-        /* @__PURE__ */ (0, ne.jsxs)("div", { className: "x3-actions", children: [
+        /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:flex xthree:flex-wrap xthree:gap-2", children: [
           /* @__PURE__ */ (0, ne.jsx)(
             "button",
             {
@@ -4544,7 +4545,7 @@
           )
         ] })
       ] }, M.id)) }),
-      /* @__PURE__ */ (0, ne.jsxs)("details", { className: "xthree:mt-3 x3-card", children: [
+      /* @__PURE__ */ (0, ne.jsxs)("details", { className: "xthree:mt-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
         /* @__PURE__ */ (0, ne.jsxs)("summary", { children: [
           "Hist\xF3rico de sincroniza\xE7\xE3o (",
           g.length,
@@ -6448,7 +6449,7 @@
 
   // src/updates.tsx
   function Bb() {
-    let e = typeof GM_info > "u" ? "0.1.131" : GM_info.script.version, [t, n] = (0, Fn.useState)(), [r, a] = (0, Fn.useState)(!1), [i, s] = (0, Fn.useState)(!1), l = (0, Fn.useRef)(!1), c = (0, Fn.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.132" : GM_info.script.version, [t, n] = (0, Fn.useState)(), [r, a] = (0, Fn.useState)(!1), [i, s] = (0, Fn.useState)(!1), l = (0, Fn.useRef)(!1), c = (0, Fn.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, a(!0), s(!1);
@@ -28536,7 +28537,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       Se.stable ? "Stable" : Se.branch,
                       " \xB7 ",
-                      "0.1.131"
+                      "0.1.132"
                     ]
                   }
                 )
@@ -28866,7 +28867,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let n = document.createElement("div");
-      n.id = "x3-root", n.dataset.version = "0.1.131", n.dataset.x3Version = "0.1.131", n.dataset.x3Channel = Se.branch, n.dataset.x3ChannelId = Se.id, document.body.append(n);
+      n.id = "x3-root", n.dataset.version = "0.1.132", n.dataset.x3Version = "0.1.132", n.dataset.x3Channel = Se.branch, n.dataset.x3ChannelId = Se.id, document.body.append(n);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + yw + `
