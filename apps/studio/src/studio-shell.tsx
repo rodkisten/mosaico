@@ -18,7 +18,7 @@ type SearchState = {
   section: (typeof navigation)[number]["id"];
   platform: (typeof platforms)[number]["id"];
   q: string;
-  relayTab: import("./relay-request").Section;
+  relayTab: Exclude<import("./relay-request").Section, "channel-stats">;
   relayOffset: number;
   relayStatus: string;
   relayDestination: string;
