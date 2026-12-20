@@ -123,10 +123,19 @@ export function startSmartListScheduler(
                 });
               },
             ).catch(async (error: unknown) => {
-              if (error instanceof SmartListOwnershipError) {
+              if (
+                error instanceof SmartListOwnershipError &&
+                !signal.aborted &&
+                accountId() === owner
+              ) {
                 await updateSmartLists(owner, (rules) =>
                   rules.map((item) =>
-                    item.id === rule.id ? { ...item, enabled: false } : item,
+                    item.id === rule.id &&
+                    item.targetId === rule.targetId &&
+                    JSON.stringify(item.sourceIds) ===
+                      JSON.stringify(rule.sourceIds)
+                      ? { ...item, enabled: false }
+                      : item,
                   ),
                 );
               }
