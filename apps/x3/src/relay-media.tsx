@@ -844,10 +844,10 @@ export function RelayPanel() {
 
   return (
     <section className="x3-panel">
-      <div className="flex flex-col gap-2">
+      <div className="xthree:flex xthree:flex-col xthree:gap-2">
         <h3>Relay</h3>
         <small>Envie mídias ao Telegram automaticamente.</small>
-        <p role="status" className="text-sm">
+        <p role="status" className="xthree:text-sm">
           {connection === "Conectado" ? "●" : "○"} {connection}
         </p>
       </div>
@@ -962,7 +962,7 @@ export function RelayPanel() {
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
-      <div className="x3-metrics">
+      <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
         {[
           ["active", "Em andamento", queueGroups.active.length],
           ["attention", "Revisar", queueGroups.attention.length],
@@ -973,9 +973,9 @@ export function RelayPanel() {
             type="button"
             aria-pressed={queueFilter === id}
             onClick={() => setQueueFilter(String(id))}
-            className="x3-metric"
+            className="xthree:!h-auto xthree:min-h-20 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
           >
-            <strong className="text-xl">{count}</strong>
+            <strong className="xthree:text-xl">{count}</strong>
             <small>{label}</small>
           </Button>
         ))}
