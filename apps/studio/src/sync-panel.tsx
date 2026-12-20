@@ -56,9 +56,12 @@ function progressDetail(item: Sync, total?: number) {
 }
 
 function canResume(item: Sync, operations: Sync[]) {
-  return item.status === "failed" && operations.some((operation) => operation.id === item.id);
+  return (
+    item.status === "failed" &&
+    operations.some((operation) => operation.id === item.id)
+  );
 }
-function hasProgress(total: number | undefined) {
+function hasProgress(total: number | undefined): total is number {
   return total !== undefined && total > 0;
 }
 export function SyncPanel({
@@ -84,6 +87,7 @@ export function SyncPanel({
         const retry = Math.max(item.retry_at ?? 0, item.cooldown_until ?? 0);
         const cooling = item.status === "pending" && retry > now;
         const resumable = canResume(item, operations);
+        const diagnostic = item.detail || item.error;
         return (
           <div
             key={item.id}
@@ -105,7 +109,7 @@ export function SyncPanel({
             {hasProgress(total) && (
               <progress
                 aria-label="Membros concluídos"
-                value={Math.min(complete, total ?? 0)}
+                value={Math.min(complete, total)}
                 max={total}
                 className="h-2 w-full accent-orange-500"
               />
@@ -119,10 +123,10 @@ export function SyncPanel({
               </p>
             )}
             {resumable && (
-                <ResumeOperationButton id={item.id} onResume={onResume} />
-              )}
-            {(item.detail || item.error) && (
-              <p className="text-xs text-zinc-400">{item.detail || item.error}</p>
+              <ResumeOperationButton id={item.id} onResume={onResume} />
+            )}
+            {diagnostic && (
+              <p className="text-xs text-zinc-400">{diagnostic}</p>
             )}
           </div>
         );
