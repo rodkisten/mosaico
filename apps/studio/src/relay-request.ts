@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 
-const sections = ["overview", "queue", "deliveries", "channels", "media"] as const;
+const sections = ["channel-stats", "overview", "queue", "deliveries", "channels", "media"] as const;
 type Section = (typeof sections)[number];
 
 function validate(raw: unknown) {
