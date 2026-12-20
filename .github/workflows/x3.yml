@@ -24,7 +24,7 @@ permissions:
 
 concurrency:
   group: mosaico-x3-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
@@ -154,7 +154,12 @@ jobs:
           ]).split(/\s+/)[0];
 
           if (head !== process.env.X3_RELEASE_COMMIT) {
-            throw new Error("Source branch is no longer current");
+            console.log("Superseded release source; skipping publication.");
+            appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              "publish=false\\n",
+            );
+            process.exit(0);
           }
 
           let eligible = branch === "main";
