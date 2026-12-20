@@ -8,6 +8,7 @@ import {
   recordSmartListRun,
 } from "./smart-list-history";
 import { accountId } from "./list-cache";
+import { SmartListOwnershipError } from "./smart-list-preview";
 import { executeSmartListStep } from "./smart-list-executor";
 import { subscribeSocialActions } from "./social-events";
 import { readSmartLists, updateSmartLists } from "./smart-list-store";
@@ -121,7 +122,14 @@ export function startSmartListScheduler(
                   ...progress.snapshot(),
                 });
               },
-            ).catch((error: unknown) => {
+            ).catch(async (error: unknown) => {
+              if (error instanceof SmartListOwnershipError) {
+                await updateSmartLists(owner, (rules) =>
+                  rules.map((item) =>
+                    item.id === rule.id ? { ...item, enabled: false } : item,
+                  ),
+                );
+              }
               recordSmartListRun(owner, {
                 id: runId,
                 ruleId: rule.id,
