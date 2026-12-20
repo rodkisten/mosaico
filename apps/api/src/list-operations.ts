@@ -9,6 +9,14 @@ type Bindings = {
 const id = z.string().regex(/^\d{1,30}$/);
 const now = () => Date.now();
 
+function parseJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
 function registerOperationCatalog(
   app: Hono<{ Bindings: Bindings }>,
   authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
@@ -19,6 +27,7 @@ function registerOperationCatalog(
         sourceListId: id,
         targetListId: id,
         userIds: z.array(id).min(1).max(80),
+        accountId: id.optional(),
       })
       .safeParse(await c.req.json().catch(() => null));
     if (
@@ -31,7 +40,7 @@ function registerOperationCatalog(
     const key = crypto.randomUUID();
     const result = await db
       .prepare(
-        "INSERT INTO list_operations(id,payload,status,created_at) SELECT ?,?,'pending',? WHERE EXISTS(SELECT 1 FROM lists WHERE id=?) AND EXISTS(SELECT 1 FROM lists WHERE id=?)",
+        "INSERT INTO list_operations(id,payload,status,created_at,account_id) SELECT ?,?,'pending',?,s.owner_id FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=? AND d.id=? AND (? IS NULL OR s.owner_id=?)",
       )
       .bind(
         key,
@@ -42,11 +51,13 @@ function registerOperationCatalog(
         now(),
         v.sourceListId,
         v.targetListId,
+        v.accountId ?? null,
+        v.accountId ?? null,
       )
       .run();
     return result.meta.changes
       ? c.json({ id: key, status: "pending" }, 202)
-      : c.json({ error: "NOT_FOUND" }, 404);
+      : c.json({ error: "LIST_OWNERSHIP_UNCONFIRMED" }, 409);
   });
   app.get("/operations", authenticate, async (c) => {
     const t = now();
@@ -62,7 +73,7 @@ function registerOperationCatalog(
       Math.max(1, Math.floor(Number(c.req.query("limit")) || 100)),
     );
     const rows = await c.env.DB.prepare(
-      "SELECT id,payload,status,detail,created_at,updated_at,attempts,lease_until,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='complete') AS completed_count,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='failed') AS failed_count FROM list_operations o WHERE (? IS NULL OR id>?) ORDER BY " +
+      "SELECT id,payload,status,detail,created_at,updated_at,attempts,lease_until,account_id,provider,retry_at,(SELECT MAX(c.until_at) FROM operation_cooldowns c WHERE c.account_id=o.account_id AND c.action IN ('read','add')) AS cooldown_until,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='complete') AS completed_count,(SELECT COUNT(*) FROM operation_members m WHERE m.operation_id=o.id AND m.status='failed') AS failed_count FROM list_operations o WHERE (? IS NULL OR id>?) ORDER BY " +
         (paged ? "id" : "created_at DESC,id DESC") +
         " LIMIT ?",
     )
@@ -89,12 +100,37 @@ function registerOperationLeases(
     const key = c.req.param("id");
     const t = now();
     const lease = crypto.randomUUID();
+    const raw = await c.req.text();
+    const parsed = z
+      .object({
+        provider: z.enum(["x3", "prisma"]).default("x3"),
+        accountId: id.optional(),
+      })
+      .safeParse(raw ? parseJson(raw) : {});
+    if (
+      !parsed.success ||
+      (parsed.data.provider === "prisma" && !parsed.data.accountId)
+    ) {
+      return c.json({ error: "INVALID_INPUT" }, 400);
+    }
+    const { provider, accountId } = parsed.data;
     const [claimed] = await db.batch([
       db
         .prepare(
-          "UPDATE list_operations SET status='running',lease_token=?,lease_until=?,attempts=attempts+1,updated_at=? WHERE id=? AND attempts<5 AND (status='pending' OR (status='running' AND COALESCE(lease_until,0)<=?)) RETURNING *",
+          "UPDATE list_operations SET status='running',lease_token=?,lease_until=?,attempts=attempts+1,updated_at=?,provider=?,retry_at=NULL WHERE id=? AND attempts<5 AND account_id IS NOT NULL AND (? IS NULL OR account_id=?) AND COALESCE(retry_at,0)<=? AND NOT EXISTS(SELECT 1 FROM operation_cooldowns c WHERE c.account_id=list_operations.account_id AND c.action IN ('read','add') AND c.until_at>?) AND EXISTS(SELECT 1 FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=json_extract(list_operations.payload,'$.sourceListId') AND d.id=json_extract(list_operations.payload,'$.targetListId') AND s.owner_id=list_operations.account_id) AND (status='pending' OR (status='running' AND COALESCE(lease_until,0)<=?)) RETURNING *",
         )
-        .bind(lease, t + 120000, t, key, t),
+        .bind(
+          lease,
+          t + 120000,
+          t,
+          provider,
+          key,
+          accountId ?? null,
+          accountId ?? null,
+          t,
+          t,
+          t,
+        ),
       db
         .prepare(
           "INSERT OR IGNORE INTO operation_members(operation_id,user_id,updated_at) SELECT o.id,j.value,? FROM list_operations o,json_each(o.payload,'$.userIds') j WHERE o.id=? AND o.lease_token=?",
@@ -189,26 +225,55 @@ function registerOperationResult(
         status: z.enum(["complete", "failed"]),
         detail: z.string().max(2000).optional(),
         retry: z.boolean().optional(),
+        cooldown: z
+          .object({
+            action: z.enum(["read", "add", "remove"]),
+            until: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+          })
+          .optional(),
       })
       .safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
     const t = now();
-    const result = await c.env.DB.prepare(
-      "UPDATE list_operations SET status=CASE WHEN ?=1 AND attempts<5 THEN 'pending' ELSE ? END,detail=?,updated_at=?,lease_token=NULL,lease_until=NULL WHERE id=? AND status='running' AND lease_token=? AND lease_until>? AND (?!='complete' OR NOT EXISTS(SELECT 1 FROM operation_members WHERE operation_id=? AND status!='complete'))",
-    )
-      .bind(
-        Number(parsed.data.status === "failed" && parsed.data.retry === true),
-        parsed.data.status,
-        parsed.data.detail ?? null,
-        t,
-        c.req.param("id"),
-        c.req.header("X-Operation-Lease") ?? "",
-        t,
-        parsed.data.status,
-        c.req.param("id"),
-      )
-      .run();
-    return result.meta.changes
+    const { status, retry, cooldown, detail } = parsed.data;
+    if (cooldown && (status !== "failed" || !retry || cooldown.until <= t)) {
+      return c.json({ error: "INVALID_COOLDOWN" }, 400);
+    }
+    const key = c.req.param("id");
+    const lease = c.req.header("X-Operation-Lease") ?? "";
+    const db = c.env.DB;
+    const statements = [];
+    if (cooldown) {
+      statements.push(
+        db
+          .prepare(
+            "INSERT INTO operation_cooldowns(account_id,action,until_at) SELECT account_id,?,? FROM list_operations WHERE id=? AND status='running' AND lease_token=? AND lease_until>? AND account_id IS NOT NULL ON CONFLICT(account_id,action) DO UPDATE SET until_at=MAX(until_at,excluded.until_at)",
+          )
+          .bind(cooldown.action, cooldown.until, key, lease, t),
+      );
+    }
+    statements.push(
+      db
+        .prepare(
+          "UPDATE list_operations SET status=CASE WHEN ?=1 THEN 'pending' WHEN ?=1 AND attempts<5 THEN 'pending' ELSE ? END,attempts=CASE WHEN ?=1 THEN MAX(0,attempts-1) ELSE attempts END,retry_at=?,detail=?,updated_at=?,lease_token=NULL,lease_until=NULL WHERE id=? AND status='running' AND lease_token=? AND lease_until>? AND (?!='complete' OR NOT EXISTS(SELECT 1 FROM operation_members WHERE operation_id=? AND status!='complete'))",
+        )
+        .bind(
+          Number(Boolean(cooldown)),
+          Number(status === "failed" && retry === true),
+          status,
+          Number(Boolean(cooldown)),
+          cooldown?.until ?? null,
+          detail ?? null,
+          t,
+          key,
+          lease,
+          t,
+          status,
+          key,
+        ),
+    );
+    const results = await db.batch(statements);
+    return results.at(-1)?.meta.changes
       ? c.json({ accepted: true })
       : c.json({ error: "LEASE_LOST_OR_INCOMPLETE" }, 409);
   });
