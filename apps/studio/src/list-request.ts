@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 type Request =
   | { action: "lists" | "users" | "backup" | "operations" | "refresh-history" }
-  | { action: "refresh"; id: string }
+  | { action: "refresh" | "resume"; id: string }
   | {
       action: "copy";
       sourceListId: string;
@@ -32,6 +32,13 @@ function validate(value: unknown): Request {
     case "refresh":
       if (isId(v.id)) return { action: v.action, id: v.id };
       break;
+    case "resume":
+      if (
+        typeof v.id === "string" &&
+        /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(v.id)
+      )
+        return { action: v.action, id: v.id };
+      break;
     case "copy":
       if (
         isId(v.sourceListId) &&
@@ -57,10 +64,12 @@ export const listRequest = createServerFn({ method: "POST" })
     const path =
       data.action === "refresh"
         ? "/lists/" + data.id + "/refresh"
-        : data.action === "copy"
-          ? "/operations"
-          : "/" + data.action;
-    const write = data.action === "refresh" || data.action === "copy";
+        : data.action === "resume"
+          ? "/operations/" + data.id + "/resume"
+          : data.action === "copy"
+            ? "/operations"
+            : "/" + data.action;
+    const write = ["refresh", "copy", "resume"].includes(data.action);
     const api = (env as unknown as { MOSAICO_API?: { fetch: typeof fetch } })
       .MOSAICO_API;
     if (!api) throw new Error("Mosaico service binding missing");

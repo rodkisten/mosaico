@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ResumeOperationButton } from "./resume-operation-button";
 
 export type Sync = {
   id: string;
@@ -57,9 +58,11 @@ function progressDetail(item: Sync, total?: number) {
 export function SyncPanel({
   refreshes,
   operations,
+  onResume,
 }: {
   refreshes: Sync[];
   operations: Sync[];
+  onResume: () => Promise<void>;
 }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -108,6 +111,10 @@ export function SyncPanel({
                 Retomada após {new Date(retry).toLocaleString("pt-BR")}
               </p>
             )}
+            {item.status === "failed" &&
+              operations.some((operation) => operation.id === item.id) && (
+                <ResumeOperationButton id={item.id} onResume={onResume} />
+              )}
             {(item.detail || item.error) && (
               <p className="text-xs text-zinc-400">{item.detail || item.error}</p>
             )}
