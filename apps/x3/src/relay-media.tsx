@@ -858,7 +858,14 @@ export function RelayPanel() {
     if (
       ready &&
       account === accountId() &&
-      ["enabled", "like", "retweet", "bookmark", "channel"].includes(key)
+      [
+        "enabled",
+        "like",
+        "retweet",
+        "bookmark",
+        "channel",
+        "captureTimeline",
+      ].includes(key)
     ) {
       void persistConfig(account, { [key]: value })
         .then(() => {
@@ -953,10 +960,9 @@ export function RelayPanel() {
 
   return (
     <section className="x3-panel">
-      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+      <div className="xthree:flex xthree:items-center xthree:justify-between">
         <h3>Relay</h3>
-        <small>Envie mídias ao Telegram automaticamente.</small>
-        <p role="status" className="xthree:text-sm">
+        <p role="status" className="xthree:text-xs">
           {connection === "Conectado" ? "●" : "○"} {connection}
         </p>
       </div>
@@ -1006,12 +1012,6 @@ export function RelayPanel() {
           </Card>
           <h3>Gatilhos de envio</h3>
           <FeatureToggle
-            title="Capturar ao navegar"
-            description="Adicionar likes e bookmarks confirmados nas suas páginas"
-            checked={config.captureTimeline}
-            onChange={(value) => change("captureTimeline", value)}
-          />
-          <FeatureToggle
             title="Curtir"
             description="Ao tentar curtir"
             checked={config.like}
@@ -1044,6 +1044,23 @@ export function RelayPanel() {
           Informe um ID numérico válido ou deixe vazio para usar o padrão.
         </small>
       )}
+      <FeatureToggle
+        title="Capturar ao navegar"
+        description="Likes e bookmarks confirmados nas suas páginas"
+        checked={config.captureTimeline}
+        onChange={(value) => change("captureTimeline", value)}
+      />
+      <small role="status">
+        {!config.enabled || !config.captureTimeline
+          ? "Captura automática desativada"
+          : !config.like && !config.bookmark
+            ? "Ative os gatilhos de likes ou bookmarks"
+            : "Captura habilitada · " + capture}
+      </small>
+      <details className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
+        <summary className="xthree:cursor-pointer xthree:text-sm">
+          Importação manual
+        </summary>
       <RelayLikesPanel
         key={JSON.stringify([account, config.url, config.channel])}
         destination={JSON.stringify([config.url, config.channel])}
@@ -1057,6 +1074,7 @@ export function RelayPanel() {
         }
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
+      </details>
       <h3>Fila de entregas</h3>
       <div className="xthree:grid xthree:grid-cols-4 xthree:gap-1">
         {[
@@ -1080,12 +1098,10 @@ export function RelayPanel() {
           </Button>
         ))}
       </div>
+      {ready && rows.some((row) => resumableDelivery(row, config.url)) && (
       <div className="x3-actions">
         <Button
           className={button}
-          disabled={
-            !ready || !rows.some((row) => resumableDelivery(row, config.url))
-          }
           onClick={() => {
             if (relayCooldown(account) > Date.now()) {
               setMessage(
@@ -1103,6 +1119,7 @@ export function RelayPanel() {
           Reconciliar e retomar fila
         </Button>
       </div>
+      )}
       {message && <Alert role="status">{message}</Alert>}
       {!visibleRows.length && (
         <small role="status">
