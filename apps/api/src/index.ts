@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import lists from "./lists";
+import relay, { type RelayBindings } from "./relay";
 
-type Bindings = {
+type Bindings = RelayBindings & {
   DB: D1Database;
   ENVIRONMENT: string;
   LISTS_API_TOKEN?: string;
@@ -28,6 +29,7 @@ app.get("/health", async (c) => {
 });
 
 app.route("/v1", lists);
+app.route("/v1/relay", relay);
 
 app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
 app.onError((_error, c) => c.json({ error: { code: "INTERNAL_ERROR" } }, 500));
