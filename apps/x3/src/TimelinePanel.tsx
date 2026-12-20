@@ -4,6 +4,7 @@ import { accountId, read, save } from "./list-cache";
 import {
   DEFAULT_TIMELINE,
   normalizeTimeline,
+  timelineDeepLink,
   timelineQuery,
   timelineUrl,
   type TimelineFilters,
@@ -139,12 +140,21 @@ export function TimelinePanel({ id }: { id: string }) {
       {error && <small role="alert">{error}</small>}
 
       {ready && (
-        <NativeLink
-          href={timelineUrl(id, filters)}
-          className="rounded-full bg-[#1d9bf0] px-4 py-3 text-center font-semibold text-white"
-        >
-          Ver timeline da lista ↗
-        </NativeLink>
+        <div className="flex flex-col gap-2">
+          <NativeLink
+            href={timelineDeepLink(id, filters)}
+            className="rounded-full bg-[#1d9bf0] px-4 py-3 text-center font-semibold text-white"
+          >
+            Abrir no app do X ↗
+          </NativeLink>
+
+          <NativeLink
+            href={timelineUrl(id, filters)}
+            className="rounded-full border border-current/20 px-4 py-3 text-center text-sm font-medium"
+          >
+            Ver timeline no navegador ↗
+          </NativeLink>
+        </div>
       )}
     </section>
   );
