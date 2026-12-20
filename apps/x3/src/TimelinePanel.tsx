@@ -63,8 +63,8 @@ export function TimelinePanel({ id }: { id: string }) {
   ] as const;
 
   return (
-    <section className="xthree:flex xthree:flex-col xthree:gap-3 xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-3">
-      <div className="xthree:flex xthree:items-center xthree:justify-between">
+    <section className="flex flex-col gap-3 rounded-2xl border border-current/15 p-3">
+      <div className="flex items-center justify-between">
         <strong>▶ Timeline da lista</strong>
         <button aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
           {expanded ? "Recolher" : "Filtros"}
@@ -73,7 +73,7 @@ export function TimelinePanel({ id }: { id: string }) {
 
       {expanded && (
         <>
-          <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
+          <div className="flex flex-wrap gap-2">
             {pills.map((pill) => (
               <button
                 key={pill.key}
@@ -85,7 +85,7 @@ export function TimelinePanel({ id }: { id: string }) {
                     [pill.key]: !filters[pill.key],
                   })
                 }
-                className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2 xthree:text-xs xthree:aria-pressed:border-[#1d9bf0] xthree:aria-pressed:bg-[#1d9bf0]/10"
+                className="rounded-full border border-current/20 px-3 py-2 text-xs aria-pressed:border-[#1d9bf0] aria-pressed:bg-[#1d9bf0]/10"
               >
                 {pill.label} {pill.active ? "×" : "+"}
               </button>
@@ -95,7 +95,7 @@ export function TimelinePanel({ id }: { id: string }) {
           <div
             role="group"
             aria-label="Ordenação da timeline"
-            className="xthree:flex xthree:rounded-full xthree:bg-current/5 xthree:p-1"
+            className="flex rounded-full bg-current/5 p-1"
           >
             {[true, false].map((latest) => (
               <button
@@ -103,18 +103,18 @@ export function TimelinePanel({ id }: { id: string }) {
                 disabled={!ready}
                 aria-pressed={filters.latest === latest}
                 onClick={() => update({ ...filters, latest })}
-                className="xthree:flex-1 xthree:rounded-full xthree:px-3 xthree:py-2 xthree:aria-pressed:bg-[#1d9bf0] xthree:aria-pressed:text-white"
+                className="flex-1 rounded-full px-3 py-2 aria-pressed:bg-[#1d9bf0] aria-pressed:text-white"
               >
                 {latest ? "Recentes" : "Destaques"}
               </button>
             ))}
           </div>
 
-          <code className="xthree:break-all xthree:rounded-xl xthree:bg-current/5 xthree:p-3 xthree:text-xs">
+          <code className="break-all rounded-xl bg-current/5 p-3 text-xs">
             {timelineQuery(id, filters)}
           </code>
 
-          <div className="xthree:flex xthree:justify-between">
+          <div className="flex justify-between">
             <button disabled={!ready} onClick={() => update(DEFAULT_TIMELINE)}>
               Restaurar padrão
             </button>
@@ -141,7 +141,7 @@ export function TimelinePanel({ id }: { id: string }) {
       {ready && (
         <NativeLink
           href={timelineUrl(id, filters)}
-          className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:text-center xthree:font-semibold xthree:text-white"
+          className="rounded-full bg-[#1d9bf0] px-4 py-3 text-center font-semibold text-white"
         >
           Ver timeline da lista ↗
         </NativeLink>

@@ -10,3 +10,5 @@ coverage/
 apps/x3/*.preview.user.js
 
 apps/x3/*.preview.meta.js
+
+.x3-tw-source

@@ -179,7 +179,7 @@ export function RelayBadge() {
   ).length;
   return count ? (
     <span
-      className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white"
+      className="rounded-full bg-red-600 px-2 text-xs text-white"
       aria-label={count + " envios pendentes"}
     >
       {count}
@@ -816,14 +816,14 @@ export function RelayPanel() {
   };
 
   const field = "x3-input";
-  const button = "native-action xthree:min-h-11 xthree:font-semibold";
+  const button = "native-action min-h-11 font-semibold";
 
   return (
     <section className="x3-panel">
-      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+      <div className="flex flex-col gap-2">
         <h3>Relay</h3>
         <small>Envie mídias ao Telegram automaticamente.</small>
-        <p role="status" className="xthree:text-sm">
+        <p role="status" className="text-sm">
           {connection === "Conectado" ? "●" : "○"} {connection}
         </p>
       </div>
@@ -953,7 +953,7 @@ export function RelayPanel() {
             onClick={() => setQueueFilter(String(id))}
             className="x3-metric"
           >
-            <strong className="xthree:text-xl">{count}</strong>
+            <strong className="text-xl">{count}</strong>
             <small>{label}</small>
           </button>
         ))}

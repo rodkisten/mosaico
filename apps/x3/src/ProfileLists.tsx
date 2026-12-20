@@ -83,14 +83,14 @@ export function ProfileLists({
     >
       <div
         aria-label="Nas minhas listas"
-        className="xthree:flex xthree:flex-wrap xthree:gap-1 xthree:py-0.5"
+        className="flex flex-wrap gap-1 py-0.5"
       >
-        <div className="xthree:w-full xthree:text-xs xthree:font-semibold">
+        <div className="w-full text-xs font-semibold">
           Nas minhas listas · {isFetching ? "Atualizando…" : data.length}{" "}
           {handle && (
             <button
               type="button"
-              className="xthree:ml-2 xthree:text-[#1d9bf0]"
+              className="ml-2 text-[#1d9bf0]"
               onClick={() => open(handle)}
             >
               Gerenciar listas
@@ -108,7 +108,7 @@ export function ProfileLists({
             key={row.id}
             href={native ? "/i/lists/" + row.id : timelineUrl(row.id)}
             title="Pertencimento confirmado pelo X"
-            className="xthree:rounded-full xthree:border xthree:border-[#1d9bf0]/40 xthree:px-2.5 xthree:py-1 xthree:text-xs xthree:text-[#1d9bf0]"
+            className="rounded-full border border-[#1d9bf0]/40 px-2.5 py-1 text-xs text-[#1d9bf0]"
             onClick={(e) => {
               if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
                 e.preventDefault();

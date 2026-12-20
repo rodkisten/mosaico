@@ -469,7 +469,7 @@ export function ListPanel({
       {current ? (
         <>
           <button
-            className="xthree:self-start xthree:rounded-full xthree:px-3 xthree:py-2"
+            className="self-start rounded-full px-3 py-2"
             disabled={busy}
             onClick={() => {
               setSelected("");
@@ -535,7 +535,7 @@ export function ListPanel({
           )}
           {copyProgress.total > 0 && (
             <div className="x3-card">
-              <div className="xthree:flex xthree:items-center xthree:justify-between">
+              <div className="flex items-center justify-between">
                 <strong>Copiar usuários</strong>
                 <small>
                   {copyProgress.done + copyProgress.skipped}/
@@ -543,7 +543,7 @@ export function ListPanel({
                 </small>
               </div>
               <progress
-                className="xthree:my-3 xthree:w-full xthree:accent-[#1d9bf0]"
+                className="my-3 w-full accent-[#1d9bf0]"
                 max={copyProgress.total}
                 value={copyProgress.done + copyProgress.skipped}
                 aria-label="Progresso da cópia"
@@ -557,7 +557,7 @@ export function ListPanel({
               </small>
               {copying && (
                 <button
-                  className="xthree:mt-3 native-action"
+                  className="mt-3 native-action"
                   onClick={() => {
                     cancelCopy.current = true;
                     setCopyStatus("Cancelando após a operação atual…");
@@ -628,7 +628,7 @@ export function ListPanel({
           )}
           {filtered.map((m) => (
             <div
-              className="xthree:flex xthree:items-center xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3 xthree:transition-colors xthree:hover:bg-current/5"
+              className="flex items-center gap-3 rounded-xl border border-current/10 p-3 transition-colors hover:bg-current/5"
               key={m.handle}
             >
               {copyEnabled && m.userId && (
@@ -649,7 +649,7 @@ export function ListPanel({
               )}
               {m.avatar?.startsWith("https://pbs.twimg.com/") && (
                 <img
-                  className="xthree:size-10 xthree:rounded-full"
+                  className="size-10 rounded-full"
                   src={m.avatar}
                   alt=""
                   loading="lazy"
@@ -664,7 +664,7 @@ export function ListPanel({
         </>
       ) : (
         <>
-          <h3 className="xthree:text-xl xthree:font-bold xthree:tracking-tight">
+          <h3 className="text-xl font-bold tracking-tight">
             Minhas listas <small>{ownLists.length} listas próprias</small>
           </h3>
           <div className="x3-actions">
@@ -681,8 +681,8 @@ export function ListPanel({
               </NativeAction>
             )}
           </div>
-          <div className="xthree:grid xthree:gap-2">
-            <label className="xthree:grid xthree:gap-1">
+          <div className="grid gap-2">
+            <label className="grid gap-1">
               Destino padrão
               <select
                 aria-label="Destino padrão"
@@ -723,7 +723,7 @@ export function ListPanel({
             <div
               role="status"
               aria-label="Carregando listas"
-              className="xthree:flex xthree:flex-col xthree:gap-2"
+              className="flex flex-col gap-2"
             >
               {[0, 1, 2].map((i) => (
                 <ListSkeleton key={i} />
@@ -746,9 +746,9 @@ export function ListPanel({
             return (
               <div
                 key={group.key}
-                className="xthree:flex xthree:flex-col xthree:gap-2"
+                className="flex flex-col gap-2"
               >
-                <div className="xthree:flex xthree:items-center xthree:justify-between xthree:py-2">
+                <div className="flex items-center justify-between py-2">
                   <strong>{group.title}</strong>
                   <small>{items.length}</small>
                 </div>

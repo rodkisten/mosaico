@@ -77,10 +77,10 @@ function SearchControls({
     location.assign(url.href);
   }
   return (
-    <div className="xthree:grid xthree:gap-2 xthree:px-3 xthree:py-2 xthree:text-sm">
+    <div className="grid gap-2 px-3 py-2 text-sm">
       <div
         aria-label="Query destacada"
-        className="xthree:whitespace-pre-wrap xthree:break-all"
+        className="whitespace-pre-wrap break-all"
       >
         {lex(query).map((token) => {
           const issue = issues.find(
@@ -104,19 +104,19 @@ function SearchControls({
         })}
       </div>
       {issues.length > 0 && (
-        <div role="status" className="xthree:text-xs">
+        <div role="status" className="text-xs">
           {[...new Set(issues.map((i) => i.message))].join(" · ")}
         </div>
       )}
       {selection.editable && (
-        <div ref={picker} className="xthree:relative">
+        <div ref={picker} className="relative">
           <button
             ref={trigger}
             type="button"
             aria-expanded={open}
             aria-controls="x3-native-list-picker"
             onClick={() => setOpen((v) => !v)}
-            className="xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2"
+            className="rounded-full border border-current/20 px-3 py-2"
           >
             {lists.find((l) => l.id === selection.id)?.name ??
               "Lista #" + selection.id}{" "}
@@ -125,7 +125,7 @@ function SearchControls({
           {open && (
             <div
               id="x3-native-list-picker"
-              className="xthree:mt-2 xthree:grid xthree:gap-2 xthree:rounded-2xl xthree:border xthree:border-current/20 xthree:p-2"
+              className="mt-2 grid gap-2 rounded-2xl border border-current/20 p-2"
             >
               <input
                 autoFocus
@@ -136,9 +136,9 @@ function SearchControls({
                   setFilter(e.target.value);
                   scroll.current?.scrollTo({ top: 0 });
                 }}
-                className="xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
+                className="w-full rounded-full border border-current/20 bg-transparent px-3 py-2"
               />
-              <div ref={scroll} className="xthree:h-56 xthree:overflow-auto">
+              <div ref={scroll} className="h-56 overflow-auto">
                 <div
                   style={{
                     height: virtual.getTotalSize(),
@@ -162,7 +162,7 @@ function SearchControls({
                           width: "100%",
                           transform: "translateY(" + item.start + "px)",
                         }}
-                        className="xthree:flex xthree:min-h-11 xthree:items-center xthree:justify-between xthree:rounded-lg xthree:px-3 xthree:text-left xthree:hover:bg-current/10"
+                        className="flex min-h-11 items-center justify-between rounded-lg px-3 text-left hover:bg-current/10"
                       >
                         <span>{list.name}</span>
                         {list.id === selection.id && <span>✓</span>}

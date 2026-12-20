@@ -43,27 +43,27 @@ function ListTrace({
     ? matching.filter((e) => e.query === latest.query).reverse()
     : [];
   return (
-    <details className="xthree:mt-2 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-2">
-      <summary className="xthree:cursor-pointer xthree:text-sm">
+    <details className="mt-2 rounded-xl border border-current/10 p-2">
+      <summary className="cursor-pointer text-sm">
         Diagnóstico · {latest?.status ?? "Sem trace nesta sessão"}
       </summary>
       {latest && (
-        <small className="xthree:opacity-60">
+        <small className="opacity-60">
           Trace {latest.query.slice(0, 8)}
         </small>
       )}
-      <ol className="xthree:mt-2 xthree:space-y-2 xthree:border-l xthree:border-current/20 xthree:pl-3">
+      <ol className="mt-2 space-y-2 border-l border-current/20 pl-3">
         {trace.map((e, i) => (
-          <li key={i} className="xthree:break-all">
+          <li key={i} className="break-all">
             <strong
-              className={e.status === "error" ? "xthree:text-red-500" : ""}
+              className={e.status === "error" ? "text-red-500" : ""}
             >
               {e.status}
             </strong>
-            <small className="xthree:block">
+            <small className="block">
               {e.detail.slice(id.length + 3)}
             </small>
-            <small className="xthree:opacity-60">
+            <small className="opacity-60">
               {new Date(e.time).toLocaleTimeString()}
             </small>
           </li>
@@ -91,7 +91,7 @@ type Operation = {
   failed_count?: number;
   detail?: string;
 };
-const action = "native-action xthree:min-h-11 xthree:font-semibold";
+const action = "native-action min-h-11 font-semibold";
 export function MosaicoPanel() {
   const account = accountId();
   const [events, setEvents] = useState(snapshot);
@@ -362,7 +362,7 @@ export function MosaicoPanel() {
         {state && state.total > 0 && (
           <>
             <progress
-              className="xthree:w-full xthree:accent-[#1d9bf0]"
+              className="w-full accent-[#1d9bf0]"
               value={state.done}
               max={state.total}
             />
@@ -373,11 +373,11 @@ export function MosaicoPanel() {
           </>
         )}
         {state?.current && !state.total && (
-          <progress className="xthree:w-full" />
+          <progress className="w-full" />
         )}
         <small>{state?.pending.length ?? 0} listas pendentes</small>
         {state?.error && (
-          <p role="alert" className="xthree:text-red-500">
+          <p role="alert" className="text-red-500">
             {state.error}
           </p>
         )}
@@ -412,7 +412,7 @@ export function MosaicoPanel() {
           ["Com falhas", Object.keys(state?.listErrors ?? {}).length],
         ].map(([label, count]) => (
           <div key={label} className="x3-metric">
-            <strong className="xthree:block xthree:text-2xl">{count}</strong>
+            <strong className="block text-2xl">{count}</strong>
             <small>{label}</small>
           </div>
         ))}
@@ -431,15 +431,15 @@ export function MosaicoPanel() {
         const error = state?.listErrors?.[l.id];
         const artwork = l.image ?? cloud?.image_url;
         return (
-          <div key={l.id} className="list-row xthree:items-center">
+          <div key={l.id} className="list-row items-center">
             {artwork && (
               <img
                 src={artwork}
                 alt=""
-                className="xthree:size-12 xthree:rounded-xl xthree:object-cover"
+                className="size-12 rounded-xl object-cover"
               />
             )}
-            <div className="xthree:flex-1 xthree:min-w-0">
+            <div className="flex-1 min-w-0">
               <strong>{l.name}</strong>
               <small>
                 {l.ownerId === account && l.ownership === "owned"
@@ -455,7 +455,7 @@ export function MosaicoPanel() {
               </small>
               <small
                 role="status"
-                className={error ? "xthree:text-red-500" : "xthree:opacity-70"}
+                className={error ? "text-red-500" : "opacity-70"}
               >
                 {active
                   ? "Sincronizando"
@@ -473,7 +473,7 @@ export function MosaicoPanel() {
                 <ListTrace id={l.id} events={events} />
               )}
               {audits?.[l.id]?.available && (
-                <small className="xthree:block xthree:opacity-70">
+                <small className="block opacity-70">
                   Última auditoria: +{audits[l.id]?.added} / −
                   {audits[l.id]?.removed} · {audits[l.id]?.retained} mantidos ·{" "}
                   {new Date(audits[l.id]!.at).toLocaleString()}
@@ -481,7 +481,7 @@ export function MosaicoPanel() {
               )}
               {active && (
                 <progress
-                  className="xthree:w-full xthree:accent-[#1d9bf0]"
+                  className="w-full accent-[#1d9bf0]"
                   value={state.total > 0 ? state.done : undefined}
                   max={state.total || 1}
                 />
@@ -553,7 +553,7 @@ export function MosaicoPanel() {
         Preparar exportação
       </button>
       {file && (
-        <div className="xthree:flex xthree:gap-2">
+        <div className="flex gap-2">
           <button
             className={action}
             onClick={() => downloadMosaicoBackup(file)}

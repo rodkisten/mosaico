@@ -86,7 +86,7 @@ export function installQuickRepost() {
         badge.setAttribute("aria-label", message);
         badge.textContent = "!";
         badge.className =
-          "xthree:pointer-events-none xthree:inline-grid xthree:h-4 xthree:min-w-4 xthree:place-items-center xthree:rounded-full xthree:bg-[#f4212e] xthree:text-[11px] xthree:font-bold xthree:text-white";
+          "pointer-events-none inline-grid h-4 min-w-4 place-items-center rounded-full bg-[#f4212e] text-[11px] font-bold text-white";
         button.append(badge);
         window.setTimeout(() => badge.remove(), 15000);
       })

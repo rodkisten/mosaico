@@ -104,7 +104,7 @@ export function SearchPanel() {
       </button>
       {error && <p role="alert">{error}</p>}
       {query && (
-        <pre className="x3-notice xthree:whitespace-pre-wrap xthree:break-all">
+        <pre className="x3-notice whitespace-pre-wrap break-all">
           {query}
         </pre>
       )}

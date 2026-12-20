@@ -228,7 +228,7 @@ function App({ initial }: { initial: Settings }) {
       >
         ⚙
         {update.latest && (
-          <span className="xthree:ml-1 xthree:text-[#1d9bf0]">●</span>
+          <span className="ml-1 text-[#1d9bf0]">●</span>
         )}
       </button>
       <dialog
@@ -267,8 +267,8 @@ function App({ initial }: { initial: Settings }) {
                 data-testid="x3-channel-label"
                 className={
                   identity.stable
-                    ? "xthree:text-inherit"
-                    : "xthree:text-orange-500"
+                    ? "text-inherit"
+                    : "text-orange-500"
                 }
               >
                 {identity.stable ? "Stable" : identity.branch}

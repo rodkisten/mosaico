@@ -14,12 +14,12 @@ export function SearchLibrary({
   onFavorite: (query: string) => void;
 }) {
   return (
-    <div className="xthree:grid xthree:gap-3">
+    <div className="grid gap-3">
       <strong>Favoritos</strong>
       {state.favorites.map((q) => (
-        <div key={q} className="xthree:flex xthree:gap-2">
+        <div key={q} className="flex gap-2">
           <button
-            className="xthree:flex-1 xthree:text-left"
+            className="flex-1 text-left"
             onClick={() => onQuery(q)}
           >
             {q}
@@ -41,9 +41,9 @@ export function SearchLibrary({
       ))}
       <strong>Histórico</strong>
       {rankHistory(state.history).map((e) => (
-        <div key={e.query} className="xthree:flex xthree:gap-2">
+        <div key={e.query} className="flex gap-2">
           <button
-            className="xthree:flex-1 xthree:text-left"
+            className="flex-1 text-left"
             onClick={() => onQuery(e.query)}
           >
             {e.query} <small>{e.uses} usos</small>

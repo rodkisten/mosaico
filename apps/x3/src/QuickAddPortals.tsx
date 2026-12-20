@@ -41,9 +41,9 @@ function Actions({
     },
   });
   const cls =
-    "xthree:inline-flex xthree:items-center xthree:justify-center xthree:rounded-full xthree:p-2 xthree:text-current xthree:hover:bg-current/10";
+    "inline-flex items-center justify-center rounded-full p-2 text-current hover:bg-current/10";
   return (
-    <span className="xthree:inline-flex" onClick={(e) => e.stopPropagation()}>
+    <span className="inline-flex" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         data-x3-add={handle}

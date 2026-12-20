@@ -184,7 +184,7 @@ export function NetworkPanel() {
             <small>
               {e.status ?? "pendente"} · {e.ms ?? 0} ms · {e.transport}
             </small>
-            <small className="xthree:break-all">
+            <small className="break-all">
               {e.queryId || e.endpoint}
             </small>
             <small>
@@ -193,7 +193,7 @@ export function NetworkPanel() {
             </small>
             <details>
               <summary>Schema e detalhes</summary>
-              <pre className="xthree:whitespace-pre-wrap xthree:break-all">
+              <pre className="whitespace-pre-wrap break-all">
                 {JSON.stringify(e, null, 2)}
               </pre>
             </details>

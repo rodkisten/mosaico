@@ -31,17 +31,17 @@ export function ListCard({
     <button
       disabled={disabled}
       onClick={onOpen}
-      className="x3-card-action xthree:group"
+      className="x3-card-action group"
     >
-      <div className="xthree:flex xthree:w-full xthree:items-center xthree:gap-3">
-        <div className="xthree:flex xthree:size-11 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-xl xthree:bg-[#1d9bf0]/10 xthree:text-lg xthree:text-[#1d9bf0]">
+      <div className="flex w-full items-center gap-3">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1d9bf0]/10 text-lg text-[#1d9bf0]">
           {artwork ? (
             <img
               src={artwork}
               alt=""
               loading="lazy"
               onError={() => setFailedImage(artwork)}
-              className="xthree:size-full xthree:rounded-xl xthree:object-cover"
+              className="size-full rounded-xl object-cover"
             />
           ) : (
             <svg
@@ -61,8 +61,8 @@ export function ListCard({
           )}
         </div>
 
-        <div className="xthree:min-w-0 xthree:flex-1">
-          <strong className="xthree:block xthree:truncate">
+        <div className="min-w-0 flex-1">
+          <strong className="block truncate">
             {list.name || "Lista " + list.id}
           </strong>
           <small>
@@ -76,22 +76,22 @@ export function ListCard({
 
         <span
           aria-hidden="true"
-          className="xthree:text-xl xthree:opacity-40 xthree:transition-transform xthree:group-hover:translate-x-1"
+          className="text-xl opacity-40 transition-transform group-hover:translate-x-1"
         >
           ›
         </span>
       </div>
 
-      <div className="xthree:flex xthree:w-full xthree:flex-wrap xthree:items-center xthree:gap-2">
+      <div className="flex w-full flex-wrap items-center gap-2">
         {avatars.length > 0 && (
-          <div className="xthree:flex xthree:-space-x-2">
+          <div className="flex -space-x-2">
             {avatars.map((m) => (
               <img
                 key={m.userId || m.handle}
                 src={m.avatar}
                 alt=""
                 loading="lazy"
-                className="xthree:size-7 xthree:rounded-full xthree:border-2 xthree:border-[#536471] xthree:object-cover"
+                className="size-7 rounded-full border-2 border-[#536471] object-cover"
               />
             ))}
           </div>
@@ -99,10 +99,10 @@ export function ListCard({
 
         <span
           className={
-            "xthree:rounded-full xthree:px-2.5 xthree:py-1 xthree:text-[10px] " +
+            "rounded-full px-2.5 py-1 text-[10px] " +
             (verified
-              ? "xthree:bg-emerald-500/10 xthree:text-emerald-500"
-              : "xthree:bg-current/5")
+              ? "bg-emerald-500/10 text-emerald-500"
+              : "bg-current/5")
           }
         >
           {verified || list.ownership === "owned"
@@ -114,7 +114,7 @@ export function ListCard({
                 : "Identificação pendente"}
         </span>
 
-        <span className="xthree:rounded-full xthree:bg-current/5 xthree:px-2.5 xthree:py-1 xthree:text-[10px]">
+        <span className="rounded-full bg-current/5 px-2.5 py-1 text-[10px]">
           {synced
             ? "● Membros sincronizados"
             : members.length
@@ -130,18 +130,18 @@ export function ListSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="x3-card xthree:animate-pulse xthree:motion-reduce:animate-none"
+      className="x3-card animate-pulse motion-reduce:animate-none"
     >
-      <div className="xthree:flex xthree:items-center xthree:gap-3">
-        <div className="xthree:size-11 xthree:rounded-xl xthree:bg-current/10" />
-        <div className="xthree:flex xthree:flex-1 xthree:flex-col xthree:gap-2">
-          <div className="xthree:h-3 xthree:w-2/3 xthree:rounded-full xthree:bg-current/10" />
-          <div className="xthree:h-2 xthree:w-1/3 xthree:rounded-full xthree:bg-current/5" />
+      <div className="flex items-center gap-3">
+        <div className="size-11 rounded-xl bg-current/10" />
+        <div className="flex flex-1 flex-col gap-2">
+          <div className="h-3 w-2/3 rounded-full bg-current/10" />
+          <div className="h-2 w-1/3 rounded-full bg-current/5" />
         </div>
       </div>
-      <div className="xthree:flex xthree:gap-2">
-        <div className="xthree:h-5 xthree:w-20 xthree:rounded-full xthree:bg-current/5" />
-        <div className="xthree:h-5 xthree:w-16 xthree:rounded-full xthree:bg-current/5" />
+      <div className="flex gap-2">
+        <div className="h-5 w-20 rounded-full bg-current/5" />
+        <div className="h-5 w-16 rounded-full bg-current/5" />
       </div>
     </div>
   );

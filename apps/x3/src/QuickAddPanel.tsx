@@ -230,8 +230,8 @@ export function QuickAddPanel({
   const last = lists.find((l) => l.id === recent);
 
   return (
-    <div className="xthree:flex xthree:flex-col xthree:gap-3">
-      <div className="xthree:flex xthree:items-center xthree:justify-between">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
         <div>
           <small>Adicionar a listas</small>
           <h3>@{handle}</h3>
@@ -245,7 +245,7 @@ export function QuickAddPanel({
         <button
           disabled={busy || loadFailed}
           onClick={() => void submit([last.id])}
-          className="xthree:flex xthree:flex-col xthree:gap-1 xthree:rounded-2xl xthree:border xthree:border-[#1d9bf0]/30 xthree:bg-[#1d9bf0]/10 xthree:p-4 xthree:text-left xthree:disabled:opacity-50"
+          className="flex flex-col gap-1 rounded-2xl border border-[#1d9bf0]/30 bg-[#1d9bf0]/10 p-4 text-left disabled:opacity-50"
         >
           <small>⚡ Última lista utilizada</small>
           <strong>{last.name}</strong>
@@ -259,10 +259,10 @@ export function QuickAddPanel({
         placeholder="Buscar suas listas…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-4 xthree:py-3"
+        className="w-full rounded-full border border-current/20 bg-transparent px-4 py-3"
       />
 
-      <div className="xthree:flex xthree:items-center xthree:justify-between">
+      <div className="flex items-center justify-between">
         <small>
           {filtered.length} listas · {existing.length} vinculadas
         </small>
@@ -276,13 +276,13 @@ export function QuickAddPanel({
       )}
 
       {progress.total > 0 && (
-        <div role="status" className="xthree:flex xthree:flex-col xthree:gap-2">
-          <div className="xthree:h-1.5 xthree:overflow-hidden xthree:rounded-full xthree:bg-current/10">
+        <div role="status" className="flex flex-col gap-2">
+          <div className="h-1.5 overflow-hidden rounded-full bg-current/10">
             {busy ? (
-              <div className="xthree:h-full xthree:w-1/3 xthree:animate-pulse xthree:rounded-full xthree:bg-[#1d9bf0]" />
+              <div className="h-full w-1/3 animate-pulse rounded-full bg-[#1d9bf0]" />
             ) : (
               <div
-                className="xthree:h-full xthree:rounded-full xthree:bg-[#1d9bf0]"
+                className="h-full rounded-full bg-[#1d9bf0]"
                 style={{ width: (100 * progress.done) / progress.total + "%" }}
               />
             )}
@@ -295,7 +295,7 @@ export function QuickAddPanel({
 
       <div
         ref={scrollRef}
-        className="xthree:max-h-[45vh] xthree:overflow-y-auto"
+        className="max-h-[45vh] overflow-y-auto"
       >
         <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
           {virtual.getVirtualItems().map((item) => {
@@ -316,18 +316,18 @@ export function QuickAddPanel({
                 }}
                 className="x3-row-card"
               >
-                <span className="xthree:flex xthree:min-w-0 xthree:items-center xthree:gap-3">
+                <span className="flex min-w-0 items-center gap-3">
                   {l.image ? (
                     <img
                       src={l.image}
                       alt=""
                       loading="lazy"
-                      className="xthree:size-12 xthree:shrink-0 xthree:rounded-lg xthree:object-cover"
+                      className="size-12 shrink-0 rounded-lg object-cover"
                     />
                   ) : (
                     <span
                       aria-hidden="true"
-                      className="xthree:flex xthree:size-12 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-lg xthree:bg-current/10"
+                      className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-current/10"
                     >
                       ☷
                     </span>

@@ -173,27 +173,27 @@ export function RelayLikesPanel({
     <section className="x3-card">
       <strong>Importar meus likes</strong>
 
-      <small className="xthree:opacity-70">
+      <small className="opacity-70">
         Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
       <div className="x3-metrics">
         <div className="x3-metric">
-          <strong className="xthree:text-xl xthree:tabular-nums">
+          <strong className="text-xl tabular-nums">
             {captured}
           </strong>
-          <div className="xthree:text-xs">Capturados</div>
+          <div className="text-xs">Capturados</div>
         </div>
 
         <div className="x3-metric">
-          <strong className="xthree:text-xl xthree:tabular-nums">
+          <strong className="text-xl tabular-nums">
             {queued}
           </strong>
-          <div className="xthree:text-xs">Adicionados à fila</div>
+          <div className="text-xs">Adicionados à fila</div>
         </div>
       </div>
 
-      <label className="xthree:flex xthree:flex-col xthree:gap-1">
+      <label className="flex flex-col gap-1">
         Quantidade de novas curtidas
         <input
           type="number"
@@ -210,7 +210,7 @@ export function RelayLikesPanel({
       {running && (
         <progress
           aria-label="Progresso da importação"
-          className="xthree:w-full xthree:accent-[#1d9bf0]"
+          className="w-full accent-[#1d9bf0]"
           max={Number(quantity)}
           value={imported}
         />
@@ -235,7 +235,7 @@ export function RelayLikesPanel({
       </button>
 
       {updatedAt > 0 && captured > 0 && (
-        <small className="xthree:opacity-60">
+        <small className="opacity-60">
           Checkpoint: {new Date(updatedAt).toLocaleString()}
         </small>
       )}
@@ -247,7 +247,7 @@ export function RelayLikesPanel({
       )}
 
       <button
-        className="xthree:self-start xthree:text-xs xthree:opacity-60"
+        className="self-start text-xs opacity-60"
         disabled={running || !captured}
         onClick={() => void reset()}
       >
