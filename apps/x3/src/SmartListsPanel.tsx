@@ -60,7 +60,9 @@ export function SmartListsPanel({
   const [cooldown, setCooldown] = useState(0);
   const [history, setHistory] = useState<SmartListRun[]>([]);
   const [rules, setRules] = useState<SmartListSchedule[]>([]);
-  const [remoteQueues, setRemoteQueues] = useState<Record<string, RemoteOperationRow[]>>({});
+  const [remoteQueues, setRemoteQueues] = useState<
+    Record<string, RemoteOperationRow[]>
+  >({});
   const [interval, setIntervalMinutes] = useState(15);
   const [editing, setEditing] = useState<string | null>(null);
   const [allowRemovals, setAllowRemovals] = useState(false);
@@ -440,13 +442,13 @@ export function SmartListsPanel({
                   {queues[rule.id]?.confirmed.length ?? 0} confirmados
                 </span>
                 <span>
-                  {(remoteQueues[rule.targetId]?.filter(
+                  {remoteQueues[rule.targetId]?.filter(
                     (operation) =>
                       operation.status === "pending" ||
                       operation.status === "running",
                   ).length ??
                     queues[rule.id]?.remote?.length ??
-                    0)}{" "}
+                    0}{" "}
                   na fila Mosaico
                 </span>
               </div>
