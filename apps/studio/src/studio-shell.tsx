@@ -20,6 +20,8 @@ type SearchState = {
   q: string;
   relayTab: import("./relay-request").Section;
   relayOffset: number;
+  relayStatus: string;
+  relayDestination: string;
 };
 
 export type ShellProps = {
@@ -87,7 +89,7 @@ export function StudioShell({ search, onChange, children }: ShellProps) {
           </div>
         </header>
         {search.section === "relay" ? (
-          <RelayStudio section={search.relayTab} offset={search.relayOffset} onChange={onChange} />
+          <RelayStudio section={search.relayTab} offset={search.relayOffset} status={search.relayStatus} destination={search.relayDestination} onChange={onChange} />
         ) : search.section === "lists" || search.section === "profiles" ? (
           <ListManager query={search.q} />
         ) : search.section === "home" && !search.q ? (
