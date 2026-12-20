@@ -165,7 +165,7 @@ export function SearchStudio({
           <p className="text-xs font-medium text-muted-foreground">
             Mosaico · X
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-4xl font-semibold tracking-tight">
             Search Studio
           </h1>
         </div>
@@ -182,18 +182,17 @@ export function SearchStudio({
           onLoad={setQuery}
         />
       )}
-      {syncStatus && (
+      {false && syncStatus && (
         <p role="status" className="text-xs text-muted-foreground">
           {syncStatus}
         </p>
       )}
-      <Card>
-        <CardHeader>
+        <Card>
+          {/* <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
-        </CardHeader>
+        </CardHeader> */ }
         <CardContent className="space-y-3">
           <div className="space-y-1">
-            URL ou query
             <QueryEditor
               lists={catalog.lists}
               label="URL ou query"
@@ -202,7 +201,6 @@ export function SearchStudio({
             />
           </div>
           <div className="space-y-1">
-            Query customizada
             <QueryEditor
               lists={catalog.lists}
               label="Query customizada"
