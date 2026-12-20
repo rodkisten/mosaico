@@ -77,16 +77,17 @@ export function installQuickRepost() {
       })
       .catch((error: unknown) => {
         debug("repost", "error", id, String(error));
+        const detail = error instanceof Error ? error.message : String(error);
         const message =
-          "Repost não confirmado. Atualize o tweet antes de repetir.";
+          detail + ". Atualize o tweet antes de repetir.";
         button.setAttribute("title", message);
         const badge = document.createElement("span");
         badge.dataset.x3RepostError = "true";
         badge.setAttribute("role", "status");
         badge.setAttribute("aria-label", message);
         badge.textContent = "!";
-        badge.style.cssText =
-          "display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:999px;background:#f4212e;color:white;font-size:11px;font-weight:700;pointer-events:none";
+        badge.className =
+          "xthree:pointer-events-none xthree:inline-grid xthree:h-4 xthree:min-w-4 xthree:place-items-center xthree:rounded-full xthree:bg-[#f4212e] xthree:text-[11px] xthree:font-bold xthree:text-white";
         button.append(badge);
         window.setTimeout(() => badge.remove(), 15000);
       })
