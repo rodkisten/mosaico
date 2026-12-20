@@ -15,7 +15,7 @@ permissions:
   packages: read
 
 concurrency:
-  group: mosaico-validate-${{ github.event.pull_request.number || github.ref }}
+  group: mosaico-x3-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
