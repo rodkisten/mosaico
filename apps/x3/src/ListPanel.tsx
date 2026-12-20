@@ -1,3 +1,4 @@
+import { Switch } from "../components/ui/switch";
 import { SmartListsPanel } from "./SmartListsPanel";
 import { NativeLink } from "./NativeLink";
 import { navigateShell, useShellRoute } from "./shell-router";
@@ -31,19 +32,17 @@ export function FeatureToggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="x3-setting">
-      <span>
+    <div className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:py-2">
+      <span className="xthree:grid xthree:gap-1">
         {title}
-        <small>{description}</small>
+        <small className="xthree:text-muted-foreground">{description}</small>
       </span>
-      <input
-        type="checkbox"
-        role="switch"
+      <Switch
         aria-label={title}
         checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
+        onCheckedChange={onChange}
       />
-    </label>
+    </div>
   );
 }
 export function NativeAction({
