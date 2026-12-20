@@ -11,6 +11,14 @@ import {
   profileListSlots,
 } from "./list-api";
 
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `QuickAddPanel` 🚨
+// Motivo: Componente concentra 4 blocos independentes:
+//   1. Carregamento de listas/memberships/frecency (`useQuickAddData`)
+//   2. Submissão de add/remove com confirmação e progresso (`useQuickAddSubmit`)
+//   3. Filtro + ordenação por frecency (`sortAndFilterLists`)
+//   4. Linha virtualizada da lista (`<QuickAddListRow />`)
+// ============================================================================
 export function QuickAddPanel({
   handle,
   onClose,
@@ -36,6 +44,11 @@ export function QuickAddPanel({
   const submitting = useRef(false);
   const owner = useRef("");
 
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `useQuickAddData` PARA `./use-quick-add-data.ts` 🚨
+  // Motivo: Hidrata cache, consulta `profileListSlots`, carrega `recent-list`
+  // e `readUsage` com controle de abort e sessão.
+  // ==========================================================================
   useEffect(() => {
     const c = new AbortController();
     controller.current = c;
@@ -101,6 +114,12 @@ export function QuickAddPanel({
     return () => c.abort();
   }, [handle, retry]);
 
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `submit` PARA `useQuickAddSubmit` (`./use-quick-add-submit.ts`) 🚨
+  // Motivo: Fluxo crítico de mutação (revalida pertencimento, resolve userId,
+  // executa add/remove em série, dispara `x3:membership-changed`, atualiza
+  // frecency e progresso).
+  // ==========================================================================
   async function submit(destinations: string[], removing = false) {
     if (busy || loadFailed || submitting.current || !destinations.length)
       return;
@@ -201,6 +220,10 @@ export function QuickAddPanel({
     }
   }
 
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR `filtered` (ORDENAÇÃO POR FRECENCY) PARA `./frecency.ts` 🚨
+  // Motivo: Função pura que pode ser testada unitariamente e memorizada.
+  // ==========================================================================
   const filtered = lists
     .filter(
       (l) =>
@@ -293,6 +316,11 @@ export function QuickAddPanel({
         </div>
       )}
 
+      {/* =====================================================================
+          🚨 AGENT: EXTRAIR `<QuickAddListRow />` PARA `./QuickAddListRow.tsx` 🚨
+          Motivo: Card de cada item virtualizado (imagem/fallback + badge de
+          frecency + checkbox) deixa o render principal limpo.
+          ===================================================================== */}
       <div ref={scrollRef} className="max-h-[45vh] overflow-y-auto">
         <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
           {virtual.getVirtualItems().map((item) => {
@@ -352,6 +380,7 @@ export function QuickAddPanel({
           })}
         </div>
       </div>
+
       {loadFailed && !busy && (
         <button onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button>
       )}
