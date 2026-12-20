@@ -1,3 +1,4 @@
+import { resolveX3Theme } from "./theme";
 import { rememberChannel } from "./channel-presence";
 import { ChannelManager } from "./ChannelManager";
 import { identity, storageKey } from "./channel";
@@ -563,31 +564,28 @@ function mountApp() {
     const theme = () => {
       const body = getComputedStyle(document.body);
       const page = getComputedStyle(document.documentElement);
-      const transparent = (color: string) =>
-        color === "transparent" || /rgba\\([^)]*,\\s*0\\)$/.test(color);
-      const background = !transparent(body.backgroundColor)
-        ? body.backgroundColor
-        : page.backgroundColor;
-      const channels = background.match(/\\d+(?:\\.\\d+)?/g)?.map(Number) ?? [];
-      const light = transparent(background)
-        ? !matchMedia("(prefers-color-scheme: dark)").matches
-        : channels.length >= 3 &&
-          channels[0] * 0.299 + channels[1] * 0.587 + channels[2] * 0.114 > 145;
-      host.dataset.theme = light ? "light" : "dark";
-      host.style.setProperty(
-        "--x3-bg",
-        transparent(background) ? (light ? "#fff" : "#000") : background,
+      const colors = resolveX3Theme(
+        body.backgroundColor,
+        page.backgroundColor,
+        body.color,
+        matchMedia("(prefers-color-scheme: dark)").matches,
       );
-      host.style.setProperty(
-        "--x3-fg",
-        transparent(background) ? (light ? "#0f1419" : "#e7e9ea") : body.color,
-      );
+      host.dataset.theme = colors.mode;
+      host.style.setProperty("--x3-bg", colors.background);
+      host.style.setProperty("--x3-fg", colors.foreground);
     };
     theme();
-    new MutationObserver(theme).observe(document.body, {
-      attributes: true,
-      attributeFilter: ["style", "class"],
-    });
+    const themeObserver = new MutationObserver(theme);
+    for (const node of [document.body, document.documentElement]) {
+      themeObserver.observe(node, {
+        attributes: true,
+        attributeFilter: ["style", "class"],
+      });
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      theme,
+    );
     const root = document.createElement("div");
     root.dataset.x3App = "true";
     css.id = "x3-ui-style";
