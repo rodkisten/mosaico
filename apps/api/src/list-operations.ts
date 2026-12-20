@@ -239,29 +239,6 @@ function registerOperationControls(
 ) {
   const bodySchema = z.object({ accountId: id.optional() });
 
-  app.post("/operations/:id/resume", authenticate, async (c) => {
-    const parsed = bodySchema.safeParse(await c.req.json().catch(() => ({})));
-    if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
-    const key = c.req.param("id");
-    const t = now();
-    const accountId = parsed.data.accountId ?? null;
-    const result = await c.env.DB.batch([
-      c.env.DB
-        .prepare(
-          "UPDATE list_operations SET status='pending',detail=NULL,retry_at=NULL,lease_token=NULL,lease_until=NULL,updated_at=? WHERE id=? AND status='failed' AND attempts<5 AND (? IS NULL OR account_id=?)",
-        )
-        .bind(t, key, accountId, accountId),
-      c.env.DB
-        .prepare(
-          "UPDATE operation_members SET status='pending',detail=NULL,updated_at=? WHERE operation_id=? AND status='failed'",
-        )
-        .bind(t, key),
-    ]);
-    return result[0]?.meta.changes
-      ? c.json({ accepted: true, status: "pending" })
-      : c.json({ error: "NOT_RESUMABLE" }, 409);
-  });
-
   app.post("/operations/:id/cancel", authenticate, async (c) => {
     const parsed = bodySchema.safeParse(await c.req.json().catch(() => ({})));
     if (!parsed.success) return c.json({ error: "INVALID_INPUT" }, 400);
