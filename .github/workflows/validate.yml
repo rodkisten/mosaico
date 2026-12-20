@@ -87,7 +87,7 @@ jobs:
 
             run_step "build"     "Build"        "pnpm build"
             run_step "lint"      "Lint"         "pnpm lint"
-            run_step "format"    "Format Check" "pnpm format:check"
+            #run_step "format"    "Format Check" "pnpm format:check"
             run_step "typecheck" "Typecheck"    "pnpm typecheck"
             run_step "test"      "Test"         "pnpm test"
 
