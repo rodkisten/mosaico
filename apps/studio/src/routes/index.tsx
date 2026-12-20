@@ -23,6 +23,11 @@ function validateSearch(raw: Record<string, unknown>) {
     relayStatus: typeof raw.relayStatus === "string" && ["queued", "processing", "retry", "uncertain", "sent", "failed", "cancelled"].includes(raw.relayStatus) ? raw.relayStatus : "",
     relayDestination: typeof raw.relayDestination === "string" && /^-?\d+(?::\d+)?$/.test(raw.relayDestination) ? raw.relayDestination : "",
     relayOffset: Math.min(100000, Math.max(0, Math.floor(Number(raw.relayOffset) || 0))),
+    list:
+      typeof raw.list === "string" &&
+      (raw.list === "all" || /^\d{1,30}$/.test(raw.list))
+        ? raw.list
+        : "",
     q: typeof raw.q === "string" ? raw.q : "",
   };
 }
@@ -47,7 +52,7 @@ function Home() {
       onChange={(patch) =>
         void navigate({
           search: (previous) => ({ ...previous, ...patch }),
-          replace: true,
+          replace: patch.list === undefined,
         })
       }
     >

@@ -38,14 +38,15 @@ export function QueryPreview({
                     ? "text-foreground"
                     : "";
           return list ? (
-            <span
+            <a
               key={token.start}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              href={"/?section=lists&list=" + encodeURIComponent(list[2])}
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:border-orange-500/60"
             >
               <ListAvatar list={lists.find((l) => l.id === list[2])} />
               {list[1] ? "Excluir: " : "Lista: "}
               {lists.find((l) => l.id === list[2])?.name ?? "Não identificada"}
-            </span>
+            </a>
           ) : (
             <span key={token.start} className={color}>
               {account

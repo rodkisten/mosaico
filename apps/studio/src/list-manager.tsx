@@ -21,15 +21,23 @@ type User = {
   profile: { username: string; name?: string; avatarUrl?: string };
   listIds: string[];
 };
-export function ListManager({ query }: { query: string }) {
+export function ListManager({
+  query,
+  listSelection,
+  onSelectionChange,
+}: {
+  query: string;
+  listSelection: string;
+  onSelectionChange: (id: string) => void;
+}) {
   const catalog = useSearchLists();
   const lists = catalog.lists;
   const queryClient = useQueryClient();
   const [users, setUsers] = useState<User[]>([]);
   const [operations, setOperations] = useState<Sync[]>([]);
   const [refreshes, setRefreshes] = useState<Sync[]>([]);
-  const [active, setActive] = useState("");
-  const [detailOpen, setDetailOpen] = useState(false);
+  const active = listSelection === "all" ? "" : listSelection;
+  const detailOpen = listSelection !== "";
   const [memberQuery, setMemberQuery] = useState("");
   const activeList = lists.find((l) => l.id === active);
   const [target, setTarget] = useState("");
@@ -37,7 +45,7 @@ export function ListManager({ query }: { query: string }) {
   const [status, setStatus] = useState("Carregando…");
   const [busy, setBusy] = useState(true);
   function selectList(id: string) {
-    setActive(id);
+    onSelectionChange(id);
     setSelected([]);
     setTarget("");
     setMemberQuery("");
@@ -80,8 +88,21 @@ export function ListManager({ query }: { query: string }) {
       .finally(() => {
         if (!cancelled) setBusy(false);
       });
+    const timer = setInterval(() => {
+      void Promise.all([
+        listRequest({ data: { action: "operations" } }),
+        listRequest({ data: { action: "refresh-history" } }),
+      ])
+        .then(([o, r]) => {
+          if (cancelled) return;
+          setOperations(o as Sync[]);
+          setRefreshes(r as Sync[]);
+        })
+        .catch(() => {});
+    }, 10000);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, []);
   const visible = users.filter(
@@ -130,7 +151,7 @@ export function ListManager({ query }: { query: string }) {
       setStatus(
         action === "backup"
           ? "Backup exportado."
-          : "Operação enviada para a fila do X3.",
+          : "Operação enviada para a fila de execução.",
       );
     } catch {
       setStatus("Não foi possível concluir a solicitação.");
@@ -182,10 +203,7 @@ export function ListManager({ query }: { query: string }) {
         <Button
           variant={!active ? "secondary" : "outline"}
           onClick={() => {
-            setActive("");
-            setSelected([]);
-            setMemberQuery("");
-            setDetailOpen(true);
+            selectList("all");
           }}
         >
           Todos
@@ -197,20 +215,23 @@ export function ListManager({ query }: { query: string }) {
             key={l.id}
             list={l}
             active={active === l.id}
-            onSelect={() => {
-              selectList(l.id);
-              setDetailOpen(true);
-            }}
+            onSelect={() => selectList(l.id)}
           />
         ))}
       </div>
-      <Dialog open={detailOpen} onOpenChange={setDetailOpen}>
+      <Dialog
+        open={detailOpen}
+        onOpenChange={(open) => {
+          if (!open) onSelectionChange("");
+        }}
+      >
         <DialogContent className="flex h-[90dvh] max-w-[calc(100%-1rem)] flex-col gap-3 overflow-hidden p-4 sm:max-w-2xl">
           <div className="flex items-center gap-3 pr-10">
             {activeList && <ListAvatar list={activeList} />}
             <div>
               <DialogTitle>
-                {activeList?.name ?? "Todos os membros"}
+                {activeList?.name ??
+                  (active ? "Lista não encontrada" : "Todos os membros")}
               </DialogTitle>
               <DialogDescription>{visible.length} membros</DialogDescription>
             </div>
@@ -238,7 +259,12 @@ export function ListManager({ query }: { query: string }) {
               >
                 <option value="">Destino</option>
                 {lists
-                  .filter((l) => l.id !== active)
+                  .filter(
+                    (l) =>
+                      l.id !== active &&
+                      Boolean(activeList?.owner_id) &&
+                      l.owner_id === activeList?.owner_id,
+                  )
                   .map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.name}
@@ -247,7 +273,11 @@ export function ListManager({ query }: { query: string }) {
               </select>
               <Button
                 disabled={
-                  busy || !target || !selected.length || selected.length > 80
+                  busy ||
+                  !activeList?.owner_id ||
+                  !target ||
+                  !selected.length ||
+                  selected.length > 80
                 }
                 onClick={() => void act("copy")}
               >

@@ -18,6 +18,7 @@ type SearchState = {
   section: (typeof navigation)[number]["id"];
   platform: (typeof platforms)[number]["id"];
   q: string;
+  list: string;
   relayTab: Exclude<import("./relay-request").Section, "channel-stats">;
   relayOffset: number;
   relayStatus: string;
@@ -91,7 +92,12 @@ export function StudioShell({ search, onChange, children }: ShellProps) {
         {search.section === "relay" ? (
           <RelayStudio section={search.relayTab} offset={search.relayOffset} status={search.relayStatus} destination={search.relayDestination} onChange={onChange} />
         ) : search.section === "lists" || search.section === "profiles" ? (
-          <ListManager query={search.q} />
+          <ListManager
+            key={search.list}
+            query={search.q}
+            listSelection={search.list}
+            onSelectionChange={(list) => onChange({ list })}
+          />
         ) : search.section === "home" && !search.q ? (
           children
         ) : (
