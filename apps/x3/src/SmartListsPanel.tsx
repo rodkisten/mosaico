@@ -268,7 +268,10 @@ export function SmartListsPanel({
                   .includes(sourceQuery.trim().toLowerCase()),
             )
             .map((list) => (
-              <label key={list.id} className="xthree:!flex xthree:!flex-row xthree:items-center xthree:gap-3 xthree:min-h-11">
+              <label
+                key={list.id}
+                className="xthree:!flex xthree:!flex-row xthree:items-center xthree:gap-3 xthree:min-h-11"
+              >
                 <Checkbox
                   aria-label={list.name}
                   disabled={busy}

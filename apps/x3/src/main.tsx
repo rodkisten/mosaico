@@ -226,10 +226,7 @@ function App({ initial }: { initial: Settings }) {
           if (!dialog.current?.open) dialog.current?.showModal();
         }}
       >
-        ⚙
-        {update.latest && (
-          <span className="ml-1 text-[#1d9bf0]">●</span>
-        )}
+        ⚙{update.latest && <span className="ml-1 text-[#1d9bf0]">●</span>}
       </button>
       <dialog
         data-testid="x3-dialog"
@@ -265,11 +262,7 @@ function App({ initial }: { initial: Settings }) {
               <strong>X3</strong>
               <small
                 data-testid="x3-channel-label"
-                className={
-                  identity.stable
-                    ? "text-inherit"
-                    : "text-orange-500"
-                }
+                className={identity.stable ? "text-inherit" : "text-orange-500"}
               >
                 {identity.stable ? "Stable" : identity.branch}
                 {" · "}

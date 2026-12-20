@@ -30,18 +30,28 @@ export async function previewSmartList(
         signal.throwIfAborted();
         if (accountId() !== owner) throw Error("Conta alterada");
         const row = catalog.find((item) => item.id === listId);
-        const refreshed = typeof row?.refreshed_at === "number"
-          ? row.refreshed_at
-          : Date.parse(row?.refreshed_at ?? "");
-        if (!row || row.owner_id !== owner || !Number.isFinite(refreshed) ||
-          refreshed > Date.now() || Date.now() - refreshed > 15 * 60_000) {
+        const refreshed =
+          typeof row?.refreshed_at === "number"
+            ? row.refreshed_at
+            : Date.parse(row?.refreshed_at ?? "");
+        if (
+          !row ||
+          row.owner_id !== owner ||
+          !Number.isFinite(refreshed) ||
+          refreshed > Date.now() ||
+          Date.now() - refreshed > 15 * 60_000
+        ) {
           throw Error("Snapshot Mosaico desatualizado");
         }
         const members = await mosaicoPages<{ user_id: string }>(
-          owner, "/lists/" + listId + "/members",
+          owner,
+          "/lists/" + listId + "/members",
         );
         const userIds = [...new Set(members.map((member) => member.user_id))];
-        if (userIds.length !== row.member_count || !userIds.every((id) => /^\d+$/.test(id))) {
+        if (
+          userIds.length !== row.member_count ||
+          !userIds.every((id) => /^\d+$/.test(id))
+        ) {
           throw Error("Snapshot Mosaico incompleto");
         }
         snapshots.push({ listId, userIds, complete: true });
@@ -49,7 +59,13 @@ export async function previewSmartList(
       signal.throwIfAborted();
       if (accountId() !== owner) throw Error("Conta alterada");
       const plan = planSmartList(rule, snapshots);
-      return { owner, rule, plan, capturedAt: Date.now(), source: "mosaico" as const };
+      return {
+        owner,
+        rule,
+        plan,
+        capturedAt: Date.now(),
+        source: "mosaico" as const,
+      };
     } catch {
       signal.throwIfAborted();
       if (accountId() !== owner) throw Error("Conta alterada");

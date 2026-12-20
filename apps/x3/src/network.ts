@@ -1,5 +1,9 @@
 import { debug } from "./debug";
-import { emitRelayIntent, emitSocialAction, type SocialAction } from "./social-events";
+import {
+  emitRelayIntent,
+  emitSocialAction,
+  type SocialAction,
+} from "./social-events";
 
 type CapturedAction = {
   action: Extract<SocialAction, { tweetId: string }>["action"];

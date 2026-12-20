@@ -183,10 +183,7 @@ export function RelayBadge() {
     (row) => !row.sentAt && !remoteTerminal(row.remoteStatus),
   ).length;
   return count ? (
-    <Badge
-      variant="destructive"
-      aria-label={count + " envios pendentes"}
-    >
+    <Badge variant="destructive" aria-label={count + " envios pendentes"}>
       {count}
     </Badge>
   ) : null;
@@ -363,32 +360,40 @@ function deliver(event: {
     );
     let added = false;
     await mutateQueue(event.account, (rows) => {
-      if (rows.some((row) => row.id === id && (!row.sentAt || Date.now() - row.sentAt < 15000))) return rows;
+      if (
+        rows.some(
+          (row) =>
+            row.id === id && (!row.sentAt || Date.now() - row.sentAt < 15000),
+        )
+      )
+        return rows;
       added = true;
       return [
-            ...rows.filter(
-              (row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000,
-            ),
-            {
-              id,
-              action: event.action,
-              url: event.url,
-              channel: config.channel,
-              origin: config.url,
-              attempts: 0,
-              nextAt: Date.now() + 500 + Math.random() * 1000,
-              createdAt: Date.now(),
-            },
-          ];
+        ...rows.filter(
+          (row) => !row.sentAt || Date.now() - row.sentAt < 7 * 86400000,
+        ),
+        {
+          id,
+          action: event.action,
+          url: event.url,
+          channel: config.channel,
+          origin: config.url,
+          attempts: 0,
+          nextAt: Date.now() + 500 + Math.random() * 1000,
+          createdAt: Date.now(),
+        },
+      ];
     });
     if (!added) return;
     status.set(event.account, "Mídia adicionada à fila");
-    if (event.account === accountId()) relayToast("Mídia adicionada à fila do Relay");
+    if (event.account === accountId())
+      relayToast("Mídia adicionada à fila do Relay");
     debug("relay", "queued", event.action, event.url);
     void drain(event.account);
   })().catch(() => {
     status.set(event.account, "Falha ao persistir fila local");
-    if (event.account === accountId()) relayToast("Falha ao adicionar mídia à fila", true);
+    if (event.account === accountId())
+      relayToast("Falha ao adicionar mídia à fila", true);
   });
 }
 
@@ -938,9 +943,7 @@ export function RelayPanel() {
       >
         Salvar configurações
       </Button>
-      {message && (
-        <Alert role="status">{message}</Alert>
-      )}
+      {message && <Alert role="status">{message}</Alert>}
 
       {!validRelayDestination(config.channel) && (
         <small role="status">
@@ -1024,7 +1027,9 @@ export function RelayPanel() {
                     row.action
                   ]
                 }{" "}
-                <Badge variant={state === "failed" ? "destructive" : "outline"}>{labels[state]}</Badge>
+                <Badge variant={state === "failed" ? "destructive" : "outline"}>
+                  {labels[state]}
+                </Badge>
               </strong>
               <a href={row.url} target="_blank" rel="noreferrer">
                 {row.url}
