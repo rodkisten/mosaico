@@ -7,6 +7,7 @@ import {
   readSmartListHistory,
   recordSmartListRun,
 } from "./smart-list-history";
+import { readXCooldown } from "./x-rate-limit";
 import { accountId } from "./list-cache";
 import { SmartListOwnershipError } from "./smart-list-preview";
 import { executeSmartListStep } from "./smart-list-executor";
@@ -135,6 +136,16 @@ export function startSmartListScheduler(
                     JSON.stringify(item.sourceIds) ===
                       JSON.stringify(rule.sourceIds)
                       ? { ...item, enabled: false }
+                      : item,
+                  ),
+                );
+              }
+              const cooldown = readXCooldown(owner);
+              if (!signal.aborted && accountId() === owner && cooldown > Date.now()) {
+                await updateSmartLists(owner, (rules) =>
+                  rules.map((item) =>
+                    item.id === rule.id && item.enabled
+                      ? { ...item, nextRunAt: cooldown + 1000 }
                       : item,
                   ),
                 );
