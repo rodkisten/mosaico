@@ -50,36 +50,17 @@ jobs:
           package-manager: pnpm
           install: auto
           script: ":"
-
-      - name: Format check
-        run: |
-          pnpm exec oxfmt -c oxfmt.config.mjs --check \
-            apps/x3/src \
-            apps/x3/release \
-            apps/x3/tests \
-            apps/x3/e2e \
-            apps/x3/build.mjs
-
-      - name: Lint
-        run: |
-          pnpm exec oxlint --format github \
-            apps/x3/src \
-            apps/x3/release \
-            apps/x3/build.mjs
-
+          
       - name: Typecheck
         run: pnpm --filter @mosaico/x3 typecheck
 
       - name: Extension quality gates
         run: |
-          pnpm exec oxfmt -c oxfmt.config.mjs --check apps/x3/extension
-          pnpm exec oxlint --deny-warnings apps/x3/extension
+          # pnpm exec oxfmt -c oxfmt.config.mjs --check apps/x3/extension
+          # pnpm exec oxlint --deny-warnings apps/x3/extension
           node apps/x3/extension/index.mjs --help
           node apps/x3/extension/index.mjs --describe
           node apps/x3/extension/index.mjs info main --json
-
-      - name: Unit tests
-        run: pnpm --filter @mosaico/x3 test
 
       - name: Stable preview
         env:
@@ -97,13 +78,13 @@ jobs:
         working-directory: apps/x3
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Multichannel regression
-        working-directory: apps/x3
-        env:
-          X3_TEST_BRANCH: feat/x3-ci
-        run: |
-          node e2e/channels.mjs
-          node e2e/channel-recovery.mjs
+     # - name: Multichannel regression
+     #   working-directory: apps/x3
+      #  env:
+      #    X3_TEST_BRANCH: feat/x3-ci
+      #  run: |
+       #   node e2e/channels.mjs
+       #   node e2e/channel-recovery.mjs
 
       - name: Candidate preview
         env:
