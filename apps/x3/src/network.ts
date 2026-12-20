@@ -1,5 +1,5 @@
 import { debug } from "./debug";
-import { emitSocialAction, type SocialAction } from "./social-events";
+import { emitRelayIntent, emitSocialAction, type SocialAction } from "./social-events";
 
 type CapturedAction = {
   action: Extract<SocialAction, { tweetId: string }>["action"];
@@ -54,8 +54,9 @@ function captureSocialAction(
       "social-capture",
       "attempt",
       name || "unknown",
-      "Aguardando confirmação GraphQL",
+      "Intenção GraphQL capturada",
     );
+    emitRelayIntent({ action: contract[0], tweetId: id });
     return { action: contract[0], field: contract[1], id, account };
   } catch {
     return;
