@@ -13,9 +13,26 @@ import type { List } from "./list-cache";
 import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 
-export function SmartListsPanel({ lists }: { lists: List[] }) {
+export function SmartListsPanel({
+  lists,
+  destinations,
+  defaultTarget,
+}: {
+  lists: List[];
+  destinations: List[];
+  defaultTarget: string;
+}) {
   const [sources, setSources] = useState<string[]>([]);
   const [target, setTarget] = useState("");
+  useEffect(() => {
+    setTarget((old) =>
+      destinations.some((list) => list.id === old)
+        ? old
+        : destinations.some((list) => list.id === defaultTarget)
+          ? defaultTarget
+          : "",
+    );
+  }, [defaultTarget, destinations]);
   const [busy, setBusy] = useState(false);
   const [reviewed, setReviewed] = useState<string | null>(null);
 
@@ -190,14 +207,11 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             }}
           >
             <option value="">Selecione o destino</option>
-            {lists
-              .filter((list) => list.ownership !== "external")
-              .map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                  {list.ownership === "owned" ? "" : " (a confirmar)"}
-                </option>
-              ))}
+            {destinations.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
           </select>
         </label>
         <p className="xthree:text-xs xthree:opacity-70">
@@ -242,7 +256,9 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
         </div>
         <button
           type="button"
-          disabled={!target || !sources.length}
+          disabled={
+            !destinations.some((list) => list.id === target) || !sources.length
+          }
           className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
           onClick={() => void preview()}
         >
@@ -273,7 +289,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           type="button"
           disabled={
             !owner ||
-            !target ||
+            !destinations.some((list) => list.id === target) ||
             !sources.length ||
             !Number.isInteger(interval) ||
             interval < 1

@@ -30,7 +30,7 @@ export function FeatureToggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label>
+    <label className="x3-setting">
       <span>
         {title}
         <small>{description}</small>
@@ -85,6 +85,56 @@ export function ListPanel({
   const [verified, setVerified] = useState<List[]>([]);
   const [busy, setBusy] = useState(false);
   const [target, setTarget] = useState("");
+  const [targetAccount, setTargetAccount] = useState("");
+  const owner = accountId();
+  useEffect(() => {
+    let active = true;
+    setTarget("");
+    setTargetAccount("");
+    setVerified([]);
+    if (!owner) return;
+    void Promise.all([
+      read("default-list-target", "", owner),
+      read<List[]>("confirmed-owned-lists", [], owner),
+    ])
+      .then(([saved, cached]) => {
+        if (!active || owner !== accountId()) return;
+        setTarget(/^\d+$/.test(saved) ? saved : "");
+        setVerified(
+          cached.filter((l) => l.ownerId === owner && l.ownership === "owned"),
+        );
+        setTargetAccount(owner);
+      })
+      .catch((cause) => {
+        if (active) setError(String(cause));
+      });
+    return () => {
+      active = false;
+    };
+  }, [owner]);
+  function chooseTarget(id: string) {
+    if (!owner || targetAccount !== owner || owner !== accountId()) return;
+    setTarget(id);
+    void save("default-list-target", id, owner).catch((cause) =>
+      setError(String(cause)),
+    );
+  }
+  async function refreshCatalog(account: string, signal: AbortSignal) {
+    const own = await ownedLists(signal);
+    if (account !== accountId()) throw Error("Conta alterada");
+    await save("confirmed-owned-lists", own, account);
+    setVerified(own);
+    const cached = await read<List[]>("lists", [], account);
+    setLists(mergeLists(cached, own));
+    const discovered = await relayLists(signal).catch((cause) => {
+      debug("lists", "warning", "followed catalog", String(cause));
+      return [];
+    });
+    if (account !== accountId()) throw Error("Conta alterada");
+    const merged = mergeLists(mergeLists(cached, discovered), own);
+    await save("lists", merged, account);
+    setLists(merged);
+  }
   const [chosen, setChosen] = useState<string[]>([]);
   const [draftScope, setDraftScope] = useState("");
   async function refresh(id?: string) {
@@ -100,16 +150,7 @@ export function ListPanel({
       const syncKey = "sync:" + (id ?? "lists");
       await save(syncKey + ":attempt", Date.now(), account);
 
-      const discovered = id ? null : await relayLists(signal);
-      if (account !== accountId()) throw Error("Conta alterada");
-      if (discovered) {
-        const own = discovered.filter((l) => l.ownership === "owned");
-        setVerified(own);
-        const cached = await read<List[]>("lists", [], account);
-        const merged = mergeLists(cached, discovered);
-        await save("lists", merged, account);
-        setLists(merged);
-      }
+      if (!id) await refreshCatalog(account, signal);
       if (id) {
         const fetched = await fetchMembers(id, signal);
         if (account !== accountId()) throw Error("Conta alterada");
@@ -135,6 +176,7 @@ export function ListPanel({
     if (
       lock.current ||
       !target ||
+      targetAccount !== accountId() ||
       !chosen.length ||
       draftScope !== scope ||
       target === selected ||
@@ -317,16 +359,7 @@ export function ListPanel({
 
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
         if (!id) {
-          const discovered = await relayLists(signal);
-          const cached = await read<List[]>("lists", [], account);
-          const merged = mergeLists(cached, discovered);
-          signal.throwIfAborted();
-          if (account !== accountId()) throw Error("Conta alterada");
-          await save("lists", merged, account);
-          if (active) {
-            setLists(merged);
-            setVerified(discovered.filter((l) => l.ownership === "owned"));
-          }
+          await refreshCatalog(account, signal);
         }
         if (id) {
           const fetched = await fetchMembers(id, signal);
@@ -429,27 +462,17 @@ export function ListPanel({
       /^[a-zA-Z0-9_]{1,15}$/.test(m.handle) &&
       (!m.userId || /^\d+$/.test(m.userId)),
   );
-  const isOwned = (list: List) =>
-    list.ownership === "owned" || verified.some((v) => v.id === list.id);
-
+  const ownLists = targetAccount === owner ? verified : [];
   const groups = [
     {
       key: "owned",
       title: "Criadas por mim",
-      items: lists.filter(isOwned),
-    },
-    {
-      key: "followed",
-      title: "Listas que sigo",
-      items: lists.filter((l) => !isOwned(l) && l.followed === true),
-    },
-    {
-      key: "unknown",
-      title: "Identificação pendente",
-      items: lists.filter((l) => !isOwned(l) && l.followed !== true),
+      items: ownLists,
     },
   ];
-  const current = lists.find((l) => l.id === selected);
+  const current =
+    ownLists.find((l) => l.id === selected) ??
+    lists.find((l) => l.id === selected);
   const filtered = people.filter(
     (m) =>
       m.listId === selected &&
@@ -465,7 +488,6 @@ export function ListPanel({
             disabled={busy}
             onClick={() => {
               setSelected("");
-              setTarget("");
               setError("");
             }}
           >
@@ -601,11 +623,15 @@ export function ListPanel({
               <select
                 aria-label="Lista de destino"
                 disabled={busy}
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
+                value={
+                  target !== selected && ownLists.some((l) => l.id === target)
+                    ? target
+                    : ""
+                }
+                onChange={(e) => chooseTarget(e.target.value)}
               >
                 <option value="">Escolher destino</option>
-                {verified
+                {ownLists
                   .filter((l) => l.id !== selected)
                   .map((l) => (
                     <option key={l.id} value={l.id}>
@@ -615,7 +641,11 @@ export function ListPanel({
               </select>
               <button
                 className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
-                disabled={busy || !target}
+                disabled={
+                  busy ||
+                  target === selected ||
+                  !ownLists.some((l) => l.id === target)
+                }
                 onClick={() => void copy()}
               >
                 Copiar {chosen.length}
@@ -631,10 +661,7 @@ export function ListPanel({
       ) : (
         <>
           <h3 className="xthree:text-xl xthree:font-bold xthree:tracking-tight">
-            Minhas listas{" "}
-            <small>
-              {lists.length} listas · {verified.length} confirmadas
-            </small>
+            Minhas listas <small>{ownLists.length} listas próprias</small>
           </h3>
           <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
             <button
@@ -650,7 +677,32 @@ export function ListPanel({
               </NativeAction>
             )}
           </div>
-          <SmartListsPanel lists={lists} />
+          <div className="xthree:grid xthree:gap-2">
+            <label className="xthree:grid xthree:gap-1">
+              Destino padrão
+              <select
+                aria-label="Destino padrão"
+                value={ownLists.some((l) => l.id === target) ? target : ""}
+                onChange={(e) => chooseTarget(e.target.value)}
+                disabled={busy || targetAccount !== owner || !ownLists.length}
+              >
+                <option value="">Escolher destino</option>
+                {ownLists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {!ownLists.length && !busy && (
+              <small>Sincronize para confirmar suas listas próprias.</small>
+            )}
+          </div>
+          <SmartListsPanel
+            lists={mergeLists(lists, ownLists)}
+            destinations={ownLists}
+            defaultTarget={target}
+          />
           <input
             className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
             aria-label="Buscar listas"
@@ -701,7 +753,6 @@ export function ListPanel({
                       setSelected(l.id);
 
                       setQuery("");
-                      setTarget("");
                       setError("");
                       setCopyStatus("");
                       setCopyProgress({ total: 0, done: 0, skipped: 0 });

@@ -29,7 +29,7 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   const [network, setNetwork] = useState(false);
   const [rows, setRows] = useState(snapshot);
   const [filter, setFilter] = useState("");
-  const [category, setCategory] = useState<Filter>("all");
+  const [category, setCategory] = useState<Filter>("error");
   const [live, setLive] = useState(true);
   const [feedback, setFeedback] = useState("");
   useEffect(() => {
@@ -45,8 +45,17 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
         JSON.stringify(e).toLowerCase().includes(filter.toLowerCase())),
   );
   const traces = new Map<string, Row[]>();
-  for (const e of visible) {
-    if (e.feature !== "mutation" && e.feature !== "mosaico-trace") continue;
+  const visibleTraceIds = new Set(
+    visible
+      .filter((e) => e.feature === "mutation" || e.feature === "mosaico-trace")
+      .map((e) => e.query),
+  );
+  for (const e of rows) {
+    if (
+      !visibleTraceIds.has(e.query) ||
+      (e.feature !== "mutation" && e.feature !== "mosaico-trace")
+    )
+      continue;
     const group = traces.get(e.query) ?? [];
     group.push(e);
     traces.set(e.query, group);
@@ -76,11 +85,10 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
     }
   }
   return (
-    <div className="xthree:flex xthree:min-w-0 xthree:flex-col xthree:gap-4">
+    <div className="x3-debug xthree:flex xthree:min-w-0 xthree:flex-col xthree:gap-4">
       <section className="xthree:rounded-2xl xthree:border xthree:border-current/10 xthree:p-4">
         <div className="xthree:flex xthree:items-center xthree:justify-between">
           <div>
-            <small className="xthree:opacity-60">X3 / OBSERVABILIDADE</small>
             <h2 className="xthree:text-xl xthree:font-bold">
               Central de diagnóstico
             </h2>
@@ -185,20 +193,22 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
           <div className="xthree:flex xthree:flex-col xthree:gap-2">
             {[...traces].map(([id, events]) => {
               const latest = events[0];
+              const first = events[events.length - 1];
               return (
                 <details
                   key={id}
-                  className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
+                  data-status={latest.status}
+                  className="x3-event xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
                 >
                   <summary className="xthree:cursor-pointer">
                     <strong>
                       {latest.feature === "mosaico-trace"
                         ? "Mosaico"
-                        : "Mutação"}{" "}
+                        : "Operação X"}{" "}
                       · {latest.status}
                     </strong>
                     <small className="xthree:block xthree:opacity-60">
-                      {id.slice(0, 8)} · {events.length} etapas
+                      {first.detail || id.slice(0, 8)} · {events.length} etapas
                     </small>
                     <small className="xthree:block xthree:break-all">
                       {latest.detail}
@@ -237,7 +247,8 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
               .map((e, i) => (
                 <details
                   key={e.time + e.feature + e.query + i}
-                  className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
+                  data-status={e.status}
+                  className="x3-event xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
                 >
                   <summary className="xthree:cursor-pointer">
                     <span className="xthree:flex xthree:items-center xthree:gap-2">

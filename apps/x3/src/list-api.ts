@@ -364,10 +364,11 @@ export async function fetchLikesPage(
 }
 
 export async function ownedLists(signal: AbortSignal): Promise<List[]> {
-  const lists = await relayLists(signal);
-  return lists
-    .filter((list) => list.ownership === "owned")
-    .map(({ id, name }) => ({ id, name }));
+  const account = accountId();
+  if (!account) throw Error("Sessão indisponível");
+  const { lists } = await listSlotsById(account, account, signal);
+  if (account !== accountId()) throw Error("Conta alterada");
+  return lists;
 }
 
 export async function fetchMembers(
