@@ -1,3 +1,4 @@
+import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Badge } from "../components/ui/badge";
@@ -856,7 +857,7 @@ export function RelayPanel() {
         checked={config.enabled}
         onChange={(value) => change("enabled", value)}
       />
-      <div className="x3-card">
+      <Card className="xthree:p-3">
         <h3>Conexão</h3>
         <Input
           aria-label="URL do Relay"
@@ -910,7 +911,7 @@ export function RelayPanel() {
             placeholder="ID numérico do canal"
           />
         )}
-      </div>
+      </Card>
       <h3>Gatilhos de envio</h3>
       <FeatureToggle
         title="Curtir"
@@ -1016,14 +1017,14 @@ export function RelayPanel() {
         .map((row) => {
           const state = stateOf(row);
           return (
-            <article key={row.id + ":" + row.createdAt} className="x3-card">
+            <Card key={row.id + ":" + row.createdAt} className="xthree:p-3">
               <strong>
                 {
                   { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[
                     row.action
                   ]
                 }{" "}
-                · {labels[state]}
+                <Badge variant={state === "failed" ? "destructive" : "outline"}>{labels[state]}</Badge>
               </strong>
               <a href={row.url} target="_blank" rel="noreferrer">
                 {row.url}
@@ -1057,17 +1058,17 @@ export function RelayPanel() {
                   Confirmada: {new Date(row.sentAt).toLocaleString()}
                 </small>
               )}
-            </article>
+            </Card>
           );
         })}
-      <div className="x3-card">
+      <Card className="xthree:p-3">
         <strong>Atividade</strong>
         <p>Última ação capturada: {capture}</p>
         {!ready && (
           <p>Conta X não identificada ou configurações ainda não carregadas.</p>
         )}
         <p role="status">{delivery || "Nenhum envio nesta sessão"}</p>
-      </div>
+      </Card>
     </section>
   );
 }
