@@ -69,8 +69,19 @@ try {
       );
       await launch.click();
       await page.getByRole("dialog").waitFor();
-      for (const name of ["Busca", "Listas", "Debug", "Ajustes", "Debug"]) {
-        const tab = page.getByRole("tab", { name, exact: true });
+      for (const name of [
+        "Busca",
+        "Listas",
+        "Mosaico",
+        "Relay",
+        "Debug",
+        "Ajustes",
+        "Debug",
+      ]) {
+        const tab = page.getByRole("tab", {
+          name: name === "Relay" ? /^Relay/ : name,
+          exact: name !== "Relay",
+        });
         await tab.click();
         const state = await page.getByTestId("x3-dialog").evaluate((el) => ({
           open: el.open,
@@ -90,6 +101,20 @@ try {
           JSON.stringify(state),
         );
         assert.equal(await page.getByTestId("x3-dialog").isVisible(), true);
+        const panel = page.getByRole("tabpanel");
+        assert.equal(await panel.count(), 1);
+        const close = page.getByTestId("x3-close");
+        const before = await close.boundingBox();
+        await panel.evaluate((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+        const after = await close.boundingBox();
+        assert.ok(before && after);
+        assert.ok(
+          Math.abs(before.y - after.y) < 1,
+          `${name}: header moved while scrolling`,
+        );
+        assert.equal(await close.isVisible(), true);
       }
       assert.equal(
         await page.getByRole("dialog").isVisible(),
@@ -101,7 +126,9 @@ try {
       const initial = await toggle.isChecked();
       await toggle.click();
       assert.equal(await toggle.isChecked(), !initial);
-      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Fechar X3", exact: true })
+        .click();
       assert.equal(await page.getByRole("dialog").isVisible(), false);
       await launch.click();
       await page.mouse.click(5, 5);
@@ -118,7 +145,15 @@ try {
         JSON.stringify({
           viewport,
           status: "passed",
-          checks: ["mount", "dialog", "tabs", "toggle", "close", "page-errors"],
+          checks: [
+            "mount",
+            "dialog",
+            "six-tabs",
+            "sticky-header",
+            "toggle",
+            "close",
+            "page-errors",
+          ],
         }),
       );
     } finally {
