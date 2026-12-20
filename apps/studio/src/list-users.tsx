@@ -23,12 +23,14 @@ export function ListUsers({
   active,
   selected,
   setSelected,
+  onListSelect,
 }: {
   visible: User[];
   lists: List[];
   active: string;
   selected: string[];
   setSelected: Dispatch<SetStateAction<string[]>>;
+  onListSelect?: (id: string) => void;
 }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50">
@@ -74,10 +76,16 @@ export function ListUsers({
               <a
                 href={"https://x.com/" + encodeURIComponent(u.profile.username)}
                 onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) return;
                   event.preventDefault();
                   openXNative(
-                    "twitter://user?screen_name=" + encodeURIComponent(u.profile.username),
+                    "twitter://user?screen_name=" +
+                      encodeURIComponent(u.profile.username),
                     event.currentTarget.href,
                   );
                 }}
@@ -90,12 +98,16 @@ export function ListUsers({
               </p>
               <div className="mt-2 flex flex-wrap gap-1">
                 {u.listIds.map((id) => (
-                  <span
+                  <button
+                    type="button"
                     key={id}
-                    className="rounded-full bg-zinc-800 px-2 py-1 text-[10px]"
+                    disabled={!onListSelect || !lists.some((l) => l.id === id)}
+                    aria-pressed={active === id}
+                    onClick={() => onListSelect?.(id)}
+                    className="rounded-full bg-zinc-800 px-2 py-1 text-[10px] hover:bg-zinc-700 aria-pressed:bg-orange-500/20 aria-pressed:text-orange-300 disabled:opacity-60"
                   >
                     {lists.find((l) => l.id === id)?.name ?? id}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
