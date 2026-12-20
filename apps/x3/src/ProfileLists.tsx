@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountId, save } from "./list-cache";
 import { profileMemberships } from "./list-api";
 import { NativePortal, useNativeLocation } from "./native-portal";
-import { timelineUrl } from "./timeline";
+import { timelineDeepLink, timelineUrl } from "./timeline";
 
 export function ProfileLists({
   enabled,
@@ -106,7 +106,7 @@ export function ProfileLists({
         {data.map((row) => (
           <a
             key={row.id}
-            href={native ? "/i/lists/" + row.id : timelineUrl(row.id)}
+            href={native ? timelineDeepLink(row.id) : timelineUrl(row.id)}
             title="Pertencimento confirmado pelo X"
             className="rounded-full border border-[#1d9bf0]/40 px-2.5 py-1 text-xs text-[#1d9bf0]"
             onClick={(e) => {
