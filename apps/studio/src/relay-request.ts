@@ -38,7 +38,7 @@ export const relayRequest = createServerFn({ method: "POST" })
       },
     );
     if (!response.ok) throw new Error("Relay API: " + response.status);
-    return (await response.json()) as Record<string, unknown>;
+    return await response.text();
   });
 
 export type { Section };
