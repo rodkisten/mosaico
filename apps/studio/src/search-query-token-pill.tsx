@@ -6,6 +6,7 @@ import {
   UserRound,
   Reply,
   Check,
+  Filter,
 } from "lucide-react";
 import { toggleFavoriteTerm, useFavoriteTerms } from "./search-favorite-terms";
 import {
@@ -47,6 +48,10 @@ function parseTokenMeta(token: Token, lists: List[]) {
     : undefined;
   const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
   const account = accountTerm(token.value);
+  const filter =
+    /^-?(?:filter|min_faves|max_faves|min_retweets|min_replies|since|until|lang|url|near|within):/i.test(
+      token.value,
+    );
   const negative = token.value.startsWith("-");
   const operator = /^(OR|AND|NOT|\(|\))$/i.test(token.value);
 
@@ -57,9 +62,58 @@ function parseTokenMeta(token: Token, lists: List[]) {
     matchedHashtagList,
     mention,
     account,
+    filter,
     negative,
     operator,
   };
+}
+
+function tokenPillClass(meta: ReturnType<typeof parseTokenMeta>) {
+  const base =
+    "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
+
+  if (meta.operator) {
+    return base + "text-muted-foreground";
+  }
+
+  // Negativos mantêm borda tracejada, com um toque bem leve de vermelho ou cor do tipo
+  if (meta.negative) {
+    return (
+      base +
+      "border border-dashed border-red-500/30 bg-red-500/5 text-foreground/80"
+    );
+  }
+
+  if (meta.hashtag) {
+    return (
+      base +
+      "border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+    );
+  }
+
+  if (meta.mention || meta.account) {
+    return (
+      base +
+      "border border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+    );
+  }
+
+  if (meta.listMatch) {
+    return (
+      base +
+      "border border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300"
+    );
+  }
+
+  if (meta.filter) {
+    return (
+      base +
+      "border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+    );
+  }
+
+  // Texto livre mantém a cor normal
+  return base + "border border-border bg-secondary text-secondary-foreground";
 }
 
 function replaceTokenRange(value: string, token: Token, replacement: string) {
@@ -114,9 +168,19 @@ function renderTokenIcons({
 }: {
   meta: ReturnType<typeof parseTokenMeta>;
 }) {
-  const { listMatch, list, hashtag, matchedHashtagList, mention, account } =
-    meta;
+  const {
+    listMatch,
+    list,
+    hashtag,
+    matchedHashtagList,
+    mention,
+    account,
+    filter,
+    negative,
+  } = meta;
   const author = account?.role === "from:";
+  const iconColor = negative ? "text-red-500" : "text-emerald-500";
+  const iconClass = `size-4 shrink-0 ${iconColor}`;
 
   return (
     <>
@@ -125,15 +189,12 @@ function renderTokenIcons({
         (matchedHashtagList ? (
           <ListAvatar list={matchedHashtagList} />
         ) : (
-          <Hash className="size-4 shrink-0 text-muted-foreground" />
+          <Hash className={iconClass} />
         ))}
-      {mention && <AtSign className="size-4 shrink-0 text-muted-foreground" />}
-      {author && (
-        <UserRound className="size-4 shrink-0 text-muted-foreground" />
-      )}
-      {account?.role === "to:" && (
-        <Reply className="size-4 shrink-0 text-muted-foreground" />
-      )}
+      {mention && <AtSign className={iconClass} />}
+      {author && <UserRound className={iconClass} />}
+      {account?.role === "to:" && <Reply className={iconClass} />}
+      {filter && <Filter className={iconClass} />}
     </>
   );
 }
@@ -240,7 +301,7 @@ function renderTokenNavigation({
 }
 
 function tokenLabel(token: Token, meta: ReturnType<typeof parseTokenMeta>) {
-  const { listMatch, list, account, negative } = meta;
+  const { listMatch, list, hashtag, account, negative } = meta;
 
   return (
     <>
@@ -250,7 +311,9 @@ function tokenLabel(token: Token, meta: ReturnType<typeof parseTokenMeta>) {
           ? "Lista · " + listMatch[2].slice(-6)
           : account
             ? (negative ? "−" : "") + "@" + account.handle
-            : token.value)}
+            : hashtag
+              ? (negative ? "−" : "") + token.value.replace(/^-?#/, "")
+              : token.value)}
     </>
   );
 }
@@ -288,16 +351,7 @@ export function QueryTokenPill({
   }
 
   return (
-    <span
-      className={
-        "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] " +
-        (negative
-          ? "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground"
-          : operator
-            ? "text-muted-foreground"
-            : "border border-border bg-secondary text-secondary-foreground")
-      }
-    >
+    <span className={tokenPillClass(meta)}>
       {renderTokenIcons({ meta })}
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -305,7 +359,7 @@ export function QueryTokenPill({
           title={account ? account.label + " @" + account.handle : token.value}
         >
           <span className="truncate">{tokenLabel(token, meta)}</span>
-          <ChevronDown className="size-3 shrink-0 opacity-50" />
+          {/* <ChevronDown className="size-3 shrink-0 opacity-50" /> */}
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
           {renderTokenNavigation({ token, meta, lists, value, change })}
