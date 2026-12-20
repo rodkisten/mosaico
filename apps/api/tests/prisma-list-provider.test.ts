@@ -145,9 +145,7 @@ describe("Prisma membership reconciliation", () => {
     f.state.present = !desired;
     await f.provider.setMembership("20", "30", desired);
     await f.provider.setMembership("20", "30", desired);
-    const mutation = desired
-      ? f.transport.addMember
-      : f.transport.removeMember;
+    const mutation = desired ? f.transport.addMember : f.transport.removeMember;
     expect(mutation).toHaveBeenCalledTimes(1);
     expect(mutation).toHaveBeenCalledWith(
       { accountId: "10", listId: "20", userId: "30" },
