@@ -135,8 +135,14 @@ async function bootstrap(
   return { bearer, ops };
 }
 function validateResponse(data: Obj, name: string) {
-  if (!data.data || (Array.isArray(data.errors) && data.errors.length))
-    throw Error("X não confirmou " + name);
+  if (Array.isArray(data.errors) && data.errors.length) {
+    const codes = data.errors.map((error: unknown) => {
+      const code = obj(error).code ?? obj(obj(error).extensions).code;
+      return typeof code === "number" ? String(code) : "desconhecido";
+    });
+    throw Error(`X GraphQL ${name}: códigos ${codes.join(", ")}`);
+  }
+  if (!data.data) throw Error("X não confirmou " + name + ": data ausente");
   return data;
 }
 async function request(
