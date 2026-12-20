@@ -731,6 +731,7 @@ export function RelayPanel() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [queueFilter, setQueueFilter] = useState("all");
+  const [queueLimit, setQueueLimit] = useState(25);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -940,7 +941,6 @@ export function RelayPanel() {
           >
             Salvar configurações
           </Button>
-          {message && <Alert role="status">{message}</Alert>}
         </div>
       </details>
 
@@ -974,7 +974,10 @@ export function RelayPanel() {
             key={id}
             type="button"
             aria-pressed={queueFilter === id}
-            onClick={() => setQueueFilter(String(id))}
+            onClick={() => {
+              setQueueFilter(String(id));
+              setQueueLimit(25);
+            }}
             className="xthree:!h-auto xthree:min-h-12 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
           >
             <strong className="xthree:text-xl">{count}</strong>
@@ -1005,6 +1008,7 @@ export function RelayPanel() {
           Reconciliar e retomar fila
         </Button>
       </div>
+      {message && <Alert role="status">{message}</Alert>}
       {!visibleRows.length && (
         <small role="status">
           {rows.length ? "Nenhuma entrega neste filtro" : "Fila vazia"}
@@ -1012,12 +1016,15 @@ export function RelayPanel() {
       )}
       {[...visibleRows]
         .reverse()
-        .slice(0, 100)
+        .slice(0, queueLimit)
         .map((row) => {
           const state = stateOf(row);
           return (
-            <Card key={row.id + ":" + row.createdAt} className="xthree:p-3">
-              <strong>
+            <details
+              key={row.id + ":" + row.createdAt}
+              className="xthree:rounded-lg xthree:border xthree:border-white/10 xthree:p-2"
+            >
+              <summary className="xthree:cursor-pointer xthree:text-sm">
                 {
                   { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[
                     row.action
@@ -1026,8 +1033,8 @@ export function RelayPanel() {
                 <Badge variant={state === "failed" ? "destructive" : "outline"}>
                   {labels[state]}
                 </Badge>
-              </strong>
-              <a href={row.url} target="_blank" rel="noreferrer">
+              </summary>
+              <a className="xthree:break-all" href={row.url} target="_blank" rel="noreferrer">
                 {row.url}
               </a>
               <small>
@@ -1059,9 +1066,14 @@ export function RelayPanel() {
                   Confirmada: {new Date(row.sentAt).toLocaleString()}
                 </small>
               )}
-            </Card>
+            </details>
           );
         })}
+      {visibleRows.length > queueLimit && (
+        <Button variant="ghost" onClick={() => setQueueLimit((n) => n + 25)}>
+          Mostrar mais ({visibleRows.length - queueLimit} restantes)
+        </Button>
+      )}
       <details className="xthree:rounded-xl xthree:border xthree:border-white/10 xthree:p-3">
         <summary className="xthree:cursor-pointer xthree:font-medium">
           Atividade desta sessão
