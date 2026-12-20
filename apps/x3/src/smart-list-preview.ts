@@ -3,6 +3,8 @@ import { fetchMembers, ownedLists } from "./list-api";
 import { planSmartList } from "./smart-list-plan";
 import type { MembershipSnapshot, SmartListRule } from "./smart-list-plan";
 
+export class SmartListOwnershipError extends Error {}
+
 export async function previewSmartList(
   rule: SmartListRule,
   signal: AbortSignal,
@@ -18,7 +20,9 @@ export async function previewSmartList(
   signal.throwIfAborted();
   if (accountId() !== owner) throw Error("Conta alterada");
   if ([...sources, rule.targetId].some((id) => !own.has(id))) {
-    throw Error("Origem ou destino não confirmado como lista própria.");
+    throw new SmartListOwnershipError(
+      "Origem ou destino não confirmado como lista própria.",
+    );
   }
 
   const snapshots: MembershipSnapshot[] = [];
