@@ -7,7 +7,7 @@ import { resolveBuildIdentity } from "./release/build-context.mjs";
 import { channelIdentity } from "./release/identity.mjs";
 import { compareVersions, parseVersion } from "./release/version.mjs";
 
-const UI_DIR = "src/components/ui";
+const UI_DIR = "components/ui";
 const TW_SOURCE_DIR = ".x3-tw-source";
 
 async function prepareTailwindSource() {
@@ -26,7 +26,7 @@ const tailwindPrefixPlugin = {
   name: "tailwind-prefix-ast",
   setup(esbuild) {
     esbuild.onLoad(
-      { filter: /src[\\/]components[\\/]ui[\\/].*\.(tsx?|jsx?)$/ },
+      { filter: /components[\\/]ui[\\/].*\.(tsx?|jsx?)$/ },
       async (args) => {
         const code = await readFile(args.path, "utf8");
         const loader = args.path.endsWith(".tsx")
