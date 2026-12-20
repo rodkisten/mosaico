@@ -8,12 +8,6 @@ import { useUpdateStatus, UpdatePanel } from "./updates";
 import { installMosaicoAutoSync } from "./mosaico-coordinator";
 import { MosaicoPanel } from "./MosaicoPanel";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, refetchOnWindowFocus: false },
-    mutations: { retry: false },
-  },
-});
 import {
   navigateShell,
   restoreShellAccount,
@@ -47,6 +41,16 @@ import { startSmartListScheduler } from "./smart-list-scheduler";
 import { createRoot } from "react-dom/client";
 import { AppearanceControls, useAppearance } from "./appearance";
 import { reconcileAds, reconcileGrok, reconcileLists } from "./features";
+
+declare const __X3_VERSION__: string;
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false, refetchOnWindowFocus: false },
+    mutations: { retry: false },
+  },
+});
+
 function turboEnabled() {
   try {
     return localStorage.getItem(storageKey("x3:turbo-mount")) !== "0";
@@ -54,10 +58,23 @@ function turboEnabled() {
     return true;
   }
 }
+
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `App` E `mountApp` 🚨
+// Motivo: Este arquivo concentra bootstrap de CSS/DOM, `App` inteiro,
+// schedulers em background, gerenciamento de `<dialog>`, e a aba `Settings`.
+// Extrair:
+//   1. `<SettingsTab />` -> `./SettingsTab.tsx`
+//   2. `useBackgroundSchedulers` -> `./use-background-schedulers.ts`
+//   3. `injectStyles` / `installThemeObserver` -> `./styles-bootstrap.ts`
+// ============================================================================
 function App({ initial }: { initial: Settings }) {
   const [turbo, setTurbo] = useState(turboEnabled);
-
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // ==========================================================================
+  // 🚨 AGENT: EXTRAIR SCHEDULERS (Mosaico, SmartList, ShellAccount) PARA `useBackgroundSchedulers` 🚨
+  // ==========================================================================
   useEffect(() => {
     if (!turbo) return installMosaicoAutoSync();
     let cleanup: (() => void) | undefined;
@@ -69,32 +86,39 @@ function App({ initial }: { initial: Settings }) {
       cleanup?.();
     };
   }, [turbo]);
+
   useEffect(() => {
     performance.mark("x3:react-ready");
     rememberChannel();
     document.getElementById("x3-root")?.setAttribute("data-x3-ready", "true");
   }, []);
+
   const update = useUpdateStatus();
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind("quick-repost");
+
   useEffect(() => {
     if (repost) return installQuickRepost();
   }, [repost]);
+
   const [search, setSearch] = bind("search");
   const [ads, setAds] = bind("ads");
   const [grok, setGrok] = bind("grok");
   const [spaces, setSpaces] = bind("hide-spaces");
   const appearance = useAppearance(spaces);
+
   useEffect(() => {
     document.documentElement.toggleAttribute("data-x3-hide-spaces", spaces);
     return () => {
       document.documentElement.removeAttribute("data-x3-hide-spaces");
     };
   }, [spaces]);
+
   const [lists, setLists] = bind("lists");
   const [discovery, setDiscovery] = bind("discovery");
   const [manager, setManager] = bind("manager");
   const [autoSync, setAutoSync] = bind("auto-sync");
+
   useEffect(() => {
     if (!autoSync) return;
     let owner: string | undefined;
@@ -123,11 +147,13 @@ function App({ initial }: { initial: Settings }) {
   const [timeline, setTimeline] = bind("timeline");
   const [copyEnabled, setCopyEnabled] = bind("copy");
   const { tab } = useShellRoute();
+
   useEffect(() => {
     restoreShellAccount();
     const timer = window.setInterval(restoreShellAccount, 2000);
     return () => clearInterval(timer);
   }, []);
+
   const setTab = (value: ShellTab) => navigateShell({ tab: value });
   const [quick, setQuick] = bind("quick-add");
   const [recent, setRecent] = bind("recent-add");
@@ -136,6 +162,13 @@ function App({ initial }: { initial: Settings }) {
   const [handle, setHandle] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const backdropPress = useRef(false);
+
+  // ✅ BUG CORRIGIDO: `activeTab` único evita que `Tabs.Content value="settings"`
+  // fique com `hidden={true}` quando `manager` ou `search` são desativados com o drawer aberto.
+  const activeTab: ShellTab =
+    (tab === "lists" && !manager) || (tab === "search" && !search)
+      ? "settings"
+      : tab;
 
   useEffect(() => {
     const element = dialog.current;
@@ -164,6 +197,7 @@ function App({ initial }: { initial: Settings }) {
 
     return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
     const run = () => {
       guarded("ads", () => reconcileAds(ads));
@@ -192,6 +226,7 @@ function App({ initial }: { initial: Settings }) {
     quick,
     recent,
   ]);
+
   return (
     <>
       <QuickAddPortals
@@ -220,7 +255,7 @@ function App({ initial }: { initial: Settings }) {
         onClick={() => {
           setHandle("");
           restoreShellAccount();
-          if ((tab === "lists" && !manager) || (tab === "search" && !search)) {
+          if (activeTab !== tab) {
             setTab("settings");
           }
           if (!dialog.current?.open) dialog.current?.showModal();
@@ -290,13 +325,8 @@ function App({ initial }: { initial: Settings }) {
               <>
                 <Tabs.Root
                   className="x3-panel-tabs"
-                  value={
-                    (tab === "lists" && !manager) ||
-                    (tab === "search" && !search)
-                      ? "settings"
-                      : tab
-                  }
-                  onValueChange={(v) => setTab(v as typeof tab)}
+                  value={activeTab}
+                  onValueChange={(v) => setTab(v as ShellTab)}
                 >
                   <Tabs.List className="x3-tabs" aria-label="X3">
                     <Tabs.Trigger
@@ -327,7 +357,7 @@ function App({ initial }: { initial: Settings }) {
                     <Tabs.Content
                       value="search"
                       forceMount={!turbo ? true : undefined}
-                      hidden={tab !== "search"}
+                      hidden={activeTab !== "search"}
                     >
                       <SearchPanel />
                     </Tabs.Content>
@@ -335,17 +365,21 @@ function App({ initial }: { initial: Settings }) {
                   <Tabs.Content
                     value="relay"
                     forceMount={!turbo ? true : undefined}
-                    hidden={tab !== "relay"}
+                    hidden={activeTab !== "relay"}
                   >
                     <RelayPanel />
                   </Tabs.Content>
-                  <Tabs.Content value="mosaico">
+                  <Tabs.Content
+                    value="mosaico"
+                    forceMount={!turbo ? true : undefined}
+                    hidden={activeTab !== "mosaico"}
+                  >
                     <MosaicoPanel />
                   </Tabs.Content>
                   <Tabs.Content
                     value="debug"
                     forceMount={!turbo ? true : undefined}
-                    hidden={tab !== "debug"}
+                    hidden={activeTab !== "debug"}
                   >
                     <DebugPanel
                       onNavigate={(target) =>
@@ -363,11 +397,16 @@ function App({ initial }: { initial: Settings }) {
                       }}
                     />
                   </Tabs.Content>
+                  {/* =========================================================
+                      🚨 AGENT: EXTRAIR `<SettingsTab />` PARA `./SettingsTab.tsx` 🚨
+                      Motivo: Quase 20 toggles de configuração inline deixam o
+                      `App` enorme e difícil de ler.
+                      ========================================================= */}
                   <Tabs.Content
                     value="settings"
                     className="x3-panel"
                     forceMount={!turbo ? true : undefined}
-                    hidden={tab !== "settings"}
+                    hidden={activeTab !== "settings"}
                   >
                     <UpdatePanel status={update} />
                     <ChannelManager />
@@ -499,7 +538,7 @@ function App({ initial }: { initial: Settings }) {
                     <Tabs.Content
                       value="lists"
                       forceMount={!turbo ? true : undefined}
-                      hidden={tab !== "lists"}
+                      hidden={activeTab !== "lists"}
                     >
                       <ListPanel
                         autoSync={autoSync}
@@ -517,9 +556,13 @@ function App({ initial }: { initial: Settings }) {
     </>
   );
 }
+
 installRelayMedia();
 installNetwork();
-declare const __X3_VERSION__: string;
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `mountApp` (INJEÇÃO DE ESTILOS + THEME OBSERVER) PARA `./bootstrap.tsx` 🚨
+// ============================================================================
 function mountApp() {
   if (!document.getElementById("x3-root")) {
     installDebug();
@@ -530,18 +573,11 @@ function mountApp() {
     const spacesStyle = document.createElement("style");
     spacesStyle.textContent = `
       html[data-x3-hide-spaces] :is(nav, [role="navigation"], [role="menu"])
-        :is(a[href="/i/spaces"], a[href="/i/spaces/"], a[href^="/i/spaces?"],
-          [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"]) {
-        display: none !important;
-      }
-      html[data-x3-hide-spaces] :is(nav, [role="navigation"], [role="menu"])
         :is(li, div):has(> :only-child:is(a[href="/i/spaces"],
           a[href="/i/spaces/"], a[href^="/i/spaces?"],
           [data-testid="AppTabBar_Spaces_Link"], [data-testid="SideNav_Spaces_Link"])) {
         display: none !important;
       }
-    `;
-    spacesStyle.textContent += `
       html[data-x3-hide-spaces] :is(
         a[href="/i/spaces"], a[href="/i/spaces/"], a[href^="/i/spaces?"],
         a[href="/i/spaces/start"], a[href="/i/spaces/live"],
@@ -647,6 +683,7 @@ function mountApp() {
       });
   }
 }
+
 if (turboEnabled() && document.body && document.head) mountApp();
 else if (document.readyState === "loading")
   document.addEventListener("DOMContentLoaded", mountApp, { once: true });
