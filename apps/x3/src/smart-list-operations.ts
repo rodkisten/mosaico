@@ -57,6 +57,25 @@ export async function createSmartListRemoteOperation(
   };
 }
 
+export async function renewSmartListRemoteOperation(
+  owner: string,
+  operation: SmartListRemoteOperation,
+) {
+  try {
+    const claimed = await mosaicoRequest<ClaimedOperation>(
+      owner,
+      "POST",
+      "/operations/" + operation.id + "/claim",
+      { provider: "x3", accountId: owner },
+    );
+    return claimed.lease_token
+      ? { ...operation, lease: claimed.lease_token }
+      : operation;
+  } catch {
+    return operation;
+  }
+}
+
 export async function checkpointSmartListRemoteMember(
   owner: string,
   operation: SmartListRemoteOperation,
