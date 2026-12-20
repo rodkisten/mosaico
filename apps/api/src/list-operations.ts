@@ -1,5 +1,9 @@
 import type { Hono, MiddlewareHandler } from "hono";
 import { z } from "zod";
+import {
+  registerPrismaDispatchFence,
+  registerOperationResume,
+} from "./list-operation-fence";
 
 type Bindings = {
   DB: D1Database;
@@ -287,4 +291,6 @@ export function registerOperations(
   registerOperationLeases(app, authenticate);
   registerOperationMembers(app, authenticate);
   registerOperationResult(app, authenticate);
+  registerPrismaDispatchFence(app, authenticate);
+  registerOperationResume(app, authenticate);
 }

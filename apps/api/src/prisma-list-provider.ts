@@ -34,6 +34,7 @@ export class PrismaMutationUncertainError extends Error {
 export interface MutationGuard {
   assertLease(): Promise<void>;
   assertRateLimit(action: PrismaListAction): Promise<void>;
+  assertDispatch?(scope: MembershipScope, desired: boolean): Promise<void>;
 }
 
 export class PrismaListProvider {
@@ -75,6 +76,7 @@ export class PrismaListProvider {
       await this.guard.assertRateLimit(desired ? "add" : "remove");
       await this.assertOwnership(scope.listId);
       await this.guard.assertLease();
+      await this.guard.assertDispatch?.(scope, desired);
     };
     await authorizeDispatch();
     if (desired) {

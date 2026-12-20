@@ -135,6 +135,25 @@ export class PrismaQueueClient {
     );
   }
 
+  async authorizeMember(claim: QueueClaim, listId: string, userId: string) {
+    const result = z
+      .object({ authorized: z.literal(true), leaseUntil: z.number().int() })
+      .parse(
+        await this.json(
+          "/operations/" + claim.id + "/authorize-member",
+          "POST",
+          {
+            accountId: claim.account_id,
+            listId,
+            userId,
+            action: "add",
+          },
+          claim.lease_token,
+        ),
+      );
+    if (result.leaseUntil <= Date.now() + 5000) throw new Error("LEASE_LOST");
+  }
+
   async checkpoint(claim: QueueClaim, userId: string) {
     await this.json(
       "/operations/" + claim.id + "/members/" + userId,

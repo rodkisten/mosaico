@@ -1,4 +1,5 @@
 import {
+  type MembershipScope,
   type MutationGuard,
   PrismaListProvider,
   type PrismaListAction,
@@ -44,6 +45,16 @@ class LeaseGuard implements MutationGuard {
       this.inflight = undefined;
     });
     await this.inflight;
+  }
+
+  async assertDispatch(scope: MembershipScope, desired: boolean) {
+    if (!this.claim || !desired || scope.accountId !== this.claim.account_id) {
+      throw new Error("DISPATCH_NOT_AUTHORIZED");
+    }
+    await this.queue.authorizeMember(this.claim, scope.listId, scope.userId);
+    if (this.lost || Date.now() >= this.deadline) {
+      throw new Error("LEASE_LOST");
+    }
   }
 
   private async renew(claim: QueueClaim) {
