@@ -5,10 +5,7 @@ import path from "node:path";
 // Comece com true para conferir o que seria extraído sem alterar nada
 const DRY_RUN = false;
 
-const TARGET_RULES = [
-  "react/only-export-components",
-  "react/no-multi-comp",
-];
+const TARGET_RULES = ["react/only-export-components", "react/no-multi-comp"];
 
 interface OxlintDiagnostic {
   code?: string;
@@ -89,12 +86,14 @@ function isComponentName(name: string): boolean {
 
 function containsJsx(node: Node): boolean {
   return (
-    node.getDescendantsOfKind(Node.SyntaxKind?.JsxElement as never)?.length > 0 ||
-    /\<[A-Z][a-zA-Z0-9]*|\<[a-z]+[\s>]|<>/.test(node.getText())
+    node.getDescendantsOfKind(Node.SyntaxKind?.JsxElement as never)?.length >
+      0 || /\<[A-Z][a-zA-Z0-9]*|\<[a-z]+[\s>]|<>/.test(node.getText())
   );
 }
 
-function getExportedHooksAndComponents(sourceFile: SourceFile): ExtractedItem[] {
+function getExportedHooksAndComponents(
+  sourceFile: SourceFile,
+): ExtractedItem[] {
   const items: ExtractedItem[] = [];
 
   for (const fn of sourceFile.getFunctions()) {
@@ -147,7 +146,10 @@ function getExportedHooksAndComponents(sourceFile: SourceFile): ExtractedItem[] 
           nodeText: varStmt.getFullText().trim(),
           remove: () => varStmt.remove(),
         });
-      } else if (isComponentName(name) && (containsJsx(init) || isWrappedComponent)) {
+      } else if (
+        isComponentName(name) &&
+        (containsJsx(init) || isWrappedComponent)
+      ) {
         items.push({
           kind: "component",
           name,
@@ -165,7 +167,7 @@ function getExportedHooksAndComponents(sourceFile: SourceFile): ExtractedItem[] 
 
 function choosePrimaryComponent(
   components: ExtractedItem[],
-  sourceFilePath: string
+  sourceFilePath: string,
 ): ExtractedItem | undefined {
   if (components.length === 0) return undefined;
 
@@ -174,7 +176,7 @@ function choosePrimaryComponent(
 
   const fileBaseName = path.basename(sourceFilePath, ".tsx");
   const sameName = components.find(
-    (c) => c.name.toLowerCase() === fileBaseName.toLowerCase()
+    (c) => c.name.toLowerCase() === fileBaseName.toLowerCase(),
   );
   if (sameName) return sameName;
 
@@ -185,7 +187,9 @@ function main() {
   const flaggedFiles = getFlaggedFilesFromOxlint();
 
   if (flaggedFiles.length === 0) {
-    console.log("Nenhum arquivo com react/only-export-components ou react/no-multi-comp encontrado.");
+    console.log(
+      "Nenhum arquivo com react/only-export-components ou react/no-multi-comp encontrado.",
+    );
     return;
   }
 
@@ -272,7 +276,9 @@ export { ${item.name} } from "${relativeImport}";`);
   try {
     runCommand(`pnpm oxlint --fix ${allFiles}`);
   } catch {
-    console.warn("\n[Aviso] oxlint encontrou erros/avisos restantes para revisão.");
+    console.warn(
+      "\n[Aviso] oxlint encontrou erros/avisos restantes para revisão.",
+    );
   }
 
   if (hasOxfmt()) {

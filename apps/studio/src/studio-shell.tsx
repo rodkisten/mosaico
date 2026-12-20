@@ -90,7 +90,13 @@ export function StudioShell({ search, onChange, children }: ShellProps) {
           </div>
         </header>
         {search.section === "relay" ? (
-          <RelayStudio section={search.relayTab} offset={search.relayOffset} status={search.relayStatus} destination={search.relayDestination} onChange={onChange} />
+          <RelayStudio
+            section={search.relayTab}
+            offset={search.relayOffset}
+            status={search.relayStatus}
+            destination={search.relayDestination}
+            onChange={onChange}
+          />
         ) : search.section === "lists" || search.section === "profiles" ? (
           <ListManager
             key={search.list}

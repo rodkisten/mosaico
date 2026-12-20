@@ -16,12 +16,23 @@ const tabs: { id: RelayTab; label: string }[] = [
   { id: "media", label: "Mídias" },
 ];
 
-export function RelayStudio({ section, offset, status, destination, onChange }: {
+export function RelayStudio({
+  section,
+  offset,
+  status,
+  destination,
+  onChange,
+}: {
   section: RelayTab;
   offset: number;
   status: string;
   destination: string;
-  onChange: (patch: { relayTab?: RelayTab; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
+  onChange: (patch: {
+    relayTab?: RelayTab;
+    relayOffset?: number;
+    relayStatus?: string;
+    relayDestination?: string;
+  }) => void;
 }) {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
@@ -33,11 +44,19 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
     void relayRequest({ data: { section: "channel-stats", offset: 0 } }).then(
       (result) => {
         if (!active) return;
-        try { setStats(JSON.parse(result)); } catch { setStats(null); }
+        try {
+          setStats(JSON.parse(result));
+        } catch {
+          setStats(null);
+        }
       },
-      () => { if (active) setStats(null); },
+      () => {
+        if (active) setStats(null);
+      },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [section, revision]);
   const [channels, setChannels] = useState<Record<string, unknown>[]>([]);
   useEffect(() => {
@@ -51,13 +70,26 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           setChannels([]);
         }
       },
-      () => { if (active) setChannels([]); },
+      () => {
+        if (active) setChannels([]);
+      },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [revision]);
   useEffect(() => {
     let active = true;
-    void relayRequest({ data: { section, offset, status: section === "queue" ? status : "", destination: ["queue", "deliveries"].includes(section) ? destination : "" } }).then(
+    void relayRequest({
+      data: {
+        section,
+        offset,
+        status: section === "queue" ? status : "",
+        destination: ["queue", "deliveries"].includes(section)
+          ? destination
+          : "",
+      },
+    }).then(
       (result) => {
         if (!active) return;
         try {
@@ -72,9 +104,16 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           setError("Resposta inválida do Relay.");
         }
       },
-      () => { if (active) { setData(null); setError("Não foi possível consultar o Relay."); } },
+      () => {
+        if (active) {
+          setData(null);
+          setError("Não foi possível consultar o Relay.");
+        }
+      },
     );
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [section, offset, revision, status, destination]);
   const items = records(data?.items ?? data?.channels ?? data?.media);
   const jobs = records(data?.jobs);
@@ -82,8 +121,13 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {tabs.map((tab) => (
-          <Button key={tab.id} variant={section === tab.id ? "secondary" : "ghost"}
-            onClick={() => { onChange({ relayTab: tab.id, relayOffset: 0 }); }}>
+          <Button
+            key={tab.id}
+            variant={section === tab.id ? "secondary" : "ghost"}
+            onClick={() => {
+              onChange({ relayTab: tab.id, relayOffset: 0 });
+            }}
+          >
             {tab.label}
           </Button>
         ))}
@@ -92,31 +136,65 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
         </Button>
       </div>
       <RelayFilters {...{ section, status, destination, onChange, channels }} />
-      {error && <p role="alert" className="rounded-xl border border-red-500/30 p-4 text-sm text-red-400">{error}</p>}
-      {!data && !error && <p role="status" className="text-sm text-zinc-400">Carregando…</p>}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-500/30 p-4 text-sm text-red-400"
+        >
+          {error}
+        </p>
+      )}
+      {!data && !error && (
+        <p role="status" className="text-sm text-zinc-400">
+          Carregando…
+        </p>
+      )}
       {section === "overview" && data && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {jobs.map((job) => (
-            <div key={display(job.status)} className="rounded-xl border border-white/10 p-4">
+            <div
+              key={display(job.status)}
+              className="rounded-xl border border-white/10 p-4"
+            >
               <p className="text-xs text-zinc-400">{display(job.status)}</p>
-              <p className="text-2xl font-semibold tabular-nums">{display(job.count)}</p>
+              <p className="text-2xl font-semibold tabular-nums">
+                {display(job.count)}
+              </p>
             </div>
           ))}
         </div>
       )}
       {section !== "overview" && data && (
         <div className="space-y-2">
-          {items.length === 0 && <p className="text-sm text-zinc-400">Nenhum registro disponível.</p>}
+          {items.length === 0 && (
+            <p className="text-sm text-zinc-400">Nenhum registro disponível.</p>
+          )}
           {items.map((item, index) => (
-            <RelayItem key={display(item.id ?? item.media_key ?? item.key) + index} {...{ item, section, stats, onChange }} />
+            <RelayItem
+              key={display(item.id ?? item.media_key ?? item.key) + index}
+              {...{ item, section, stats, onChange }}
+            />
           ))}
           <div className="flex gap-2">
-            <Button variant="outline" disabled={offset === 0} onClick={() => onChange({ relayOffset: Math.max(0, offset - 50) })}>Anterior</Button>
-            <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}>Próxima</Button>
+            <Button
+              variant="outline"
+              disabled={offset === 0}
+              onClick={() =>
+                onChange({ relayOffset: Math.max(0, offset - 50) })
+              }
+            >
+              Anterior
+            </Button>
+            <Button
+              variant="outline"
+              disabled={typeof data.nextOffset !== "number"}
+              onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}
+            >
+              Próxima
+            </Button>
           </div>
         </div>
       )}
     </section>
   );
 }
-

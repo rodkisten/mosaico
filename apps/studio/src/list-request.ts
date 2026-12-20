@@ -18,10 +18,14 @@ function validMembers(value: unknown): value is string[] {
   );
 }
 function isOperationId(value: unknown): value is string {
-  return typeof value === "string" && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value);
+  return (
+    typeof value === "string" &&
+    /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value)
+  );
 }
 function validate(value: unknown): Request {
-  if (typeof value !== "object" || value === null) throw new Error("Invalid request");
+  if (typeof value !== "object" || value === null)
+    throw new Error("Invalid request");
   const v = value as Record<string, unknown>;
   const isId = (x: unknown): x is string =>
     typeof x === "string" && /^\d{1,30}$/.test(x);
@@ -36,10 +40,7 @@ function validate(value: unknown): Request {
       if (isId(v.id)) return { action: v.action, id: v.id };
       break;
     case "resume":
-      if (
-        isOperationId(v.id)
-      )
-        return { action: v.action, id: v.id };
+      if (isOperationId(v.id)) return { action: v.action, id: v.id };
       break;
     case "copy":
       return validateCopy(v);
@@ -47,18 +48,15 @@ function validate(value: unknown): Request {
   throw new Error("Invalid request");
 }
 function validateCopy(v: Record<string, unknown>): Request {
-  const isId = (x: unknown): x is string => typeof x === "string" && /^\d{1,30}$/.test(x);
-      if (
-        isId(v.sourceListId) &&
-        isId(v.targetListId) &&
-        validMembers(v.userIds)
-      )
-        return {
-          action: "copy",
-          sourceListId: v.sourceListId,
-          targetListId: v.targetListId,
-          userIds: v.userIds,
-        };
+  const isId = (x: unknown): x is string =>
+    typeof x === "string" && /^\d{1,30}$/.test(x);
+  if (isId(v.sourceListId) && isId(v.targetListId) && validMembers(v.userIds))
+    return {
+      action: "copy",
+      sourceListId: v.sourceListId,
+      targetListId: v.targetListId,
+      userIds: v.userIds,
+    };
   throw new Error("Invalid request");
 }
 export const listRequest = createServerFn({ method: "POST" })

@@ -38,7 +38,6 @@ No speculative Prisma HTTP endpoints are assumed.
 Tests must cover lease contention, account mismatch, rate limiting,
 uncertain mutation outcomes, retries and provider fallback.
 
-
 ## Observed contracts (2026-12-20)
 
 - `listsManagementQuery`: GET, HTTP 200; variable keys: `count`, `cursor`, `__relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider`, `__relay_internal__pv__replydownvoteenabledrelayprovider`, `__relay_internal__pv__brandpartnerlabelenabledrelayprovider`, `__relay_internal__pv__brandpartnerreviewenabledrelayprovider`, `__relay_internal__pv__composerv2enabledrelayprovider`, `__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider`, `__relay_internal__pv__timelineuserbioautotranslationrelayprovider`.

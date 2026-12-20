@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { env } from "cloudflare:workers";
 
-const sections = ["channel-stats", "overview", "queue", "deliveries", "channels", "media"] as const;
+const sections = [
+  "channel-stats",
+  "overview",
+  "queue",
+  "deliveries",
+  "channels",
+  "media",
+] as const;
 type Section = (typeof sections)[number];
 
 function validate(raw: unknown) {
@@ -14,8 +21,20 @@ function validate(raw: unknown) {
     throw new Error("Invalid offset");
   }
   const status = typeof value.status === "string" ? value.status : "";
-  const destination = typeof value.destination === "string" ? value.destination : "";
-  if (status && !["queued", "processing", "retry", "uncertain", "sent", "failed", "cancelled"].includes(status)) {
+  const destination =
+    typeof value.destination === "string" ? value.destination : "";
+  if (
+    status &&
+    ![
+      "queued",
+      "processing",
+      "retry",
+      "uncertain",
+      "sent",
+      "failed",
+      "cancelled",
+    ].includes(status)
+  ) {
     throw new Error("Invalid status");
   }
   if (destination && !/^-?\d+(?::\d+)?$/.test(destination)) {
@@ -34,12 +53,17 @@ export const relayRequest = createServerFn({ method: "POST" })
     if (!bindings.RELAY_ADMIN_TOKEN || !bindings.MOSAICO_API) {
       throw new Error("Relay não configurado");
     }
-    const query = new URLSearchParams({ limit: "50", offset: String(data.offset) });
+    const query = new URLSearchParams({
+      limit: "50",
+      offset: String(data.offset),
+    });
     if (data.status) query.set("status", data.status);
     if (data.destination) query.set("destination", data.destination);
     const response = await bindings.MOSAICO_API.fetch(
-      "https://mosaico.migos.club/v1/relay/" + data.section +
-        "?" + query.toString(),
+      "https://mosaico.migos.club/v1/relay/" +
+        data.section +
+        "?" +
+        query.toString(),
       {
         headers: {
           Authorization: "Bearer " + bindings.RELAY_ADMIN_TOKEN,

@@ -33,7 +33,11 @@ relay.use("*", authenticate);
 
 relay.get("*", async (c) => {
   const path = new URL(c.req.url).pathname;
-  if (!/^\/v1\/relay\/(overview|queue|deliveries|channel-stats|channels|media(?:\/[A-Za-z0-9_:%.-]+)?)$/.test(path)) {
+  if (
+    !/^\/v1\/relay\/(overview|queue|deliveries|channel-stats|channels|media(?:\/[A-Za-z0-9_:%.-]+)?)$/.test(
+      path,
+    )
+  ) {
     return c.json({ error: "NOT_FOUND" }, 404);
   }
   const key = path.split("/").at(-1) ?? "";
@@ -46,7 +50,12 @@ relay.get("*", async (c) => {
   }
   const url = new URL("https://telegram.migos.club");
   const upstream = path.slice("/v1/relay".length);
-  url.pathname = ["/overview", "/queue", "/deliveries", "/channel-stats"].includes(upstream)
+  url.pathname = [
+    "/overview",
+    "/queue",
+    "/deliveries",
+    "/channel-stats",
+  ].includes(upstream)
     ? "/relay/admin" + upstream
     : upstream;
   url.search = new URL(c.req.url).search;

@@ -15,4 +15,9 @@ export function display(value: unknown): string {
 export function first(item: Record<string, unknown>, keys: string[]) {
   return keys.map((key) => item[key]).find((value) => value != null);
 }
-export type Change = (patch: { relayTab?: RelayTab; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
+export type Change = (patch: {
+  relayTab?: RelayTab;
+  relayOffset?: number;
+  relayStatus?: string;
+  relayDestination?: string;
+}) => void;
