@@ -19,7 +19,9 @@ import type { List } from "./list-cache";
 import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 import {
+  cancelRemoteOperation,
   fetchRemoteOperationQueue,
+  resumeRemoteOperation,
   type RemoteOperationRow,
 } from "./smart-list-operations";
 
@@ -66,6 +68,7 @@ export function SmartListsPanel({
   const [interval, setIntervalMinutes] = useState(15);
   const [editing, setEditing] = useState<string | null>(null);
   const [allowRemovals, setAllowRemovals] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (!owner) return;
@@ -128,6 +131,32 @@ export function SmartListsPanel({
       clearInterval(timer);
     };
   }, [owner]);
+
+  async function controlRemoteOperation(
+    operation: RemoteOperationRow,
+    action: "resume" | "cancel",
+  ) {
+    if (!owner) return;
+    setBusy(true);
+    try {
+      if (action === "resume") {
+        await resumeRemoteOperation(owner, operation.id);
+        setToast("Operação retomada na fila do Mosaico.");
+      } else {
+        await cancelRemoteOperation(owner, operation.id);
+        setToast("Operação cancelada.");
+      }
+    } catch (cause) {
+      setToast(
+        "Não foi possível " +
+          (action === "resume" ? "retomar" : "cancelar") +
+          " a operação: " +
+          String(cause),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function saveRule() {
     if (!owner || owner !== accountId()) return;
@@ -435,6 +464,50 @@ export function SmartListsPanel({
                 </Button>
               </div>
             )}
+            {remoteQueues[rule.targetId]
+              ?.filter(
+                (operation) =>
+                  operation.status === "pending" ||
+                  operation.status === "running" ||
+                  operation.status === "failed",
+              )
+              .slice(0, 3)
+              .map((operation) => (
+                <div
+                  key={operation.id}
+                  className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-2 xthree:rounded-lg xthree:border xthree:border-current/10 xthree:px-2 xthree:py-2 xthree:text-xs"
+                >
+                  <span className="xthree:min-w-0 xthree:truncate">
+                    Fila · {operation.status} ·{" "}
+                    {operation.completed_count ?? 0} concluídos
+                  </span>
+                  <span className="xthree:flex xthree:shrink-0 xthree:gap-1">
+                    {operation.status === "failed" && (
+                      <Button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void controlRemoteOperation(operation, "resume")
+                        }
+                      >
+                        Retomar
+                      </Button>
+                    )}
+                    {(operation.status === "pending" ||
+                      operation.status === "running") && (
+                      <Button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void controlRemoteOperation(operation, "cancel")
+                        }
+                      >
+                        Cancelar
+                      </Button>
+                    )}
+                  </span>
+                </div>
+              ))}
             {queues[rule.id] && (
               <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2 xthree:text-sm">
                 <span>{queues[rule.id]?.pending.length ?? 0} pendentes</span>
@@ -510,6 +583,22 @@ export function SmartListsPanel({
       </details>
       {status && <Alert role="status">{status}</Alert>}
       {error && <Alert variant="destructive">{error}</Alert>}
+      {toast && (
+        <div
+          role="status"
+          className="xthree:fixed xthree:bottom-4 xthree:left-1/2 xthree:z-50 xthree:-translate-x-1/2 xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-black xthree:px-4 xthree:py-3 xthree:text-sm xthree:shadow-2xl"
+        >
+          <span>{toast}</span>
+          <button
+            type="button"
+            className="xthree:ml-3 xthree:opacity-70"
+            onClick={() => setToast(null)}
+            aria-label="Fechar notificação"
+          >
+            ×
+          </button>
+        </div>
+      )}
     </details>
   );
 }
