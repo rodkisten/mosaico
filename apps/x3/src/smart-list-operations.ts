@@ -1,4 +1,4 @@
-import { mosaicoRequest } from "./mosaico-client";
+import { mosaicoPages, mosaicoRequest } from "./mosaico-client";
 
 type CreatedOperation = {
   id: string;
@@ -16,6 +16,20 @@ export type SmartListRemoteOperation = {
   sourceListId: string;
   userIds: string[];
 };
+
+export type RemoteOperationRow = {
+  id: string;
+  payload: string;
+  status: "pending" | "running" | "complete" | "failed";
+  detail?: string | null;
+  completed_count?: number;
+  failed_count?: number;
+  cooldown_until?: number | null;
+};
+
+export async function fetchRemoteOperationQueue(owner: string) {
+  return mosaicoPages<RemoteOperationRow>(owner, "/operations");
+}
 
 export async function createSmartListRemoteOperation(
   owner: string,
