@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.124",
+  "version": "0.1.125",
   "reservations": {
     "commit-3da33648849ca2bae156443d6339005be9fb5e3c1c86f5a22060bc855545dc48": {
       "branch": "main",
@@ -151,6 +151,11 @@
       "branch": "fix/x3-smart-list-accessibility",
       "commit": "c5aad88090086f5fe101e3e78cc9c205b40322ef",
       "version": "0.1.124"
+    },
+    "commit-58a5b11cc18bac011e3f16eb2be9b5787edeab5e46de804c4da3129c865c28fa": {
+      "branch": "main",
+      "commit": "7f6c5a9f41b11302f99dabd9d8c36d8cacbc177d",
+      "version": "0.1.125"
     }
   },
   "channels": {
