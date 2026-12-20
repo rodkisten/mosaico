@@ -48,7 +48,10 @@ export function SmartListsPanel({
 
   const owner = accountId();
   const [queues, setQueues] = useState<
-    Record<string, { pending: string[]; confirmed: string[] }>
+    Record<
+    string,
+    { pending: string[]; confirmed: string[]; remote?: unknown[] }
+  >
   >({});
   const [cooldown, setCooldown] = useState(0);
   const [history, setHistory] = useState<SmartListRun[]>([]);
@@ -407,10 +410,13 @@ export function SmartListsPanel({
               </div>
             )}
             {queues[rule.id] && (
-              <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2 xthree:text-sm">
+              <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2 xthree:text-sm">
                 <span>{queues[rule.id]?.pending.length ?? 0} pendentes</span>
                 <span>
                   {queues[rule.id]?.confirmed.length ?? 0} confirmados
+                </span>
+                <span>
+                  {queues[rule.id]?.remote?.length ?? 0} na fila Mosaico
                 </span>
               </div>
             )}
