@@ -24,6 +24,11 @@ type Props = {
   enqueue: (rows: RelayLike[]) => Promise<number>;
 };
 
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `RelayLikesPanel` (LÓGICA DE IMPORT/LOCK) PARA `useRelayLikesImport` 🚨
+// Motivo: Web Locks, AbortController, checkpoint e reset estão acoplados ao
+// componente de UI.
+// ============================================================================
 export function RelayLikesPanel({
   enabled,
   account,
@@ -31,9 +36,11 @@ export function RelayLikesPanel({
   enqueue,
 }: Props) {
   const scope = JSON.stringify([account, destination]);
+  const lockName = storageKey(`relay:likes-import:${account}`);
 
   const [running, setRunning] = useState(false);
   const [imported, setImported] = useState(0);
+  const [activeLimit, setActiveLimit] = useState(0);
   const [quantity, setQuantity] = useState("100");
   const [captured, setCaptured] = useState(0);
   const [queued, setQueued] = useState(0);
@@ -50,12 +57,17 @@ export function RelayLikesPanel({
       setCaptured(history.ids.length);
       setQueued(history.queued);
       setUpdatedAt(history.updatedAt);
+      setImported(0);
+      setFailure(false);
       setMessage("");
     } catch (error) {
+      setFailure(true);
       setMessage(String(error));
     }
 
-    return () => stop.current?.abort();
+    return () => {
+      stop.current?.abort();
+    };
   }, [scope, enabled]);
 
   const start = async () => {
@@ -63,11 +75,13 @@ export function RelayLikesPanel({
 
     const limit = Number(quantity);
     if (!Number.isSafeInteger(limit) || limit < 1) {
+      setFailure(true);
       setMessage("Informe uma quantidade inteira positiva.");
       return;
     }
 
     if (!navigator.locks) {
+      setFailure(true);
       setMessage("Web Locks indisponível.");
       return;
     }
@@ -75,6 +89,7 @@ export function RelayLikesPanel({
     const controller = new AbortController();
 
     stop.current = controller;
+    setActiveLimit(limit);
     setRunning(true);
     setImported(0);
     setFailure(false);
@@ -82,7 +97,7 @@ export function RelayLikesPanel({
 
     try {
       await navigator.locks.request(
-        storageKey(`relay:likes-import:${account}`),
+        lockName,
         { ifAvailable: true },
         async (lock) => {
           if (!lock) {
@@ -101,6 +116,8 @@ export function RelayLikesPanel({
             },
             enqueue,
             checkpoint: (history, count) => {
+              if (account !== accountId()) throw Error("Conta alterada");
+
               writeLikesHistory(
                 scope,
                 new Set(history.ids),
@@ -108,6 +125,9 @@ export function RelayLikesPanel({
                 history.startedAt,
                 history.cursor,
               );
+
+              if (controller.signal.aborted) return;
+
               setCaptured(history.ids.length);
               setQueued(history.queued);
               setUpdatedAt(history.updatedAt);
@@ -115,12 +135,16 @@ export function RelayLikesPanel({
               setMessage(`${count} de ${limit} curtidas importadas.`);
             },
           });
+
+          if (controller.signal.aborted) return;
+
           const ending =
             result.reason === "end"
               ? "Fim das curtidas. Fila preservada."
               : result.reason === "page-budget"
                 ? "Limite de páginas desta rodada. Retome para continuar."
                 : `${result.imported} curtidas importadas. Fila preservada.`;
+
           setMessage(ending);
           debug(
             "relay-likes",
@@ -131,27 +155,40 @@ export function RelayLikesPanel({
         },
       );
     } catch (error) {
-      setFailure(!controller.signal.aborted);
+      const aborted = controller.signal.aborted;
       const detail = error instanceof Error ? error.message : String(error);
-      if (!controller.signal.aborted)
+
+      setFailure(!aborted);
+      if (!aborted) {
         debug("relay-likes", "error", "import", detail);
-      setMessage(detail + " · Checkpoint e fila preservados.");
+        setMessage(detail + " · Checkpoint e fila preservados.");
+      }
     } finally {
       if (controller.signal.aborted) {
+        setFailure(false);
         setMessage("Captura pausada. Checkpoint preservado.");
       }
 
       stop.current = null;
       setRunning(false);
+      setActiveLimit(0);
     }
   };
 
   const reset = async () => {
-    if (running || !navigator.locks) return;
+    if (stop.current || running) return;
+
+    if (!navigator.locks) {
+      setFailure(true);
+      setMessage("Web Locks indisponível.");
+      return;
+    }
+
+    setFailure(false);
 
     try {
       await navigator.locks.request(
-        storageKey(`relay:likes-import:${account}`),
+        lockName,
         { ifAvailable: true },
         async (lock) => {
           if (!lock) {
@@ -163,12 +200,13 @@ export function RelayLikesPanel({
           setCaptured(0);
           setQueued(0);
           setUpdatedAt(0);
-
+          setImported(0);
           setMessage("Histórico limpo. Fila preservada.");
         },
       );
     } catch (error) {
-      setMessage(String(error));
+      setFailure(true);
+      setMessage(error instanceof Error ? error.message : String(error));
     }
   };
 
@@ -210,11 +248,11 @@ export function RelayLikesPanel({
         />
       </label>
 
-      {running && (
+      {running && activeLimit > 0 && (
         <Progress
           aria-label="Progresso da importação"
           className="xthree:w-full"
-          max={Number(quantity)}
+          max={activeLimit}
           value={imported}
         />
       )}
