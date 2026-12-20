@@ -10,6 +10,7 @@ const sections = [
   "profiles",
   "recent",
   "collections",
+  "relay",
   "settings",
 ] as const;
 const platforms = ["all", "x", "instagram"] as const;
