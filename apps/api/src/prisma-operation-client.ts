@@ -72,7 +72,9 @@ export class PrismaQueueClient {
   async next(
     accountId: string,
     now = Date.now(),
+    operationId?: string,
   ): Promise<QueueOperation | null> {
+    if (operationId !== undefined) z.uuid().parse(operationId);
     let cursor: string | null = null;
     const seen = new Set<string>();
     do {
@@ -86,6 +88,7 @@ export class PrismaQueueClient {
       );
       const next = page.items.find(
         (item) =>
+          (operationId === undefined || item.id === operationId) &&
           item.account_id === accountId &&
           item.attempts < 5 &&
           Math.max(item.retry_at ?? 0, item.cooldown_until ?? 0) <= now &&

@@ -45,6 +45,24 @@ describe("Prisma queue executor", () => {
     }
   });
 
+  it("executes only an explicitly selected queued operation", async () => {
+    const f = setup();
+    try {
+      const first = (await f.operation()).split("/").at(-1)!;
+      const second = (await f.operation()).split("/").at(-1)!;
+      expect(await f.executor.runNext(second)).toMatchObject({
+        status: "complete",
+        id: second,
+      });
+      expect(
+        f.sqlite.prepare("SELECT status FROM list_operations WHERE id=?").get(first),
+      ).toMatchObject({ status: "pending" });
+      expect(f.transport.addMember).toHaveBeenCalledTimes(2);
+    } finally {
+      f.sqlite.close();
+    }
+  });
+
   it("resumes checkpoints without a second mutation", async () => {
     const f = setup();
     try {

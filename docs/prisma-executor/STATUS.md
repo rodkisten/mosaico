@@ -98,6 +98,20 @@
   migration preflight. Do not repurpose dev credentials for production.
 - The live Prisma contract registry still contains six non-list versions.
 
+## Activation preflight
+
+The currently deployed session service was healthy, but the live registry still
+had six unrelated versions. An owned session was created and navigated to lists;
+session-bound capture returned OPERATION_FAILED, and a raw-tab passive capture
+recorded zero relevant entries. The capture and owned session were closed, leaving
+the user's original tabs untouched. No mutation was attempted.
+
+The one-shot executor now requires an explicit queued operation UUID, and
+`prisma:check` verifies the selected environment, API auth and private socket
+identity without claiming or mutating the queue. Both the VPS consumer and
+Orb authorizer use a protected `mosaico-environment` file and separate token
+files in the sidecar state directory. Development never targets production.
+
 ## Remaining rollout gates
 
 1. Recover or re-observe the live list operation contracts in the current

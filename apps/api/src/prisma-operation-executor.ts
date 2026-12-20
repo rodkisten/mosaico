@@ -83,10 +83,10 @@ export class PrismaOperationExecutor {
     private readonly rateLimit: (action: PrismaListAction) => Promise<void>,
   ) {}
 
-  async runNext() {
+  async runNext(operationId?: string) {
     const account = await this.transport.accountId();
     if (!/^\d{1,30}$/.test(account)) throw new Error("PROVIDER_UNAVAILABLE");
-    const operation = await this.queue.next(account);
+    const operation = await this.queue.next(account, Date.now(), operationId);
     if (!operation) return { status: "idle" } as const;
     const payload = parseOperationPayload(operation);
     const guard = new LeaseGuard(this.queue, this.rateLimit);
