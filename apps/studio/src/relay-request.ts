@@ -13,7 +13,15 @@ function validate(raw: unknown) {
   if (!Number.isInteger(offset) || offset < 0 || offset > 100000) {
     throw new Error("Invalid offset");
   }
-  return { section, offset };
+  const status = typeof value.status === "string" ? value.status : "";
+  const destination = typeof value.destination === "string" ? value.destination : "";
+  if (status && !["queued", "processing", "retry", "uncertain", "sent", "failed", "cancelled"].includes(status)) {
+    throw new Error("Invalid status");
+  }
+  if (destination && !/^-?\d+(?::\d+)?$/.test(destination)) {
+    throw new Error("Invalid destination");
+  }
+  return { section, offset, status, destination };
 }
 
 export const relayRequest = createServerFn({ method: "POST" })
@@ -26,9 +34,12 @@ export const relayRequest = createServerFn({ method: "POST" })
     if (!bindings.RELAY_ADMIN_TOKEN || !bindings.MOSAICO_API) {
       throw new Error("Relay não configurado");
     }
+    const query = new URLSearchParams({ limit: "50", offset: String(data.offset) });
+    if (data.status) query.set("status", data.status);
+    if (data.destination) query.set("destination", data.destination);
     const response = await bindings.MOSAICO_API.fetch(
       "https://mosaico.migos.club/v1/relay/" + data.section +
-        "?limit=50&offset=" + data.offset,
+        "?" + query.toString(),
       {
         headers: {
           Authorization: "Bearer " + bindings.RELAY_ADMIN_TOKEN,
