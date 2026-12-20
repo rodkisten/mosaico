@@ -9,6 +9,7 @@ export class SmartListOwnershipError extends Error {}
 export async function previewSmartList(
   rule: SmartListRule,
   signal: AbortSignal,
+  forceLive = false,
 ) {
   const owner = accountId();
   if (!owner) throw Error("Sessão indisponível");
@@ -17,7 +18,7 @@ export async function previewSmartList(
     throw Error("Origens inválidas");
   }
 
-  if (await hasMosaicoCredential(owner)) {
+  if (!forceLive && (await hasMosaicoCredential(owner))) {
     try {
       const catalog = await mosaicoPages<{
         id: string;
