@@ -43,7 +43,7 @@ export async function executeSmartListStep(
       });
 
       try {
-        const { plan } = await previewSmartList(rule, signal);
+        const { plan, source } = await previewSmartList(rule, signal);
         signal.throwIfAborted();
         if (owner !== accountId()) throw Error("Conta alterada");
         if (changed || revisionChanged() || !plan.complete) {
@@ -81,7 +81,7 @@ export async function executeSmartListStep(
         if (changed) return { status: "stale" as const, plan };
 
         const removal = plan.removals[0];
-        if (removal && allowRemovals) {
+        if (removal && allowRemovals && source === "x") {
           await removeMember(rule.targetId, removal, signal, guard);
           onConfirmed("remove");
           return {
