@@ -4,6 +4,7 @@ import { ownerCandidate, classifyOwner } from "./list-identity";
 import { validListImage } from "./list-image";
 import { timelineUrl } from "./timeline";
 import { debug, scan } from "./debug";
+
 export type List = {
   id: string;
   name: string;
@@ -14,6 +15,7 @@ export type List = {
   followed?: boolean;
   ownership?: "owned" | "external" | "unknown";
 };
+
 export type Member = {
   handle: string;
   name: string;
@@ -21,9 +23,22 @@ export type Member = {
   userId?: string;
   avatar?: string;
 };
+
+// ============================================================================
+// 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `list-cache.ts` 🚨
+// Motivo: Mistura 3 camadas diferentes no mesmo módulo:
+//   1. Persistência IndexedDB + sessão (`./list-storage.ts`)
+//   2. Merge de domínio (`./list-merge.ts`)
+//   3. Scraping/mutação de DOM (`./list-dom.ts`)
+// ============================================================================
+
 export function accountId() {
   return document.cookie.match(/(?:^|;\s*)twid=(?:u%3D|u=)(\d+)/)?.[1] ?? "";
 }
+
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `database`, `read` E `save` PARA `./list-storage.ts` 🚨
+// ============================================================================
 function database() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(databaseName("x3-lists"), 1);
@@ -32,6 +47,7 @@ function database() {
     req.onerror = () => reject(req.error);
   });
 }
+
 export async function read<T>(
   key: string,
   fallback: T,
@@ -55,6 +71,7 @@ export async function read<T>(
     db.close();
   }
 }
+
 export async function save<T>(key: string, value: T, account = accountId()) {
   if (!account) {
     debug("indexeddb", "miss", "save:" + key, "account unavailable");
@@ -77,6 +94,7 @@ export async function save<T>(key: string, value: T, account = accountId()) {
     db.close();
   }
 }
+
 export function mergeLists(previous: List[], incoming: List[]): List[] {
   const result = new Map(previous.map((list) => [list.id, list]));
 
@@ -100,6 +118,9 @@ export function mergeLists(previous: List[], incoming: List[]): List[] {
   return [...result.values()];
 }
 
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `discover`, `visibleMembers` E `hideDiscovery` PARA `./list-dom.ts` 🚨
+// ============================================================================
 export function discover(): List[] {
   const heading = [...scan(document, "list-discovery", "h2")].find((e) =>
     /^(Suas Listas|Your Lists)$/i.test(e.textContent?.trim() ?? ""),
@@ -121,13 +142,16 @@ export function discover(): List[] {
   )) {
     const id = a.pathname.match(/\/lists\/(\d+)\/?$/)?.[1];
     const row = a.closest<HTMLElement>('[role="link"]');
+    if (!id || !row || a.origin !== location.origin) continue;
+
     const name = (
-      row?.querySelector(".x-middot-group > div:first-child")?.textContent ??
+      row.querySelector(".x-middot-group > div:first-child")?.textContent ??
       a.textContent ??
       ""
     ).trim();
-    if (id && name && name.length < 90 && row && a.origin === location.origin) {
-      const images = [...(row ?? a).querySelectorAll("img")];
+
+    if (name && name.length < 90) {
+      const images = [...row.querySelectorAll("img")];
       const image = images
         .map((img) => img.currentSrc || img.src)
         .find((value) => validListImage(value));
@@ -146,6 +170,7 @@ export function discover(): List[] {
   }
   return [...result.values()];
 }
+
 export function visibleMembers(): Member[] {
   const listId = location.pathname.match(/\/lists\/(\d+)\/members\/?$/)?.[1];
   if (!listId) return [];
@@ -226,36 +251,36 @@ export function visibleMembers(): Member[] {
 
   return [...result.values()];
 }
+
 export function hideDiscovery(enabled: boolean) {
   const marker = "data-x3-discovery";
-
-  const headings = [...document.querySelectorAll("main h2")];
-  const discovery = headings.filter((h) =>
-    /^(Discover new Lists|Descubra novas listas)$/i.test(
-      h.textContent?.trim() ?? "",
-    ),
-  );
-
   const targets = new Set<Element>();
 
-  if (enabled && /\/lists\/?$/.test(location.pathname)) {
-    for (const heading of discovery) {
-      const section = heading.closest("li");
-
-      if (!section || section.closest("#x3-root")) continue;
-      if (section.matches('main, nav, [role="main"]')) continue;
-      if (section.querySelector('main, nav, [role="main"]')) continue;
-
-      const nestedHeadings = [...section.querySelectorAll("h2")];
-
-      if (nestedHeadings.length !== 1) continue;
-      if (nestedHeadings[0] !== heading) continue;
-
-      targets.add(section);
-    }
-  }
-
   if (enabled) {
+    if (/\/lists\/?$/.test(location.pathname)) {
+      const headings = [...document.querySelectorAll("main h2")];
+      const discovery = headings.filter((h) =>
+        /^(Discover new Lists|Descubra novas listas)$/i.test(
+          h.textContent?.trim() ?? "",
+        ),
+      );
+
+      for (const heading of discovery) {
+        const section = heading.closest("li");
+
+        if (!section || section.closest("#x3-root")) continue;
+        if (section.matches('main, nav, [role="main"]')) continue;
+        if (section.querySelector('main, nav, [role="main"]')) continue;
+
+        const nestedHeadings = [...section.querySelectorAll("h2")];
+
+        if (nestedHeadings.length !== 1) continue;
+        if (nestedHeadings[0] !== heading) continue;
+
+        targets.add(section);
+      }
+    }
+
     const suggestions = document.querySelectorAll(
       '[data-who-to-follow], [aria-label="Who to follow" i], [aria-label="Quem seguir" i], [data-testid="whoToFollow"]',
     );
@@ -294,6 +319,7 @@ export function hideDiscovery(enabled: boolean) {
     }
   }
 }
+
 export function videoTimeline(id: string) {
   return timelineUrl(id);
 }
