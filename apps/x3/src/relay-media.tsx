@@ -34,6 +34,7 @@ import { useEffect, useState } from "react";
 import { FeatureToggle } from "./ListPanel";
 import { accountId } from "./list-cache";
 import { debug } from "./debug";
+import { profileHandle } from "./profile-resolver";
 
 declare function GM_getValue(
   key: string,
@@ -67,6 +68,7 @@ type Config = {
   retweet: boolean;
   bookmark: boolean;
   like: boolean;
+  captureTimeline: boolean;
 };
 const defaults: Config = {
   enabled: false,
@@ -76,6 +78,7 @@ const defaults: Config = {
   retweet: false,
   bookmark: false,
   like: false,
+  captureTimeline: false,
 };
 type Delivery = {
   id: string;
@@ -298,6 +301,19 @@ function request(
 }
 export function installRelayMedia() {
   const timer = window.setInterval(() => void drain(accountId()), 5000);
+  let scanning = false;
+  const scan = async () => {
+    if (scanning || document.hidden) return;
+    scanning = true;
+    try {
+      await captureRelayTimeline();
+    } catch (error) {
+      debug("relay", "error", "timeline", String(error));
+    } finally {
+      scanning = false;
+    }
+  };
+  const captureTimer = window.setInterval(() => void scan(), 2000);
   const online = () => void drain(accountId());
   window.addEventListener("online", online);
   const unsubscribe = subscribeRelayIntents((event) => {
@@ -325,6 +341,7 @@ export function installRelayMedia() {
   return () => {
     unsubscribe();
     window.clearInterval(timer);
+    window.clearInterval(captureTimer);
     window.removeEventListener("online", online);
   };
 }
@@ -411,10 +428,48 @@ function deliver(event: {
   });
 }
 
+async function captureRelayTimeline() {
+  const path = location.pathname;
+  const account = accountId();
+  if (!/^\d+$/.test(account)) return;
+  const handle = profileHandle();
+  const action =
+    /^\/i\/bookmarks\/?$/.test(path)
+      ? "bookmark"
+      : handle && path.replace(/\/$/, "").toLowerCase() ===
+          ("/" + handle + "/likes").toLowerCase()
+        ? "like"
+        : undefined;
+  if (!action) return;
+  await configWrites.get(account);
+  const config = await load(account);
+  if (!config.enabled || !config.captureTimeline || !config[action]) return;
+  const guard = () => location.pathname === path && accountId() === account;
+  if (!guard()) return;
+  const tweets = new Map<string, RelayLike>();
+  for (const article of document.querySelectorAll('article[data-testid="tweet"]')) {
+    const link = article.querySelector<HTMLAnchorElement>('a:has(time)');
+    const id = link?.pathname.match(/^\/[^/]+\/status\/(\d+)$/)?.[1];
+    if (!id || !link || link.origin !== location.origin) continue;
+    if (!article.querySelector(
+      action === "like" ? '[data-testid="unlike"]' : '[data-testid="removeBookmark"]',
+    )) continue;
+    tweets.set(id, { id, url: "https://x.com/i/web/status/" + id });
+  }
+  if (!tweets.size || !guard()) return;
+  const added = await enqueueRelayLikes(account, [...tweets.values()], config, action, guard);
+  if (added) {
+    lastCapture = action + " · " + added + " capturados na página";
+    status.set(account, lastCapture);
+  }
+}
+
 async function enqueueRelayLikes(
   account: string,
   tweets: RelayLike[],
   expected: Pick<Config, "url" | "channel" | "token">,
+  action: "like" | "bookmark" = "like",
+  guard?: () => boolean,
 ): Promise<number> {
   await configWrites.get(account);
 
@@ -445,6 +500,7 @@ async function enqueueRelayLikes(
   let added = 0;
 
   await mutateQueue(account, (rows) => {
+    if (account !== accountId() || (guard && !guard())) return rows;
     const known = new Set(
       rows.map((row) => {
         const tweetId = row.url.match(/\/status\/(\d+)/)?.[1];
@@ -460,7 +516,7 @@ async function enqueueRelayLikes(
     for (const tweet of tweets) {
       if (!/^\d+$/.test(tweet.id)) continue;
 
-      const id = relayIdentity(tweet.id, "like", config.url, config.channel);
+      const id = relayIdentity(tweet.id, action, config.url, config.channel);
 
       if (known.has(id)) continue;
 
@@ -468,7 +524,7 @@ async function enqueueRelayLikes(
 
       next.push({
         id,
-        action: "like",
+        action,
         url: tweet.url,
         channel: config.channel,
         origin: config.url,
@@ -950,6 +1006,12 @@ export function RelayPanel() {
           </Card>
           <h3>Gatilhos de envio</h3>
           <FeatureToggle
+            title="Capturar ao navegar"
+            description="Adicionar likes e bookmarks confirmados nas suas páginas"
+            checked={config.captureTimeline}
+            onChange={(value) => change("captureTimeline", value)}
+          />
+          <FeatureToggle
             title="Curtir"
             description="Ao tentar curtir"
             checked={config.like}
@@ -996,7 +1058,7 @@ export function RelayPanel() {
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
-      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
+      <div className="xthree:grid xthree:grid-cols-4 xthree:gap-1">
         {[
           ["all", "Todas", rows.length],
           ["active", "Pendentes", queueGroups.active.length],
@@ -1011,9 +1073,9 @@ export function RelayPanel() {
               setQueueFilter(String(id));
               setQueueLimit(25);
             }}
-            className="xthree:!h-auto xthree:min-h-12 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
+            className="xthree:!h-auto xthree:min-h-10 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
           >
-            <strong className="xthree:text-xl">{count}</strong>
+            <strong className="xthree:text-base">{count}</strong>
             <small>{label}</small>
           </Button>
         ))}
