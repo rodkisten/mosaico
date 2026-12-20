@@ -58,6 +58,7 @@ export function RelayLikesPanel({
       setQueued(history.queued);
       setUpdatedAt(history.updatedAt);
       setImported(0);
+      setActiveLimit(0);
       setFailure(false);
       setMessage("");
     } catch (error) {
@@ -171,7 +172,6 @@ export function RelayLikesPanel({
 
       stop.current = null;
       setRunning(false);
-      setActiveLimit(0);
     }
   };
 
@@ -201,6 +201,7 @@ export function RelayLikesPanel({
           setQueued(0);
           setUpdatedAt(0);
           setImported(0);
+          setActiveLimit(0);
           setMessage("Histórico limpo. Fila preservada.");
         },
       );
@@ -218,15 +219,15 @@ export function RelayLikesPanel({
         Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
-      <div className="x3-metrics">
-        <div className="x3-metric">
+      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
+        <div className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
           <strong className="xthree:text-xl xthree:tabular-nums">
             {captured}
           </strong>
           <div className="xthree:text-xs">Capturados</div>
         </div>
 
-        <div className="x3-metric">
+        <div className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
           <strong className="xthree:text-xl xthree:tabular-nums">
             {queued}
           </strong>
@@ -248,13 +249,19 @@ export function RelayLikesPanel({
         />
       </label>
 
-      {running && activeLimit > 0 && (
-        <Progress
-          aria-label="Progresso da importação"
-          className="xthree:w-full"
-          max={activeLimit}
-          value={imported}
-        />
+      {activeLimit > 0 && (
+        <div className="xthree:flex xthree:flex-col xthree:gap-1">
+          <small role="status">
+            {running ? "Importando" : "Última rodada"}: {imported} de{" "}
+            {activeLimit}
+          </small>
+          <Progress
+            aria-label="Progresso da importação"
+            className="xthree:w-full"
+            max={activeLimit}
+            value={imported}
+          />
+        </div>
       )}
 
       <Button
@@ -290,15 +297,27 @@ export function RelayLikesPanel({
         </Alert>
       )}
 
-      <Button
-        variant="ghost"
-        size="sm"
-        className="xthree:self-start"
-        disabled={running || !captured}
-        onClick={() => void reset()}
-      >
-        Limpar histórico de captura
-      </Button>
+      <details className="xthree:text-sm">
+        <summary className="xthree:cursor-pointer xthree:opacity-70">
+          Ações avançadas
+        </summary>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={running || !captured}
+          onClick={() => {
+            if (
+              window.confirm(
+                "Limpar checkpoint de captura? A fila será preservada.",
+              )
+            ) {
+              void reset();
+            }
+          }}
+        >
+          Limpar histórico de captura
+        </Button>
+      </details>
     </Card>
   );
 }
