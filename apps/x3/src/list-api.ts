@@ -350,9 +350,17 @@ async function requestDirect(
   if (response.status === 429) assertRateLimit();
 
   if (!response.ok) {
-    if ([400, 404, 410].includes(response.status)) {
+    if (
+      [400, 404, 410].includes(response.status) ||
+      (name === "likesQuery" && response.status === 422)
+    ) {
       invalidateOperation(name, op.id);
       cachedClient = undefined;
+    }
+    if (name === "likesQuery" && response.status === 422) {
+      throw Error(
+        "X HTTP 422: contrato de likes rejeitado. Retome após redescobrir a operação",
+      );
     }
     throw Error("X HTTP " + response.status);
   }
@@ -388,7 +396,7 @@ export async function fetchLikesPage(
     {
       userId,
       count,
-      cursor: cursor ?? null,
+      ...(cursor ? { cursor } : {}),
     },
     signal,
   );
