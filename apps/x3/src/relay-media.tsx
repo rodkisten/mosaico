@@ -220,6 +220,8 @@ export function RelayBadge() {
   ) : null;
 }
 const status = new Map<string, string>();
+const timelineStats = new Map<string, { likes: number; bookmarks: number; duplicates: number }>();
+const timelineSeen = new Map<string, Set<string>>();
 let lastCapture = "Nenhuma ação social recebida nesta sessão";
 async function load(account: string): Promise<Config> {
   if (!/^\d+$/.test(account)) return defaults;
@@ -514,7 +516,20 @@ async function captureRelayTimeline() {
     tweets.set(id, { id, url: "https://x.com/i/web/status/" + id });
   }
   if (!tweets.size || !guard()) return;
-  const added = await enqueueRelayLikes(account, [...tweets.values()], config, action, guard);
+  const scope = JSON.stringify([account, config.url, config.channel]);
+  const seen = timelineSeen.get(scope) ?? new Set<string>();
+  const fresh = [...tweets.values()].filter((tweet) => !seen.has(action + ":" + tweet.id));
+  if (!fresh.length) return;
+  const added = await enqueueRelayLikes(account, fresh, config, action, guard);
+  if (!guard()) return;
+  for (const tweet of fresh) seen.add(action + ":" + tweet.id);
+  timelineSeen.set(scope, seen);
+  const stats = timelineStats.get(scope) ?? { likes: 0, bookmarks: 0, duplicates: 0 };
+  timelineStats.set(scope, {
+    likes: stats.likes + (action === "like" ? added : 0),
+    bookmarks: stats.bookmarks + (action === "bookmark" ? added : 0),
+    duplicates: stats.duplicates + fresh.length - added,
+  });
   if (added) {
     lastCapture = action + " · " + added + " capturados na página";
     status.set(account, lastCapture);
@@ -872,6 +887,7 @@ export function RelayPanel() {
   const [message, setMessage] = useState("");
   const [delivery, setDelivery] = useState("");
   const [capture, setCapture] = useState(lastCapture);
+  const [stats, setStats] = useState({ likes: 0, bookmarks: 0, duplicates: 0 });
   const [connection, setConnection] = useState("Não verificada");
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [ready, setReady] = useState(false);
@@ -884,9 +900,10 @@ export function RelayPanel() {
       setAccount(accountId());
       setDelivery(status.get(account) ?? "");
       setCapture(lastCapture);
+      setStats(timelineStats.get(JSON.stringify([account, config.url, config.channel])) ?? { likes: 0, bookmarks: 0, duplicates: 0 });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [account]);
+  }, [account, config.url, config.channel]);
 
   useEffect(() => {
     let active = true;
@@ -1114,6 +1131,13 @@ export function RelayPanel() {
             ? "Ative os gatilhos de likes ou bookmarks"
             : "Captura habilitada · " + capture}
       </small>
+      {config.enabled && config.captureTimeline && (
+        <div className="xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs" role="status">
+          <span>{stats.likes} likes</span>
+          <span>{stats.bookmarks} bookmarks</span>
+          <span>{stats.duplicates} duplicados ignorados</span>
+        </div>
+      )}
       <details className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
         <summary className="xthree:cursor-pointer xthree:text-sm">
           Importação manual
