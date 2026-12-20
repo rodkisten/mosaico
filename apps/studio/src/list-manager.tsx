@@ -40,12 +40,26 @@ export function ListManager({
   const active = listSelection === "all" ? "" : listSelection;
   const detailOpen = listSelection !== "";
   const [memberQuery, setMemberQuery] = useState("");
-  const activeList = lists.find((l) => l.id === active);
+  const owners = Array.from(
+    new Map(
+      lists
+        .filter((list) => list.owner_id)
+        .map((list) => [list.owner_id!, list.owner_id!]),
+    ),
+  );
+  const scopedLists = ownerScope
+    ? lists.filter((list) => list.owner_id === ownerScope)
+    : lists;
+  const activeList = scopedLists.find((l) => l.id === active);
   const [target, setTarget] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState("Carregando…");
   const [busy, setBusy] = useState(true);
+  const [ownerScope, setOwnerScope] = useState("");
   function selectList(id: string) {
+    const selectedList = lists.find((list) => list.id === id);
+    if (selectedList?.owner_id && selectedList.owner_id !== ownerScope)
+      setOwnerScope(selectedList.owner_id);
     onSelectionChange(id);
     setSelected([]);
     setTarget("");
@@ -136,7 +150,34 @@ export function ListManager({
           <p className="text-3xl font-semibold">{users.length}</p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs text-zinc-400">
+          Conta X ativa no catálogo
+          <select
+            aria-label="Conta X ativa no catálogo"
+            value={ownerScope}
+            onChange={(event) => {
+              setOwnerScope(event.target.value);
+              if (
+                active &&
+                event.target.value &&
+                !lists.some(
+                  (list) =>
+                    list.id === active && list.owner_id === event.target.value,
+                )
+              )
+                selectList("all");
+            }}
+            className="rounded-xl border border-white/10 bg-zinc-900 p-2 text-sm text-white"
+          >
+            <option value="">Todas as contas (somente visualização)</option>
+            {owners.map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
         <Button
           disabled={busy}
           onClick={() => {
@@ -179,7 +220,7 @@ export function ListManager({
         </Button>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {lists.map((l) => (
+        {scopedLists.map((l) => (
           <ListCard
             key={l.id}
             list={l}
@@ -232,7 +273,8 @@ export function ListManager({
                     (l) =>
                       l.id !== active &&
                       Boolean(activeList?.owner_id) &&
-                      l.owner_id === activeList?.owner_id,
+                      l.owner_id === activeList?.owner_id &&
+                      (!ownerScope || l.owner_id === ownerScope),
                   )
                   .map((l) => (
                     <option key={l.id} value={l.id}>
@@ -258,7 +300,7 @@ export function ListManager({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <ListUsers
               visible={visible}
-              lists={lists}
+              lists={scopedLists}
               active={active}
               selected={selected}
               setSelected={setSelected}
