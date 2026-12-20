@@ -20,6 +20,8 @@ function validateSearch(raw: Record<string, unknown>) {
     section: sections.find((value) => value === raw.section) ?? "home",
     platform: platforms.find((value) => value === raw.platform) ?? "all",
     relayTab: (["overview", "queue", "deliveries", "channels", "media"] as const).find((value) => value === raw.relayTab) ?? "overview",
+    relayStatus: typeof raw.relayStatus === "string" && ["queued", "processing", "retry", "uncertain", "sent", "failed", "cancelled"].includes(raw.relayStatus) ? raw.relayStatus : "",
+    relayDestination: typeof raw.relayDestination === "string" && /^-?\d+(?::\d+)?$/.test(raw.relayDestination) ? raw.relayDestination : "",
     relayOffset: Math.min(100000, Math.max(0, Math.floor(Number(raw.relayOffset) || 0))),
     q: typeof raw.q === "string" ? raw.q : "",
   };
