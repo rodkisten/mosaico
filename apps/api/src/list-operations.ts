@@ -32,6 +32,7 @@ function registerOperationCatalog(
         targetListId: id,
         userIds: z.array(id).min(1).max(80),
         accountId: id.optional(),
+        requestId: z.string().uuid().optional(),
       })
       .safeParse(await c.req.json().catch(() => null));
     if (
@@ -41,26 +42,29 @@ function registerOperationCatalog(
       return c.json({ error: "INVALID_INPUT" }, 400);
     const v = parsed.data;
     const db = c.env.DB;
-    const key = crypto.randomUUID();
-    const result = await db
+    const key = v.requestId ?? crypto.randomUUID();
+    const payload = JSON.stringify({ ...v, userIds: [...new Set(v.userIds)].sort() });
+    const [result] = await db.batch([
+      db
       .prepare(
-        "INSERT INTO list_operations(id,payload,status,created_at,account_id) SELECT ?,?,'pending',?,s.owner_id FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=? AND d.id=? AND (? IS NULL OR s.owner_id=?)",
+        "INSERT OR IGNORE INTO list_operations(id,payload,status,created_at,account_id) SELECT ?,?,'pending',?,s.owner_id FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=? AND d.id=? AND (? IS NULL OR s.owner_id=?)",
       )
       .bind(
         key,
-        JSON.stringify({
-          ...v,
-          userIds: [...new Set(v.userIds)],
-        }),
+        payload,
         now(),
         v.sourceListId,
         v.targetListId,
         v.accountId ?? null,
         v.accountId ?? null,
       )
-      .run();
-    return result.meta.changes
-      ? c.json({ id: key, status: "pending" }, 202)
+      ,
+      db.prepare("INSERT OR IGNORE INTO operation_members(operation_id,user_id,updated_at) SELECT o.id,j.value,? FROM list_operations o,json_each(o.payload,'$.userIds') j WHERE o.id=? AND o.payload=?").bind(now(), key, payload),
+    ]);
+    if (result?.meta.changes) return c.json({ id: key, status: "pending" }, 202);
+    const existing = await db.prepare("SELECT status FROM list_operations WHERE id=? AND payload=?").bind(key, payload).first<{ status: string }>();
+    return existing
+      ? c.json({ id: key, status: existing.status }, 200)
       : c.json({ error: "LIST_OWNERSHIP_UNCONFIRMED" }, 409);
   });
   app.get("/operations", authenticate, async (c) => {
