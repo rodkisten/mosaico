@@ -1,3 +1,6 @@
+import { Card } from "../components/ui/card";
+import { Alert } from "../components/ui/alert";
+import { Checkbox } from "../components/ui/checkbox";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import {
@@ -266,13 +269,12 @@ export function SmartListsPanel({
             )
             .map((list) => (
               <label key={list.id} className="flex items-center gap-2 py-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   aria-label={list.name}
                   checked={sources.includes(list.id)}
-                  onChange={(event) => {
+                  onCheckedChange={(checked) => {
                     setSources((old) =>
-                      event.target.checked
+                      checked
                         ? [...old, list.id]
                         : old.filter((id) => id !== list.id),
                     );
@@ -308,11 +310,10 @@ export function SmartListsPanel({
           />
         </label>
         <label className="flex items-center gap-2 py-2">
-          <input
-            type="checkbox"
+          <Checkbox
             aria-label="Autorizar remoção de membros ausentes de todas as origens"
             checked={allowRemovals}
-            onChange={(event) => setAllowRemovals(event.target.checked)}
+            onCheckedChange={(checked) => setAllowRemovals(checked)}
           />
           Autorizar remoção de membros ausentes de todas as origens
         </label>
@@ -397,7 +398,7 @@ export function SmartListsPanel({
                 Marcar para sincronizar
               </Button>
             </div>
-          </div>
+          </Card>
         ))}
       </div>
       <details className="mt-3 rounded-xl border border-current/15 p-3">
@@ -417,8 +418,8 @@ export function SmartListsPanel({
           </div>
         ))}
       </details>
-      {status && <p role="status">{status}</p>}
-      {error && <p role="alert">{error}</p>}
+      {status && <Alert role="status">{status}</Alert>}
+      {error && <Alert variant="destructive">{error}</Alert>}
     </details>
   );
 }
