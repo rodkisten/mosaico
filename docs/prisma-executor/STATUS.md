@@ -145,3 +145,27 @@ files in the sidecar state directory. Development never targets production.
   Orb `d1e339b`: zero active sessions or captures, six contract versions.
   The VPS Orb checkout has unrelated untracked files; preserve these and
   use a clean release checkout. No sidecar replacement or live mutation.
+
+## Sidecar release — 2026-12-20
+
+- Mosaico main CI `50655947636` passed at
+  `8b2c9374a3c32b561e86c376d23391a2a36e203c` after restoring the format
+  gate and fixing the validation script. No failures were suppressed.
+- Orb PR #66 passed all checks and was merged at
+  `80c9abef798514354d6a5ceb42d6d2bf75ebb1d2`.
+- VPS Orb typecheck passed at that exact SHA (job
+  `2d3ae487-c128-42b4-9947-83e4adf909dd`). Checkout fast-forwarded
+  without collision; no unrelated local files were removed.
+- Sidecar release succeeded at the same SHA (Host exec
+  `ef2f1f18-44ea-4c1c-a9d6-f66a0e955339`). Health confirmed the new
+  `mosaicoListDomain: false` and `mosaicoListEnvironment: null` fields.
+- An owned session successfully started a filtered network capture before
+  navigation. It recorded no list contracts; the semantic click then
+  returned HTTP 422 OPERATION_FAILED. Capture and session were closed.
+  Health again reports zero sessions and captures, six registry versions.
+- The domain remains opt-in: provision the existing development API token
+  into the protected state directory and explicitly select development.
+  No available connector could securely recover the credential. Do not
+  rotate the shared API secret or enable production to work around this.
+- Live identity and membership contract validation, end-to-end copy, removal
+  support, scheduling, and production publication remain incomplete.
