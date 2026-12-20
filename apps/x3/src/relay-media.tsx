@@ -488,6 +488,39 @@ async function enqueueRelayLikes(
   return added;
 }
 
+async function reconcileDelivery(account: string, id: string) {
+  if (account !== accountId() || !navigator.onLine) {
+    throw Error("Conta indisponível ou conexão offline");
+  }
+  await withRelayLock(account, "delivery", async () => {
+    const config = await load(account);
+    if (account !== accountId() || !config.enabled) {
+      throw Error("Relay indisponível");
+    }
+    if (relayCooldown(account) > Date.now()) {
+      throw Error("Aguarde o limite de requisições do Relay");
+    }
+    const row = (await readQueue(account)).find((item) => item.id === id);
+    if (!row || row.sentAt || row.origin !== config.url) {
+      throw Error("Entrega indisponível para reconciliação");
+    }
+    if (row.nextAt > Date.now()) {
+      throw Error("Aguarde o horário da próxima verificação");
+    }
+    if (row.remoteId && !remoteTerminal(row.remoteStatus)) {
+      const response = await request(config, "/relay/queue/status", {
+        ids: [row.remoteId],
+      });
+      const { matched, missingRows } = matchRemoteStatus([row], response);
+      await applyRemoteJobs(account, config, matched, missingRows);
+    } else if (row.uncertain && validRelayDestination(row.channel)) {
+      await reconcileUncertain(account, config, [row]);
+    } else {
+      throw Error("Entrega não permite reconciliação individual");
+    }
+  });
+}
+
 async function drain(account: string) {
   if (!/^\d+$/.test(account) || active.has(account) || !navigator.onLine)
     return;
@@ -1061,6 +1094,25 @@ export function RelayPanel() {
                   Próxima verificação: {new Date(row.nextAt).toLocaleString()}
                 </small>
               )}
+              {!row.sentAt &&
+                row.origin === config.url &&
+                ((row.remoteId && !remoteTerminal(row.remoteStatus)) ||
+                  (row.uncertain && validRelayDestination(row.channel))) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!ready || busy || row.nextAt > Date.now()}
+                    onClick={() => {
+                      setBusy(true);
+                      void reconcileDelivery(account, row.id)
+                        .then(() => setMessage("Entrega verificada"))
+                        .catch((error) => setMessage(String(error)))
+                        .finally(() => setBusy(false));
+                    }}
+                  >
+                    Verificar entrega
+                  </Button>
+                )}
               {row.sentAt && (
                 <small>
                   Confirmada: {new Date(row.sentAt).toLocaleString()}
