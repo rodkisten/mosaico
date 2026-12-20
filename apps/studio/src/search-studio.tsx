@@ -9,7 +9,7 @@ import { QueryEditor } from "./search-query-editor";
 import { SearchResultCard } from "./search-result-card";
 import { SearchLibrary } from "./search-library";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 function normalizeInitialQuery(input: string) {
   try {
@@ -182,11 +182,11 @@ export function SearchStudio({
           onLoad={setQuery}
         />
       )}
-      {false && syncStatus && (
+      {/* {syncStatus && (
         <p role="status" className="text-xs text-muted-foreground">
           {syncStatus}
         </p>
-      )}
+      )} */}
       <Card>
         {/* <CardHeader>
           <CardTitle>Pesquisa</CardTitle>
