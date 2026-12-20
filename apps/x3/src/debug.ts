@@ -1,4 +1,5 @@
 export type Entry = {
+  id?: number;
   time: string;
   feature: string;
   status: string;
@@ -7,15 +8,24 @@ export type Entry = {
   count: number;
 };
 const entries: Entry[] = [];
+let sequence = 0;
+export function redactDiagnostic(value: string) {
+  return value
+    .replace(/Bearer\s+[^\s,;"']+/gi, "Bearer [redacted]")
+    .replace(
+      /((?:ct0|auth_token|access_token|token|api[_-]?key|x-csrf-token)["']?\s*[:=]\s*["']?)[^\s,;"'&}]+/gi,
+      "$1[redacted]",
+    )
+    .slice(0, 500);
+}
 export function debug(
   feature: string,
   status: string,
   query: string,
   detail = "",
 ) {
-  const safe = detail
-    .replace(/(?:Bearer\s+|ct0=)[^\s;]+/gi, "[redacted]")
-    .slice(0, 500);
+  const safe = redactDiagnostic(detail);
+  query = redactDiagnostic(query);
   const last = entries[0];
   const same =
     last &&
@@ -29,6 +39,7 @@ export function debug(
     return;
   }
   entries.unshift({
+    id: ++sequence,
     time: new Date().toISOString(),
     feature,
     status,

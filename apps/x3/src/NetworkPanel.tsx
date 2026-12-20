@@ -6,6 +6,8 @@ export function NetworkPanel() {
   const [report, setReport] = useState(networkReport);
   const [filter, setFilter] = useState("");
   const [notice, setNotice] = useState("");
+  const [onlyFailures, setOnlyFailures] = useState(false);
+  const [limit, setLimit] = useState(50);
 
   useEffect(() => {
     const t = setInterval(() => setReport(networkReport()), 750);
@@ -15,8 +17,12 @@ export function NetworkPanel() {
   const operations = catalog().filter((op) =>
     JSON.stringify(op).toLowerCase().includes(filter.toLowerCase()),
   );
-  const rows = report.entries.filter((e) =>
-    JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
+  const isFailure = (e: (typeof report.entries)[number]) =>
+    Boolean(e.error) || (e.status ?? 0) >= 400;
+  const rows = report.entries.filter(
+    (e) =>
+      (!onlyFailures || isFailure(e)) &&
+      JSON.stringify(e).toLowerCase().includes(filter.toLowerCase()),
   );
 
   async function copy(value: unknown) {
@@ -31,7 +37,10 @@ export function NetworkPanel() {
   return (
     <div className="x3-debug">
       <div className="x3-event">
-        <strong>{report.entries.length} requisições</strong>
+        <strong>
+          {report.entries.length} requisições ·{" "}
+          {report.entries.filter(isFailure).length} falhas
+        </strong>
         <small>
           Fetch: {report.hookFetch} · XHR: {report.hookXHR} · Workers:{" "}
           {report.hookWorker ?? 0} · SW bypass: {report.bypassedSW ?? 0} ·
@@ -55,7 +64,16 @@ export function NetworkPanel() {
         requisições · {report.dropped} descartadas
       </small>
 
-      <div className="xthree:flex xthree:flex-wrap xthree:gap-3">
+      <div className="x3-diagnostic-toolbar">
+        <button
+          aria-pressed={onlyFailures}
+          onClick={() => {
+            setOnlyFailures(!onlyFailures);
+            setLimit(50);
+          }}
+        >
+          Somente falhas
+        </button>
         <button
           onClick={() => {
             pauseNetwork(!report.paused);
@@ -123,9 +141,13 @@ export function NetworkPanel() {
       </div>
 
       <input
+        aria-label="Filtrar requisições"
         placeholder="Filtrar operação, endpoint, status ou ID"
         value={filter}
-        onChange={(e) => setFilter(e.target.value)}
+        onChange={(e) => {
+          setFilter(e.target.value);
+          setLimit(50);
+        }}
       />
       <small role="status">{notice}</small>
       <details>
@@ -149,8 +171,13 @@ export function NetworkPanel() {
       {rows
         .slice()
         .reverse()
+        .slice(0, limit)
         .map((e) => (
-          <div key={e.id} className="x3-event">
+          <div
+            key={e.id}
+            className="x3-event"
+            data-status={isFailure(e) ? "error" : undefined}
+          >
             <strong>
               {e.method} · {e.operation}
             </strong>
@@ -173,6 +200,12 @@ export function NetworkPanel() {
             <button onClick={() => void copy(e)}>Copiar requisição</button>
           </div>
         ))}
+      {!rows.length && <small>Nenhuma requisição neste filtro.</small>}
+      {rows.length > limit && (
+        <button onClick={() => setLimit((n) => n + 50)}>
+          Mostrar mais requisições
+        </button>
+      )}
     </div>
   );
 }

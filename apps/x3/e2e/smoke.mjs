@@ -103,6 +103,38 @@ try {
         assert.equal(await page.getByTestId("x3-dialog").isVisible(), true);
         const panel = page.getByRole("tabpanel");
         assert.equal(await panel.count(), 1);
+        if (name === "Debug") {
+          await page.evaluate(() =>
+            window.dispatchEvent(
+              new ErrorEvent("error", {
+                message: "X3 smoke diagnostic HTTP 429",
+              }),
+            ),
+          );
+          const card = panel
+            .locator(".x3-diagnostic-card")
+            .filter({ hasText: "X3 smoke diagnostic HTTP 429" })
+            .first();
+          await card.waitFor({ timeout: 5000 });
+          assert.equal(await card.getAttribute("data-severity"), "error");
+          assert.match(await card.innerText(), /não force novas tentativas/);
+          assert.equal(
+            await card.evaluate((el) => getComputedStyle(el).borderLeftWidth),
+            "3px",
+          );
+          await panel.getByRole("button", { name: /Atenção/ }).click();
+          assert.equal(await card.count(), 0);
+          await panel.getByRole("button", { name: /Falhas/ }).click();
+          await card.waitFor();
+          if ((await card.locator("details").getAttribute("open")) === null)
+            await card.getByText(/Detalhes técnicos/).click();
+          assert.equal(await card.locator("details").getAttribute("open"), "");
+          await panel.getByRole("button", { name: "Rede técnica" }).click();
+          await panel.getByRole("button", { name: "Somente falhas" }).waitFor();
+          await panel
+            .getByRole("button", { name: "Diagnóstico", exact: true })
+            .click();
+        }
         if (name === "Relay") {
           for (const label of [
             "Ativar Relay",
