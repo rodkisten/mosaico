@@ -167,25 +167,25 @@ export function RelayLikesPanel({
     }
   };
 
-  const button = "native-action xthree:min-h-11";
+  const button = "native-action x3-button-primary";
 
   return (
-    <section className="xthree:flex xthree:flex-col xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
+    <section className="x3-card">
       <strong>Importar meus likes</strong>
 
       <small className="xthree:opacity-70">
         Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
-      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
-        <div className="xthree:rounded-lg xthree:bg-current/5 xthree:p-3">
+      <div className="x3-metrics">
+        <div className="x3-metric">
           <strong className="xthree:text-xl xthree:tabular-nums">
             {captured}
           </strong>
           <div className="xthree:text-xs">Capturados</div>
         </div>
 
-        <div className="xthree:rounded-lg xthree:bg-current/5 xthree:p-3">
+        <div className="x3-metric">
           <strong className="xthree:text-xl xthree:tabular-nums">
             {queued}
           </strong>
@@ -203,7 +203,7 @@ export function RelayLikesPanel({
           aria-label="Quantidade de novas curtidas"
           disabled={running}
           onChange={(event) => setQuantity(event.target.value)}
-          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+          className="x3-input"
         />
       </label>
 
@@ -241,10 +241,7 @@ export function RelayLikesPanel({
       )}
 
       {message && (
-        <div
-          role={failure ? "alert" : "status"}
-          className="xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-3"
-        >
+        <div role={failure ? "alert" : "status"} className="x3-notice">
           {message}
         </div>
       )}

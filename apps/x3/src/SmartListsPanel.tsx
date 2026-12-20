@@ -186,7 +186,7 @@ export function SmartListsPanel({
   }
 
   return (
-    <details className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">
+    <details className="x3-card">
       <summary className="xthree:cursor-pointer xthree:font-semibold">
         Smart Lists
       </summary>
@@ -198,7 +198,7 @@ export function SmartListsPanel({
           Lista master
           <select
             aria-label="Lista master"
-            className="xthree:block xthree:w-full xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            className="x3-input"
             value={target}
             onChange={(event) => {
               const id = event.target.value;
@@ -257,10 +257,7 @@ export function SmartListsPanel({
                   .includes(sourceQuery.trim().toLowerCase()),
             )
             .map((list) => (
-              <label
-                key={list.id}
-                className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2"
-              >
+              <label key={list.id} className="x3-check-row">
                 <input
                   type="checkbox"
                   aria-label={list.name}
@@ -285,7 +282,7 @@ export function SmartListsPanel({
           disabled={
             !destinations.some((list) => list.id === target) || !sources.length
           }
-          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          className="native-action"
           onClick={() => void preview()}
         >
           {busy ? "Consultando…" : "Simular sincronização"}
@@ -299,10 +296,10 @@ export function SmartListsPanel({
             step={1}
             value={interval}
             onChange={(event) => setIntervalMinutes(Number(event.target.value))}
-            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            className="x3-input"
           />
         </label>
-        <label className="xthree:flex xthree:items-start xthree:gap-2">
+        <label className="x3-check-row">
           <input
             type="checkbox"
             aria-label="Autorizar remoção de membros ausentes de todas as origens"
@@ -321,17 +318,14 @@ export function SmartListsPanel({
             interval < 1
           }
           onClick={() => void saveRule()}
-          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          className="native-action x3-button-primary"
         >
           {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
         </button>
       </fieldset>
       <div className="xthree:mt-3 xthree:grid xthree:gap-2">
         {rules.map((rule) => (
-          <div
-            key={rule.id}
-            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
-          >
+          <div key={rule.id} className="x3-card">
             <strong>
               {lists.find((list) => list.id === rule.targetId)?.name ??
                 rule.targetId}
@@ -354,13 +348,13 @@ export function SmartListsPanel({
                   type="button"
                   disabled={busy}
                   onClick={() => void reviewConflict(rule.id)}
-                  className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
+                  className="native-action"
                 >
                   Carregar versão remota
                 </button>
               </div>
             )}
-            <div className="xthree:flex xthree:gap-3">
+            <div className="x3-actions">
               <button
                 type="button"
                 onClick={() => {
@@ -398,7 +392,7 @@ export function SmartListsPanel({
           </div>
         ))}
       </div>
-      <details className="xthree:mt-3 xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2">
+      <details className="xthree:mt-3 x3-card">
         <summary>Histórico de sincronização ({history.length})</summary>
         {history.slice(0, 20).map((run, index) => (
           <div

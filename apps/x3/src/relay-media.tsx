@@ -815,12 +815,11 @@ export function RelayPanel() {
     local: "Fila local",
   };
 
-  const field =
-    "xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent";
+  const field = "x3-input";
   const button = "native-action xthree:min-h-11 xthree:font-semibold";
 
   return (
-    <section className="xthree:flex xthree:flex-col xthree:gap-4">
+    <section className="x3-panel">
       <div className="xthree:flex xthree:flex-col xthree:gap-2">
         <h3>Relay</h3>
         <small>Envie mídias ao Telegram automaticamente.</small>
@@ -834,7 +833,7 @@ export function RelayPanel() {
         checked={config.enabled}
         onChange={(value) => change("enabled", value)}
       />
-      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+      <div className="x3-card">
         <h3>Conexão</h3>
         <input
           aria-label="URL do Relay"
@@ -889,7 +888,7 @@ export function RelayPanel() {
           />
         )}
       </div>
-      <h3>Enviar mídia ao</h3>
+      <h3>Gatilhos de envio</h3>
       <FeatureToggle
         title="Curtir"
         description="Likes confirmados"
@@ -909,17 +908,14 @@ export function RelayPanel() {
         onChange={(value) => change("bookmark", value)}
       />
       <button
-        className={button}
+        className={button + " x3-button-primary"}
         disabled={!ready || busy}
         onClick={() => void run(true)}
       >
         Salvar configurações
       </button>
       {message && (
-        <div
-          role="status"
-          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
-        >
+        <div role="status" className="x3-notice">
           {message}
         </div>
       )}
@@ -944,7 +940,7 @@ export function RelayPanel() {
         enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
-      <div className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
+      <div className="x3-metrics">
         {[
           ["active", "Em andamento", queueGroups.active.length],
           ["attention", "Revisar", queueGroups.attention.length],
@@ -955,14 +951,14 @@ export function RelayPanel() {
             type="button"
             aria-pressed={queueFilter === id}
             onClick={() => setQueueFilter(String(id))}
-            className="xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2"
+            className="x3-metric"
           >
             <strong className="xthree:text-xl">{count}</strong>
             <small>{label}</small>
           </button>
         ))}
       </div>
-      <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
+      <div className="x3-actions">
         <button
           className={button}
           aria-pressed={queueFilter === "all"}
@@ -999,10 +995,7 @@ export function RelayPanel() {
         .map((row) => {
           const state = stateOf(row);
           return (
-            <article
-              key={row.id + ":" + row.createdAt}
-              className="xthree:flex xthree:flex-col xthree:gap-2 xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
-            >
+            <article key={row.id + ":" + row.createdAt} className="x3-card">
               <strong>
                 {
                   { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[
@@ -1046,7 +1039,7 @@ export function RelayPanel() {
             </article>
           );
         })}
-      <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
+      <div className="x3-card">
         <strong>Atividade</strong>
         <p>Última ação capturada: {capture}</p>
         {!ready && (

@@ -465,7 +465,7 @@ export function ListPanel({
   const reviewingCopy = reviewCopy === copyReviewKey;
   const targetName = ownLists.find((l) => l.id === target)?.name;
   return (
-    <div className="xthree:flex xthree:flex-col xthree:gap-3 xthree:py-3">
+    <div className="x3-panel">
       {current ? (
         <>
           <button
@@ -486,9 +486,9 @@ export function ListPanel({
               ? "Sincronizada nesta sessão"
               : "Cache local"}
           </small>
-          <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+          <div className="x3-actions">
             <button
-              className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+              className="native-action x3-button-primary"
               disabled={busy}
               onClick={() => void refresh(selected)}
             >
@@ -501,14 +501,14 @@ export function ListPanel({
           </div>
           {timeline && <TimelinePanel key={selected} id={selected} />}
           <input
-            className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+            className="x3-input"
             placeholder="Buscar nome ou @usuário"
             aria-label={"Buscar membros"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           {copyEnabled && (
-            <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+            <div className="x3-actions">
               <button
                 disabled={busy || draftScope !== scope}
                 onClick={() => setChosen([...new Set([...chosen, ...ids])])}
@@ -534,7 +534,7 @@ export function ListPanel({
             </small>
           )}
           {copyProgress.total > 0 && (
-            <div className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4">
+            <div className="x3-card">
               <div className="xthree:flex xthree:items-center xthree:justify-between">
                 <strong>Copiar usuários</strong>
                 <small>
@@ -557,7 +557,7 @@ export function ListPanel({
               </small>
               {copying && (
                 <button
-                  className="xthree:mt-3 xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-4 xthree:py-2"
+                  className="xthree:mt-3 native-action"
                   onClick={() => {
                     cancelCopy.current = true;
                     setCopyStatus("Cancelando após a operação atual…");
@@ -569,7 +569,7 @@ export function ListPanel({
             </div>
           )}
           {copyEnabled && chosen.length > 0 && (
-            <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+            <div className="x3-actions">
               <select
                 aria-label="Lista de destino"
                 disabled={busy}
@@ -590,7 +590,7 @@ export function ListPanel({
                   ))}
               </select>
               <button
-                className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+                className="native-action x3-button-primary"
                 disabled={
                   busy ||
                   target === selected ||
@@ -606,10 +606,7 @@ export function ListPanel({
                   : `Revisar cópia de ${chosen.length}`}
               </button>
               {reviewingCopy && (
-                <div
-                  role="status"
-                  className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
-                >
+                <div role="status" className="x3-notice">
                   <strong>
                     {chosen.length} selecionados → {targetName}
                   </strong>
@@ -670,9 +667,9 @@ export function ListPanel({
           <h3 className="xthree:text-xl xthree:font-bold xthree:tracking-tight">
             Minhas listas <small>{ownLists.length} listas próprias</small>
           </h3>
-          <div className="xthree:flex xthree:flex-wrap xthree:items-center xthree:gap-2">
+          <div className="x3-actions">
             <button
-              className="xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-2.5 xthree:font-semibold xthree:text-white xthree:disabled:opacity-50"
+              className="native-action x3-button-primary"
               disabled={busy}
               onClick={() => void refresh()}
             >
@@ -711,7 +708,7 @@ export function ListPanel({
             defaultTarget={target}
           />
           <input
-            className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-3"
+            className="x3-input"
             aria-label="Buscar listas"
             placeholder="Buscar lista…"
             value={listQuery}

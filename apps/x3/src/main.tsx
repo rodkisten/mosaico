@@ -356,6 +356,7 @@ function App({ initial }: { initial: Settings }) {
                   </Tabs.Content>
                   <Tabs.Content
                     value="settings"
+                    className="x3-panel"
                     forceMount={!turbo ? true : undefined}
                     hidden={tab !== "settings"}
                   >
@@ -384,7 +385,8 @@ function App({ initial }: { initial: Settings }) {
                     />
                     <label className="x3-setting">
                       <span>
-                        Remove Grok<small>Hide Grok across X</small>
+                        Remover Grok
+                        <small>Ocultar Grok na interface do X</small>
                       </span>
                       <input
                         type="checkbox"
@@ -402,7 +404,7 @@ function App({ initial }: { initial: Settings }) {
                     />
                     <label className="x3-setting">
                       <span>
-                        Lists<small>Add Lists to navigation</small>
+                        Listas<small>Adicionar Listas à navegação</small>
                       </span>
                       <input
                         type="checkbox"
@@ -559,11 +561,27 @@ function mountApp() {
       "\n" +
       uiCss;
     const theme = () => {
+      const body = getComputedStyle(document.body);
+      const page = getComputedStyle(document.documentElement);
+      const transparent = (color: string) =>
+        color === "transparent" || /rgba\\([^)]*,\\s*0\\)$/.test(color);
+      const background = !transparent(body.backgroundColor)
+        ? body.backgroundColor
+        : page.backgroundColor;
+      const channels = background.match(/\\d+(?:\\.\\d+)?/g)?.map(Number) ?? [];
+      const light = transparent(background)
+        ? !matchMedia("(prefers-color-scheme: dark)").matches
+        : channels.length >= 3 &&
+          channels[0] * 0.299 + channels[1] * 0.587 + channels[2] * 0.114 > 145;
+      host.dataset.theme = light ? "light" : "dark";
       host.style.setProperty(
         "--x3-bg",
-        getComputedStyle(document.body).backgroundColor,
+        transparent(background) ? (light ? "#fff" : "#000") : background,
       );
-      host.style.setProperty("--x3-fg", getComputedStyle(document.body).color);
+      host.style.setProperty(
+        "--x3-fg",
+        transparent(background) ? (light ? "#0f1419" : "#e7e9ea") : body.color,
+      );
     };
     theme();
     new MutationObserver(theme).observe(document.body, {

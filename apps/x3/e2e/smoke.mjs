@@ -37,7 +37,7 @@ try {
         ) {
           await route.fulfill({
             contentType: "text/html",
-            body: '<!doctype html><html><head></head><body><main><button id="native">Native</button></main></body></html>',
+            body: '<!doctype html><html><head><style>body button { border-radius: 0; } body input, body select { font-size: 10px; border: 0; padding: 0; min-height: 10px; }</style></head><body style="background:#000;color:#e7e9ea"><main><button id="native">Native</button></main></body></html>',
           });
         } else {
           await route.abort();
@@ -69,6 +69,24 @@ try {
       );
       await launch.click();
       await page.getByRole("dialog").waitFor();
+      assert.equal(
+        await page.locator("#x3-root").getAttribute("data-theme"),
+        "dark",
+      );
+      await page.evaluate(() => {
+        document.body.style.backgroundColor = "#fff";
+        document.body.style.color = "#0f1419";
+      });
+      await page.waitForFunction(
+        () => document.getElementById("x3-root")?.dataset.theme === "light",
+      );
+      await page.evaluate(() => {
+        document.body.style.backgroundColor = "#000";
+        document.body.style.color = "#e7e9ea";
+      });
+      await page.waitForFunction(
+        () => document.getElementById("x3-root")?.dataset.theme === "dark",
+      );
       for (const name of [
         "Busca",
         "Listas",
@@ -136,6 +154,20 @@ try {
             .click();
         }
         if (name === "Relay") {
+          const input = panel.getByRole("textbox", { name: "URL do Relay" });
+          const style = await input.evaluate((el) => {
+            const css = getComputedStyle(el);
+            return {
+              size: css.fontSize,
+              border: css.borderTopWidth,
+              height: el.getBoundingClientRect().height,
+              radius: css.borderRadius,
+            };
+          });
+          assert.equal(style.size, "16px");
+          assert.equal(style.border, "1px");
+          assert.ok(style.height >= 44);
+          assert.equal(style.radius, "10px");
           for (const label of [
             "Ativar Relay",
             "Curtir",
@@ -189,7 +221,7 @@ try {
         "Debug tab must not dismiss dialog",
       );
       await page.getByRole("tab", { name: "Ajustes" }).click();
-      const toggle = page.getByRole("switch", { name: /Remove Grok/ });
+      const toggle = page.getByRole("switch", { name: /Remover Grok/ });
       const initial = await toggle.isChecked();
       await toggle.click();
       assert.equal(await toggle.isChecked(), !initial);
@@ -354,6 +386,9 @@ try {
             "owned-destinations",
             "destination-persistence",
             "account-isolation",
+            "host-reset-isolation",
+            "theme-switch",
+            "touch-field-size",
           ],
         }),
       );

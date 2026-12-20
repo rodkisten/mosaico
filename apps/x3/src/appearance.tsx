@@ -204,7 +204,7 @@ export function AppearanceControls({
   setLeading,
 }: ReturnType<typeof useAppearance>) {
   return (
-    <div>
+    <div className="x3-card">
       <label>
         <span>
           Fonte dos posts <small>{size}px</small>
