@@ -55,7 +55,9 @@ describe("Prisma queue executor", () => {
         id: second,
       });
       expect(
-        f.sqlite.prepare("SELECT status FROM list_operations WHERE id=?").get(first),
+        f.sqlite
+          .prepare("SELECT status FROM list_operations WHERE id=?")
+          .get(first),
       ).toMatchObject({ status: "pending" });
       expect(f.transport.addMember).toHaveBeenCalledTimes(2);
     } finally {

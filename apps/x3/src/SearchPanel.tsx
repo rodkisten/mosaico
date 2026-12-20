@@ -209,7 +209,10 @@ export function SearchPanel() {
 
       {query && (
         <div className="x3-actions">
-          <button className="native-action" onClick={() => void handleCopyQuery()}>
+          <button
+            className="native-action"
+            onClick={() => void handleCopyQuery()}
+          >
             Copiar
           </button>
           <button

@@ -88,7 +88,9 @@ async function main() {
 
   if (mode === "--check") {
     await transport.accountId();
-    console.log(JSON.stringify({ status: "ready", environment: config.environment }));
+    console.log(
+      JSON.stringify({ status: "ready", environment: config.environment }),
+    );
     return;
   }
 
@@ -105,7 +107,11 @@ async function main() {
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     }),
   );
-  const executor = new PrismaOperationExecutor(queue, transport, async () => {});
+  const executor = new PrismaOperationExecutor(
+    queue,
+    transport,
+    async () => {},
+  );
   const result = await executor.runNext(operationId);
   console.log(JSON.stringify({ ...result, environment: config.environment }));
 }
@@ -116,7 +122,9 @@ main().catch((error) => {
     JSON.stringify({
       status: limited ? "cooldown" : "unavailable",
       ...(limited ? { retryAt: error.until } : {}),
-      ...(!limited && safeReasons.has(error?.message) ? { reason: error.message } : {}),
+      ...(!limited && safeReasons.has(error?.message)
+        ? { reason: error.message }
+        : {}),
     }),
   );
   process.exitCode = limited ? 75 : 1;

@@ -72,7 +72,8 @@ export async function executeSmartListStep(
             : [],
         );
         let pending = plan.additions.filter((id) => !confirmed.has(id));
-        let inFlight = previous?.sources === sources ? previous.inFlight : undefined;
+        let inFlight =
+          previous?.sources === sources ? previous.inFlight : undefined;
         const persist = () =>
           save(
             queueKey,
@@ -89,7 +90,9 @@ export async function executeSmartListStep(
           );
         }
         const added: string[] = [];
-        for (const addition of [...pending].sort((a, b) => Number(b === inFlight) - Number(a === inFlight)).slice(0, 10)) {
+        for (const addition of [...pending]
+          .sort((a, b) => Number(b === inFlight) - Number(a === inFlight))
+          .slice(0, 10)) {
           signal.throwIfAborted();
           if (owner !== accountId() || changed) break;
           expectedAddition = addition;
@@ -97,7 +100,10 @@ export async function executeSmartListStep(
           inFlight = addition;
           await persist();
           guard();
-          if (!recovering || !(await hasOwnedListMember(rule.targetId, addition, signal))) {
+          if (
+            !recovering ||
+            !(await hasOwnedListMember(rule.targetId, addition, signal))
+          ) {
             guard();
             await addMember(rule.targetId, addition, signal, guard);
           }
