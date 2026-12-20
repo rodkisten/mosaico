@@ -1,3 +1,8 @@
+import { Card } from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Progress } from "../components/ui/progress";
+import { Alert } from "../components/ui/alert";
 import { useEffect, useRef, useState } from "react";
 import type { RelayLike } from "./relay-likes";
 import { fetchLikesPage } from "./list-api";
@@ -167,10 +172,8 @@ export function RelayLikesPanel({
     }
   };
 
-  const button = "native-action x3-button-primary";
-
   return (
-    <section className="x3-card">
+    <Card className="xthree:p-3">
       <strong>Importar meus likes</strong>
 
       <small className="opacity-70">
@@ -195,7 +198,7 @@ export function RelayLikesPanel({
 
       <label className="flex flex-col gap-1">
         Quantidade de novas curtidas
-        <input
+        <Input
           type="number"
           min={1}
           step={1}
@@ -203,21 +206,21 @@ export function RelayLikesPanel({
           aria-label="Quantidade de novas curtidas"
           disabled={running}
           onChange={(event) => setQuantity(event.target.value)}
-          className="x3-input"
+          className="xthree:min-h-11"
         />
       </label>
 
       {running && (
-        <progress
+        <Progress
           aria-label="Progresso da importação"
-          className="w-full accent-[#1d9bf0]"
+          className="xthree:w-full"
           max={Number(quantity)}
           value={imported}
         />
       )}
 
-      <button
-        className={button}
+      <Button
+        variant={running ? "outline" : "default"}
         disabled={!enabled && !running}
         onClick={() => {
           if (running) {
@@ -232,7 +235,7 @@ export function RelayLikesPanel({
           : captured
             ? "Retomar importação"
             : "Importar meus likes"}
-      </button>
+      </Button>
 
       {updatedAt > 0 && captured > 0 && (
         <small className="opacity-60">
@@ -241,18 +244,20 @@ export function RelayLikesPanel({
       )}
 
       {message && (
-        <div role={failure ? "alert" : "status"} className="x3-notice">
+        <Alert role={failure ? "alert" : "status"} variant={failure ? "destructive" : "default"}>
           {message}
-        </div>
+        </Alert>
       )}
 
-      <button
-        className="self-start text-xs opacity-60"
+      <Button
+        variant="ghost"
+        size="sm"
+        className="xthree:self-start"
         disabled={running || !captured}
         onClick={() => void reset()}
       >
         Limpar histórico de captura
-      </button>
-    </section>
+      </Button>
+    </Card>
   );
 }
