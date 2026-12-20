@@ -11,7 +11,7 @@
 - VPS verify job `04c49662-c1e4-4791-991c-b47ab1fa6884`: typecheck finished
   before lint failed on two unrelated Relay Studio errors. Full gate failed.
 - Provider test formatting normalized using the repository Oxfmt on the VPS.
-- API dev workflow at `6ddaa0c` succeeded; production workflow failed.
+- API dev workflow at `6ddaa0c` succeeded; main validation failed.
 - Orb main inspected: `f436c03e65baa3b1d8aa626aee2bd4d353ab2cfd`.
   Prisma health reports private CDP; session socket and Host Agent bridge
   allow session, navigation and capture operations, not list mutations.
@@ -77,6 +77,27 @@
   `50629894206` failed Validate workspace. Workflows at `729a34fb` were
   superseded/cancelled for main/X3; production deployment is not confirmed.
 
+## Full workspace verification — 2026-12-20
+
+- Last fully validated source: `63b74b16cb3c9cfb23b4e09de9759da78598ff1a`.
+- VPS verify job `d83e4f0b-0b42-43a3-809c-8f50f6cf06a7`: succeeded.
+  Typecheck, Oxlint (0 errors, 36 warnings), Oxfmt, 50 API tests,
+  308 X3 tests, both migration regression suites passed.
+- Workspace formatting normalized by the repository Oxfmt in separate
+  commits with optimistic head checks; concurrent source edits preserved.
+- CI validation `50631149945`: success.
+- API dev deployment and anonymous security/health checks `50631149864`:
+  success.
+- X3 workflow `50631149972`: success.
+- Studio dev publication explicitly dispatched as `50631356531` on main
+  `c9bb199bb4421d35247e36bfb857b2a166fa2624`, status in progress at
+  this checkpoint.
+- Production deployment is **not confirmed**. Existing Actions environments
+  are only api-dev and studio-dev; the main push workflow validates but
+  does not publish production. Host Agent rejected the remote Wrangler
+  migration preflight. Do not repurpose dev credentials for production.
+- The live Prisma contract registry still contains six non-list versions.
+
 ## Remaining rollout gates
 
 1. Recover or re-observe the live list operation contracts in the current
@@ -89,4 +110,5 @@
    confirmation and restart/fallback behavior. Only then enable scheduling.
 4. Source/destination Studio filtering still lacks authoritative active X
    account identity; API and X3 enforce ownership at execution, not merely UI.
-5. Re-run global quality gates and confirm the production workflow.
+5. Provision an authorized production deployment path and confirm the target
+   Worker, D1 migration state and production deployment. No dev secret reuse.
