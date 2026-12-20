@@ -205,14 +205,14 @@
       "name": "X3 · fix/x3-smart-list-accessibility",
       "namespace": "club.migos.x3.fix-x3-smart-list-accessibility-bab5b0d51bf9d57b",
       "stable": false,
-      "version": "0.1.120",
-      "commit": "e22010a9e7e4fb2f6c18b3de666a262046502bb1",
+      "version": "0.1.121",
+      "commit": "3393ad4a7926776a589f9fe0bf3003b0f83bbbe2",
       "downloadUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/fix-x3-smart-list-accessibility-bab5b0d51bf9d57b/x3.channel.user.js",
       "updateUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/x3-releases/channels/fix-x3-smart-list-accessibility-bab5b0d51bf9d57b/x3.channel.meta.js",
-      "publishedAt": "2026-12-20T09:20:47.242Z",
-      "sha256": "1a81ca97ee314ceb7725f7b7221e3bb1addd6b4013cccac7d364c4ae2ee9b2e1",
-      "metadataSha256": "4fd1f1a6bdbb1f9e09a174cc6dc96ff5173b036e1f21cda1ce8486bcae8118e8",
-      "bytes": 549518
+      "publishedAt": "2026-12-20T09:26:03.156Z",
+      "sha256": "090ba98c37e6b2c65eaecff11c55f5e9f9279231024928064f6b3d203ce9fb5f",
+      "metadataSha256": "01db3af74162b8679ab2c15fc85a029f30888a7c9bec43229fa231a51b677d28",
+      "bytes": 551215
     }
   }
 }
