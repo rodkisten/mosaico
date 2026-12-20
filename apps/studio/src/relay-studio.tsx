@@ -24,10 +24,12 @@ function display(value: unknown): string {
     : "—";
 }
 
-export function RelayStudio({ section, offset, onChange }: {
+export function RelayStudio({ section, offset, status, destination, onChange }: {
   section: Section;
   offset: number;
-  onChange: (patch: { relayTab?: Section; relayOffset?: number }) => void;
+  status: string;
+  destination: string;
+  onChange: (patch: { relayTab?: Section; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
 }) {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
@@ -36,7 +38,7 @@ export function RelayStudio({ section, offset, onChange }: {
     let active = true;
     setData(null);
     setError("");
-    void relayRequest({ data: { section, offset } }).then(
+    void relayRequest({ data: { section, offset, status: section === "queue" ? status : "", destination: ["queue", "deliveries"].includes(section) ? destination : "" } }).then(
       (result) => {
         if (!active) return;
         try {
@@ -52,7 +54,7 @@ export function RelayStudio({ section, offset, onChange }: {
       () => { if (active) setError("Não foi possível consultar o Relay."); },
     );
     return () => { active = false; };
-  }, [section, offset, revision]);
+  }, [section, offset, revision, status, destination]);
   const items = records(data?.items ?? data?.channels ?? data?.media);
   const jobs = records(data?.jobs);
   return (
@@ -68,6 +70,27 @@ export function RelayStudio({ section, offset, onChange }: {
           Atualizar
         </Button>
       </div>
+      {(section === "queue" || section === "deliveries") && (
+        <div className="flex flex-wrap gap-2">
+          {section === "queue" && (
+            <select aria-label="Status" value={status} className="rounded-lg border border-white/10 bg-zinc-900 p-2 text-sm"
+              onChange={(event) => onChange({ relayStatus: event.target.value, relayOffset: 0 })}>
+              <option value="">Todos os status</option>
+              {["queued", "processing", "retry", "uncertain", "sent", "failed", "cancelled"].map((value) => (
+                <option key={value} value={value}>{value}</option>
+              ))}
+            </select>
+          )}
+          <form className="flex gap-2" key={destination} onSubmit={(event) => {
+            event.preventDefault();
+            const value = String(new FormData(event.currentTarget).get("destination") ?? "").trim();
+            if (!value || /^-?\d+(?::\d+)?$/.test(value)) onChange({ relayDestination: value, relayOffset: 0 });
+          }}>
+            <input name="destination" aria-label="Destino Telegram" placeholder="ID do canal ou tópico" defaultValue={destination} className="min-w-0 rounded-lg border border-white/10 bg-zinc-900 p-2 text-sm" />
+            <Button type="submit" variant="outline">Filtrar</Button>
+          </form>
+        </div>
+      )}
       {error && <p role="alert" className="rounded-xl border border-red-500/30 p-4 text-sm text-red-400">{error}</p>}
       {!data && !error && <p role="status" className="text-sm text-zinc-400">Carregando…</p>}
       {section === "overview" && data && (
