@@ -1,3 +1,5 @@
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
 import {
   approveSmartListRecovery,
   recoverSmartList,
@@ -223,7 +225,7 @@ export function SmartListsPanel({
         <div className="grid gap-1">
           <strong>Origens · {sources.length} selecionadas</strong>
           <small>Somente listas próprias podem ser origens.</small>
-          <input
+          <Input
             aria-label="Buscar listas de origem"
             placeholder="Buscar origem…"
             className="w-full rounded-lg border border-current/20 bg-transparent px-3 py-2"
@@ -231,7 +233,7 @@ export function SmartListsPanel({
             onChange={(event) => setSourceQuery(event.target.value)}
           />
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setSources(
@@ -241,9 +243,9 @@ export function SmartListsPanel({
           }}
         >
           Selecionar todas as origens
-        </button>
+        </Button>
         {sources.length > 0 && (
-          <button
+          <Button
             type="button"
             onClick={() => {
               setSources([]);
@@ -251,7 +253,7 @@ export function SmartListsPanel({
             }}
           >
             Limpar origens
-          </button>
+          </Button>
         )}
         <div className="max-h-56 overflow-y-auto rounded-lg border border-current/15 p-2">
           {lists
@@ -283,7 +285,7 @@ export function SmartListsPanel({
               </label>
             ))}
         </div>
-        <button
+        <Button
           type="button"
           disabled={
             !destinations.some((list) => list.id === target) || !sources.length
@@ -292,10 +294,10 @@ export function SmartListsPanel({
           onClick={() => void preview()}
         >
           {busy ? "Consultando…" : "Simular sincronização"}
-        </button>
+        </Button>
         <label className="grid gap-1">
           Intervalo (minutos)
-          <input
+          <Input
             type="number"
             aria-label="Intervalo (minutos)"
             min={1}
@@ -314,7 +316,7 @@ export function SmartListsPanel({
           />
           Autorizar remoção de membros ausentes de todas as origens
         </label>
-        <button
+        <Button
           type="button"
           disabled={
             !owner ||
@@ -327,7 +329,7 @@ export function SmartListsPanel({
           className="native-action x3-button-primary"
         >
           {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
-        </button>
+        </Button>
       </fieldset>
       <div className="mt-3 grid gap-2">
         {rules.map((rule) => (
@@ -350,18 +352,18 @@ export function SmartListsPanel({
                   A configuração remota precisa ser revisada. Nenhuma
                   sincronização será executada.
                 </p>
-                <button
+                <Button
                   type="button"
                   disabled={busy}
                   onClick={() => void reviewConflict(rule.id)}
                   className="native-action"
                 >
                   Carregar versão remota
-                </button>
+                </Button>
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setEditing(rule.id);
@@ -373,27 +375,27 @@ export function SmartListsPanel({
                 }}
               >
                 Editar
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 disabled={rule.enabled}
                 onClick={() => void changeRule(rule.id, "delete")}
               >
                 Excluir regra
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => void changeRule(rule.id, "toggle")}
               >
                 {rule.enabled ? "Pausar" : "Ativar"}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 disabled={!rule.enabled}
                 onClick={() => void changeRule(rule.id, "now")}
               >
                 Marcar para sincronizar
-              </button>
+              </Button>
             </div>
           </div>
         ))}
