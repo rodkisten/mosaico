@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.132
+// @version 0.1.133
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: Se.id,
       branch: Se.branch,
-      version: "0.1.132",
+      version: "0.1.133",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function VC({ channel: e }) {
-    let t = e.branch === Se.branch, n = oy(e.id, e.branch), r = t ? "0.1.132" : n?.version, a = r ? Ta(e.version, r) : !1;
+    let t = e.branch === Se.branch, n = oy(e.id, e.branch), r = t ? "0.1.133" : n?.version, a = r ? Ta(e.version, r) : !1;
     return /* @__PURE__ */ (0, qe.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, qe.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, qe.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     o(s, "refresh");
     let l = {
       ...Se,
-      version: "0.1.132",
+      version: "0.1.133",
       publishedAt: ""
     }, c = e?.channels ?? [], u = c.some((d) => d.id === Se.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, qe.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -3806,18 +3806,18 @@
     }, "reset");
     return /* @__PURE__ */ (0, ft.jsxs)("section", { className: "x3-card", children: [
       /* @__PURE__ */ (0, ft.jsx)("strong", { children: "Importar meus likes" }),
-      /* @__PURE__ */ (0, ft.jsx)("small", { className: "xthree:opacity-70", children: "Importe diretamente do X, sem navegar ou rolar a p\xE1gina." }),
+      /* @__PURE__ */ (0, ft.jsx)("small", { className: "opacity-70", children: "Importe diretamente do X, sem navegar ou rolar a p\xE1gina." }),
       /* @__PURE__ */ (0, ft.jsxs)("div", { className: "x3-metrics", children: [
         /* @__PURE__ */ (0, ft.jsxs)("div", { className: "x3-metric", children: [
-          /* @__PURE__ */ (0, ft.jsx)("strong", { className: "xthree:text-xl xthree:tabular-nums", children: h }),
-          /* @__PURE__ */ (0, ft.jsx)("div", { className: "xthree:text-xs", children: "Capturados" })
+          /* @__PURE__ */ (0, ft.jsx)("strong", { className: "text-xl tabular-nums", children: h }),
+          /* @__PURE__ */ (0, ft.jsx)("div", { className: "text-xs", children: "Capturados" })
         ] }),
         /* @__PURE__ */ (0, ft.jsxs)("div", { className: "x3-metric", children: [
-          /* @__PURE__ */ (0, ft.jsx)("strong", { className: "xthree:text-xl xthree:tabular-nums", children: f }),
-          /* @__PURE__ */ (0, ft.jsx)("div", { className: "xthree:text-xs", children: "Adicionados \xE0 fila" })
+          /* @__PURE__ */ (0, ft.jsx)("strong", { className: "text-xl tabular-nums", children: f }),
+          /* @__PURE__ */ (0, ft.jsx)("div", { className: "text-xs", children: "Adicionados \xE0 fila" })
         ] })
       ] }),
-      /* @__PURE__ */ (0, ft.jsxs)("label", { className: "xthree:flex xthree:flex-col xthree:gap-1", children: [
+      /* @__PURE__ */ (0, ft.jsxs)("label", { className: "flex flex-col gap-1", children: [
         "Quantidade de novas curtidas",
         /* @__PURE__ */ (0, ft.jsx)(
           "input",
@@ -3837,7 +3837,7 @@
         "progress",
         {
           "aria-label": "Progresso da importa\xE7\xE3o",
-          className: "xthree:w-full xthree:accent-[#1d9bf0]",
+          className: "w-full accent-[#1d9bf0]",
           max: Number(u),
           value: l
         }
@@ -3853,7 +3853,7 @@
           children: i ? "Pausar captura" : h ? "Retomar importa\xE7\xE3o" : "Importar meus likes"
         }
       ),
-      x > 0 && h > 0 && /* @__PURE__ */ (0, ft.jsxs)("small", { className: "xthree:opacity-60", children: [
+      x > 0 && h > 0 && /* @__PURE__ */ (0, ft.jsxs)("small", { className: "opacity-60", children: [
         "Checkpoint: ",
         new Date(x).toLocaleString()
       ] }),
@@ -3861,7 +3861,7 @@
       /* @__PURE__ */ (0, ft.jsx)(
         "button",
         {
-          className: "xthree:self-start xthree:text-xs xthree:opacity-60",
+          className: "self-start text-xs opacity-60",
           disabled: i || !h,
           onClick: () => void O(),
           children: "Limpar hist\xF3rico de captura"
@@ -4348,13 +4348,13 @@
         d(!1);
       }
     }
-    return o(ge, "preview"), /* @__PURE__ */ (0, ne.jsxs)("details", { className: "xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
-      /* @__PURE__ */ (0, ne.jsx)("summary", { className: "xthree:cursor-pointer xthree:font-semibold", children: "Smart Lists" }),
+    return o(ge, "preview"), /* @__PURE__ */ (0, ne.jsxs)("details", { className: "rounded-xl border border-current/15 p-3", children: [
+      /* @__PURE__ */ (0, ne.jsx)("summary", { className: "cursor-pointer font-semibold", children: "Smart Lists" }),
       /* @__PURE__ */ (0, ne.jsxs)(
         "fieldset",
         {
           disabled: u,
-          className: "xthree:mt-3 xthree:grid xthree:gap-3",
+          className: "mt-3 grid gap-3",
           children: [
             /* @__PURE__ */ (0, ne.jsxs)("label", { children: [
               "Lista master",
@@ -4362,7 +4362,7 @@
                 "select",
                 {
                   "aria-label": "Lista master",
-                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
+                  className: "w-full rounded-lg border border-current/20 bg-transparent px-3 py-2",
                   value: l,
                   onChange: (M) => {
                     let Y = M.target.value;
@@ -4375,7 +4375,7 @@
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:grid xthree:gap-1", children: [
+            /* @__PURE__ */ (0, ne.jsxs)("div", { className: "grid gap-1", children: [
               /* @__PURE__ */ (0, ne.jsxs)("strong", { children: [
                 "Origens \xB7 ",
                 r.length,
@@ -4387,7 +4387,7 @@
                 {
                   "aria-label": "Buscar listas de origem",
                   placeholder: "Buscar origem\u2026",
-                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
+                  className: "w-full rounded-lg border border-current/20 bg-transparent px-3 py-2",
                   value: i,
                   onChange: (M) => s(M.target.value)
                 }
@@ -4415,9 +4415,9 @@
                 children: "Limpar origens"
               }
             ),
-            /* @__PURE__ */ (0, ne.jsx)("div", { className: "xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2", children: n.filter(
+            /* @__PURE__ */ (0, ne.jsx)("div", { className: "max-h-56 overflow-y-auto rounded-lg border border-current/15 p-2", children: n.filter(
               (M) => M.id !== l && M.name.toLowerCase().includes(i.trim().toLowerCase())
-            ).map((M) => /* @__PURE__ */ (0, ne.jsxs)("label", { className: "xthree:flex xthree:items-center xthree:gap-2 xthree:py-2", children: [
+            ).map((M) => /* @__PURE__ */ (0, ne.jsxs)("label", { className: "flex items-center gap-2 py-2", children: [
               /* @__PURE__ */ (0, ne.jsx)(
                 "input",
                 {
@@ -4431,7 +4431,7 @@
                   }
                 }
               ),
-              /* @__PURE__ */ (0, ne.jsx)("span", { className: "xthree:min-w-0 xthree:flex-1 xthree:break-words", children: M.name })
+              /* @__PURE__ */ (0, ne.jsx)("span", { className: "min-w-0 flex-1 break-words", children: M.name })
             ] }, M.id)) }),
             /* @__PURE__ */ (0, ne.jsx)(
               "button",
@@ -4443,7 +4443,7 @@
                 children: u ? "Consultando\u2026" : "Simular sincroniza\xE7\xE3o"
               }
             ),
-            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "xthree:grid xthree:gap-1", children: [
+            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "grid gap-1", children: [
               "Intervalo (minutos)",
               /* @__PURE__ */ (0, ne.jsx)(
                 "input",
@@ -4454,11 +4454,11 @@
                   step: 1,
                   value: q,
                   onChange: (M) => O(Number(M.target.value)),
-                  className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
+                  className: "w-full rounded-lg border border-current/20 bg-transparent px-3 py-2"
                 }
               )
             ] }),
-            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "xthree:flex xthree:items-center xthree:gap-2 xthree:py-2", children: [
+            /* @__PURE__ */ (0, ne.jsxs)("label", { className: "flex items-center gap-2 py-2", children: [
               /* @__PURE__ */ (0, ne.jsx)(
                 "input",
                 {
@@ -4483,7 +4483,7 @@
           ]
         }
       ),
-      /* @__PURE__ */ (0, ne.jsx)("div", { className: "xthree:mt-3 xthree:grid xthree:gap-2", children: w.map((M) => /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
+      /* @__PURE__ */ (0, ne.jsx)("div", { className: "mt-3 grid gap-2", children: w.map((M) => /* @__PURE__ */ (0, ne.jsxs)("div", { className: "rounded-xl border border-current/15 p-3", children: [
         /* @__PURE__ */ (0, ne.jsx)("strong", { children: n.find((Y) => Y.id === M.targetId)?.name ?? M.targetId }),
         /* @__PURE__ */ (0, ne.jsxs)("p", { children: [
           M.sourceIds.length,
@@ -4493,7 +4493,7 @@
           " ",
           p && Wt(p, M.id) ? "Bloqueada: revis\xE3o remota necess\xE1ria" : M.enabled ? "Ativa" : "Pausada"
         ] }),
-        p && Wt(p, M.id) && /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:my-2 xthree:grid xthree:gap-2", children: [
+        p && Wt(p, M.id) && /* @__PURE__ */ (0, ne.jsxs)("div", { className: "my-2 grid gap-2", children: [
           /* @__PURE__ */ (0, ne.jsx)("p", { role: "status", children: "A configura\xE7\xE3o remota precisa ser revisada. Nenhuma sincroniza\xE7\xE3o ser\xE1 executada." }),
           /* @__PURE__ */ (0, ne.jsx)(
             "button",
@@ -4506,7 +4506,7 @@
             }
           )
         ] }),
-        /* @__PURE__ */ (0, ne.jsxs)("div", { className: "xthree:flex xthree:flex-wrap xthree:gap-2", children: [
+        /* @__PURE__ */ (0, ne.jsxs)("div", { className: "flex flex-wrap gap-2", children: [
           /* @__PURE__ */ (0, ne.jsx)(
             "button",
             {
@@ -4545,7 +4545,7 @@
           )
         ] })
       ] }, M.id)) }),
-      /* @__PURE__ */ (0, ne.jsxs)("details", { className: "xthree:mt-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
+      /* @__PURE__ */ (0, ne.jsxs)("details", { className: "mt-3 rounded-xl border border-current/15 p-3", children: [
         /* @__PURE__ */ (0, ne.jsxs)("summary", { children: [
           "Hist\xF3rico de sincroniza\xE7\xE3o (",
           g.length,
@@ -4554,7 +4554,7 @@
         g.slice(0, 20).map((M, Y) => /* @__PURE__ */ (0, ne.jsxs)(
           "div",
           {
-            className: "xthree:border-b xthree:border-current/10 xthree:py-2",
+            className: "border-b border-current/10 py-2",
             children: [
               /* @__PURE__ */ (0, ne.jsxs)("p", { children: [
                 new Date(M.at).toLocaleString(),
@@ -4985,17 +4985,17 @@
       {
         disabled: a,
         onClick: i,
-        className: "x3-card-action xthree:group",
+        className: "x3-card-action group",
         children: [
-          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:flex xthree:w-full xthree:items-center xthree:gap-3", children: [
-            /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:flex xthree:size-11 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-xl xthree:bg-[#1d9bf0]/10 xthree:text-lg xthree:text-[#1d9bf0]", children: c ? /* @__PURE__ */ (0, ke.jsx)(
+          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "flex w-full items-center gap-3", children: [
+            /* @__PURE__ */ (0, ke.jsx)("div", { className: "flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1d9bf0]/10 text-lg text-[#1d9bf0]", children: c ? /* @__PURE__ */ (0, ke.jsx)(
               "img",
               {
                 src: c,
                 alt: "",
                 loading: "lazy",
                 onError: () => l(c),
-                className: "xthree:size-full xthree:rounded-xl xthree:object-cover"
+                className: "size-full rounded-xl object-cover"
               }
             ) : /* @__PURE__ */ (0, ke.jsxs)(
               "svg",
@@ -5015,38 +5015,38 @@
                 ]
               }
             ) }),
-            /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:min-w-0 xthree:flex-1", children: [
-              /* @__PURE__ */ (0, ke.jsx)("strong", { className: "xthree:block xthree:truncate", children: e.name || "Lista " + e.id }),
+            /* @__PURE__ */ (0, ke.jsxs)("div", { className: "min-w-0 flex-1", children: [
+              /* @__PURE__ */ (0, ke.jsx)("strong", { className: "block truncate", children: e.name || "Lista " + e.id }),
               /* @__PURE__ */ (0, ke.jsx)("small", { children: e.memberCount !== void 0 ? `${e.memberCount} membros no X` : r ? `${t.length} membros sincronizados` : `${t.length} membros locais` })
             ] }),
             /* @__PURE__ */ (0, ke.jsx)(
               "span",
               {
                 "aria-hidden": "true",
-                className: "xthree:text-xl xthree:opacity-40 xthree:transition-transform xthree:group-hover:translate-x-1",
+                className: "text-xl opacity-40 transition-transform group-hover:translate-x-1",
                 children: "\u203A"
               }
             )
           ] }),
-          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:flex xthree:w-full xthree:flex-wrap xthree:items-center xthree:gap-2", children: [
-            u.length > 0 && /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:flex xthree:-space-x-2", children: u.map((d) => /* @__PURE__ */ (0, ke.jsx)(
+          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "flex w-full flex-wrap items-center gap-2", children: [
+            u.length > 0 && /* @__PURE__ */ (0, ke.jsx)("div", { className: "flex -space-x-2", children: u.map((d) => /* @__PURE__ */ (0, ke.jsx)(
               "img",
               {
                 src: d.avatar,
                 alt: "",
                 loading: "lazy",
-                className: "xthree:size-7 xthree:rounded-full xthree:border-2 xthree:border-[#536471] xthree:object-cover"
+                className: "size-7 rounded-full border-2 border-[#536471] object-cover"
               },
               d.userId || d.handle
             )) }),
             /* @__PURE__ */ (0, ke.jsx)(
               "span",
               {
-                className: "xthree:rounded-full xthree:px-2.5 xthree:py-1 xthree:text-[10px] " + (n ? "xthree:bg-emerald-500/10 xthree:text-emerald-500" : "xthree:bg-current/5"),
+                className: "rounded-full px-2.5 py-1 text-[10px] " + (n ? "bg-emerald-500/10 text-emerald-500" : "bg-current/5"),
                 children: n || e.ownership === "owned" ? "\u2713 Minha lista" : e.followed === !0 ? "Seguindo" : e.ownership === "external" ? "Lista externa" : "Identifica\xE7\xE3o pendente"
               }
             ),
-            /* @__PURE__ */ (0, ke.jsx)("span", { className: "xthree:rounded-full xthree:bg-current/5 xthree:px-2.5 xthree:py-1 xthree:text-[10px]", children: r ? "\u25CF Membros sincronizados" : t.length ? `${t.length} membros em cache` : "Membros n\xE3o capturados" })
+            /* @__PURE__ */ (0, ke.jsx)("span", { className: "rounded-full bg-current/5 px-2.5 py-1 text-[10px]", children: r ? "\u25CF Membros sincronizados" : t.length ? `${t.length} membros em cache` : "Membros n\xE3o capturados" })
           ] })
         ]
       }
@@ -5057,18 +5057,18 @@
       "div",
       {
         "aria-hidden": "true",
-        className: "x3-card xthree:animate-pulse xthree:motion-reduce:animate-none",
+        className: "x3-card animate-pulse motion-reduce:animate-none",
         children: [
-          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:gap-3", children: [
-            /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:size-11 xthree:rounded-xl xthree:bg-current/10" }),
-            /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:flex xthree:flex-1 xthree:flex-col xthree:gap-2", children: [
-              /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:h-3 xthree:w-2/3 xthree:rounded-full xthree:bg-current/10" }),
-              /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:h-2 xthree:w-1/3 xthree:rounded-full xthree:bg-current/5" })
+          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ (0, ke.jsx)("div", { className: "size-11 rounded-xl bg-current/10" }),
+            /* @__PURE__ */ (0, ke.jsxs)("div", { className: "flex flex-1 flex-col gap-2", children: [
+              /* @__PURE__ */ (0, ke.jsx)("div", { className: "h-3 w-2/3 rounded-full bg-current/10" }),
+              /* @__PURE__ */ (0, ke.jsx)("div", { className: "h-2 w-1/3 rounded-full bg-current/5" })
             ] })
           ] }),
-          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "xthree:flex xthree:gap-2", children: [
-            /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:h-5 xthree:w-20 xthree:rounded-full xthree:bg-current/5" }),
-            /* @__PURE__ */ (0, ke.jsx)("div", { className: "xthree:h-5 xthree:w-16 xthree:rounded-full xthree:bg-current/5" })
+          /* @__PURE__ */ (0, ke.jsxs)("div", { className: "flex gap-2", children: [
+            /* @__PURE__ */ (0, ke.jsx)("div", { className: "h-5 w-20 rounded-full bg-current/5" }),
+            /* @__PURE__ */ (0, ke.jsx)("div", { className: "h-5 w-16 rounded-full bg-current/5" })
           ] })
         ]
       }
@@ -5109,13 +5109,13 @@
       { key: "reposts", label: "Sem retweets", active: !t.reposts },
       { key: "replies", label: "Sem respostas", active: !t.replies }
     ];
-    return /* @__PURE__ */ (0, mt.jsxs)("section", { className: "xthree:flex xthree:flex-col xthree:gap-3 xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-3", children: [
-      /* @__PURE__ */ (0, mt.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:justify-between", children: [
+    return /* @__PURE__ */ (0, mt.jsxs)("section", { className: "flex flex-col gap-3 rounded-2xl border border-current/15 p-3", children: [
+      /* @__PURE__ */ (0, mt.jsxs)("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ (0, mt.jsx)("strong", { children: "\u25B6 Timeline da lista" }),
         /* @__PURE__ */ (0, mt.jsx)("button", { "aria-expanded": l, onClick: () => c((v) => !v), children: l ? "Recolher" : "Filtros" })
       ] }),
       l && /* @__PURE__ */ (0, mt.jsxs)(mt.Fragment, { children: [
-        /* @__PURE__ */ (0, mt.jsx)("div", { className: "xthree:flex xthree:flex-wrap xthree:gap-2", children: y.map((v) => /* @__PURE__ */ (0, mt.jsxs)(
+        /* @__PURE__ */ (0, mt.jsx)("div", { className: "flex flex-wrap gap-2", children: y.map((v) => /* @__PURE__ */ (0, mt.jsxs)(
           "button",
           {
             disabled: !r,
@@ -5124,7 +5124,7 @@
               ...t,
               [v.key]: !t[v.key]
             }),
-            className: "xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2 xthree:text-xs xthree:aria-pressed:border-[#1d9bf0] xthree:aria-pressed:bg-[#1d9bf0]/10",
+            className: "rounded-full border border-current/20 px-3 py-2 text-xs aria-pressed:border-[#1d9bf0] aria-pressed:bg-[#1d9bf0]/10",
             children: [
               v.label,
               " ",
@@ -5138,22 +5138,22 @@
           {
             role: "group",
             "aria-label": "Ordena\xE7\xE3o da timeline",
-            className: "xthree:flex xthree:rounded-full xthree:bg-current/5 xthree:p-1",
+            className: "flex rounded-full bg-current/5 p-1",
             children: [!0, !1].map((v) => /* @__PURE__ */ (0, mt.jsx)(
               "button",
               {
                 disabled: !r,
                 "aria-pressed": t.latest === v,
                 onClick: () => f({ ...t, latest: v }),
-                className: "xthree:flex-1 xthree:rounded-full xthree:px-3 xthree:py-2 xthree:aria-pressed:bg-[#1d9bf0] xthree:aria-pressed:text-white",
+                className: "flex-1 rounded-full px-3 py-2 aria-pressed:bg-[#1d9bf0] aria-pressed:text-white",
                 children: v ? "Recentes" : "Destaques"
               },
               String(v)
             ))
           }
         ),
-        /* @__PURE__ */ (0, mt.jsx)("code", { className: "xthree:break-all xthree:rounded-xl xthree:bg-current/5 xthree:p-3 xthree:text-xs", children: tc(e, t) }),
-        /* @__PURE__ */ (0, mt.jsxs)("div", { className: "xthree:flex xthree:justify-between", children: [
+        /* @__PURE__ */ (0, mt.jsx)("code", { className: "break-all rounded-xl bg-current/5 p-3 text-xs", children: tc(e, t) }),
+        /* @__PURE__ */ (0, mt.jsxs)("div", { className: "flex justify-between", children: [
           /* @__PURE__ */ (0, mt.jsx)("button", { disabled: !r, onClick: () => f(Oa), children: "Restaurar padr\xE3o" }),
           /* @__PURE__ */ (0, mt.jsx)(
             "button",
@@ -5177,7 +5177,7 @@
         Ss,
         {
           href: as(e, t),
-          className: "xthree:rounded-full xthree:bg-[#1d9bf0] xthree:px-4 xthree:py-3 xthree:text-center xthree:font-semibold xthree:text-white",
+          className: "rounded-full bg-[#1d9bf0] px-4 py-3 text-center font-semibold text-white",
           children: "Ver timeline da lista \u2197"
         }
       )
@@ -5436,7 +5436,7 @@
       /* @__PURE__ */ (0, j.jsx)(
         "button",
         {
-          className: "xthree:self-start xthree:rounded-full xthree:px-3 xthree:py-2",
+          className: "self-start rounded-full px-3 py-2",
           disabled: R,
           onClick: () => {
             z(""), fe("");
@@ -5494,7 +5494,7 @@
       se && /* @__PURE__ */ (0, j.jsx)("div", { role: "alert", className: "x3-warning", children: se }),
       !jo.length && /* @__PURE__ */ (0, j.jsx)("small", { children: R ? "Consultando GraphQL\u2026" : "Nenhum resultado. Sincronize ou abra a lista no X." }),
       g.total > 0 && /* @__PURE__ */ (0, j.jsxs)("div", { className: "x3-card", children: [
-        /* @__PURE__ */ (0, j.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:justify-between", children: [
+        /* @__PURE__ */ (0, j.jsxs)("div", { className: "flex items-center justify-between", children: [
           /* @__PURE__ */ (0, j.jsx)("strong", { children: "Copiar usu\xE1rios" }),
           /* @__PURE__ */ (0, j.jsxs)("small", { children: [
             g.done + g.skipped,
@@ -5505,7 +5505,7 @@
         /* @__PURE__ */ (0, j.jsx)(
           "progress",
           {
-            className: "xthree:my-3 xthree:w-full xthree:accent-[#1d9bf0]",
+            className: "my-3 w-full accent-[#1d9bf0]",
             max: g.total,
             value: g.done + g.skipped,
             "aria-label": "Progresso da c\xF3pia"
@@ -5521,7 +5521,7 @@
         m && /* @__PURE__ */ (0, j.jsx)(
           "button",
           {
-            className: "xthree:mt-3 native-action",
+            className: "mt-3 native-action",
             onClick: () => {
               h.current = !0, v("Cancelando ap\xF3s a opera\xE7\xE3o atual\u2026");
             },
@@ -5568,7 +5568,7 @@
       jo.map((D) => /* @__PURE__ */ (0, j.jsxs)(
         "div",
         {
-          className: "xthree:flex xthree:items-center xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3 xthree:transition-colors xthree:hover:bg-current/5",
+          className: "flex items-center gap-3 rounded-xl border border-current/10 p-3 transition-colors hover:bg-current/5",
           children: [
             n && D.userId && /* @__PURE__ */ (0, j.jsx)(
               "input",
@@ -5588,7 +5588,7 @@
             D.avatar?.startsWith("https://pbs.twimg.com/") && /* @__PURE__ */ (0, j.jsx)(
               "img",
               {
-                className: "xthree:size-10 xthree:rounded-full",
+                className: "size-10 rounded-full",
                 src: D.avatar,
                 alt: "",
                 loading: "lazy"
@@ -5606,7 +5606,7 @@
         D.handle
       ))
     ] }) : /* @__PURE__ */ (0, j.jsxs)(j.Fragment, { children: [
-      /* @__PURE__ */ (0, j.jsxs)("h3", { className: "xthree:text-xl xthree:font-bold xthree:tracking-tight", children: [
+      /* @__PURE__ */ (0, j.jsxs)("h3", { className: "text-xl font-bold tracking-tight", children: [
         "Minhas listas ",
         /* @__PURE__ */ (0, j.jsxs)("small", { children: [
           we.length,
@@ -5625,8 +5625,8 @@
         ),
         wf() !== "/i/lists" && /* @__PURE__ */ (0, j.jsx)(Eb, { href: wf(), children: "Abrir listas no X" })
       ] }),
-      /* @__PURE__ */ (0, j.jsxs)("div", { className: "xthree:grid xthree:gap-2", children: [
-        /* @__PURE__ */ (0, j.jsxs)("label", { className: "xthree:grid xthree:gap-1", children: [
+      /* @__PURE__ */ (0, j.jsxs)("div", { className: "grid gap-2", children: [
+        /* @__PURE__ */ (0, j.jsxs)("label", { className: "grid gap-1", children: [
           "Destino padr\xE3o",
           /* @__PURE__ */ (0, j.jsxs)(
             "select",
@@ -5668,7 +5668,7 @@
         {
           role: "status",
           "aria-label": "Carregando listas",
-          className: "xthree:flex xthree:flex-col xthree:gap-2",
+          className: "flex flex-col gap-2",
           children: [0, 1, 2].map((D) => /* @__PURE__ */ (0, j.jsx)(xb, {}, D))
         }
       ),
@@ -5682,9 +5682,9 @@
         return ce.length ? /* @__PURE__ */ (0, j.jsxs)(
           "div",
           {
-            className: "xthree:flex xthree:flex-col xthree:gap-2",
+            className: "flex flex-col gap-2",
             children: [
-              /* @__PURE__ */ (0, j.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:justify-between xthree:py-2", children: [
+              /* @__PURE__ */ (0, j.jsxs)("div", { className: "flex items-center justify-between py-2", children: [
                 /* @__PURE__ */ (0, j.jsx)("strong", { children: D.title }),
                 /* @__PURE__ */ (0, j.jsx)("small", { children: ce.length })
               ] }),
@@ -5794,7 +5794,7 @@
     return t ? /* @__PURE__ */ (0, P.jsx)(
       "span",
       {
-        className: "xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white",
+        className: "rounded-full bg-red-600 px-2 text-xs text-white",
         "aria-label": t + " envios pendentes",
         children: t
       }
@@ -6173,12 +6173,12 @@
       retry: "Aguardando nova tentativa",
       accepted: "Aceita pelo Relay",
       local: "Fila local"
-    }, K = "x3-input", I = "native-action xthree:min-h-11 xthree:font-semibold";
+    }, K = "x3-input", I = "native-action min-h-11 font-semibold";
     return /* @__PURE__ */ (0, P.jsxs)("section", { className: "x3-panel", children: [
-      /* @__PURE__ */ (0, P.jsxs)("div", { className: "xthree:flex xthree:flex-col xthree:gap-2", children: [
+      /* @__PURE__ */ (0, P.jsxs)("div", { className: "flex flex-col gap-2", children: [
         /* @__PURE__ */ (0, P.jsx)("h3", { children: "Relay" }),
         /* @__PURE__ */ (0, P.jsx)("small", { children: "Envie m\xEDdias ao Telegram automaticamente." }),
-        /* @__PURE__ */ (0, P.jsxs)("p", { role: "status", className: "xthree:text-sm", children: [
+        /* @__PURE__ */ (0, P.jsxs)("p", { role: "status", className: "text-sm", children: [
           h === "Conectado" ? "\u25CF" : "\u25CB",
           " ",
           h
@@ -6314,7 +6314,7 @@
           onClick: () => w(String(N)),
           className: "x3-metric",
           children: [
-            /* @__PURE__ */ (0, P.jsx)("strong", { className: "xthree:text-xl", children: ge }),
+            /* @__PURE__ */ (0, P.jsx)("strong", { className: "text-xl", children: ge }),
             /* @__PURE__ */ (0, P.jsx)("small", { children: V })
           ]
         },
@@ -6449,7 +6449,7 @@
 
   // src/updates.tsx
   function Bb() {
-    let e = typeof GM_info > "u" ? "0.1.132" : GM_info.script.version, [t, n] = (0, Fn.useState)(), [r, a] = (0, Fn.useState)(!1), [i, s] = (0, Fn.useState)(!1), l = (0, Fn.useRef)(!1), c = (0, Fn.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.133" : GM_info.script.version, [t, n] = (0, Fn.useState)(), [r, a] = (0, Fn.useState)(!1), [i, s] = (0, Fn.useState)(!1), l = (0, Fn.useRef)(!1), c = (0, Fn.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, a(!0), s(!1);
@@ -6981,7 +6981,7 @@
   function ki(e, t) {
     return typeof e == "function" ? e(...t) : !!e;
   }
-  function ex(e, t, n, r) {
+  function e0(e, t, n, r) {
     let a = !1, i;
     return Object.defineProperties(e, {
       [Ns]: { value: r },
@@ -7018,7 +7018,7 @@
     o(kc, "ensureQueryFn");
     o(ki, "shouldThrowError");
     Ns = Symbol();
-    o(ex, "addConsumeAwareSignal");
+    o(e0, "addConsumeAwareSignal");
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/environmentManager.js
@@ -7029,14 +7029,14 @@
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/infiniteQueryBehavior.js
-  function nx(e) {
+  function n0(e) {
     return { onFetch: /* @__PURE__ */ o((t, n) => {
       let r = t.options, a = t.fetchOptions?.meta?.fetchMore?.direction, i = t.state.data?.pages || [], s = t.state.data?.pageParams || [], l = {
         pages: [],
         pageParams: []
       }, c = 0, u = /* @__PURE__ */ o(async () => {
         let d = !1, h = t, m = /* @__PURE__ */ o((v) => {
-          ex(v, () => t.signal, () => d = !0, h[Ns]);
+          e0(v, () => t.signal, () => d = !0, h[Ns]);
         }, "addSignalProperty"), f = kc(t.options, t.fetchOptions), y = /* @__PURE__ */ o(async (v, b, p) => {
           if (d) return Promise.reject(t.signal.reason);
           if (b == null && v.pages.length) return Promise.resolve(v);
@@ -7056,7 +7056,7 @@
           };
         }, "fetchPage");
         if (a && i.length) {
-          let v = a === "backward", b = v ? O3 : tx, p = {
+          let v = a === "backward", b = v ? O3 : t0, p = {
             pages: i,
             pageParams: s
           };
@@ -7064,7 +7064,7 @@
         } else {
           let v = e ?? i.length;
           do {
-            let b = c === 0 ? s[0] === void 0 ? r.initialPageParam : s[0] : tx(r, l);
+            let b = c === 0 ? s[0] === void 0 ? r.initialPageParam : s[0] : t0(r, l);
             if (c > 0 && b == null) break;
             l = await y(l, b), c++;
           } while (c < v);
@@ -7079,18 +7079,18 @@
       }, n) : t.fetchFn = u;
     }, "onFetch") };
   }
-  function tx(e, { pages: t, pageParams: n }) {
+  function t0(e, { pages: t, pageParams: n }) {
     let r = t.length - 1;
     return t.length > 0 ? e.getNextPageParam(t[r], t, n[r], n) : void 0;
   }
   function O3(e, { pages: t, pageParams: n }) {
     return t.length > 0 ? e.getPreviousPageParam?.(t[0], t, n[0], n) : void 0;
   }
-  var rx = A(() => {
+  var r0 = A(() => {
     S();
     pn();
-    o(nx, "infiniteQueryBehavior");
-    o(tx, "getNextPageParam");
+    o(n0, "infiniteQueryBehavior");
+    o(t0, "getNextPageParam");
     o(O3, "getPreviousPageParam");
   });
 
@@ -7100,7 +7100,7 @@
       l();
     }, "notifyFn"), r = /* @__PURE__ */ o((l) => {
       l();
-    }, "batchNotifyFn"), a = ax, i = /* @__PURE__ */ o((l) => {
+    }, "batchNotifyFn"), a = a0, i = /* @__PURE__ */ o((l) => {
       t ? e.push(l) : a(() => {
         n(l);
       });
@@ -7195,10 +7195,10 @@
       }, "setScheduler")
     };
   }
-  var ax, Re, or = A(() => {
+  var a0, Re, or = A(() => {
     S();
     Ts();
-    ax = Yb;
+    a0 = Yb;
     o(N3, "createNotifyManager");
     Re = N3();
   });
@@ -7419,7 +7419,7 @@
       }
     };
   }
-  function ix(e, t) {
+  function i0(e, t) {
     return {
       data: e,
       dataUpdatedAt: t ?? Date.now(),
@@ -7428,7 +7428,7 @@
       status: "success"
     };
   }
-  function ox(e) {
+  function o0(e) {
     let t = typeof e.initialData == "function" ? e.initialData() : e.initialData, n = t !== void 0, r = n ? typeof e.initialDataUpdatedAt == "function" ? e.initialDataUpdatedAt() : e.initialDataUpdatedAt : 0;
     return {
       data: t,
@@ -7445,14 +7445,14 @@
       fetchStatus: "idle"
     };
   }
-  var sx, om = A(() => {
+  var s0, om = A(() => {
     S();
-    rx();
+    r0();
     or();
     tm();
     am();
     pn();
-    sx = class extends zc {
+    s0 = class extends zc {
       static {
         o(this, "Query");
       }
@@ -7466,7 +7466,7 @@
       #l;
       #c;
       constructor(e) {
-        super(), this.#c = !1, this.#l = e.defaultOptions, this.setOptions(e.options), this.observers = [], this.#i = e.client, this.#r = this.#i.getQueryCache(), this.queryKey = e.queryKey, this.queryHash = e.queryHash, this.#t = ox(this.options), this.state = e.state ?? this.#t, this.scheduleGc();
+        super(), this.#c = !1, this.#l = e.defaultOptions, this.setOptions(e.options), this.observers = [], this.#i = e.client, this.#r = this.#i.getQueryCache(), this.queryKey = e.queryKey, this.queryHash = e.queryHash, this.#t = o0(this.options), this.state = e.state ?? this.#t, this.scheduleGc();
       }
       /**
       * The `meta` object passed in the query's options, if any.
@@ -7502,8 +7502,8 @@
           ...this.#l,
           ...e
         }, e?._type && (this.#e = e._type), this.updateGcTime(this.options.gcTime), this.state && this.state.data === void 0) {
-          let t = ox(this.options);
-          t.data !== void 0 && (this.setState(ix(t.data, t.dataUpdatedAt)), this.#t = t);
+          let t = o0(this.options);
+          t.data !== void 0 && (this.setState(i0(t.data, t.dataUpdatedAt)), this.#t = t);
         }
       }
       optionalRemove() {
@@ -7781,7 +7781,7 @@
           };
           return r(u), u;
         }, "createFetchContext"))();
-        (this.#e === "infinite" ? nx(this.options.pages) : this.options.behavior)?.onFetch(s, this), this.#n = this.state, (this.state.fetchStatus === "idle" || this.state.fetchMeta !== s.fetchOptions?.meta) && this.#s({
+        (this.#e === "infinite" ? n0(this.options.pages) : this.options.behavior)?.onFetch(s, this), this.#n = this.state, (this.state.fetchStatus === "idle" || this.state.fetchMeta !== s.fetchOptions?.meta) && this.#s({
           type: "fetch",
           meta: s.fetchOptions?.meta
         });
@@ -7868,7 +7868,7 @@
             case "success": {
               let r = {
                 ...n,
-                ...ix(e.data, e.dataUpdatedAt),
+                ...i0(e.data, e.dataUpdatedAt),
                 dataUpdateCount: n.dataUpdateCount + 1,
                 ...!e.manual && {
                   fetchStatus: "idle",
@@ -7916,15 +7916,15 @@
       }
     };
     o(im, "fetchState");
-    o(ix, "successState");
-    o(ox, "getDefaultState");
+    o(i0, "successState");
+    o(o0, "getDefaultState");
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/queryObserver.js
   function z3(e, t) {
     return Le(t.enabled, e) !== !1 && e.state.data === void 0 && !(e.state.status === "error" && Le(t.retryOnMount, e) === !1);
   }
-  function lx(e, t) {
+  function l0(e, t) {
     return z3(e, t) || e.state.data !== void 0 && sm(e, t, t.refetchOnMount);
   }
   function sm(e, t, n) {
@@ -7934,13 +7934,13 @@
     }
     return !1;
   }
-  function cx(e, t, n, r) {
+  function c0(e, t, n, r) {
     return (e !== t || Le(r.enabled, e) === !1) && (!n.suspense || e.state.status !== "error") && cm(e, n);
   }
   function cm(e, t) {
     return Le(t.enabled, e) !== !1 && e.isStaleByTime(Le(t.staleTime, e));
   }
-  var lm, ux = A(() => {
+  var lm, u0 = A(() => {
     S();
     Lc();
     Rc();
@@ -7978,7 +7978,7 @@
         this.refetch = this.refetch.bind(this);
       }
       onSubscribe() {
-        this.listeners.size === 1 && (this.#t.addObserver(this), lx(this.#t, this.options) ? this.#m() : this.updateResult(), this.#b());
+        this.listeners.size === 1 && (this.#t.addObserver(this), l0(this.#t, this.options) ? this.#m() : this.updateResult(), this.#b());
       }
       onUnsubscribe() {
         this.hasListeners() || this.destroy();
@@ -8034,7 +8034,7 @@
           observer: this
         });
         let r = this.hasListeners();
-        r && cx(this.#t, n, this.options, t) && this.#m(), this.updateResult(), r && (this.#t !== n || Le(this.options.enabled, this.#t) !== Le(t.enabled, this.#t) || Le(this.options.staleTime, this.#t) !== Le(t.staleTime, this.#t)) && this.#g();
+        r && c0(this.#t, n, this.options, t) && this.#m(), this.updateResult(), r && (this.#t !== n || Le(this.options.enabled, this.#t) !== Le(t.enabled, this.#t) || Le(this.options.staleTime, this.#t) !== Le(t.staleTime, this.#t)) && this.#g();
         let a = this.#y();
         r && (this.#t !== n || Le(this.options.enabled, this.#t) !== Le(t.enabled, this.#t) || a !== this.#d) && this.#v(a);
       }
@@ -8196,7 +8196,7 @@
       createResult(e, t) {
         let n = this.#t, r = this.options, a = this.#r, i = this.#i, s = e !== n ? e.state : this.#n, { state: l } = e, c = { ...l }, u = !1, d;
         if (t._optimisticResults) {
-          let w = this.hasListeners(), T = !w && lx(e, t), q = w && cx(e, n, t, r);
+          let w = this.hasListeners(), T = !w && l0(e, t), q = w && c0(e, n, t, r);
           (T || q) && (c = {
             ...c,
             ...im(l.data, e.options)
@@ -8288,9 +8288,9 @@
       }
     };
     o(z3, "shouldLoadOnMount");
-    o(lx, "shouldFetchOnMount");
+    o(l0, "shouldFetchOnMount");
     o(sm, "shouldFetchOn");
-    o(cx, "shouldFetchOptionally");
+    o(c0, "shouldFetchOptionally");
     o(cm, "isStale");
   });
 
@@ -8308,12 +8308,12 @@
       submittedAt: 0
     };
   }
-  var dx, dm = A(() => {
+  var d0, dm = A(() => {
     S();
     or();
     tm();
     am();
-    dx = class extends zc {
+    d0 = class extends zc {
       static {
         o(this, "Mutation");
       }
@@ -8570,13 +8570,13 @@
   function Uc(e) {
     return e.options.scope?.id;
   }
-  var fx, mx = A(() => {
+  var f0, m0 = A(() => {
     S();
     dm();
     or();
     Da();
     pn();
-    fx = class extends hn {
+    f0 = class extends hn {
       static {
         o(this, "MutationCache");
       }
@@ -8596,7 +8596,7 @@
       * @returns The new mutation, already added to the cache.
       */
       build(e, t, n) {
-        let r = new dx({
+        let r = new d0({
           client: e,
           mutationCache: this,
           mutationId: ++this.#n,
@@ -8784,7 +8784,7 @@
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/mutationObserver.js
-  var fm, hx = A(() => {
+  var fm, h0 = A(() => {
     S();
     dm();
     or();
@@ -8951,13 +8951,13 @@
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/queryCache.js
-  var px, gx = A(() => {
+  var p0, g0 = A(() => {
     S();
     or();
     om();
     Da();
     pn();
-    px = class extends hn {
+    p0 = class extends hn {
       static {
         o(this, "QueryCache");
       }
@@ -8988,7 +8988,7 @@
       */
       build(e, t, n) {
         let r = t.queryKey, a = t.queryHash ?? Ms(r, t), i = this.get(a);
-        return i || (i = new sx({
+        return i || (i = new s0({
           client: e,
           queryKey: r,
           queryHash: a,
@@ -9163,13 +9163,13 @@
   });
 
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/queryClient.js
-  var mm, yx = A(() => {
+  var mm, y0 = A(() => {
     S();
     Rc();
-    mx();
+    m0();
     or();
     nm();
-    gx();
+    g0();
     pn();
     mm = class {
       static {
@@ -9184,7 +9184,7 @@
       #o;
       #l;
       constructor(e = {}) {
-        this.#e = e.queryCache || new px(), this.#t = e.mutationCache || new fx(), this.#n = e.defaultOptions || {}, this.#r = /* @__PURE__ */ new Map(), this.#i = /* @__PURE__ */ new Map(), this.#a = 0;
+        this.#e = e.queryCache || new p0(), this.#t = e.mutationCache || new f0(), this.#n = e.defaultOptions || {}, this.#r = /* @__PURE__ */ new Map(), this.#i = /* @__PURE__ */ new Map(), this.#a = 0;
       }
       /**
       * Called by a framework adapter's `QueryClientProvider`-equivalent when it mounts, to start
@@ -9830,45 +9830,45 @@
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/index.js
   var Di = A(() => {
     S();
-    hx();
+    h0();
     or();
-    yx();
-    ux();
+    y0();
+    u0();
     pn();
   });
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js
-  var vx, bx, xx, Sx, wx = A(() => {
+  var v0, b0, x0, S0, w0 = A(() => {
     "use client";
     S();
     Di();
-    vx = U(J(), 1), bx = /* @__PURE__ */ o((e, t, n) => {
+    v0 = U(J(), 1), b0 = /* @__PURE__ */ o((e, t, n) => {
       let r = n?.state.status === "error" && typeof e.throwOnError == "function" ? ki(e.throwOnError, [n.state.error, n]) : e.throwOnError;
       (e.suspense || r) && (t.isReset() || (e.retryOnMount = !1));
-    }, "ensurePreventErrorBoundaryRetry"), xx = /* @__PURE__ */ o((e) => {
-      vx.useEffect(() => {
+    }, "ensurePreventErrorBoundaryRetry"), x0 = /* @__PURE__ */ o((e) => {
+      v0.useEffect(() => {
         e.clearReset();
       }, [e]);
-    }, "useClearResetErrorBoundary"), Sx = /* @__PURE__ */ o(({ result: e, errorResetBoundary: t, throwOnError: n, query: r, suspense: a }) => e.isError && !t.isReset() && !e.isFetching && r && (a && e.data === void 0 || ki(n, [e.error, r])), "getHasError");
+    }, "useClearResetErrorBoundary"), S0 = /* @__PURE__ */ o(({ result: e, errorResetBoundary: t, throwOnError: n, query: r, suspense: a }) => e.isError && !t.isReset() && !e.isFetching && r && (a && e.data === void 0 || ki(n, [e.error, r])), "getHasError");
   });
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/suspense.js
-  var _x, Ex, Ax, Cx = A(() => {
+  var _0, E0, A0, C0 = A(() => {
     S();
-    _x = /* @__PURE__ */ o((e) => {
+    _0 = /* @__PURE__ */ o((e) => {
       if (e.suspense) {
         let n = /* @__PURE__ */ o((a) => a === "static" ? a : Math.max(a ?? 1e3, 1e3), "clamp"), r = e.staleTime;
         e.staleTime = typeof r == "function" ? (...a) => n(r(...a)) : n(r), typeof e.gcTime == "number" && (e.gcTime = Math.max(e.gcTime, 1e3));
       }
-    }, "ensureSuspenseTimers"), Ex = /* @__PURE__ */ o((e, t) => e?.suspense && t.isPending, "shouldSuspend"), Ax = /* @__PURE__ */ o((e, t, n) => t.fetchOptimistic(e).catch(() => {
+    }, "ensureSuspenseTimers"), E0 = /* @__PURE__ */ o((e, t) => e?.suspense && t.isPending, "shouldSuspend"), A0 = /* @__PURE__ */ o((e, t, n) => t.fetchOptimistic(e).catch(() => {
       n.clearReset();
     }), "fetchOptimistic");
   });
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js
-  function Rx(e, t, n) {
+  function R0(e, t, n) {
     let r = Gb(), a = Fb(), i = ir(n), s = i.defaultQueryOptions(e), l = i.getQueryCache().get(s.queryHash), c = e.subscribed !== !1;
-    s._optimisticResults = r ? "isRestoring" : c ? "optimistic" : void 0, _x(s), bx(s, a, l), xx(a);
+    s._optimisticResults = r ? "isRestoring" : c ? "optimistic" : void 0, _0(s), b0(s, a, l), x0(a);
     let [u] = Vr.useState(() => new t(i, s)), d = u.getOptimisticResult(s);
     Vr.useEffect(() => {
       u.setOptions(s);
@@ -9877,8 +9877,8 @@
     if (Vr.useSyncExternalStore(Vr.useCallback((m) => {
       let f = h ? u.subscribe(Re.batchCalls(m)) : Pe;
       return u.updateResult(), f;
-    }, [u, h]), () => u.getCurrentResult(), () => u.getCurrentResult()), Ex(s, d)) throw Ax(s, u, a);
-    if (Sx({
+    }, [u, h]), () => u.getCurrentResult(), () => u.getCurrentResult()), E0(s, d)) throw A0(s, u, a);
+    if (S0({
       result: d,
       errorResetBoundary: a,
       throwOnError: s.throwOnError,
@@ -9887,27 +9887,27 @@
     })) throw d.error;
     return s.notifyOnChangeProps ? d : u.trackResult(d);
   }
-  var Vr, Tx = A(() => {
+  var Vr, T0 = A(() => {
     "use client";
     S();
     Vb();
     Cc();
     Xb();
-    wx();
-    Cx();
+    w0();
+    C0();
     Di();
     Vr = U(J(), 1);
-    o(Rx, "useBaseQuery");
+    o(R0, "useBaseQuery");
   });
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/useQuery.js
   function Kr(e, t) {
-    return Rx(e, lm, t);
+    return R0(e, lm, t);
   }
-  var Mx = A(() => {
+  var M0 = A(() => {
     "use client";
     S();
-    Tx();
+    T0();
     Di();
     o(Kr, "useQuery");
   });
@@ -9928,7 +9928,7 @@
       mutateAsync: a.mutate
     };
   }
-  var sr, Ox = A(() => {
+  var sr, O0 = A(() => {
     "use client";
     S();
     Cc();
@@ -9940,14 +9940,14 @@
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/index.js
   var qi = A(() => {
     S();
-    Mx();
+    M0();
     Cc();
-    Ox();
+    O0();
     Di();
   });
 
   // src/mosaico-operations.ts
-  async function Nx(e, t, n) {
+  async function N0(e, t, n) {
     let r = _();
     if (!r || !/^[a-f0-9-]{36}$/i.test(e))
       throw Error("Opera\xE7\xE3o inv\xE1lida");
@@ -10005,14 +10005,14 @@
       }
     );
   }
-  var kx = A(() => {
+  var k0 = A(() => {
     "use strict";
     S();
     xe();
     jt();
     Ln();
     Of();
-    o(Nx, "executeMosaicoCopy");
+    o(N0, "executeMosaicoCopy");
   });
 
   // src/mosaico-backup.ts
@@ -10044,20 +10044,20 @@
     }
     return { lists: [...n.values()], members: [...r.values()] };
   }
-  async function Lx() {
+  async function L0() {
     let e = _(), t = await dt(e, "GET", "/backup");
     if (pm(t), e !== _()) throw Error("Conta alterada");
     return new Blob([JSON.stringify(t, null, 2)], {
       type: "application/json"
     });
   }
-  async function zx(e) {
+  async function z0(e) {
     let t = _();
     if (!t) throw Error("Sess\xE3o indispon\xEDvel");
     let n = pm(e);
     return await ie("mosaico:import-preview", n, t), n;
   }
-  async function Dx(e, t) {
+  async function D0(e, t) {
     pm(e);
     let n = e, r = _();
     if (!r || !navigator.locks)
@@ -10096,14 +10096,14 @@
     let t = URL.createObjectURL(e), n = document.createElement("a");
     n.href = t, n.download = e.name, document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(t), 6e4);
   }
-  async function qx(e) {
+  async function q0(e) {
     if (!navigator.share || !navigator.canShare?.({ files: [e] })) {
       gm(e);
       return;
     }
     await navigator.share({ files: [e], title: "Mosaico backup" });
   }
-  var Ic, Ui, Ux = A(() => {
+  var Ic, Ui, U0 = A(() => {
     "use strict";
     S();
     xe();
@@ -10114,11 +10114,11 @@
       return e;
     }, "record");
     o(pm, "parseMosaicoBackup");
-    o(Lx, "exportMosaicoBackup");
-    o(zx, "stageMosaicoBackup");
-    o(Dx, "importMosaicoBackup");
+    o(L0, "exportMosaicoBackup");
+    o(z0, "stageMosaicoBackup");
+    o(D0, "importMosaicoBackup");
     o(gm, "downloadMosaicoBackup");
-    o(qx, "shareMosaicoBackup");
+    o(q0, "shareMosaicoBackup");
   });
 
   // src/MosaicoPanel.tsx
@@ -10129,29 +10129,29 @@
     let n = t.filter(
       (i) => i.feature === "mosaico-trace" && i.detail.startsWith(e + " \xB7 ")
     ), r = n[0], a = r ? n.filter((i) => i.query === r.query).reverse() : [];
-    return /* @__PURE__ */ (0, G.jsxs)("details", { className: "xthree:mt-2 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-2", children: [
-      /* @__PURE__ */ (0, G.jsxs)("summary", { className: "xthree:cursor-pointer xthree:text-sm", children: [
+    return /* @__PURE__ */ (0, G.jsxs)("details", { className: "mt-2 rounded-xl border border-current/10 p-2", children: [
+      /* @__PURE__ */ (0, G.jsxs)("summary", { className: "cursor-pointer text-sm", children: [
         "Diagn\xF3stico \xB7 ",
         r?.status ?? "Sem trace nesta sess\xE3o"
       ] }),
-      r && /* @__PURE__ */ (0, G.jsxs)("small", { className: "xthree:opacity-60", children: [
+      r && /* @__PURE__ */ (0, G.jsxs)("small", { className: "opacity-60", children: [
         "Trace ",
         r.query.slice(0, 8)
       ] }),
-      /* @__PURE__ */ (0, G.jsx)("ol", { className: "xthree:mt-2 xthree:space-y-2 xthree:border-l xthree:border-current/20 xthree:pl-3", children: a.map((i, s) => /* @__PURE__ */ (0, G.jsxs)("li", { className: "xthree:break-all", children: [
+      /* @__PURE__ */ (0, G.jsx)("ol", { className: "mt-2 space-y-2 border-l border-current/20 pl-3", children: a.map((i, s) => /* @__PURE__ */ (0, G.jsxs)("li", { className: "break-all", children: [
         /* @__PURE__ */ (0, G.jsx)(
           "strong",
           {
-            className: i.status === "error" ? "xthree:text-red-500" : "",
+            className: i.status === "error" ? "text-red-500" : "",
             children: i.status
           }
         ),
-        /* @__PURE__ */ (0, G.jsx)("small", { className: "xthree:block", children: i.detail.slice(e.length + 3) }),
-        /* @__PURE__ */ (0, G.jsx)("small", { className: "xthree:opacity-60", children: new Date(i.time).toLocaleTimeString() })
+        /* @__PURE__ */ (0, G.jsx)("small", { className: "block", children: i.detail.slice(e.length + 3) }),
+        /* @__PURE__ */ (0, G.jsx)("small", { className: "opacity-60", children: new Date(i.time).toLocaleTimeString() })
       ] }, s)) })
     ] });
   }
-  function Ix() {
+  function I0() {
     let e = _(), [t, n] = (0, tt.useState)(Ma);
     (0, tt.useEffect)(() => {
       let z = window.setInterval(() => n(Ma()), 1e3);
@@ -10336,7 +10336,7 @@
           /* @__PURE__ */ (0, G.jsx)(
             "progress",
             {
-              className: "xthree:w-full xthree:accent-[#1d9bf0]",
+              className: "w-full accent-[#1d9bf0]",
               value: C.done,
               max: C.total
             }
@@ -10351,12 +10351,12 @@
             "%"
           ] })
         ] }),
-        C?.current && !C.total && /* @__PURE__ */ (0, G.jsx)("progress", { className: "xthree:w-full" }),
+        C?.current && !C.total && /* @__PURE__ */ (0, G.jsx)("progress", { className: "w-full" }),
         /* @__PURE__ */ (0, G.jsxs)("small", { children: [
           C?.pending.length ?? 0,
           " listas pendentes"
         ] }),
-        C?.error && /* @__PURE__ */ (0, G.jsx)("p", { role: "alert", className: "xthree:text-red-500", children: C.error }),
+        C?.error && /* @__PURE__ */ (0, G.jsx)("p", { role: "alert", className: "text-red-500", children: C.error }),
         C?.retryAt && C.retryAt > Date.now() ? /* @__PURE__ */ (0, G.jsxs)("small", { children: [
           "Nova tentativa autom\xE1tica ap\xF3s",
           " ",
@@ -10390,7 +10390,7 @@
         ["Pendentes", Je.size],
         ["Com falhas", Object.keys(C?.listErrors ?? {}).length]
       ].map(([z, se]) => /* @__PURE__ */ (0, G.jsxs)("div", { className: "x3-metric", children: [
-        /* @__PURE__ */ (0, G.jsx)("strong", { className: "xthree:block xthree:text-2xl", children: se }),
+        /* @__PURE__ */ (0, G.jsx)("strong", { className: "block text-2xl", children: se }),
         /* @__PURE__ */ (0, G.jsx)("small", { children: z })
       ] }, z)) }),
       /* @__PURE__ */ (0, G.jsx)("h3", { children: "Suas listas" }),
@@ -10406,16 +10406,16 @@
       ),
       be.map((z) => {
         let se = Xe.get(z.id), fe = C?.current === z.id, de = C?.listErrors?.[z.id], yt = z.image ?? se?.image_url;
-        return /* @__PURE__ */ (0, G.jsxs)("div", { className: "list-row xthree:items-center", children: [
+        return /* @__PURE__ */ (0, G.jsxs)("div", { className: "list-row items-center", children: [
           yt && /* @__PURE__ */ (0, G.jsx)(
             "img",
             {
               src: yt,
               alt: "",
-              className: "xthree:size-12 xthree:rounded-xl xthree:object-cover"
+              className: "size-12 rounded-xl object-cover"
             }
           ),
-          /* @__PURE__ */ (0, G.jsxs)("div", { className: "xthree:flex-1 xthree:min-w-0", children: [
+          /* @__PURE__ */ (0, G.jsxs)("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ (0, G.jsx)("strong", { children: z.name }),
             /* @__PURE__ */ (0, G.jsxs)("small", { children: [
               z.ownerId === e && z.ownership === "owned" ? "Lista pr\xF3pria" : z.ownerHandle ? "@" + z.ownerHandle : "Propriedade n\xE3o confirmada",
@@ -10431,12 +10431,12 @@
               "small",
               {
                 role: "status",
-                className: de ? "xthree:text-red-500" : "xthree:opacity-70",
+                className: de ? "text-red-500" : "opacity-70",
                 children: fe ? "Sincronizando" : de ? "Falha \xB7 " + de : Je.has(z.id) ? "Na fila" : se ? se.refreshed_at ? "Snapshot registrado na nuvem" : "Cadastro na nuvem \xB7 snapshot n\xE3o confirmado" : "Aguardando primeira sincroniza\xE7\xE3o"
               }
             ),
             (fe || de || Je.has(z.id)) && /* @__PURE__ */ (0, G.jsx)(D3, { id: z.id, events: t }),
-            L?.[z.id]?.available && /* @__PURE__ */ (0, G.jsxs)("small", { className: "xthree:block xthree:opacity-70", children: [
+            L?.[z.id]?.available && /* @__PURE__ */ (0, G.jsxs)("small", { className: "block opacity-70", children: [
               "\xDAltima auditoria: +",
               L[z.id]?.added,
               " / \u2212",
@@ -10450,7 +10450,7 @@
             fe && /* @__PURE__ */ (0, G.jsx)(
               "progress",
               {
-                className: "xthree:w-full xthree:accent-[#1d9bf0]",
+                className: "w-full accent-[#1d9bf0]",
                 value: C.total > 0 ? C.done : void 0,
                 max: C.total || 1
               }
@@ -10487,7 +10487,7 @@
             className: Un,
             disabled: p || !l,
             onClick: () => void $(async () => {
-              await Nx(
+              await N0(
                 z.id,
                 re,
                 AbortSignal.timeout(3e5)
@@ -10505,7 +10505,7 @@
           disabled: p || !l,
           onClick: () => void $(async () => {
             ge(
-              new File([await Lx()], "mosaico-lists.json", {
+              new File([await L0()], "mosaico-lists.json", {
                 type: "application/json"
               })
             );
@@ -10513,7 +10513,7 @@
           children: "Preparar exporta\xE7\xE3o"
         }
       ),
-      V && /* @__PURE__ */ (0, G.jsxs)("div", { className: "xthree:flex xthree:gap-2", children: [
+      V && /* @__PURE__ */ (0, G.jsxs)("div", { className: "flex gap-2", children: [
         /* @__PURE__ */ (0, G.jsx)(
           "button",
           {
@@ -10526,7 +10526,7 @@
           "button",
           {
             className: Un,
-            onClick: () => void $(() => qx(V)),
+            onClick: () => void $(() => q0(V)),
             children: "Compartilhar"
           }
         )
@@ -10542,7 +10542,7 @@
             let se = z.target.files?.[0];
             z.target.value = "", se && $(async () => {
               Y(null);
-              let fe = JSON.parse(await se.text()), de = await zx(fe);
+              let fe = JSON.parse(await se.text()), de = await z0(fe);
               Y({
                 raw: fe,
                 count: de.lists.length + de.members.length
@@ -10557,7 +10557,7 @@
           className: Un,
           disabled: p || !l,
           onClick: () => void $(async () => {
-            await Dx(M.raw, re), Y(null), await W();
+            await D0(M.raw, re), Y(null), await W();
           }),
           children: [
             "Importar ",
@@ -10570,7 +10570,7 @@
       /* @__PURE__ */ (0, G.jsx)("p", { role: "status", children: p ? "Processando\u2026" : x })
     ] });
   }
-  var tt, G, Un, Bx = A(() => {
+  var tt, G, Un, B0 = A(() => {
     "use strict";
     S();
     tt = U(J(), 1);
@@ -10578,20 +10578,20 @@
     xe();
     jt();
     Ln();
-    kx();
-    Ux();
+    k0();
+    U0();
     ms();
     wc();
     ot();
     G = U(Z(), 1);
     o(D3, "ListTrace");
-    Un = "native-action xthree:min-h-11 xthree:font-semibold";
-    o(Ix, "MosaicoPanel");
+    Un = "native-action min-h-11 font-semibold";
+    o(I0, "MosaicoPanel");
   });
 
   // src/debug.css
-  var jx, Hx = A(() => {
-    jx = `.x3-tabs {
+  var j0, H0 = A(() => {
+    j0 = `.x3-tabs {
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -10961,8 +10961,8 @@
   });
 
   // src/ui.css
-  var Gx, Qx = A(() => {
-    Gx = `/* X3 styles are deliberately unlayered and anchored to the extension root.
+  var G0, Q0 = A(() => {
+    G0 = `/* X3 styles are deliberately unlayered and anchored to the extension root.
    The host page may declare unlayered resets; never style its native controls. */
 #x3-root {
   all: initial;
@@ -11440,7 +11440,7 @@
       n = [...n, s];
       let u = /* @__PURE__ */ o((h) => {
         let { scope: m, children: f, ...y } = h, v = m?.[e]?.[c] || l, b = lr.useMemo(() => y, Object.values(y));
-        return /* @__PURE__ */ (0, Vx.jsx)(v.Provider, { value: b, children: f });
+        return /* @__PURE__ */ (0, V0.jsx)(v.Provider, { value: b, children: f });
       }, "Provider");
       u.displayName = i + "Provider";
       function d(h, m) {
@@ -11482,15 +11482,15 @@
     }, "createScope");
     return n.scopeName = t.scopeName, n;
   }
-  var lr, Vx, Bc = A(() => {
+  var lr, V0, Bc = A(() => {
     S();
-    lr = U(J(), 1), Vx = U(Z(), 1);
+    lr = U(J(), 1), V0 = U(Z(), 1);
     o(Ii, "createContextScope");
     o(I3, "composeContextScopes");
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.2_@types+react@19.2.2_react@19.2.0/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
-  function Kx(e, t) {
+  function K0(e, t) {
     if (typeof e == "function")
       return e(t);
     e != null && (e.current = t);
@@ -11498,25 +11498,25 @@
   function vm(...e) {
     return (t) => {
       let n = !1, r = e.map((a) => {
-        let i = Kx(a, t);
+        let i = K0(a, t);
         return !n && typeof i == "function" && (n = !0), i;
       });
       if (n)
         return () => {
           for (let a = 0; a < r.length; a++) {
             let i = r[a];
-            typeof i == "function" ? i() : Kx(e[a], null);
+            typeof i == "function" ? i() : K0(e[a], null);
           }
         };
     };
   }
   function qa(...e) {
-    return Fx.useCallback(vm(...e), e);
+    return F0.useCallback(vm(...e), e);
   }
-  var Fx, ks = A(() => {
+  var F0, ks = A(() => {
     S();
-    Fx = U(J(), 1);
-    o(Kx, "setRef");
+    F0 = U(J(), 1);
+    o(K0, "setRef");
     o(vm, "composeRefs");
     o(qa, "useComposedRefs");
   });
@@ -11578,7 +11578,7 @@
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-collection@1.1.7_@types+react-dom@19.2.2_@types+react@19.2.2__@types+re_6d7c277722b3619c9ee7e64e9a822c45/node_modules/@radix-ui/react-collection/dist/index.mjs
-  function Xx(e) {
+  function X0(e) {
     let t = e + "CollectionProvider", [n, r] = Ii(t), [a, i] = n(
       t,
       { collectionRef: { current: null }, itemMap: /* @__PURE__ */ new Map() }
@@ -11618,7 +11618,7 @@
       r
     ];
   }
-  var Fr, jc, V3, K3, Yx = A(() => {
+  var Fr, jc, V3, K3, Y0 = A(() => {
     "use client";
     S();
     Fr = U(J(), 1);
@@ -11626,13 +11626,13 @@
     ks();
     bm();
     jc = U(Z(), 1), V3 = U(J(), 1), K3 = U(Z(), 1);
-    o(Xx, "createCollection");
+    o(X0, "createCollection");
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.1_@types+react@19.2.2_react@19.2.0/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
-  var Px, Ua, Qc = A(() => {
+  var P0, Ua, Qc = A(() => {
     S();
-    Px = U(J(), 1), Ua = globalThis?.document ? Px.useLayoutEffect : () => {
+    P0 = U(J(), 1), Ua = globalThis?.document ? P0.useLayoutEffect : () => {
     };
   });
 
@@ -11653,7 +11653,7 @@
   });
 
   // ../../node_modules/.pnpm/react-dom@19.2.0_react@19.2.0/node_modules/react-dom/cjs/react-dom.production.js
-  var $x = Qn((qt) => {
+  var $0 = Qn((qt) => {
     "use strict";
     S();
     /**
@@ -11666,7 +11666,7 @@
      * LICENSE file in the root directory of this source tree.
      */
     var Y3 = J();
-    function Zx(e) {
+    function Z0(e) {
       var t = "https://react.dev/errors/" + e;
       if (1 < arguments.length) {
         t += "?args[]=" + encodeURIComponent(arguments[1]);
@@ -11675,7 +11675,7 @@
       }
       return "Minified React error #" + e + "; visit " + t + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
     }
-    o(Zx, "formatProdErrorMessage");
+    o(Z0, "formatProdErrorMessage");
     function Xr() {
     }
     o(Xr, "noop");
@@ -11683,7 +11683,7 @@
       d: {
         f: Xr,
         r: /* @__PURE__ */ o(function() {
-          throw Error(Zx(522));
+          throw Error(Z0(522));
         }, "r"),
         D: Xr,
         C: Xr,
@@ -11718,7 +11718,7 @@
     qt.createPortal = function(e, t) {
       var n = 2 < arguments.length && arguments[2] !== void 0 ? arguments[2] : null;
       if (!t || t.nodeType !== 1 && t.nodeType !== 9 && t.nodeType !== 11)
-        throw Error(Zx(299));
+        throw Error(Z0(299));
       return Z3(e, t, null, n);
     };
     qt.flushSync = function(e) {
@@ -11813,27 +11813,27 @@
   });
 
   // ../../node_modules/.pnpm/react-dom@19.2.0_react@19.2.0/node_modules/react-dom/index.js
-  var Bi = Qn((aU, Wx) => {
+  var Bi = Qn((aU, W0) => {
     "use strict";
     S();
-    function Jx() {
+    function J0() {
       if (!(typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ > "u" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE != "function"))
         try {
-          __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(Jx);
+          __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(J0);
         } catch (e) {
           console.error(e);
         }
     }
-    o(Jx, "checkDCE");
-    Jx(), Wx.exports = $x();
+    o(J0, "checkDCE");
+    J0(), W0.exports = $0();
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-primitive@2.1.3_@types+react-dom@19.2.2_@types+react@19.2.2__@types+rea_bdc15f10281778271ffcbe8dd3cd491e/node_modules/@radix-ui/react-primitive/dist/index.mjs
-  var e0, $3, t0, J3, Yr, wm = A(() => {
+  var ex, $3, tx, J3, Yr, wm = A(() => {
     S();
-    e0 = U(J(), 1), $3 = U(Bi(), 1);
+    ex = U(J(), 1), $3 = U(Bi(), 1);
     bm();
-    t0 = U(Z(), 1), J3 = [
+    tx = U(Z(), 1), J3 = [
       "a",
       "button",
       "div",
@@ -11852,25 +11852,25 @@
       "svg",
       "ul"
     ], Yr = J3.reduce((e, t) => {
-      let n = Ls(`Primitive.${t}`), r = e0.forwardRef((a, i) => {
+      let n = Ls(`Primitive.${t}`), r = ex.forwardRef((a, i) => {
         let { asChild: s, ...l } = a, c = s ? n : t;
-        return typeof window < "u" && (window[Symbol.for("radix-ui")] = !0), /* @__PURE__ */ (0, t0.jsx)(c, { ...l, ref: i });
+        return typeof window < "u" && (window[Symbol.for("radix-ui")] = !0), /* @__PURE__ */ (0, tx.jsx)(c, { ...l, ref: i });
       });
       return r.displayName = `Primitive.${t}`, { ...e, [t]: r };
     }, {});
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.1_@types+react@19.2.2_react@19.2.0/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
-  function n0(e) {
+  function nx(e) {
     let t = Hi.useRef(e);
     return Hi.useEffect(() => {
       t.current = e;
     }), Hi.useMemo(() => (...n) => t.current?.(...n), []);
   }
-  var Hi, r0 = A(() => {
+  var Hi, rx = A(() => {
     S();
     Hi = U(J(), 1);
-    o(n0, "useCallbackRef");
+    o(nx, "useCallbackRef");
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.2.2_@types+react@19.2.2_react@19.2.0/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
@@ -11951,7 +11951,7 @@
     if (!(t === "vertical" && ["ArrowLeft", "ArrowRight"].includes(r)) && !(t === "horizontal" && ["ArrowUp", "ArrowDown"].includes(r)))
       return uR[r];
   }
-  function l0(e, t = !1) {
+  function lx(e, t = !1) {
     let n = document.activeElement;
     for (let r of e)
       if (r === n || (r.focus({ preventScroll: t }), document.activeElement !== n)) return;
@@ -11959,26 +11959,26 @@
   function mR(e, t) {
     return e.map((n, r) => e[(t + r) % e.length]);
   }
-  var xt, Pr, Am, aR, Ds, Cm, a0, iR, oR, Rm, sR, lR, i0, cR, o0, s0, uR, c0, u0, Tm = A(() => {
+  var xt, Pr, Am, aR, Ds, Cm, ax, iR, oR, Rm, sR, lR, ix, cR, ox, sx, uR, cx, ux, Tm = A(() => {
     "use client";
     S();
     xt = U(J(), 1);
     ym();
-    Yx();
+    Y0();
     ks();
     Bc();
     Sm();
     wm();
-    r0();
+    rx();
     _m();
     Em();
-    Pr = U(Z(), 1), Am = "rovingFocusGroup.onEntryFocus", aR = { bubbles: !1, cancelable: !0 }, Ds = "RovingFocusGroup", [Cm, a0, iR] = Xx(Ds), [oR, Rm] = Ii(
+    Pr = U(Z(), 1), Am = "rovingFocusGroup.onEntryFocus", aR = { bubbles: !1, cancelable: !0 }, Ds = "RovingFocusGroup", [Cm, ax, iR] = X0(Ds), [oR, Rm] = Ii(
       Ds,
       [iR]
-    ), [sR, lR] = oR(Ds), i0 = xt.forwardRef(
+    ), [sR, lR] = oR(Ds), ix = xt.forwardRef(
       (e, t) => /* @__PURE__ */ (0, Pr.jsx)(Cm.Provider, { scope: e.__scopeRovingFocusGroup, children: /* @__PURE__ */ (0, Pr.jsx)(Cm.Slot, { scope: e.__scopeRovingFocusGroup, children: /* @__PURE__ */ (0, Pr.jsx)(cR, { ...e, ref: t }) }) })
     );
-    i0.displayName = Ds;
+    ix.displayName = Ds;
     cR = xt.forwardRef((e, t) => {
       let {
         __scopeRovingFocusGroup: n,
@@ -11996,7 +11996,7 @@
         defaultProp: l ?? null,
         onChange: c,
         caller: Ds
-      }), [p, g] = xt.useState(!1), x = n0(u), w = a0(n), T = xt.useRef(!1), [q, O] = xt.useState(0);
+      }), [p, g] = xt.useState(!1), x = nx(u), w = ax(n), T = xt.useRef(!1), [q, O] = xt.useState(0);
       return xt.useEffect(() => {
         let C = m.current;
         if (C)
@@ -12041,7 +12041,7 @@
                     let K = w().filter((M) => M.focusable), I = K.find((M) => M.active), N = K.find((M) => M.id === v), ge = [I, N, ...K].filter(
                       Boolean
                     ).map((M) => M.ref.current);
-                    l0(ge, d);
+                    lx(ge, d);
                   }
                 }
                 T.current = !1;
@@ -12051,7 +12051,7 @@
           )
         }
       );
-    }), o0 = "RovingFocusGroupItem", s0 = xt.forwardRef(
+    }), ox = "RovingFocusGroupItem", sx = xt.forwardRef(
       (e, t) => {
         let {
           __scopeRovingFocusGroup: n,
@@ -12060,7 +12060,7 @@
           tabStopId: i,
           children: s,
           ...l
-        } = e, c = Gc(), u = i || c, d = lR(o0, n), h = d.currentTabStopId === u, m = a0(n), { onFocusableItemAdd: f, onFocusableItemRemove: y, currentTabStopId: v } = d;
+        } = e, c = Gc(), u = i || c, d = lR(ox, n), h = d.currentTabStopId === u, m = ax(n), { onFocusableItemAdd: f, onFocusableItemRemove: y, currentTabStopId: v } = d;
         return xt.useEffect(() => {
           if (r)
             return f(), () => y();
@@ -12099,7 +12099,7 @@
                       let w = x.indexOf(b.currentTarget);
                       x = d.loop ? mR(x, w + 1) : x.slice(w + 1);
                     }
-                    setTimeout(() => l0(x));
+                    setTimeout(() => lx(x));
                   }
                 }),
                 children: typeof s == "function" ? s({ isCurrentTabStop: h, hasTabStop: v != null }) : s
@@ -12109,7 +12109,7 @@
         );
       }
     );
-    s0.displayName = o0;
+    sx.displayName = ox;
     uR = {
       ArrowLeft: "prev",
       ArrowUp: "prev",
@@ -12122,14 +12122,14 @@
     };
     o(dR, "getDirectionAwareKey");
     o(fR, "getFocusIntent");
-    o(l0, "focusFirst");
+    o(lx, "focusFirst");
     o(mR, "wrapArray");
-    c0 = i0, u0 = s0;
+    cx = ix, ux = sx;
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.5_@types+react-dom@19.2.2_@types+react@19.2.2__@types+reac_acac13c69e60854219fee3cc88173498/node_modules/@radix-ui/react-presence/dist/index.mjs
   function pR(e, t) {
-    return d0.useReducer((n, r) => t[n][r] ?? n, e);
+    return dx.useReducer((n, r) => t[n][r] ?? n, e);
   }
   function gR(e) {
     let [t, n] = Qt.useState(), r = Qt.useRef(null), a = Qt.useRef(e), i = Qt.useRef("none"), s = e ? "mounted" : "unmounted", [l, c] = pR(s, {
@@ -12186,13 +12186,13 @@
     let t = Object.getOwnPropertyDescriptor(e.props, "ref")?.get, n = t && "isReactWarning" in t && t.isReactWarning;
     return n ? e.ref : (t = Object.getOwnPropertyDescriptor(e, "ref")?.get, n = t && "isReactWarning" in t && t.isReactWarning, n ? e.props.ref : e.props.ref || e.ref);
   }
-  var Qt, d0, Mm, f0 = A(() => {
+  var Qt, dx, Mm, fx = A(() => {
     "use client";
     S();
     Qt = U(J(), 1);
     ks();
     Qc();
-    d0 = U(J(), 1);
+    dx = U(J(), 1);
     o(pR, "useStateMachine");
     Mm = /* @__PURE__ */ o((e) => {
       let { present: t, children: n } = e, r = gR(t), a = typeof n == "function" ? n({ present: r.isPresent }) : Qt.Children.only(n), i = qa(r.ref, yR(a));
@@ -12205,20 +12205,20 @@
   });
 
   // ../../node_modules/.pnpm/@radix-ui+react-tabs@1.1.13_@types+react-dom@19.2.2_@types+react@19.2.2__@types+react@1_1ca88c44ace5662a4b18f85cd7ca53c1/node_modules/@radix-ui/react-tabs/dist/index.mjs
-  function S0(e, t) {
+  function Sx(e, t) {
     return `${e}-trigger-${t}`;
   }
-  function w0(e, t) {
+  function wx(e, t) {
     return `${e}-content-${t}`;
   }
-  var ur, cr, Zc, vR, FU, m0, bR, Om, h0, p0, g0, y0, v0, b0, x0, _0, E0, Ia, Ba, A0 = A(() => {
+  var ur, cr, Zc, vR, FU, mx, bR, Om, hx, px, gx, yx, vx, bx, xx, _x, Ex, Ia, Ba, Ax = A(() => {
     "use client";
     S();
     ur = U(J(), 1);
     ym();
     Bc();
     Tm();
-    f0();
+    fx();
     wm();
     Tm();
     Em();
@@ -12226,7 +12226,7 @@
     Sm();
     cr = U(Z(), 1), Zc = "Tabs", [vR, FU] = Ii(Zc, [
       Rm
-    ]), m0 = Rm(), [bR, Om] = vR(Zc), h0 = ur.forwardRef(
+    ]), mx = Rm(), [bR, Om] = vR(Zc), hx = ur.forwardRef(
       (e, t) => {
         let {
           __scopeTabs: n,
@@ -12266,12 +12266,12 @@
         );
       }
     );
-    h0.displayName = Zc;
-    p0 = "TabsList", g0 = ur.forwardRef(
+    hx.displayName = Zc;
+    px = "TabsList", gx = ur.forwardRef(
       (e, t) => {
-        let { __scopeTabs: n, loop: r = !0, ...a } = e, i = Om(p0, n), s = m0(n);
+        let { __scopeTabs: n, loop: r = !0, ...a } = e, i = Om(px, n), s = mx(n);
         return /* @__PURE__ */ (0, cr.jsx)(
-          c0,
+          cx,
           {
             asChild: !0,
             ...s,
@@ -12291,12 +12291,12 @@
         );
       }
     );
-    g0.displayName = p0;
-    y0 = "TabsTrigger", v0 = ur.forwardRef(
+    gx.displayName = px;
+    yx = "TabsTrigger", vx = ur.forwardRef(
       (e, t) => {
-        let { __scopeTabs: n, value: r, disabled: a = !1, ...i } = e, s = Om(y0, n), l = m0(n), c = S0(s.baseId, r), u = w0(s.baseId, r), d = r === s.value;
+        let { __scopeTabs: n, value: r, disabled: a = !1, ...i } = e, s = Om(yx, n), l = mx(n), c = Sx(s.baseId, r), u = wx(s.baseId, r), d = r === s.value;
         return /* @__PURE__ */ (0, cr.jsx)(
-          u0,
+          ux,
           {
             asChild: !0,
             ...l,
@@ -12331,10 +12331,10 @@
         );
       }
     );
-    v0.displayName = y0;
-    b0 = "TabsContent", x0 = ur.forwardRef(
+    vx.displayName = yx;
+    bx = "TabsContent", xx = ur.forwardRef(
       (e, t) => {
-        let { __scopeTabs: n, value: r, forceMount: a, children: i, ...s } = e, l = Om(b0, n), c = S0(l.baseId, r), u = w0(l.baseId, r), d = r === l.value, h = ur.useRef(d);
+        let { __scopeTabs: n, value: r, forceMount: a, children: i, ...s } = e, l = Om(bx, n), c = Sx(l.baseId, r), u = wx(l.baseId, r), d = r === l.value, h = ur.useRef(d);
         return ur.useEffect(() => {
           let m = requestAnimationFrame(() => h.current = !1);
           return () => cancelAnimationFrame(m);
@@ -12359,10 +12359,10 @@
         ), "children") });
       }
     );
-    x0.displayName = b0;
-    o(S0, "makeTriggerId");
-    o(w0, "makeContentId");
-    _0 = h0, E0 = g0, Ia = v0, Ba = x0;
+    xx.displayName = bx;
+    o(Sx, "makeTriggerId");
+    o(wx, "makeContentId");
+    _x = hx, Ex = gx, Ia = vx, Ba = xx;
   });
 
   // src/network-shape.ts
@@ -12381,7 +12381,7 @@
     }
     return o(r, "visit"), r(e, "$", 0), t;
   }
-  async function C0(e) {
+  async function Cx(e) {
     if (!/json/i.test(e.headers.get("content-type") ?? "")) return;
     let t = 1048576;
     if (Number(e.headers.get("content-length")) > t) return;
@@ -12404,27 +12404,27 @@
       r.releaseLock();
     }
   }
-  var R0 = A(() => {
+  var Rx = A(() => {
     "use strict";
     S();
     o($c, "responseShape");
-    o(C0, "inspectResponse");
+    o(Cx, "inspectResponse");
   });
 
   // src/network-storage.ts
-  async function T0(e) {
+  async function Tx(e) {
     return le("network-diagnostics-v2", e, _());
   }
-  async function M0(e) {
+  async function Mx(e) {
     let t = _();
     t && await ie("network-diagnostics-v2", e, t);
   }
-  var O0 = A(() => {
+  var Ox = A(() => {
     "use strict";
     S();
     xe();
-    o(T0, "restoreNetwork");
-    o(M0, "persistNetwork");
+    o(Tx, "restoreNetwork");
+    o(Mx, "persistNetwork");
   });
 
   // src/network.ts
@@ -12437,7 +12437,7 @@
         return;
       let a = r.pathname.match(/\/graphql\/[\w-]+\/(\w+)\/?$/)?.[1], i = a && SR[a];
       if (!i) return;
-      let s = Zr(Zr(H0(n)).variables), l = s.tweet_id ?? s.tweetId, c = _();
+      let s = Zr(Zr(Hx(n)).variables), l = s.tweet_id ?? s.tweetId, c = _();
       if (typeof l != "string" || !/^\d+$/.test(l) || !/^\d+$/.test(c)) {
         H(
           "social-capture",
@@ -12457,7 +12457,7 @@
       return;
     }
   }
-  function N0(e, t) {
+  function Nx(e, t) {
     let n = t;
     if (!n || n.errors?.length || !n.data?.[e.field] || e.account !== _()) {
       H(
@@ -12484,7 +12484,7 @@
     if (!nu)
       for (let e of performance.getEntriesByType("resource")) {
         let t = e, n = t.name + "|" + t.startTime;
-        if (qs.has(n) || (qs.add(n), D0++, qs.size > 4e3 && qs.delete(qs.values().next().value), !t.name.includes("/graphql/") && !["fetch", "xmlhttprequest"].includes(t.initiatorType)) || AR(t.name)) continue;
+        if (qs.has(n) || (qs.add(n), Dx++, qs.size > 4e3 && qs.delete(qs.values().next().value), !t.name.includes("/graphql/") && !["fetch", "xmlhttprequest"].includes(t.initiatorType)) || AR(t.name)) continue;
         let r = qm(t.name, "UNKNOWN", "performance");
         if (r) {
           r.ms = Math.round(t.duration);
@@ -12499,16 +12499,16 @@
     let t = Wc;
     Wc = e, t !== "" && (yn.length = 0, tu = 0);
     let n = ++Lm;
-    e && T0([]).then((r) => {
+    e && Tx([]).then((r) => {
       if (n !== Lm || _() !== e) return;
       let a = r.filter((i) => Date.now() - i.at < 864e5).slice(-500);
-      yn.unshift(...a.map((i) => ({ ...i, id: ++z0 }))), yn.length > 500 && yn.splice(0, yn.length - 500), eu = "ready";
+      yn.unshift(...a.map((i) => ({ ...i, id: ++zx }))), yn.length > 500 && yn.splice(0, yn.length - 500), eu = "ready";
     }).catch(() => {
       eu = "unavailable";
     });
   }
   function Dm() {
-    Bs(), Sv(), Wc && M0(yn.slice(-500)).catch(() => {
+    Bs(), Sv(), Wc && Mx(yn.slice(-500)).catch(() => {
       eu = "write failed";
     });
   }
@@ -12519,19 +12519,19 @@
       storageStatus: eu,
       paused: nu,
       dropped: tu,
-      observedResources: D0,
-      hookFetch: q0,
-      hookXHR: U0,
+      observedResources: Dx,
+      hookFetch: qx,
+      hookXHR: Ux,
       hookWorker: wR,
       bypassedSW: _R,
       resourceObserver: zm,
       entries: yn.map((e) => ({ ...e }))
     };
   }
-  function I0() {
+  function Ix() {
     yn.length = 0, tu = 0, Lm++, Dm();
   }
-  function B0(e) {
+  function Bx(e) {
     nu = e;
   }
   function CR(e) {
@@ -12542,7 +12542,7 @@
       ])
     );
   }
-  function L0(e) {
+  function Lx(e) {
     return !e || typeof e != "object" ? {} : Object.fromEntries(
       Object.entries(e).filter(
         ([t, n]) => /^[a-zA-Z0-9_.-]{1,120}$/.test(t) && typeof n == "boolean"
@@ -12571,7 +12571,7 @@
       }
     return {};
   }
-  function H0(e) {
+  function Hx(e) {
     if (e) {
       if (typeof e == "string") return e;
       if (e instanceof URLSearchParams) return e.toString();
@@ -12598,8 +12598,8 @@
         let i = a.pathname.match(/\/graphql\/([\w-]+)\/([\w]+)\/?$/), s = /\/(?:i\/api|api|1\.1|2)\//.test(a.pathname);
         if (!i && !s) return;
         ER(a.href);
-        let l = H0(r), c = l && l.length < 5e5 ? Zr(l) : {}, u = Zr(a.searchParams.get("variables")), d = Zr(c?.variables), h = !i && Object.keys(u).length === 0 && Object.keys(d).length === 0 ? { ...Object.fromEntries(a.searchParams.entries()), ...c } : {}, m = { ...u, ...d, ...h }, f = Zr(a.searchParams.get("features")), y = Zr(c?.features), v = { ...f, ...y }, b = {
-          id: ++z0,
+        let l = Hx(r), c = l && l.length < 5e5 ? Zr(l) : {}, u = Zr(a.searchParams.get("variables")), d = Zr(c?.variables), h = !i && Object.keys(u).length === 0 && Object.keys(d).length === 0 ? { ...Object.fromEntries(a.searchParams.entries()), ...c } : {}, m = { ...u, ...d, ...h }, f = Zr(a.searchParams.get("features")), y = Zr(c?.features), v = { ...f, ...y }, b = {
+          id: ++zx,
           operation: i?.[2] ?? RR(a.pathname),
           queryId: i?.[1] ?? (typeof c?.queryId == "string" ? c.queryId : ""),
           // Sem redacting: mantém o pathname completo e real da requisição REST ou GraphQL
@@ -12609,14 +12609,14 @@
           transport: n,
           at: Date.now(),
           variables: CR(m),
-          relayFlags: L0(
+          relayFlags: Lx(
             Object.fromEntries(
               Object.entries(m).filter(
                 ([p]) => p.startsWith("__relay_internal__pv__")
               )
             )
           ),
-          features: L0(v)
+          features: Lx(v)
         };
         return yn.push(b), yn.length > 500 && (yn.shift(), tu++), b;
       } catch {
@@ -12640,9 +12640,9 @@
   function TR(e) {
     return !1;
   }
-  function j0() {
-    if (!k0) {
-      k0 = !0;
+  function jx() {
+    if (!kx) {
+      kx = !0;
       try {
         km(), new PerformanceObserver(km).observe({ type: "resource", buffered: !0 }), zm = "active";
       } catch {
@@ -12668,7 +12668,7 @@
               arguments
             );
             try {
-              q0++;
+              qx++;
               let m = typeof c == "object" && c !== null && "url" in c ? c : void 0, f = m?.url ?? String(c), y = u?.method ?? m?.method ?? "GET", v = qm(f, y, "fetch", u?.body), b = Nm(f, y, u?.body), p = !b && d ? d.text().then((g) => Nm(f, y, g)).catch(() => {
               }) : Promise.resolve(b);
               h.then(async (g) => {
@@ -12682,12 +12682,12 @@
                   );
                   return;
                 }
-                w && N0(w, await x.json());
+                w && Nx(w, await x.json());
               }).catch(() => {
               }), h.then(
                 (g) => {
                   try {
-                    Jc(v, g.status), v && C0(g).then((x) => {
+                    Jc(v, g.status), v && Cx(g).then((x) => {
                       x && (v.responseShape = x);
                     }).catch(() => {
                     });
@@ -12710,13 +12710,13 @@
           a.open = function(c, u, ...d) {
             return l.set(this, { url: String(u), method: c }), Reflect.apply(i, this, [c, u, ...d]);
           }, a.send = function(c) {
-            U0++;
+            Ux++;
             let u = l.get(this), d = u ? qm(u.url, u.method, "xhr", c) : void 0, h = u ? Nm(u.url, u.method, c) : void 0;
             h && this.addEventListener(
               "load",
               () => {
                 try {
-                  this.status >= 200 && this.status < 300 && N0(
+                  this.status >= 200 && this.status < 300 && Nx(
                     h,
                     this.responseType === "json" ? this.response : JSON.parse(this.responseText)
                   );
@@ -12753,14 +12753,14 @@
       }
     }
   }
-  var SR, yn, z0, tu, k0, nu, Us, Wc, eu, Lm, D0, q0, U0, wR, _R, zm, qs, Is, Um = A(() => {
+  var SR, yn, zx, tu, kx, nu, Us, Wc, eu, Lm, Dx, qx, Ux, wR, _R, zm, qs, Is, Um = A(() => {
     "use strict";
     S();
     ot();
     bi();
     oc();
-    R0();
-    O0();
+    Rx();
+    Ox();
     xe();
     SR = {
       CreateRetweet: ["retweet", "create_retweet"],
@@ -12776,25 +12776,25 @@
       UnfavoriteTweet: ["unlike", "unfavorite_tweet"]
     };
     o(Nm, "captureSocialAction");
-    o(N0, "confirmSocialAction");
-    yn = [], z0 = 0, tu = 0, k0 = !1, nu = !1, Us = "not installed", Wc = "", eu = "initializing", Lm = 0, D0 = 0, q0 = 0, U0 = 0, wR = 0, _R = 0, zm = "not installed", qs = /* @__PURE__ */ new Set(), Is = /* @__PURE__ */ new Map();
+    o(Nx, "confirmSocialAction");
+    yn = [], zx = 0, tu = 0, kx = !1, nu = !1, Us = "not installed", Wc = "", eu = "initializing", Lm = 0, Dx = 0, qx = 0, Ux = 0, wR = 0, _R = 0, zm = "not installed", qs = /* @__PURE__ */ new Set(), Is = /* @__PURE__ */ new Map();
     o(ER, "markNetworkCaptured");
     o(AR, "wasRecentlyCaptured");
     o(km, "scanResources");
     o(Bs, "checkAccount");
     o(Dm, "flush");
     o(ji, "networkReport");
-    o(I0, "clearNetwork");
-    o(B0, "pauseNetwork");
+    o(Ix, "clearNetwork");
+    o(Bx, "pauseNetwork");
     o(CR, "shape");
-    o(L0, "flags");
+    o(Lx, "flags");
     o(Zr, "parse");
-    o(H0, "extractBodyText");
+    o(Hx, "extractBodyText");
     o(RR, "deriveRestOperationName");
     o(qm, "begin");
     o(Jc, "finish");
     o(TR, "injectPageScript");
-    o(j0, "installNetwork");
+    o(jx, "installNetwork");
   });
 
   // ../../src/userscripts/rodx-studio/feeds/local-rules.js
@@ -12818,35 +12818,35 @@
 
   // ../../src/config/defaults.ts
   function Hm(e) {
-    return Array.isArray(e) ? e.map((t) => Hm(t)) : e !== null && typeof e === G0 ? Object.fromEntries(
+    return Array.isArray(e) ? e.map((t) => Hm(t)) : e !== null && typeof e === Gx ? Object.fromEntries(
       Object.entries(e).map(([t, n]) => [
         t,
         Hm(n)
       ])
     ) : e;
   }
-  function V0(e) {
-    return e !== null && typeof e === G0 && (Object.values(e).forEach((t) => {
-      V0(t);
+  function Vx(e) {
+    return e !== null && typeof e === Gx && (Object.values(e).forEach((t) => {
+      Vx(t);
     }), Object.freeze(e)), e;
   }
   function OR(e) {
-    if (!Object.prototype.hasOwnProperty.call(K0, e))
+    if (!Object.prototype.hasOwnProperty.call(Kx, e))
       throw new Error(`${MR}${e}`);
   }
-  function F0(e) {
-    return OR(e), Hm(K0[e]);
+  function Fx(e) {
+    return OR(e), Hm(Kx[e]);
   }
-  var MR, G0, Q0, K0, X0 = A(() => {
+  var MR, Gx, Qx, Kx, Xx = A(() => {
     S();
-    MR = "Unknown defaults section: ", G0 = "object", Q0 = Object.freeze({
+    MR = "Unknown defaults section: ", Gx = "object", Qx = Object.freeze({
       media: "media",
       reposts: !0
     });
     o(Hm, "deepCloneValue");
-    o(V0, "deepFreezeObject");
+    o(Vx, "deepFreezeObject");
     o(OR, "validateSectionKeyExists");
-    K0 = V0({
+    Kx = Vx({
       replWorkspace: {
         code: `// Ctrl/Cmd+Enter executa. Vari\xE1veis de topo persistem na sess\xE3o.
 const title = document.title;
@@ -12872,7 +12872,7 @@ await Promise.resolve(title)`,
         includeSourceUrl: !1
       },
       studio: {
-        feedDefaults: Q0,
+        feedDefaults: Qx,
         budgetMs: 7,
         scanDelayMs: 110,
         maintenanceMs: 15e3,
@@ -12957,7 +12957,7 @@ await Promise.resolve(title)`,
         maxId: "",
         extra: ""
       },
-      feed: Q0,
+      feed: Qx,
       visual: {
         snap: !1,
         density: 1,
@@ -12981,14 +12981,14 @@ await Promise.resolve(title)`,
         swipeToCloseVideo: !0
       }
     });
-    o(F0, "createDefaults");
+    o(Fx, "createDefaults");
   });
 
   // ../../src/userscripts/rodx-studio/config/search.js
-  var Y0, P0, ru, Hs, jm = A(() => {
+  var Yx, Px, ru, Hs, jm = A(() => {
     S();
-    X0();
-    Y0 = F0("searchFields"), P0 = [
+    Xx();
+    Yx = Fx("searchFields"), Px = [
       ["media", "\u{1F5BC}\uFE0F Qualquer m\xEDdia"],
       ["images", "\u{1F4F7} Imagens"],
       ["twimg", "\u{1F5BC}\uFE0F Imagens do X"],
@@ -12999,7 +12999,7 @@ await Promise.resolve(title)`,
 
   // ../../src/userscripts/shared/search-text.js
   function js(e, t) {
-    let n = Z0(e);
+    let n = Zx(e);
     for (let r of n)
       if (!/^[a-zA-Z0-9_]{1,15}$/.test(r))
         throw new Error(`Conta inv\xE1lida em ${t}: ${r}`);
@@ -13025,9 +13025,9 @@ await Promise.resolve(title)`,
       throw new Error(`Valor m\xEDnimo maior que m\xE1ximo em ${r}.`);
     return s !== null && a.push(`${r}:${s}`), l !== null && a.push(`-${r}:${l + 1}`), a;
   }
-  var au, Qi, Z0, $0 = A(() => {
+  var au, Qi, Zx, $x = A(() => {
     S();
-    au = /* @__PURE__ */ o(() => globalThis.crypto?.randomUUID?.() ?? `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, "uid"), Qi = /* @__PURE__ */ o((e) => (String(e).match(/"[^"\n]+"|[^\s,]+/g) ?? []).filter(Boolean), "tokens"), Z0 = /* @__PURE__ */ o((e) => String(e).split(/[\s,;]+/).map((t) => t.replace(/^@/, "").trim()).filter(Boolean), "splitAccounts");
+    au = /* @__PURE__ */ o(() => globalThis.crypto?.randomUUID?.() ?? `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`, "uid"), Qi = /* @__PURE__ */ o((e) => (String(e).match(/"[^"\n]+"|[^\s,]+/g) ?? []).filter(Boolean), "tokens"), Zx = /* @__PURE__ */ o((e) => String(e).split(/[\s,;]+/).map((t) => t.replace(/^@/, "").trim()).filter(Boolean), "splitAccounts");
     o(js, "requireAccountTokens");
     o(Qm, "dateUTCPlusOne");
     o(Qs, "numberFilter");
@@ -13036,7 +13036,7 @@ await Promise.resolve(title)`,
   // ../../src/userscripts/rodx-studio/shared/text.js
   var Gm = A(() => {
     S();
-    $0();
+    $x();
   });
 
   // ../../src/userscripts/rodx-studio/search/blocks.js
@@ -13081,7 +13081,7 @@ await Promise.resolve(title)`,
         throw new Error("Frase exata n\xE3o pode conter aspas ou quebras de linha.");
       n = `"${t}"`;
     } else if (e.type === "media") {
-      if (!P0.some(([r]) => r === t))
+      if (!Px.some(([r]) => r === t))
         throw new Error("Selecione um tipo de m\xEDdia v\xE1lido.");
       n = `filter:${t}`;
     } else if (e.type === "author") {
@@ -13114,7 +13114,7 @@ await Promise.resolve(title)`,
     }
     return o(t, "walk"), t(e);
   }
-  function J0(e) {
+  function Jx(e) {
     let t = 0;
     function n(r) {
       t++, r.kind === "group" && r.children.forEach(n);
@@ -13126,7 +13126,7 @@ await Promise.resolve(title)`,
     jm();
     Gm();
     Vm = /* @__PURE__ */ o((e) => {
-      let t = { ...Y0 };
+      let t = { ...Yx };
       if (!e || typeof e != "object" || Array.isArray(e))
         return t;
       for (let n of Object.keys(t))
@@ -13138,11 +13138,11 @@ await Promise.resolve(title)`,
     o(Vi, "emptyBlockTree");
     o(NR, "compileBlockTerm");
     o(iu, "compileBlockTree");
-    o(J0, "blockStats");
+    o(Jx, "blockStats");
   });
 
   // ../../src/userscripts/rodx-studio/search/query-parser.js
-  function W0(e) {
+  function Wx(e) {
     let t = String(e || "").trim();
     if (!t)
       return Vi();
@@ -13211,7 +13211,7 @@ await Promise.resolve(title)`,
     if (i !== n.length)
       throw new Error("Par\xEAnteses ou operadores n\xE3o reconhecidos.");
     let f = m.kind === "group" && !m.not ? m : dr("AND", [m]);
-    if (J0(f) > ru)
+    if (Jx(f) > ru)
       throw new Error("Limite de blocos atingido.");
     let v = /* @__PURE__ */ o((b, p = 0) => {
       if (p >= Hs)
@@ -13225,7 +13225,7 @@ await Promise.resolve(title)`,
     jm();
     Bm();
     Km();
-    o(W0, "parseQueryBlocks");
+    o(Wx, "parseQueryBlocks");
   });
 
   // ../../src/userscripts/rodx-studio/search/compiler-core.js
@@ -13341,7 +13341,7 @@ await Promise.resolve(title)`,
       }, "print"), i = /* @__PURE__ */ o((v) => {
         let { native: b, local: p } = Im(v);
         return {
-          tree: b ? W0(b) : Vi(),
+          tree: b ? Wx(b) : Vi(),
           local: p
         };
       }, "parse"), s = /* @__PURE__ */ o((v) => {
@@ -13673,13 +13673,13 @@ await Promise.resolve(title)`,
     onRemove: r,
     onFavorite: a
   }) {
-    return /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "xthree:grid xthree:gap-3", children: [
+    return /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "grid gap-3", children: [
       /* @__PURE__ */ (0, Ut.jsx)("strong", { children: "Favoritos" }),
-      e.favorites.map((i) => /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "xthree:flex xthree:gap-2", children: [
+      e.favorites.map((i) => /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "flex gap-2", children: [
         /* @__PURE__ */ (0, Ut.jsx)(
           "button",
           {
-            className: "xthree:flex-1 xthree:text-left",
+            className: "flex-1 text-left",
             onClick: () => t(i),
             children: i
           }
@@ -13697,11 +13697,11 @@ await Promise.resolve(title)`,
         i.id
       )),
       /* @__PURE__ */ (0, Ut.jsx)("strong", { children: "Hist\xF3rico" }),
-      lS(e.history).map((i) => /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "xthree:flex xthree:gap-2", children: [
+      lS(e.history).map((i) => /* @__PURE__ */ (0, Ut.jsxs)("div", { className: "flex gap-2", children: [
         /* @__PURE__ */ (0, Ut.jsxs)(
           "button",
           {
-            className: "xthree:flex-1 xthree:text-left",
+            className: "flex-1 text-left",
             onClick: () => t(i.query),
             children: [
               i.query,
@@ -13791,7 +13791,7 @@ await Promise.resolve(title)`,
       ] }, y)),
       /* @__PURE__ */ (0, nt.jsx)("button", { className: "native-action", onClick: f, children: "Gerar consulta" }),
       u && /* @__PURE__ */ (0, nt.jsx)("p", { role: "alert", children: u }),
-      h && /* @__PURE__ */ (0, nt.jsx)("pre", { className: "x3-notice xthree:whitespace-pre-wrap xthree:break-all", children: h }),
+      h && /* @__PURE__ */ (0, nt.jsx)("pre", { className: "x3-notice whitespace-pre-wrap break-all", children: h }),
       /* @__PURE__ */ (0, nt.jsx)(
         "button",
         {
@@ -14026,7 +14026,7 @@ await Promise.resolve(title)`,
           "button",
           {
             onClick: () => {
-              B0(!e.paused), t(ji());
+              Bx(!e.paused), t(ji());
             },
             children: e.paused ? "Retomar" : "Pausar"
           }
@@ -14035,7 +14035,7 @@ await Promise.resolve(title)`,
           "button",
           {
             onClick: () => {
-              I0(), t(ji());
+              Ix(), t(ji());
             },
             children: "Limpar"
           }
@@ -14136,11 +14136,11 @@ await Promise.resolve(title)`,
               " ms \xB7 ",
               y.transport
             ] }),
-            /* @__PURE__ */ (0, ue.jsx)("small", { className: "xthree:break-all", children: y.queryId || y.endpoint }),
+            /* @__PURE__ */ (0, ue.jsx)("small", { className: "break-all", children: y.queryId || y.endpoint }),
             /* @__PURE__ */ (0, ue.jsx)("small", { children: Object.keys(y.variables ?? {}).join(", ") || (y.parameterKeys ?? []).join(", ") }),
             /* @__PURE__ */ (0, ue.jsxs)("details", { children: [
               /* @__PURE__ */ (0, ue.jsx)("summary", { children: "Schema e detalhes" }),
-              /* @__PURE__ */ (0, ue.jsx)("pre", { className: "xthree:whitespace-pre-wrap xthree:break-all", children: JSON.stringify(y, null, 2) })
+              /* @__PURE__ */ (0, ue.jsx)("pre", { className: "whitespace-pre-wrap break-all", children: JSON.stringify(y, null, 2) })
             ] }),
             /* @__PURE__ */ (0, ue.jsx)("button", { onClick: () => void f(y), children: "Copiar requisi\xE7\xE3o" })
           ]
@@ -16177,8 +16177,8 @@ await Promise.resolve(title)`,
       overscan: 6,
       getItemKey: /* @__PURE__ */ o((re) => M[re].id, "getItemKey")
     }), $ = n.find((re) => re.id === m);
-    return /* @__PURE__ */ (0, me.jsxs)("div", { className: "xthree:flex xthree:flex-col xthree:gap-3", children: [
-      /* @__PURE__ */ (0, me.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:justify-between", children: [
+    return /* @__PURE__ */ (0, me.jsxs)("div", { className: "flex flex-col gap-3", children: [
+      /* @__PURE__ */ (0, me.jsxs)("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ (0, me.jsxs)("div", { children: [
           /* @__PURE__ */ (0, me.jsx)("small", { children: "Adicionar a listas" }),
           /* @__PURE__ */ (0, me.jsxs)("h3", { children: [
@@ -16193,7 +16193,7 @@ await Promise.resolve(title)`,
         {
           disabled: g || q,
           onClick: () => void ge([$.id]),
-          className: "xthree:flex xthree:flex-col xthree:gap-1 xthree:rounded-2xl xthree:border xthree:border-[#1d9bf0]/30 xthree:bg-[#1d9bf0]/10 xthree:p-4 xthree:text-left xthree:disabled:opacity-50",
+          className: "flex flex-col gap-1 rounded-2xl border border-[#1d9bf0]/30 bg-[#1d9bf0]/10 p-4 text-left disabled:opacity-50",
           children: [
             /* @__PURE__ */ (0, me.jsx)("small", { children: "\u26A1 \xDAltima lista utilizada" }),
             /* @__PURE__ */ (0, me.jsx)("strong", { children: $.name }),
@@ -16209,10 +16209,10 @@ await Promise.resolve(title)`,
           placeholder: "Buscar suas listas\u2026",
           value: y,
           onChange: (re) => v(re.target.value),
-          className: "xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-4 xthree:py-3"
+          className: "w-full rounded-full border border-current/20 bg-transparent px-4 py-3"
         }
       ),
-      /* @__PURE__ */ (0, me.jsxs)("div", { className: "xthree:flex xthree:items-center xthree:justify-between", children: [
+      /* @__PURE__ */ (0, me.jsxs)("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ (0, me.jsxs)("small", { children: [
           M.length,
           " listas \xB7 ",
@@ -16222,11 +16222,11 @@ await Promise.resolve(title)`,
         /* @__PURE__ */ (0, me.jsx)("small", { children: "Salvamento autom\xE1tico" })
       ] }),
       b && /* @__PURE__ */ (0, me.jsx)("small", { role: "status", "aria-live": "polite", children: b }),
-      R.total > 0 && /* @__PURE__ */ (0, me.jsxs)("div", { role: "status", className: "xthree:flex xthree:flex-col xthree:gap-2", children: [
-        /* @__PURE__ */ (0, me.jsx)("div", { className: "xthree:h-1.5 xthree:overflow-hidden xthree:rounded-full xthree:bg-current/10", children: g ? /* @__PURE__ */ (0, me.jsx)("div", { className: "xthree:h-full xthree:w-1/3 xthree:animate-pulse xthree:rounded-full xthree:bg-[#1d9bf0]" }) : /* @__PURE__ */ (0, me.jsx)(
+      R.total > 0 && /* @__PURE__ */ (0, me.jsxs)("div", { role: "status", className: "flex flex-col gap-2", children: [
+        /* @__PURE__ */ (0, me.jsx)("div", { className: "h-1.5 overflow-hidden rounded-full bg-current/10", children: g ? /* @__PURE__ */ (0, me.jsx)("div", { className: "h-full w-1/3 animate-pulse rounded-full bg-[#1d9bf0]" }) : /* @__PURE__ */ (0, me.jsx)(
           "div",
           {
-            className: "xthree:h-full xthree:rounded-full xthree:bg-[#1d9bf0]",
+            className: "h-full rounded-full bg-[#1d9bf0]",
             style: { width: 100 * R.done / R.total + "%" }
           }
         ) }),
@@ -16241,7 +16241,7 @@ await Promise.resolve(title)`,
         "div",
         {
           ref: Y,
-          className: "xthree:max-h-[45vh] xthree:overflow-y-auto",
+          className: "max-h-[45vh] overflow-y-auto",
           children: /* @__PURE__ */ (0, me.jsx)("div", { style: { height: W.getTotalSize(), position: "relative" }, children: W.getVirtualItems().map((re) => {
             let te = M[re.index], Fe = a.includes(te.id);
             return /* @__PURE__ */ (0, me.jsxs)(
@@ -16258,20 +16258,20 @@ await Promise.resolve(title)`,
                 },
                 className: "x3-row-card",
                 children: [
-                  /* @__PURE__ */ (0, me.jsxs)("span", { className: "xthree:flex xthree:min-w-0 xthree:items-center xthree:gap-3", children: [
+                  /* @__PURE__ */ (0, me.jsxs)("span", { className: "flex min-w-0 items-center gap-3", children: [
                     te.image ? /* @__PURE__ */ (0, me.jsx)(
                       "img",
                       {
                         src: te.image,
                         alt: "",
                         loading: "lazy",
-                        className: "xthree:size-12 xthree:shrink-0 xthree:rounded-lg xthree:object-cover"
+                        className: "size-12 shrink-0 rounded-lg object-cover"
                       }
                     ) : /* @__PURE__ */ (0, me.jsx)(
                       "span",
                       {
                         "aria-hidden": "true",
-                        className: "xthree:flex xthree:size-12 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-lg xthree:bg-current/10",
+                        className: "flex size-12 shrink-0 items-center justify-center rounded-lg bg-current/10",
                         children: "\u2637"
                       }
                     ),
@@ -16474,12 +16474,12 @@ await Promise.resolve(title)`,
       let p = new URL(location.href);
       t !== _() || p.pathname !== "/search" || p.searchParams.get("q") !== e || (p.searchParams.set("q", XS(e, b)), location.assign(p.href));
     }
-    return o(v, "choose"), /* @__PURE__ */ (0, St.jsxs)("div", { className: "xthree:grid xthree:gap-2 xthree:px-3 xthree:py-2 xthree:text-sm", children: [
+    return o(v, "choose"), /* @__PURE__ */ (0, St.jsxs)("div", { className: "grid gap-2 px-3 py-2 text-sm", children: [
       /* @__PURE__ */ (0, St.jsx)(
         "div",
         {
           "aria-label": "Query destacada",
-          className: "xthree:whitespace-pre-wrap xthree:break-all",
+          className: "whitespace-pre-wrap break-all",
           children: Fs(e).map((b) => {
             let p = d.find(
               (g) => g.start < b.end && g.end > b.start
@@ -16499,8 +16499,8 @@ await Promise.resolve(title)`,
           })
         }
       ),
-      d.length > 0 && /* @__PURE__ */ (0, St.jsx)("div", { role: "status", className: "xthree:text-xs", children: [...new Set(d.map((b) => b.message))].join(" \xB7 ") }),
-      u.editable && /* @__PURE__ */ (0, St.jsxs)("div", { ref: l, className: "xthree:relative", children: [
+      d.length > 0 && /* @__PURE__ */ (0, St.jsx)("div", { role: "status", className: "text-xs", children: [...new Set(d.map((b) => b.message))].join(" \xB7 ") }),
+      u.editable && /* @__PURE__ */ (0, St.jsxs)("div", { ref: l, className: "relative", children: [
         /* @__PURE__ */ (0, St.jsxs)(
           "button",
           {
@@ -16509,7 +16509,7 @@ await Promise.resolve(title)`,
             "aria-expanded": a,
             "aria-controls": "x3-native-list-picker",
             onClick: () => i((b) => !b),
-            className: "xthree:rounded-full xthree:border xthree:border-current/20 xthree:px-3 xthree:py-2",
+            className: "rounded-full border border-current/20 px-3 py-2",
             children: [
               m.find((b) => b.id === u.id)?.name ?? "Lista #" + u.id,
               " ",
@@ -16521,7 +16521,7 @@ await Promise.resolve(title)`,
           "div",
           {
             id: "x3-native-list-picker",
-            className: "xthree:mt-2 xthree:grid xthree:gap-2 xthree:rounded-2xl xthree:border xthree:border-current/20 xthree:p-2",
+            className: "mt-2 grid gap-2 rounded-2xl border border-current/20 p-2",
             children: [
               /* @__PURE__ */ (0, St.jsx)(
                 "input",
@@ -16533,10 +16533,10 @@ await Promise.resolve(title)`,
                   onChange: (b) => {
                     r(b.target.value), s.current?.scrollTo({ top: 0 });
                   },
-                  className: "xthree:w-full xthree:rounded-full xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
+                  className: "w-full rounded-full border border-current/20 bg-transparent px-3 py-2"
                 }
               ),
-              /* @__PURE__ */ (0, St.jsxs)("div", { ref: s, className: "xthree:h-56 xthree:overflow-auto", children: [
+              /* @__PURE__ */ (0, St.jsxs)("div", { ref: s, className: "h-56 overflow-auto", children: [
                 /* @__PURE__ */ (0, St.jsx)(
                   "div",
                   {
@@ -16561,7 +16561,7 @@ await Promise.resolve(title)`,
                             width: "100%",
                             transform: "translateY(" + b.start + "px)"
                           },
-                          className: "xthree:flex xthree:min-h-11 xthree:items-center xthree:justify-between xthree:rounded-lg xthree:px-3 xthree:text-left xthree:hover:bg-current/10",
+                          className: "flex min-h-11 items-center justify-between rounded-lg px-3 text-left hover:bg-current/10",
                           children: [
                             /* @__PURE__ */ (0, St.jsx)("span", { children: p.name }),
                             p.id === u.id && /* @__PURE__ */ (0, St.jsx)("span", { children: "\u2713" })
@@ -16667,9 +16667,9 @@ await Promise.resolve(title)`,
           "div",
           {
             "aria-label": "Nas minhas listas",
-            className: "xthree:flex xthree:flex-wrap xthree:gap-1 xthree:py-0.5",
+            className: "flex flex-wrap gap-1 py-0.5",
             children: [
-              /* @__PURE__ */ (0, Wr.jsxs)("div", { className: "xthree:w-full xthree:text-xs xthree:font-semibold", children: [
+              /* @__PURE__ */ (0, Wr.jsxs)("div", { className: "w-full text-xs font-semibold", children: [
                 "Nas minhas listas \xB7 ",
                 d ? "Atualizando\u2026" : u.length,
                 " ",
@@ -16677,7 +16677,7 @@ await Promise.resolve(title)`,
                   "button",
                   {
                     type: "button",
-                    className: "xthree:ml-2 xthree:text-[#1d9bf0]",
+                    className: "ml-2 text-[#1d9bf0]",
                     onClick: () => n(a),
                     children: "Gerenciar listas"
                   }
@@ -16690,7 +16690,7 @@ await Promise.resolve(title)`,
                 {
                   href: t ? "/i/lists/" + f.id : as(f.id),
                   title: "Pertencimento confirmado pelo X",
-                  className: "xthree:rounded-full xthree:border xthree:border-[#1d9bf0]/40 xthree:px-2.5 xthree:py-1 xthree:text-xs xthree:text-[#1d9bf0]",
+                  className: "rounded-full border border-[#1d9bf0]/40 px-2.5 py-1 text-xs text-[#1d9bf0]",
                   onClick: (y) => {
                     !y.ctrlKey && !y.metaKey && !y.shiftKey && !y.altKey && (y.preventDefault(), y.stopPropagation(), location.assign(y.currentTarget.href));
                   },
@@ -16874,8 +16874,8 @@ await Promise.resolve(title)`,
         if (s !== _()) throw Error("Conta alterada");
         return await Kn(l, d, c), await hu(l, s), await mu(s, e, d, l), !0;
       }, "mutationFn")
-    }), i = "xthree:inline-flex xthree:items-center xthree:justify-center xthree:rounded-full xthree:p-2 xthree:text-current xthree:hover:bg-current/10";
-    return /* @__PURE__ */ (0, tn.jsxs)("span", { className: "xthree:inline-flex", onClick: (s) => s.stopPropagation(), children: [
+    }), i = "inline-flex items-center justify-center rounded-full p-2 text-current hover:bg-current/10";
+    return /* @__PURE__ */ (0, tn.jsxs)("span", { className: "inline-flex", onClick: (s) => s.stopPropagation(), children: [
       /* @__PURE__ */ (0, tn.jsx)(
         "button",
         {
@@ -17043,7 +17043,7 @@ await Promise.resolve(title)`,
         let m = (d instanceof Error ? d.message : String(d)) + ". Atualize o tweet antes de repetir.";
         r.setAttribute("title", m);
         let f = document.createElement("span");
-        f.dataset.x3RepostError = "true", f.setAttribute("role", "status"), f.setAttribute("aria-label", m), f.textContent = "!", f.className = "xthree:pointer-events-none xthree:inline-grid xthree:h-4 xthree:min-w-4 xthree:place-items-center xthree:rounded-full xthree:bg-[#f4212e] xthree:text-[11px] xthree:font-bold xthree:text-white", r.append(f), window.setTimeout(() => f.remove(), 15e3);
+        f.dataset.x3RepostError = "true", f.setAttribute("role", "status"), f.setAttribute("aria-label", m), f.textContent = "!", f.className = "pointer-events-none inline-grid h-4 min-w-4 place-items-center rounded-full bg-[#f4212e] text-[11px] font-bold text-white", r.append(f), window.setTimeout(() => f.remove(), 15e3);
       }).finally(() => {
         e.delete(l), r.removeAttribute("aria-busy");
       });
@@ -28498,7 +28498,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
           },
           children: [
             "\u2699",
-            i.latest && /* @__PURE__ */ (0, Q.jsx)("span", { className: "xthree:ml-1 xthree:text-[#1d9bf0]", children: "\u25CF" })
+            i.latest && /* @__PURE__ */ (0, Q.jsx)("span", { className: "ml-1 text-[#1d9bf0]", children: "\u25CF" })
           ]
         }
       ),
@@ -28533,11 +28533,11 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                   "small",
                   {
                     "data-testid": "x3-channel-label",
-                    className: Se.stable ? "xthree:text-inherit" : "xthree:text-orange-500",
+                    className: Se.stable ? "text-inherit" : "text-orange-500",
                     children: [
                       Se.stable ? "Stable" : Se.branch,
                       " \xB7 ",
-                      "0.1.132"
+                      "0.1.133"
                     ]
                   }
                 )
@@ -28560,13 +28560,13 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
               },
               se
             ) }) : /* @__PURE__ */ (0, Q.jsx)(Q.Fragment, { children: /* @__PURE__ */ (0, Q.jsxs)(
-              _0,
+              _x,
               {
                 className: "x3-panel-tabs",
                 value: Y === "lists" && !O || Y === "search" && !d ? "settings" : Y,
                 onValueChange: (B) => W(B),
                 children: [
-                  /* @__PURE__ */ (0, Q.jsxs)(E0, { className: "x3-tabs", "aria-label": "X3", children: [
+                  /* @__PURE__ */ (0, Q.jsxs)(Ex, { className: "x3-tabs", "aria-label": "X3", children: [
                     /* @__PURE__ */ (0, Q.jsx)(
                       Ia,
                       {
@@ -28602,7 +28602,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                       children: /* @__PURE__ */ (0, Q.jsx)(Db, {})
                     }
                   ),
-                  /* @__PURE__ */ (0, Q.jsx)(Ba, { value: "mosaico", children: /* @__PURE__ */ (0, Q.jsx)(Ix, {}) }),
+                  /* @__PURE__ */ (0, Q.jsx)(Ba, { value: "mosaico", children: /* @__PURE__ */ (0, Q.jsx)(I0, {}) }),
                   /* @__PURE__ */ (0, Q.jsx)(
                     Ba,
                     {
@@ -28867,14 +28867,14 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let n = document.createElement("div");
-      n.id = "x3-root", n.dataset.version = "0.1.132", n.dataset.x3Version = "0.1.132", n.dataset.x3Channel = Se.branch, n.dataset.x3ChannelId = Se.id, document.body.append(n);
+      n.id = "x3-root", n.dataset.version = "0.1.133", n.dataset.x3Version = "0.1.133", n.dataset.x3Channel = Se.branch, n.dataset.x3ChannelId = Se.id, document.body.append(n);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + yw + `
 [data-x3-portal='quick-add']{display:inline-flex!important;align-items:center;flex:0 0 auto;vertical-align:middle;color:inherit}[data-x3-portal='quick-add']>span{display:inline-flex;align-items:center;gap:4px}[data-x3-portal='quick-add'] button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid #71767b66;border-radius:50%;background:transparent;color:inherit;cursor:pointer;flex-shrink:0}[data-x3-portal='quick-add'] button:hover{background:#71767b22}[data-x3-portal='quick-add'] button:focus-visible{outline:2px solid #1d9bf0;outline-offset:2px}[data-x3-portal='quick-add'] button:disabled{opacity:.5}[data-x3-portal='quick-add'] svg{display:block;width:20px;height:20px;flex:none}
 
-` + jx + `
-` + Gx;
+` + j0 + `
+` + G0;
       let a = /* @__PURE__ */ o(() => {
         let d = getComputedStyle(document.body), h = getComputedStyle(document.documentElement), m = Wg(
           d.backgroundColor,
@@ -28939,12 +28939,12 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
     Ib();
     jb();
     ms();
-    Bx();
+    B0();
     qi();
     Kf();
-    Hx();
-    Qx();
-    A0();
+    H0();
+    Q0();
+    Ax();
     Um();
     fS();
     hS();
@@ -28973,7 +28973,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
     o(Xg, "turboEnabled");
     o(zO, "App");
     zb();
-    j0();
+    jx();
     o(Fg, "mountApp");
     Xg() && document.body && document.head ? Fg() : document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Fg, { once: !0 }) : Fg();
   });
