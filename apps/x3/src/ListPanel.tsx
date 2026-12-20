@@ -75,6 +75,7 @@ export function ListPanel({
   const cancelCopy = useRef(false);
   const [copying, setCopying] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
+  const [reviewCopy, setReviewCopy] = useState("");
   const [copyProgress, setCopyProgress] = useState({
     total: 0,
     done: 0,
@@ -199,14 +200,8 @@ export function ListPanel({
 
     if (!queue.length) return;
 
-    const destinationName = verified.find((l) => l.id === destination)?.name;
-
-    if (
-      !confirm(
-        "Copiar " + queue.length + " usuários para " + destinationName + "?",
-      )
-    )
-      return;
+    if (reviewCopy !== copyReviewKey) return;
+    setReviewCopy("");
 
     lock.current = true;
     cancelCopy.current = false;
@@ -221,8 +216,7 @@ export function ListPanel({
     let attempted: string | undefined;
 
     try {
-      const signal = AbortSignal.timeout(120000);
-      const own = await ownedLists(signal);
+      const own = await ownedLists(AbortSignal.timeout(120000));
 
       if (!own.some((l) => l.id === destination))
         throw Error("Destino não confirmado");
@@ -231,13 +225,16 @@ export function ListPanel({
 
       setCopyStatus("Verificando membros existentes…");
 
-      const existing = await fetchMembers(destination, signal);
+      const existing = await fetchMembers(
+        destination,
+        AbortSignal.timeout(120000),
+      );
+      let remaining = [...chosen];
       const present = new Set(existing.map((m) => m.userId));
 
       for (const id of queue) {
         if (cancelCopy.current) break;
 
-        signal.throwIfAborted();
         if (account !== accountId()) throw Error("Conta alterada");
 
         if (present.has(id)) {
@@ -248,14 +245,17 @@ export function ListPanel({
           );
           attempted = id;
 
-          await addMember(destination, id, signal);
+          await addMember(destination, id, AbortSignal.timeout(60000));
 
           attempted = undefined;
           present.add(id);
           done++;
         }
 
-        setChosen((old) => old.filter((value) => value !== id));
+        remaining = remaining.filter((value) => value !== id);
+        await save(draftKey, remaining, account);
+        if (account !== accountId()) throw Error("Conta alterada");
+        setChosen(remaining);
         setCopyProgress({ total: queue.length, done, skipped });
       }
 
@@ -280,11 +280,12 @@ export function ListPanel({
           " já presentes. " +
           String(error) +
           (attempted
-            ? " Verifique o destino antes de repetir a última inclusão."
-            : ""),
+            ? " A próxima tentativa vai reconfirmar os membros do destino antes de repetir."
+            : "") +
+          " A seleção restante foi preservada.",
       );
 
-      setCopyStatus("Operação interrompida");
+      setCopyStatus("Cópia pausada · revise e retome");
     } finally {
       // Invalidate destination freshness after any attempted mutation.
       if (done || attempted) {
@@ -479,6 +480,9 @@ export function ListPanel({
       (m.name + " @" + m.handle).toLowerCase().includes(query.toLowerCase()),
   );
   const ids = filtered.flatMap((m) => (m.userId ? [m.userId] : []));
+  const copyReviewKey = JSON.stringify([scope, target, chosen]);
+  const reviewingCopy = reviewCopy === copyReviewKey;
+  const targetName = ownLists.find((l) => l.id === target)?.name;
   return (
     <div className="xthree:flex xthree:flex-col xthree:gap-3 xthree:py-3">
       {current ? (
@@ -548,41 +552,6 @@ export function ListPanel({
                 : "Nenhum resultado. Sincronize ou abra a lista no X."}
             </small>
           )}
-          {filtered.map((m) => (
-            <div
-              className="xthree:flex xthree:items-center xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3 xthree:transition-colors xthree:hover:bg-current/5"
-              key={m.handle}
-            >
-              {copyEnabled && m.userId && (
-                <input
-                  type="checkbox"
-                  aria-label={"Selecionar " + m.handle}
-                  disabled={busy}
-                  checked={chosen.includes(m.userId)}
-                  onChange={(e) => {
-                    const id = m.userId!;
-                    setChosen((old) =>
-                      e.target.checked
-                        ? [...new Set([...old, id])]
-                        : old.filter((x) => x !== id),
-                    );
-                  }}
-                />
-              )}
-              {m.avatar?.startsWith("https://pbs.twimg.com/") && (
-                <img
-                  className="xthree:size-10 xthree:rounded-full"
-                  src={m.avatar}
-                  alt=""
-                  loading="lazy"
-                />
-              )}
-              <NativeLink href={"/" + m.handle}>
-                <strong>{m.name}</strong>
-                <small>@{m.handle}</small>
-              </NativeLink>
-            </div>
-          ))}
           {copyProgress.total > 0 && (
             <div className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4">
               <div className="xthree:flex xthree:items-center xthree:justify-between">
@@ -646,10 +615,32 @@ export function ListPanel({
                   target === selected ||
                   !ownLists.some((l) => l.id === target)
                 }
-                onClick={() => void copy()}
+                onClick={() => {
+                  if (reviewingCopy) void copy();
+                  else setReviewCopy(copyReviewKey);
+                }}
               >
-                Copiar {chosen.length}
+                {reviewingCopy
+                  ? "Confirmar cópia"
+                  : `Revisar cópia de ${chosen.length}`}
               </button>
+              {reviewingCopy && (
+                <div
+                  role="status"
+                  className="xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
+                >
+                  <strong>
+                    {chosen.length} selecionados → {targetName}
+                  </strong>
+                  <small>
+                    Quem já estiver no destino será ignorado. Nenhum membro será
+                    removido.
+                  </small>
+                  <button type="button" onClick={() => setReviewCopy("")}>
+                    Voltar
+                  </button>
+                </div>
+              )}
               {!verified.length && (
                 <button disabled={busy} onClick={() => void refresh()}>
                   Confirmar listas de destino
@@ -657,6 +648,41 @@ export function ListPanel({
               )}
             </div>
           )}
+          {filtered.map((m) => (
+            <div
+              className="xthree:flex xthree:items-center xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3 xthree:transition-colors xthree:hover:bg-current/5"
+              key={m.handle}
+            >
+              {copyEnabled && m.userId && (
+                <input
+                  type="checkbox"
+                  aria-label={"Selecionar " + m.handle}
+                  disabled={busy}
+                  checked={chosen.includes(m.userId)}
+                  onChange={(e) => {
+                    const id = m.userId!;
+                    setChosen((old) =>
+                      e.target.checked
+                        ? [...new Set([...old, id])]
+                        : old.filter((x) => x !== id),
+                    );
+                  }}
+                />
+              )}
+              {m.avatar?.startsWith("https://pbs.twimg.com/") && (
+                <img
+                  className="xthree:size-10 xthree:rounded-full"
+                  src={m.avatar}
+                  alt=""
+                  loading="lazy"
+                />
+              )}
+              <NativeLink href={"/" + m.handle}>
+                <strong>{m.name}</strong>
+                <small>@{m.handle}</small>
+              </NativeLink>
+            </div>
+          ))}
         </>
       ) : (
         <>
@@ -715,7 +741,7 @@ export function ListPanel({
               {error}
             </div>
           )}
-          {busy && !lists.length && (
+          {busy && !ownLists.length && (
             <div
               role="status"
               aria-label="Carregando listas"
@@ -726,6 +752,13 @@ export function ListPanel({
               ))}
             </div>
           )}
+          {!busy &&
+            ownLists.length > 0 &&
+            !ownLists.some((l) =>
+              l.name.toLowerCase().includes(listQuery.trim().toLowerCase()),
+            ) && (
+              <p role="status">Nenhuma lista própria corresponde à busca.</p>
+            )}
           {groups.map((group) => {
             const items = group.items.filter((l) =>
               l.name.toLowerCase().includes(listQuery.trim().toLowerCase()),

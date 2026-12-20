@@ -262,7 +262,7 @@ function App({ initial }: { initial: Settings }) {
             </div>
             <button
               onClick={() => dialog.current?.close()}
-              aria-label="Close"
+              aria-label="Fechar X3"
               data-testid="x3-close"
             >
               ×
@@ -270,14 +270,17 @@ function App({ initial }: { initial: Settings }) {
           </header>
           {(!turbo || drawerOpen) &&
             (handle && quick ? (
-              <QuickAddPanel
-                key={handle}
-                handle={handle}
-                onClose={() => setHandle("")}
-              />
+              <div className="x3-quick-body">
+                <QuickAddPanel
+                  key={handle}
+                  handle={handle}
+                  onClose={() => setHandle("")}
+                />
+              </div>
             ) : (
               <>
                 <Tabs.Root
+                  className="x3-panel-tabs"
                   value={
                     (tab === "lists" && !manager) ||
                     (tab === "search" && !search)

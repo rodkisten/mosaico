@@ -147,8 +147,10 @@ function request(
   write = false,
   guard?: () => void,
 ) {
-  return enqueueMutation(signal, () =>
-    requestDirect(name, variables, signal, write, guard),
+  return enqueueMutation(
+    signal,
+    () => requestDirect(name, variables, signal, write, guard),
+    name,
   );
 }
 

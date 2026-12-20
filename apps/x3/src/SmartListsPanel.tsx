@@ -23,6 +23,7 @@ export function SmartListsPanel({
   defaultTarget: string;
 }) {
   const [sources, setSources] = useState<string[]>([]);
+  const [sourceQuery, setSourceQuery] = useState("");
   const [target, setTarget] = useState("");
   useEffect(() => {
     setTarget((old) =>
@@ -214,10 +215,16 @@ export function SmartListsPanel({
             ))}
           </select>
         </label>
-        <p className="xthree:text-xs xthree:opacity-70">
-          {lists.length} listas disponíveis. O destino será confirmado antes de
-          salvar.
-        </p>
+        <div className="xthree:grid xthree:gap-1">
+          <strong>Origens · {sources.length} selecionadas</strong>
+          <small>Listas próprias e seguidas podem ser origens.</small>
+          <input
+            aria-label="Buscar listas de origem"
+            placeholder="Buscar origem…"
+            value={sourceQuery}
+            onChange={(event) => setSourceQuery(event.target.value)}
+          />
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -229,9 +236,26 @@ export function SmartListsPanel({
         >
           Selecionar todas as origens
         </button>
-        <div className="xthree:max-h-56 xthree:overflow-y-auto">
+        {sources.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setSources([]);
+              setStatus("");
+            }}
+          >
+            Limpar origens
+          </button>
+        )}
+        <div className="xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2">
           {lists
-            .filter((list) => list.id !== target)
+            .filter(
+              (list) =>
+                list.id !== target &&
+                list.name
+                  .toLowerCase()
+                  .includes(sourceQuery.trim().toLowerCase()),
+            )
             .map((list) => (
               <label
                 key={list.id}
@@ -250,7 +274,9 @@ export function SmartListsPanel({
                     setStatus("");
                   }}
                 />
-                {list.name}
+                <span className="xthree:min-w-0 xthree:flex-1 xthree:break-words">
+                  {list.name}
+                </span>
               </label>
             ))}
         </div>

@@ -3,13 +3,23 @@ import { NetworkPanel } from "./NetworkPanel";
 import { useEffect, useState } from "react";
 import { snapshot, clearDebug } from "./debug";
 
-type Filter = "all" | "error" | "mosaico" | "graphql" | "mutation" | "storage";
+type Filter =
+  | "all"
+  | "error"
+  | "mosaico"
+  | "graphql"
+  | "mutation"
+  | "relay"
+  | "lists"
+  | "storage";
 const filters: { id: Filter; label: string }[] = [
   { id: "all", label: "Tudo" },
   { id: "error", label: "Falhas" },
   { id: "mosaico", label: "Mosaico" },
   { id: "graphql", label: "GraphQL" },
   { id: "mutation", label: "Mutações" },
+  { id: "relay", label: "Relay" },
+  { id: "lists", label: "Listas" },
   { id: "storage", label: "Storage" },
 ];
 type Row = ReturnType<typeof snapshot>[number];
@@ -18,9 +28,13 @@ function matches(e: Row, filter: Filter) {
   if (filter === "all") return true;
   if (filter === "error") return failed(e);
   if (filter === "storage") return /indexeddb|storage/i.test(e.feature);
+  if (filter === "lists")
+    return /list|member/i.test(e.feature + " " + e.query + " " + e.detail);
+  if (filter === "relay")
+    return /relay|likes/i.test(e.feature + " " + e.query + " " + e.detail);
   if (filter === "mutation")
     return /mutation|retweet|favorite|memberadd|membershipremove|bookmark/i.test(
-      e.feature + " " + e.query,
+      e.feature + " " + e.query + " " + e.detail,
     );
   return e.feature.toLowerCase().includes(filter);
 }
@@ -47,13 +61,15 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
   const traces = new Map<string, Row[]>();
   const visibleTraceIds = new Set(
     visible
-      .filter((e) => e.feature === "mutation" || e.feature === "mosaico-trace")
+      .filter((e) =>
+        ["mutation", "mosaico-trace", "mosaico-mutation"].includes(e.feature),
+      )
       .map((e) => e.query),
   );
   for (const e of rows) {
     if (
       !visibleTraceIds.has(e.query) ||
-      (e.feature !== "mutation" && e.feature !== "mosaico-trace")
+      !["mutation", "mosaico-trace", "mosaico-mutation"].includes(e.feature)
     )
       continue;
     const group = traces.get(e.query) ?? [];
@@ -242,7 +258,9 @@ export function DebugPanel({ onInspect }: { onInspect: () => void }) {
             {visible
               .filter(
                 (e) =>
-                  e.feature !== "mutation" && e.feature !== "mosaico-trace",
+                  !["mutation", "mosaico-trace", "mosaico-mutation"].includes(
+                    e.feature,
+                  ),
               )
               .map((e, i) => (
                 <details
