@@ -316,18 +316,55 @@ function request(
 export function installRelayMedia() {
   const timer = window.setInterval(() => void drain(accountId()), 5000);
   let scanning = false;
+  let disposed = false;
+  let pending = false;
+  let scheduled: number | undefined;
   const scan = async () => {
-    if (scanning || document.hidden) return;
+    if (disposed || document.hidden) return;
+    if (scanning) {
+      pending = true;
+      return;
+    }
     scanning = true;
+    pending = false;
     try {
       await captureRelayTimeline();
     } catch (error) {
       debug("relay", "error", "timeline", String(error));
     } finally {
       scanning = false;
+      if (pending) schedule();
     }
   };
-  const captureTimer = window.setInterval(() => void scan(), 2000);
+  const schedule = () => {
+    if (disposed || scheduled !== undefined) return;
+    scheduled = window.setTimeout(() => {
+      scheduled = undefined;
+      void scan();
+    }, 400);
+  };
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => {
+      const target = record.target;
+      return target instanceof Element && (
+        Boolean(target.closest('article[data-testid="tweet"]')) ||
+        Array.from(record.addedNodes).some((node) => node instanceof Element && (
+          node.matches('article[data-testid="tweet"]') ||
+          Boolean(node.querySelector('article[data-testid="tweet"]'))
+        ))
+      );
+    })) schedule();
+  });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-testid"],
+  });
+  document.addEventListener("visibilitychange", schedule);
+  window.addEventListener("popstate", schedule);
+  const captureTimer = window.setInterval(schedule, 5000);
+  schedule();
   const online = () => void drain(accountId());
   window.addEventListener("online", online);
   const unsubscribe = subscribeRelayIntents((event) => {
@@ -353,6 +390,11 @@ export function installRelayMedia() {
     });
   });
   return () => {
+    disposed = true;
+    observer.disconnect();
+    window.clearTimeout(scheduled);
+    document.removeEventListener("visibilitychange", schedule);
+    window.removeEventListener("popstate", schedule);
     unsubscribe();
     window.clearInterval(timer);
     window.clearInterval(captureTimer);
