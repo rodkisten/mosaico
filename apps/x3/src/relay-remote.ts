@@ -32,6 +32,10 @@ export function validRelayDestination(value: string): boolean {
   return /^-?\d+(?::\d+)?$/.test(value.trim());
 }
 
+export function validRelayPreference(value: string): boolean {
+  return value.trim() === "" || validRelayDestination(value);
+}
+
 export function tweetIdentity(value: string): string | undefined {
   try {
     const url = new URL(value);
@@ -221,7 +225,7 @@ export function markRemoteMissing<T extends RemoteDelivery>(
 
 export function deliveryState(row: RemoteDelivery, origin: string) {
   if (row.sentAt) return "sent";
-  if (row.origin !== origin || !validRelayDestination(row.channel))
+  if (row.origin !== origin || !validRelayPreference(row.channel))
     return "blocked";
   if (row.remoteMissing || row.uncertain || row.remoteStatus === "uncertain")
     return "uncertain";
