@@ -1,4 +1,6 @@
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss/theme.css" layer(theme) prefix(xthree);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(xthree);
+@import "@ui-sdk/core/web.css" layer(components);
 @source "./";
 @source "../.x3-tw-source";
