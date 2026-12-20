@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Users } from "lucide-react";
+import { openXNative } from "./x-native-link";
 
 type List = {
   id: string;
@@ -72,8 +73,14 @@ export function ListUsers({
             <div className="min-w-0 flex-1">
               <a
                 href={"https://x.com/" + encodeURIComponent(u.profile.username)}
-                target="_blank"
-                rel="noreferrer"
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  openXNative(
+                    "twitter://user?screen_name=" + encodeURIComponent(u.profile.username),
+                    event.currentTarget.href,
+                  );
+                }}
                 className="font-medium"
               >
                 {u.profile.name || u.profile.username}
