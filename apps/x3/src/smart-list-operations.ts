@@ -109,6 +109,24 @@ export async function checkpointSmartListRemoteMember(
   }
 }
 
+export async function resumeRemoteOperation(owner: string, operationId: string) {
+  return mosaicoRequest<{ accepted: boolean; status: string }>(
+    owner,
+    "POST",
+    "/operations/" + operationId + "/resume",
+    { accountId: owner },
+  );
+}
+
+export async function cancelRemoteOperation(owner: string, operationId: string) {
+  return mosaicoRequest<{ accepted: boolean; status: string }>(
+    owner,
+    "POST",
+    "/operations/" + operationId + "/cancel",
+    { accountId: owner },
+  );
+}
+
 export async function finishSmartListRemoteOperation(
   owner: string,
   operation: SmartListRemoteOperation,
