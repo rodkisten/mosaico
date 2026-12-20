@@ -12,7 +12,9 @@ const TW_SOURCE_DIR = ".x3-tw-source";
 
 async function prepareTailwindSource() {
   await mkdir(TW_SOURCE_DIR, { recursive: true });
-  const entries = await readdir(UI_DIR, { withFileTypes: true }).catch(() => []);
+  const entries = await readdir(UI_DIR, { withFileTypes: true }).catch(
+    () => [],
+  );
   for (const entry of entries) {
     if (!entry.isFile() || !/\.(tsx?|jsx?)$/.test(entry.name)) continue;
     const srcPath = path.join(UI_DIR, entry.name);
