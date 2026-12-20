@@ -51,7 +51,10 @@ export async function executeSmartListStep(
       });
 
       try {
-        const { plan, source, snapshots } = await previewSmartList(rule, signal);
+        const { plan, source, snapshots } = await previewSmartList(
+          rule,
+          signal,
+        );
         signal.throwIfAborted();
         if (owner !== accountId()) throw Error("Conta alterada");
         if (changed || revisionChanged() || !plan.complete) {
@@ -75,7 +78,7 @@ export async function executeSmartListStep(
         } | null>(queueKey, null, owner);
         const sources = JSON.stringify([...rule.sourceIds].sort());
         const priorRemote =
-          previous?.sources === sources ? previous.remote ?? [] : [];
+          previous?.sources === sources ? (previous.remote ?? []) : [];
         const confirmed = new Set(
           source === "mosaico" && previous?.sources === sources
             ? previous.confirmed.filter((id) => plan.additions.includes(id))
