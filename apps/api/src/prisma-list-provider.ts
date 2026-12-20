@@ -1,14 +1,39 @@
+export type PrismaListAction = "read" | "add" | "remove";
+
+export interface MembershipScope {
+  accountId: string;
+  listId: string;
+  userId: string;
+}
+
 export interface PrismaListTransport {
   accountId(): Promise<string>;
-  ownerId(listId: string): Promise<string>;
-  hasMember(listId: string, userId: string): Promise<boolean>;
-  addMember(listId: string, userId: string): Promise<void>;
-  removeMember(listId: string, userId: string): Promise<void>;
+  ownerId(listId: string, accountId: string): Promise<string>;
+  hasMember(scope: MembershipScope): Promise<boolean>;
+  // The transport must bind the request to the expected account and owned
+  // list, and revalidate that binding at dispatch. The callback is a lease
+  // fence, not a substitute for transport-side identity validation.
+  addMember(
+    scope: MembershipScope,
+    authorizeDispatch: () => Promise<void>,
+  ): Promise<void>;
+  removeMember(
+    scope: MembershipScope,
+    authorizeDispatch: () => Promise<void>,
+  ): Promise<void>;
+}
+
+// Only use for mutations whose dispatch or result cannot be established.
+// Definitive rejections (including rate limits) must remain distinguishable.
+export class PrismaMutationUncertainError extends Error {
+  constructor() {
+    super("MUTATION_UNCERTAIN");
+  }
 }
 
 export interface MutationGuard {
   assertLease(): Promise<void>;
-  assertRateLimit(): Promise<void>;
+  assertRateLimit(action: PrismaListAction): Promise<void>;
 }
 
 export class PrismaListProvider {
@@ -26,34 +51,66 @@ export class PrismaListProvider {
     if (![listId, userId, this.expectedAccountId].every(validId)) {
       throw new Error("INVALID_ID");
     }
-    await this.assertOwnership(listId);
-    await this.guard.assertLease();
-    await this.guard.assertRateLimit();
-    if ((await this.transport.hasMember(listId, userId)) === desired) {
-      return;
+
+    const scope = { accountId: this.expectedAccountId, listId, userId };
+    if ((await this.readMembership(scope)) === desired) return;
+
+    try {
+      await this.dispatch(scope, desired);
+    } catch (error) {
+      if (!(error instanceof PrismaMutationUncertainError)) throw error;
+      // Never dispatch again here. Check first; a later lease can reconcile
+      // an unresolved outcome without treating it as a completed member.
+      if ((await this.readMembership(scope)) === desired) return;
+      throw error;
     }
-    await this.assertOwnership(listId);
-    await this.guard.assertRateLimit();
-    await this.guard.assertLease();
-    if (desired) {
-      await this.transport.addMember(listId, userId);
-    } else {
-      await this.transport.removeMember(listId, userId);
-    }
-    await this.guard.assertLease();
-    await this.guard.assertRateLimit();
-    if ((await this.transport.hasMember(listId, userId)) !== desired) {
+
+    if ((await this.readMembership(scope)) !== desired) {
       throw new Error("MEMBERSHIP_NOT_CONFIRMED");
     }
   }
 
-  private async assertOwnership(listId: string): Promise<void> {
-    const account = await this.transport.accountId();
-    if (account !== this.expectedAccountId) {
-      throw new Error("ACCOUNT_MISMATCH");
+  private async dispatch(scope: MembershipScope, desired: boolean) {
+    const authorizeDispatch = async () => {
+      await this.guard.assertRateLimit(desired ? "add" : "remove");
+      await this.assertOwnership(scope.listId);
+      await this.guard.assertLease();
+    };
+    await authorizeDispatch();
+    if (desired) {
+      await this.transport.addMember(scope, authorizeDispatch);
+    } else {
+      await this.transport.removeMember(scope, authorizeDispatch);
     }
-    if ((await this.transport.ownerId(listId)) !== account) {
+  }
+
+  private async readMembership(scope: MembershipScope): Promise<boolean> {
+    await this.guard.assertLease();
+    await this.assertOwnership(scope.listId);
+    await this.guard.assertRateLimit("read");
+    await this.guard.assertLease();
+    const present = await this.transport.hasMember(scope);
+    await this.assertOwnership(scope.listId);
+    await this.guard.assertLease();
+    return present;
+  }
+
+  async assertOwnership(listId: string): Promise<void> {
+    if (![listId, this.expectedAccountId].every(validId)) {
+      throw new Error("INVALID_ID");
+    }
+    await this.guard.assertRateLimit("read");
+    await this.assertAccount();
+    const owner = await this.transport.ownerId(listId, this.expectedAccountId);
+    await this.assertAccount();
+    if (owner !== this.expectedAccountId) {
       throw new Error("LIST_NOT_OWNED");
+    }
+  }
+
+  private async assertAccount(): Promise<void> {
+    if ((await this.transport.accountId()) !== this.expectedAccountId) {
+      throw new Error("ACCOUNT_MISMATCH");
     }
   }
 }
