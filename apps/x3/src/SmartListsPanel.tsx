@@ -196,19 +196,19 @@ export function SmartListsPanel({
   }
 
   return (
-    <details className="rounded-xl border border-current/15 p-3">
-      <summary className="cursor-pointer font-semibold">
+    <details className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3">
+      <summary className="xthree:cursor-pointer xthree:font-semibold">
         Smart Lists
       </summary>
       <fieldset
         disabled={busy}
-        className="mt-3 grid gap-3"
+        className="xthree:mt-3 xthree:grid xthree:gap-3"
       >
         <label>
           Lista master
           <select
             aria-label="Lista master"
-            className="w-full rounded-lg border border-current/20 bg-transparent px-3 py-2"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
             value={target}
             onChange={(event) => {
               const id = event.target.value;
@@ -225,13 +225,13 @@ export function SmartListsPanel({
             ))}
           </select>
         </label>
-        <div className="grid gap-1">
+        <div className="xthree:grid xthree:gap-1">
           <strong>Origens · {sources.length} selecionadas</strong>
           <small>Somente listas próprias podem ser origens.</small>
           <Input
             aria-label="Buscar listas de origem"
             placeholder="Buscar origem…"
-            className="w-full rounded-lg border border-current/20 bg-transparent px-3 py-2"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
             value={sourceQuery}
             onChange={(event) => setSourceQuery(event.target.value)}
           />
@@ -258,7 +258,7 @@ export function SmartListsPanel({
             Limpar origens
           </Button>
         )}
-        <div className="max-h-56 overflow-y-auto rounded-lg border border-current/15 p-2">
+        <div className="xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2">
           {lists
             .filter(
               (list) =>
@@ -268,7 +268,7 @@ export function SmartListsPanel({
                   .includes(sourceQuery.trim().toLowerCase()),
             )
             .map((list) => (
-              <label key={list.id} className="flex items-center gap-2 py-2">
+              <label key={list.id} className="xthree:!flex xthree:!flex-row xthree:items-center xthree:gap-3 xthree:min-h-11">
                 <Checkbox
                   aria-label={list.name}
                   disabled={busy}
@@ -282,7 +282,7 @@ export function SmartListsPanel({
                     setStatus("");
                   }}
                 />
-                <span className="min-w-0 flex-1 break-words">
+                <span className="xthree:min-w-0 xthree:flex-1 xthree:break-words">
                   {list.name}
                 </span>
               </label>
@@ -298,7 +298,7 @@ export function SmartListsPanel({
         >
           {busy ? "Consultando…" : "Simular sincronização"}
         </Button>
-        <label className="grid gap-1">
+        <label className="xthree:grid xthree:gap-1">
           Intervalo (minutos)
           <Input
             type="number"
@@ -307,10 +307,10 @@ export function SmartListsPanel({
             step={1}
             value={interval}
             onChange={(event) => setIntervalMinutes(Number(event.target.value))}
-            className="w-full rounded-lg border border-current/20 bg-transparent px-3 py-2"
+            className="xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
           />
         </label>
-        <label className="flex items-center gap-2 py-2">
+        <label className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2">
           <Checkbox
             aria-label="Autorizar remoção de membros ausentes de todas as origens"
             disabled={busy}
@@ -334,7 +334,7 @@ export function SmartListsPanel({
           {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
         </Button>
       </fieldset>
-      <div className="mt-3 grid gap-2">
+      <div className="xthree:mt-3 xthree:grid xthree:gap-2">
         {rules.map((rule) => (
           <Card key={rule.id} className="xthree:p-3">
             <strong>
@@ -350,7 +350,7 @@ export function SmartListsPanel({
                   : "Pausada"}
             </p>
             {owner && readSmartListConflict(owner, rule.id) && (
-              <div className="my-2 grid gap-2">
+              <div className="xthree:my-2 xthree:grid xthree:gap-2">
                 <p role="status">
                   A configuração remota precisa ser revisada. Nenhuma
                   sincronização será executada.
@@ -365,7 +365,7 @@ export function SmartListsPanel({
                 </Button>
               </div>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
               <Button
                 type="button"
                 onClick={() => {
@@ -403,12 +403,12 @@ export function SmartListsPanel({
           </Card>
         ))}
       </div>
-      <details className="mt-3 rounded-xl border border-current/15 p-3">
+      <details className="xthree:mt-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
         <summary>Histórico de sincronização ({history.length})</summary>
         {history.slice(0, 20).map((run, index) => (
           <div
             key={run.ruleId + ":" + run.at + ":" + index}
-            className="border-b border-current/10 py-2"
+            className="xthree:border-b xthree:border-current/10 xthree:py-2"
           >
             <p>
               {new Date(run.at).toLocaleString()} · {run.status}
