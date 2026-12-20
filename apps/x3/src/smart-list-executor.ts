@@ -2,6 +2,13 @@ import { readXCooldown } from "./x-rate-limit";
 import { accountId, read, save } from "./list-cache";
 import { addMember, hasOwnedListMember, removeMember } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
+import {
+  checkpointSmartListRemoteMember,
+  createSmartListRemoteOperation,
+  finishSmartListRemoteOperation,
+  renewSmartListRemoteOperation,
+} from "./smart-list-operations";
+import type { SmartListRemoteOperation } from "./smart-list-operations";
 import { listRevision, subscribeSocialActions } from "./social-events";
 import type { SmartListRule } from "./smart-list-plan";
 
@@ -44,7 +51,7 @@ export async function executeSmartListStep(
       });
 
       try {
-        const { plan, source } = await previewSmartList(rule, signal);
+        const { plan, source, snapshots } = await previewSmartList(rule, signal);
         signal.throwIfAborted();
         if (owner !== accountId()) throw Error("Conta alterada");
         if (changed || revisionChanged() || !plan.complete) {
@@ -64,24 +71,81 @@ export async function executeSmartListStep(
           pending: string[];
           confirmed: string[];
           inFlight?: string;
+          remote?: SmartListRemoteOperation[];
         } | null>(queueKey, null, owner);
         const sources = JSON.stringify([...rule.sourceIds].sort());
+        const priorRemote =
+          previous?.sources === sources ? previous.remote ?? [] : [];
         const confirmed = new Set(
           source === "mosaico" && previous?.sources === sources
             ? previous.confirmed.filter((id) => plan.additions.includes(id))
             : [],
         );
+        for (const operation of priorRemote) {
+          for (const userId of operation.userIds) {
+            if (!plan.additions.includes(userId)) confirmed.add(userId);
+          }
+        }
         let pending = plan.additions.filter((id) => !confirmed.has(id));
         let inFlight =
           previous?.sources === sources ? previous.inFlight : undefined;
+        let remote =
+          source === "mosaico" && previous?.sources === sources
+            ? await Promise.all(
+                priorRemote.map((operation) =>
+                  renewSmartListRemoteOperation(owner, operation),
+                ),
+              )
+            : [];
         const persist = () =>
           save(
             queueKey,
-            { sources, pending, confirmed: [...confirmed], inFlight },
+            {
+              sources,
+              pending,
+              confirmed: [...confirmed],
+              inFlight,
+              remote,
+            },
             owner,
           );
         guard();
         await persist();
+        if (source === "mosaico" && pending.length) {
+          const bySource = new Map<string, string[]>();
+          for (const userId of pending) {
+            const sourceListId = snapshots
+              ?.filter((snapshot) => snapshot.listId !== rule.targetId)
+              .find((snapshot) => snapshot.userIds.includes(userId))?.listId;
+            if (!sourceListId) continue;
+            const group = bySource.get(sourceListId) ?? [];
+            group.push(userId);
+            bySource.set(sourceListId, group);
+          }
+          for (const [sourceListId, userIds] of bySource) {
+            if (
+              remote.some(
+                (operation) =>
+                  operation.sourceListId === sourceListId &&
+                  userIds.every((userId) => operation.userIds.includes(userId)),
+              )
+            )
+              continue;
+            try {
+              remote.push(
+                await createSmartListRemoteOperation(
+                  owner,
+                  sourceListId,
+                  rule.targetId,
+                  userIds.slice(0, 80),
+                ),
+              );
+              await persist();
+            } catch {
+              // Local IndexedDB remains the fallback queue when Mosaico is offline.
+            }
+          }
+        }
         if (pending.length && readXCooldown(owner) > Date.now()) {
           throw Error(
             "X temporariamente limitado. Aguarde " +
@@ -113,9 +177,23 @@ export async function executeSmartListStep(
           added.push(addition);
           confirmed.add(addition);
           pending = pending.filter((id) => id !== addition);
+          for (const operation of remote) {
+            if (operation.userIds.includes(addition)) {
+              await checkpointSmartListRemoteMember(owner, operation, addition);
+            }
+          }
           await persist();
           onConfirmed("add");
         }
+        for (const operation of [...remote]) {
+          if (
+            operation.userIds.every((userId) => confirmed.has(userId)) &&
+            (await finishSmartListRemoteOperation(owner, operation, true))
+          ) {
+            remote = remote.filter((item) => item.id !== operation.id);
+          }
+        }
+        await persist();
         if (added.length) {
           return {
             status: "added" as const,
