@@ -1,3 +1,4 @@
+import { accountId } from "./list-cache";
 import { storageKey } from "./channel";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
@@ -21,11 +22,14 @@ function normalize(value: unknown): ShellRoute {
       typeof r.listId === "string" && /^\d+$/.test(r.listId) ? r.listId : "",
   };
 }
-function restore() {
+function routeKey(owner: string) {
+  return storageKey("x3:shell-route:" + owner);
+}
+function restore(owner: string) {
   try {
     return normalize(
       JSON.parse(
-        sessionStorage.getItem(storageKey("x3:shell-route")) ?? "null",
+        (owner ? localStorage.getItem(routeKey(owner)) : null) ?? "null",
       ),
     );
   } catch {
@@ -34,7 +38,8 @@ function restore() {
 }
 const path = (r: ShellRoute) =>
   "/" + r.tab + (r.listId ? "?listId=" + r.listId : "");
-let current = restore();
+let owner = accountId() || "";
+let current = restore(owner);
 export const shellHistory = createMemoryHistory({
   initialEntries: [path(current)],
 });
@@ -46,14 +51,18 @@ shellHistory.subscribe(() => {
     listId: new URLSearchParams(loc.search).get("listId"),
   });
   try {
-    sessionStorage.setItem(
-      storageKey("x3:shell-route"),
-      JSON.stringify(current),
-    );
+    if (owner) localStorage.setItem(routeKey(owner), JSON.stringify(current));
   } catch {}
   for (const listener of listeners) listener();
 });
+export function restoreShellAccount() {
+  const nextOwner = accountId() || "";
+  if (nextOwner === owner) return;
+  owner = nextOwner;
+  shellHistory.replace(path(restore(owner)));
+}
 export function navigateShell(patch: Partial<ShellRoute>) {
+  restoreShellAccount();
   const next = normalize({ ...current, ...patch });
   if (path(next) !== path(current)) shellHistory.push(path(next));
 }
