@@ -27,9 +27,91 @@ jobs:
           package-manager-version: "12.0.0"
           install: "true"
           script: |
-            set -euo pipefail
-            pnpm build
-            pnpm lint
-            pnpm format:check
-            pnpm typecheck
-            pnpm test
+            set -uo pipefail
+            export FORCE_COLOR=1
+
+            # Paleta ANSI
+            RST='\033[0m'
+            BOLD='\033[1m'
+            DIM='\033[2m'
+            RED='\033[1;31m'
+            GRN='\033[1;32m'
+            YEL='\033[1;33m'
+            BLU='\033[1;34m'
+            MAG='\033[1;35m'
+            CYN='\033[1;36m'
+            BG_RED='\033[41;97;1m'
+            BG_GRN='\033[42;30;1m'
+            BG_MAG='\033[45;97;1m'
+
+            FAILED=0
+            SUMMARY_ROWS=""
+            LOG_DIR=$(mktemp -d)
+            trap 'rm -rf "$LOG_DIR"' EXIT
+
+            printf "\n${BG_MAG}                                                                ${RST}\n"
+            printf "${BG_MAG}   🧩  MOSAICO · VALIDATE WORKSPACE                             ${RST}\n"
+            printf "${BG_MAG}                                                                ${RST}\n\n"
+
+            run_step() {
+              local id="$1"
+              local label="$2"
+              local cmd="$3"
+              local log_file="$LOG_DIR/${id}.log"
+              local start_ts end_ts dur rc
+
+              printf "${MAG}╔══════════════════════════════════════════════════════════════╗${RST}\n"
+              printf "${MAG}║${RST} ${CYN}${BOLD}▶ INICIANDO:${RST} %-49s${MAG}║${RST}\n" "$label ($cmd)"
+              printf "${MAG}╚══════════════════════════════════════════════════════════════╝${RST}\n"
+
+              start_ts=$(date +%s)
+              # Executa preservando stdout+stderr completos no log e exibindo ao vivo
+              eval "$cmd" 2>&1 | tee "$log_file"
+              rc=${PIPESTATUS[0]}
+              end_ts=$(date +%s)
+              dur=$((end_ts - start_ts))
+
+              if [ "$rc" -eq 0 ]; then
+                printf "\n${BG_GRN}  ✔ PASSOU  ${RST} ${GRN}%s${RST} ${DIM}(%ss)${RST}\n\n" "$label" "$dur"
+                SUMMARY_ROWS="${SUMMARY_ROWS}| ${label} | \`${cmd}\` | ✅ PASSOU | ${dur}s |\n"
+              else
+                FAILED=1
+                printf "\n${BG_RED}  ✖ FALHOU (exit %s)  ${RST} ${RED}%s${RST} ${DIM}(%ss)${RST}\n" "$rc" "$label" "$dur"
+                printf "${RED}┌────────────────── ERRO COMPLETO: %s ──────────────────${RST}\n" "$label"
+                cat "$log_file"
+                printf "${RED}└──────────────────────────────────────────────────────────────${RST}\n\n"
+                echo "::error title=Mosaico · $label falhou::Comando '$cmd' saiu com codigo $rc (${dur}s). Veja o bloco de erro completo nos logs."
+                SUMMARY_ROWS="${SUMMARY_ROWS}| ${label} | \`${cmd}\` | ❌ FALHOU (exit ${rc}) \vert{}${dur}s |\n"
+              fi
+            }
+
+            run_step "build"     "Build"        "pnpm build"
+            run_step "lint"      "Lint"         "pnpm lint"
+            run_step "format"    "Format Check" "pnpm format:check"
+            run_step "typecheck" "Typecheck"    "pnpm typecheck"
+            run_step "test"      "Test"         "pnpm test"
+
+            # Placar final no terminal
+            printf "${YEL}╔══════════════════════════════════════════════════════════════╗${RST}\n"
+            printf "${YEL}║${RST}${BOLD}📊 PLACAR FINAL · MOSAICO VALIDATE${RST}                           ${YEL}║${RST}\n"
+            printf "${YEL}╚══════════════════════════════════════════════════════════════╝${RST}\n"
+            printf "%b\n" "$SUMMARY_ROWS"
+
+            # Resumo visual rico na aba Summary do GitHub Actions
+            {
+              echo "## 🧩 Mosaico · Validate Summary"
+              echo ""
+              echo "| Etapa | Comando | Status | Duração |"
+              echo "| :--- | :--- | :---: | :---: |"
+              printf "%b" "$SUMMARY_ROWS"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            if [ "$FAILED" -ne 0 ]; then
+              printf "\n${BG_RED}${RST}\n"
+              printf "${BG_RED}   ✖  VALIDAÇÃO FALHOU — confira os blocos vermelhos acima      ${RST}\n"
+              printf "${BG_RED}${RST}\n\n"
+              exit 1
+            else
+              printf "\n${BG_GRN}${RST}\n"
+              printf "${BG_GRN}   ✔  TUDO VERDE! TODAS AS 5 ETAPAS PASSARAM                    ${RST}\n"
+              printf "${BG_GRN}
