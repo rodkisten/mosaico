@@ -870,72 +870,79 @@ export function RelayPanel() {
           {connection === "Conectado" ? "●" : "○"} {connection}
         </p>
       </div>
-      <FeatureToggle
-        title="Ativar Relay"
-        description="Enviar mídias pela intenção, mesmo sem confirmação do X"
-        checked={config.enabled}
-        onChange={(value) => change("enabled", value)}
-      />
-      <Card className="xthree:p-3">
-        <h3>Conexão</h3>
-        <Input
-          aria-label="URL do Relay"
-          type="url"
-          className={field}
-          value={config.url}
-          onChange={(e) => change("url", e.target.value)}
-          placeholder={defaults.url}
-        />
-        <Input
-          aria-label="Token Relay"
-          type="password"
-          autoComplete="off"
-          className={field}
-          value={config.token}
-          onChange={(e) => change("token", e.target.value)}
-          placeholder="Credencial privada"
-        />
-        <Button
-          className={button}
-          disabled={!ready || busy || !config.token.trim()}
-          onClick={() => void run(false)}
-        >
-          {busy ? "Aguarde…" : "Verificar conexão"}
-        </Button>
-        <small>Canal de destino</small>
-        <RelayChannelCombobox
-          channels={channels}
-          value={config.channel}
-          onChange={(value) => change("channel", value)}
-        />
-      </Card>
-      <h3>Gatilhos de envio</h3>
-      <FeatureToggle
-        title="Curtir"
-        description="Ao tentar curtir"
-        checked={config.like}
-        onChange={(value) => change("like", value)}
-      />
-      <FeatureToggle
-        title="Repostar"
-        description="Ao tentar repostar"
-        checked={config.retweet}
-        onChange={(value) => change("retweet", value)}
-      />
-      <FeatureToggle
-        title="Salvar"
-        description="Ao tentar salvar"
-        checked={config.bookmark}
-        onChange={(value) => change("bookmark", value)}
-      />
-      <Button
-        className={button + " x3-button-primary"}
-        disabled={!ready || busy}
-        onClick={() => void run(true)}
-      >
-        Salvar configurações
-      </Button>
-      {message && <Alert role="status">{message}</Alert>}
+      <details className="xthree:rounded-xl xthree:border xthree:border-white/10 xthree:p-3">
+        <summary className="xthree:cursor-pointer xthree:font-medium">
+          Configurações · {config.enabled ? "Ativo" : "Desativado"}
+        </summary>
+        <div className="xthree:mt-3 xthree:flex xthree:flex-col xthree:gap-3">
+          <FeatureToggle
+            title="Ativar Relay"
+            description="Enviar mídias pela intenção, mesmo sem confirmação do X"
+            checked={config.enabled}
+            onChange={(value) => change("enabled", value)}
+          />
+          <Card className="xthree:p-3">
+            <h3>Conexão</h3>
+            <Input
+              aria-label="URL do Relay"
+              type="url"
+              className={field}
+              value={config.url}
+              onChange={(e) => change("url", e.target.value)}
+              placeholder={defaults.url}
+            />
+            <Input
+              aria-label="Token Relay"
+              type="password"
+              autoComplete="off"
+              className={field}
+              value={config.token}
+              onChange={(e) => change("token", e.target.value)}
+              placeholder="Credencial privada"
+            />
+            <Button
+              className={button}
+              disabled={!ready || busy || !config.token.trim()}
+              onClick={() => void run(false)}
+            >
+              {busy ? "Aguarde…" : "Verificar conexão"}
+            </Button>
+            <small>Canal de destino</small>
+            <RelayChannelCombobox
+              channels={channels}
+              value={config.channel}
+              onChange={(value) => change("channel", value)}
+            />
+          </Card>
+          <h3>Gatilhos de envio</h3>
+          <FeatureToggle
+            title="Curtir"
+            description="Ao tentar curtir"
+            checked={config.like}
+            onChange={(value) => change("like", value)}
+          />
+          <FeatureToggle
+            title="Repostar"
+            description="Ao tentar repostar"
+            checked={config.retweet}
+            onChange={(value) => change("retweet", value)}
+          />
+          <FeatureToggle
+            title="Salvar"
+            description="Ao tentar salvar"
+            checked={config.bookmark}
+            onChange={(value) => change("bookmark", value)}
+          />
+          <Button
+            className={button + " x3-button-primary"}
+            disabled={!ready || busy}
+            onClick={() => void run(true)}
+          >
+            Salvar configurações
+          </Button>
+          {message && <Alert role="status">{message}</Alert>}
+        </div>
+      </details>
 
       {!validRelayPreference(config.channel) && (
         <small role="status">
@@ -1055,14 +1062,16 @@ export function RelayPanel() {
             </Card>
           );
         })}
-      <Card className="xthree:p-3">
-        <strong>Atividade desta sessão</strong>
+      <details className="xthree:rounded-xl xthree:border xthree:border-white/10 xthree:p-3">
+        <summary className="xthree:cursor-pointer xthree:font-medium">
+          Atividade desta sessão
+        </summary>
         <p>Última ação capturada: {capture}</p>
         {!ready && (
           <p>Conta X não identificada ou configurações ainda não carregadas.</p>
         )}
         <p role="status">{delivery || "Nenhum envio nesta sessão"}</p>
-      </Card>
+      </details>
     </section>
   );
 }
