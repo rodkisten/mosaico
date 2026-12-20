@@ -1,3 +1,4 @@
+import { readXCooldown } from "./x-rate-limit";
 import { accountId, read, save } from "./list-cache";
 import { addMember, removeMember } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
@@ -74,6 +75,9 @@ export async function executeSmartListStep(
           save(queueKey, { sources, pending, confirmed: [...confirmed] }, owner);
         guard();
         await persist();
+        if (pending.length && readXCooldown(owner) > Date.now()) {
+          throw Error("X temporariamente limitado. Aguarde " + Math.ceil((readXCooldown(owner) - Date.now()) / 1000) + " segundos");
+        }
         const added: string[] = [];
         for (const addition of pending.slice(0, 10)) {
           signal.throwIfAborted();
