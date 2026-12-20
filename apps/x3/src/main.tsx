@@ -14,7 +14,12 @@ const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
-import { navigateShell, useShellRoute, type ShellTab } from "./shell-router";
+import {
+  navigateShell,
+  restoreShellAccount,
+  useShellRoute,
+  type ShellTab,
+} from "./shell-router";
 import debugCss from "./debug.css";
 import uiCss from "./ui.css";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -118,6 +123,11 @@ function App({ initial }: { initial: Settings }) {
   const [timeline, setTimeline] = bind("timeline");
   const [copyEnabled, setCopyEnabled] = bind("copy");
   const { tab } = useShellRoute();
+  useEffect(() => {
+    restoreShellAccount();
+    const timer = window.setInterval(restoreShellAccount, 2000);
+    return () => clearInterval(timer);
+  }, []);
   const setTab = (value: ShellTab) => navigateShell({ tab: value });
   const [quick, setQuick] = bind("quick-add");
   const [recent, setRecent] = bind("recent-add");
@@ -209,6 +219,7 @@ function App({ initial }: { initial: Settings }) {
         data-testid="x3-launch"
         onClick={() => {
           setHandle("");
+          restoreShellAccount();
           if ((tab === "lists" && !manager) || (tab === "search" && !search)) {
             setTab("settings");
           }
