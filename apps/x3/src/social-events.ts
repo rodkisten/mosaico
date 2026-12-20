@@ -84,3 +84,42 @@ export function emitSocialAction(action: SocialAction) {
   window.dispatchEvent(new CustomEvent(SOCIAL_EVENT, { detail }));
   window.dispatchEvent(new CustomEvent("x3:" + action.action, { detail }));
 }
+
+type RelayIntent = {
+  action: "like" | "retweet" | "bookmark";
+  tweetId: string;
+  account: string;
+  url: string;
+};
+
+const intentListeners = new Set<(event: RelayIntent) => void>();
+
+export function subscribeRelayIntents(listener: (event: RelayIntent) => void) {
+  intentListeners.add(listener);
+  return () => {
+    intentListeners.delete(listener);
+  };
+}
+
+export function emitRelayIntent(action: SocialAction) {
+  if (
+    !("tweetId" in action) ||
+    (action.action !== "like" &&
+      action.action !== "retweet" &&
+      action.action !== "bookmark")
+  )
+    return;
+  const account = accountId();
+  if (!/^\d+$/.test(account) || !/^\d+$/.test(action.tweetId)) return;
+  const event: RelayIntent = {
+    action: action.action,
+    tweetId: action.tweetId,
+    account,
+    url: "https://x.com/i/web/status/" + action.tweetId,
+  };
+  for (const listener of intentListeners) {
+    try {
+      listener(event);
+    } catch {}
+  }
+}
