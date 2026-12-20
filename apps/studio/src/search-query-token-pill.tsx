@@ -1,5 +1,4 @@
 import {
-  ChevronDown,
   Star,
   Hash,
   AtSign,
