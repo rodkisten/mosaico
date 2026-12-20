@@ -31,21 +31,99 @@ type Edit = {
   source: string;
 };
 
-function renderTokenIcons({ token, lists }: { token: Token; lists: List[] }) {
+// ============================================================================
+// 🚨 AGENT: EXTRAIR `parseTokenMeta` E `removeTokenRange` PARA `./search-token-meta.ts` 🚨
+// Motivo: Evita recalcular regexes (`list:`, `#hashtag`, `@mention`, `accountTerm`)
+// e `hashtagList` várias vezes entre ícone, navegação, label e pill.
+// ============================================================================
+function parseTokenMeta(token: Token, lists: List[]) {
   const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
   const list = listMatch
     ? lists.find((item) => item.id === listMatch[2])
     : undefined;
   const hashtag = /^-?#[\p{L}\p{N}_]+$/u.test(token.value);
+  const matchedHashtagList = hashtag
+    ? hashtagList(token.value, lists)
+    : undefined;
   const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
   const account = accountTerm(token.value);
+  const negative = token.value.startsWith("-");
+  const operator = /^(OR|AND|NOT|\(|\))$/i.test(token.value);
+
+  return {
+    listMatch,
+    list,
+    hashtag,
+    matchedHashtagList,
+    mention,
+    account,
+    negative,
+    operator,
+  };
+}
+
+function replaceTokenRange(value: string, token: Token, replacement: string) {
+  return value.slice(0, token.start) + replacement + value.slice(token.end);
+}
+
+function removeTokenRange(value: string, token: Token) {
+  return (value.slice(0, token.start) + value.slice(token.end))
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function buildTokenDeepLink(
+  token: Token,
+  meta: ReturnType<typeof parseTokenMeta>,
+) {
+  if (meta.hashtag) {
+    return (
+      "twitter://search?" +
+      new URLSearchParams({
+        query: token.value.replace(/^-/, ""),
+        f: "live",
+      })
+    );
+  }
+
+  if (meta.mention || meta.account) {
+    const screenName = token.value.replace(/^-?(?:@|from:|to:)/, "");
+    return (
+      "twitter://user?" +
+      new URLSearchParams({
+        screen_name: screenName,
+      })
+    );
+  }
+
+  if (meta.listMatch) {
+    return (
+      "twitter://search?" +
+      new URLSearchParams({
+        query: "list:" + meta.listMatch[2],
+        f: "live",
+      })
+    );
+  }
+
+  return null;
+}
+
+function renderTokenIcons({
+  meta,
+}: {
+  meta: ReturnType<typeof parseTokenMeta>;
+}) {
+  const { listMatch, list, hashtag, matchedHashtagList, mention, account } =
+    meta;
   const author = account?.role === "from:";
+
   return (
     <>
       {listMatch && <ListAvatar list={list} />}
       {hashtag &&
-        (hashtagList(token.value, lists) ? (
-          <ListAvatar list={hashtagList(token.value, lists)} />
+        (matchedHashtagList ? (
+          <ListAvatar list={matchedHashtagList} />
         ) : (
           <Hash className="size-4 shrink-0 text-muted-foreground" />
         ))}
@@ -62,19 +140,20 @@ function renderTokenIcons({ token, lists }: { token: Token; lists: List[] }) {
 
 function renderTokenNavigation({
   token,
+  meta,
   lists,
   value,
   change,
 }: {
   token: Token;
+  meta: ReturnType<typeof parseTokenMeta>;
   lists: List[];
   value: string;
   change: (value: string) => void;
 }) {
-  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
-  const hashtag = /^-?#[\p{L}\p{N}_]+$/u.test(token.value);
-  const mention = /^-?@[a-z0-9_]{1,15}$/i.test(token.value);
-  const account = accountTerm(token.value);
+  const { listMatch, hashtag, mention, account } = meta;
+  const deepLink = buildTokenDeepLink(token, meta);
+
   return (
     <>
       {account && (
@@ -93,11 +172,11 @@ function renderTokenNavigation({
               key={role}
               onClick={() =>
                 change(
-                  value.slice(0, token.start) +
-                    account.negative +
-                    role +
-                    account.handle +
-                    value.slice(token.end),
+                  replaceTokenRange(
+                    value,
+                    token,
+                    account.negative + role + account.handle,
+                  ),
                 )
               }
             >
@@ -106,6 +185,11 @@ function renderTokenNavigation({
             </DropdownMenuItem>
           ))}
         </>
+      )}
+      {deepLink && (
+        <DropdownMenuItem onClick={() => location.assign(deepLink)}>
+          Abrir no app do X ↗
+        </DropdownMenuItem>
       )}
       {(hashtag || mention || account) && (
         <DropdownMenuItem
@@ -121,7 +205,7 @@ function renderTokenNavigation({
             )
           }
         >
-          {hashtag ? "Explorar hashtag" : "Abrir perfil"}
+          {hashtag ? "Explorar hashtag no navegador" : "Abrir perfil no navegador"}
         </DropdownMenuItem>
       )}
       {listMatch && lists.length > 0 && (
@@ -134,11 +218,11 @@ function renderTokenNavigation({
                 disabled={candidate.id === listMatch[2]}
                 onClick={() =>
                   change(
-                    value.slice(0, token.start) +
-                      listMatch[1] +
-                      "list:" +
-                      candidate.id +
-                      value.slice(token.end),
+                    replaceTokenRange(
+                      value,
+                      token,
+                      listMatch[1] + "list:" + candidate.id,
+                    ),
                   )
                 }
               >
@@ -153,16 +237,11 @@ function renderTokenNavigation({
   );
 }
 
-function tokenLabel(token: Token, lists: List[]) {
-  const listMatch = /^(-?)list:(\d+)$/.exec(token.value);
-  const list = listMatch
-    ? lists.find((item) => item.id === listMatch[2])
-    : undefined;
-  const account = accountTerm(token.value);
-  const negative = token.value.startsWith("-");
+function tokenLabel(token: Token, meta: ReturnType<typeof parseTokenMeta>) {
+  const { listMatch, list, account, negative } = meta;
+
   return (
     <>
-      {" "}
       {listMatch && negative ? "− " : ""}
       {list?.name ??
         (listMatch
@@ -189,9 +268,9 @@ export function QueryTokenPill({
 }) {
   const favorites = useFavoriteTerms();
   const favorite = favorites.includes(token.value);
-  const account = accountTerm(token.value);
-  const negative = token.value.startsWith("-");
-  const operator = /^(OR|AND|NOT|\(|\))$/.test(token.value);
+  const meta = parseTokenMeta(token, lists);
+  const { account, negative, operator } = meta;
+
   if (/^(AND|OR)$/i.test(token.value)) {
     const next = token.value.toUpperCase() === "OR" ? "AND" : "OR";
     return (
@@ -199,14 +278,13 @@ export function QueryTokenPill({
         type="button"
         title={"Alternar para " + next}
         className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
-        onClick={() =>
-          change(value.slice(0, token.start) + next + value.slice(token.end))
-        }
+        onClick={() => change(replaceTokenRange(value, token, next))}
       >
         {token.value.toUpperCase()}
       </button>
     );
   }
+
   return (
     <span
       className={
@@ -218,17 +296,17 @@ export function QueryTokenPill({
             : "border border-border bg-secondary text-secondary-foreground")
       }
     >
-      {renderTokenIcons({ token, lists })}
+      {renderTokenIcons({ meta })}
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex min-w-0 items-center gap-1"
           title={account ? account.label + " @" + account.handle : token.value}
         >
-          <span className="truncate">{tokenLabel(token, lists)}</span>
+          <span className="truncate">{tokenLabel(token, meta)}</span>
           <ChevronDown className="size-3 shrink-0 opacity-50" />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
-          {renderTokenNavigation({ token, lists, value, change })}
+          {renderTokenNavigation({ token, meta, lists, value, change })}
           {!operator && (
             <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}>
               <Star className={favorite ? "fill-current" : ""} />
@@ -250,9 +328,11 @@ export function QueryTokenPill({
             <DropdownMenuItem
               onClick={() =>
                 change(
-                  value.slice(0, token.start) +
-                    (negative ? token.value.slice(1) : "-" + token.value) +
-                    value.slice(token.end),
+                  replaceTokenRange(
+                    value,
+                    token,
+                    negative ? token.value.slice(1) : "-" + token.value,
+                  ),
                 )
               }
             >
@@ -268,9 +348,7 @@ export function QueryTokenPill({
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
-            onClick={() =>
-              change(value.slice(0, token.start) + value.slice(token.end))
-            }
+            onClick={() => change(removeTokenRange(value, token))}
           >
             Remover
           </DropdownMenuItem>
@@ -283,7 +361,7 @@ export function QueryTokenPill({
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
-          change((value.slice(0, token.start) + value.slice(token.end)).trim());
+          change(removeTokenRange(value, token));
         }}
       >
         ×
