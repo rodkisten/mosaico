@@ -175,6 +175,134 @@ try {
       await launch.click();
       await page.keyboard.press("Escape");
       assert.equal(await page.getByTestId("x3-dialog").isVisible(), false);
+      // Seed only synthetic local data. The browser stays offline.
+      const dbName = identity.stable ? "x3-lists" : "x3-lists--" + identity.id;
+      await page.evaluate(async (name) => {
+        const db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open(name, 1);
+          request.onupgradeneeded = () =>
+            request.result.createObjectStore("cache");
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        try {
+          const mine = [
+            {
+              id: "101",
+              name: "Fixture own A",
+              ownerId: "1001",
+              ownership: "owned",
+              memberCount: 42,
+            },
+            {
+              id: "102",
+              name: "Fixture own B",
+              ownerId: "1001",
+              ownership: "owned",
+              memberCount: 3,
+            },
+          ];
+          const external = {
+            id: "103",
+            name: "Fixture external",
+            ownerId: "2002",
+            ownership: "external",
+            followed: true,
+          };
+          const second = {
+            id: "201",
+            name: "Fixture second account",
+            ownerId: "2002",
+            ownership: "owned",
+          };
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("cache", "readwrite");
+            const cache = tx.objectStore("cache");
+            cache.put([...mine, external], "1001:lists");
+            cache.put(mine, "1001:confirmed-owned-lists");
+            cache.put([second], "2002:lists");
+            cache.put([second], "2002:confirmed-owned-lists");
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+        } finally {
+          db.close();
+        }
+      }, dbName);
+      async function openAccount(account) {
+        await context.addCookies([
+          { name: "twid", value: "u=" + account, url: "https://x.com" },
+        ]);
+        await page.goto(target.href);
+        await launch.click();
+        await page.getByRole("tab", { name: "Listas", exact: true }).click();
+        return page.getByRole("combobox", {
+          name: "Destino padrão",
+          exact: true,
+        });
+      }
+      const destination = await openAccount("1001");
+      await destination
+        .locator('option[value="101"]')
+        .waitFor({ state: "attached" });
+      assert.deepEqual(
+        await destination
+          .locator("option")
+          .evaluateAll((options) => options.map((option) => option.value)),
+        ["", "101", "102"],
+      );
+      assert.equal(
+        await page.getByRole("button", { name: /Fixture external/ }).count(),
+        0,
+      );
+      assert.equal(
+        await page
+          .getByRole("button", { name: /Fixture own A.*42 membros no X/ })
+          .count(),
+        1,
+      );
+      await destination.selectOption("102");
+      await page.waitForFunction(async (name) => {
+        const db = await new Promise((resolve, reject) => {
+          const request = indexedDB.open(name, 1);
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        try {
+          return await new Promise((resolve, reject) => {
+            const request = db
+              .transaction("cache")
+              .objectStore("cache")
+              .get("1001:default-list-target");
+            request.onsuccess = () => resolve(request.result === "102");
+            request.onerror = () => reject(request.error);
+          });
+        } finally {
+          db.close();
+        }
+      }, dbName);
+      await openAccount("1001");
+      await page.waitForFunction(
+        () =>
+          document.querySelector('select[aria-label="Destino padrão"]')
+            ?.value === "102",
+      );
+      const other = await openAccount("2002");
+      await other.locator('option[value="201"]').waitFor({ state: "attached" });
+      assert.deepEqual(
+        await other
+          .locator("option")
+          .evaluateAll((options) => options.map((option) => option.value)),
+        ["", "201"],
+      );
+      assert.equal(await other.inputValue(), "");
+      await openAccount("1001");
+      await page.waitForFunction(
+        () =>
+          document.querySelector('select[aria-label="Destino padrão"]')
+            ?.value === "102",
+      );
       assert.deepEqual(errors, []);
       console.log(
         JSON.stringify({
@@ -188,6 +316,9 @@ try {
             "toggle",
             "close",
             "page-errors",
+            "owned-destinations",
+            "destination-persistence",
+            "account-isolation",
           ],
         }),
       );

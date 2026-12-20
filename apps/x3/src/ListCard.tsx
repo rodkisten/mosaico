@@ -65,7 +65,13 @@ export function ListCard({
           <strong className="xthree:block xthree:truncate">
             {list.name || "Lista " + list.id}
           </strong>
-          <small>{members.length} membros locais</small>
+          <small>
+            {list.memberCount !== undefined
+              ? `${list.memberCount} membros no X`
+              : synced
+                ? `${members.length} membros sincronizados`
+                : `${members.length} membros locais`}
+          </small>
         </div>
 
         <span
@@ -109,7 +115,11 @@ export function ListCard({
         </span>
 
         <span className="xthree:rounded-full xthree:bg-current/5 xthree:px-2.5 xthree:py-1 xthree:text-[10px]">
-          {synced ? "● Sincronizada" : "Cache local"}
+          {synced
+            ? "● Membros sincronizados"
+            : members.length
+              ? `${members.length} membros em cache`
+              : "Membros não capturados"}
         </span>
       </div>
     </button>
