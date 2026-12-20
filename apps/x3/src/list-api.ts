@@ -667,6 +667,23 @@ async function listSlotsById(
   }
 }
 
+export async function hasOwnedListMember(
+  listId: string,
+  userId: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  const viewerId = accountId();
+  if (!/^\d+$/.test(listId) || !/^\d+$/.test(userId) || !viewerId) {
+    throw Error("Identidade inválida");
+  }
+  const { lists, memberships } = await listSlotsById(userId, viewerId, signal);
+  if (!lists.some((list) => list.id === listId)) {
+    throw Error("Lista própria não confirmada");
+  }
+  if (accountId() !== viewerId) throw Error("Conta alterada");
+  return memberships.some((list) => list.id === listId);
+}
+
 export async function profileMemberships(
   handle: string,
   signal: AbortSignal,
