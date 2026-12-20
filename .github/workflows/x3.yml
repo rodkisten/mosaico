@@ -7,6 +7,14 @@ on:
       - "**x3**"
       - "**X3**"
       - "!x3-releases"
+    paths:
+      - "apps/x3/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "package-lock.json"
+      - "yarn.lock"
+      - "bun.lock"
+      - "bun.lockb"
 
   workflow_dispatch:
 
