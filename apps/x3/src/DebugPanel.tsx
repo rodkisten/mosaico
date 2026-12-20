@@ -1,286 +1,281 @@
-import * as Tabs from "@radix-ui/react-tabs";
 import { NetworkPanel } from "./NetworkPanel";
 import { useEffect, useState } from "react";
 import { snapshot, clearDebug } from "./debug";
+import {
+  areaLabels,
+  buildDiagnostics,
+  diagnosticMatches,
+  type Area,
+  type Diagnostic,
+  type Severity,
+} from "./diagnostics";
 
-type Filter = "all" | "error" | "mosaico" | "graphql" | "mutation" | "storage";
-const filters: { id: Filter; label: string }[] = [
-  { id: "all", label: "Tudo" },
-  { id: "error", label: "Falhas" },
-  { id: "mosaico", label: "Mosaico" },
-  { id: "graphql", label: "GraphQL" },
-  { id: "mutation", label: "Mutações" },
-  { id: "storage", label: "Storage" },
-];
-type Row = ReturnType<typeof snapshot>[number];
-const failed = (e: Row) => /error|fail|429|denied/i.test(e.status);
-function matches(e: Row, filter: Filter) {
-  if (filter === "all") return true;
-  if (filter === "error") return failed(e);
-  if (filter === "storage") return /indexeddb|storage/i.test(e.feature);
-  if (filter === "mutation")
-    return /mutation|retweet|favorite|memberadd|membershipremove|bookmark/i.test(
-      e.feature + " " + e.query,
-    );
-  return e.feature.toLowerCase().includes(filter);
+type Target = NonNullable<Diagnostic["target"]>;
+type Mode = "error" | "warning" | "all";
+const severityLabels: Record<Severity, string> = {
+  error: "Falha",
+  warning: "Atenção",
+  success: "OK",
+  activity: "Atividade",
+};
+const actionLabels: Record<Target, string> = {
+  lists: "Abrir listas",
+  relay: "Abrir Relay",
+  mosaico: "Abrir Mosaico",
+};
+
+function DiagnosticCard({
+  item,
+  onNavigate,
+  copy,
+}: {
+  item: Diagnostic;
+  onNavigate: (target: Target) => void;
+  copy: (value: unknown) => void;
+}) {
+  return (
+    <article className="x3-diagnostic-card" data-severity={item.severity}>
+      <div className="x3-diagnostic-meta">
+        <span>{areaLabels[item.area]}</span>
+        <span className="x3-diagnostic-badge">
+          {severityLabels[item.severity]}
+          {item.count > 1 ? " ×" + item.count : ""}
+        </span>
+        <time dateTime={item.time}>
+          {new Date(item.time).toLocaleTimeString()}
+        </time>
+      </div>
+      <strong className="x3-diagnostic-title">{item.title}</strong>
+      <p>{item.summary}</p>
+      {item.advice && <p className="x3-diagnostic-advice">{item.advice}</p>}
+      {item.advice && item.target && (
+        <button
+          className="x3-diagnostic-link"
+          onClick={() => onNavigate(item.target!)}
+        >
+          {actionLabels[item.target]}
+        </button>
+      )}
+      <details className="x3-diagnostic-details">
+        <summary>
+          Detalhes técnicos · {item.events.length}{" "}
+          {item.events.length === 1 ? "registro" : "registros"}
+        </summary>
+        <ol>
+          {[...item.events].reverse().map((e, index) => (
+            <li key={index}>
+              <strong>{e.status}</strong>
+              <small>
+                {new Date(e.time).toLocaleTimeString()} · {e.feature}
+              </small>
+              <p>{e.query}</p>
+              {e.detail && <p>{e.detail}</p>}
+            </li>
+          ))}
+        </ol>
+        <button onClick={() => copy(item)}>Copiar diagnóstico</button>
+      </details>
+    </article>
+  );
 }
 
-export function DebugPanel({ onInspect }: { onInspect: () => void }) {
+export function DebugPanel({
+  onInspect,
+  onNavigate,
+}: {
+  onInspect: () => void;
+  onNavigate: (target: Target) => void;
+}) {
   const [network, setNetwork] = useState(false);
   const [rows, setRows] = useState(snapshot);
-  const [filter, setFilter] = useState("");
-  const [category, setCategory] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<Mode>("error");
+  const [area, setArea] = useState<Area | "all">("all");
   const [live, setLive] = useState(true);
   const [feedback, setFeedback] = useState("");
+  const [pageSize, setPageSize] = useState(25);
+  const [confirmClear, setConfirmClear] = useState(false);
+
   useEffect(() => {
-    if (!live) return;
+    if (!live || network) return;
     setRows(snapshot());
-    const timer = setInterval(() => setRows(snapshot()), 1000);
+    const timer = setInterval(() => setRows(snapshot()), 1500);
     return () => clearInterval(timer);
-  }, [live]);
-  const visible = rows.filter(
+  }, [live, network]);
+
+  const diagnostics = buildDiagnostics(rows);
+  const errors = diagnostics.filter((e) => e.severity === "error");
+  const warnings = diagnostics.filter((e) => e.severity === "warning");
+  const visible = diagnostics.filter(
     (e) =>
-      matches(e, category) &&
-      (!filter ||
-        JSON.stringify(e).toLowerCase().includes(filter.toLowerCase())),
+      (mode === "all" || e.severity === mode) &&
+      (area === "all" || e.area === area) &&
+      diagnosticMatches(e, query),
   );
-  const traces = new Map<string, Row[]>();
-  for (const e of visible) {
-    if (e.feature !== "mutation" && e.feature !== "mosaico-trace") continue;
-    const group = traces.get(e.query) ?? [];
-    group.push(e);
-    traces.set(e.query, group);
-  }
-  const durations = rows
-    .filter((e) => e.feature === "mutation" && e.status === "ok")
-    .map((e) => Number(e.detail.match(/(\d+)ms$/)?.[1]))
-    .filter(Number.isFinite)
-    .sort((a, b) => a - b);
-  const p95 = durations.length
-    ? durations[Math.ceil(durations.length * 0.95) - 1]
-    : null;
-  const errors = rows.filter(failed);
-  const confirmed = rows.filter(
-    (e) =>
-      e.feature === "mosaico-sync" &&
-      e.query === "sincronização confirmada" &&
-      e.status === "ok",
-  );
-  const total = rows.reduce((n, e) => n + e.count, 0);
+  const choose = (value: Mode) => {
+    setMode(value);
+    setArea("all");
+    setPageSize(25);
+  };
   async function copy(value: unknown) {
     try {
       await navigator.clipboard.writeText(JSON.stringify(value, null, 2));
       setFeedback("Relatório copiado");
     } catch {
-      setFeedback("Não foi possível copiar");
+      setFeedback(
+        "Não foi possível copiar. Verifique a permissão da área de transferência.",
+      );
     }
   }
+
   return (
-    <div className="xthree:flex xthree:min-w-0 xthree:flex-col xthree:gap-4">
-      <section className="xthree:rounded-2xl xthree:border xthree:border-current/10 xthree:p-4">
-        <div className="xthree:flex xthree:items-center xthree:justify-between">
-          <div>
-            <small className="xthree:opacity-60">X3 / OBSERVABILIDADE</small>
-            <h2 className="xthree:text-xl xthree:font-bold">
-              Central de diagnóstico
-            </h2>
-          </div>
-          <button aria-pressed={live} onClick={() => setLive(!live)}>
-            {live ? "● Ao vivo" : "Ⅱ Pausado"}
-          </button>
-        </div>
-        <div className="xthree:mt-4 xthree:grid xthree:grid-cols-3 xthree:gap-2">
-          {[
-            ["Eventos", total, "all"],
-            ["Falhas", errors.reduce((n, e) => n + e.count, 0), "error"],
-            ["Sync OK", confirmed.reduce((n, e) => n + e.count, 0), "mosaico"],
-          ].map(([label, count, id]) => (
-            <button
-              key={id}
-              onClick={() => {
-                setCategory(id as Filter);
-                setNetwork(false);
-              }}
-              className="xthree:flex xthree:flex-col xthree:items-start xthree:rounded-xl xthree:bg-current/5 xthree:p-3"
-            >
-              <strong className="xthree:text-2xl xthree:tabular-nums">
-                {count}
-              </strong>
-              <small>{label}</small>
-            </button>
-          ))}
-        </div>
-        <small className="xthree:mt-3 xthree:block xthree:opacity-60">
-          Contadores da sessão · histórico limitado · P95{" "}
-          {p95 === null ? "—" : p95 + " ms"}
-        </small>
-      </section>
-      <Tabs.Root
-        value={network ? "network" : "dom"}
-        onValueChange={(v) => setNetwork(v === "network")}
-      >
-        <Tabs.List className="x3-tabs" aria-label="Diagnóstico">
-          <Tabs.Trigger value="dom">Atividade</Tabs.Trigger>
-          <Tabs.Trigger value="network">Rede</Tabs.Trigger>
-        </Tabs.List>
-      </Tabs.Root>
+    <div className="x3-debug">
+      <div className="x3-tabs" aria-label="Diagnóstico">
+        <button
+          aria-pressed={!network}
+          data-state={!network ? "active" : "inactive"}
+          onClick={() => setNetwork(false)}
+        >
+          Diagnóstico
+        </button>
+        <button
+          aria-pressed={network}
+          data-state={network ? "active" : "inactive"}
+          onClick={() => setNetwork(true)}
+        >
+          Rede técnica
+        </button>
+      </div>
       {network ? (
         <NetworkPanel />
       ) : (
         <>
-          <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
-            {filters.map((f) => (
+          <header className="x3-diagnostic-heading">
+            <div>
+              <h2>Diagnóstico da sessão</h2>
+              <small>
+                {live ? "Atualização automática" : "Atualização pausada"} ·
+                últimos 250 registros
+              </small>
+            </div>
+            <button aria-pressed={!live} onClick={() => setLive(!live)}>
+              {live ? "Pausar" : "Retomar"}
+            </button>
+          </header>
+          <div className="x3-diagnostic-stats">
+            {(
+              [
+                ["error", "Falhas", errors.length],
+                ["warning", "Atenção", warnings.length],
+                ["all", "Tudo", diagnostics.length],
+              ] as const
+            ).map(([value, label, count]) => (
               <button
-                key={f.id}
-                aria-pressed={category === f.id}
-                onClick={() => setCategory(f.id)}
-                className={
-                  category === f.id
-                    ? "xthree:rounded-full xthree:bg-[#1d9bf0] xthree:text-white"
-                    : "xthree:rounded-full xthree:bg-current/5"
-                }
+                key={value}
+                data-severity={value}
+                aria-pressed={mode === value}
+                onClick={() => choose(value)}
               >
-                {f.label}{" "}
-                <small>{rows.filter((e) => matches(e, f.id)).length}</small>
+                <strong>{count}</strong>
+                <small>{label}</small>
               </button>
             ))}
           </div>
-          <input
-            aria-label="Buscar eventos"
-            placeholder="Buscar operação, endpoint ou erro…"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
-            <button onClick={onInspect}>Inspecionar</button>
+          <div className="x3-diagnostic-filters">
+            <label>
+              Área
+              <select
+                value={area}
+                onChange={(e) => {
+                  setArea(e.target.value as Area | "all");
+                  setPageSize(25);
+                }}
+              >
+                <option value="all">Todas as áreas</option>
+                {Object.entries(areaLabels).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Buscar
+              <input
+                type="search"
+                placeholder="Operação ou erro"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPageSize(25);
+                }}
+              />
+            </label>
+          </div>
+          <div className="x3-diagnostic-toolbar">
             <button
               onClick={() =>
                 void copy({
+                  schema: 1,
                   exportedAt: new Date().toISOString(),
-                  events: rows,
+                  diagnostics: visible,
                 })
               }
             >
               Copiar relatório
             </button>
-            <button
-              onClick={() => {
-                clearDebug();
-                setRows([]);
-                setFeedback("Histórico limpo");
-              }}
-            >
+            <button onClick={onInspect}>Inspecionar</button>
+            <button onClick={() => setConfirmClear(!confirmClear)}>
               Limpar
             </button>
           </div>
-          {feedback && <small role="status">{feedback}</small>}
-          <small className="xthree:opacity-60">
-            {visible.length} registros · mais recentes primeiro
-          </small>
-          {!visible.length && (
-            <div className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-6 xthree:text-center">
-              Nenhum evento neste filtro
+          {confirmClear && (
+            <div className="x3-diagnostic-confirm">
+              <p>Limpar somente os registros locais do Debug?</p>
+              <button
+                onClick={() => {
+                  clearDebug();
+                  setRows([]);
+                  setConfirmClear(false);
+                  setFeedback("Histórico local limpo");
+                }}
+              >
+                Confirmar limpeza
+              </button>
+              <button onClick={() => setConfirmClear(false)}>Cancelar</button>
             </div>
           )}
-          <div className="xthree:flex xthree:flex-col xthree:gap-2">
-            {[...traces].map(([id, events]) => {
-              const latest = events[0];
-              return (
-                <details
-                  key={id}
-                  className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
-                >
-                  <summary className="xthree:cursor-pointer">
-                    <strong>
-                      {latest.feature === "mosaico-trace"
-                        ? "Mosaico"
-                        : "Mutação"}{" "}
-                      · {latest.status}
-                    </strong>
-                    <small className="xthree:block xthree:opacity-60">
-                      {id.slice(0, 8)} · {events.length} etapas
-                    </small>
-                    <small className="xthree:block xthree:break-all">
-                      {latest.detail}
-                    </small>
-                  </summary>
-                  <ol className="xthree:mt-3 xthree:space-y-3 xthree:border-l xthree:border-current/20 xthree:pl-3">
-                    {[...events].reverse().map((event, index) => (
-                      <li key={index}>
-                        <strong className="xthree:text-sm">
-                          {event.status}
-                        </strong>
-                        <small className="xthree:block xthree:opacity-60">
-                          {new Date(event.time).toLocaleTimeString()}
-                        </small>
-                        <small className="xthree:block xthree:break-all">
-                          {event.detail}
-                        </small>
-                      </li>
-                    ))}
-                  </ol>
-                  <button
-                    onClick={() =>
-                      void copy({ traceId: id, events: [...events].reverse() })
-                    }
-                  >
-                    Copiar trace
-                  </button>
-                </details>
-              );
-            })}
-            {visible
-              .filter(
-                (e) =>
-                  e.feature !== "mutation" && e.feature !== "mosaico-trace",
-              )
-              .map((e, i) => (
-                <details
-                  key={e.time + e.feature + e.query + i}
-                  className="xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
-                >
-                  <summary className="xthree:cursor-pointer">
-                    <span className="xthree:flex xthree:items-center xthree:gap-2">
-                      <span
-                        aria-hidden="true"
-                        className={
-                          failed(e)
-                            ? "xthree:text-red-500"
-                            : e.status === "ok"
-                              ? "xthree:text-green-500"
-                              : "xthree:text-sky-500"
-                        }
-                      >
-                        ●
-                      </span>
-                      <strong className="xthree:flex-1 xthree:break-all">
-                        {e.feature}
-                      </strong>
-                      <small>
-                        {e.status} · ×{e.count}
-                      </small>
-                    </span>
-                    <span className="xthree:mt-2 xthree:block xthree:break-all xthree:text-sm">
-                      {e.query}
-                    </span>
-                    <small className="xthree:block xthree:opacity-60">
-                      {new Date(e.time).toLocaleTimeString()}
-                    </small>
-                    {e.detail && (
-                      <small className="xthree:mt-1 xthree:block xthree:break-all">
-                        {e.detail}
-                      </small>
-                    )}
-                  </summary>
-                  <div className="xthree:mt-3 xthree:border-t xthree:border-current/10 xthree:pt-3">
-                    <pre className="xthree:whitespace-pre-wrap xthree:break-all xthree:text-xs">
-                      {JSON.stringify(e, null, 2)}
-                    </pre>
-                    <button onClick={() => void copy(e)}>Copiar evento</button>
-                  </div>
-                </details>
-              ))}
-          </div>
+          {feedback && <p role="status">{feedback}</p>}
+          <small>
+            {visible.length} {visible.length === 1 ? "resultado" : "resultados"}{" "}
+            · mais recentes primeiro
+          </small>
+          {!visible.length && (
+            <div className="x3-diagnostic-empty">
+              <strong>
+                {mode === "error" && !query && area === "all"
+                  ? "Nenhuma falha registrada"
+                  : "Nenhum resultado neste filtro"}
+              </strong>
+              <small>
+                O histórico da sessão é limitado; ausência de falhas não
+                confirma que todos os serviços estão funcionando.
+              </small>
+            </div>
+          )}
+          {visible.slice(0, pageSize).map((item) => (
+            <DiagnosticCard
+              key={item.key}
+              item={item}
+              onNavigate={onNavigate}
+              copy={(value) => void copy(value)}
+            />
+          ))}
+          {visible.length > pageSize && (
+            <button onClick={() => setPageSize((n) => n + 25)}>
+              Mostrar mais resultados
+            </button>
+          )}
         </>
       )}
     </div>

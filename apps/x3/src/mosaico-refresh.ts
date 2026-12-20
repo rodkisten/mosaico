@@ -1,6 +1,7 @@
 import { debug } from "./debug";
 import { accountId, read, save } from "./list-cache";
 import { mosaicoRequest } from "./mosaico-client";
+import { normalizeSnapshotImages } from "./snapshot-images";
 
 export type MosaicoMember = {
   id: string;
@@ -54,9 +55,13 @@ export async function uploadSnapshot(
           ],
         },
       };
-      const data = pending.snapshot;
-      if (data.ownerId !== account || data.listId !== snapshot.listId)
+      if (
+        pending.snapshot.ownerId !== account ||
+        pending.snapshot.listId !== snapshot.listId
+      )
         throw Error("Snapshot pertence a outra conta ou lista");
+      const data = normalizeSnapshotImages(pending.snapshot);
+      pending.snapshot = data;
       for (const [index, member] of data.members.entries()) {
         if (
           !/^\d{1,30}$/.test(member.id) ||
@@ -69,18 +74,6 @@ export async function uploadSnapshot(
           (typeof member.name !== "string" || member.name.length > 200)
         )
           throw Error("Snapshot inválido: members." + index + ".name");
-        if (member.avatarUrl !== undefined) {
-          try {
-            if (
-              typeof member.avatarUrl !== "string" ||
-              member.avatarUrl.length > 2048
-            )
-              throw Error("URL inválida");
-            new URL(member.avatarUrl);
-          } catch {
-            throw Error("Snapshot inválido: members." + index + ".avatarUrl");
-          }
-        }
       }
       const request = async <T>(
         method: "GET" | "POST" | "PUT",

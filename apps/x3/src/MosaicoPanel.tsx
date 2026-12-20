@@ -259,8 +259,8 @@ export function MosaicoPanel() {
     l.name.toLowerCase().includes(filter.toLowerCase()),
   );
   return (
-    <div className="xthree:flex xthree:flex-col xthree:gap-4">
-      <div className="xthree:rounded-2xl xthree:border xthree:border-[#71767b55] xthree:p-4">
+    <div className="x3-panel">
+      <div className="x3-card">
         <h3>Mosaico Cloud</h3>
         <p role="status">
           {connected ? "●" : "○"} {connection}
@@ -272,9 +272,9 @@ export function MosaicoPanel() {
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="Credencial privada"
-          className="xthree:w-full xthree:rounded-xl xthree:border xthree:p-3 xthree:bg-transparent"
+          className="x3-input"
         />
-        <div className="xthree:flex xthree:flex-wrap xthree:gap-2">
+        <div className="x3-actions">
           <button
             className={action}
             disabled={busy || !token.trim()}
@@ -320,6 +320,7 @@ export function MosaicoPanel() {
       <label>
         Intervalo
         <select
+          aria-label="Intervalo de sincronização"
           value={prefs.intervalMinutes}
           disabled={busy}
           onChange={(e) =>
@@ -342,10 +343,7 @@ export function MosaicoPanel() {
             new Date(state.lastSuccess).toLocaleString()
           : "Nenhuma sincronização concluída"}
       </p>
-      <section
-        className="xthree:rounded-2xl xthree:border xthree:border-current/15 xthree:p-4 xthree:flex xthree:flex-col xthree:gap-2"
-        aria-live="polite"
-      >
+      <section className="x3-card" aria-live="polite">
         <strong>
           {state?.current
             ? "Sincronizando"
@@ -407,16 +405,13 @@ export function MosaicoPanel() {
           Retomar pendências
         </button>
       ) : null}
-      <section className="xthree:grid xthree:grid-cols-3 xthree:gap-2">
+      <section className="x3-metrics">
         {[
           ["Na nuvem", remote.length],
           ["Pendentes", pending.size],
           ["Com falhas", Object.keys(state?.listErrors ?? {}).length],
         ].map(([label, count]) => (
-          <div
-            key={label}
-            className="xthree:rounded-xl xthree:bg-current/5 xthree:p-3"
-          >
+          <div key={label} className="x3-metric">
             <strong className="xthree:block xthree:text-2xl">{count}</strong>
             <small>{label}</small>
           </div>
@@ -428,7 +423,7 @@ export function MosaicoPanel() {
         placeholder="Buscar listas"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
-        className="xthree:w-full xthree:rounded-xl xthree:border xthree:p-3 xthree:bg-transparent"
+        className="x3-input"
       />
       {visible.map((l) => {
         const cloud = catalog.get(l.id);

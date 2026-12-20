@@ -79,14 +79,7 @@ export function UpdatePanel({
   status: ReturnType<typeof useUpdateStatus>;
 }) {
   return (
-    <div
-      style={{
-        border: "1px solid #71767b55",
-        borderRadius: 16,
-        padding: 12,
-        margin: "12px 0",
-      }}
-    >
+    <div className="x3-card">
       <strong>
         {status.latest ? "Atualização disponível" : "Versão do X3"}
       </strong>
@@ -96,8 +89,7 @@ export function UpdatePanel({
       </small>
       {status.latest && (
         <a
-          className="native-action"
-          style={{ display: "inline-block", marginTop: 10, color: "#1d9bf0" }}
+          className="native-action x3-button-primary"
           href={downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -105,12 +97,7 @@ export function UpdatePanel({
           Instalar v{status.latest}
         </a>
       )}
-      <button
-        type="button"
-        disabled={status.checking}
-        onClick={status.check}
-        style={{ display: "block", marginTop: 8 }}
-      >
+      <button type="button" disabled={status.checking} onClick={status.check}>
         {status.checking ? "Verificando…" : "Verificar atualizações"}
       </button>
       {status.failed && (

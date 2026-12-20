@@ -13,9 +13,27 @@ import type { List } from "./list-cache";
 import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 
-export function SmartListsPanel({ lists }: { lists: List[] }) {
+export function SmartListsPanel({
+  lists,
+  destinations,
+  defaultTarget,
+}: {
+  lists: List[];
+  destinations: List[];
+  defaultTarget: string;
+}) {
   const [sources, setSources] = useState<string[]>([]);
+  const [sourceQuery, setSourceQuery] = useState("");
   const [target, setTarget] = useState("");
+  useEffect(() => {
+    setTarget((old) =>
+      destinations.some((list) => list.id === old)
+        ? old
+        : destinations.some((list) => list.id === defaultTarget)
+          ? defaultTarget
+          : "",
+    );
+  }, [defaultTarget, destinations]);
   const [busy, setBusy] = useState(false);
   const [reviewed, setReviewed] = useState<string | null>(null);
 
@@ -168,7 +186,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
   }
 
   return (
-    <details className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3">
+    <details className="x3-card">
       <summary className="xthree:cursor-pointer xthree:font-semibold">
         Smart Lists
       </summary>
@@ -179,7 +197,8 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
         <label>
           Lista master
           <select
-            className="xthree:block xthree:w-full xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            aria-label="Lista master"
+            className="x3-input"
             value={target}
             onChange={(event) => {
               const id = event.target.value;
@@ -189,20 +208,23 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
             }}
           >
             <option value="">Selecione o destino</option>
-            {lists
-              .filter((list) => list.ownership !== "external")
-              .map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                  {list.ownership === "owned" ? "" : " (a confirmar)"}
-                </option>
-              ))}
+            {destinations.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
           </select>
         </label>
-        <p className="xthree:text-xs xthree:opacity-70">
-          {lists.length} listas disponíveis. O destino será confirmado antes de
-          salvar.
-        </p>
+        <div className="xthree:grid xthree:gap-1">
+          <strong>Origens · {sources.length} selecionadas</strong>
+          <small>Listas próprias e seguidas podem ser origens.</small>
+          <input
+            aria-label="Buscar listas de origem"
+            placeholder="Buscar origem…"
+            value={sourceQuery}
+            onChange={(event) => setSourceQuery(event.target.value)}
+          />
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -214,16 +236,31 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
         >
           Selecionar todas as origens
         </button>
-        <div className="xthree:max-h-56 xthree:overflow-y-auto">
+        {sources.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setSources([]);
+              setStatus("");
+            }}
+          >
+            Limpar origens
+          </button>
+        )}
+        <div className="xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2">
           {lists
-            .filter((list) => list.id !== target)
+            .filter(
+              (list) =>
+                list.id !== target &&
+                list.name
+                  .toLowerCase()
+                  .includes(sourceQuery.trim().toLowerCase()),
+            )
             .map((list) => (
-              <label
-                key={list.id}
-                className="xthree:flex xthree:items-center xthree:gap-2 xthree:py-2"
-              >
+              <label key={list.id} className="x3-check-row">
                 <input
                   type="checkbox"
+                  aria-label={list.name}
                   checked={sources.includes(list.id)}
                   onChange={(event) => {
                     setSources((old) =>
@@ -234,14 +271,18 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
                     setStatus("");
                   }}
                 />
-                {list.name}
+                <span className="xthree:min-w-0 xthree:flex-1 xthree:break-words">
+                  {list.name}
+                </span>
               </label>
             ))}
         </div>
         <button
           type="button"
-          disabled={!target || !sources.length}
-          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          disabled={
+            !destinations.some((list) => list.id === target) || !sources.length
+          }
+          className="native-action"
           onClick={() => void preview()}
         >
           {busy ? "Consultando…" : "Simular sincronização"}
@@ -250,16 +291,18 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           Intervalo (minutos)
           <input
             type="number"
+            aria-label="Intervalo (minutos)"
             min={1}
             step={1}
             value={interval}
             onChange={(event) => setIntervalMinutes(Number(event.target.value))}
-            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
+            className="x3-input"
           />
         </label>
-        <label className="xthree:flex xthree:items-start xthree:gap-2">
+        <label className="x3-check-row">
           <input
             type="checkbox"
+            aria-label="Autorizar remoção de membros ausentes de todas as origens"
             checked={allowRemovals}
             onChange={(event) => setAllowRemovals(event.target.checked)}
           />
@@ -269,23 +312,20 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           type="button"
           disabled={
             !owner ||
-            !target ||
+            !destinations.some((list) => list.id === target) ||
             !sources.length ||
             !Number.isInteger(interval) ||
             interval < 1
           }
           onClick={() => void saveRule()}
-          className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2 xthree:disabled:opacity-50"
+          className="native-action x3-button-primary"
         >
           {editing ? "Salvar alterações e pausar" : "Salvar regra pausada"}
         </button>
       </fieldset>
       <div className="xthree:mt-3 xthree:grid xthree:gap-2">
         {rules.map((rule) => (
-          <div
-            key={rule.id}
-            className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
-          >
+          <div key={rule.id} className="x3-card">
             <strong>
               {lists.find((list) => list.id === rule.targetId)?.name ??
                 rule.targetId}
@@ -308,13 +348,13 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
                   type="button"
                   disabled={busy}
                   onClick={() => void reviewConflict(rule.id)}
-                  className="xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2"
+                  className="native-action"
                 >
                   Carregar versão remota
                 </button>
               </div>
             )}
-            <div className="xthree:flex xthree:gap-3">
+            <div className="x3-actions">
               <button
                 type="button"
                 onClick={() => {
@@ -352,7 +392,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           </div>
         ))}
       </div>
-      <details className="xthree:mt-3 xthree:rounded-md xthree:border xthree:border-current/20 xthree:p-2">
+      <details className="xthree:mt-3 x3-card">
         <summary>Histórico de sincronização ({history.length})</summary>
         {history.slice(0, 20).map((run, index) => (
           <div

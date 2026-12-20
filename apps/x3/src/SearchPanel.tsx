@@ -69,34 +69,47 @@ export function SearchPanel() {
   }
   if (!ready) return <p>{storageError || "Carregando pesquisas da conta…"}</p>;
   return (
-    <div className="xthree:grid xthree:gap-3 xthree:py-4">
+    <div className="x3-panel">
       {storageError && <p role="alert">{storageError}</p>}
-      {fields.map(([key, title]) => (
-        <div key={key} className="xthree:grid xthree:gap-1">
-          <span>{title}</span>
-          <input
-            className="xthree:rounded-xl xthree:border xthree:border-[#71767b66] xthree:bg-transparent xthree:p-2 xthree:text-inherit"
-            aria-label={title}
-            type={key === "since" || key === "until" ? "date" : "text"}
-            value={draft[key] ?? ""}
-            onChange={(e) => {
-              setDraft((old) => ({ ...old, [key]: e.target.value }));
-              setQuery("");
-            }}
-          />
-        </div>
+      {(
+        [
+          ["Palavras", fields.slice(0, 4)],
+          ["Contas e lista", fields.slice(4, 8)],
+          ["Datas e engajamento", fields.slice(8, 14)],
+          ["Operadores", fields.slice(14)],
+        ] as const
+      ).map(([title, group]) => (
+        <section key={title} className="x3-card">
+          <h3>{title}</h3>
+          <div className="x3-field-grid">
+            {group.map(([key, title]) => (
+              <label key={key} className="x3-field">
+                <span>{title}</span>
+                <input
+                  aria-label={title}
+                  type={key === "since" || key === "until" ? "date" : "text"}
+                  value={draft[key] ?? ""}
+                  onChange={(e) => {
+                    setDraft((old) => ({ ...old, [key]: e.target.value }));
+                    setQuery("");
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        </section>
       ))}
       <button className="native-action" onClick={compile}>
         Gerar consulta
       </button>
       {error && <p role="alert">{error}</p>}
       {query && (
-        <pre className="xthree:whitespace-pre-wrap xthree:break-all">
+        <pre className="x3-notice xthree:whitespace-pre-wrap xthree:break-all">
           {query}
         </pre>
       )}
       <button
-        className="native-action"
+        className="native-action x3-button-primary"
         onClick={() => {
           const next = compile();
           if (next) void navigate(next);
@@ -105,7 +118,7 @@ export function SearchPanel() {
         Pesquisar no X
       </button>
       {query && (
-        <div className="xthree:flex xthree:gap-2">
+        <div className="x3-actions">
           <button
             className="native-action"
             onClick={() =>

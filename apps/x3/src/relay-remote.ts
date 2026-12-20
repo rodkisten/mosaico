@@ -13,8 +13,9 @@ export type RemoteJob = {
   destination: string;
   status: RemoteStatus;
   attempts: number;
-  sentAt?: number;
-  error?: string;
+  sentAt?: number | null;
+  nextAt?: number | null;
+  error?: string | null;
 };
 
 const statuses = new Set([
@@ -26,6 +27,10 @@ const statuses = new Set([
   "failed",
   "cancelled",
 ]);
+
+export function validRelayDestination(value: string): boolean {
+  return /^-?\d+(?::\d+)?$/.test(value.trim());
+}
 
 export function tweetIdentity(value: string): string | undefined {
   try {
@@ -48,6 +53,16 @@ export function tweetIdentity(value: string): string | undefined {
   }
 }
 
+function validTimestamp(value: unknown) {
+  return (
+    value == null ||
+    (typeof value === "number" &&
+      Number.isSafeInteger(value) &&
+      value >= 0 &&
+      value <= 8640000000000)
+  );
+}
+
 export function parseRemoteJobs(value: unknown): RemoteJob[] {
   const data = value as { jobs?: unknown[] } | null;
   if (!Array.isArray(data?.jobs)) throw Error("Invalid queue response");
@@ -62,10 +77,13 @@ export function parseRemoteJobs(value: unknown): RemoteJob[] {
       typeof job.url !== "string" ||
       !tweetIdentity(job.url) ||
       typeof job.destination !== "string" ||
-      !/^-?\d+(?::\d+)?$/.test(job.destination) ||
+      !validRelayDestination(job.destination) ||
       !statuses.has(job.status) ||
       !Number.isSafeInteger(job.attempts) ||
-      job.attempts < 0
+      job.attempts < 0 ||
+      !validTimestamp(job.sentAt) ||
+      !validTimestamp(job.nextAt) ||
+      (job.error != null && typeof job.error !== "string")
     ) {
       throw Error("Invalid remote job");
     }
@@ -93,6 +111,9 @@ export function matchAcceptance(
       throw Error("Ambiguous acceptance");
     byTweet.set(key, job);
   }
+  const requested = new Set(rows.map((row) => tweetIdentity(row.url)));
+  if ([...byTweet.keys()].some((key) => !requested.has(key)))
+    throw Error("Unexpected remote job");
   const result = new Map<string, RemoteJob>();
   for (const row of rows) {
     const job = byTweet.get(tweetIdentity(row.url) ?? "");
@@ -101,4 +122,116 @@ export function matchAcceptance(
     result.set(row.id, job);
   }
   return result;
+}
+
+export type RemoteDelivery = {
+  id: string;
+  url: string;
+  channel: string;
+  origin: string;
+  nextAt: number;
+  attempts: number;
+  sentAt?: number;
+  uncertain?: boolean;
+  remoteId?: string;
+  remoteStatus?: RemoteStatus;
+  remoteDestination?: string;
+  remoteMissing?: boolean;
+  error?: string;
+};
+
+export function matchRemoteStatus(rows: RemoteDelivery[], value: unknown) {
+  const jobs = new Map(parseRemoteJobs(value).map((job) => [job.id, job]));
+  const data = value as { missing?: unknown };
+  if (
+    !Array.isArray(data.missing) ||
+    !data.missing.every((id) => typeof id === "string")
+  )
+    throw Error("Invalid missing job list");
+  const expected = new Set(rows.map((row) => row.remoteId));
+  const missing = new Set<string>(data.missing);
+  if (
+    [...jobs.keys(), ...missing].some((id) => !expected.has(id)) ||
+    [...jobs.keys()].some((id) => missing.has(id))
+  )
+    throw Error("Unexpected remote status");
+  const matched = new Map<string, RemoteJob>();
+  const missingRows = new Set<string>();
+  for (const row of rows) {
+    const id = row.remoteId;
+    if (!id) throw Error("Missing local remote identity");
+    const job = jobs.get(id);
+    if (!job) {
+      if (!missing.has(id)) throw Error("Incomplete remote status");
+      missingRows.add(row.id);
+      continue;
+    }
+    if (
+      job.destination !== row.remoteDestination ||
+      tweetIdentity(job.url) !== tweetIdentity(row.url)
+    )
+      throw Error("Remote job identity mismatch");
+    matched.set(row.id, job);
+  }
+  return { matched, missingRows };
+}
+
+export function applyRemoteStatus<T extends RemoteDelivery>(
+  row: T,
+  job: RemoteJob,
+  now = Date.now(),
+): T {
+  if (row.sentAt) return row;
+  return {
+    ...row,
+    remoteId: job.id,
+    remoteStatus: job.status,
+    remoteDestination: job.destination,
+    remoteMissing: false,
+    uncertain: job.status === "uncertain",
+    sentAt:
+      job.status === "sent"
+        ? job.sentAt
+          ? job.sentAt * 1000
+          : now
+        : undefined,
+    error: job.error ?? undefined,
+    attempts: Math.max(row.attempts, job.attempts),
+    nextAt:
+      job.status === "retry" && job.nextAt
+        ? Math.max(now + 15000, job.nextAt * 1000)
+        : now + 15000,
+  };
+}
+
+export function markRemoteMissing<T extends RemoteDelivery>(
+  row: T,
+  now = Date.now(),
+): T {
+  if (row.sentAt) return row;
+  return {
+    ...row,
+    remoteMissing: true,
+    uncertain: true,
+    error:
+      "O servidor não encontrou esta referência. Entrega não será reenviada automaticamente.",
+    nextAt: now + 60000,
+  };
+}
+
+export function deliveryState(row: RemoteDelivery, origin: string) {
+  if (row.sentAt) return "sent";
+  if (row.origin !== origin || !validRelayDestination(row.channel))
+    return "blocked";
+  if (row.remoteMissing || row.uncertain || row.remoteStatus === "uncertain")
+    return "uncertain";
+  if (row.remoteStatus === "failed" || row.remoteStatus === "cancelled")
+    return "failed";
+  if (row.remoteStatus === "processing") return "processing";
+  if (row.remoteStatus === "retry" || row.error) return "retry";
+  return row.remoteId ? "accepted" : "local";
+}
+
+export function resumableDelivery(row: RemoteDelivery, origin: string) {
+  return !["sent", "failed", "blocked"].includes(deliveryState(row, origin));
 }

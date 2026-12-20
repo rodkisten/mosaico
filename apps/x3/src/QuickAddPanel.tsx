@@ -314,7 +314,7 @@ export function QuickAddPanel({
                   width: "100%",
                   transform: `translateY(${item.start}px)`,
                 }}
-                className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-3 xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3"
+                className="x3-row-card"
               >
                 <span className="xthree:flex xthree:min-w-0 xthree:items-center xthree:gap-3">
                   {l.image ? (

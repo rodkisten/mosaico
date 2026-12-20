@@ -1,8 +1,13 @@
 import {
   matchAcceptance,
-  parseRemoteJobs,
+  matchRemoteStatus,
+  applyRemoteStatus,
+  markRemoteMissing,
+  deliveryState,
+  resumableDelivery,
   remoteTerminal,
   tweetIdentity,
+  validRelayDestination,
   type RemoteJob,
   type RemoteStatus,
 } from "./relay-remote";
@@ -79,6 +84,7 @@ type Delivery = {
   remoteId?: string;
   remoteStatus?: RemoteStatus;
   remoteDestination?: string;
+  remoteMissing?: boolean;
   error?: string;
 };
 const locks = new Map<string, Promise<void>>();
@@ -168,7 +174,9 @@ export function useRelayQueue() {
 }
 export function RelayBadge() {
   const rows = useRelayQueue();
-  const count = rows.filter((row) => !row.sentAt).length;
+  const count = rows.filter(
+    (row) => !row.sentAt && !remoteTerminal(row.remoteStatus),
+  ).length;
   return count ? (
     <span
       className="xthree:rounded-full xthree:bg-red-600 xthree:px-2 xthree:text-xs xthree:text-white"
@@ -363,6 +371,7 @@ function deliver(event: {
 async function enqueueRelayLikes(
   account: string,
   tweets: RelayLike[],
+  expected: Pick<Config, "url" | "channel" | "token">,
 ): Promise<number> {
   await configWrites.get(account);
 
@@ -377,7 +386,18 @@ async function enqueueRelayLikes(
     throw Error("Relay indisponível ou conta alterada");
   }
 
-  endpoint(config, "/resolve-and-send");
+  if (
+    config.url !== expected.url ||
+    config.channel !== expected.channel ||
+    config.token !== expected.token
+  ) {
+    throw Error(
+      "Destino ou credencial mudou. Salve as configurações antes de importar.",
+    );
+  }
+  if (!validRelayDestination(config.channel))
+    throw Error("Selecione um destino numérico válido antes de importar.");
+  endpoint(config, "/relay/queue");
 
   let added = 0;
 
@@ -471,6 +491,8 @@ async function confirmRows(
               ...item,
               sentAt: Date.now(),
               uncertain: false,
+              remoteMissing: false,
+              remoteStatus: "sent",
               error: undefined,
             }
           : item,
@@ -510,63 +532,62 @@ async function reconcileUncertain(
   config: Config,
   rows: Delivery[],
 ) {
-  const first = rows.find(
+  const due = new Set(
+    rows
+      .filter(
+        (row) =>
+          !row.sentAt &&
+          row.uncertain &&
+          row.origin === config.url &&
+          validRelayDestination(row.channel) &&
+          row.nextAt <= Date.now(),
+      )
+      .map((row) => row.id),
+  );
+  const candidates = (await readQueue(account)).filter(
     (row) =>
+      due.has(row.id) &&
       !row.sentAt &&
       row.uncertain &&
-      !row.remoteId &&
-      row.origin === config.url &&
-      row.nextAt <= Date.now(),
+      row.origin === config.url,
   );
-
-  if (!first) return;
-
-  const pending = rows
-    .filter(
-      (row) =>
-        !row.sentAt &&
-        row.uncertain &&
-        !row.remoteId &&
-        row.origin === first.origin &&
-        row.channel === first.channel &&
-        row.nextAt <= Date.now(),
-    )
+  const first = candidates[0];
+  if (!first || account !== accountId()) return;
+  const pending = candidates
+    .filter((row) => row.channel === first.channel)
     .slice(0, 5);
-
   try {
     await confirmRows(account, config, pending);
   } finally {
     const ids = new Set(pending.map((row) => row.id));
-
     await mutateQueue(account, (items) =>
       items.map((item) =>
         ids.has(item.id) && !item.sentAt
-          ? { ...item, nextAt: Date.now() + 60000 }
+          ? { ...item, nextAt: Math.max(item.nextAt, Date.now() + 60000) }
           : item,
       ),
     );
   }
 }
 
-async function applyRemoteJobs(account: string, jobs: Map<string, RemoteJob>) {
+async function applyRemoteJobs(
+  account: string,
+  config: Config,
+  jobs: Map<string, RemoteJob>,
+  missingRows = new Set<string>(),
+) {
   await mutateQueue(account, (items) =>
     items.map((item) => {
       const job = jobs.get(item.id);
-      if (!job || item.sentAt) return item;
+      if (item.sentAt) return item;
+      if (missingRows.has(item.id)) return markRemoteMissing(item);
+      if (!job) return item;
+      const next = applyRemoteStatus(item, job);
       return {
-        ...item,
-        remoteId: job.id,
-        remoteStatus: job.status,
-        remoteDestination: job.destination,
-        uncertain: job.status === "uncertain",
-        sentAt:
-          job.status === "sent"
-            ? job.sentAt
-              ? job.sentAt * 1000
-              : Date.now()
-            : undefined,
-        error: job.error,
-        nextAt: Date.now() + 15000,
+        ...next,
+        error: job.error
+          ? detail({ error: job.error }, config.token)
+          : undefined,
       };
     }),
   );
@@ -592,21 +613,15 @@ async function drainOne(account: string) {
       const response = await request(config, "/relay/queue/status", {
         ids: [...new Set(polling.map((row) => row.remoteId))],
       });
-      const jobs = new Map(
-        parseRemoteJobs(response).map((job) => [job.id, job]),
-      );
-      const matched = new Map<string, RemoteJob>();
-      for (const row of polling) {
-        const job = jobs.get(row.remoteId!);
-        if (!job) continue;
-        if (
-          job.destination !== row.remoteDestination ||
-          tweetIdentity(job.url) !== tweetIdentity(row.url)
-        )
-          throw Error("Remote job identity mismatch");
-        matched.set(row.id, job);
-      }
-      await applyRemoteJobs(account, matched);
+      const { matched, missingRows } = matchRemoteStatus(polling, response);
+      await applyRemoteJobs(account, config, matched, missingRows);
+      if (missingRows.size)
+        debug(
+          "relay",
+          "error",
+          "remote-status",
+          missingRows.size + " referências remotas ausentes",
+        );
     }
     await reconcileUncertain(account, config, rows);
     const eligible = (await readQueue(account)).filter(
@@ -624,7 +639,7 @@ async function drainOne(account: string) {
       .filter((row) => row.channel === first.channel)
       .slice(0, 50);
     // Default routing must be pinned before replaying an ambiguous submission.
-    if (!first.channel.trim()) {
+    if (!validRelayDestination(first.channel)) {
       await holdRows(
         account,
         batch,
@@ -639,8 +654,11 @@ async function drainOne(account: string) {
         destination: first.channel.trim(),
         items: batch.map((row) => ({ url: row.url, action: row.action })),
       });
-      await applyRemoteJobs(account, matchAcceptance(batch, response));
-      status.set(account, `${batch.length} tweets aceitos pela fila remota`);
+      await applyRemoteJobs(account, config, matchAcceptance(batch, response));
+      status.set(
+        account,
+        `${batch.length} itens reconciliados com a fila remota`,
+      );
     } catch (error) {
       const nextAt = relayRetryAt(error, first.attempts);
       await holdRows(
@@ -654,7 +672,7 @@ async function drainOne(account: string) {
     }
   } catch (error) {
     status.set(account, String(error));
-    deferRelay(account, Date.now() + 60000);
+    deferRelay(account, Math.max(Date.now() + 60000, relayRetryAt(error, 0)));
   }
 }
 
@@ -669,6 +687,7 @@ export function RelayPanel() {
   const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [queueFilter, setQueueFilter] = useState("active");
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -771,12 +790,36 @@ export function RelayPanel() {
     }
   };
 
-  const field =
-    "xthree:w-full xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:bg-transparent";
+  const stateOf = (row: Delivery) => deliveryState(row, config.url);
+  const queueGroups = {
+    active: rows.filter((row) =>
+      ["local", "accepted", "processing", "retry"].includes(stateOf(row)),
+    ),
+    attention: rows.filter((row) =>
+      ["blocked", "failed", "uncertain"].includes(stateOf(row)),
+    ),
+    sent: rows.filter((row) => stateOf(row) === "sent"),
+  };
+  const visibleRows =
+    queueFilter === "all"
+      ? rows
+      : (queueGroups[queueFilter as keyof typeof queueGroups] ?? rows);
+  const labels = {
+    sent: "Enviada",
+    blocked: "Destino exige revisão",
+    uncertain: "Entrega incerta",
+    failed: "Falha definitiva",
+    processing: "Processando",
+    retry: "Aguardando nova tentativa",
+    accepted: "Aceita pelo Relay",
+    local: "Fila local",
+  };
+
+  const field = "x3-input";
   const button = "native-action xthree:min-h-11 xthree:font-semibold";
 
   return (
-    <section className="xthree:flex xthree:flex-col xthree:gap-4">
+    <section className="x3-panel">
       <div className="xthree:flex xthree:flex-col xthree:gap-2">
         <h3>Relay</h3>
         <small>Envie mídias ao Telegram automaticamente.</small>
@@ -790,7 +833,7 @@ export function RelayPanel() {
         checked={config.enabled}
         onChange={(value) => change("enabled", value)}
       />
-      <div className="xthree:flex xthree:flex-col xthree:gap-2">
+      <div className="x3-card">
         <h3>Conexão</h3>
         <input
           aria-label="URL do Relay"
@@ -824,7 +867,7 @@ export function RelayPanel() {
             value={config.channel}
             onChange={(e) => change("channel", e.target.value)}
           >
-            <option value="">Canal padrão</option>
+            <option value="">Selecione o destino</option>
             {config.channel &&
               !channels.some((c) => c.id === config.channel) && (
                 <option value={config.channel}>{config.channel}</option>
@@ -841,11 +884,11 @@ export function RelayPanel() {
             className={field}
             value={config.channel}
             onChange={(e) => change("channel", e.target.value)}
-            placeholder="Canal padrão"
+            placeholder="ID numérico do canal"
           />
         )}
       </div>
-      <h3>Enviar mídia ao</h3>
+      <h3>Gatilhos de envio</h3>
       <FeatureToggle
         title="Curtir"
         description="Likes confirmados"
@@ -865,79 +908,138 @@ export function RelayPanel() {
         onChange={(value) => change("bookmark", value)}
       />
       <button
-        className={button}
+        className={button + " x3-button-primary"}
         disabled={!ready || busy}
         onClick={() => void run(true)}
       >
         Salvar configurações
       </button>
       {message && (
-        <div
-          role="status"
-          className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3"
-        >
+        <div role="status" className="x3-notice">
           {message}
         </div>
       )}
 
+      {!validRelayDestination(config.channel) && (
+        <small role="status">
+          Selecione um canal numérico explícito para importar e entregar
+          curtidas.
+        </small>
+      )}
       <RelayLikesPanel
+        key={JSON.stringify([account, config.url, config.channel])}
         destination={JSON.stringify([config.url, config.channel])}
         account={account}
-        enabled={ready && config.enabled}
-        enqueue={(tweets) => enqueueRelayLikes(account, tweets)}
+        enabled={
+          ready &&
+          config.enabled &&
+          Boolean(config.token.trim()) &&
+          validRelayDestination(config.channel) &&
+          !busy
+        }
+        enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
       />
       <h3>Fila de entregas</h3>
-      <button
-        className={button}
-        disabled={!ready || !rows.some((row) => !row.sentAt)}
-        onClick={() => {
-          void mutateQueue(account, (items) =>
-            items.map((item) =>
-              item.sentAt
-                ? item
-                : {
-                    ...item,
-                    nextAt: Date.now(),
-                  },
-            ),
-          )
-            .then(() => drain(account))
-            .catch(() => setMessage("Falha ao atualizar fila"));
-        }}
-      >
-        Reconciliar e retomar fila <RelayBadge />
-      </button>
-      {rows.length === 0 && <small>Nenhuma entrega registrada</small>}
-      {[...rows]
+      <div className="x3-metrics">
+        {[
+          ["active", "Em andamento", queueGroups.active.length],
+          ["attention", "Revisar", queueGroups.attention.length],
+          ["sent", "Enviadas", queueGroups.sent.length],
+        ].map(([id, label, count]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={queueFilter === id}
+            onClick={() => setQueueFilter(String(id))}
+            className="x3-metric"
+          >
+            <strong className="xthree:text-xl">{count}</strong>
+            <small>{label}</small>
+          </button>
+        ))}
+      </div>
+      <div className="x3-actions">
+        <button
+          className={button}
+          aria-pressed={queueFilter === "all"}
+          onClick={() => setQueueFilter("all")}
+        >
+          Todas ({rows.length})
+        </button>
+        <button
+          className={button}
+          disabled={
+            !ready || !rows.some((row) => resumableDelivery(row, config.url))
+          }
+          onClick={() => {
+            if (relayCooldown(account) > Date.now()) {
+              setMessage(
+                "Fila aguardando o limite do Relay. Retomada automática em " +
+                  new Date(relayCooldown(account)).toLocaleTimeString(),
+              );
+            } else {
+              void drain(account);
+              setMessage(
+                "Reconciliação solicitada. Horários de retry preservados.",
+              );
+            }
+          }}
+        >
+          Reconciliar e retomar fila
+        </button>
+      </div>
+      {!visibleRows.length && <small>Nenhuma entrega nesta categoria</small>}
+      {[...visibleRows]
         .reverse()
         .slice(0, 100)
-        .map((row) => (
-          <article
-            key={row.id + ":" + row.createdAt}
-            className="xthree:rounded-xl xthree:border xthree:border-current/20 xthree:p-3 xthree:flex xthree:flex-col xthree:gap-2"
-          >
-            <strong>
-              {row.action} ·{" "}
-              {row.sentAt
-                ? "Enviado"
-                : (row.remoteStatus ??
-                  (row.uncertain ? "Entrega incerta" : "Fila local"))}
-            </strong>
-            <a href={row.url} target="_blank" rel="noreferrer">
-              {row.url}
-            </a>
-            <small>
-              {row.attempts} tentativas · {row.channel || "Canal padrão"}
-            </small>
-            {row.error && <p role="status">{row.error}</p>}
-            {!row.sentAt && (
+        .map((row) => {
+          const state = stateOf(row);
+          return (
+            <article key={row.id + ":" + row.createdAt} className="x3-card">
+              <strong>
+                {
+                  { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[
+                    row.action
+                  ]
+                }{" "}
+                · {labels[state]}
+              </strong>
+              <a href={row.url} target="_blank" rel="noreferrer">
+                {row.url}
+              </a>
               <small>
-                Próxima tentativa: {new Date(row.nextAt).toLocaleString()}
+                {row.attempts} tentativas ·{" "}
+                {row.channel || "Sem destino definido"}
               </small>
-            )}
-          </article>
-        ))}
-      <div className="xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3">
+              {row.error && <p role="status">{row.error}</p>}
+              {state === "blocked" && (
+                <small>
+                  Destino original indisponível. Nenhum redirecionamento
+                  automático.
+                </small>
+              )}
+              {state === "failed" && (
+                <small>
+                  O servidor encerrou a entrega. Reenvio automático desativado.
+                </small>
+              )}
+              {state === "uncertain" && (
+                <small>Aguardando confirmação, sem reenviar a mídia.</small>
+              )}
+              {resumableDelivery(row, config.url) && (
+                <small>
+                  Próxima verificação: {new Date(row.nextAt).toLocaleString()}
+                </small>
+              )}
+              {row.sentAt && (
+                <small>
+                  Confirmada: {new Date(row.sentAt).toLocaleString()}
+                </small>
+              )}
+            </article>
+          );
+        })}
+      <div className="x3-card">
         <strong>Atividade</strong>
         <p>Última ação capturada: {capture}</p>
         {!ready && (

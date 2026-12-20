@@ -1,4 +1,8 @@
-import { CAPTURED_OPERATIONS, RELAY_LIST_VARIABLES } from "./graphql-catalog";
+import {
+  CAPTURED_OPERATIONS,
+  RELAY_LIST_VARIABLES,
+  LIKES_RELAY_FLAGS,
+} from "./graphql-catalog";
 import { accountId, read, save } from "./list-cache";
 
 export type Operation = {
@@ -107,13 +111,15 @@ export async function resolveOperation(name: string, method: string) {
               typeof entry[1] === "boolean",
           ),
         )
-      : name === "UserByScreenName"
-        ? {
-            withIdentity: true,
-            __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false,
-            __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
-          }
-        : {};
+      : name === "likesQuery"
+        ? LIKES_RELAY_FLAGS
+        : name === "UserByScreenName"
+          ? {
+              withIdentity: true,
+              __relay_internal__pv__xclientsfeaturesappviewercansendmoneyrelayprovider: false,
+              __relay_internal__pv__xclientsfeaturesappviewerisloggedinrelayprovider: true,
+            }
+          : {};
   return {
     ...seed,
     relayFlags,

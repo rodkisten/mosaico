@@ -1,3 +1,4 @@
+import { resolveX3Theme } from "./theme";
 import { rememberChannel } from "./channel-presence";
 import { ChannelManager } from "./ChannelManager";
 import { identity, storageKey } from "./channel";
@@ -15,6 +16,7 @@ const queryClient = new QueryClient({
 });
 import { navigateShell, useShellRoute, type ShellTab } from "./shell-router";
 import debugCss from "./debug.css";
+import uiCss from "./ui.css";
 import * as Tabs from "@radix-ui/react-tabs";
 import { installNetwork } from "./network";
 import { SearchPanel } from "./SearchPanel";
@@ -261,7 +263,7 @@ function App({ initial }: { initial: Settings }) {
             </div>
             <button
               onClick={() => dialog.current?.close()}
-              aria-label="Close"
+              aria-label="Fechar X3"
               data-testid="x3-close"
             >
               ×
@@ -269,14 +271,17 @@ function App({ initial }: { initial: Settings }) {
           </header>
           {(!turbo || drawerOpen) &&
             (handle && quick ? (
-              <QuickAddPanel
-                key={handle}
-                handle={handle}
-                onClose={() => setHandle("")}
-              />
+              <div className="x3-quick-body">
+                <QuickAddPanel
+                  key={handle}
+                  handle={handle}
+                  onClose={() => setHandle("")}
+                />
+              </div>
             ) : (
               <>
                 <Tabs.Root
+                  className="x3-panel-tabs"
                   value={
                     (tab === "lists" && !manager) ||
                     (tab === "search" && !search)
@@ -335,6 +340,11 @@ function App({ initial }: { initial: Settings }) {
                     hidden={tab !== "debug"}
                   >
                     <DebugPanel
+                      onNavigate={(target) =>
+                        setTab(
+                          target === "lists" && !manager ? "settings" : target,
+                        )
+                      }
                       onInspect={() => {
                         dialog.current?.close();
                         inspectNext(() => {
@@ -347,6 +357,7 @@ function App({ initial }: { initial: Settings }) {
                   </Tabs.Content>
                   <Tabs.Content
                     value="settings"
+                    className="x3-panel"
                     forceMount={!turbo ? true : undefined}
                     hidden={tab !== "settings"}
                   >
@@ -373,9 +384,10 @@ function App({ initial }: { initial: Settings }) {
                       checked={ads}
                       onChange={setAds}
                     />
-                    <label>
+                    <label className="x3-setting">
                       <span>
-                        Remove Grok<small>Hide Grok across X</small>
+                        Remover Grok
+                        <small>Ocultar Grok na interface do X</small>
                       </span>
                       <input
                         type="checkbox"
@@ -391,9 +403,9 @@ function App({ initial }: { initial: Settings }) {
                       checked={spaces}
                       onChange={setSpaces}
                     />
-                    <label>
+                    <label className="x3-setting">
                       <span>
-                        Lists<small>Add Lists to navigation</small>
+                        Listas<small>Adicionar Listas à navegação</small>
                       </span>
                       <input
                         type="checkbox"
@@ -542,25 +554,38 @@ function mountApp() {
     document.body.append(host);
     const css = document.createElement("style");
     css.textContent =
+      "@layer x3-base, theme, components, utilities;\n" +
       tailwind +
       `\n[data-x3-portal='quick-add']{display:inline-flex!important;align-items:center;flex:0 0 auto;vertical-align:middle;color:inherit}[data-x3-portal='quick-add']>span{display:inline-flex;align-items:center;gap:4px}[data-x3-portal='quick-add'] button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid #71767b66;border-radius:50%;background:transparent;color:inherit;cursor:pointer;flex-shrink:0}[data-x3-portal='quick-add'] button:hover{background:#71767b22}[data-x3-portal='quick-add'] button:focus-visible{outline:2px solid #1d9bf0;outline-offset:2px}[data-x3-portal='quick-add'] button:disabled{opacity:.5}[data-x3-portal='quick-add'] svg{display:block;width:20px;height:20px;flex:none}\n` +
       "\n" +
-      "@scope (#x3-root) {" +
       debugCss +
-      "}" +
-      `@scope (#x3-root) {:scope{all:initial;font:15px TwitterChirp,system-ui,sans-serif;color:var(--x3-fg,#e7e9ea)}button,input{cursor:pointer}button{font:inherit;color:inherit;background:transparent;border:0}.launch{position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top));z-index:2147483646;border-radius:999px;background:var(--x3-bg,#000);color:inherit;border:1px solid #71767b66;font-weight:700;padding:8px}dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,600px);max-width:100%;max-height:85dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:24px 24px 0 0;padding:0;background:var(--x3-bg,#000);color:inherit;animation:x3-rise .25s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0008}section{padding:12px 20px calc(24px + env(safe-area-inset-bottom))}.handle{width:36px;height:4px;background:#71767b;border-radius:4px;margin:0 auto 16px}header,label{display:flex;align-items:center;justify-content:space-between;padding:16px 0}header{font-size:20px}label{border-top:1px solid #71767b55;font-weight:600}small{display:block;color:#71767b;font-weight:400;margin-top:4px}input[role=switch]{appearance:none;width:44px;height:24px;background:#536471;border-radius:20px;position:relative}input[role=switch]:checked{background:#1d9bf0}input[role=switch]:before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:white;transition:transform .2s}input[role=switch]:checked:before{transform:translateX(20px)}.list-row{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;border-top:1px solid #71767b55}.native-action{color:inherit;text-decoration:none;border:1px solid #71767b66;border-radius:999px;padding:6px 12px}@keyframes x3-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}}`;
+      "\n" +
+      uiCss;
     const theme = () => {
-      host.style.setProperty(
-        "--x3-bg",
-        getComputedStyle(document.body).backgroundColor,
+      const body = getComputedStyle(document.body);
+      const page = getComputedStyle(document.documentElement);
+      const colors = resolveX3Theme(
+        body.backgroundColor,
+        page.backgroundColor,
+        body.color,
+        matchMedia("(prefers-color-scheme: dark)").matches,
       );
-      host.style.setProperty("--x3-fg", getComputedStyle(document.body).color);
+      host.dataset.theme = colors.mode;
+      host.style.setProperty("--x3-bg", colors.background);
+      host.style.setProperty("--x3-fg", colors.foreground);
     };
     theme();
-    new MutationObserver(theme).observe(document.body, {
-      attributes: true,
-      attributeFilter: ["style", "class"],
-    });
+    const themeObserver = new MutationObserver(theme);
+    for (const node of [document.body, document.documentElement]) {
+      themeObserver.observe(node, {
+        attributes: true,
+        attributeFilter: ["style", "class"],
+      });
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      theme,
+    );
     const root = document.createElement("div");
     root.dataset.x3App = "true";
     css.id = "x3-ui-style";

@@ -28,6 +28,7 @@ function createQueue(scope: "x" | "mosaico") {
   function enqueueMutation<T>(
     signal: AbortSignal,
     run: () => Promise<T>,
+    operation = "Operação",
   ): Promise<T> {
     const owner = accountId();
     const trace = crypto.randomUUID();
@@ -36,7 +37,7 @@ function createQueue(scope: "x" | "mosaico") {
       scope === "x" ? "mutation" : "mosaico-mutation",
       "queued",
       trace,
-      "Aguardando fila",
+      operation + " · Aguardando fila",
     );
     const execute = async () => {
       signal.throwIfAborted();
@@ -109,7 +110,7 @@ function createQueue(scope: "x" | "mosaico") {
         scope === "x" ? "mutation" : "mosaico-mutation",
         signal.aborted ? "cancelled" : "error",
         trace,
-        String(error),
+        operation + " · " + String(error),
       );
       throw error;
     });

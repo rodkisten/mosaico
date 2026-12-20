@@ -31,7 +31,7 @@ export function ListCard({
     <button
       disabled={disabled}
       onClick={onOpen}
-      className="xthree:group xthree:flex xthree:w-full xthree:flex-col xthree:gap-3 xthree:rounded-2xl xthree:border xthree:border-current/10 xthree:p-4 xthree:text-left xthree:transition-all xthree:duration-200 xthree:hover:bg-current/5 xthree:active:scale-[0.98] xthree:disabled:opacity-50 xthree:motion-reduce:transition-none"
+      className="x3-card-action xthree:group"
     >
       <div className="xthree:flex xthree:w-full xthree:items-center xthree:gap-3">
         <div className="xthree:flex xthree:size-11 xthree:shrink-0 xthree:items-center xthree:justify-center xthree:rounded-xl xthree:bg-[#1d9bf0]/10 xthree:text-lg xthree:text-[#1d9bf0]">
@@ -65,7 +65,13 @@ export function ListCard({
           <strong className="xthree:block xthree:truncate">
             {list.name || "Lista " + list.id}
           </strong>
-          <small>{members.length} membros locais</small>
+          <small>
+            {list.memberCount !== undefined
+              ? `${list.memberCount} membros no X`
+              : synced
+                ? `${members.length} membros sincronizados`
+                : `${members.length} membros locais`}
+          </small>
         </div>
 
         <span
@@ -109,7 +115,11 @@ export function ListCard({
         </span>
 
         <span className="xthree:rounded-full xthree:bg-current/5 xthree:px-2.5 xthree:py-1 xthree:text-[10px]">
-          {synced ? "● Sincronizada" : "Cache local"}
+          {synced
+            ? "● Membros sincronizados"
+            : members.length
+              ? `${members.length} membros em cache`
+              : "Membros não capturados"}
         </span>
       </div>
     </button>
@@ -120,7 +130,7 @@ export function ListSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="xthree:flex xthree:animate-pulse xthree:flex-col xthree:gap-3 xthree:rounded-2xl xthree:border xthree:border-current/10 xthree:p-4 xthree:motion-reduce:animate-none"
+      className="x3-card xthree:animate-pulse xthree:motion-reduce:animate-none"
     >
       <div className="xthree:flex xthree:items-center xthree:gap-3">
         <div className="xthree:size-11 xthree:rounded-xl xthree:bg-current/10" />
