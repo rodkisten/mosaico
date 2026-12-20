@@ -1,18 +1,53 @@
-import { resolveBuildIdentity } from "./release/build-context.mjs";
+import { execSync } from "node:child_process";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { build } from "esbuild";
-
-import { readFile, writeFile } from "node:fs/promises";
-
+import { transformTailwindPrefixes } from "./prefix-tailwind-ast.mjs";
+import { resolveBuildIdentity } from "./release/build-context.mjs";
 import { channelIdentity } from "./release/identity.mjs";
+import { compareVersions, parseVersion } from "./release/version.mjs";
 
-import { parseVersion, compareVersions } from "./release/version.mjs";
+const UI_DIR = "src/components/ui";
+const TW_SOURCE_DIR = ".x3-tw-source";
+
+async function prepareTailwindSource() {
+  await mkdir(TW_SOURCE_DIR, { recursive: true });
+  const entries = await readdir(UI_DIR, { withFileTypes: true }).catch(() => []);
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.(tsx?|jsx?)$/.test(entry.name)) continue;
+    const srcPath = path.join(UI_DIR, entry.name);
+    const code = await readFile(srcPath, "utf8");
+    const transformed = transformTailwindPrefixes(code, srcPath);
+    await writeFile(path.join(TW_SOURCE_DIR, entry.name), transformed, "utf8");
+  }
+}
+
+const tailwindPrefixPlugin = {
+  name: "tailwind-prefix-ast",
+  setup(esbuild) {
+    esbuild.onLoad(
+      { filter: /src[\\/]components[\\/]ui[\\/].*\.(tsx?|jsx?)$/ },
+      async (args) => {
+        const code = await readFile(args.path, "utf8");
+        const loader = args.path.endsWith(".tsx")
+          ? "tsx"
+          : args.path.endsWith(".ts")
+            ? "ts"
+            : args.path.endsWith(".jsx")
+              ? "jsx"
+              : "js";
+        return {
+          contents: transformTailwindPrefixes(code, args.path),
+          loader,
+        };
+      },
+    );
+  },
+};
 
 const branch = resolveBuildIdentity().branch;
-
 const identity = channelIdentity(branch);
-
 const release = process.env.X3_RELEASE_VERSION;
-
 const preview = process.env.X3_LOCAL_PREVIEW === "1";
 
 if (release && preview) {
@@ -23,9 +58,7 @@ const file = identity.file;
 const metaFile = identity.metaFile;
 
 const old = await readFile(file, "utf8").catch(() => "");
-
 const previous = old.match(/^\/\/\s*@version\s+(\d+\.\d+\.\d+)\s*$/m)?.[1];
-
 const version = release ?? previous ?? "0.1.93";
 
 parseVersion(version);
@@ -54,10 +87,17 @@ const metadata = `// ==UserScript==
 // ==/UserScript==
 `;
 
+await prepareTailwindSource();
+
+execSync("npx tailwindcss -i src/tailwind.css -o src/generated.css --minify", {
+  stdio: "inherit",
+});
+
 const result = await build({
   entryPoints: ["src/bootstrap.ts"],
   bundle: true,
   loader: { ".css": "text" },
+  plugins: [tailwindPrefixPlugin],
   write: false,
   minifySyntax: true,
   minifyIdentifiers: true,
@@ -82,7 +122,6 @@ if (release && previous === release && old !== bundle) {
 
 if (!release && !preview) {
   console.log("PASS compilation only; release files untouched");
-
   process.exit(0);
 }
 
