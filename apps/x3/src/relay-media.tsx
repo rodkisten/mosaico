@@ -1,3 +1,7 @@
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Badge } from "../components/ui/badge";
+import { Alert } from "../components/ui/alert";
 import {
   matchAcceptance,
   matchRemoteStatus,
@@ -178,12 +182,12 @@ export function RelayBadge() {
     (row) => !row.sentAt && !remoteTerminal(row.remoteStatus),
   ).length;
   return count ? (
-    <span
-      className="rounded-full bg-red-600 px-2 text-xs text-white"
+    <Badge
+      variant="destructive"
       aria-label={count + " envios pendentes"}
     >
       {count}
-    </span>
+    </Badge>
   ) : null;
 }
 const status = new Map<string, string>();
@@ -834,8 +838,8 @@ export function RelayPanel() {
     local: "Fila local",
   };
 
-  const field = "x3-input";
-  const button = "native-action min-h-11 font-semibold";
+  const field = "xthree:min-h-11";
+  const button = "xthree:min-h-11 xthree:font-semibold";
 
   return (
     <section className="x3-panel">
@@ -854,7 +858,7 @@ export function RelayPanel() {
       />
       <div className="x3-card">
         <h3>Conexão</h3>
-        <input
+        <Input
           aria-label="URL do Relay"
           type="url"
           className={field}
@@ -862,7 +866,7 @@ export function RelayPanel() {
           onChange={(e) => change("url", e.target.value)}
           placeholder={defaults.url}
         />
-        <input
+        <Input
           aria-label="Token Relay"
           type="password"
           autoComplete="off"
@@ -871,13 +875,13 @@ export function RelayPanel() {
           onChange={(e) => change("token", e.target.value)}
           placeholder="Credencial privada"
         />
-        <button
+        <Button
           className={button}
           disabled={!ready || busy || !config.token.trim()}
           onClick={() => void run(false)}
         >
           {busy ? "Aguarde…" : "Verificar conexão"}
-        </button>
+        </Button>
         <small>Canal de destino</small>
         {channels.length ? (
           <select
@@ -898,7 +902,7 @@ export function RelayPanel() {
             ))}
           </select>
         ) : (
-          <input
+          <Input
             aria-label="Canal de destino"
             className={field}
             value={config.channel}
@@ -926,17 +930,15 @@ export function RelayPanel() {
         checked={config.bookmark}
         onChange={(value) => change("bookmark", value)}
       />
-      <button
+      <Button
         className={button + " x3-button-primary"}
         disabled={!ready || busy}
         onClick={() => void run(true)}
       >
         Salvar configurações
-      </button>
+      </Button>
       {message && (
-        <div role="status" className="x3-notice">
-          {message}
-        </div>
+        <Alert role="status">{message}</Alert>
       )}
 
       {!validRelayDestination(config.channel) && (
@@ -965,7 +967,7 @@ export function RelayPanel() {
           ["attention", "Revisar", queueGroups.attention.length],
           ["sent", "Enviadas", queueGroups.sent.length],
         ].map(([id, label, count]) => (
-          <button
+          <Button
             key={id}
             type="button"
             aria-pressed={queueFilter === id}
@@ -974,18 +976,18 @@ export function RelayPanel() {
           >
             <strong className="text-xl">{count}</strong>
             <small>{label}</small>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="x3-actions">
-        <button
+        <Button
           className={button}
           aria-pressed={queueFilter === "all"}
           onClick={() => setQueueFilter("all")}
         >
           Todas ({rows.length})
-        </button>
-        <button
+        </Button>
+        <Button
           className={button}
           disabled={
             !ready || !rows.some((row) => resumableDelivery(row, config.url))
@@ -1005,7 +1007,7 @@ export function RelayPanel() {
           }}
         >
           Reconciliar e retomar fila
-        </button>
+        </Button>
       </div>
       {!visibleRows.length && <small>Nenhuma entrega nesta categoria</small>}
       {[...visibleRows]
