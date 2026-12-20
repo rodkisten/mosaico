@@ -120,14 +120,26 @@ export async function executeSmartListStep(
         }
         if (changed) return { status: "stale" as const, plan };
 
-        const removal = plan.removals[0];
-        if (removal && allowRemovals && source === "x") {
+        let removal = plan.removals[0];
+        if (removal && allowRemovals && source === "mosaico") {
+          if (readXCooldown(owner) > Date.now()) {
+            throw Error("X temporariamente limitado");
+          }
+          guard();
+          const live = await previewSmartList(rule, signal, true);
+          guard();
+          if (!live.plan.complete || live.plan.additions.length) {
+            return { status: "stale" as const, plan: live.plan };
+          }
+          removal = live.plan.removals[0];
+        }
+        if (removal && allowRemovals) {
           await removeMember(rule.targetId, removal, signal, guard);
           onConfirmed("remove");
           return {
             status: "removed" as const,
             userId: removal,
-            remaining: plan.removals.length > 1,
+            remaining: true,
           };
         }
 
