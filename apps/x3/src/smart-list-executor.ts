@@ -1,4 +1,4 @@
-import { accountId } from "./list-cache";
+import { accountId, read, save } from "./list-cache";
 import { addMember, removeMember } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
 import { listRevision, subscribeSocialActions } from "./social-events";
@@ -57,8 +57,25 @@ export async function executeSmartListStep(
             throw Error("Snapshot invalidado antes do envio");
           }
         };
+        const queueKey = "smart-list:pending:" + rule.targetId;
+        const previous = await read<{
+          sources: string;
+          pending: string[];
+          confirmed: string[];
+        } | null>(queueKey, null, owner);
+        const sources = JSON.stringify([...rule.sourceIds].sort());
+        const confirmed = new Set(
+          source === "mosaico" && previous?.sources === sources
+            ? previous.confirmed.filter((id) => plan.additions.includes(id))
+            : [],
+        );
+        let pending = plan.additions.filter((id) => !confirmed.has(id));
+        const persist = () =>
+          save(queueKey, { sources, pending, confirmed: [...confirmed] }, owner);
+        guard();
+        await persist();
         const added: string[] = [];
-        for (const addition of plan.additions.slice(0, 10)) {
+        for (const addition of pending.slice(0, 10)) {
           signal.throwIfAborted();
           if (owner !== accountId() || changed) break;
           expectedAddition = addition;
@@ -66,6 +83,9 @@ export async function executeSmartListStep(
           expectedAddition = undefined;
           revisions.set(rule.targetId, listRevision(owner, rule.targetId));
           added.push(addition);
+          confirmed.add(addition);
+          pending = pending.filter((id) => id !== addition);
+          await persist();
           onConfirmed("add");
         }
         if (added.length) {
@@ -74,7 +94,7 @@ export async function executeSmartListStep(
             userIds: added,
             remaining:
               changed ||
-              plan.additions.length > added.length ||
+              pending.length > 0 ||
               plan.removals.length > 0,
           };
         }
