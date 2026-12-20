@@ -260,6 +260,12 @@ export function ListManager({ query }: { query: string }) {
               active={active}
               selected={selected}
               setSelected={setSelected}
+              onListSelect={(id) => {
+                setActive(id);
+                setSelected([]);
+                setTarget("");
+                setMemberQuery("");
+              }}
             />
           </div>
         </DialogContent>
