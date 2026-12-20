@@ -1,9 +1,10 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchLists } from "./search-list-catalog";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, RefreshCw, Copy } from "lucide-react";
+import { useListPolling } from "./use-list-polling";
 import { listRequest } from "./list-request";
 import { ListUsers } from "./list-users";
 import { ListCard } from "./list-card";
@@ -16,7 +17,7 @@ import {
 import { ListAvatar } from "./search-list-avatar";
 import { SyncPanel, type Sync } from "./sync-panel";
 
-type User = {
+export type User = {
   id: string;
   profile: { username: string; name?: string; avatarUrl?: string };
   listIds: string[];
@@ -68,43 +69,7 @@ export function ListManager({
       setBusy(false);
     }
   }
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      listRequest({ data: { action: "users" } }),
-      listRequest({ data: { action: "operations" } }),
-      listRequest({ data: { action: "refresh-history" } }),
-    ])
-      .then(([u, o, r]) => {
-        if (cancelled) return;
-        setUsers(u as User[]);
-        setOperations(o as Sync[]);
-        setRefreshes(r as Sync[]);
-        setStatus("");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("Não foi possível carregar os dados.");
-      })
-      .finally(() => {
-        if (!cancelled) setBusy(false);
-      });
-    const timer = setInterval(() => {
-      void Promise.all([
-        listRequest({ data: { action: "operations" } }),
-        listRequest({ data: { action: "refresh-history" } }),
-      ])
-        .then(([o, r]) => {
-          if (cancelled) return;
-          setOperations(o as Sync[]);
-          setRefreshes(r as Sync[]);
-        })
-        .catch(() => {});
-    }, 10000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, []);
+  useListPolling(setUsers, setOperations, setRefreshes, setStatus, setBusy);
   const visible = users.filter(
     (u) =>
       (!active || u.listIds.includes(active)) &&
