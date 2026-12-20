@@ -40,8 +40,8 @@ jobs:
           persist-credentials: false
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10 # se tiver "packageManager" no package.json, pode apagar o `with:`
+       # with:
+       #  version: 10 # se tiver "packageManager" no package.json, pode apagar o `with:`
 
       - uses: actions/setup-node@v7
         with:
