@@ -36,6 +36,12 @@ export function ListManager({ query }: { query: string }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [status, setStatus] = useState("Carregando…");
   const [busy, setBusy] = useState(true);
+  function selectList(id: string) {
+    setActive(id);
+    setSelected([]);
+    setTarget("");
+    setMemberQuery("");
+  }
   async function load() {
     try {
       await queryClient.invalidateQueries({ queryKey: ["mosaico", "lists"] });
@@ -192,10 +198,7 @@ export function ListManager({ query }: { query: string }) {
             list={l}
             active={active === l.id}
             onSelect={() => {
-              setActive(l.id);
-              setSelected([]);
-              setTarget("");
-              setMemberQuery("");
+              selectList(l.id);
               setDetailOpen(true);
             }}
           />
@@ -260,12 +263,7 @@ export function ListManager({ query }: { query: string }) {
               active={active}
               selected={selected}
               setSelected={setSelected}
-              onListSelect={(id) => {
-                setActive(id);
-                setSelected([]);
-                setTarget("");
-                setMemberQuery("");
-              }}
+              onListSelect={selectList}
             />
           </div>
         </DialogContent>
