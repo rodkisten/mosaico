@@ -713,6 +713,7 @@ async function holdRows(
   message: string,
   uncertain: boolean,
   nextAt: number,
+  rejected = false,
 ) {
   const ids = new Set(rows.map((row) => row.id));
 
@@ -722,6 +723,7 @@ async function holdRows(
         ? {
             ...item,
             uncertain,
+            ...(rejected ? { remoteStatus: "failed" as const } : {}),
             error: message,
             attempts: item.attempts + 1,
             nextAt,
@@ -833,6 +835,7 @@ async function drainOne(account: string) {
         !row.sentAt &&
         !row.uncertain &&
         !row.remoteId &&
+        !remoteTerminal(row.remoteStatus) &&
         row.origin === config.url &&
         row.nextAt <= Date.now() &&
         tweetIdentity(row.url),
@@ -864,6 +867,7 @@ async function drainOne(account: string) {
         `${batch.length} itens reconciliados com a fila remota`,
       );
     } catch (error) {
+      const rejected = error instanceof RelayHttpError && error.status === 422;
       const nextAt = relayRetryAt(error, first.attempts);
       await holdRows(
         account,
@@ -871,8 +875,9 @@ async function drainOne(account: string) {
         detail({ error: String(error) }, config.token),
         !first.channel.trim() && !(error instanceof RelayHttpError),
         nextAt,
+        rejected,
       );
-      deferRelay(account, nextAt);
+      if (!rejected) deferRelay(account, nextAt);
     }
   } catch (error) {
     status.set(account, String(error));
