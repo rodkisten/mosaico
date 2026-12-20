@@ -72,11 +72,19 @@ export async function executeSmartListStep(
         );
         let pending = plan.additions.filter((id) => !confirmed.has(id));
         const persist = () =>
-          save(queueKey, { sources, pending, confirmed: [...confirmed] }, owner);
+          save(
+            queueKey,
+            { sources, pending, confirmed: [...confirmed] },
+            owner,
+          );
         guard();
         await persist();
         if (pending.length && readXCooldown(owner) > Date.now()) {
-          throw Error("X temporariamente limitado. Aguarde " + Math.ceil((readXCooldown(owner) - Date.now()) / 1000) + " segundos");
+          throw Error(
+            "X temporariamente limitado. Aguarde " +
+              Math.ceil((readXCooldown(owner) - Date.now()) / 1000) +
+              " segundos",
+          );
         }
         const added: string[] = [];
         for (const addition of pending.slice(0, 10)) {
@@ -97,9 +105,7 @@ export async function executeSmartListStep(
             status: "added" as const,
             userIds: added,
             remaining:
-              changed ||
-              pending.length > 0 ||
-              plan.removals.length > 0,
+              changed || pending.length > 0 || plan.removals.length > 0,
           };
         }
         if (changed) return { status: "stale" as const, plan };

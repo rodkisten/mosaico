@@ -141,7 +141,11 @@ export function startSmartListScheduler(
                 );
               }
               const cooldown = readXCooldown(owner);
-              if (!signal.aborted && accountId() === owner && cooldown > Date.now()) {
+              if (
+                !signal.aborted &&
+                accountId() === owner &&
+                cooldown > Date.now()
+              ) {
                 await updateSmartLists(owner, (rules) =>
                   rules.map((item) =>
                     item.id === rule.id && item.enabled

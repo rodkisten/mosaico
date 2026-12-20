@@ -43,26 +43,36 @@ function registerOperationCatalog(
     const v = parsed.data;
     const db = c.env.DB;
     const key = v.requestId ?? crypto.randomUUID();
-    const payload = JSON.stringify({ ...v, userIds: [...new Set(v.userIds)].sort() });
+    const payload = JSON.stringify({
+      ...v,
+      userIds: [...new Set(v.userIds)].sort(),
+    });
     const [result] = await db.batch([
       db
-      .prepare(
-        "INSERT OR IGNORE INTO list_operations(id,payload,status,created_at,account_id) SELECT ?,?,'pending',?,s.owner_id FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=? AND d.id=? AND (? IS NULL OR s.owner_id=?)",
-      )
-      .bind(
-        key,
-        payload,
-        now(),
-        v.sourceListId,
-        v.targetListId,
-        v.accountId ?? null,
-        v.accountId ?? null,
-      )
-      ,
-      db.prepare("INSERT OR IGNORE INTO operation_members(operation_id,user_id,updated_at) SELECT o.id,j.value,? FROM list_operations o,json_each(o.payload,'$.userIds') j WHERE o.id=? AND o.payload=?").bind(now(), key, payload),
+        .prepare(
+          "INSERT OR IGNORE INTO list_operations(id,payload,status,created_at,account_id) SELECT ?,?,'pending',?,s.owner_id FROM lists s JOIN lists d ON d.owner_id=s.owner_id WHERE s.id=? AND d.id=? AND (? IS NULL OR s.owner_id=?)",
+        )
+        .bind(
+          key,
+          payload,
+          now(),
+          v.sourceListId,
+          v.targetListId,
+          v.accountId ?? null,
+          v.accountId ?? null,
+        ),
+      db
+        .prepare(
+          "INSERT OR IGNORE INTO operation_members(operation_id,user_id,updated_at) SELECT o.id,j.value,? FROM list_operations o,json_each(o.payload,'$.userIds') j WHERE o.id=? AND o.payload=?",
+        )
+        .bind(now(), key, payload),
     ]);
-    if (result?.meta.changes) return c.json({ id: key, status: "pending" }, 202);
-    const existing = await db.prepare("SELECT status FROM list_operations WHERE id=? AND payload=?").bind(key, payload).first<{ status: string }>();
+    if (result?.meta.changes)
+      return c.json({ id: key, status: "pending" }, 202);
+    const existing = await db
+      .prepare("SELECT status FROM list_operations WHERE id=? AND payload=?")
+      .bind(key, payload)
+      .first<{ status: string }>();
     return existing
       ? c.json({ id: key, status: existing.status }, 200)
       : c.json({ error: "LIST_OWNERSHIP_UNCONFIRMED" }, 409);
