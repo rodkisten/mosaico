@@ -24,9 +24,8 @@ export function installQuickRepost() {
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
     const article = button.closest(X_SELECTORS.tweet);
     const links = Array.from(
-      article?.querySelectorAll<HTMLAnchorElement>(
-        X_SELECTORS.tweetPermalink,
-      ) ?? [],
+      article?.querySelectorAll<HTMLAnchorElement>(X_SELECTORS.tweetPermalink) ??
+        [],
     );
     const ids = new Set(
       links
@@ -78,8 +77,7 @@ export function installQuickRepost() {
       .catch((error: unknown) => {
         debug("repost", "error", id, String(error));
         const detail = error instanceof Error ? error.message : String(error);
-        const message =
-          detail + ". Atualize o tweet antes de repetir.";
+        const message = detail + ". Atualize o tweet antes de repetir.";
         button.setAttribute("title", message);
         const badge = document.createElement("span");
         badge.dataset.x3RepostError = "true";
