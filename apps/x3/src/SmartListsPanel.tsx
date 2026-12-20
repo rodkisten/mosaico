@@ -179,6 +179,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
         <label>
           Lista master
           <select
+            aria-label="Lista master"
             className="xthree:block xthree:w-full xthree:rounded-md xthree:border xthree:border-current/20 xthree:bg-transparent xthree:p-2"
             value={target}
             onChange={(event) => {
@@ -224,6 +225,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
               >
                 <input
                   type="checkbox"
+                  aria-label={list.name}
                   checked={sources.includes(list.id)}
                   onChange={(event) => {
                     setSources((old) =>
@@ -250,6 +252,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
           Intervalo (minutos)
           <input
             type="number"
+            aria-label="Intervalo (minutos)"
             min={1}
             step={1}
             value={interval}
@@ -260,6 +263,7 @@ export function SmartListsPanel({ lists }: { lists: List[] }) {
         <label className="xthree:flex xthree:items-start xthree:gap-2">
           <input
             type="checkbox"
+            aria-label="Autorizar remoção de membros ausentes de todas as origens"
             checked={allowRemovals}
             onChange={(event) => setAllowRemovals(event.target.checked)}
           />
