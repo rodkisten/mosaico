@@ -59,7 +59,10 @@ const result = await build({
   bundle: true,
   loader: { ".css": "text" },
   write: false,
-  minify: true,
+  minifySyntax: true,
+  minifyIdentifiers: true,
+  minifyWhitespace: false,
+  keepNames: true,
   format: "iife",
   target: "es2022",
   define: {
