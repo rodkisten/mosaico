@@ -22,6 +22,7 @@ export type User = {
   profile: { username: string; name?: string; avatarUrl?: string };
   listIds: string[];
 };
+// oxlint-disable-next-line max-lines-per-function
 export function ListManager({
   query,
   listSelection,
