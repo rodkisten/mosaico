@@ -38,7 +38,6 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
   useEffect(() => {
     if (section !== "channels") return;
     let active = true;
-    setStats(null);
     void relayRequest({ data: { section: "channel-stats", offset: 0 } }).then(
       (result) => {
         if (!active) return;
@@ -66,8 +65,6 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
   }, [revision]);
   useEffect(() => {
     let active = true;
-    setData(null);
-    setError("");
     void relayRequest({ data: { section, offset, status: section === "queue" ? status : "", destination: ["queue", "deliveries"].includes(section) ? destination : "" } }).then(
       (result) => {
         if (!active) return;
@@ -76,12 +73,14 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
             throw new Error("Invalid relay response");
           }
+          setError("");
           setData(parsed as Record<string, unknown>);
         } catch {
+          setData(null);
           setError("Resposta inválida do Relay.");
         }
       },
-      () => { if (active) setError("Não foi possível consultar o Relay."); },
+      () => { if (active) { setData(null); setError("Não foi possível consultar o Relay."); } },
     );
     return () => { active = false; };
   }, [section, offset, revision, status, destination]);
@@ -100,6 +99,54 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           Atualizar
         </Button>
       </div>
+      <RelayFilters {...{ section, status, destination, onChange, channels }} />
+      {error && <p role="alert" className="rounded-xl border border-red-500/30 p-4 text-sm text-red-400">{error}</p>}
+      {!data && !error && <p role="status" className="text-sm text-zinc-400">Carregando…</p>}
+      {section === "overview" && data && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {jobs.map((job) => (
+            <div key={display(job.status)} className="rounded-xl border border-white/10 p-4">
+              <p className="text-xs text-zinc-400">{display(job.status)}</p>
+              <p className="text-2xl font-semibold tabular-nums">{display(job.count)}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {section !== "overview" && data && (
+        <div className="space-y-2">
+          {items.length === 0 && <p className="text-sm text-zinc-400">Nenhum registro disponível.</p>}
+          {items.map((item, index) => (
+            <RelayItem key={display(item.id ?? item.media_key ?? item.key) + index} {...{ item, section, stats, onChange }} />
+          ))}
+                  {stats && records(stats.jobs).filter((entry) => entry.destination === item.key).map((entry) => (
+                    <span key={display(entry.status)} className="mr-2 text-xs text-zinc-400">{display(entry.status)}: {display(entry.count)}</span>
+                  ))}
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => onChange({ relayTab: "deliveries", relayDestination: display(item.key), relayOffset: 0 })}>Enviados</Button>
+                    <Button variant="outline" onClick={() => onChange({ relayTab: "queue", relayDestination: display(item.key), relayStatus: "", relayOffset: 0 })}>Fila</Button>
+                  </div>
+                </div>
+              )}
+              {typeof item.attempts === "number" && <p className="text-xs">Tentativas: {item.attempts}</p>}
+              {typeof item.send_count === "number" && <p className="text-xs">Envios: {item.send_count}</p>}
+            </article>
+          ))}
+          <div className="flex gap-2">
+            <Button variant="outline" disabled={offset === 0} onClick={() => onChange({ relayOffset: Math.max(0, offset - 50) })}>Anterior</Button>
+            <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}>Próxima</Button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function first(item: Record<string, unknown>, keys: string[]) {
+  return keys.map((key) => item[key]).find((value) => value != null);
+}
+type Change = (patch: { relayTab?: Section; relayOffset?: number; relayStatus?: string; relayDestination?: string }) => void;
+function RelayFilters({section,status,destination,onChange,channels}: {section: Section; status: string; destination: string; onChange: Change; channels: Record<string, unknown>[]}) {
+  return <>
       {(section === "queue" || section === "deliveries") && (
         <div className="flex flex-wrap gap-2">
           {section === "queue" && (
@@ -134,52 +181,19 @@ export function RelayStudio({ section, offset, status, destination, onChange }: 
           </form>
         </div>
       )}
-      {error && <p role="alert" className="rounded-xl border border-red-500/30 p-4 text-sm text-red-400">{error}</p>}
-      {!data && !error && <p role="status" className="text-sm text-zinc-400">Carregando…</p>}
-      {section === "overview" && data && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {jobs.map((job) => (
-            <div key={display(job.status)} className="rounded-xl border border-white/10 p-4">
-              <p className="text-xs text-zinc-400">{display(job.status)}</p>
-              <p className="text-2xl font-semibold tabular-nums">{display(job.count)}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      {section !== "overview" && data && (
-        <div className="space-y-2">
-          {items.length === 0 && <p className="text-sm text-zinc-400">Nenhum registro disponível.</p>}
-          {items.map((item, index) => (
-            <article key={display(item.id ?? item.media_key ?? item.key) + index}
+  </>;
+}
+function RelayItem({item,section,stats,onChange}: {item: Record<string, unknown>; section: Section; stats: Record<string, unknown> | null; onChange: Change}) {
+  return (
+            <article
               className="space-y-1 rounded-xl border border-white/10 bg-zinc-900/50 p-4">
-              <p className="break-all text-sm font-medium">{display(item.url ?? item.canonical_url ?? item.title ?? item.name ?? item.key ?? item.media_key ?? item.id)}</p>
-              <p className="text-xs text-zinc-400">{display(item.destination ?? item.telegram_chat_title ?? item.channel_id ?? item.provider)} · {display(item.status ?? item.media_type)}</p>
+              <p className="break-all text-sm font-medium">{display(first(item, ["url", "canonical_url", "title", "name", "key", "media_key", "id"]))}</p>
+              <p className="text-xs text-zinc-400">{display(first(item, ["destination", "telegram_chat_title", "channel_id", "provider"]))} · {display(item.status ?? item.media_type)}</p>
               {section === "channels" && (
                 <div className="space-y-2">
                   {stats && records(stats.deliveries).filter((entry) => entry.destination === item.key).map((entry) => (
                     <p key={display(entry.destination)} className="text-sm">
                       {display(entry.media)} mídias · {display(entry.sends)} envios
                     </p>
-                  ))}
-                  {stats && records(stats.jobs).filter((entry) => entry.destination === item.key).map((entry) => (
-                    <span key={display(entry.status)} className="mr-2 text-xs text-zinc-400">{display(entry.status)}: {display(entry.count)}</span>
-                  ))}
-                  <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => onChange({ relayTab: "deliveries", relayDestination: display(item.key), relayOffset: 0 })}>Enviados</Button>
-                    <Button variant="outline" onClick={() => onChange({ relayTab: "queue", relayDestination: display(item.key), relayStatus: "", relayOffset: 0 })}>Fila</Button>
-                  </div>
-                </div>
-              )}
-              {typeof item.attempts === "number" && <p className="text-xs">Tentativas: {item.attempts}</p>}
-              {typeof item.send_count === "number" && <p className="text-xs">Envios: {item.send_count}</p>}
-            </article>
-          ))}
-          <div className="flex gap-2">
-            <Button variant="outline" disabled={offset === 0} onClick={() => onChange({ relayOffset: Math.max(0, offset - 50) })}>Anterior</Button>
-            <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}>Próxima</Button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
+          );
 }
