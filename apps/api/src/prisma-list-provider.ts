@@ -84,6 +84,17 @@ export class PrismaListProvider {
     }
   }
 
+  async isMember(listId: string, userId: string): Promise<boolean> {
+    if (![listId, userId, this.expectedAccountId].every(validId)) {
+      throw new Error("INVALID_ID");
+    }
+    return this.readMembership({
+      accountId: this.expectedAccountId,
+      listId,
+      userId,
+    });
+  }
+
   private async readMembership(scope: MembershipScope): Promise<boolean> {
     await this.guard.assertLease();
     await this.assertOwnership(scope.listId);
