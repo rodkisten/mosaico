@@ -24,9 +24,11 @@ function display(value: unknown): string {
     : "—";
 }
 
-export function RelayStudio() {
-  const [section, setSection] = useState<Section>("overview");
-  const [offset, setOffset] = useState(0);
+export function RelayStudio({ section, offset, onChange }: {
+  section: Section;
+  offset: number;
+  onChange: (patch: { relayTab?: Section; relayOffset?: number }) => void;
+}) {
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState("");
@@ -47,7 +49,7 @@ export function RelayStudio() {
       <div className="flex flex-wrap items-center gap-2">
         {tabs.map((tab) => (
           <Button key={tab.id} variant={section === tab.id ? "secondary" : "ghost"}
-            onClick={() => { setSection(tab.id); setOffset(0); }}>
+            onClick={() => { onChange({ relayTab: tab.id, relayOffset: 0 }); }}>
             {tab.label}
           </Button>
         ))}
@@ -80,8 +82,8 @@ export function RelayStudio() {
             </article>
           ))}
           <div className="flex gap-2">
-            <Button variant="outline" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 50))}>Anterior</Button>
-            <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => setOffset(Number(data.nextOffset))}>Próxima</Button>
+            <Button variant="outline" disabled={offset === 0} onClick={() => onChange({ relayOffset: Math.max(0, offset - 50) })}>Anterior</Button>
+            <Button variant="outline" disabled={typeof data.nextOffset !== "number"} onClick={() => onChange({ relayOffset: Number(data.nextOffset) })}>Próxima</Button>
           </div>
         </div>
       )}
