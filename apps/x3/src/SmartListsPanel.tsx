@@ -18,6 +18,10 @@ import type { SmartListSchedule } from "./smart-list-store";
 import type { List } from "./list-cache";
 import { ownedLists } from "./list-api";
 import { previewSmartList } from "./smart-list-preview";
+import {
+  fetchRemoteOperationQueue,
+  type RemoteOperationRow,
+} from "./smart-list-operations";
 
 export function SmartListsPanel({
   destinations,
@@ -56,6 +60,7 @@ export function SmartListsPanel({
   const [cooldown, setCooldown] = useState(0);
   const [history, setHistory] = useState<SmartListRun[]>([]);
   const [rules, setRules] = useState<SmartListSchedule[]>([]);
+  const [remoteQueues, setRemoteQueues] = useState<Record<string, RemoteOperationRow[]>>({});
   const [interval, setIntervalMinutes] = useState(15);
   const [editing, setEditing] = useState<string | null>(null);
   const [allowRemovals, setAllowRemovals] = useState(false);
@@ -91,6 +96,25 @@ export function SmartListsPanel({
           })
           .catch(() => {});
         setHistory(readSmartListHistory(owner));
+        void fetchRemoteOperationQueue(owner)
+          .then((operations) => {
+            const grouped: Record<string, RemoteOperationRow[]> = {};
+            for (const operation of operations) {
+              try {
+                const payload = JSON.parse(operation.payload) as {
+                  targetListId?: string;
+                };
+                if (!payload.targetListId) continue;
+                (grouped[payload.targetListId] ??= []).push(operation);
+              } catch {
+                // Ignore malformed legacy payloads in the status view.
+              }
+            }
+            if (active && accountId() === owner) setRemoteQueues(grouped);
+          })
+          .catch(() => {
+            if (active && accountId() === owner) setRemoteQueues({});
+          });
       } catch (cause) {
         setError(String(cause));
       }
@@ -416,7 +440,14 @@ export function SmartListsPanel({
                   {queues[rule.id]?.confirmed.length ?? 0} confirmados
                 </span>
                 <span>
-                  {queues[rule.id]?.remote?.length ?? 0} na fila Mosaico
+                  {(remoteQueues[rule.targetId]?.filter(
+                    (operation) =>
+                      operation.status === "pending" ||
+                      operation.status === "running",
+                  ).length ??
+                    queues[rule.id]?.remote?.length ??
+                    0)}{" "}
+                  na fila Mosaico
                 </span>
               </div>
             )}
