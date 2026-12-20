@@ -37,7 +37,18 @@ export function RelayStudio({ section, offset, onChange }: {
     setData(null);
     setError("");
     void relayRequest({ data: { section, offset } }).then(
-      (result) => { if (active) setData(result); },
+      (result) => {
+        if (!active) return;
+        try {
+          const parsed: unknown = JSON.parse(result);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Invalid relay response");
+          }
+          setData(parsed as Record<string, unknown>);
+        } catch {
+          setError("Resposta inválida do Relay.");
+        }
+      },
       () => { if (active) setError("Não foi possível consultar o Relay."); },
     );
     return () => { active = false; };
