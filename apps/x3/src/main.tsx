@@ -265,7 +265,9 @@ function App({ initial }: { initial: Settings }) {
               <strong>X3</strong>
               <small
                 data-testid="x3-channel-label"
-                className={identity.stable ? "xthree:text-inherit" : "xthree:text-orange-500"}
+                className={
+                  identity.stable ? "xthree:text-inherit" : "xthree:text-orange-500"
+                }
               >
                 {identity.stable ? "Stable" : identity.branch}
                 {" · "}
