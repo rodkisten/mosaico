@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   tweetIdentity,
+  sameRelayTweet,
   parseRemoteJobs,
   matchAcceptance,
   remoteTerminal,
@@ -157,4 +158,26 @@ test("reject acceptance with an unsolicited job or invalid server metadata", () 
     parseRemoteJobs({ jobs: [{ ...job, nextAt: "tomorrow" }] }),
   );
   assert.throws(() => parseRemoteJobs({ jobs: [{ ...job, error: {} }] }));
+});
+
+test("relay recovery accepts only the same tweet on trusted origins", () => {
+  const original = "https://x.com/i/web/status/123";
+  for (const url of [
+    "https://x.com/author/status/123",
+    "https://twitter.com/author/status/123?s=20",
+    " https://x.com/author/status/123 ",
+  ]) {
+    assert.equal(sameRelayTweet(original, url), true);
+  }
+  for (const url of [
+    "https://x.com/author/status/124",
+    "https://evil.example/author/status/123",
+    "https://x.com@evil.example/author/status/123",
+    "http://x.com/author/status/123",
+    "https://x.com:444/author/status/123",
+    "",
+  ]) {
+    assert.equal(sameRelayTweet(original, url), false);
+  }
+  assert.equal(sameRelayTweet("invalid", "invalid"), false);
 });

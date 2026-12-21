@@ -12,6 +12,7 @@ import {
   resumableDelivery,
   remoteTerminal,
   tweetIdentity,
+  sameRelayTweet,
   validRelayDestination,
   validRelayPreference,
   type RemoteJob,
@@ -682,8 +683,7 @@ async function retryResolverDelivery(
       throw Error("Entrega não elegível");
     }
     const url = correctedUrl?.trim() || row.url;
-    const tweetId = tweetIdentity(row.url);
-    if (!tweetId || tweetIdentity(url) !== tweetId) {
+    if (!sameRelayTweet(row.url, url)) {
       throw Error("O link precisa corresponder ao mesmo tweet");
     }
     await mutateQueue(account, (items) =>
@@ -1392,9 +1392,7 @@ export function RelayPanel() {
                           }
                         />
                       </label>
-                      {(!tweetIdentity(row.url) ||
-                        tweetIdentity(retryDraft.url.trim()) !==
-                          tweetIdentity(row.url)) && (
+                      {!sameRelayTweet(row.url, retryDraft.url) && (
                         <small role="alert">
                           O link precisa corresponder ao mesmo tweet.
                         </small>
@@ -1411,9 +1409,7 @@ export function RelayPanel() {
                           className={button}
                           disabled={
                             busy ||
-                            !tweetIdentity(row.url) ||
-                            tweetIdentity(retryDraft.url.trim()) !==
-                              tweetIdentity(row.url)
+                            !sameRelayTweet(row.url, retryDraft.url)
                           }
                           onClick={async () => {
                             if (busy) return;

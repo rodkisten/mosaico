@@ -57,6 +57,11 @@ export function tweetIdentity(value: string): string | undefined {
   }
 }
 
+export function sameRelayTweet(original: string, candidate: string) {
+  const id = tweetIdentity(original);
+  return id !== undefined && tweetIdentity(candidate.trim()) === id;
+}
+
 function validTimestamp(value: unknown) {
   return (
     value == null ||
