@@ -1248,7 +1248,7 @@ export function RelayPanel() {
         />
       </details>
       <h3>Fila de entregas</h3>
-      <div className="xthree:grid xthree:grid-cols-4 xthree:gap-1">
+      <div className="xthree:grid xthree:grid-cols-4 xthree:gap-1 xthree:rounded-xl xthree:bg-white/5 xthree:p-1">
         {[
           ["all", "Todas", rows.length],
           ["active", "Pendentes", queueGroups.active.length],
@@ -1263,6 +1263,7 @@ export function RelayPanel() {
               setQueueFilter(String(id));
               setQueueLimit(25);
             }}
+            variant={queueFilter === id ? "secondary" : "ghost"}
             className="xthree:!h-auto xthree:min-h-10 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1"
           >
             <strong className="xthree:text-base">{count}</strong>
@@ -1308,7 +1309,7 @@ export function RelayPanel() {
               key={row.id + ":" + row.createdAt}
               className="xthree:rounded-lg xthree:border xthree:border-white/10 xthree:p-2"
             >
-              <summary className="xthree:cursor-pointer xthree:text-sm">
+              <summary className="xthree:cursor-pointer xthree:text-sm xthree:py-1">
                 {
                   { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[
                     row.action
@@ -1319,12 +1320,12 @@ export function RelayPanel() {
                 </Badge>
               </summary>
               <a
-                className="xthree:break-all"
+                className="xthree:block xthree:truncate xthree:py-2 xthree:text-sm"
                 href={row.url}
                 target="_blank"
                 rel="noreferrer"
               >
-                {row.url}
+                {row.url.replace(/^https:\/\//, "")}
               </a>
               <small>
                 {row.attempts} tentativas ·{" "}
