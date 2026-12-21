@@ -42,13 +42,13 @@ function completeLikesFlags(op: Operation) {
   const flags = op.relayFlags;
   return Boolean(
     flags &&
-      Object.keys(LIKES_RELAY_FLAGS).every(
-        (key) => typeof flags[key] === "boolean",
-      ) &&
-      Object.hasOwn(
-        flags,
-        "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider",
-      ),
+    Object.keys(LIKES_RELAY_FLAGS).every(
+      (key) => typeof flags[key] === "boolean",
+    ) &&
+    Object.hasOwn(
+      flags,
+      "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider",
+    ),
   );
 }
 
@@ -80,7 +80,13 @@ function merge(op: Operation) {
 export function observeOperation(op: Operation) {
   scope();
   if (!account) return;
-  if (op.verified || (op.operation === "likesQuery" && op.method === "GET" && op.source === "network" && completeLikesFlags(op))) {
+  if (
+    op.verified ||
+    (op.operation === "likesQuery" &&
+      op.method === "GET" &&
+      op.source === "network" &&
+      completeLikesFlags(op))
+  ) {
     rejected.delete(op.queryId);
   } else if (rejected.has(op.queryId)) return;
   merge(op);
