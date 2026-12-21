@@ -53,7 +53,8 @@ function fallbackMedia(
           media_url: src,
           type,
           thumbnail_url: safeUrl(
-            media.thumbnailUrl ??
+            metadata?.socialThumbnailUrl ??
+              media.thumbnailUrl ??
               metadata?.thumbnailUrl ??
               metadata?.thumbnail_url ??
               metadata?.poster ??
@@ -94,7 +95,10 @@ function mediaEntries(media: RecordValue): RecordValue[] {
         media_url: src,
         type,
         thumbnail_url: safeUrl(
-          entry.thumbnailUrl ?? entry.thumbnail_url ?? entry.poster,
+          entry.thumbnailUrl ??
+            entry.thumbnail_url ??
+            entry.thumbnail ??
+            entry.poster,
         ),
       },
     ];
