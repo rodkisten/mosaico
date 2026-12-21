@@ -396,7 +396,7 @@ export async function fetchLikesPage(
     {
       userId,
       count,
-      ...(cursor ? { cursor } : {}),
+      cursor: cursor ?? null,
     },
     signal,
   );
