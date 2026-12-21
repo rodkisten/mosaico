@@ -10,7 +10,7 @@ export type Operation = {
   queryId: string;
   method: string;
   endpoint?: string;
-  relayFlags?: Record<string, boolean>;
+  relayFlags?: Record<string, boolean | number | null>;
   features: Record<string, boolean>;
   variables?: Record<string, string>;
   at: number;
