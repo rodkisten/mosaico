@@ -117,7 +117,7 @@ type Entry = {
   ms?: number;
   error?: string;
   variables?: Record<string, string>;
-  relayFlags?: Record<string, boolean>;
+  relayFlags?: Record<string, boolean | number | null>;
   features?: Record<string, boolean>;
   responseShape?: Record<string, string>;
   parameterKeys?: string[];
@@ -266,6 +266,18 @@ function shape(value: unknown) {
   );
 }
 
+function relayFlags(value: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([key, item]) =>
+        /^__relay_internal__pv__[a-zA-Z0-9_]{1,100}$/.test(key) &&
+        (item === null ||
+          typeof item === "boolean" ||
+          (typeof item === "number" && Number.isFinite(item))),
+    ),
+  ) as Record<string, boolean | number | null>;
+}
+
 function flags(value: unknown) {
   if (!value || typeof value !== "object") return {};
   return Object.fromEntries(
@@ -380,7 +392,7 @@ function begin(raw: string, method: string, transport: string, body?: unknown) {
       transport,
       at: Date.now(),
       variables: shape(mergedVars),
-      relayFlags: flags(
+      relayFlags: relayFlags(
         Object.fromEntries(
           Object.entries(mergedVars).filter(([key]) =>
             key.startsWith("__relay_internal__pv__"),
