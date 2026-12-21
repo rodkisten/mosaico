@@ -74,6 +74,9 @@
   border-radius: 10px;
   padding: 10px 12px;
 }
+#x3-root :where(input[data-slot], textarea[data-slot]) {
+  font-size: 16px;
+}
 #x3-root :where(input, textarea)::placeholder {
   color: var(--x3-muted);
   opacity: 1;
