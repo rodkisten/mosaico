@@ -478,8 +478,8 @@ export function SmartListsPanel({
                   className="xthree:flex xthree:items-center xthree:justify-between xthree:gap-2 xthree:rounded-lg xthree:border xthree:border-current/10 xthree:px-2 xthree:py-2 xthree:text-xs"
                 >
                   <span className="xthree:min-w-0 xthree:truncate">
-                    Fila · {operation.status} ·{" "}
-                    {operation.completed_count ?? 0} concluídos
+                    Fila · {operation.status} · {operation.completed_count ?? 0}{" "}
+                    concluídos
                   </span>
                   <span className="xthree:flex xthree:shrink-0 xthree:gap-1">
                     {operation.status === "failed" && (
