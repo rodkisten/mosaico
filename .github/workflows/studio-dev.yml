@@ -1,5 +1,12 @@
 name: "🧩 Mosaico · Studio dev"
 on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/studio/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/studio-dev.yml"
   workflow_dispatch:
     inputs:
       publish:
@@ -40,7 +47,7 @@ jobs:
             node --input-type=module -e 'import fs from "node:fs"; const c=JSON.parse(fs.readFileSync("dist/server/wrangler.json","utf8")); if(c.name!=="mosaico-studio-dev" || c.workers_dev!==false || c.preview_urls!==false || c.routes?.length!==1 || c.routes[0].pattern!=="studio-dev.mosaico.migos.club" || c.routes[0].custom_domain!==true) throw Error("Unexpected deployment target")'
             pnpm exec wrangler deploy --dry-run
       - name: Publish development Worker
-        if: inputs.publish
+        if: github.event_name == 'push' || inputs.publish
         working-directory: apps/studio
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -51,7 +58,7 @@ jobs:
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}"
           pnpm exec wrangler deploy
       - name: Verify anonymous Access denial
-        if: inputs.publish
+        if: github.event_name == 'push' || inputs.publish
         run: |
           set -euo pipefail
           result=$(curl --fail-with-body -sS --max-time 30 -o /dev/null -w '%{http_code} %{redirect_url}' https://studio-dev.mosaico.migos.club/ || true)

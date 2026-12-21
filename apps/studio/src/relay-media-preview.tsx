@@ -41,6 +41,29 @@ function mediaKind(value: unknown, url?: string): "video" | "photo" | null {
   return null;
 }
 
+function fallbackMedia(
+  media: RecordValue,
+  metadata: RecordValue | null,
+): RecordValue[] {
+  const src = safeUrl(media.resolvedMediaUrl);
+  const type = mediaKind(media.mediaType, src);
+  return src && type
+    ? [
+        {
+          media_url: src,
+          type,
+          thumbnail_url: safeUrl(
+            media.thumbnailUrl ??
+              metadata?.thumbnailUrl ??
+              metadata?.thumbnail_url ??
+              metadata?.poster ??
+              metadata?.previewImageUrl,
+          ),
+        },
+      ]
+    : [];
+}
+
 function mediaEntries(media: RecordValue): RecordValue[] {
   const metadata = asRecord(media.metadata);
   const candidates = [metadata?.media, metadata?.attachments, metadata?.items];
@@ -77,23 +100,7 @@ function mediaEntries(media: RecordValue): RecordValue[] {
     ];
   });
   if (normalized.length) return normalized;
-  const src = safeUrl(media.resolvedMediaUrl);
-  const type = mediaKind(media.mediaType, src);
-  return src && type
-    ? [
-        {
-          media_url: src,
-          type,
-          thumbnail_url: safeUrl(
-            media.thumbnailUrl ??
-              metadata?.thumbnailUrl ??
-              metadata?.thumbnail_url ??
-              metadata?.poster ??
-              metadata?.previewImageUrl,
-          ),
-        },
-      ]
-    : [];
+  return fallbackMedia(media, metadata);
 }
 
 function enrich(

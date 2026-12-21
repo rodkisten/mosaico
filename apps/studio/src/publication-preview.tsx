@@ -19,6 +19,26 @@ function https(value: unknown) {
   }
 }
 
+function publicationText(item: Record<string, unknown>) {
+  const raw = item.text ?? item.caption ?? item.description;
+  const clean =
+    typeof raw === "string"
+      ? raw
+          .replace(/<[^>]*>/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .trim()
+      : "";
+  const author = clean.match(/(?:^|\n)\s*(@[\w.]+)/)?.[1];
+  const text = clean
+    .replace(/^(?:X|Twitter|Instagram)\s*\n+/i, "")
+    .replace(/^@[\w.]+\s*\n*/, "")
+    .trim();
+  return { author, text };
+}
+
 export function PublicationPreview({
   item,
 }: {
@@ -45,22 +65,7 @@ export function PublicationPreview({
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const raw = item.text ?? item.caption ?? item.description;
-  const clean =
-    typeof raw === "string"
-      ? raw
-          .replace(/<[^>]*>/g, "")
-          .replace(/&amp;/g, "&")
-          .replace(/&lt;/g, "<")
-          .replace(/&gt;/g, ">")
-          .replace(/&quot;/g, '"')
-          .trim()
-      : "";
-  const author = clean.match(/(?:^|\n)\s*(@[\w.]+)/)?.[1];
-  const text = clean
-    .replace(/^(?:X|Twitter|Instagram)\s*\n+/i, "")
-    .replace(/^@[\w.]+\s*\n*/, "")
-    .trim();
+  const { author, text } = publicationText(item);
   const original = https(item.canonical_url ?? item.url);
   const media = records(item.media ?? item.attachments).flatMap((entry) => {
     const src = https(entry.video_url ?? entry.media_url ?? entry.url);
