@@ -1,4 +1,12 @@
 "use client";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxEmpty,
+} from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { display, type RelayTab, type Change } from "./relay-view-types";
 export function RelayFilters({
@@ -43,27 +51,46 @@ export function RelayFilters({
               ))}
             </select>
           )}
-          <select
-            aria-label="Canal cadastrado"
-            value={destination}
-            className="max-w-full rounded-lg border border-white/10 bg-zinc-900 p-2 text-sm"
-            onChange={(event) =>
-              onChange({ relayDestination: event.target.value, relayOffset: 0 })
+          <Combobox
+            items={channels
+              .filter((c) => typeof c.key === "string")
+              .map((c) => ({
+                value: String(c.key),
+                label: display(c.name ?? c.title ?? c.key),
+              }))}
+            value={
+              destination
+                ? {
+                    value: destination,
+                    label: display(
+                      channels.find((c) => c.key === destination)?.name ??
+                        destination,
+                    ),
+                  }
+                : null
+            }
+            isItemEqualToValue={(a, b) => a.value === b.value}
+            onValueChange={(value) =>
+              onChange({ relayDestination: value?.value ?? "", relayOffset: 0 })
             }
           >
-            <option value="">Todos os canais</option>
-            {destination &&
-              !channels.some((channel) => channel.key === destination) && (
-                <option value={destination}>{destination}</option>
-              )}
-            {channels
-              .filter((channel) => typeof channel.key === "string")
-              .map((channel) => (
-                <option key={String(channel.key)} value={String(channel.key)}>
-                  {display(channel.name ?? channel.title ?? channel.key)}
-                </option>
-              ))}
-          </select>
+            <ComboboxInput
+              aria-label="Buscar canal"
+              placeholder="Todos os canais"
+              showClear
+              className="min-w-0 flex-1"
+            />
+            <ComboboxContent>
+              <ComboboxEmpty>Nenhum canal encontrado</ComboboxEmpty>
+              <ComboboxList>
+                {(channel: { value: string; label: string }) => (
+                  <ComboboxItem key={channel.value} value={channel}>
+                    {channel.label}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
           <form
             className="flex gap-2"
             key={destination}

@@ -19,8 +19,7 @@ function https(value: unknown) {
   }
 }
 
-function publicationText(item: Record<string, unknown>) {
-  const raw = item.text ?? item.caption ?? item.description;
+function cleanCaption(raw: unknown) {
   const clean =
     typeof raw === "string"
       ? raw
@@ -31,11 +30,39 @@ function publicationText(item: Record<string, unknown>) {
           .replace(/&quot;/g, '"')
           .trim()
       : "";
-  const author = clean.match(/(?:^|\n)\s*(@[\w.]+)/)?.[1];
-  const text = clean
-    .replace(/^(?:X|Twitter|Instagram)\s*\n+/i, "")
-    .replace(/^@[\w.]+\s*\n*/, "")
-    .trim();
+  return clean;
+}
+
+function firstText(...values: unknown[]) {
+  return values.find((value) => typeof value === "string" && value.trim());
+}
+
+function publicationText(item: Record<string, unknown>) {
+  const metadata = item.metadata as Record<string, unknown> | null | undefined;
+  const socialCaption =
+    metadata?.socialResolvedCaption || metadata?.socialCaption;
+  const raw = firstText(
+    socialCaption,
+    item.text,
+    item.caption,
+    item.description,
+  );
+  const clean = cleanCaption(raw);
+  const storedAuthor = firstText(
+    metadata?.socialAuthorName,
+    metadata?.socialAuthor,
+    metadata?.socialAuthorUsername,
+  );
+  const author =
+    typeof storedAuthor === "string"
+      ? storedAuthor
+      : clean.match(/(?:^|\n)\s*(@[\w.]+)/)?.[1];
+  const text = socialCaption
+    ? clean
+    : clean
+        .replace(/^(?:X|Twitter|Instagram)\s*\n+/i, "")
+        .replace(/^@[\w.]+\s*\n*/, "")
+        .trim();
   return { author, text };
 }
 

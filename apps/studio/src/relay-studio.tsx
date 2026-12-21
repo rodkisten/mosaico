@@ -165,9 +165,21 @@ export function RelayStudio({
           {jobs.map((job) => (
             <div
               key={display(job.status)}
-              className="rounded-xl border border-white/10 p-4"
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm"
             >
-              <p className="text-xs text-zinc-400">{display(job.status)}</p>
+              <p className="text-xs text-zinc-400">
+                {(
+                  {
+                    queued: "Na fila",
+                    processing: "Processando",
+                    retry: "Retentativas",
+                    uncertain: "Incerto",
+                    sent: "Enviados",
+                    failed: "Falhas",
+                    cancelled: "Cancelados",
+                  } as Record<string, string>
+                )[display(job.status)] ?? display(job.status)}
+              </p>
               <p className="text-2xl font-semibold tabular-nums">
                 {display(job.count)}
               </p>
