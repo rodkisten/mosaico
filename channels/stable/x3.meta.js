@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.188
+// @version 0.1.189
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
