@@ -154,6 +154,7 @@ try {
             .click();
         }
         if (name === "Relay") {
+          await panel.getByText(/^Configurações ·/).click();
           const input = panel.getByRole("textbox", { name: "URL do Relay" });
           const style = await input.evaluate((el) => {
             const css = getComputedStyle(el);
