@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.176
+// @version 0.1.177
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -253,7 +253,7 @@
     let e = {
       id: At.id,
       branch: At.branch,
-      version: "0.1.176",
+      version: "0.1.177",
       observedAt: Date.now()
     };
     try {
@@ -812,7 +812,7 @@
 
   // src/ChannelManager.tsx
   function D7({ channel: e }) {
-    let t = e.branch === At.branch, a = O1(e.id, e.branch), r = t ? "0.1.176" : a?.version, o = r ? ru(e.version, r) : !1;
+    let t = e.branch === At.branch, a = O1(e.id, e.branch), r = t ? "0.1.177" : a?.version, o = r ? ru(e.version, r) : !1;
     return /* @__PURE__ */ (0, aa.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, aa.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, aa.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -883,7 +883,7 @@
     n(s, "refresh");
     let l = {
       ...At,
-      version: "0.1.176",
+      version: "0.1.177",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === At.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, aa.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -20875,10 +20875,10 @@
               /* @__PURE__ */ (0, qe.jsxs)("span", { className: "xthree:min-w-0 xthree:truncate", children: [
                 "Fila \xB7 ",
                 O.status,
-                " \xB7",
-                " ",
+                " \xB7 ",
                 O.completed_count ?? 0,
-                " conclu\xEDdos"
+                " ",
+                "conclu\xEDdos"
               ] }),
               /* @__PURE__ */ (0, qe.jsxs)("span", { className: "xthree:flex xthree:shrink-0 xthree:gap-1", children: [
                 O.status === "failed" && /* @__PURE__ */ (0, qe.jsx)(
@@ -22190,12 +22190,18 @@
       await sv(e, "queue", async () => {
         let r = await Pd(e), o = new Set(
           JSON.parse(await Dv("relay:delivered:" + e, "[]"))
-        ), i = t(r, o), s = new Set(i.map((c) => c.id)), l = r.filter((c) => c.sentAt && !s.has(c.id));
+        ), i = t(r, o), s = new Set(i.map((c) => c.id)), l = r.filter(
+          (c) => c.sentAt && !s.has(c.id)
+        );
         if (l.length) {
-          let c = "relay:delivered:" + e, d = new Set(JSON.parse(await Dv(c, "[]")));
+          let c = "relay:delivered:" + e, d = new Set(
+            JSON.parse(await Dv(c, "[]"))
+          );
           for (let f of l) {
             let m = Ki(f.url);
-            d.add(f.id), m && d.add(Rm(m, f.action, f.origin, f.channel));
+            d.add(f.id), m && d.add(
+              Rm(m, f.action, f.origin, f.channel)
+            );
           }
           await bI(c, JSON.stringify([...d]));
         }
@@ -22325,7 +22331,9 @@
     }, "schedule"), l = new MutationObserver((m) => {
       m.some((p) => {
         let g = p.target;
-        return g instanceof Element && (!!g.closest('article[data-testid="tweet"]') || Array.from(p.addedNodes).some((y) => y instanceof Element && (y.matches('article[data-testid="tweet"]') || !!y.querySelector('article[data-testid="tweet"]'))));
+        return g instanceof Element && (!!g.closest('article[data-testid="tweet"]') || Array.from(p.addedNodes).some(
+          (y) => y instanceof Element && (y.matches('article[data-testid="tweet"]') || !!y.querySelector('article[data-testid="tweet"]'))
+        ));
       }) && s();
     });
     l.observe(document.documentElement, {
@@ -22383,9 +22391,7 @@
         t.url,
         t.channel
       ), r = !1;
-      await _d(e.account, (o, i) => i.has(a) || o.some(
-        (s) => s.id === a
-      ) ? o : (r = !0, [
+      await _d(e.account, (o, i) => i.has(a) || o.some((s) => s.id === a) ? o : (r = !0, [
         ...o.filter(
           (s) => !s.sentAt || Date.now() - s.sentAt < 7 * 864e5
         ),
@@ -22415,20 +22421,28 @@
     let i = /* @__PURE__ */ n(() => location.pathname === e && B() === t, "guard");
     if (!i()) return;
     let s = /* @__PURE__ */ new Map();
-    for (let p of document.querySelectorAll('article[data-testid="tweet"]')) {
+    for (let p of document.querySelectorAll(
+      'article[data-testid="tweet"]'
+    )) {
       let g = p.querySelector("a:has(time)"), y = g?.pathname.match(/^\/[^/]+\/status\/(\d+)$/)?.[1];
       !y || !g || g.origin !== location.origin || p.querySelector(
         r === "like" ? '[data-testid="unlike"]' : '[data-testid="removeBookmark"]'
       ) && s.set(y, { id: y, url: "https://x.com/i/web/status/" + y });
     }
     if (!s.size || !i()) return;
-    let l = JSON.stringify([t, o.url, o.channel]), c = bV.get(l) ?? /* @__PURE__ */ new Set(), d = [...s.values()].filter((p) => !c.has(r + ":" + p.id));
+    let l = JSON.stringify([t, o.url, o.channel]), c = bV.get(l) ?? /* @__PURE__ */ new Set(), d = [...s.values()].filter(
+      (p) => !c.has(r + ":" + p.id)
+    );
     if (!d.length) return;
     let f = await kV(t, d, o, r, i);
     if (!i()) return;
     for (let p of d) c.add(r + ":" + p.id);
     bV.set(l, c);
-    let m = gI.get(l) ?? { likes: 0, bookmarks: 0, duplicates: 0 };
+    let m = gI.get(l) ?? {
+      likes: 0,
+      bookmarks: 0,
+      duplicates: 0
+    };
     gI.set(l, {
       likes: m.likes + (r === "like" ? f : 0),
       bookmarks: m.bookmarks + (r === "bookmark" ? f : 0),
@@ -22648,7 +22662,11 @@
     let e = SV(), [t, a] = (0, Sr.useState)(B), [r, o] = (0, Sr.useState)(Od), [i, s] = (0, Sr.useState)(""), [l, c] = (0, Sr.useState)(""), [d, f] = (0, Sr.useState)(Jm), [m, p] = (0, Sr.useState)({ likes: 0, bookmarks: 0, duplicates: 0 }), [g, y] = (0, Sr.useState)("N\xE3o verificada"), [S, w] = (0, Sr.useState)([]), [h, x] = (0, Sr.useState)(!1), [L, C] = (0, Sr.useState)(!1), [I, A] = (0, Sr.useState)("all"), [M, E] = (0, Sr.useState)(25);
     (0, Sr.useEffect)(() => {
       let q = window.setInterval(() => {
-        a(B()), c($i.get(t) ?? ""), f(Jm), p(gI.get(JSON.stringify([t, r.url, r.channel])) ?? { likes: 0, bookmarks: 0, duplicates: 0 });
+        a(B()), c($i.get(t) ?? ""), f(Jm), p(
+          gI.get(
+            JSON.stringify([t, r.url, r.channel])
+          ) ?? { likes: 0, bookmarks: 0, duplicates: 0 }
+        );
       }, 1e3);
       return () => window.clearInterval(q);
     }, [t, r.url, r.channel]), (0, Sr.useEffect)(() => {
@@ -22842,20 +22860,27 @@
         }
       ),
       /* @__PURE__ */ (0, _e.jsx)("small", { role: "status", children: !r.enabled || !r.captureTimeline ? "Captura autom\xE1tica desativada" : !r.like && !r.bookmark ? "Ative os gatilhos de likes ou bookmarks" : "Captura habilitada \xB7 " + d }),
-      r.enabled && r.captureTimeline && /* @__PURE__ */ (0, _e.jsxs)("div", { className: "xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs", role: "status", children: [
-        /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
-          m.likes,
-          " likes"
-        ] }),
-        /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
-          m.bookmarks,
-          " bookmarks"
-        ] }),
-        /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
-          m.duplicates,
-          " duplicados ignorados"
-        ] })
-      ] }),
+      r.enabled && r.captureTimeline && /* @__PURE__ */ (0, _e.jsxs)(
+        "div",
+        {
+          className: "xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs",
+          role: "status",
+          children: [
+            /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
+              m.likes,
+              " likes"
+            ] }),
+            /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
+              m.bookmarks,
+              " bookmarks"
+            ] }),
+            /* @__PURE__ */ (0, _e.jsxs)("span", { children: [
+              m.duplicates,
+              " duplicados ignorados"
+            ] })
+          ]
+        }
+      ),
       /* @__PURE__ */ (0, _e.jsxs)("details", { className: "xthree:rounded-lg xthree:bg-white/5 xthree:p-2", children: [
         /* @__PURE__ */ (0, _e.jsx)("summary", { className: "xthree:cursor-pointer xthree:text-sm", children: "Importa\xE7\xE3o manual" }),
         /* @__PURE__ */ (0, _e.jsx)(
@@ -22919,7 +22944,16 @@
                 " ",
                 /* @__PURE__ */ (0, _e.jsx)(BL, { variant: G === "failed" ? "destructive" : "outline", children: V[G] })
               ] }),
-              /* @__PURE__ */ (0, _e.jsx)("a", { className: "xthree:break-all", href: q.url, target: "_blank", rel: "noreferrer", children: q.url }),
+              /* @__PURE__ */ (0, _e.jsx)(
+                "a",
+                {
+                  className: "xthree:break-all",
+                  href: q.url,
+                  target: "_blank",
+                  rel: "noreferrer",
+                  children: q.url
+                }
+              ),
               /* @__PURE__ */ (0, _e.jsxs)("small", { children: [
                 q.attempts,
                 " tentativas \xB7",
@@ -23039,7 +23073,7 @@
 
   // src/updates.tsx
   function TV() {
-    let e = typeof GM_info > "u" ? "0.1.176" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.177" : GM_info.script.version, [t, a] = (0, Li.useState)(), [r, o] = (0, Li.useState)(!1), [i, s] = (0, Li.useState)(!1), l = (0, Li.useRef)(!1), c = (0, Li.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -45202,7 +45236,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       At.stable ? "Stable" : At.branch,
                       " \xB7 ",
-                      "0.1.176"
+                      "0.1.177"
                     ]
                   }
                 )
@@ -45534,7 +45568,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.176", a.dataset.x3Version = "0.1.176", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.177", a.dataset.x3Version = "0.1.177", a.dataset.x3Channel = At.branch, a.dataset.x3ChannelId = At.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + i6 + `
