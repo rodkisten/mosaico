@@ -1408,8 +1408,7 @@ export function RelayPanel() {
                         <Button
                           className={button}
                           disabled={
-                            busy ||
-                            !sameRelayTweet(row.url, retryDraft.url)
+                            busy || !sameRelayTweet(row.url, retryDraft.url)
                           }
                           onClick={async () => {
                             if (busy) return;
