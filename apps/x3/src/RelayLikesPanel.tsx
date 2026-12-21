@@ -1,4 +1,3 @@
-import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Progress } from "../components/ui/progress";
@@ -223,23 +222,23 @@ export function RelayLikesPanel({
   };
 
   return (
-    <Card className="xthree:p-3">
+    <section className="xthree:flex xthree:flex-col xthree:gap-2 xthree:pt-3">
       <strong>Importar meus likes</strong>
 
       <small className="xthree:opacity-70">
         Importe diretamente do X, sem navegar ou rolar a página.
       </small>
 
-      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2">
-        <div className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
-          <strong className="xthree:text-xl xthree:tabular-nums">
+      <div className="xthree:grid xthree:grid-cols-2 xthree:gap-2 xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
+        <div className="xthree:flex xthree:flex-col xthree:gap-0.5">
+          <strong className="xthree:text-lg xthree:tabular-nums">
             {captured}
           </strong>
           <div className="xthree:text-xs">Capturados</div>
         </div>
 
-        <div className="xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
-          <strong className="xthree:text-xl xthree:tabular-nums">
+        <div className="xthree:flex xthree:flex-col xthree:gap-0.5">
+          <strong className="xthree:text-lg xthree:tabular-nums">
             {queued}
           </strong>
           <div className="xthree:text-xs">Adicionados à fila</div>
@@ -329,6 +328,6 @@ export function RelayLikesPanel({
           Limpar histórico de captura
         </Button>
       </details>
-    </Card>
+    </section>
   );
 }
