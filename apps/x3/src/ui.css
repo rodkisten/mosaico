@@ -78,6 +78,11 @@
 #x3-root :where(input[data-slot], textarea[data-slot]) {
   font-size: 16px;
 }
+#x3-root :where(input[data-slot="input"]:not([data-slot="input-group-control"])) {
+  min-height: 44px;
+  border: 1px solid var(--x3-border);
+  border-radius: 10px;
+}
 #x3-root :where(input, textarea)::placeholder {
   color: var(--x3-muted);
   opacity: 1;
