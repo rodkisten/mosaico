@@ -42,8 +42,15 @@ function merge(op: Operation) {
   if (!/^[\w-]{8,64}$/.test(op.queryId) || !/^\w+$/.test(op.operation)) return;
   const key = op.operation + ":" + op.queryId + ":" + op.method;
   const old = entries.get(key);
+  const freshLikes =
+    op.operation === "likesQuery" &&
+    op.method === "GET" &&
+    op.source === "network" &&
+    Boolean(op.relayFlags && Object.keys(op.relayFlags).length >= 7) &&
+    (!old || op.at >= old.at);
   if (
     old &&
+    !freshLikes &&
     ((old.verified && !op.verified) ||
       (old.verified === op.verified && old.at > op.at))
   )
