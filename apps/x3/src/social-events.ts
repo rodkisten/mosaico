@@ -101,6 +101,20 @@ export function subscribeRelayIntents(listener: (event: RelayIntent) => void) {
   };
 }
 
+function relayPermalink(tweetId: string) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    'article[data-testid="tweet"] a[href*="/status/"]:has(time)',
+  )) {
+    const match = /^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/.exec(
+      link.pathname,
+    );
+    if (match?.[2] === tweetId && match[1].toLowerCase() !== "i") {
+      return "https://x.com/" + match[1] + "/status/" + tweetId;
+    }
+  }
+  return "https://x.com/i/web/status/" + tweetId;
+}
+
 export function emitRelayIntent(action: SocialAction) {
   if (
     !("tweetId" in action) ||
@@ -115,7 +129,7 @@ export function emitRelayIntent(action: SocialAction) {
     action: action.action,
     tweetId: action.tweetId,
     account,
-    url: "https://x.com/i/web/status/" + action.tweetId,
+    url: relayPermalink(action.tweetId),
   };
   for (const listener of intentListeners) {
     try {
