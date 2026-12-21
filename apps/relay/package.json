@@ -1,0 +1,33 @@
+{
+  "name": "generic-telegram-media-relay",
+  "version": "2.18.8",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wrangler deploy --dry-run",
+    "typecheck": "tsc --noEmit",
+    "deploy": "pnpm run build:release && wrangler deploy",
+    "dev": "pnpm run db:migrate:local && wrangler dev",
+    "db:create": "wrangler d1 create xtelegram-relay",
+    "db:migrate:local": "wrangler d1 migrations apply RELAY_DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply RELAY_DB --remote",
+    "db:migrations:list": "wrangler d1 migrations list RELAY_DB",
+    "test": "node --import ./tests/register-loader.mjs --experimental-transform-types --test tests/*.test.ts",
+    "build:release": "pnpm run db:migrate:remote && pnpm run build",
+    "db:migrate:check:local": "wrangler d1 migrations list RELAY_DB --local",
+    "db:migrate:check:remote": "wrangler d1 migrations list RELAY_DB --remote"
+  },
+  "dependencies": {
+    "mux.js": "7.1.0",
+    "picomatch": "4.0.3",
+    "yaml": "2.8.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@12.0.0"
+}

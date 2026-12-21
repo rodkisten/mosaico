@@ -1,0 +1,69 @@
+name: Relay Validate
+
+on:
+  push:
+    branches:
+      - main
+      - migration/relay
+    paths:
+      - "apps/relay/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/rodx-ci.yml"
+      - ".github/workflows/relay-deploy.yml"
+  pull_request:
+    paths:
+      - "apps/relay/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/rodx-ci.yml"
+      - ".github/workflows/relay-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        working-directory: apps/relay
+        run: pnpm run typecheck
+
+      - name: Unit and integration tests
+        working-directory: apps/relay
+        timeout-minutes: 3
+        run: pnpm run test
+
+      - name: Apply local D1 migrations
+        working-directory: apps/relay
+        run: pnpm run db:migrate:local
+
+      - name: Build Worker
+        working-directory: apps/relay
+        run: pnpm run build

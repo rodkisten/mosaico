@@ -9,7 +9,12 @@
     "format": "oxfmt -c oxfmt.config.mjs .",
     "format:check": "oxfmt -c oxfmt.config.mjs --check .",
     "dev:studio": "pnpm --filter @rodkisten/mosaico-studio dev",
-    "dev:api": "pnpm --filter @rodkisten/mosaico-api dev"
+    "dev:api": "pnpm --filter @rodkisten/mosaico-api dev",
+    "dev:relay": "pnpm --filter generic-telegram-media-relay run dev",
+    "build:relay": "pnpm --filter generic-telegram-media-relay run build",
+    "test:relay": "pnpm --filter generic-telegram-media-relay run test",
+    "typecheck:relay": "pnpm --filter generic-telegram-media-relay run typecheck",
+    "check:relay": "pnpm typecheck:relay && pnpm test:relay && pnpm build:relay"
   },
   "devDependencies": {
     "@rodkisten/code-standards": "0.8.1",
