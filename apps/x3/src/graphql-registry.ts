@@ -59,8 +59,9 @@ function merge(op: Operation) {
 export function observeOperation(op: Operation) {
   scope();
   if (!account) return;
-  if (op.verified) rejected.delete(op.queryId);
-  else if (rejected.has(op.queryId)) return;
+  if (op.verified || (op.operation === "likesQuery" && op.method === "GET" && op.source === "network" && op.relayFlags && Object.keys(op.relayFlags).length >= 7)) {
+    rejected.delete(op.queryId);
+  } else if (rejected.has(op.queryId)) return;
   merge(op);
   dirty = true;
 }
@@ -81,7 +82,11 @@ export async function resolveOperation(name: string, method: string) {
         op.method === method &&
         (op.verified || (method === "GET" && op.source === "network")),
     )
-    .sort((a, b) => Number(b.verified) - Number(a.verified) || b.at - a.at)[0];
+    .sort((a, b) =>
+      name === "likesQuery" && method === "GET"
+        ? b.at - a.at
+        : Number(b.verified) - Number(a.verified) || b.at - a.at,
+    )[0];
   if (observed) return observed;
   if (
     method !== "GET" &&
