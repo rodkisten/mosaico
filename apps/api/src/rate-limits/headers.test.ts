@@ -65,10 +65,7 @@ describe("X rate limit observations", () => {
   });
 
   it("uses a configurable fallback for missing or expired deadlines", () => {
-    const result = observe(
-      { "x-rate-limit-reset": "1799999999" },
-      429,
-    );
+    const result = observe({ "x-rate-limit-reset": "1799999999" }, 429);
     expect(getCooldownUntil(result, 120_000)).toBe(now + 120_000);
   });
 });
