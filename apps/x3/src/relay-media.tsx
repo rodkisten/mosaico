@@ -657,6 +657,22 @@ async function retryResolverDelivery(account: string, id: string) {
     if (!row || !canRetryResolver(row, config.url)) {
       throw Error("Entrega não elegível");
     }
+    await mutateQueue(account, (items) =>
+      items.map((item) =>
+        item.id === row.id && !item.sentAt
+          ? {
+              ...item,
+              remoteStatus: "uncertain",
+              uncertain: true,
+              nextAt: Date.now() + 15000,
+              error: "Reprocessamento aguardando confirmação do Relay.",
+            }
+          : item,
+      ),
+    );
+    if (account !== accountId()) {
+      throw Error("Conta alterada; reconciliação pendente");
+    }
     await request(config, "/relay/queue/retry", {
       id: row.remoteId,
       expectedError: row.error,
