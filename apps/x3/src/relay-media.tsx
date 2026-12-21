@@ -529,7 +529,7 @@ async function captureRelayTimeline() {
       )
     )
       continue;
-    tweets.set(id, { id, url: "https://x.com/i/web/status/" + id });
+    tweets.set(id, { id, url: "https://x.com" + link.pathname });
   }
   if (!tweets.size || !guard()) return;
   const scope = JSON.stringify([account, config.url, config.channel]);
