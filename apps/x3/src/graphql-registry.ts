@@ -38,6 +38,20 @@ function scope() {
         .catch(() => {})
     : Promise.resolve();
 }
+function completeLikesFlags(op: Operation) {
+  const flags = op.relayFlags;
+  return Boolean(
+    flags &&
+      Object.keys(LIKES_RELAY_FLAGS).every(
+        (key) => typeof flags[key] === "boolean",
+      ) &&
+      Object.hasOwn(
+        flags,
+        "__relay_internal__pv__xclientsfeaturestweetsportspostcontextenabledrelayprovider",
+      ),
+  );
+}
+
 function merge(op: Operation) {
   if (!/^[\w-]{8,64}$/.test(op.queryId) || !/^\w+$/.test(op.operation)) return;
   const key = op.operation + ":" + op.queryId + ":" + op.method;
@@ -46,7 +60,7 @@ function merge(op: Operation) {
     op.operation === "likesQuery" &&
     op.method === "GET" &&
     op.source === "network" &&
-    Boolean(op.relayFlags && Object.keys(op.relayFlags).length >= 7) &&
+    completeLikesFlags(op) &&
     (!old || op.at >= old.at);
   if (
     old &&
@@ -66,7 +80,7 @@ function merge(op: Operation) {
 export function observeOperation(op: Operation) {
   scope();
   if (!account) return;
-  if (op.verified || (op.operation === "likesQuery" && op.method === "GET" && op.source === "network" && op.relayFlags && Object.keys(op.relayFlags).length >= 7)) {
+  if (op.verified || (op.operation === "likesQuery" && op.method === "GET" && op.source === "network" && completeLikesFlags(op))) {
     rejected.delete(op.queryId);
   } else if (rejected.has(op.queryId)) return;
   merge(op);
