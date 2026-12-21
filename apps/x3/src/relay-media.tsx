@@ -986,6 +986,10 @@ export function RelayPanel() {
   const [busy, setBusy] = useState(false);
   const [queueFilter, setQueueFilter] = useState("all");
   const [queueLimit, setQueueLimit] = useState(25);
+  const [retryDraft, setRetryDraft] = useState<{
+    id: string;
+    url: string;
+  } | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -1004,6 +1008,7 @@ export function RelayPanel() {
   useEffect(() => {
     let active = true;
     setReady(false);
+    setRetryDraft(null);
     setConfig(defaults);
     setMessage("");
     setDelivery("");
@@ -1357,33 +1362,81 @@ export function RelayPanel() {
                 </small>
               )}
               {ready && canRetryResolver(row, config.url) && (
-                <Button
-                  className={button}
-                  disabled={busy}
-                  onClick={async () => {
-                    if (busy) return;
-                    setBusy(true);
-                    try {
-                      const correctedUrl = window.prompt(
-                        "Link do mesmo tweet (preferencialmente com o autor)",
-                        row.url,
-                      );
-                      if (correctedUrl === null) return;
-                      await retryResolverDelivery(
-                        account,
-                        row.id,
-                        correctedUrl,
-                      );
-                      setMessage("Reprocessamento solicitado.");
-                    } catch (error) {
-                      setMessage(String(error));
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Reprocessar entrega
-                </Button>
+                <div className="xthree:flex xthree:flex-col xthree:gap-2">
+                  {retryDraft?.id === row.id ? (
+                    <>
+                      <label className="xthree:text-xs">
+                        Link do mesmo tweet, preferencialmente com o autor
+                        <Input
+                          aria-label="Link corrigido do tweet"
+                          type="url"
+                          className={field}
+                          value={retryDraft.url}
+                          onChange={(event) =>
+                            setRetryDraft({
+                              id: row.id,
+                              url: event.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                      {(!tweetIdentity(row.url) ||
+                        tweetIdentity(retryDraft.url.trim()) !==
+                          tweetIdentity(row.url)) && (
+                        <small role="alert">
+                          O link precisa corresponder ao mesmo tweet.
+                        </small>
+                      )}
+                      <div className="xthree:flex xthree:gap-2">
+                        <Button
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() => setRetryDraft(null)}
+                        >
+                          Cancelar
+                        </Button>
+                        <Button
+                          className={button}
+                          disabled={
+                            busy ||
+                            !tweetIdentity(row.url) ||
+                            tweetIdentity(retryDraft.url.trim()) !==
+                              tweetIdentity(row.url)
+                          }
+                          onClick={async () => {
+                            if (busy) return;
+                            setBusy(true);
+                            try {
+                              await retryResolverDelivery(
+                                account,
+                                row.id,
+                                retryDraft.url,
+                              );
+                              setRetryDraft(null);
+                              setMessage("Reprocessamento solicitado.");
+                            } catch (error) {
+                              setMessage(String(error));
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
+                        >
+                          Confirmar reprocessamento
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <Button
+                      className={button}
+                      disabled={busy}
+                      onClick={() =>
+                        setRetryDraft({ id: row.id, url: row.url })
+                      }
+                    >
+                      Reprocessar entrega
+                    </Button>
+                  )}
+                </div>
               )}
               {state === "uncertain" && (
                 <small>Aguardando confirmação, sem reenviar a mídia.</small>
