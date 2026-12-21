@@ -79,7 +79,21 @@ function mediaEntries(media: RecordValue): RecordValue[] {
   if (normalized.length) return normalized;
   const src = safeUrl(media.resolvedMediaUrl);
   const type = mediaKind(media.mediaType, src);
-  return src && type ? [{ media_url: src, type }] : [];
+  return src && type
+    ? [
+        {
+          media_url: src,
+          type,
+          thumbnail_url: safeUrl(
+            media.thumbnailUrl ??
+              metadata?.thumbnailUrl ??
+              metadata?.thumbnail_url ??
+              metadata?.poster ??
+              metadata?.previewImageUrl,
+          ),
+        },
+      ]
+    : [];
 }
 
 function enrich(
@@ -108,7 +122,15 @@ function enrich(
 export function RelayMediaPreview({ item }: { item: RecordValue }) {
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const key = firstString(item.media_key, item.key);
+  const url = firstString(item.canonical_url, item.url);
+  const tweet = url?.match(
+    /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/(?:[^/]+\/status|i\/web\/status)\/(\d+)/,
+  )?.[1];
+  const key = firstString(
+    item.media_key,
+    item.key,
+    tweet ? "twitter:" + tweet : undefined,
+  );
   const canFetch = !!key && /^[A-Za-z0-9_:.-]{1,220}$/.test(key);
 
   useEffect(() => {

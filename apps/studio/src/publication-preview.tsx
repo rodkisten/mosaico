@@ -1,5 +1,6 @@
 "use client";
 
+import { CirclePlay, ExternalLink, Film, UserRound } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
@@ -44,7 +45,22 @@ export function PublicationPreview({
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const text = item.text ?? item.caption ?? item.description;
+  const raw = item.text ?? item.caption ?? item.description;
+  const clean =
+    typeof raw === "string"
+      ? raw
+          .replace(/<[^>]*>/g, "")
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .trim()
+      : "";
+  const author = clean.match(/(?:^|\n)\s*(@[\w.]+)/)?.[1];
+  const text = clean
+    .replace(/^(?:X|Twitter|Instagram)\s*\n+/i, "")
+    .replace(/^@[\w.]+\s*\n*/, "")
+    .trim();
   const original = https(item.canonical_url ?? item.url);
   const media = records(item.media ?? item.attachments).flatMap((entry) => {
     const src = https(entry.video_url ?? entry.media_url ?? entry.url);
@@ -68,6 +84,14 @@ export function PublicationPreview({
   }, [api]);
   return (
     <div className="space-y-3">
+      {author && (
+        <div className="flex items-center gap-2">
+          <span className="grid size-9 place-items-center rounded-full bg-zinc-800">
+            <UserRound className="size-4 text-zinc-400" />
+          </span>
+          <span className="truncate text-sm font-medium">{author}</span>
+        </div>
+      )}
       {typeof text === "string" && text && (
         <div>
           <p
@@ -92,10 +116,7 @@ export function PublicationPreview({
       )}
       {media.length > 0 && (
         <div className="space-y-2">
-          <div
-            ref={ref}
-            className="touch-pan-y overflow-hidden rounded-xl bg-black"
-          >
+          <div ref={ref} className="touch-pan-y overflow-hidden rounded-xl">
             <div className="flex">
               {media.map((entry, i) => (
                 <div key={entry.src + i} className="min-w-0 flex-[0_0_100%]">
@@ -105,7 +126,7 @@ export function PublicationPreview({
                     ) : (
                       <button
                         type="button"
-                        className="relative flex aspect-video w-full items-center justify-center"
+                        className={`relative flex w-full items-center justify-center gap-3 rounded-xl bg-zinc-800/60 ${entry.poster ? "aspect-video" : "min-h-16 px-3 py-3"}`}
                         onClick={() => setPlaying(true)}
                       >
                         {entry.poster && (
@@ -116,8 +137,15 @@ export function PublicationPreview({
                             className="absolute inset-0 size-full object-contain"
                           />
                         )}
-                        <span className="relative rounded-full bg-black/70 px-4 py-3 text-white">
-                          ▶ Reproduzir
+                        <span className="relative flex items-center gap-2 text-sm font-medium text-white">
+                          {entry.poster ? (
+                            <CirclePlay className="size-10 drop-shadow-lg" />
+                          ) : (
+                            <>
+                              <Film className="size-5 text-zinc-400" /> Vídeo{" "}
+                              <CirclePlay className="size-6" />
+                            </>
+                          )}
                         </span>
                       </button>
                     )
@@ -171,9 +199,9 @@ export function PublicationPreview({
           href={original}
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-zinc-400 underline"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
         >
-          Abrir publicação original
+          <ExternalLink className="size-3.5" /> Abrir original
         </a>
       )}
     </div>

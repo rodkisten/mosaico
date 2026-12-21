@@ -20,8 +20,12 @@ export function RelayItem({
   onChange: Change;
 }) {
   return (
-    <article className="space-y-1 rounded-xl border border-white/10 bg-zinc-900/50 p-4">
-      <p className="break-all text-sm font-medium">
+    <article className="space-y-1 rounded-xl border border-white/10 bg-zinc-900/50 p-3">
+      <p
+        className={
+          section === "channels" ? "break-all text-sm font-medium" : "sr-only"
+        }
+      >
         {display(
           first(item, [
             "url",
