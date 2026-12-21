@@ -650,7 +650,11 @@ function canRetryResolver(row: Delivery, origin: string) {
   );
 }
 
-async function retryResolverDelivery(account: string, id: string) {
+async function retryResolverDelivery(
+  account: string,
+  id: string,
+  correctedUrl?: string,
+) {
   await withRelayLock(account, "delivery", async () => {
     const config = await load(account);
     if (
@@ -664,6 +668,11 @@ async function retryResolverDelivery(account: string, id: string) {
     const row = (await readQueue(account)).find((item) => item.id === id);
     if (!row || !canRetryResolver(row, config.url)) {
       throw Error("Entrega não elegível");
+    }
+    const url = correctedUrl?.trim() || row.url;
+    const tweetId = tweetIdentity(row.url);
+    if (!tweetId || tweetIdentity(url) !== tweetId) {
+      throw Error("O link precisa corresponder ao mesmo tweet");
     }
     await mutateQueue(account, (items) =>
       items.map((item) =>
@@ -684,7 +693,7 @@ async function retryResolverDelivery(account: string, id: string) {
     await request(config, "/relay/queue/retry", {
       id: row.remoteId,
       expectedError: row.error?.replace(/^error: /, ""),
-      url: row.url,
+      url,
     });
     const response = await request(config, "/relay/queue/status", {
       ids: [row.remoteId],
@@ -1355,7 +1364,16 @@ export function RelayPanel() {
                     if (busy) return;
                     setBusy(true);
                     try {
-                      await retryResolverDelivery(account, row.id);
+                      const correctedUrl = window.prompt(
+                        "Link do mesmo tweet (preferencialmente com o autor)",
+                        row.url,
+                      );
+                      if (correctedUrl === null) return;
+                      await retryResolverDelivery(
+                        account,
+                        row.id,
+                        correctedUrl,
+                      );
                       setMessage("Reprocessamento solicitado.");
                     } catch (error) {
                       setMessage(String(error));
