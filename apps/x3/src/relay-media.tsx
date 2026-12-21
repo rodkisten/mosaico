@@ -131,14 +131,21 @@ function mutateQueue(
         );
         const next = update(rows, delivered);
         const retained = new Set(next.map((row) => row.id));
-        const removed = rows.filter((row) => row.sentAt && !retained.has(row.id));
+        const removed = rows.filter(
+          (row) => row.sentAt && !retained.has(row.id),
+        );
         if (removed.length) {
           const key = "relay:delivered:" + account;
-          const known = new Set<string>(JSON.parse(await channelGetValue(key, "[]")));
+          const known = new Set<string>(
+            JSON.parse(await channelGetValue(key, "[]")),
+          );
           for (const row of removed) {
             const tweetId = tweetIdentity(row.url);
             known.add(row.id);
-            if (tweetId) known.add(relayIdentity(tweetId, row.action, row.origin, row.channel));
+            if (tweetId)
+              known.add(
+                relayIdentity(tweetId, row.action, row.origin, row.channel),
+              );
           }
           await channelSetValue(key, JSON.stringify([...known]));
         }
@@ -220,7 +227,10 @@ export function RelayBadge() {
   ) : null;
 }
 const status = new Map<string, string>();
-const timelineStats = new Map<string, { likes: number; bookmarks: number; duplicates: number }>();
+const timelineStats = new Map<
+  string,
+  { likes: number; bookmarks: number; duplicates: number }
+>();
 const timelineSeen = new Map<string, Set<string>>();
 let lastCapture = "Nenhuma ação social recebida nesta sessão";
 async function load(account: string): Promise<Config> {
@@ -346,16 +356,22 @@ export function installRelayMedia() {
     }, 400);
   };
   const observer = new MutationObserver((records) => {
-    if (records.some((record) => {
-      const target = record.target;
-      return target instanceof Element && (
-        Boolean(target.closest('article[data-testid="tweet"]')) ||
-        Array.from(record.addedNodes).some((node) => node instanceof Element && (
-          node.matches('article[data-testid="tweet"]') ||
-          Boolean(node.querySelector('article[data-testid="tweet"]'))
-        ))
-      );
-    })) schedule();
+    if (
+      records.some((record) => {
+        const target = record.target;
+        return (
+          target instanceof Element &&
+          (Boolean(target.closest('article[data-testid="tweet"]')) ||
+            Array.from(record.addedNodes).some(
+              (node) =>
+                node instanceof Element &&
+                (node.matches('article[data-testid="tweet"]') ||
+                  Boolean(node.querySelector('article[data-testid="tweet"]'))),
+            ))
+        );
+      })
+    )
+      schedule();
   });
   observer.observe(document.documentElement, {
     childList: true,
@@ -450,13 +466,7 @@ function deliver(event: {
     let added = false;
     await mutateQueue(event.account, (rows, delivered) => {
       if (delivered.has(id)) return rows;
-      if (
-        rows.some(
-          (row) =>
-            row.id === id,
-        )
-      )
-        return rows;
+      if (rows.some((row) => row.id === id)) return rows;
       added = true;
       return [
         ...rows.filter(
@@ -492,13 +502,13 @@ async function captureRelayTimeline() {
   const account = accountId();
   if (!/^\d+$/.test(account)) return;
   const handle = profileHandle();
-  const action =
-    /^\/i\/bookmarks\/?$/.test(path)
-      ? "bookmark"
-      : handle && path.replace(/\/$/, "").toLowerCase() ===
+  const action = /^\/i\/bookmarks\/?$/.test(path)
+    ? "bookmark"
+    : handle &&
+        path.replace(/\/$/, "").toLowerCase() ===
           ("/" + handle + "/likes").toLowerCase()
-        ? "like"
-        : undefined;
+      ? "like"
+      : undefined;
   if (!action) return;
   await configWrites.get(account);
   const config = await load(account);
@@ -506,25 +516,38 @@ async function captureRelayTimeline() {
   const guard = () => location.pathname === path && accountId() === account;
   if (!guard()) return;
   const tweets = new Map<string, RelayLike>();
-  for (const article of document.querySelectorAll('article[data-testid="tweet"]')) {
-    const link = article.querySelector<HTMLAnchorElement>('a:has(time)');
+  for (const article of document.querySelectorAll(
+    'article[data-testid="tweet"]',
+  )) {
+    const link = article.querySelector<HTMLAnchorElement>("a:has(time)");
     const id = link?.pathname.match(/^\/[^/]+\/status\/(\d+)$/)?.[1];
     if (!id || !link || link.origin !== location.origin) continue;
-    if (!article.querySelector(
-      action === "like" ? '[data-testid="unlike"]' : '[data-testid="removeBookmark"]',
-    )) continue;
+    if (
+      !article.querySelector(
+        action === "like"
+          ? '[data-testid="unlike"]'
+          : '[data-testid="removeBookmark"]',
+      )
+    )
+      continue;
     tweets.set(id, { id, url: "https://x.com/i/web/status/" + id });
   }
   if (!tweets.size || !guard()) return;
   const scope = JSON.stringify([account, config.url, config.channel]);
   const seen = timelineSeen.get(scope) ?? new Set<string>();
-  const fresh = [...tweets.values()].filter((tweet) => !seen.has(action + ":" + tweet.id));
+  const fresh = [...tweets.values()].filter(
+    (tweet) => !seen.has(action + ":" + tweet.id),
+  );
   if (!fresh.length) return;
   const added = await enqueueRelayLikes(account, fresh, config, action, guard);
   if (!guard()) return;
   for (const tweet of fresh) seen.add(action + ":" + tweet.id);
   timelineSeen.set(scope, seen);
-  const stats = timelineStats.get(scope) ?? { likes: 0, bookmarks: 0, duplicates: 0 };
+  const stats = timelineStats.get(scope) ?? {
+    likes: 0,
+    bookmarks: 0,
+    duplicates: 0,
+  };
   timelineStats.set(scope, {
     likes: stats.likes + (action === "like" ? added : 0),
     bookmarks: stats.bookmarks + (action === "bookmark" ? added : 0),
@@ -905,7 +928,11 @@ export function RelayPanel() {
       setAccount(accountId());
       setDelivery(status.get(account) ?? "");
       setCapture(lastCapture);
-      setStats(timelineStats.get(JSON.stringify([account, config.url, config.channel])) ?? { likes: 0, bookmarks: 0, duplicates: 0 });
+      setStats(
+        timelineStats.get(
+          JSON.stringify([account, config.url, config.channel]),
+        ) ?? { likes: 0, bookmarks: 0, duplicates: 0 },
+      );
     }, 1000);
     return () => window.clearInterval(timer);
   }, [account, config.url, config.channel]);
@@ -1137,7 +1164,10 @@ export function RelayPanel() {
             : "Captura habilitada · " + capture}
       </small>
       {config.enabled && config.captureTimeline && (
-        <div className="xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs" role="status">
+        <div
+          className="xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs"
+          role="status"
+        >
           <span>{stats.likes} likes</span>
           <span>{stats.bookmarks} bookmarks</span>
           <span>{stats.duplicates} duplicados ignorados</span>
@@ -1147,19 +1177,19 @@ export function RelayPanel() {
         <summary className="xthree:cursor-pointer xthree:text-sm">
           Importação manual
         </summary>
-      <RelayLikesPanel
-        key={JSON.stringify([account, config.url, config.channel])}
-        destination={JSON.stringify([config.url, config.channel])}
-        account={account}
-        enabled={
-          ready &&
-          config.enabled &&
-          Boolean(config.token.trim()) &&
-          validRelayPreference(config.channel) &&
-          !busy
-        }
-        enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
-      />
+        <RelayLikesPanel
+          key={JSON.stringify([account, config.url, config.channel])}
+          destination={JSON.stringify([config.url, config.channel])}
+          account={account}
+          enabled={
+            ready &&
+            config.enabled &&
+            Boolean(config.token.trim()) &&
+            validRelayPreference(config.channel) &&
+            !busy
+          }
+          enqueue={(tweets) => enqueueRelayLikes(account, tweets, config)}
+        />
       </details>
       <h3>Fila de entregas</h3>
       <div className="xthree:grid xthree:grid-cols-4 xthree:gap-1">
@@ -1185,26 +1215,26 @@ export function RelayPanel() {
         ))}
       </div>
       {ready && rows.some((row) => resumableDelivery(row, config.url)) && (
-      <div className="x3-actions">
-        <Button
-          className={button}
-          onClick={() => {
-            if (relayCooldown(account) > Date.now()) {
-              setMessage(
-                "Fila aguardando o limite do Relay. Retomada automática em " +
-                  new Date(relayCooldown(account)).toLocaleTimeString(),
-              );
-            } else {
-              void drain(account);
-              setMessage(
-                "Reconciliação solicitada. Horários de retry preservados.",
-              );
-            }
-          }}
-        >
-          Reconciliar e retomar fila
-        </Button>
-      </div>
+        <div className="x3-actions">
+          <Button
+            className={button}
+            onClick={() => {
+              if (relayCooldown(account) > Date.now()) {
+                setMessage(
+                  "Fila aguardando o limite do Relay. Retomada automática em " +
+                    new Date(relayCooldown(account)).toLocaleTimeString(),
+                );
+              } else {
+                void drain(account);
+                setMessage(
+                  "Reconciliação solicitada. Horários de retry preservados.",
+                );
+              }
+            }}
+          >
+            Reconciliar e retomar fila
+          </Button>
+        </div>
       )}
       {message && <Alert role="status">{message}</Alert>}
       {!visibleRows.length && (
@@ -1232,7 +1262,12 @@ export function RelayPanel() {
                   {labels[state]}
                 </Badge>
               </summary>
-              <a className="xthree:break-all" href={row.url} target="_blank" rel="noreferrer">
+              <a
+                className="xthree:break-all"
+                href={row.url}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {row.url}
               </a>
               <small>
