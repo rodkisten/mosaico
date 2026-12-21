@@ -645,7 +645,7 @@ function canRetryResolver(row: Delivery, origin: string) {
     row.origin === origin &&
     row.remoteStatus === "failed" &&
     /^Relay delivery HTTP 422 · (?:resolver_failed, )?social-resolver$/.test(
-      row.error ?? "",
+      (row.error ?? "").replace(/^error: /, ""),
     ),
   );
 }
@@ -683,7 +683,7 @@ async function retryResolverDelivery(account: string, id: string) {
     }
     await request(config, "/relay/queue/retry", {
       id: row.remoteId,
-      expectedError: row.error,
+      expectedError: row.error?.replace(/^error: /, ""),
       url: row.url,
     });
     const response = await request(config, "/relay/queue/status", {
