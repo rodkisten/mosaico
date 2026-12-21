@@ -1,5 +1,5 @@
 "use client";
-import { PublicationPreview } from "./publication-preview";
+import { RelayMediaPreview } from "./relay-media-preview";
 import { Button } from "@/components/ui/button";
 import {
   display,
@@ -45,7 +45,7 @@ export function RelayItem({
         )}{" "}
         · {display(item.status ?? item.media_type)}
       </p>
-      {section !== "channels" && <PublicationPreview item={item} />}
+      {section !== "channels" && <RelayMediaPreview item={item} />}
       {section === "channels" && (
         <div className="space-y-2">
           {stats &&
