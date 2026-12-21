@@ -28,7 +28,7 @@ import {
 import { RelayLikesPanel } from "./RelayLikesPanel";
 import { isOwnLikesTimeline, type RelayLike } from "./relay-likes";
 import { storageKey } from "./channel";
-import { subscribeRelayIntents } from "./social-events";
+import { relayPermalink, subscribeRelayIntents } from "./social-events";
 import { useEffect, useState } from "react";
 import { FeatureToggle } from "./ListPanel";
 import { accountId } from "./list-cache";
@@ -635,6 +635,18 @@ async function enqueueRelayLikes(
   void drain(account);
 
   return added;
+}
+
+function recoveryPermalink(url: string) {
+  const id = tweetIdentity(url);
+  if (!id || !/^\/i(?:\/web)?\/status\//.test(new URL(url).pathname)) {
+    return url;
+  }
+  const candidate = relayPermalink(id);
+  return tweetIdentity(candidate) === id &&
+    !new URL(candidate).pathname.startsWith("/i/")
+    ? candidate
+    : url;
 }
 
 function canRetryResolver(row: Delivery, origin: string) {
@@ -1430,7 +1442,10 @@ export function RelayPanel() {
                       className={button}
                       disabled={busy}
                       onClick={() =>
-                        setRetryDraft({ id: row.id, url: row.url })
+                        setRetryDraft({
+                          id: row.id,
+                          url: recoveryPermalink(row.url),
+                        })
                       }
                     >
                       Reprocessar entrega

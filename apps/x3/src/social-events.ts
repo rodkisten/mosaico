@@ -101,7 +101,7 @@ export function subscribeRelayIntents(listener: (event: RelayIntent) => void) {
   };
 }
 
-function relayPermalink(tweetId: string) {
+export function relayPermalink(tweetId: string) {
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     'article[data-testid="tweet"] a[href*="/status/"]:has(time)',
   )) {
