@@ -175,7 +175,13 @@ export function RelayMediaPreview({ item }: { item: RecordValue }) {
   return (
     <div ref={container} className="space-y-2">
       {canFetch && !visible && (
-        <p className="text-xs text-zinc-500">Preview sob demanda</p>
+        <button
+          type="button"
+          className="text-xs text-muted-foreground underline underline-offset-2"
+          onClick={() => setVisible(true)}
+        >
+          Carregar publicação
+        </button>
       )}
       {query.isPending && visible && (
         <p role="status" className="text-xs text-zinc-400">

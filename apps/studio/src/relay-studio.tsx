@@ -119,19 +119,30 @@ export function RelayStudio({
   const jobs = records(data?.jobs);
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        {tabs.map((tab) => (
-          <Button
-            key={tab.id}
-            variant={section === tab.id ? "secondary" : "ghost"}
-            onClick={() => {
-              onChange({ relayTab: tab.id, relayOffset: 0 });
-            }}
-          >
-            {tab.label}
-          </Button>
-        ))}
-        <Button variant="outline" onClick={() => setRevision((n) => n + 1)}>
+      <div className="flex items-center gap-2">
+        <nav
+          aria-label="Seções do Relay"
+          className="flex min-w-0 flex-1 gap-1 overflow-x-auto overscroll-x-contain rounded-xl bg-muted/40 p-1"
+        >
+          {tabs.map((tab) => (
+            <Button
+              key={tab.id}
+              aria-current={section === tab.id ? "page" : undefined}
+              className="shrink-0 whitespace-nowrap"
+              variant={section === tab.id ? "secondary" : "ghost"}
+              onClick={() => {
+                onChange({ relayTab: tab.id, relayOffset: 0 });
+              }}
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </nav>
+        <Button
+          className="shrink-0"
+          variant="outline"
+          onClick={() => setRevision((n) => n + 1)}
+        >
           Atualizar
         </Button>
       </div>
