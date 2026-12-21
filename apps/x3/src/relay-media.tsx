@@ -1171,7 +1171,9 @@ export function RelayPanel() {
               onChange={(value) => change("channel", value)}
             />
             <small className="xthree:opacity-70">
-              {config.channel.trim() ? "Destino personalizado" : "Usando o canal padrão do Relay"}
+              {config.channel.trim()
+                ? "Destino personalizado"
+                : "Usando o canal padrão do Relay"}
             </small>
           </section>
           <h3>Gatilhos de envio</h3>

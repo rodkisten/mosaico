@@ -51,7 +51,8 @@
   text-decoration: none;
   color: inherit;
 }
-#x3-root :where(button, input, select, textarea):where(:not([data-slot])):disabled {
+#x3-root
+  :where(button, input, select, textarea):where(:not([data-slot])):disabled {
   opacity: 0.48;
   cursor: not-allowed;
 }
