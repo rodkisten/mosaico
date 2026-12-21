@@ -47,7 +47,17 @@ export function parseLikesPage(raw: unknown) {
       const id = tweet.rest_id ?? wrapper.rest_id;
 
       if (typeof id === "string" && /^\d{1,20}$/.test(id)) {
-        rows.set(id, { id, url: "https://x.com/i/status/" + id });
+        const author = obj(obj(obj(tweet.core).user_results).result);
+        const handle =
+          obj(author.core).screen_name ?? obj(author.legacy).screen_name;
+        const url =
+          typeof handle === "string" && /^[A-Za-z0-9_]{1,15}$/.test(handle)
+            ? "https://x.com/" + handle + "/status/" + id
+            : "https://x.com/i/status/" + id;
+        const previous = rows.get(id);
+        if (!previous || !url.includes("/i/status/")) {
+          rows.set(id, { id, url });
+        }
       }
     }
   }
