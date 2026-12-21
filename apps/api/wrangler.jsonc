@@ -57,6 +57,7 @@
           "database_id": "37d249aa-fb44-4f06-bc96-7d043839bb68",
         },
       ],
+      "services": [{ "binding": "RELAY", "service": "xtelegram-cf" }],
       "vars": {
         "ENVIRONMENT": "development",
       },
