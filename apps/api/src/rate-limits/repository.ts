@@ -62,29 +62,33 @@ export async function recordObservation(
 ): Promise<void> {
   const { accountId, operation, scope } = input;
   await db.batch([
-    db.prepare(insertObservation).bind(
-      input.id,
-      accountId,
-      operation,
-      scope,
-      input.source,
-      input.status,
-      input.limit,
-      input.remaining,
-      input.resetAt,
-      input.retryAt,
-      input.observedAt,
-    ),
-    db.prepare(upsertBucket).bind(
-      accountId,
-      operation,
-      scope,
-      input.limit,
-      input.remaining,
-      input.resetAt,
-      getCooldownUntil(input),
-      input.observedAt,
-    ),
+    db
+      .prepare(insertObservation)
+      .bind(
+        input.id,
+        accountId,
+        operation,
+        scope,
+        input.source,
+        input.status,
+        input.limit,
+        input.remaining,
+        input.resetAt,
+        input.retryAt,
+        input.observedAt,
+      ),
+    db
+      .prepare(upsertBucket)
+      .bind(
+        accountId,
+        operation,
+        scope,
+        input.limit,
+        input.remaining,
+        input.resetAt,
+        getCooldownUntil(input),
+        input.observedAt,
+      ),
   ]);
 }
 
@@ -106,11 +110,7 @@ export function listBuckets(db: D1Database, accountId: string) {
     .all();
 }
 
-export function listObservations(
-  db: D1Database,
-  key: BucketKey,
-  limit = 100,
-) {
+export function listObservations(db: D1Database, key: BucketKey, limit = 100) {
   const size = Number.isFinite(limit)
     ? Math.max(1, Math.min(500, Math.trunc(limit)))
     : 100;
