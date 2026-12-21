@@ -640,17 +640,26 @@ async function enqueueRelayLikes(
 
 function canRetryResolver(row: Delivery, origin: string) {
   return Boolean(
-    row.remoteId && !row.sentAt && !row.uncertain &&
-    row.origin === origin && row.remoteStatus === "failed" &&
-    /^Relay delivery HTTP 422 · (?:resolver_failed, )?social-resolver$/.test(row.error ?? ""),
+    row.remoteId &&
+    !row.sentAt &&
+    !row.uncertain &&
+    row.origin === origin &&
+    row.remoteStatus === "failed" &&
+    /^Relay delivery HTTP 422 · (?:resolver_failed, )?social-resolver$/.test(
+      row.error ?? "",
+    ),
   );
 }
 
 async function retryResolverDelivery(account: string, id: string) {
   await withRelayLock(account, "delivery", async () => {
     const config = await load(account);
-    if (account !== accountId() || !config.enabled || !navigator.onLine ||
-        relayCooldown(account) > Date.now()) {
+    if (
+      account !== accountId() ||
+      !config.enabled ||
+      !navigator.onLine ||
+      relayCooldown(account) > Date.now()
+    ) {
       throw Error("Relay indisponível para reprocessamento");
     }
     const row = (await readQueue(account)).find((item) => item.id === id);
