@@ -1,5 +1,4 @@
 import { RelayChannelCombobox } from "./RelayChannelCombobox";
-import { Card } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Badge } from "../components/ui/badge";
@@ -1132,14 +1131,14 @@ export function RelayPanel() {
         <summary className="xthree:cursor-pointer xthree:font-medium">
           Configurações · {config.enabled ? "Ativo" : "Desativado"}
         </summary>
-        <div className="xthree:mt-3 xthree:flex xthree:flex-col xthree:gap-3">
+        <div className="xthree:mt-2 xthree:flex xthree:flex-col xthree:gap-2">
           <FeatureToggle
             title="Ativar Relay"
             description="Enviar mídias pela intenção, mesmo sem confirmação do X"
             checked={config.enabled}
             onChange={(value) => change("enabled", value)}
           />
-          <Card className="xthree:p-3">
+          <section className="xthree:flex xthree:flex-col xthree:gap-2 xthree:rounded-lg xthree:bg-white/5 xthree:p-2">
             <h3>Conexão</h3>
             <Input
               aria-label="URL do Relay"
@@ -1171,7 +1170,10 @@ export function RelayPanel() {
               value={config.channel}
               onChange={(value) => change("channel", value)}
             />
-          </Card>
+            <small className="xthree:opacity-70">
+              {config.channel.trim() ? "Destino personalizado" : "Usando o canal padrão do Relay"}
+            </small>
+          </section>
           <h3>Gatilhos de envio</h3>
           <FeatureToggle
             title="Curtir"
@@ -1221,7 +1223,7 @@ export function RelayPanel() {
       </small>
       {config.enabled && config.captureTimeline && (
         <div
-          className="xthree:flex xthree:flex-wrap xthree:gap-3 xthree:text-xs"
+          className="xthree:flex xthree:flex-wrap xthree:gap-2 xthree:rounded-lg xthree:bg-white/5 xthree:p-2 xthree:text-xs xthree:tabular-nums"
           role="status"
         >
           <span>{stats.likes} likes</span>
