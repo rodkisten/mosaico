@@ -27,14 +27,13 @@ import {
   deferRelay,
 } from "./relay-coordination";
 import { RelayLikesPanel } from "./RelayLikesPanel";
-import type { RelayLike } from "./relay-likes";
+import { isOwnLikesTimeline, type RelayLike } from "./relay-likes";
 import { storageKey } from "./channel";
 import { subscribeRelayIntents } from "./social-events";
 import { useEffect, useState } from "react";
 import { FeatureToggle } from "./ListPanel";
 import { accountId } from "./list-cache";
 import { debug } from "./debug";
-import { profileHandle } from "./profile-resolver";
 
 declare function GM_getValue(
   key: string,
@@ -501,19 +500,19 @@ async function captureRelayTimeline() {
   const path = location.pathname;
   const account = accountId();
   if (!/^\d+$/.test(account)) return;
-  const handle = profileHandle();
-  const action = /^\/i\/bookmarks\/?$/.test(path)
-    ? "bookmark"
-    : handle &&
-        path.replace(/\/$/, "").toLowerCase() ===
-          ("/" + handle + "/likes").toLowerCase()
-      ? "like"
+  const action = isOwnLikesTimeline()
+    ? "like"
+    : /^\/i\/bookmarks(?:\/[^/]+)?\/?$/.test(path)
+      ? "bookmark"
       : undefined;
   if (!action) return;
   await configWrites.get(account);
   const config = await load(account);
   if (!config.enabled || !config.captureTimeline || !config[action]) return;
-  const guard = () => location.pathname === path && accountId() === account;
+  const guard = () =>
+    location.pathname === path &&
+    accountId() === account &&
+    (action !== "like" || isOwnLikesTimeline());
   if (!guard()) return;
   const tweets = new Map<string, RelayLike>();
   for (const article of document.querySelectorAll(
