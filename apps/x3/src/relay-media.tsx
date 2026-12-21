@@ -638,6 +638,38 @@ async function enqueueRelayLikes(
   return added;
 }
 
+function canRetryResolver(row: Delivery, origin: string) {
+  return Boolean(
+    row.remoteId && !row.sentAt && !row.uncertain &&
+    row.origin === origin && row.remoteStatus === "failed" &&
+    /^Relay delivery HTTP 422 · (?:resolver_failed, )?social-resolver$/.test(row.error ?? ""),
+  );
+}
+
+async function retryResolverDelivery(account: string, id: string) {
+  await withRelayLock(account, "delivery", async () => {
+    const config = await load(account);
+    if (account !== accountId() || !config.enabled || !navigator.onLine ||
+        relayCooldown(account) > Date.now()) {
+      throw Error("Relay indisponível para reprocessamento");
+    }
+    const row = (await readQueue(account)).find((item) => item.id === id);
+    if (!row || !canRetryResolver(row, config.url)) {
+      throw Error("Entrega não elegível");
+    }
+    await request(config, "/relay/queue/retry", {
+      id: row.remoteId,
+      expectedError: row.error,
+      url: row.url,
+    });
+    const response = await request(config, "/relay/queue/status", {
+      ids: [row.remoteId],
+    });
+    const { matched, missingRows } = matchRemoteStatus([row], response);
+    await applyRemoteJobs(account, config, matched, missingRows);
+  });
+}
+
 async function reconcileDelivery(account: string, id: string) {
   if (account !== accountId() || !navigator.onLine) {
     throw Error("Conta indisponível ou conexão offline");
@@ -1284,6 +1316,26 @@ export function RelayPanel() {
                 <small>
                   O servidor encerrou a entrega. Reenvio automático desativado.
                 </small>
+              )}
+              {ready && canRetryResolver(row, config.url) && (
+                <Button
+                  className={button}
+                  disabled={busy}
+                  onClick={async () => {
+                    if (busy) return;
+                    setBusy(true);
+                    try {
+                      await retryResolverDelivery(account, row.id);
+                      setMessage("Reprocessamento solicitado.");
+                    } catch (error) {
+                      setMessage(String(error));
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Reprocessar entrega
+                </Button>
               )}
               {state === "uncertain" && (
                 <small>Aguardando confirmação, sem reenviar a mídia.</small>
