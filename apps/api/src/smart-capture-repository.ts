@@ -90,18 +90,16 @@ export async function ingestCapturePage(
     db
       .prepare(
         `UPDATE capture_sources
-         SET cursor = ?, next_run_at = ?, updated_at = ?
-         WHERE account_id = ? AND source_id = ?
-           AND enabled = 1 AND lease_token = ? AND lease_until > ?`,
+         SET cursor = ?, next_run_at = ?, updated_at = ?, lease_token = ?
+         WHERE account_id = ? AND source_id = ?`,
       )
       .bind(
         input.cursor,
         input.nextRunAt,
         input.now,
+        input.leaseToken,
         input.accountId,
         input.sourceId,
-        input.leaseToken,
-        input.now,
       ),
   ];
 
