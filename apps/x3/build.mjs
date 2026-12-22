@@ -109,7 +109,7 @@ execSync("npx tailwindcss -i src/tailwind.css -o src/generated.css --minify", {
 });
 
 const sharedCss = await readFile(".x3-tw-source/shared-query.css", "utf8");
-await writeFile("src/generated.css", (await readFile("src/generated.css", "utf8")) + "\n@scope (#x3-root) {\n" + sharedCss + "\n}");
+await writeFile("src/generated.css", (await readFile("src/generated.css", "utf8")) + "\n" + sharedCss);
 
 const result = await build({
   entryPoints: ["src/bootstrap.ts"],

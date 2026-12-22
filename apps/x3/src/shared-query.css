@@ -1,4 +1,23 @@
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../../../packages/shared-ui/src/query";
 @source "./DockComposer.tsx";
+
+@theme inline {
+  --color-background: var(--x3-bg);
+  --color-foreground: var(--x3-fg);
+  --color-muted: var(--x3-query-muted);
+  --color-muted-foreground: var(--x3-query-muted-fg);
+  --color-border: var(--x3-query-border);
+  --color-ring: var(--x3-query-border);
+  --color-accent: var(--x3-query-muted);
+  --color-destructive: var(--color-red-500);
+}
+
+@scope (#x3-root) {
+  :scope {
+    --x3-query-muted: color-mix(in srgb, var(--x3-fg) 10%, var(--x3-bg));
+    --x3-query-muted-fg: color-mix(in srgb, var(--x3-fg) 65%, var(--x3-bg));
+    --x3-query-border: color-mix(in srgb, var(--x3-fg) 20%, var(--x3-bg));
+  }
+  @tailwind utilities;
+}

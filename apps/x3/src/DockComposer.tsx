@@ -3,12 +3,15 @@ import { toggleFavorite } from "./search-history";
 import { Undo2, Redo2, Star, Hash, AtSign, UserRound, Reply, Check, Filter } from "lucide-react";
 import { InputGroup } from "../components/ui/input-group";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "../components/ui/dropdown-menu";
+import type { ComponentProps } from "react";
 import { QueryComposer } from "../../../packages/shared-ui/src/query/query-composer";
 import { QueryTokenPill } from "../../../packages/shared-ui/src/query/query-token-pill";
 import { parseQueryBlocks } from "../../../packages/x-query/src/index.js";
 type List = { id: string; name: string };
 const ListAvatar = () => <Hash className="size-3" />;
-const ui = { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, Star, Hash, AtSign, UserRound, Reply, Check, Filter, ListAvatar };
+const QueryMenuContent = (props: ComponentProps<typeof DropdownMenuContent>) => <DropdownMenuContent {...props} container={document.getElementById("x3-root")} />;
+const QuerySubContent = (props: ComponentProps<typeof DropdownMenuSubContent>) => <DropdownMenuSubContent {...props} container={document.getElementById("x3-root")} />;
+const ui = { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent: QueryMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent: QuerySubContent, Star, Hash, AtSign, UserRound, Reply, Check, Filter, ListAvatar };
 function hashtagList(term: string, lists: List[]) { return lists.find(l => l.name.toLowerCase() === term.replace(/^-?#/, "").toLowerCase()); }
 import type { tokenize } from "../../../packages/x-query/src/index.js";
 
