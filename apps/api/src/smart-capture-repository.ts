@@ -1,0 +1,163 @@
+export interface CaptureTweetInput {
+  tweetId: string;
+  destinationId: string;
+}
+
+export interface CapturePageInput {
+  accountId: string;
+  sourceId: string;
+  leaseToken: string;
+  cursor: string | null;
+  tweets: readonly CaptureTweetInput[];
+  now: number;
+  nextRunAt: number;
+}
+
+export interface CapturePageResult {
+  recorded: number;
+  newDeliveries: number;
+}
+
+const snowflake = /^\d{1,30}$/;
+const sourceName = /^[A-Za-z0-9_:.-]{1,160}$/;
+const destinationName = /^[A-Za-z0-9_:@./-]{1,160}$/;
+
+function validate(input: CapturePageInput): void {
+  if (
+    !snowflake.test(input.accountId) ||
+    !sourceName.test(input.sourceId) ||
+    !input.leaseToken ||
+    input.leaseToken.length > 160 ||
+    !Number.isSafeInteger(input.now) ||
+    input.now < 0 ||
+    !Number.isSafeInteger(input.nextRunAt) ||
+    input.nextRunAt < 0 ||
+    (input.cursor !== null && input.cursor.length > 4096) ||
+    input.tweets.length > 200
+  ) {
+    throw new Error("INVALID_CAPTURE_PAGE");
+  }
+
+  for (const tweet of input.tweets) {
+    if (
+      !snowflake.test(tweet.tweetId) ||
+      !destinationName.test(tweet.destinationId)
+    ) {
+      throw new Error("INVALID_CAPTURE_TWEET");
+    }
+  }
+}
+
+/**
+ * Commit a page and its cursor in one D1 batch. The lease fence prevents
+ * an expired Prisma worker from saving a stale page.
+ *
+ * DestinationId must be the canonical Relay channel, resolved BEFORE ingest.
+ * No upstream GraphQL payloads or secrets are persisted here.
+ */
+export async function ingestCapturePage(
+  db: D1Database,
+  input: CapturePageInput,
+): Promise<CapturePageResult> {
+  validate(input);
+
+  const source = await db
+    .prepare(
+      `SELECT lease_token, lease_until, enabled
+       FROM capture_sources WHERE account_id = ? AND source_id = ?`,
+    )
+    .bind(input.accountId, input.sourceId)
+    .first<{
+      lease_token: string | null;
+      lease_until: number | null;
+      enabled: number;
+    }>();
+
+  if (
+    source?.enabled !== 1 ||
+    source.lease_token !== input.leaseToken ||
+    (source.lease_until ?? 0) <= input.now
+  ) {
+    throw new Error("CAPTURE_LEASE_LOST");
+  }
+
+  const unique = new Map<string, CaptureTweetInput>();
+  for (const tweet of input.tweets) {
+    unique.set(`${tweet.tweetId}:\0${tweet.destinationId}`, tweet);
+  }
+
+  const statements: D1PreparedStatement[] = [
+    db
+      .prepare(
+        `UPDATE capture_sources
+         SET cursor = ?, next_run_at = ?, updated_at = ?
+         WHERE account_id = ? AND source_id = ?
+           AND enabled = 1 AND lease_token = ? AND lease_until > ?`,
+      )
+      .bind(
+        input.cursor,
+        input.nextRunAt,
+        input.now,
+        input.accountId,
+        input.sourceId,
+        input.leaseToken,
+        input.now,
+      ),
+  ];
+
+  for (const tweet of unique.values()) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO captured_tweets
+             (account_id, tweet_id, first_seen_at, last_seen_at)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(account_id, tweet_id)
+           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+        )
+        .bind(input.accountId, tweet.tweetId, input.now, input.now),
+      db
+        .prepare(
+          `INSERT INTO captured_tweet_origins
+             (account_id, tweet_id, source_id, first_seen_at, last_seen_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(account_id, tweet_id, source_id)
+           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+        )
+        .bind(
+          input.accountId,
+          tweet.tweetId,
+          input.sourceId,
+          input.now,
+          input.now,
+        ),
+      db
+        .prepare(
+          `INSERT INTO capture_delivery_outbox
+             (account_id, tweet_id, destination_id, state,
+              attempts, next_attempt_at, updated_at)
+           VALUES (?, ?, ?, 'pending', 0, ?, ?)
+           ON CONFLICT(account_id, tweet_id, destination_id) DO NOTHING`,
+        )
+        .bind(
+          input.accountId,
+          tweet.tweetId,
+          tweet.destinationId,
+          input.now,
+          input.now,
+        ),
+    );
+  }
+
+  const results = await db.batch(statements);
+  if (results[0]?.meta.changes !== 1) {
+    throw new Error("CAPTURE_LEASE_LOST");
+  }
+
+  return {
+    recorded: unique.size,
+    newDeliveries: results
+      .filter((_, index) => index > 0 && index % 3 === 0)
+      .reduce((sum, result) => sum + (result.meta.changes ?? 0), 0),
+  };
+}
