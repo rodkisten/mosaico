@@ -145,7 +145,7 @@ try {
 
       await page
         .getByRole("button", {
-          name: "Query",
+          name: "Raw",
           exact: true,
         })
         .click();

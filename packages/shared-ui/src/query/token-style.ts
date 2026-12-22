@@ -2,17 +2,22 @@ import type { tokenize } from "../../../x-query/src/index.js";
 
 type Token = ReturnType<typeof tokenize>[number];
 
-export function tokenPillClass(meta: {
-  operator: boolean;
-  negative: boolean;
-  hashtag: boolean;
-  mention: boolean;
-  account: unknown;
-  listMatch: unknown;
-  filter: boolean;
-}) {
+export function tokenPillClass(
+  meta: {
+    operator: boolean;
+    negative: boolean;
+    hashtag: boolean;
+    mention: boolean;
+    account: unknown;
+    listMatch: unknown;
+    filter: boolean;
+  },
+  density: "default" | "compact" = "default",
+) {
   const base =
-    "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
+    density === "compact"
+      ? "inline-flex h-7 max-w-full items-center gap-1 rounded-md px-1.5 text-[12px] "
+      : "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
 
   if (meta.operator) {
     return base + "text-muted-foreground";

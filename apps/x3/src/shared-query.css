@@ -37,6 +37,27 @@
     --x3-query-border: color-mix(in srgb, var(--x3-fg) 20%, var(--x3-bg));
   }
 
+  [data-query-composer][data-density="compact"] button {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto;
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    padding-block: 0;
+    line-height: 1.25;
+  }
+
+  [data-query-composer][data-density="compact"] button:focus-visible {
+    outline: 2px solid var(--x3-query-border);
+    outline-offset: 2px;
+  }
+
+  [data-query-composer][data-density="compact"] input {
+    min-height: 32px;
+    font-size: 16px !important;
+  }
+
   @tailwind utilities;
 }
 

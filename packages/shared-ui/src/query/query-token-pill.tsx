@@ -296,7 +296,9 @@ export function QueryTokenPill<L extends QueryListOption>({
   ui,
   favorites,
   toggleFavoriteTerm,
+  density = "default",
 }: {
+  density?: "default" | "compact";
   ui: TokenUI<L>;
   favorites: readonly string[];
   toggleFavoriteTerm: (term: string) => void;
@@ -323,7 +325,11 @@ export function QueryTokenPill<L extends QueryListOption>({
       <button
         type="button"
         title={"Alternar para " + next}
-        className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+        className={
+          density === "compact"
+            ? "rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
+            : "rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+        }
         onClick={() => change(replaceTokenRange(value, token, next))}
       >
         {token.value.toUpperCase()}
@@ -332,7 +338,7 @@ export function QueryTokenPill<L extends QueryListOption>({
   }
 
   return (
-    <span className={tokenPillClass(meta)}>
+    <span className={tokenPillClass(meta, density)}>
       {renderTokenIcons({ meta, ui })}
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -412,7 +418,11 @@ export function QueryTokenPill<L extends QueryListOption>({
       <button
         type="button"
         aria-label={"Remover " + token.value}
-        className="grid size-6 shrink-0 place-items-center rounded hover:bg-background"
+        className={
+          density === "compact"
+            ? "grid size-5 shrink-0 place-items-center rounded opacity-70 hover:bg-muted hover:opacity-100"
+            : "grid size-6 shrink-0 place-items-center rounded hover:bg-background"
+        }
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

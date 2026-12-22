@@ -96,6 +96,7 @@ export function QueryComposer<L extends QueryListOption>({
   Undo2,
   Redo2,
   InputGroup,
+  density = "default",
 }: {
   InputGroup: ComponentType<{ className?: string; children?: ReactNode }>;
   favorites: readonly string[];
@@ -109,7 +110,9 @@ export function QueryComposer<L extends QueryListOption>({
   onChange: (value: string) => void;
   label: string;
   lists?: L[];
+  density?: "default" | "compact";
 }) {
+  const compact = density === "compact";
   const [draft, updateDraft] = useState("");
   const [fieldError, setFieldError] = useState("");
   const errorId = useId();
@@ -185,7 +188,9 @@ export function QueryComposer<L extends QueryListOption>({
   const showLists = shouldShowSuggestions(raw, suggestions);
   return (
     <div
-      className="space-y-1"
+      data-query-composer=""
+      data-density={density}
+      className={compact ? "space-y-1.5" : "space-y-1"}
       onKeyDown={(e) => {
         if (!(e.metaKey || e.ctrlKey) || e.altKey || (!raw && draft)) return;
         if (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y") {
@@ -195,10 +200,18 @@ export function QueryComposer<L extends QueryListOption>({
         }
       }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
-          {label}
-        </span>
+      <div
+        className={
+          compact
+            ? "flex items-center justify-end gap-1"
+            : "flex items-center justify-between gap-2"
+        }
+      >
+        {!compact && (
+          <span className="text-xs font-medium text-muted-foreground">
+            {label}
+          </span>
+        )}
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -206,12 +219,18 @@ export function QueryComposer<L extends QueryListOption>({
             onClick={() => setRaw(!raw)}
             className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
           >
-            {raw ? "Visual" : "Query"}
+            {raw ? "Visual" : compact ? "Raw" : "Query"}
           </button>
           {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2 })}
         </div>
       </div>
-      <InputGroup className="!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring">
+      <InputGroup
+        className={
+          compact
+            ? "h-auto! flex-col! items-stretch! gap-1.5 rounded-none! border-0! bg-transparent! p-1 shadow-none! ring-0!"
+            : "!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring"
+        }
+      >
         {raw ? (
           <textarea
             aria-label={label}
@@ -220,7 +239,13 @@ export function QueryComposer<L extends QueryListOption>({
             className="field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none"
           />
         ) : (
-          <div className="flex min-h-12 flex-wrap items-center gap-1.5">
+          <div
+            className={
+              compact
+                ? "flex min-h-8 flex-wrap items-center gap-1"
+                : "flex min-h-12 flex-wrap items-center gap-1.5"
+            }
+          >
             {renderQueryTokens({
               tokens,
               lists,
@@ -249,7 +274,9 @@ export function QueryComposer<L extends QueryListOption>({
               }}
               placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
               className={
-                "min-w-24 flex-1 bg-transparent !text-base outline-none" +
+                (compact
+                  ? "h-8 min-w-24 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none"
+                  : "min-w-24 flex-1 bg-transparent !text-base outline-none") +
                 " " +
                 (fieldError ? "text-destructive" : "")
               }

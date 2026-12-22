@@ -11,6 +11,7 @@ function Fixture() {
   return (
     <>
       <QueryComposer
+        density="compact"
         value={value}
         onChange={setValue}
         label="Query"

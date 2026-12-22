@@ -84,7 +84,7 @@ function renderQueryTokens({
         !/^(AND|OR|NOT|\()$/i.test(tokens[index - 1].value) && (
           <button
             type="button"
-            className="rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+            className="rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
             title="Alternar operador lógico"
             onClick={() => {
               const previous = tokens[index - 1];
@@ -104,6 +104,7 @@ function renderQueryTokens({
           </button>
         )}
       <QueryTokenPill
+        density="compact"
         ui={ui}
         favorites={favorites}
         toggleFavoriteTerm={toggleFavoriteTerm}
@@ -204,6 +205,7 @@ export function DockComposer({
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
   return (
     <QueryComposer<List>
+      density="compact"
       value={value}
       onChange={onChange}
       label="Query"
