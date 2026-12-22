@@ -59,7 +59,11 @@ class CaptureFenceTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript(MIGRATION)
+        self.db.executescript(
+            (ROOT / "migrations/0011_capture_fence.sql").read_text()
+        )
 
         self.add_source(SOURCE_ID)
 
@@ -286,6 +290,100 @@ class CaptureFenceTests(unittest.TestCase):
 
         self.assertEqual(
             self.count("capture_delivery_outbox"), 2
+        )
+
+    def test_sent_delivery_is_never_requeued(self):
+        self.batch()
+
+        self.change(
+            """
+            UPDATE capture_delivery_outbox
+            SET state = 'sent'
+            WHERE account_id = ? AND tweet_id = '200'
+            """,
+            (ACCOUNT,),
+        )
+
+        self.change(
+            """
+            UPDATE capture_sources
+            SET lease_token = ?, lease_until = ?
+            WHERE account_id = ? AND source_id = ?
+            """,
+            ("lease-b", NOW + 120_000, ACCOUNT, SOURCE_ID),
+        )
+
+        changes = self.batch(
+            token="lease-b",
+            now=NOW + 1,
+        )
+
+        self.assertEqual(changes, [1, 1, 1, 0, 1])
+
+        self.add_source("bookmarks", "lease-c")
+
+        self.batch(
+            source="bookmarks",
+            token="lease-c",
+            now=NOW + 2,
+        )
+
+        self.assertEqual(
+            self.count("capture_delivery_outbox"), 1
+        )
+
+        state = self.db.execute(
+            """
+            SELECT state FROM capture_delivery_outbox
+            WHERE account_id = ? AND tweet_id = '200'
+            """,
+            (ACCOUNT,),
+        ).fetchone()[0]
+
+        self.assertEqual(state, "sent")
+
+        self.assertEqual(
+            self.count("captured_tweet_origins"), 2
+        )
+
+    def test_stale_worker_preserves_existing_delivery(self):
+        self.batch()
+
+        self.change(
+            """
+            UPDATE capture_delivery_outbox
+            SET state = 'sent'
+            """
+        )
+
+        self.change(
+            """
+            UPDATE capture_sources
+            SET lease_token = 'lease-new',
+                lease_until = ?
+            """,
+            (NOW + 120_000,),
+        )
+
+        changes = self.batch(
+            token=TOKEN,
+            tweets=("201",),
+        )
+
+        self.assertTrue(
+            all(change == 0 for change in changes)
+        )
+
+        self.assertEqual(
+            self.count("captured_tweets"), 1
+        )
+
+        self.assertEqual(
+            self.count("capture_delivery_outbox"), 1
+        )
+
+        self.assertEqual(
+            self.source()["lease_token"], "lease-new"
         )
 
     def test_release_after_success(self):
