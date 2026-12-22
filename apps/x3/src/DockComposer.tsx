@@ -1,4 +1,3 @@
-import { composerStyles, pillStyles, getPillClass } from "./query-dock-styles";
 import { useSearch } from "./use-search";
 import { toggleFavorite } from "./search-history";
 import { Undo2, Redo2, Star, Hash, AtSign, UserRound, Reply, Check, Filter } from "lucide-react";
@@ -60,7 +59,7 @@ function renderQueryTokens({
           </button>
         )}
       <QueryTokenPill
-        classNames={pillStyles} getPillClass={getPillClass} ui={ui} favorites={favorites} toggleFavoriteTerm={toggleFavoriteTerm}
+        ui={ui} favorites={favorites} toggleFavoriteTerm={toggleFavoriteTerm}
         key={token.start}
         token={token}
         lists={lists}
@@ -150,5 +149,5 @@ function renderQuerySuggestions({
 export function DockComposer({value,onChange}: {value:string;onChange:(value:string)=>void}) {
   const { state, change, ready } = useSearch();
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
-  return <QueryComposer<List> classNames={composerStyles} value={value} onChange={onChange} label="Query" favorites={favorites} hashtagHistory={(Array.isArray(state.history) ? state.history : []).flatMap(entry => typeof entry?.query === "string" ? entry.query.match(/#[\p{L}\p{N}_]+/gu) ?? [] : [])} parse={parseQueryBlocks} Undo2={Undo2} Redo2={Redo2} InputGroup={InputGroup} renderQuerySuggestions={renderQuerySuggestions} renderQueryTokens={props=>renderQueryTokens({...props,favorites,toggleFavoriteTerm:term=>{ if (ready) void change(old=>toggleFavorite(old,term)); }})}/>;
+  return <QueryComposer<List> value={value} onChange={onChange} label="Query" favorites={favorites} hashtagHistory={(Array.isArray(state.history) ? state.history : []).flatMap(entry => typeof entry?.query === "string" ? entry.query.match(/#[\p{L}\p{N}_]+/gu) ?? [] : [])} parse={parseQueryBlocks} Undo2={Undo2} Redo2={Redo2} InputGroup={InputGroup} renderQuerySuggestions={renderQuerySuggestions} renderQueryTokens={props=>renderQueryTokens({...props,favorites,toggleFavoriteTerm:term=>{ if (ready) void change(old=>toggleFavorite(old,term)); }})}/>;
 }

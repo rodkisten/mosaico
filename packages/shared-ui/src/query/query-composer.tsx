@@ -1,29 +1,3 @@
-export const defaultComposerStyles = {
-  "composer1": "flex justify-end gap-1",
-  "composer2": "grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15",
-  "composer3": "size-4",
-  "composer4": "grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15",
-  "composer5": "size-4",
-  "composer6": "field-sizing-content min-h-12 w-full rounded-xl border bg-background p-2 font-mono !text-base",
-  "composer7": "space-y-1",
-  "composer8": "flex items-center justify-between gap-2",
-  "composer9": "text-xs font-medium text-muted-foreground",
-  "composer10": "flex items-center gap-1",
-  "composer11": "rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
-  "composer12": "!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring",
-  "composer13": "field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none",
-  "composer14": "flex min-h-12 flex-wrap items-center gap-1.5",
-  "composer15": "rounded-full bg-muted px-2 py-1",
-  "composer16": "rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
-  "composer17": "mt-1 text-xs text-destructive",
-  "composer18": "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground",
-  "composer19": "flex items-center gap-2",
-  "composer20": "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-  "composer21": "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-  "composerInput": "min-w-24 flex-1 bg-transparent !text-base outline-none",
-  "composerError": "text-destructive"
-};
-export type QueryComposerStyles = typeof defaultComposerStyles;
 import { useId, useState, type ReactNode, type ComponentType } from "react";
 import { tokenize } from "../../../x-query/src/index.js";
 import { useQueryHistory } from "./use-query-history";
@@ -57,9 +31,7 @@ function renderHistoryToolbar({
   redo,
   Undo2,
   Redo2,
-  styles,
 }: {
-  styles: QueryComposerStyles;
   Undo2: Icon;
   Redo2: Icon;
   past: string[];
@@ -68,24 +40,24 @@ function renderHistoryToolbar({
   redo: () => void;
 }) {
   return (
-    <div className={styles.composer1}>
+    <div className="flex justify-end gap-1">
       <button
         type="button"
         aria-label="Desfazer"
         disabled={!past.length}
         onClick={undo}
-        className={styles.composer2}
+        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15"
       >
-        <Undo2 className={styles.composer3} />
+        <Undo2 className="size-4" />
       </button>
       <button
         type="button"
         aria-label="Refazer"
         disabled={!future.length}
         onClick={redo}
-        className={styles.composer4}
+        className="grid size-8 place-items-center rounded-md hover:bg-muted disabled:opacity-15"
       >
-        <Redo2 className={styles.composer5} />
+        <Redo2 className="size-4" />
       </button>
     </div>
   );
@@ -121,9 +93,7 @@ export function QueryComposer<L extends QueryListOption>({
   Undo2,
   Redo2,
   InputGroup,
-  classNames,
 }: {
-  classNames?: Partial<QueryComposerStyles>;
   InputGroup: ComponentType<{ className?: string; children?: ReactNode }>;
   favorites: readonly string[];
   hashtagHistory: string[];
@@ -137,7 +107,6 @@ export function QueryComposer<L extends QueryListOption>({
   label: string;
   lists?: L[];
 }) {
-  const styles = { ...defaultComposerStyles, ...classNames };
   const [draft, updateDraft] = useState("");
   const [fieldError, setFieldError] = useState("");
   const errorId = useId();
@@ -174,7 +143,7 @@ export function QueryComposer<L extends QueryListOption>({
         aria-label={label}
         value={value}
         onChange={(e) => change(e.target.value)}
-        className={styles.composer6}
+        className="field-sizing-content min-h-12 w-full rounded-xl border bg-background p-2 font-mono !text-base"
       />
     );
   }
@@ -208,7 +177,7 @@ export function QueryComposer<L extends QueryListOption>({
   const showLists = shouldShowSuggestions(raw, suggestions);
   return (
     <div
-      className={styles.composer7}
+      className="space-y-1"
       onKeyDown={(e) => {
         if (!(e.metaKey || e.ctrlKey) || e.altKey || (!raw && draft)) return;
         if (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y") {
@@ -218,26 +187,26 @@ export function QueryComposer<L extends QueryListOption>({
         }
       }}
     >
-      <div className={styles.composer8}>
-        <span className={styles.composer9}>{label}</span>
-        <div className={styles.composer10}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <div className="flex items-center gap-1">
           <button type="button" aria-pressed={raw} onClick={() => setRaw(!raw)}
-            className={styles.composer11}>
+            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
             {raw ? "Visual" : "Query"}
           </button>
-          {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2, styles })}
+          {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2 })}
         </div>
       </div>
-      <InputGroup className={styles.composer12}>
+      <InputGroup className="!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring">
         {raw ? (
           <textarea
             aria-label={label}
             value={value}
             onChange={(e) => change(e.target.value)}
-            className={styles.composer13}
+            className="field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none"
           />
         ) : (
-          <div className={styles.composer14}>
+          <div className="flex min-h-12 flex-wrap items-center gap-1.5">
             {renderQueryTokens({
               tokens,
               lists,
@@ -266,7 +235,7 @@ export function QueryComposer<L extends QueryListOption>({
               }}
               placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
               className={
-                styles.composerInput + " " + (fieldError ? styles.composerError : "")
+                "min-w-24 flex-1 bg-transparent !text-base outline-none" + " " + (fieldError ? "text-destructive" : "")
               }
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
@@ -308,7 +277,7 @@ export function QueryComposer<L extends QueryListOption>({
             {draft.trim() && (
               <button
                 type="button"
-                className={styles.composer15}
+                className="rounded-full bg-muted px-2 py-1"
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -321,7 +290,7 @@ export function QueryComposer<L extends QueryListOption>({
             {edit && (
               <button
                 type="button"
-                className={styles.composer16}
+                className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
                 onClick={() => {
                   setEdit(null);
                   setDraft("");
@@ -336,7 +305,7 @@ export function QueryComposer<L extends QueryListOption>({
           <p
             id={errorId}
             role="alert"
-            className={styles.composer17}
+            className="mt-1 text-xs text-destructive"
           >
             {fieldError}
           </p>
@@ -353,11 +322,11 @@ export function QueryComposer<L extends QueryListOption>({
           setDraft,
           append,
         })}
-        <div className={styles.composer18}>
+        <div className="flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
           <span>{tokens.length} {tokens.length === 1 ? "termo" : "termos"}</span>
-          <div className={styles.composer19}>
-            <button type="button" disabled={!value} className={styles.composer20} onClick={() => void navigator.clipboard.writeText(value).catch(() => {})}>Copiar</button>
-            <button type="button" disabled={!value && !draft} className={styles.composer21} onClick={() => { change(""); resetEditing(); }}>Limpar</button>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={!value} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => void navigator.clipboard.writeText(value).catch(() => {})}>Copiar</button>
+            <button type="button" disabled={!value && !draft} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => { change(""); resetEditing(); }}>Limpar</button>
           </div>
         </div>
       </InputGroup>

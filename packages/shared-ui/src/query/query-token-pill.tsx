@@ -1,26 +1,3 @@
-export const defaultPillStyles = {
-  "pill1": "px-2 py-1 text-xs text-muted-foreground",
-  "pill2": "ml-auto size-4",
-  "pill3": "max-h-64 w-56 overflow-y-auto",
-  "pill4": "truncate",
-  "pill5": "rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted",
-  "pill6": "flex min-w-0 items-center gap-1",
-  "pill7": "truncate",
-  "pill8": "size-3 shrink-0 opacity-50",
-  "pill9": "w-56",
-  "pill10": "px-2 py-1 text-xs text-muted-foreground",
-  "pill11": "text-emerald-500",
-  "pill12": "ml-auto size-4 text-emerald-500",
-  "pill13": "text-red-500",
-  "pill14": "ml-auto size-4 text-red-500",
-  "pill15": "my-1 border-t",
-  "pill16": "grid size-6 shrink-0 place-items-center rounded hover:bg-background",
-  "pillIconPositive": "text-emerald-500",
-  "pillIconNegative": "text-red-500",
-  "pillIconBase": "size-4 shrink-0",
-  "pillFavorite": "fill-current"
-};
-export type QueryPillStyles = typeof defaultPillStyles;
 import type { ComponentType, ReactNode } from "react";
 import type { tokenize } from "../../../x-query/src/index.js";
 import type { QueryListOption } from "./query-suggestions";
@@ -132,9 +109,7 @@ function buildTokenDeepLink<L extends QueryListOption>(
 function renderTokenIcons<L extends QueryListOption>({
   meta,
   ui,
-  styles,
 }: {
-  styles: QueryPillStyles;
   ui: TokenUI<L>;
   meta: ReturnType<typeof parseTokenMeta<L>>;
 }) {
@@ -150,8 +125,8 @@ function renderTokenIcons<L extends QueryListOption>({
     negative,
   } = meta;
   const author = account?.role === "from:";
-  const iconColor = negative ? styles.pillIconNegative : styles.pillIconPositive;
-  const iconClass = `${styles.pillIconBase} ${iconColor}`;
+  const iconColor = negative ? "text-red-500" : "text-emerald-500";
+  const iconClass = `${"size-4 shrink-0"} ${iconColor}`;
 
   return (
     <>
@@ -193,7 +168,7 @@ function renderTokenNavigation<L extends QueryListOption>({
     <>
       {account && (
         <>
-          <div className={styles.pill1}>
+          <div className="px-2 py-1 text-xs text-muted-foreground">
             {account.label} @{account.handle}
           </div>
           {(
@@ -216,7 +191,7 @@ function renderTokenNavigation<L extends QueryListOption>({
               }
             >
               {label}
-              {account.role === role && <Check className={styles.pill2} />}
+              {account.role === role && <Check className="ml-auto size-4" />}
             </DropdownMenuItem>
           ))}
         </>
@@ -248,7 +223,7 @@ function renderTokenNavigation<L extends QueryListOption>({
       {listMatch && lists.length > 0 && (
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>Trocar lista</DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className={styles.pill3}>
+          <DropdownMenuSubContent className="max-h-64 w-56 overflow-y-auto">
             {lists.map((candidate) => (
               <DropdownMenuItem
                 key={candidate.id}
@@ -264,7 +239,7 @@ function renderTokenNavigation<L extends QueryListOption>({
                 }
               >
                 <ListAvatar list={candidate} />
-                <span className={styles.pill4}>{candidate.name}</span>
+                <span className="truncate">{candidate.name}</span>
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>
@@ -301,11 +276,7 @@ export function QueryTokenPill<L extends QueryListOption>({
   ui,
   favorites,
   toggleFavoriteTerm,
-  classNames,
-  getPillClass = tokenPillClass,
 }: {
-  classNames?: Partial<QueryPillStyles>;
-  getPillClass?: typeof tokenPillClass;
   ui: TokenUI<L>;
   favorites: readonly string[];
   toggleFavoriteTerm: (term: string) => void;
@@ -316,7 +287,6 @@ export function QueryTokenPill<L extends QueryListOption>({
   onEdit: (edit: Edit) => void;
 }) {
   const { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Star } = ui;
-  const styles = { ...defaultPillStyles, ...classNames };
   const favorite = favorites.includes(token.value);
   const meta = parseTokenMeta(token, lists);
   const { account, negative, operator } = meta;
@@ -327,7 +297,7 @@ export function QueryTokenPill<L extends QueryListOption>({
       <button
         type="button"
         title={"Alternar para " + next}
-        className={styles.pill5}
+        className="rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
         onClick={() => change(replaceTokenRange(value, token, next))}
       >
         {token.value.toUpperCase()}
@@ -336,35 +306,35 @@ export function QueryTokenPill<L extends QueryListOption>({
   }
 
   return (
-    <span className={getPillClass(meta)}>
-      {renderTokenIcons({ meta, ui, styles })}
+    <span className={tokenPillClass(meta)}>
+      {renderTokenIcons({ meta, ui })}
       <DropdownMenu>
         <DropdownMenuTrigger
-          className={styles.pill6}
+          className="flex min-w-0 items-center gap-1"
           title={account ? account.label + " @" + account.handle : token.value}
         >
-          <span className={styles.pill7}>{tokenLabel(token, meta)}</span>
-          {/* <ChevronDown className={styles.pill8} /> */}
+          <span className="truncate">{tokenLabel(token, meta)}</span>
+          {/* <ChevronDown className="size-3 shrink-0 opacity-50" /> */}
         </DropdownMenuTrigger>
-        <DropdownMenuContent className={styles.pill9}>
+        <DropdownMenuContent className="w-56">
           {!operator && (
             <>
-              <div className={styles.pill10}>Condição do termo</div>
+              <div className="px-2 py-1 text-xs text-muted-foreground">Condição do termo</div>
               <DropdownMenuItem onClick={() => { if (negative) change(replaceTokenRange(value, token, token.value.slice(1))); }}>
-                <span className={styles.pill11}>+</span> Incluir nos resultados
-                {!negative && <ui.Check className={styles.pill12} />}
+                <span className="text-emerald-500">+</span> Incluir nos resultados
+                {!negative && <ui.Check className="ml-auto size-4 text-emerald-500" />}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { if (!negative) change(replaceTokenRange(value, token, "-" + token.value)); }}>
-                <span className={styles.pill13}>−</span> Excluir dos resultados
-                {negative && <ui.Check className={styles.pill14} />}
+                <span className="text-red-500">−</span> Excluir dos resultados
+                {negative && <ui.Check className="ml-auto size-4 text-red-500" />}
               </DropdownMenuItem>
-              <div className={styles.pill15} />
+              <div className="my-1 border-t" />
             </>
           )}
-          {renderTokenNavigation({ token, meta, lists, value, change, ui, styles })}
+          {renderTokenNavigation({ token, meta, lists, value, change, ui })}
           {!operator && (
             <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}>
-              <Star className={favorite ? styles.pillFavorite : ""} />
+              <Star className={favorite ? "fill-current" : ""} />
               {favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             </DropdownMenuItem>
           )}
@@ -397,7 +367,7 @@ export function QueryTokenPill<L extends QueryListOption>({
       <button
         type="button"
         aria-label={"Remover " + token.value}
-        className={styles.pill16}
+        className="grid size-6 shrink-0 place-items-center rounded hover:bg-background"
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
