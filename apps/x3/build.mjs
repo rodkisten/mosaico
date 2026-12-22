@@ -119,6 +119,8 @@ execSync("npx tailwindcss -i src/tailwind.css -o src/generated.css --minify", {
 const result = await build({
   entryPoints: ["src/bootstrap.ts"],
   bundle: true,
+  jsx: "automatic",
+  jsxImportSource: "react",
   alias: {
     react: path.dirname(require.resolve("react/package.json")),
     "react-dom": path.dirname(require.resolve("react-dom/package.json")),
