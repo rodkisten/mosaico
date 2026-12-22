@@ -5,6 +5,26 @@ import { z } from "zod";
 import type { DomainRequest } from "./prisma-domain-transport.ts";
 
 const maxFrame = 256 * 1024;
+
+export const CAPTURE_TIMEOUT_MS = 150_000;
+
+export function resolvePrismaTimeout(
+  operation: Parameters<DomainRequest>[0],
+  timeoutMs = 35_000,
+): number {
+  if (
+    !Number.isSafeInteger(timeoutMs) ||
+    timeoutMs < 1 ||
+    timeoutMs > 300_000
+  ) {
+    throw new Error("INVALID_TIMEOUT");
+  }
+
+  return operation === "mosaico.capture.run"
+    ? Math.max(timeoutMs, CAPTURE_TIMEOUT_MS)
+    : timeoutMs;
+}
+
 const reply = z.object({
   version: z.literal(1),
   id: z.string(),
@@ -18,6 +38,8 @@ export function createPrismaUnixRequest(
 ): DomainRequest {
   if (!path.startsWith("/") || path.length > 4096)
     throw new Error("INVALID_SOCKET_PATH");
+
+  resolvePrismaTimeout("mosaico.list.identity", timeoutMs);
 
   return (operation, params) =>
     new Promise((resolve, reject) => {
@@ -38,7 +60,7 @@ export function createPrismaUnixRequest(
         if (error) reject(error);
         else resolve(result);
       }
-      socket.setTimeout(timeoutMs);
+      socket.setTimeout(resolvePrismaTimeout(operation, timeoutMs));
       socket.once("connect", () => socket.write(frame));
       socket.once("timeout", () => finish(new Error("PRISMA_TIMEOUT")));
       socket.once("error", () => finish(new Error("PRISMA_UNAVAILABLE")));

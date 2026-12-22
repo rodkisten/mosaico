@@ -11,7 +11,8 @@ export type DomainRequest = (
   operation:
     | "mosaico.list.identity"
     | "mosaico.list.inspect"
-    | "mosaico.list.add",
+    | "mosaico.list.add"
+    | "mosaico.capture.run",
   params: Record<string, string>,
 ) => Promise<unknown>;
 
