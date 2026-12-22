@@ -111,7 +111,7 @@ function renderTokenIcons<L extends QueryListOption>({
   ui,
 }: {
   ui: TokenUI<L>;
-  meta: ReturnType<typeof parseTokenMeta>;
+  meta: ReturnType<typeof parseTokenMeta<L>>;
 }) {
   const { ListAvatar, Hash, AtSign, UserRound, Reply, Filter } = ui;
   const {
