@@ -16,21 +16,33 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Build and verify
+      - uses: docker/setup-buildx-action@v3
+      - name: Resolve upstream revision
+        id: upstream
         shell: bash
         run: |
           set -euo pipefail
           revision=$(cat apps/relay-bot/upstream.lock)
           [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
-          image="ghcr.io/rodkisten/mosaico-relay-bot:$GITHUB_SHA"
-          docker build --build-arg TELEGRAM_REVISION="$revision" -t "$image" apps/relay-bot
-          docker run --rm --entrypoint telegram-bot-api "$image" --help
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Build cached image
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/relay-bot
+          platforms: linux/amd64
+          load: true
+          tags: ghcr.io/rodkisten/mosaico-relay-bot:${{ github.sha }}
+          build-args: TELEGRAM_REVISION=${{ steps.upstream.outputs.revision }}
+          cache-from: type=gha,scope=relay-bot-amd64
+          cache-to: type=gha,scope=relay-bot-amd64,mode=max
+      - name: Verify executable
+        run: docker run --rm --entrypoint telegram-bot-api "ghcr.io/rodkisten/mosaico-relay-bot:$GITHUB_SHA" --help
       - name: Publish staging image
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          image="ghcr.io/rodkisten/mosaico-relay-bot:$GITHUB_SHA"
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker push "$IMAGE"
-          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
+          docker push "$image"
+          docker image inspect "$image" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
