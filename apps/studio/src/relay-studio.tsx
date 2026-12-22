@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { VirtualRelayItems } from "./relay-virtual-items";
 import { relayRequest } from "./relay-request";
 import { Button } from "@/components/ui/button";
 
 import { records, display, type RelayTab } from "./relay-view-types";
 import { RelayFilters } from "./relay-filters";
-import { RelayItem } from "./relay-item";
 
 const tabs: { id: RelayTab; label: string }[] = [
   { id: "overview", label: "Visão geral" },
@@ -192,12 +192,12 @@ export function RelayStudio({
           {items.length === 0 && (
             <p className="text-sm text-zinc-400">Nenhum registro disponível.</p>
           )}
-          {items.map((item, index) => (
-            <RelayItem
-              key={display(item.id ?? item.media_key ?? item.key) + index}
-              {...{ item, section, stats, onChange }}
-            />
-          ))}
+          <VirtualRelayItems
+            items={items}
+            section={section}
+            stats={stats}
+            onChange={onChange}
+          />
           <div className="flex gap-2">
             <Button
               variant="outline"

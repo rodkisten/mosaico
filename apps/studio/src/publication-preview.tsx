@@ -1,10 +1,11 @@
 "use client";
 
-import { CirclePlay, ExternalLink, Film, UserRound } from "lucide-react";
+import { CirclePlay, ExternalLink, Film } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
 import { RelayVideoPlayer } from "./relay-video-player";
+import { AuthorAvatar } from "./relay-author-avatar";
 import { records } from "./relay-view-types";
 
 function https(value: unknown) {
@@ -66,6 +67,16 @@ function publicationText(item: Record<string, unknown>) {
   return { author, text };
 }
 
+function publicationAvatar(item: Record<string, unknown>) {
+  const metadata = item.metadata as Record<string, unknown> | null | undefined;
+  return https(
+    metadata?.socialAuthorAvatarUrl ??
+      metadata?.socialAuthorProfileImageUrl ??
+      metadata?.authorAvatarUrl ??
+      metadata?.authorProfileImageUrl,
+  );
+}
+
 export function PublicationPreview({
   item,
 }: {
@@ -94,6 +105,7 @@ export function PublicationPreview({
   const [playing, setPlaying] = useState(false);
   const { author, text } = publicationText(item);
   const original = https(item.canonical_url ?? item.url);
+  const avatar = publicationAvatar(item);
   const media = records(item.media ?? item.attachments).flatMap((entry) => {
     const src = https(entry.video_url ?? entry.media_url ?? entry.url);
     if (!src) return [];
@@ -118,9 +130,7 @@ export function PublicationPreview({
     <div className="space-y-3">
       {author && (
         <div className="flex items-center gap-2">
-          <span className="grid size-9 place-items-center rounded-full bg-zinc-800">
-            <UserRound className="size-4 text-zinc-400" />
-          </span>
+          <AuthorAvatar avatar={avatar} />
           <span className="truncate text-sm font-medium">{author}</span>
         </div>
       )}
