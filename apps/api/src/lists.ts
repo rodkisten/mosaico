@@ -1,4 +1,5 @@
 import { registerSmartLists } from "./smart-lists";
+import { registerSmartCapture } from "./smart-capture-routes";
 import { registerOperations } from "./list-operations";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -445,5 +446,6 @@ lists.post("/backup/import", authenticate, async (c) => {
 });
 registerOperations(lists, authenticate);
 registerSmartLists(lists, authenticate);
+registerSmartCapture(lists, authenticate);
 
 export default lists;
