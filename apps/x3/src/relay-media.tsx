@@ -71,7 +71,7 @@ type Config = {
 };
 const defaults: Config = {
   enabled: false,
-  url: "https://telegram.migos.club",
+  url: "https://relay.migos.club",
   token: "",
   channel: "",
   retweet: false,

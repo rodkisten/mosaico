@@ -2,6 +2,13 @@ name = "xtelegram-cf"
 main = "src/index.ts"
 compatibility_date = "2026-07-22"
 
+routes = [
+  { pattern = "relay.migos.club", custom_domain = true },
+  { pattern = "telegram.migos.club", custom_domain = true },
+  { pattern = "xtelegram-cf.migos.club", custom_domain = true },
+]
+
+
 [[d1_databases]]
 binding = "RELAY_DB"
 database_name = "xtelegram"

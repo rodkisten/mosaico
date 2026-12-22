@@ -23,7 +23,7 @@ export function initializeDeckCloudSync() {
   const render = bindRuntimeCallback(repaint, Studio.ctx);
   const cloudSync = (() => {
     const STORAGE_KEY = PREFIX + "personal-cloud-v1";
-    const API = "https://xtelegram-cf.migos.club/rodx/v1";
+    const API = "https://relay.migos.club/rodx/v1";
     let configPromise = null;
     let revision = new Map();
     let timers = new Map();

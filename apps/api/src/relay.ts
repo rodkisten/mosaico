@@ -48,7 +48,7 @@ relay.get("*", async (c) => {
   if (!RELAY || !RELAY_TOKEN) {
     return c.json({ error: "RELAY_UNAVAILABLE" }, 503);
   }
-  const url = new URL("https://telegram.migos.club");
+  const url = new URL("https://relay.migos.club");
   const upstream = path.slice("/v1/relay".length);
   url.pathname = [
     "/overview",

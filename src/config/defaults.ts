@@ -221,7 +221,7 @@ export const DEFAULT_SETTINGS: DefaultSettingsSchema = deepFreezeObject({
   },
   relay: {
     enabled: true,
-    url: "https://xtelegram-cf.migos.club",
+    url: "https://relay.migos.club",
     token: "12345678",
     channels: "",
     autoCheck: true,

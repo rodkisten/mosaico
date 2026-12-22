@@ -25,6 +25,8 @@ export default {
     "https://code.migos.club/api/cdn?package=@videojs/cdn@10.3.0/video.js%20(provider:jsdelivr)",
   ],
   connect: [
+    "relay.migos.club",
+    "telegram.migos.club",
     "xtelegram-cf.migos.club",
     "xtelegram.migos.club",
     "api.twirrl.app",

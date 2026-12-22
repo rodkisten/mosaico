@@ -34,7 +34,7 @@ export async function signedMediaUrl(
   now = Math.floor(Date.now() / 1000),
 ): Promise<string> {
   const origin = (
-    env.X_PUBLISH_MEDIA_ORIGIN || "https://xtelegram-cf.migos.club"
+    env.X_PUBLISH_MEDIA_ORIGIN || "https://relay.migos.club"
   ).replace(/\/$/, "");
   if (
     !/^https:\/\/[a-z0-9.-]+(?::443)?$/i.test(origin) ||
