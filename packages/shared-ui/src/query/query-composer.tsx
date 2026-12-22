@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode, type ComponentType, type ComponentProps } from "react";
+import { useId, useState, type ReactNode, type ComponentType } from "react";
 import { tokenize } from "../../../x-query/src/index.js";
 import { useQueryHistory } from "./use-query-history";
 import { querySuggestions, type QueryListOption } from "./query-suggestions";
@@ -94,7 +94,7 @@ export function QueryComposer<L extends QueryListOption>({
   Redo2,
   InputGroup,
 }: {
-  InputGroup: ComponentType<ComponentProps<"div">>;
+  InputGroup: ComponentType<{ className?: string; children?: ReactNode }>;
   favorites: readonly string[];
   hashtagHistory: string[];
   parse: (term: string) => unknown;
