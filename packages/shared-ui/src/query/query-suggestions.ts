@@ -24,10 +24,10 @@ function suggestNativeTerms(
     : [];
 }
 
-export function querySuggestions(
+export function querySuggestions<T extends QueryListOption>(
   draft: string,
   value: string,
-  lists: QueryListOption[],
+  lists: T[],
   favorites: readonly string[],
   history: string[],
 ) {
