@@ -1,18 +1,70 @@
 import { useSearch } from "./use-search";
 import { toggleFavorite } from "./search-history";
-import { Undo2, Redo2, Star, Hash, AtSign, UserRound, Reply, Check, Filter } from "lucide-react";
+import {
+  Undo2,
+  Redo2,
+  Star,
+  Hash,
+  AtSign,
+  UserRound,
+  Reply,
+  Check,
+  Filter,
+} from "lucide-react";
 import { InputGroup } from "../components/ui/input-group";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "../components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+} from "../components/ui/dropdown-menu";
 import type { ComponentProps } from "react";
 import { QueryComposer } from "../../../packages/shared-ui/src/query/query-composer";
 import { QueryTokenPill } from "../../../packages/shared-ui/src/query/query-token-pill";
 import { parseQueryBlocks } from "../../../packages/x-query/src/index.js";
 type List = { id: string; name: string };
 const ListAvatar = () => <Hash className="size-3" />;
-const QueryMenuContent = (props: ComponentProps<typeof DropdownMenuContent>) => <DropdownMenuContent {...props} container={document.getElementById("x3-root")} />;
-const QuerySubContent = (props: ComponentProps<typeof DropdownMenuSubContent>) => <DropdownMenuSubContent {...props} container={document.getElementById("x3-root")} />;
-const ui = { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent: QueryMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent: QuerySubContent, Star, Hash, AtSign, UserRound, Reply, Check, Filter, ListAvatar };
-function hashtagList(term: string, lists: List[]) { return lists.find(l => l.name.toLowerCase() === term.replace(/^-?#/, "").toLowerCase()); }
+const QueryMenuContent = (
+  props: ComponentProps<typeof DropdownMenuContent>,
+) => (
+  <DropdownMenuContent
+    {...props}
+    container={document.getElementById("x3-root")}
+  />
+);
+const QuerySubContent = (
+  props: ComponentProps<typeof DropdownMenuSubContent>,
+) => (
+  <DropdownMenuSubContent
+    {...props}
+    container={document.getElementById("x3-root")}
+  />
+);
+const ui = {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent: QueryMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent: QuerySubContent,
+  Star,
+  Hash,
+  AtSign,
+  UserRound,
+  Reply,
+  Check,
+  Filter,
+  ListAvatar,
+};
+function hashtagList(term: string, lists: List[]) {
+  return lists.find(
+    (l) => l.name.toLowerCase() === term.replace(/^-?#/, "").toLowerCase(),
+  );
+}
 import type { tokenize } from "../../../packages/x-query/src/index.js";
 
 function renderQueryTokens({
@@ -62,7 +114,9 @@ function renderQueryTokens({
           </button>
         )}
       <QueryTokenPill
-        ui={ui} favorites={favorites} toggleFavoriteTerm={toggleFavoriteTerm}
+        ui={ui}
+        favorites={favorites}
+        toggleFavoriteTerm={toggleFavoriteTerm}
         key={token.start}
         token={token}
         lists={lists}
@@ -149,8 +203,43 @@ function renderQuerySuggestions({
   );
 }
 
-export function DockComposer({value,onChange}: {value:string;onChange:(value:string)=>void}) {
+export function DockComposer({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const { state, change, ready } = useSearch();
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
-  return <QueryComposer<List> value={value} onChange={onChange} label="Query" favorites={favorites} hashtagHistory={(Array.isArray(state.history) ? state.history : []).flatMap(entry => typeof entry?.query === "string" ? entry.query.match(/#[\p{L}\p{N}_]+/gu) ?? [] : [])} parse={parseQueryBlocks} Undo2={Undo2} Redo2={Redo2} InputGroup={InputGroup} renderQuerySuggestions={renderQuerySuggestions} renderQueryTokens={props=>renderQueryTokens({...props,favorites,toggleFavoriteTerm:term=>{ if (ready) void change(old=>toggleFavorite(old,term)); }})}/>;
+  return (
+    <QueryComposer<List>
+      value={value}
+      onChange={onChange}
+      label="Query"
+      favorites={favorites}
+      hashtagHistory={(Array.isArray(state.history)
+        ? state.history
+        : []
+      ).flatMap((entry) =>
+        typeof entry?.query === "string"
+          ? (entry.query.match(/#[\p{L}\p{N}_]+/gu) ?? [])
+          : [],
+      )}
+      parse={parseQueryBlocks}
+      Undo2={Undo2}
+      Redo2={Redo2}
+      InputGroup={InputGroup}
+      renderQuerySuggestions={renderQuerySuggestions}
+      renderQueryTokens={(props) =>
+        renderQueryTokens({
+          ...props,
+          favorites,
+          toggleFavoriteTerm: (term) => {
+            if (ready) void change((old) => toggleFavorite(old, term));
+          },
+        })
+      }
+    />
+  );
 }

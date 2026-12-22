@@ -1,11 +1,19 @@
 import type { ComponentType, ReactNode } from "react";
 import type { tokenize } from "../../../x-query/src/index.js";
 import type { QueryListOption } from "./query-suggestions";
-import { tokenPillClass, replaceTokenRange, removeTokenRange } from "./token-style";
+import {
+  tokenPillClass,
+  replaceTokenRange,
+  removeTokenRange,
+} from "./token-style";
 import { accountTerm } from "./account-term";
 
 type MenuProps = { children?: ReactNode; className?: string };
-type MenuItemProps = MenuProps & { onClick?: () => void; disabled?: boolean; variant?: "destructive" };
+type MenuItemProps = MenuProps & {
+  onClick?: () => void;
+  disabled?: boolean;
+  variant?: "destructive";
+};
 type IconProps = { className?: string };
 export type TokenUI<L extends QueryListOption> = {
   DropdownMenu: ComponentType<MenuProps>;
@@ -27,7 +35,9 @@ export type TokenUI<L extends QueryListOption> = {
 
 function hashtagList<L extends QueryListOption>(term: string, lists: L[]) {
   const name = term.replace(/^-?#/, "").toLowerCase();
-  return lists.find((list) => list.name.trim().replace(/^#/, "").toLowerCase() === name);
+  return lists.find(
+    (list) => list.name.trim().replace(/^#/, "").toLowerCase() === name,
+  );
 }
 
 type Token = ReturnType<typeof tokenize>[number];
@@ -160,7 +170,14 @@ function renderTokenNavigation<L extends QueryListOption>({
   value: string;
   change: (value: string) => void;
 }) {
-  const { DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, Check, ListAvatar } = ui;
+  const {
+    DropdownMenuItem,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuSubContent,
+    Check,
+    ListAvatar,
+  } = ui;
   const { listMatch, hashtag, mention, account } = meta;
   const deepLink = buildTokenDeepLink(token, meta);
 
@@ -249,7 +266,10 @@ function renderTokenNavigation<L extends QueryListOption>({
   );
 }
 
-function tokenLabel<L extends QueryListOption>(token: Token, meta: ReturnType<typeof parseTokenMeta>) {
+function tokenLabel<L extends QueryListOption>(
+  token: Token,
+  meta: ReturnType<typeof parseTokenMeta>,
+) {
   const { listMatch, list, hashtag, account, negative } = meta;
 
   return (
@@ -286,7 +306,13 @@ export function QueryTokenPill<L extends QueryListOption>({
   change: (value: string) => void;
   onEdit: (edit: Edit) => void;
 }) {
-  const { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, Star } = ui;
+  const {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    Star,
+  } = ui;
   const favorite = favorites.includes(token.value);
   const meta = parseTokenMeta(token, lists);
   const { account, negative, operator } = meta;
@@ -319,14 +345,33 @@ export function QueryTokenPill<L extends QueryListOption>({
         <DropdownMenuContent className="w-56">
           {!operator && (
             <>
-              <div className="px-2 py-1 text-xs text-muted-foreground">Condição do termo</div>
-              <DropdownMenuItem onClick={() => { if (negative) change(replaceTokenRange(value, token, token.value.slice(1))); }}>
-                <span className="text-emerald-500">+</span> Incluir nos resultados
-                {!negative && <ui.Check className="ml-auto size-4 text-emerald-500" />}
+              <div className="px-2 py-1 text-xs text-muted-foreground">
+                Condição do termo
+              </div>
+              <DropdownMenuItem
+                onClick={() => {
+                  if (negative)
+                    change(
+                      replaceTokenRange(value, token, token.value.slice(1)),
+                    );
+                }}
+              >
+                <span className="text-emerald-500">+</span> Incluir nos
+                resultados
+                {!negative && (
+                  <ui.Check className="ml-auto size-4 text-emerald-500" />
+                )}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { if (!negative) change(replaceTokenRange(value, token, "-" + token.value)); }}>
+              <DropdownMenuItem
+                onClick={() => {
+                  if (!negative)
+                    change(replaceTokenRange(value, token, "-" + token.value));
+                }}
+              >
                 <span className="text-red-500">−</span> Excluir dos resultados
-                {negative && <ui.Check className="ml-auto size-4 text-red-500" />}
+                {negative && (
+                  <ui.Check className="ml-auto size-4 text-red-500" />
+                )}
               </DropdownMenuItem>
               <div className="my-1 border-t" />
             </>

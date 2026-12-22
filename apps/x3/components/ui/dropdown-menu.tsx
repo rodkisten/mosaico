@@ -25,8 +25,9 @@ function DropdownMenuContent({
   className,
   container,
   ...props
-}: MenuPrimitive.Popup.Props & { container?: MenuPrimitive.Portal.Props["container"] } &
-  Pick<
+}: MenuPrimitive.Popup.Props & {
+  container?: MenuPrimitive.Portal.Props["container"];
+} & Pick<
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {

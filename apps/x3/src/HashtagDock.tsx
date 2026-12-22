@@ -1,11 +1,26 @@
 import { debug } from "./debug";
-import { Hash, ChevronUp, ChevronDown, Plus, Minus, X, Search, ExternalLink, Trash2, Pencil, Check } from "lucide-react";
+import {
+  Hash,
+  ChevronUp,
+  ChevronDown,
+  Plus,
+  Minus,
+  X,
+  Search,
+  ExternalLink,
+  Trash2,
+  Pencil,
+  Check,
+} from "lucide-react";
 import { DockComposer } from "./DockComposer";
 import { Component, type ReactNode, useEffect, useState, useRef } from "react";
 import { accountId } from "./list-cache";
 import { navigateNative } from "./native-navigation";
 import { tokenize } from "../../../packages/x-query/src/index.js";
-import { replaceTokenRange, removeTokenRange } from "../../../packages/shared-ui/src/query/token-style";
+import {
+  replaceTokenRange,
+  removeTokenRange,
+} from "../../../packages/shared-ui/src/query/token-style";
 
 const selector = 'a[href*="/hashtag/"], a[href*="/search?q="]';
 function hashtag(anchor: HTMLAnchorElement) {
@@ -13,17 +28,32 @@ function hashtag(anchor: HTMLAnchorElement) {
   return /^#[\p{L}\p{N}_]+$/u.test(text) ? text : "";
 }
 function tokens(value: string) {
-  try { return tokenize(value); } catch { return []; }
+  try {
+    return tokenize(value);
+  } catch {
+    return [];
+  }
 }
 function matching(value: string, tag: string) {
-  return tokens(value).find(t => t.value.replace(/^-/, "").toLowerCase() === tag.toLowerCase());
+  return tokens(value).find(
+    (t) => t.value.replace(/^-/, "").toLowerCase() === tag.toLowerCase(),
+  );
 }
 
-class ComposerBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+class ComposerBoundary extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error: Error) { debug("search", "error", "query-composer", error.message); }
-  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: Error) {
+    debug("search", "error", "query-composer", error.message);
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 export function HashtagDock({ enabled }: { enabled: boolean }) {
@@ -41,57 +71,107 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    setOpen(false); setTag(""); setAnchor(null);
-    try { setQuery(account ? localStorage.getItem(key) ?? "" : ""); }
-    catch { setQuery(""); }
+    setOpen(false);
+    setTag("");
+    setAnchor(null);
+    try {
+      setQuery(account ? (localStorage.getItem(key) ?? "") : "");
+    } catch {
+      setQuery("");
+    }
     setLoaded(account);
   }, [account, key]);
   const ready = enabled && !!account && loaded === account;
   function change(next: string) {
     if (!ready || accountId() !== account) return;
-    try { if (next) localStorage.setItem(key, next); else localStorage.removeItem(key); }
-    catch { /* Keep current session usable. */ }
+    try {
+      if (next) localStorage.setItem(key, next);
+      else localStorage.removeItem(key);
+    } catch {
+      /* Keep current session usable. */
+    }
     setQuery(next);
   }
   useEffect(() => {
     if (!ready) return;
     const click = (event: MouseEvent) => {
-      if (accountId() !== account || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
-      const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>(selector) : null;
+      if (
+        accountId() !== account ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      )
+        return;
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>(selector)
+          : null;
       const term = anchor && hashtag(anchor);
       if (!term || !anchor?.closest("article")) return;
-      event.preventDefault(); event.stopPropagation();
-      setTag(term); setAnchor(anchor);
+      event.preventDefault();
+      event.stopPropagation();
+      setTag(term);
+      setAnchor(anchor);
     };
     document.addEventListener("click", click, true);
     return () => document.removeEventListener("click", click, true);
   }, [ready, account]);
   useEffect(() => {
     if (!ready) return;
-    const selectedTags = new Map(tokens(query).filter(t => /^-?#[\p{L}\p{N}_]+$/u.test(t.value)).map(t => [t.value.replace(/^-/, "").toLowerCase(), t.value.startsWith("-") ? "exclude" : "include"]));
+    const selectedTags = new Map(
+      tokens(query)
+        .filter((t) => /^-?#[\p{L}\p{N}_]+$/u.test(t.value))
+        .map((t) => [
+          t.value.replace(/^-/, "").toLowerCase(),
+          t.value.startsWith("-") ? "exclude" : "include",
+        ]),
+    );
     const paint = () => {
-      for (const anchor of document.querySelectorAll<HTMLAnchorElement>(selector)) {
+      for (const anchor of document.querySelectorAll<HTMLAnchorElement>(
+        selector,
+      )) {
         const term = hashtag(anchor);
-        const polarity = anchor.closest("article") && selectedTags.get(term.toLowerCase());
+        const polarity =
+          anchor.closest("article") && selectedTags.get(term.toLowerCase());
         if (polarity) anchor.dataset.x3QueryTag = polarity;
         else delete anchor.dataset.x3QueryTag;
       }
     };
     let frame = 0;
-    const observer = new MutationObserver(records => {
-      if (records.every(record => record.target instanceof Element && record.target.closest("#x3-root"))) return;
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); });
+    const observer = new MutationObserver((records) => {
+      if (
+        records.every(
+          (record) =>
+            record.target instanceof Element &&
+            record.target.closest("#x3-root"),
+        )
+      )
+        return;
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          paint();
+        });
     });
-    paint(); observer.observe(document.body, { childList: true, subtree: true });
+    paint();
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
-      observer.disconnect(); cancelAnimationFrame(frame);
-      document.querySelectorAll<HTMLElement>("[data-x3-query-tag]").forEach(el => delete el.dataset.x3QueryTag);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      document
+        .querySelectorAll<HTMLElement>("[data-x3-query-tag]")
+        .forEach((el) => delete el.dataset.x3QueryTag);
     };
   }, [ready, query]);
   useEffect(() => {
     if (!ready || !anchor) return;
     const place = () => {
-      if (!anchor.isConnected) { setAnchor(null); return; }
+      if (!anchor.isConnected) {
+        setAnchor(null);
+        return;
+      }
       const rect = anchor.getBoundingClientRect();
       const width = menu.current?.offsetWidth ?? 280;
       const height = menu.current?.offsetHeight ?? 240;
@@ -101,9 +181,19 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
       });
     };
     const outside = (e: PointerEvent) => {
-      if (e.target instanceof Node && !menu.current?.contains(e.target) && !anchor.contains(e.target)) setAnchor(null);
+      if (
+        e.target instanceof Node &&
+        !menu.current?.contains(e.target) &&
+        !anchor.contains(e.target)
+      )
+        setAnchor(null);
     };
-    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") { setAnchor(null); anchor.focus(); } };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setAnchor(null);
+        anchor.focus();
+      }
+    };
     place();
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
@@ -120,34 +210,204 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
   const selected = matching(query, tag);
   function condition(negative: boolean) {
     const next = (negative ? "-" : "") + tag;
-    change(selected ? replaceTokenRange(query, selected, next) : [query.trim(), next].filter(Boolean).join(" "));
+    change(
+      selected
+        ? replaceTokenRange(query, selected, next)
+        : [query.trim(), next].filter(Boolean).join(" "),
+    );
   }
-  const actionClass = "xthree:!flex xthree:!w-full xthree:!items-center xthree:!justify-start xthree:!gap-2 xthree:!min-h-9 xthree:!h-auto xthree:!rounded-lg xthree:!border-0 xthree:!bg-transparent xthree:!px-2 xthree:!py-1.5 xthree:!text-sm xthree:!font-normal xthree:hover:bg-white/10 xthree:disabled:opacity-30";
+  const actionClass =
+    "xthree:!flex xthree:!w-full xthree:!items-center xthree:!justify-start xthree:!gap-2 xthree:!min-h-9 xthree:!h-auto xthree:!rounded-lg xthree:!border-0 xthree:!bg-transparent xthree:!px-2 xthree:!py-1.5 xthree:!text-sm xthree:!font-normal xthree:hover:bg-white/10 xthree:disabled:opacity-30";
   const iconClass = "xthree:size-4 xthree:shrink-0";
   return (
-    <aside className="fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] rounded-xl border border-current/15 p-1 shadow-xl" style={{background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
-      <style>{'[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}'}</style>
-      <button type="button" aria-expanded={open} className="xthree:!flex xthree:!items-center xthree:!gap-2 xthree:!border-0 xthree:!bg-transparent xthree:!rounded-lg xthree:!px-2.5 xthree:!py-1.5 xthree:!min-h-9 xthree:!text-xs" onClick={() => { setAnchor(null); setOpen(v => !v); }}><Hash className={iconClass} /> Query <span className="xthree:rounded-full xthree:bg-white/10 xthree:px-1.5">{tokens(query).length}</span>{open ? <ChevronDown className={iconClass}/> : <ChevronUp className={iconClass}/>}</button>
-      {anchor && <div ref={menu} role="dialog" aria-label={"Opções de " + tag} className="fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-current/15 p-1.5 shadow-xl max-h-[70dvh] overflow-y-auto" style={{...position,background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
-        <div className="flex items-center justify-between gap-2 px-2 py-1"><strong className="truncate text-sm">{tag}</strong><button type="button" aria-label="Fechar" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-1 xthree:!min-h-0" onClick={() => setAnchor(null)}><X className={iconClass}/></button></div>
-        <button className={actionClass} aria-pressed={!!selected && !selected.value.startsWith("-")} onClick={() => condition(false)}><Plus className={iconClass}/>Incluir {selected && !selected.value.startsWith("-") && <Check className={iconClass}/>}</button>
-        <button className={actionClass} aria-pressed={!!selected?.value.startsWith("-")} onClick={() => condition(true)}><Minus className={iconClass}/>Excluir {selected?.value.startsWith("-") && <Check className={iconClass}/>}</button>
-        <button className={actionClass} disabled={!selected} onClick={() => selected && change(removeTokenRange(query, selected))}><X className={iconClass}/>Remover termo</button>
-        <div className="my-1 border-t border-current/10"/>
-        <button className={actionClass} disabled={!query.trim()} onClick={() => { setAnchor(null); void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"})); }}><Search className={iconClass}/>Pesquisar</button>
-        <button className={actionClass} disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}><ExternalLink className={iconClass}/>Abrir no app</button>
-        <button className={actionClass} onClick={() => { setAnchor(null); setOpen(true); }}><Pencil className={iconClass}/>Editar query</button>
-        <div className="my-1 border-t border-current/10"/>
-        <button className={actionClass} disabled={!query} onClick={() => { change(""); setAnchor(null); }}><Trash2 className={iconClass}/>Limpar query</button>
-      </div>}
-      {open && <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
-        <ComposerBoundary fallback={<textarea aria-label="Query" className="w-full rounded-lg border border-current/20 bg-transparent p-2 text-base" value={query} onChange={e => change(e.target.value)} />}><DockComposer value={query} onChange={change} /></ComposerBoundary>
-        <div className="flex items-center justify-between gap-1 border-t border-current/10 pt-1">
-          <button aria-label="Pesquisar" title="Pesquisar" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9" disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}><Search className={iconClass}/></button>
-          <button aria-label="Abrir no app" title="Abrir no app" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9" disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}><ExternalLink className={iconClass}/></button>
-          <button aria-label="Limpar query" title="Limpar query" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9 xthree:!text-red-400" disabled={!query} onClick={() => { change(""); setTag(""); }}><Trash2 className={iconClass}/></button>
+    <aside
+      className="fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] rounded-xl border border-current/15 p-1 shadow-xl"
+      style={{ background: "var(--x3-bg)", color: "var(--x3-fg)" }}
+    >
+      <style>
+        {
+          '[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}'
+        }
+      </style>
+      <button
+        type="button"
+        aria-expanded={open}
+        className="xthree:!flex xthree:!items-center xthree:!gap-2 xthree:!border-0 xthree:!bg-transparent xthree:!rounded-lg xthree:!px-2.5 xthree:!py-1.5 xthree:!min-h-9 xthree:!text-xs"
+        onClick={() => {
+          setAnchor(null);
+          setOpen((v) => !v);
+        }}
+      >
+        <Hash className={iconClass} /> Query{" "}
+        <span className="xthree:rounded-full xthree:bg-white/10 xthree:px-1.5">
+          {tokens(query).length}
+        </span>
+        {open ? (
+          <ChevronDown className={iconClass} />
+        ) : (
+          <ChevronUp className={iconClass} />
+        )}
+      </button>
+      {anchor && (
+        <div
+          ref={menu}
+          role="dialog"
+          aria-label={"Opções de " + tag}
+          className="fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-current/15 p-1.5 shadow-xl max-h-[70dvh] overflow-y-auto"
+          style={{
+            ...position,
+            background: "var(--x3-bg)",
+            color: "var(--x3-fg)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-2 px-2 py-1">
+            <strong className="truncate text-sm">{tag}</strong>
+            <button
+              type="button"
+              aria-label="Fechar"
+              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-1 xthree:!min-h-0"
+              onClick={() => setAnchor(null)}
+            >
+              <X className={iconClass} />
+            </button>
+          </div>
+          <button
+            className={actionClass}
+            aria-pressed={!!selected && !selected.value.startsWith("-")}
+            onClick={() => condition(false)}
+          >
+            <Plus className={iconClass} />
+            Incluir{" "}
+            {selected && !selected.value.startsWith("-") && (
+              <Check className={iconClass} />
+            )}
+          </button>
+          <button
+            className={actionClass}
+            aria-pressed={!!selected?.value.startsWith("-")}
+            onClick={() => condition(true)}
+          >
+            <Minus className={iconClass} />
+            Excluir{" "}
+            {selected?.value.startsWith("-") && <Check className={iconClass} />}
+          </button>
+          <button
+            className={actionClass}
+            disabled={!selected}
+            onClick={() =>
+              selected && change(removeTokenRange(query, selected))
+            }
+          >
+            <X className={iconClass} />
+            Remover termo
+          </button>
+          <div className="my-1 border-t border-current/10" />
+          <button
+            className={actionClass}
+            disabled={!query.trim()}
+            onClick={() => {
+              setAnchor(null);
+              void navigateNative(
+                "/search?" + new URLSearchParams({ q: query, f: "live" }),
+              );
+            }}
+          >
+            <Search className={iconClass} />
+            Pesquisar
+          </button>
+          <button
+            className={actionClass}
+            disabled={!query.trim()}
+            onClick={() =>
+              location.assign(
+                "twitter://search?" + new URLSearchParams({ query, f: "live" }),
+              )
+            }
+          >
+            <ExternalLink className={iconClass} />
+            Abrir no app
+          </button>
+          <button
+            className={actionClass}
+            onClick={() => {
+              setAnchor(null);
+              setOpen(true);
+            }}
+          >
+            <Pencil className={iconClass} />
+            Editar query
+          </button>
+          <div className="my-1 border-t border-current/10" />
+          <button
+            className={actionClass}
+            disabled={!query}
+            onClick={() => {
+              change("");
+              setAnchor(null);
+            }}
+          >
+            <Trash2 className={iconClass} />
+            Limpar query
+          </button>
         </div>
-      </div>}
+      )}
+      {open && (
+        <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
+          <ComposerBoundary
+            fallback={
+              <textarea
+                aria-label="Query"
+                className="w-full rounded-lg border border-current/20 bg-transparent p-2 text-base"
+                value={query}
+                onChange={(e) => change(e.target.value)}
+              />
+            }
+          >
+            <DockComposer value={query} onChange={change} />
+          </ComposerBoundary>
+          <div className="flex items-center justify-between gap-1 border-t border-current/10 pt-1">
+            <button
+              aria-label="Pesquisar"
+              title="Pesquisar"
+              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9"
+              disabled={!query.trim()}
+              onClick={() =>
+                void navigateNative(
+                  "/search?" + new URLSearchParams({ q: query, f: "live" }),
+                )
+              }
+            >
+              <Search className={iconClass} />
+            </button>
+            <button
+              aria-label="Abrir no app"
+              title="Abrir no app"
+              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9"
+              disabled={!query.trim()}
+              onClick={() =>
+                location.assign(
+                  "twitter://search?" +
+                    new URLSearchParams({ query, f: "live" }),
+                )
+              }
+            >
+              <ExternalLink className={iconClass} />
+            </button>
+            <button
+              aria-label="Limpar query"
+              title="Limpar query"
+              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9 xthree:!text-red-400"
+              disabled={!query}
+              onClick={() => {
+                change("");
+                setTag("");
+              }}
+            >
+              <Trash2 className={iconClass} />
+            </button>
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

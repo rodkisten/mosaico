@@ -79,5 +79,3 @@ export function querySuggestions<T extends QueryListOption>(
     : termSuggestions;
   return { match, suggestions, termSuggestions, options };
 }
-
-

@@ -178,4 +178,3 @@ export async function ingestCapturePage(
       .reduce((sum, result) => sum + (result.meta.changes ?? 0), 0),
   };
 }
-

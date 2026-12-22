@@ -26,9 +26,18 @@ async function prepareTailwindSource() {
   }
   for (const dir of ["src"]) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
-      if (!entry.isFile() || !/^(query-.*|token-style|HashtagDock|DockComposer)\.(tsx?|jsx?)$/.test(entry.name)) continue;
+      if (
+        !entry.isFile() ||
+        !/^(query-.*|token-style|HashtagDock|DockComposer)\.(tsx?|jsx?)$/.test(
+          entry.name,
+        )
+      )
+        continue;
       const srcPath = path.join(dir, entry.name);
-      await writeFile(path.join(TW_SOURCE_DIR, "shared-" + entry.name), transformTailwindPrefixes(await readFile(srcPath,"utf8"),srcPath));
+      await writeFile(
+        path.join(TW_SOURCE_DIR, "shared-" + entry.name),
+        transformTailwindPrefixes(await readFile(srcPath, "utf8"), srcPath),
+      );
     }
   }
 }
@@ -36,7 +45,6 @@ async function prepareTailwindSource() {
 const tailwindPrefixPlugin = {
   name: "tailwind-prefix-ast",
   setup(esbuild) {
-
     esbuild.onLoad(
       { filter: /(?:components[\\/]ui[\\/].*|(?:HashtagDock))\.(tsx?|jsx?)$/ },
       async (args) => {
@@ -102,14 +110,20 @@ const metadata = `// ==UserScript==
 
 await prepareTailwindSource();
 
-execSync("npx tailwindcss -i src/shared-query.css -o .x3-tw-source/shared-query.css --minify", { stdio: "inherit" });
+execSync(
+  "npx tailwindcss -i src/shared-query.css -o .x3-tw-source/shared-query.css --minify",
+  { stdio: "inherit" },
+);
 
 execSync("npx tailwindcss -i src/tailwind.css -o src/generated.css --minify", {
   stdio: "inherit",
 });
 
 const sharedCss = await readFile(".x3-tw-source/shared-query.css", "utf8");
-await writeFile("src/generated.css", (await readFile("src/generated.css", "utf8")) + "\n" + sharedCss);
+await writeFile(
+  "src/generated.css",
+  (await readFile("src/generated.css", "utf8")) + "\n" + sharedCss,
+);
 
 const result = await build({
   entryPoints: ["src/bootstrap.ts"],

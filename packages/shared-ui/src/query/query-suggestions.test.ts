@@ -13,10 +13,13 @@ test("suggests lists by id or name and supports exclusion", () => {
 });
 
 test("suggests history hashtags without duplicates", () => {
-  const result = querySuggestions("#rea", "#React", lists, [], [
-    "#react",
-    "#reactnative",
-  ]);
+  const result = querySuggestions(
+    "#rea",
+    "#React",
+    lists,
+    [],
+    ["#react", "#reactnative"],
+  );
   assert.deepEqual(result.options, ["#reactnative"]);
 });
 

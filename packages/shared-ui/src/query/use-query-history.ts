@@ -1,6 +1,9 @@
 import { useState } from "react";
 
-export function useQueryHistory(value: string, onChange: (value: string) => void) {
+export function useQueryHistory(
+  value: string,
+  onChange: (value: string) => void,
+) {
   const [past, setPast] = useState<string[]>([]);
   const [future, setFuture] = useState<string[]>([]);
 

@@ -6,10 +6,10 @@
   "scripts": {
     "test": "node --experimental-strip-types --test src/query/*.test.ts"
   },
-  "peerDependencies": {
-    "react": "^19.0.0"
-  },
   "devDependencies": {
     "@types/react": "19.2.13"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }

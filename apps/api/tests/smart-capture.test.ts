@@ -128,4 +128,3 @@ describe("Prisma Smart Capture API: validation", () => {
     }
   });
 });
-

@@ -2,7 +2,15 @@ import type { tokenize } from "../../../x-query/src/index.js";
 
 type Token = ReturnType<typeof tokenize>[number];
 
-export function tokenPillClass(meta: { operator: boolean; negative: boolean; hashtag: boolean; mention: boolean; account: unknown; listMatch: unknown; filter: boolean }) {
+export function tokenPillClass(meta: {
+  operator: boolean;
+  negative: boolean;
+  hashtag: boolean;
+  mention: boolean;
+  account: unknown;
+  listMatch: unknown;
+  filter: boolean;
+}) {
   const base =
     "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
 
@@ -50,7 +58,11 @@ export function tokenPillClass(meta: { operator: boolean; negative: boolean; has
   return base + "border border-border bg-secondary text-secondary-foreground";
 }
 
-export function replaceTokenRange(value: string, token: Token, replacement: string) {
+export function replaceTokenRange(
+  value: string,
+  token: Token,
+  replacement: string,
+) {
   return value.slice(0, token.start) + replacement + value.slice(token.end);
 }
 
@@ -60,17 +72,16 @@ export function removeTokenRange(value: string, token: Token) {
     .trim();
 }
 
-
 export function queryTokenColor(value: string) {
   return value.startsWith("-")
-            ? "text-rose-400"
-            : /^(AND|OR|NOT)$/i.test(value)
-              ? "font-semibold text-foreground"
-              : value.startsWith("#")
-                ? "text-muted-foreground"
-                : value.startsWith('"')
-                  ? "text-emerald-400"
-                  : /:/.test(value)
-                    ? "text-foreground"
-                    : "";
+    ? "text-rose-400"
+    : /^(AND|OR|NOT)$/i.test(value)
+      ? "font-semibold text-foreground"
+      : value.startsWith("#")
+        ? "text-muted-foreground"
+        : value.startsWith('"')
+          ? "text-emerald-400"
+          : /:/.test(value)
+            ? "text-foreground"
+            : "";
 }

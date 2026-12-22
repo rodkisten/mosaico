@@ -9,7 +9,10 @@ type TokenProps<L> = {
   lists: L[];
   value: string;
   change: (value: string) => void;
-  onEdit: (next: { start: number; end: number; source: string }, term: string) => void;
+  onEdit: (
+    next: { start: number; end: number; source: string },
+    term: string,
+  ) => void;
 };
 type SuggestionProps<L> = {
   showTerms: boolean;
@@ -122,8 +125,13 @@ export function QueryComposer<L extends QueryListOption>({
     end: number;
     source: string;
   } | null>(null);
-  const { past, future, change, undo: undoHistory, redo: redoHistory } =
-    useQueryHistory(value, onChange);
+  const {
+    past,
+    future,
+    change,
+    undo: undoHistory,
+    redo: redoHistory,
+  } = useQueryHistory(value, onChange);
   function resetEditing() {
     setEdit(null);
     setDraft("");
@@ -188,10 +196,16 @@ export function QueryComposer<L extends QueryListOption>({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <span className="text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
         <div className="flex items-center gap-1">
-          <button type="button" aria-pressed={raw} onClick={() => setRaw(!raw)}
-            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
+          <button
+            type="button"
+            aria-pressed={raw}
+            onClick={() => setRaw(!raw)}
+            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
+          >
             {raw ? "Visual" : "Query"}
           </button>
           {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2 })}
@@ -235,7 +249,9 @@ export function QueryComposer<L extends QueryListOption>({
               }}
               placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
               className={
-                "min-w-24 flex-1 bg-transparent !text-base outline-none" + " " + (fieldError ? "text-destructive" : "")
+                "min-w-24 flex-1 bg-transparent !text-base outline-none" +
+                " " +
+                (fieldError ? "text-destructive" : "")
               }
               onKeyDown={(e) => {
                 if (e.nativeEvent.isComposing) return;
@@ -323,10 +339,31 @@ export function QueryComposer<L extends QueryListOption>({
           append,
         })}
         <div className="flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
-          <span>{tokens.length} {tokens.length === 1 ? "termo" : "termos"}</span>
+          <span>
+            {tokens.length} {tokens.length === 1 ? "termo" : "termos"}
+          </span>
           <div className="flex items-center gap-2">
-            <button type="button" disabled={!value} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => void navigator.clipboard.writeText(value).catch(() => {})}>Copiar</button>
-            <button type="button" disabled={!value && !draft} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => { change(""); resetEditing(); }}>Limpar</button>
+            <button
+              type="button"
+              disabled={!value}
+              className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30"
+              onClick={() =>
+                void navigator.clipboard.writeText(value).catch(() => {})
+              }
+            >
+              Copiar
+            </button>
+            <button
+              type="button"
+              disabled={!value && !draft}
+              className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30"
+              onClick={() => {
+                change("");
+                resetEditing();
+              }}
+            >
+              Limpar
+            </button>
           </div>
         </div>
       </InputGroup>

@@ -249,4 +249,3 @@ export function registerSmartCapture(
   registerCaptureExecutor(app, authenticate);
   registerCaptureDeliveries(app, authenticate);
 }
-
