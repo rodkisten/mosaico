@@ -4,10 +4,20 @@ import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 import { build } from "esbuild";
-import { transformTailwindPrefixes } from "./prefix-tailwind-ast.mjs";
+import { transformTailwindPrefixes, prefixClassString } from "./prefix-tailwind-ast.mjs";
 import { resolveBuildIdentity } from "./release/build-context.mjs";
 import { channelIdentity } from "./release/identity.mjs";
 import { compareVersions, parseVersion } from "./release/version.mjs";
+
+function transformQueryStyles(code, file) {
+  if (file.endsWith("token-style.ts")) {
+    code = code.replace(/"(?:inline-flex|text-muted-foreground|border border-|text-rose-400|font-semibold text-foreground|text-emerald-400|text-foreground)[^"\n]*"/g, value => '"' + prefixClassString(value.slice(1,-1)) + '"');
+  }
+  if (file.endsWith("query-token-pill.tsx")) {
+    code = code.replace('const iconColor = negative ? "text-red-500" : "text-emerald-500";','const iconColor = negative ? "xthree:text-red-500" : "xthree:text-emerald-500";').replace('size-4 shrink-0 ${iconColor}', 'xthree:size-4 xthree:shrink-0 ${iconColor}');
+  }
+  return transformTailwindPrefixes(code, file);
+}
 
 const UI_DIR = "components/ui";
 const TW_SOURCE_DIR = ".x3-tw-source";
@@ -28,7 +38,7 @@ async function prepareTailwindSource() {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       if (!entry.isFile() || !/^(query-.*|token-style|HashtagDock|DockComposer)\.(tsx?|jsx?)$/.test(entry.name)) continue;
       const srcPath = path.join(dir, entry.name);
-      await writeFile(path.join(TW_SOURCE_DIR, "shared-" + entry.name), transformTailwindPrefixes(await readFile(srcPath,"utf8"),srcPath));
+      await writeFile(path.join(TW_SOURCE_DIR, "shared-" + entry.name), transformQueryStyles(await readFile(srcPath,"utf8"),srcPath));
     }
   }
 }
@@ -49,7 +59,7 @@ const tailwindPrefixPlugin = {
               ? "jsx"
               : "js";
         return {
-          contents: transformTailwindPrefixes(code, args.path),
+          contents: transformQueryStyles(code, args.path),
           loader,
           resolveDir: path.dirname(args.path),
         };

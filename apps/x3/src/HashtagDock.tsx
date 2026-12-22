@@ -142,10 +142,10 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
       </div>}
       {open && <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
         <ComposerBoundary fallback={<textarea aria-label="Query" className="w-full rounded-lg border border-current/20 bg-transparent p-2 text-base" value={query} onChange={e => change(e.target.value)} />}><DockComposer value={query} onChange={change} /></ComposerBoundary>
-        <div className="flex flex-wrap gap-1">
-          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}>Pesquisar</button>
-          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
-          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" onClick={() => { change(""); setTag(""); }}>Limpar storage</button>
+        <div className="flex items-center justify-between gap-1 border-t border-current/10 pt-1">
+          <button aria-label="Pesquisar" title="Pesquisar" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9" disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}><Search className={iconClass}/></button>
+          <button aria-label="Abrir no app" title="Abrir no app" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9" disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}><ExternalLink className={iconClass}/></button>
+          <button aria-label="Limpar query" title="Limpar query" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9 xthree:!text-red-400" disabled={!query} onClick={() => { change(""); setTag(""); }}><Trash2 className={iconClass}/></button>
         </div>
       </div>}
     </aside>
