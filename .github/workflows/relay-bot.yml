@@ -1,0 +1,36 @@
+name: Relay Bot image
+on:
+  push:
+    branches: [feat/relay-bot]
+    paths:
+      - apps/relay-bot/Dockerfile
+      - apps/relay-bot/upstream.lock
+      - .github/workflows/relay-bot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision=$(cat apps/relay-bot/upstream.lock)
+          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+          image="ghcr.io/rodkisten/mosaico-relay-bot:$GITHUB_SHA"
+          docker build --build-arg TELEGRAM_REVISION="$revision" -t "$image" apps/relay-bot
+          docker run --rm --entrypoint telegram-bot-api "$image" --help
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish staging image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{json .RepoDigests}}' >> "$GITHUB_STEP_SUMMARY"
