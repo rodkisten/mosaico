@@ -7,8 +7,24 @@ import "video.js/dist/video-js.css";
 type Player = {
   on(event: string, callback: () => void): void;
   dispose(): void;
+  error(): { code?: number } | null;
   play(): Promise<void> | undefined;
 };
+
+function errorMessage(code?: number) {
+  switch (code) {
+    case 1:
+      return "Reprodução interrompida.";
+    case 2:
+      return "Falha de rede ao carregar a mídia.";
+    case 3:
+      return "Não foi possível decodificar o vídeo.";
+    case 4:
+      return "Fonte indisponível ou formato não suportado.";
+    default:
+      return "Não foi possível inicializar o Video.js.";
+  }
+}
 
 export function RelayVideoPlayer({
   src,
@@ -19,13 +35,18 @@ export function RelayVideoPlayer({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [detail, setDetail] = useState("");
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
     let player: Player | undefined;
     const fail = () => {
-      if (!cancelled) setPhase("error");
+      if (!cancelled) {
+        setDetail(errorMessage(player?.error()?.code));
+        setPhase("error");
+      }
     };
     void import("video.js")
       .then(({ default: videojs }) => {
@@ -49,6 +70,9 @@ export function RelayVideoPlayer({
             },
           ],
         }) as unknown as Player;
+        player.on("canplay", () => {
+          if (!cancelled) setPhase("ready");
+        });
         player.on("loadeddata", () => {
           if (!cancelled) setPhase("ready");
         });
@@ -73,7 +97,7 @@ export function RelayVideoPlayer({
       clearTimeout(timeout);
       player?.dispose();
     };
-  }, [active, src, poster]);
+  }, [active, src, poster, attempt]);
 
   return (
     <div className="space-y-2">
@@ -98,13 +122,10 @@ export function RelayVideoPlayer({
               disabled={active && phase === "loading"}
               className="relative flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-sm text-white"
               onClick={() => {
-                if (active) {
-                  setActive(false);
-                  setPhase("loading");
-                } else {
-                  setPhase("loading");
-                  setActive(true);
-                }
+                setDetail("");
+                setPhase("loading");
+                setActive(true);
+                setAttempt((value) => value + 1);
               }}
             >
               {active && phase === "loading" ? (
@@ -123,7 +144,7 @@ export function RelayVideoPlayer({
       </div>
       {active && phase === "error" && (
         <div role="alert" className="text-xs text-muted-foreground">
-          Não foi possível carregar o vídeo.
+          {detail || "Tempo limite excedido ao carregar a mídia."}
           <a
             href={src}
             target="_blank"
