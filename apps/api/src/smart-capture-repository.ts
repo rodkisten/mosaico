@@ -57,16 +57,20 @@ function buildCaptureStatements(
     db
       .prepare(
         `UPDATE capture_sources
-         SET cursor = ?, next_run_at = ?, updated_at = ?, lease_token = ?
-         WHERE account_id = ? AND source_id = ?`,
+         SET cursor = ?, next_run_at = ?, updated_at = ?
+         WHERE account_id = ? AND source_id = ?
+           AND lease_token = ?
+           AND enabled = 1
+           AND lease_until > ?`,
       )
       .bind(
         input.cursor,
         input.nextRunAt,
         input.now,
-        input.leaseToken,
         input.accountId,
         input.sourceId,
+        input.leaseToken,
+        input.now,
       ),
   ];
 
@@ -76,16 +80,41 @@ function buildCaptureStatements(
         .prepare(
           `INSERT INTO captured_tweets
              (account_id, tweet_id, first_seen_at, last_seen_at)
-           VALUES (?, ?, ?, ?)
+           SELECT ?, ?, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
            ON CONFLICT(account_id, tweet_id)
            DO UPDATE SET last_seen_at = excluded.last_seen_at`,
         )
-        .bind(input.accountId, tweet.tweetId, input.now, input.now),
+        .bind(
+          input.accountId,
+          tweet.tweetId,
+          input.now,
+          input.now,
+          input.accountId,
+          input.sourceId,
+          input.leaseToken,
+          input.now,
+        ),
       db
         .prepare(
           `INSERT INTO captured_tweet_origins
              (account_id, tweet_id, source_id, first_seen_at, last_seen_at)
-           VALUES (?, ?, ?, ?, ?)
+           SELECT ?, ?, ?, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
            ON CONFLICT(account_id, tweet_id, source_id)
            DO UPDATE SET last_seen_at = excluded.last_seen_at`,
         )
@@ -95,13 +124,25 @@ function buildCaptureStatements(
           input.sourceId,
           input.now,
           input.now,
+          input.accountId,
+          input.sourceId,
+          input.leaseToken,
+          input.now,
         ),
       db
         .prepare(
           `INSERT INTO capture_delivery_outbox
              (account_id, tweet_id, destination_id, state,
               attempts, next_attempt_at, updated_at)
-           VALUES (?, ?, ?, 'pending', 0, ?, ?)
+           SELECT ?, ?, ?, 'pending', 0, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
            ON CONFLICT(account_id, tweet_id, destination_id) DO NOTHING`,
         )
         .bind(
@@ -109,6 +150,10 @@ function buildCaptureStatements(
           tweet.tweetId,
           tweet.destinationId,
           input.now,
+          input.now,
+          input.accountId,
+          input.sourceId,
+          input.leaseToken,
           input.now,
         ),
     );
@@ -118,9 +163,10 @@ function buildCaptureStatements(
     db
       .prepare(
         "UPDATE capture_sources SET lease_token = NULL, lease_until = NULL " +
-          "WHERE account_id = ? AND source_id = ? AND lease_token = ?",
+          "WHERE account_id = ? AND source_id = ? AND lease_token = ? " +
+          "AND enabled = 1 AND lease_until > ?",
       )
-      .bind(input.accountId, input.sourceId, input.leaseToken),
+      .bind(input.accountId, input.sourceId, input.leaseToken, input.now),
   );
 
   return statements;

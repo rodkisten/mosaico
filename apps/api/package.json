@@ -9,7 +9,7 @@
     "build": "wrangler deploy --dry-run --outdir dist --env dev",
     "prisma:once": "node --experimental-transform-types scripts/prisma-executor.mjs --once",
     "prisma:check": "node --experimental-transform-types scripts/prisma-executor.mjs --check",
-    "test:migrations": "python3 tests/migration-regression.py && python3 tests/smart-list-lease-regression.py && python3 tests/rate-limit-regression.py && python3 tests/smart-capture-regression.py"
+    "test:migrations": "python3 tests/migration-regression.py && python3 tests/smart-list-lease-regression.py && python3 tests/rate-limit-regression.py && python3 tests/smart-capture-regression.py && python3 tests/smart-capture-fence-regression.py"
   },
   "dependencies": {
     "hono": "^4.0.0",
