@@ -83,3 +83,16 @@ describe("Relay migration ordering", () => {
     assert.doesNotMatch(releaseWorkflow, /^\s*pull_request:/m);
   });
 });
+
+describe("Relay CI package authentication", () => {
+  for (const [name, workflow] of [
+    ["validation", ciWorkflow],
+    ["production", releaseWorkflow],
+  ] as const) {
+    it(`authenticates GitHub Packages in ${name}`, () => {
+      assert.match(workflow, /packages:\s*read/);
+      assert.match(workflow, /NODE_AUTH_TOKEN:\s*\$\{\{ github\.token \}\}/);
+      assert.match(workflow, /pnpm install --frozen-lockfile/);
+    });
+  }
+});
