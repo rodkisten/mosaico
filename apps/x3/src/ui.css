@@ -32,7 +32,8 @@
   color: inherit;
   margin: 0;
 }
-#x3-root :where(button:not([data-slot]), .native-action) {
+#x3-root
+  :where(button:not([data-slot]):not([data-query-composer] *), .native-action) {
   cursor: pointer;
   background: var(--x3-surface);
   border: 1px solid var(--x3-border);
