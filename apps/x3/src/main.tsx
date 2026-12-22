@@ -1,3 +1,4 @@
+import { HashtagDock } from "./HashtagDock";
 import { resolveX3Theme } from "./theme";
 import { rememberChannel } from "./channel-presence";
 import { ChannelManager } from "./ChannelManager";
@@ -238,6 +239,7 @@ function App({ initial }: { initial: Settings }) {
         }}
       />
       <NativeSearch enabled={search} />
+      <HashtagDock enabled={search} />
       <ProfileLists
         enabled={profileLists}
         native={profileNative}
