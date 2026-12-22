@@ -1,3 +1,4 @@
+import { queryTokenColor } from "../../../packages/shared-ui/src/query/token-style";
 import { accountTerm } from "./search-account-term";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
@@ -26,17 +27,7 @@ export function QueryPreview({
         {tokens.map((token) => {
           const list = /^(-?)list:(\d+)$/.exec(token.value);
           const account = accountTerm(token.value);
-          const color = token.value.startsWith("-")
-            ? "text-rose-400"
-            : /^(AND|OR|NOT)$/i.test(token.value)
-              ? "font-semibold text-foreground"
-              : token.value.startsWith("#")
-                ? "text-muted-foreground"
-                : token.value.startsWith('"')
-                  ? "text-emerald-400"
-                  : /:/.test(token.value)
-                    ? "text-foreground"
-                    : "";
+          const color = queryTokenColor(token.value);
           return list ? (
             <a
               key={token.start}
