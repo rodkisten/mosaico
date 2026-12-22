@@ -10,7 +10,10 @@ const filters = {
   minRetweets: 0,
 };
 
-const config = (kind: "likes" | "bookmarks" | "list", destinationId = "channel:7") => ({
+const config = (
+  kind: "likes" | "bookmarks" | "list",
+  destinationId = "channel:7",
+) => ({
   kind,
   enabled: true,
   intervalSeconds: 60,
@@ -18,15 +21,13 @@ const config = (kind: "likes" | "bookmarks" | "list", destinationId = "channel:7
   filters,
 });
 
-describe("Prisma Smart Capture API", () => {
+describe("Prisma Smart Capture API: deduplication", () => {
   it("deduplicates liked and bookmarked tweets without resending", async () => {
     const f = fixture();
     try {
       for (const kind of ["likes", "bookmarks"] as const) {
         const path = `/captures/900/sources/${kind}`;
-        expect(
-          (await f.request(path, "PUT", config(kind))).status,
-        ).toBe(200);
+        expect((await f.request(path, "PUT", config(kind))).status).toBe(200);
         const claimResponse = await f.request(path + "/claim", "POST");
         expect(claimResponse.status).toBe(200);
         const claim = (await claimResponse.json()) as {
@@ -66,14 +67,14 @@ describe("Prisma Smart Capture API", () => {
       f.sqlite.close();
     }
   });
+});
 
+describe("Prisma Smart Capture API: leases", () => {
   it("rejects stolen leases without inserting tweets", async () => {
     const f = fixture();
     try {
       const path = "/captures/900/sources/likes";
-      expect(
-        (await f.request(path, "PUT", config("likes"))).status,
-      ).toBe(200);
+      expect((await f.request(path, "PUT", config("likes"))).status).toBe(200);
       const claim = (await (
         await f.request(path + "/claim", "POST")
       ).json()) as { leaseToken: string };
@@ -97,7 +98,9 @@ describe("Prisma Smart Capture API", () => {
       f.sqlite.close();
     }
   });
+});
 
+describe("Prisma Smart Capture API: validation", () => {
   it("requires a resolved destination and an owned list", async () => {
     const f = fixture();
     try {
@@ -119,11 +122,10 @@ describe("Prisma Smart Capture API", () => {
           )
         ).status,
       ).toBe(403);
-      expect(
-        (await f.request("/captures/due")).status,
-      ).toBe(200);
+      expect((await f.request("/captures/due")).status).toBe(200);
     } finally {
       f.sqlite.close();
     }
   });
 });
+

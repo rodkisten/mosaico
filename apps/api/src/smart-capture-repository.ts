@@ -48,44 +48,11 @@ function validate(input: CapturePageInput): void {
   }
 }
 
-/**
- * Commit a page and its cursor in one D1 batch. The lease fence prevents
- * an expired Prisma worker from saving a stale page.
- *
- * DestinationId must be the canonical Relay channel, resolved BEFORE ingest.
- * No upstream GraphQL payloads or secrets are persisted here.
- */
-export async function ingestCapturePage(
+function buildCaptureStatements(
   db: D1Database,
   input: CapturePageInput,
-): Promise<CapturePageResult> {
-  validate(input);
-
-  const source = await db
-    .prepare(
-      `SELECT lease_token, lease_until, enabled
-       FROM capture_sources WHERE account_id = ? AND source_id = ?`,
-    )
-    .bind(input.accountId, input.sourceId)
-    .first<{
-      lease_token: string | null;
-      lease_until: number | null;
-      enabled: number;
-    }>();
-
-  if (
-    source?.enabled !== 1 ||
-    source.lease_token !== input.leaseToken ||
-    (source.lease_until ?? 0) <= input.now
-  ) {
-    throw new Error("CAPTURE_LEASE_LOST");
-  }
-
-  const unique = new Map<string, CaptureTweetInput>();
-  for (const tweet of input.tweets) {
-    unique.set(`${tweet.tweetId}:\0${tweet.destinationId}`, tweet);
-  }
-
+  unique: Map<string, CaptureTweetInput>,
+): D1PreparedStatement[] {
   const statements: D1PreparedStatement[] = [
     db
       .prepare(
@@ -156,6 +123,49 @@ export async function ingestCapturePage(
       .bind(input.accountId, input.sourceId, input.leaseToken),
   );
 
+  return statements;
+}
+
+/**
+ * Commit a page and its cursor in one D1 batch. The lease fence prevents
+ * an expired Prisma worker from saving a stale page.
+ *
+ * DestinationId must be the canonical Relay channel, resolved BEFORE ingest.
+ * No upstream GraphQL payloads or secrets are persisted here.
+ */
+export async function ingestCapturePage(
+  db: D1Database,
+  input: CapturePageInput,
+): Promise<CapturePageResult> {
+  validate(input);
+
+  const source = await db
+    .prepare(
+      `SELECT lease_token, lease_until, enabled
+       FROM capture_sources WHERE account_id = ? AND source_id = ?`,
+    )
+    .bind(input.accountId, input.sourceId)
+    .first<{
+      lease_token: string | null;
+      lease_until: number | null;
+      enabled: number;
+    }>();
+
+  if (
+    source?.enabled !== 1 ||
+    source.lease_token !== input.leaseToken ||
+    (source.lease_until ?? 0) <= input.now
+  ) {
+    throw new Error("CAPTURE_LEASE_LOST");
+  }
+
+  const unique = new Map<string, CaptureTweetInput>();
+  for (const tweet of input.tweets) {
+    unique.set(`${tweet.tweetId}:\0${tweet.destinationId}`, tweet);
+  }
+
+  const statements = buildCaptureStatements(db, input, unique);
+
   const results = await db.batch(statements);
   if (results[0]?.meta.changes !== 1 || results.at(-1)?.meta.changes !== 1) {
     throw new Error("CAPTURE_LEASE_LOST");
@@ -168,3 +178,4 @@ export async function ingestCapturePage(
       .reduce((sum, result) => sum + (result.meta.changes ?? 0), 0),
   };
 }
+

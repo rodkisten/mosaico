@@ -5,12 +5,8 @@ import { ingestCapturePage } from "./smart-capture-repository";
 type Bindings = { DB: D1Database; LISTS_API_TOKEN?: string };
 
 const accountId = z.string().regex(/^\d{1,30}$/);
-const sourceId = z
-  .string()
-  .regex(/^(likes|bookmarks|list:\d{1,30})$/);
-const destinationId = z
-  .string()
-  .regex(/^[A-Za-z0-9_:@./-]{1,160}$/);
+const sourceId = z.string().regex(/^(likes|bookmarks|list:\d{1,30})$/);
+const destinationId = z.string().regex(/^[A-Za-z0-9_:@./-]{1,160}$/);
 const filtersSchema = z
   .object({
     retweets: z.boolean().default(false),
@@ -38,16 +34,14 @@ const pageSchema = z
   })
   .strict();
 
-function validParams(c: {
-  req: { param(name: string): string };
-}) {
+function validParams(c: { req: { param(name: string): string } }) {
   const account = accountId.safeParse(c.req.param("account"));
   const source = sourceId.safeParse(c.req.param("source"));
   if (!account.success || !source.success) return null;
   return { account: account.data, source: source.data };
 }
 
-export function registerSmartCapture(
+function registerCaptureDiscovery(
   app: Hono<{ Bindings: Bindings }>,
   authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
 ): void {
@@ -81,12 +75,15 @@ export function registerSmartCapture(
       .all();
     return c.json({ items: rows.results });
   });
+}
 
+function registerCaptureConfig(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
   app.put("/captures/:account/sources/:source", authenticate, async (c) => {
     const keys = validParams(c);
-    const parsed = sourceSchema.safeParse(
-      await c.req.json().catch(() => null),
-    );
+    const parsed = sourceSchema.safeParse(await c.req.json().catch(() => null));
     if (!keys || !parsed.success) {
       return c.json({ error: "INVALID_CAPTURE_SOURCE" }, 400);
     }
@@ -143,7 +140,12 @@ export function registerSmartCapture(
       .run();
     return c.json({ accepted: true, sourceId: source });
   });
+}
 
+function registerCaptureExecutor(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
   app.post(
     "/captures/:account/sources/:source/claim",
     authenticate,
@@ -214,7 +216,12 @@ export function registerSmartCapture(
       }
     },
   );
+}
 
+function registerCaptureDeliveries(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
   app.get("/captures/:account/deliveries", authenticate, async (c) => {
     const account = accountId.safeParse(c.req.param("account"));
     if (!account.success) return c.json({ error: "INVALID_ACCOUNT" }, 400);
@@ -232,3 +239,14 @@ export function registerSmartCapture(
     return c.json({ items: rows.results });
   });
 }
+
+export function registerSmartCapture(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
+  registerCaptureDiscovery(app, authenticate);
+  registerCaptureConfig(app, authenticate);
+  registerCaptureExecutor(app, authenticate);
+  registerCaptureDeliveries(app, authenticate);
+}
+
