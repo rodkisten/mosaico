@@ -221,7 +221,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
   const iconClass = "xthree:size-4 xthree:shrink-0";
   return (
     <aside
-      className="fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] rounded-xl border border-current/15 p-1 shadow-xl"
+      className="x3-surface fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] p-1"
       style={{ background: "var(--x3-bg)", color: "var(--x3-fg)" }}
     >
       <style>

@@ -39,3 +39,19 @@
 
   @tailwind utilities;
 }
+
+@utility x3-surface {
+  border-width: 1px;
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--x3-fg) 24%, transparent);
+  border-radius: 10px;
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--x3-fg) 8%, transparent),
+    0 8px 32px rgb(0 0 0 / 24%);
+
+  &:where([data-theme="dark"] *) {
+    box-shadow:
+      0 0 32px rgb(255 255 255 / 24%),
+      0 8px 32px rgb(0 0 0 / 32%);
+  }
+}
