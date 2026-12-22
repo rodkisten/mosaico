@@ -317,6 +317,20 @@ export function QueryTokenPill<L extends QueryListOption>({
           {/* <ChevronDown className="size-3 shrink-0 opacity-50" /> */}
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56">
+          {!operator && (
+            <>
+              <div className="px-2 py-1 text-xs text-muted-foreground">Condição do termo</div>
+              <DropdownMenuItem onClick={() => { if (negative) change(replaceTokenRange(value, token, token.value.slice(1))); }}>
+                <span className="text-emerald-500">+</span> Incluir nos resultados
+                {!negative && <ui.Check className="ml-auto size-4 text-emerald-500" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { if (!negative) change(replaceTokenRange(value, token, "-" + token.value)); }}>
+                <span className="text-red-500">−</span> Excluir dos resultados
+                {negative && <ui.Check className="ml-auto size-4 text-red-500" />}
+              </DropdownMenuItem>
+              <div className="my-1 border-t" />
+            </>
+          )}
           {renderTokenNavigation({ token, meta, lists, value, change, ui })}
           {!operator && (
             <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}>
@@ -335,21 +349,6 @@ export function QueryTokenPill<L extends QueryListOption>({
           >
             Editar termo
           </DropdownMenuItem>
-          {!operator && (
-            <DropdownMenuItem
-              onClick={() =>
-                change(
-                  replaceTokenRange(
-                    value,
-                    token,
-                    negative ? token.value.slice(1) : "-" + token.value,
-                  ),
-                )
-              }
-            >
-              {negative ? "Incluir" : "Excluir"}
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem
             onClick={() => {
               void navigator.clipboard.writeText(token.value).catch(() => {});
@@ -361,7 +360,7 @@ export function QueryTokenPill<L extends QueryListOption>({
             variant="destructive"
             onClick={() => change(removeTokenRange(value, token))}
           >
-            Remover
+            Remover da query
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
