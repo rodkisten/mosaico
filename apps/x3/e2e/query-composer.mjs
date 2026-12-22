@@ -25,7 +25,9 @@ assertReactSingleton(result.metafile);
 
 const bundle = result.outputFiles[0].text;
 const css = [
+  "@layer x3-base, theme, components, utilities;",
   await readFile("src/generated.css", "utf8"),
+  await readFile("src/debug.css", "utf8"),
   await readFile("src/ui.css", "utf8"),
 ].join("\n");
 
@@ -133,6 +135,70 @@ try {
 
       assert.equal(await output.textContent(), "#typescript");
 
+      const removeButton = page.getByRole("button", {
+        name: "Remover #typescript",
+        exact: true,
+      });
+
+      await removeButton.waitFor({ timeout: 5000 });
+
+      const metrics = await removeButton.evaluate((element) => {
+        const pill = element.parentElement;
+
+        if (!pill) {
+          throw new Error("Pill container missing");
+        }
+
+        const buttonRect = element.getBoundingClientRect();
+        const pillRect = pill.getBoundingClientRect();
+        const buttonStyle = getComputedStyle(element);
+        const pillStyle = getComputedStyle(pill);
+
+        return {
+          buttonWidth: buttonRect.width,
+          buttonHeight: buttonRect.height,
+          pillWidth: pillRect.width,
+          pillHeight: pillRect.height,
+          fontSize: pillStyle.fontSize,
+          buttonMinHeight: buttonStyle.minHeight,
+          buttonBackground: buttonStyle.backgroundColor,
+          buttonBorder: buttonStyle.borderTopWidth,
+        };
+      });
+
+      console.log("[REAL PILL METRICS]", JSON.stringify(metrics));
+
+      assert.ok(metrics.buttonWidth > 0);
+      assert.ok(metrics.buttonHeight > 0);
+      assert.ok(metrics.buttonHeight < 44);
+      assert.ok(metrics.pillHeight >= 24);
+      assert.ok(metrics.pillHeight <= 32);
+      assert.ok(metrics.pillWidth > 0);
+      assert.equal(metrics.fontSize, "12px");
+      assert.equal(metrics.buttonBorder, "0px");
+
+      const trigger = page.locator('#fixture button[title="#typescript"]');
+
+      await trigger.click();
+
+      const menu = page
+        .locator('#x3-root [role="menu"]')
+        .filter({ visible: true })
+        .first();
+
+      await menu.waitFor({ timeout: 5000 });
+
+      assert.ok(await menu.isVisible());
+
+      await page.keyboard.press("Escape");
+
+      await menu.waitFor({
+        state: "hidden",
+        timeout: 5000,
+      });
+
+      console.log("PASS: real portaled token menu");
+
       await input.fill("#react");
       await input.press("Enter");
 
@@ -174,30 +240,6 @@ try {
       assert.equal(style.fontSize, "16px");
       assert.ok(style.width > 0);
 
-      const pill = page.locator('#fixture button[title="#typescript"]').first();
-
-      // The current query may have changed during previous checks.
-      if (await pill.count()) {
-        const metrics = await pill.evaluate((element) => {
-          const rect = element.getBoundingClientRect();
-          const style = getComputedStyle(element);
-
-          return {
-            width: rect.width,
-            height: rect.height,
-            fontSize: style.fontSize,
-            background: style.backgroundColor,
-            border: style.borderColor,
-          };
-        });
-
-        console.log("[REAL PILL METRICS]", JSON.stringify(metrics));
-
-        assert.ok(metrics.height > 0);
-        assert.ok(metrics.height < 44);
-        assert.ok(metrics.width > 0);
-      }
-
       const nativeAfter = await page.locator("#native").evaluate((element) => ({
         display: getComputedStyle(element).display,
         padding: getComputedStyle(element).padding,
@@ -214,6 +256,44 @@ try {
 
       assert.equal(await output.textContent(), "");
 
+      await input.fill("list:React");
+
+      const listSuggestion = page.getByRole("button", {
+        name: "React",
+        exact: true,
+      });
+
+      await listSuggestion.waitFor({ timeout: 5000 });
+      await listSuggestion.click();
+
+      assert.equal(await output.textContent(), "list:1002");
+
+      console.log("PASS: real list autocomplete");
+
+      const removeList = page.getByRole("button", {
+        name: "Remover list:1002",
+        exact: true,
+      });
+
+      await removeList.click();
+
+      assert.equal(await output.textContent(), "");
+
+      console.log("PASS: remove list token");
+
+      await input.fill("-list:Frontend");
+
+      await page
+        .getByRole("button", {
+          name: "Frontend",
+          exact: true,
+        })
+        .click();
+
+      assert.equal(await output.textContent(), "-list:1003");
+
+      console.log("PASS: external negative list token");
+
       assert.deepEqual(errors, []);
 
       console.log(
@@ -222,6 +302,11 @@ try {
           status: "passed",
           checks: [
             "react-render",
+            "mandatory-pill-metrics",
+            "production-token-menu",
+            "list-autocomplete",
+            "remove-list-token",
+            "negative-external-list",
             "append-token",
             "undo",
             "redo",

@@ -1,36 +1,10 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  Undo2,
-  Redo2,
-  Star,
-  Hash,
-  AtSign,
-  UserRound,
-  Reply,
-  Check,
-  Filter,
-} from "lucide-react";
-
+import { Undo2, Redo2 } from "lucide-react";
 import { InputGroup } from "../components/ui/input-group";
-
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from "../components/ui/dropdown-menu";
-
 import { QueryComposer } from "../../../packages/shared-ui/src/query/query-composer";
-
-import { QueryTokenPill } from "../../../packages/shared-ui/src/query/query-token-pill";
-
 import { parseQueryBlocks } from "../../../packages/x-query/src/index.js";
-
-import { QueryListAvatar } from "../src/QueryListAvatar";
+import { renderQueryTokens, renderQuerySuggestions } from "../src/DockComposer";
 import type { List } from "../src/list-cache";
 
 const lists: List[] = [
@@ -44,29 +18,22 @@ const lists: List[] = [
     name: "React",
     ownership: "owned",
   },
+  {
+    id: "1003",
+    name: "Frontend",
+    ownership: "external",
+  },
 ];
-
-const ui = {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  Star,
-  Hash,
-  AtSign,
-  UserRound,
-  Reply,
-  Check,
-  Filter,
-  ListAvatar: QueryListAvatar,
-};
 
 function Fixture() {
   const [value, setValue] = useState("#typescript");
   const [favorites, setFavorites] = useState<string[]>([]);
+
+  function toggleFavoriteTerm(term: string) {
+    setFavorites((old) =>
+      old.includes(term) ? old.filter((item) => item !== term) : [...old, term],
+    );
+  }
 
   return (
     <>
@@ -77,33 +44,18 @@ function Fixture() {
         label="Query"
         lists={lists}
         favorites={favorites}
-        hashtagHistory={[]}
+        hashtagHistory={["#typescript", "#react"]}
         parse={parseQueryBlocks}
         Undo2={Undo2}
         Redo2={Redo2}
         InputGroup={InputGroup}
-        renderQuerySuggestions={() => null}
-        renderQueryTokens={({ tokens, value, change, onEdit, lists }) =>
-          tokens.map((token) => (
-            <QueryTokenPill
-              key={token.start}
-              density="compact"
-              ui={ui}
-              token={token}
-              lists={lists}
-              value={value}
-              change={change}
-              favorites={favorites}
-              toggleFavoriteTerm={(term) =>
-                setFavorites((old) =>
-                  old.includes(term)
-                    ? old.filter((item) => item !== term)
-                    : [...old, term],
-                )
-              }
-              onEdit={(next) => onEdit(next, token.value)}
-            />
-          ))
+        renderQuerySuggestions={renderQuerySuggestions}
+        renderQueryTokens={(props) =>
+          renderQueryTokens({
+            ...props,
+            favorites,
+            toggleFavoriteTerm,
+          })
         }
       />
 

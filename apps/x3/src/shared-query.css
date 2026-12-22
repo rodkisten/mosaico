@@ -28,6 +28,19 @@
   --color-destructive: var(--color-red-500);
 }
 
+@layer x3-base {
+  #x3-root [data-query-composer] button {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+}
+
 @scope (#x3-root) {
   :scope {
     --x3-query-muted: color-mix(in srgb, var(--x3-fg) 10%, var(--x3-bg));

@@ -27,7 +27,10 @@
 #x3-root *::after {
   box-sizing: border-box;
 }
-#x3-root :where(button, input, select, textarea):where(:not([data-slot])) {
+#x3-root
+  :where(button, input, select, textarea):where(:not([data-slot])):where(
+    :not([data-query-composer] *)
+  ) {
   font: inherit;
   color: inherit;
   margin: 0;

@@ -59,7 +59,7 @@ function hashtagList(term: string, lists: List[]) {
 }
 import type { tokenize } from "../../../packages/x-query/src/index.js";
 
-function renderQueryTokens({
+export function renderQueryTokens({
   tokens,
   lists,
   value,
@@ -120,7 +120,7 @@ function renderQueryTokens({
     </div>
   ));
 }
-function renderQuerySuggestions({
+export function renderQuerySuggestions({
   showTerms,
   showLists,
   termSuggestions,
