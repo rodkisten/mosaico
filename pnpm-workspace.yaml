@@ -1,5 +1,7 @@
 packages:
-  - "apps/*"
+  - "apps/api"
+  - "apps/relay"
+  - "apps/studio"
   - "packages/*"
 
 allowBuilds:
