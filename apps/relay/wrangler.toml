@@ -8,7 +8,6 @@ routes = [
   { pattern = "xtelegram-cf.migos.club", custom_domain = true },
 ]
 
-
 [[d1_databases]]
 binding = "RELAY_DB"
 database_name = "xtelegram"
