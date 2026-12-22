@@ -8,6 +8,17 @@ import {
   type RelayTab,
   type Change,
 } from "./relay-view-types";
+const statusLabels: Record<string, string> = {
+  failed: "Falhou",
+  uncertain: "Entrega incerta",
+  queued: "Na fila",
+  processing: "Processando",
+  retry: "Aguardando nova tentativa",
+  sent: "Enviado",
+  ready: "Pronto",
+  cancelled: "Cancelado",
+};
+
 export function RelayItem({
   item,
   section,
@@ -47,7 +58,9 @@ export function RelayItem({
             "provider",
           ]),
         )}{" "}
-        · {display(item.status ?? item.media_type)}
+        ·{" "}
+        {statusLabels[display(item.status ?? item.media_type)] ??
+          display(item.status ?? item.media_type)}
       </p>
       {section !== "channels" && <RelayMediaPreview item={item} />}
       {section === "channels" && (
@@ -98,6 +111,20 @@ export function RelayItem({
               Fila
             </Button>
           </div>
+        </div>
+      )}
+      {section === "queue" && (
+        <div className="space-y-1 break-all text-xs text-muted-foreground">
+          <p>Publicação: {display(item.url)}</p>
+          <p>
+            Operação: {display(item.action)} · ID: {display(item.id)}
+          </p>
+          {Boolean(item.hasError) && (
+            <p role="status" className="text-red-400">
+              Erro registrado pelo Relay. O endpoint administrativo não fornece
+              o motivo detalhado.
+            </p>
+          )}
         </div>
       )}
       {typeof item.attempts === "number" && (

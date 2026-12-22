@@ -139,8 +139,8 @@ export function RelayMediaPreview({ item }: { item: RecordValue }) {
   )?.[1];
   const key = firstString(
     item.media_key,
-    item.key,
     tweet ? "twitter:" + tweet : undefined,
+    item.key,
   );
   const canFetch = !!key && /^[A-Za-z0-9_:.-]{1,220}$/.test(key);
 

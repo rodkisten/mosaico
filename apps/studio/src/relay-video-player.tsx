@@ -1,7 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CirclePlay, ExternalLink, LoaderCircle } from "lucide-react";
+import "video.js/dist/video-js.css";
+
+type Player = {
+  on(event: string, callback: () => void): void;
+  dispose(): void;
+  play(): Promise<void> | undefined;
+};
 
 export function RelayVideoPlayer({
   src,
@@ -10,42 +17,120 @@ export function RelayVideoPlayer({
   src: string;
   poster?: string;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [failed, setFailed] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+  const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    let player: Player | undefined;
+    const fail = () => {
+      if (!cancelled) setPhase("error");
+    };
+    void import("video.js")
+      .then(({ default: videojs }) => {
+        if (cancelled || !host.current) return;
+        const element = document.createElement("video-js");
+        element.classList.add("video-js", "vjs-big-play-centered");
+        host.current.append(element);
+        player = videojs(element, {
+          controls: true,
+          autoplay: false,
+          playsinline: true,
+          preload: "auto",
+          fluid: true,
+          poster,
+          sources: [
+            {
+              src,
+              type: /\.m3u8(?:[?#]|$)/i.test(src)
+                ? "application/x-mpegURL"
+                : "video/mp4",
+            },
+          ],
+        }) as unknown as Player;
+        player.on("loadeddata", () => {
+          if (!cancelled) setPhase("ready");
+        });
+        player.on("playing", () => {
+          if (!cancelled) setPhase("ready");
+        });
+        player.on("error", fail);
+        player.on("play", () => {
+          document.querySelectorAll("video").forEach((video) => {
+            if (!element.contains(video)) video.pause();
+          });
+        });
+        void player.play()?.catch(() => {});
+      })
+      .catch(fail);
+    const timeout = setTimeout(() => {
+      if (!cancelled)
+        setPhase((current) => (current === "loading" ? "error" : current));
+    }, 20000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      player?.dispose();
+    };
+  }, [active, src, poster]);
 
   return (
     <div className="space-y-2">
-      <video
-        ref={videoRef}
-        src={src}
-        poster={poster}
-        controls
-        playsInline
-        preload="metadata"
-        className="aspect-video w-full rounded-xl bg-black object-contain"
-        onPlay={() => {
-          document.querySelectorAll("video").forEach((other) => {
-            if (other !== videoRef.current) other.pause();
-          });
-        }}
-        onError={() => setFailed(true)}
-        onLoadedMetadata={() => setFailed(false)}
-      >
-        Seu navegador não oferece suporte a este vídeo.
-      </video>
-      {failed && (
-        <div role="alert" className="space-y-1 text-xs text-muted-foreground">
-          <p>
-            Não foi possível reproduzir esta mídia. A URL pode ter expirado ou o
-            formato pode não ser compatível.
-          </p>
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
+        {active && (
+          <div data-vjs-player ref={host} className="absolute inset-0" />
+        )}
+        {(!active || phase !== "ready") && (
+          <div className="absolute inset-0 grid place-items-center bg-muted">
+            {poster && (
+              <img
+                src={poster}
+                alt=""
+                className="absolute inset-0 size-full object-contain"
+                onError={(event) => {
+                  event.currentTarget.hidden = true;
+                }}
+              />
+            )}
+            <button
+              type="button"
+              disabled={active && phase === "loading"}
+              className="relative flex items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-sm text-white"
+              onClick={() => {
+                if (active) {
+                  setActive(false);
+                  setPhase("loading");
+                } else {
+                  setPhase("loading");
+                  setActive(true);
+                }
+              }}
+            >
+              {active && phase === "loading" ? (
+                <LoaderCircle className="size-5 animate-spin" />
+              ) : (
+                <CirclePlay className="size-6" />
+              )}
+              {active
+                ? phase === "error"
+                  ? "Tentar novamente"
+                  : "Carregando vídeo"
+                : "Reproduzir"}
+            </button>
+          </div>
+        )}
+      </div>
+      {active && phase === "error" && (
+        <div role="alert" className="text-xs text-muted-foreground">
+          Não foi possível carregar o vídeo.
           <a
             href={src}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 underline underline-offset-2"
+            className="ml-2 inline-flex items-center gap-1 underline"
           >
-            <ExternalLink className="size-3" /> Abrir arquivo de vídeo
+            <ExternalLink className="size-3" /> Abrir arquivo
           </a>
         </div>
       )}
