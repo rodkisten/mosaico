@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.207
+// @version 0.1.208
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -953,7 +953,7 @@
   });
 
   // ../../node_modules/.pnpm/lucide-react@1.94.0_@types+react@19.2.2_react@19.2.0/node_modules/lucide-react/dist/esm/icons/funnel.mjs
-  var jD, Pl, WD = v(() => {
+  var jD, Dl, WD = v(() => {
     u();
     wr();
     jD = {
@@ -971,7 +971,7 @@
       aliases: ["filter"]
     };
     jD.node;
-    Pl = kt(jD);
+    Dl = kt(jD);
   });
 
   // ../../node_modules/.pnpm/lucide-react@1.94.0_@types+react@19.2.2_react@19.2.0/node_modules/lucide-react/dist/esm/icons/hash.mjs
@@ -1113,7 +1113,7 @@
   });
 
   // ../../node_modules/.pnpm/lucide-react@1.94.0_@types+react@19.2.2_react@19.2.0/node_modules/lucide-react/dist/esm/icons/trash.mjs
-  var uP, Rs, cP = v(() => {
+  var uP, Pl, cP = v(() => {
     u();
     wr();
     uP = {
@@ -1129,7 +1129,7 @@
       aliases: ["trash-2"]
     };
     uP.node;
-    Rs = kt(uP);
+    Pl = kt(uP);
   });
 
   // ../../node_modules/.pnpm/lucide-react@1.94.0_@types+react@19.2.2_react@19.2.0/node_modules/lucide-react/dist/esm/icons/undo-2.mjs
@@ -1676,10 +1676,10 @@
   });
 
   // ../../node_modules/.pnpm/class-variance-authority@0.7.1/node_modules/class-variance-authority/dist/index.mjs
-  var OP, DP, Es, vh = v(() => {
+  var OP, DP, Rs, vh = v(() => {
     u();
     MP();
-    OP = /* @__PURE__ */ n((e) => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e, "falsyToString"), DP = TP, Es = /* @__PURE__ */ n((e, t) => (a) => {
+    OP = /* @__PURE__ */ n((e) => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e, "falsyToString"), DP = TP, Rs = /* @__PURE__ */ n((e, t) => (a) => {
       var r;
       if (t?.variants == null) return DP(e, a?.class, a?.className);
       let { variants: o, defaultVariants: i } = t, s = Object.keys(o).map((d) => {
@@ -1975,7 +1975,7 @@
           imp: it,
           id: Ye
         }), Ye;
-      }, "internSpan"), _t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, yt = 4096, br = /* @__PURE__ */ n((J, he) => {
+      }, "internSpan"), _t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, vt = 4096, br = /* @__PURE__ */ n((J, he) => {
         let Ce = [], We = 0, it = 0, tt = 0;
         for (let Ye = 0; Ye < J.length; Ye++) {
           let ft = J.charCodeAt(Ye);
@@ -1990,13 +1990,13 @@
         }
         let Wa = he ? Ht + " !" : Ht, ta = Qt.get(Wa);
         return ta === void 0 && Qt.set(Wa, ta = Fe++), ta;
-      }, "canonicalizeContext"), zr = /* @__PURE__ */ new Map(), Qe = r, Ge = r + 4096, Ft = /* @__PURE__ */ n(() => Qe++, "newDynId"), ka = 2097152, wa = 8192, wt = new Int32Array(wa), Wt = new Array(wa).fill(null), $a = new Int32Array(wa), Mi = new Int32Array(wa), Ga = new Uint8Array(wa), qr = 0, Ya = /* @__PURE__ */ n((J, he, Ce, We, it, tt, Ht, Wa) => {
+      }, "canonicalizeContext"), zr = /* @__PURE__ */ new Map(), Qe = r, Ge = r + 4096, Ft = /* @__PURE__ */ n(() => Qe++, "newDynId"), ka = 2097152, wa = 8192, yt = new Int32Array(wa), Wt = new Array(wa).fill(null), $a = new Int32Array(wa), Mi = new Int32Array(wa), Ga = new Uint8Array(wa), qr = 0, Ya = /* @__PURE__ */ n((J, he, Ce, We, it, tt, Ht, Wa) => {
         let ta = J;
         if (Wt[J] !== null)
           if (Wt[J | 1] === null) ta = J | 1;
           else if ((qr++ & 3) === 0) ta = J | qr >> 2 & 1;
           else return;
-        Wt[ta] = he.slice(Ce, We), wt[ta] = it, $a[ta] = tt, Mi[ta] = Ht, Ga[ta] = Wa;
+        Wt[ta] = he.slice(Ce, We), yt[ta] = it, $a[ta] = tt, Mi[ta] = Ht, Ga[ta] = Wa;
       }, "memoPut"), eo = /* @__PURE__ */ n(() => Wt.fill(null), "memoReset"), vr = 256, rr = [
         new Int32Array(vr),
         new Int32Array(vr),
@@ -2009,7 +2009,7 @@
         }), [ci, Do, or, Rt] = rr;
         let J = new Uint8Array(vr);
         J.set(dc), dc = J, Oi = new Uint8Array(vr);
-      }, "growTokens"), Ra = 64, fc = new Int32Array(Ra), El = new Int32Array(Ra), pc = new Int32Array(r), Pe = 2048, _a = 21, Vm = new Float64Array(Pe), mc = new Int32Array(Pe), Hr = 0, di = /* @__PURE__ */ n((J, he) => {
+      }, "growTokens"), Ra = 64, fc = new Int32Array(Ra), Rl = new Int32Array(Ra), pc = new Int32Array(r), Pe = 2048, _a = 21, Vm = new Float64Array(Pe), mc = new Int32Array(Pe), Hr = 0, di = /* @__PURE__ */ n((J, he) => {
         if (J === 0 && he < r)
           return pc[he] === Hr ? 1 : (pc[he] = Hr, 0);
         let Ce = J * 2097152 + he + 1, We = Math.imul(Ce, 2654435761) >>> _a;
@@ -2029,7 +2029,7 @@
         }
         if (We >= 0 && c[We] >= 0) return c[We];
         for (let tt = it - 1; tt >= 0; tt--) {
-          let Ht = El[tt];
+          let Ht = Rl[tt];
           if (Ht > Ce) continue;
           let Wa = fc[tt], ta = Ce - Ht;
           if (Y[Wa] === 1 && ta > 0 && ta <= G) {
@@ -2050,7 +2050,7 @@
         return zi;
       }, "resolveAt"), gc = /* @__PURE__ */ n((J) => {
         let he = J.length, Ce = 0, We = 0, it = !1;
-        (Fe > yt || _t.size > yt) && (_t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, eo()), Qe > Ge && (zr = /* @__PURE__ */ new Map(), Qe = r, eo());
+        (Fe > vt || _t.size > vt) && (_t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, eo()), Qe > Ge && (zr = /* @__PURE__ */ new Map(), Qe = r, eo());
         let tt = 0;
         for (; tt < he; ) {
           let Ye = J.charCodeAt(tt);
@@ -2079,7 +2079,7 @@
           let Pi = Et ^ Et >>> 15 | 0, yo = Pi & 8190;
           {
             let aa = -1;
-            if (wt[yo] === Pi && Wt[yo] !== null && Wt[yo].length === Ea ? aa = yo : wt[yo | 1] === Pi && Wt[yo | 1] !== null && Wt[yo | 1].length === Ea && (aa = yo | 1), aa >= 0) {
+            if (yt[yo] === Pi && Wt[yo] !== null && Wt[yo].length === Ea ? aa = yo : yt[yo | 1] === Pi && Wt[yo | 1] !== null && Wt[yo | 1].length === Ea && (aa = yo | 1), aa >= 0) {
               let _o = Wt[aa], pi = !0;
               for (let mi = 0; mi < Ea; mi++) if (_o.charCodeAt(mi) !== J.charCodeAt(ft + mi)) {
                 pi = !1;
@@ -2091,16 +2091,16 @@
               }
             }
           }
-          let Ml = ft;
+          let Tl = ft;
           if (D !== 0) {
             if (ia - ft <= D || !J.startsWith(B, ft)) {
               or[ir] = zi, Ya(yo, J, ft, ia, Pi, zi, 0, 0);
               continue;
             }
-            Ml = ft + D;
+            Tl = ft + D;
           }
           let jm = 0, Wm = 0, fi = -1, Wd = -1;
-          for (let aa = Ml; aa < ia; aa++) {
+          for (let aa = Tl; aa < ia; aa++) {
             let _o = J.charCodeAt(aa);
             if (jm === 0 && Wm === 0) {
               if (_o === 58) {
@@ -2114,17 +2114,17 @@
             }
             _o === 91 ? jm++ : _o === 93 ? jm-- : _o === 40 ? Wm++ : _o === 41 && Wm--;
           }
-          let tv = fi >= Ml ? fi + 1 : Ml, Po = tv, wo = ia, Ol = !1, av = 0;
-          wo > Po && J.charCodeAt(wo - 1) === 33 ? (Ol = !0, wo--) : wo > Po && J.charCodeAt(Po) === 33 && (Ol = !0, Po++, av = 1);
+          let tv = fi >= Tl ? fi + 1 : Tl, Po = tv, wo = ia, Ml = !1, av = 0;
+          wo > Po && J.charCodeAt(wo - 1) === 33 ? (Ml = !0, wo--) : wo > Po && J.charCodeAt(Po) === 33 && (Ml = !0, Po++, av = 1);
           let Ni = -1;
           Wd > tv && (Ni = Wd + av, Ni >= wo && (Ni = -1));
           let Km = Po;
           wo - Po > 1 && J.charCodeAt(Po) === 45 && (Km = Po + 1);
           let on = 0, nn = 0, Is = 0, Xm = -1, Co = 0;
-          (d[0] >= 0 || Y[0] === 1) && (fc[0] = 0, El[0] = Km, Co = 1);
-          let Kd = Sc, Dl = 0;
+          (d[0] >= 0 || Y[0] === 1) && (fc[0] = 0, Rl[0] = Km, Co = 1);
+          let Kd = Sc, Ol = 0;
           for (let aa = Km; aa < wo; aa++)
-            if (aa === Ni && (Kd = nn < Is ? Sc : on, Dl = Co), on !== Sc) {
+            if (aa === Ni && (Kd = nn < Is ? Sc : on, Ol = Co), on !== Sc) {
               let _o = J.charCodeAt(aa), pi = -1;
               if (nn < Is)
                 s.charCodeAt(nn) === _o ? (nn++, nn === Is && (pi = on = Xm)) : on = Sc;
@@ -2145,21 +2145,21 @@
                   let mi = new Int32Array(Ra);
                   mi.set(fc), fc = mi;
                   let Qd = new Int32Array(Ra);
-                  Qd.set(El), El = Qd;
+                  Qd.set(Rl), Rl = Qd;
                 }
-                fc[Co] = pi, El[Co] = aa + 2, Co++;
+                fc[Co] = pi, Rl[Co] = aa + 2, Co++;
               }
             }
-          Ni === wo && (Kd = nn < Is ? Sc : on, Dl = Co);
+          Ni === wo && (Kd = nn < Is ? Sc : on, Ol = Co);
           let _i = nn < Is ? Sc : on, No, Xd = !1;
           if (Ni >= 0)
-            if (Xd = !0, No = hc(J, Po, Ni, Kd, Dl), No !== zi && No < r && K[No]) {
+            if (Xd = !0, No = hc(J, Po, Ni, Kd, Ol), No !== zi && No < r && K[No]) {
               let aa = hc(J, Po, wo, _i, Co);
               aa !== zi && aa !== No && (No = aa, Xd = !1);
             } else No === zi && (No = hc(J, Po, wo, _i, Co), Xd = !1);
           else No = hc(J, Po, wo, _i, Co);
           let Qm = 0, $m = 0;
-          No === zi ? or[ir] = zi : ($m = Xd ? 1 : 0, Qm = Ml >= fi ? Ol ? 1 : 0 : Dt(_t, J, Ml, fi, Ol ? 1 : 0, (aa) => br(aa, Ol)), or[ir] = No, dc[ir] = $m, Rt[ir] = Qm), Ya(yo, J, ft, ia, Pi, No, Qm, $m);
+          No === zi ? or[ir] = zi : ($m = Xd ? 1 : 0, Qm = Tl >= fi ? Ml ? 1 : 0 : Dt(_t, J, Tl, fi, Ml ? 1 : 0, (aa) => br(aa, Ml)), or[ir] = No, dc[ir] = $m, Rt[ir] = Qm), Ya(yo, J, ft, ia, Pi, No, Qm, $m);
         }
         if (Ce === 0) return "";
         if (Ce === 1) return ci[0] === 0 && Do[0] === he ? J : J.slice(ci[0], Do[0]);
@@ -2202,23 +2202,23 @@
           Wa.length > 0 && (Wa += " "), Wa += J.slice(Ye, ft), ta = Et;
         }
         return Wa;
-      }, "mergeClassList"), vo = 16384, Dn = new Int32Array(vo * 2), Ss = 0, to = 1, ja = /* @__PURE__ */ Object.create(null), Ls = /* @__PURE__ */ Object.create(null), Al = /* @__PURE__ */ new Map(), Um = /* @__PURE__ */ new Map(), Gd = 0, Tl = 0, xc = /* @__PURE__ */ n(() => {
-        Ss ^= vo, to = to + 1 | 0, Tl = 0;
+      }, "mergeClassList"), vo = 16384, Dn = new Int32Array(vo * 2), Ss = 0, to = 1, ja = /* @__PURE__ */ Object.create(null), Ls = /* @__PURE__ */ Object.create(null), El = /* @__PURE__ */ new Map(), Um = /* @__PURE__ */ new Map(), Gd = 0, Al = 0, xc = /* @__PURE__ */ n(() => {
+        Ss ^= vo, to = to + 1 | 0, Al = 0;
       }, "rotateDoor"), jd = /* @__PURE__ */ n((J) => {
         let he = ja[J];
         if (he !== void 0) return he;
         let Ce = fv(J, 0, J.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
-        return it && (he = Ls[J], he !== void 0) ? (ja[J] = he, he) : (he = gc(J), it ? (ja[J] = he, ++Gd > se && (Gd = 0, Ls = ja, ja = /* @__PURE__ */ Object.create(null), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
+        return it && (he = Ls[J], he !== void 0) ? (ja[J] = he, he) : (he = gc(J), it ? (ja[J] = he, ++Gd > se && (Gd = 0, Ls = ja, ja = /* @__PURE__ */ Object.create(null), xc())) : (Dn[We] = Ce ^ to, ++Al > vo && xc()), he);
       }, "mergeCached"), Gm = /* @__PURE__ */ n((J) => {
-        let he = Al.get(J);
+        let he = El.get(J);
         if (he !== void 0) return he;
         let Ce = fv(J, 0, J.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
-        return it && (he = Um.get(J), he !== void 0) ? (Al.set(J, he), he) : (he = gc(J), it ? (Al.set(J, he), ++Gd > se && (Gd = 0, Um = Al, Al = /* @__PURE__ */ new Map(), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
+        return it && (he = Um.get(J), he !== void 0) ? (El.set(J, he), he) : (he = gc(J), it ? (El.set(J, he), ++Gd > se && (Gd = 0, Um = El, El = /* @__PURE__ */ new Map(), xc())) : (Dn[We] = Ce ^ to, ++Al > vo && xc()), he);
       }, "mergeCachedMap"), dI = /* @__PURE__ */ n((J) => {
         let he = fv(J, 0, J.length), Ce = (he & 16383) + Ss;
-        return Dn[Ce] === (he ^ to) || Dn[Ce ^ vo] === (he ^ to - 1) ? !0 : (Dn[Ce] = he ^ to, ++Tl > vo && xc(), !1);
+        return Dn[Ce] === (he ^ to) || Dn[Ce ^ vo] === (he ^ to - 1) ? !0 : (Dn[Ce] = he ^ to, ++Al > vo && xc(), !1);
       }, "seenBefore"), nr = se === 0 ? gc : uae ? (J) => {
-        let he = Al.get(J);
+        let he = El.get(J);
         return he !== void 0 ? he : Gm(J);
       } : jd;
       return {
@@ -2618,7 +2618,7 @@
   }
   function bae() {
   }
-  var PI, gae, gt = v(() => {
+  var PI, gae, ht = v(() => {
     "use client";
     u();
     bv();
@@ -2942,7 +2942,7 @@
     }
     return null;
   }
-  function Ct(e) {
+  function wt(e) {
     return "composedPath" in e ? e.composedPath()[0] ?? e.target : e.target;
   }
   var pa = v(() => {
@@ -2952,13 +2952,13 @@
     n(jt, "activeElement");
     n(ye, "contains");
     n(Cr, "closest");
-    n(Ct, "getTarget");
+    n(wt, "getTarget");
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/constants.mjs
-  var Lh, KI, As, Ts, Ih, cf, kh = v(() => {
+  var Lh, KI, Es, As, Ih, cf, kh = v(() => {
     u();
-    Lh = "data-base-ui-focusable", KI = "input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])", As = "ArrowLeft", Ts = "ArrowRight", Ih = "ArrowUp", cf = "ArrowDown";
+    Lh = "data-base-ui-focusable", KI = "input:not([type='hidden']):not([disabled]),[contenteditable]:not([contenteditable='false']),textarea:not([disabled])", Es = "ArrowLeft", As = "ArrowRight", Ih = "ArrowUp", cf = "ArrowDown";
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/TransitionStatusDataAttributes.mjs
@@ -3005,8 +3005,8 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/CommonTriggerDataAttributes.mjs
-  var xt = {};
-  ao(xt, {
+  var gt = {};
+  ao(gt, {
     popupOpen: () => kv,
     pressed: () => YI
   });
@@ -3057,7 +3057,7 @@
   var $ye, ZI, JI = v(() => {
     u();
     Be();
-    $ye = xt.popupOpen, ZI = "data-trigger-disabled";
+    $ye = gt.popupOpen, ZI = "data-trigger-disabled";
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/element.mjs
@@ -3086,7 +3086,7 @@
   function hN(e) {
     return e.matches("html,body");
   }
-  function Ms(e) {
+  function Ts(e) {
     return Xe(e) && e.matches(KI);
   }
   function Av(e, t) {
@@ -3094,7 +3094,7 @@
     return a ? t ? a !== t && ye(t, a) : !0 : !1;
   }
   function Ah(e) {
-    return e ? e.getAttribute("role") === "combobox" && Ms(e) : !1;
+    return e ? e.getAttribute("role") === "combobox" && Ts(e) : !1;
   }
   function Th(e) {
     return e ? e.hasAttribute(Lh) ? e : e.querySelector(`[${Lh}]`) || e : null;
@@ -3109,7 +3109,7 @@
     n(df, "isEventTargetWithin");
     n(Eh, "isEventFromCurrentTarget");
     n(hN, "isRootElement");
-    n(Ms, "isTypeableElement");
+    n(Ts, "isTypeableElement");
     n(Av, "isInteractiveElement");
     n(Ah, "isTypeableCombobox");
     n(Th, "getFloatingFocusElement");
@@ -3266,7 +3266,7 @@
     u();
     pf = R(F(), 1);
     ra();
-    gt();
+    ht();
     Ke();
     So();
     FI();
@@ -3416,7 +3416,7 @@
     } = a, i = a.state ?? ut, s = typeof document < "u";
     if (a.enabled === !1)
       return s && Sr(null, null), null;
-    let l = Os(t.render), c = RN(t.className, i), d = AN(t.style, i), f = IN(i, a.stateAttributesMapping), m = o ? {
+    let l = Ms(t.render), c = RN(t.className, i), d = AN(t.style, i), f = IN(i, a.stateAttributesMapping), m = o ? {
       ...f,
       ...$ae(o)
     } : f;
@@ -3425,7 +3425,7 @@
   function $ae(e) {
     return Array.isArray(e) ? ZP(e) : Zt(void 0, e);
   }
-  function Os(e) {
+  function Ms(e) {
     if (e?.$$typeof !== Yae)
       return e;
     let t;
@@ -3468,7 +3468,7 @@
     n(ue, "useRenderElement");
     n($ae, "resolveRenderFunctionProps");
     Yae = Symbol.for("react.lazy");
-    n(Os, "unwrapLazyRenderProp");
+    n(Ms, "unwrapLazyRenderProp");
     n(Zae, "evaluateRenderProp");
     n(Jae, "renderTag");
   });
@@ -3583,7 +3583,7 @@
     nk();
     vh();
     Pn();
-    FN = R(re(), 1), rre = Es(
+    FN = R(re(), 1), rre = Rs(
       "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       {
         variants: {
@@ -3743,7 +3743,7 @@
   function mo() {
     return Pv.useContext(nre);
   }
-  var Pv, nre, Ds = v(() => {
+  var Pv, nre, Os = v(() => {
     "use client";
     u();
     Pv = R(F(), 1);
@@ -3846,7 +3846,7 @@
     "use client";
     u();
     Vl = R(F(), 1);
-    gt();
+    ht();
     cr();
     Gr();
     hi();
@@ -3968,7 +3968,7 @@
     u();
     pk = R(F(), 1);
     Ke();
-    gt();
+    ht();
     cr();
     gf();
     Gr();
@@ -3978,7 +3978,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/resolveRenderedId.mjs
   function Dc(e, t) {
-    let a = Os(e.render);
+    let a = Ms(e.render);
     if (/* @__PURE__ */ Hv.isValidElement(a)) {
       let r = a.props;
       if (Object.hasOwn(r, "id"))
@@ -4048,7 +4048,7 @@
     }
     n(g, "focusControl");
     function y(C) {
-      let w = Ct(C.nativeEvent);
+      let w = wt(C.nativeEvent);
       Cr(w, "button,input,select,textarea") || (!C.defaultPrevented && C.detail > 1 && C.preventDefault(), !o && g(C));
     }
     return n(y, "handleInteraction"), o ? {
@@ -4085,7 +4085,7 @@
     u();
     ra();
     Ca();
-    gt();
+    ht();
     pa();
     Dh();
     hi();
@@ -4209,7 +4209,7 @@
     } = e, {
       controlId: g,
       getDescriptionProps: y
-    } = Ir(), C = oa(), w = Ps.useRef(null), h = lt(() => /* @__PURE__ */ new Map()).current, x = Ps.useRef(0), S = Ps.useRef(null), L = Ps.useCallback((M, T) => (h.set(M, T), () => {
+    } = Ir(), C = oa(), w = Ds.useRef(null), h = lt(() => /* @__PURE__ */ new Map()).current, x = Ds.useRef(0), S = Ds.useRef(null), L = Ds.useCallback((M, T) => (h.set(M, T), () => {
       h.delete(M);
     }), [h]), I = oe(() => {
       let M = ZN(h, t.current);
@@ -4295,10 +4295,10 @@
       N && M !== "" && s ? C.start(s, () => {
         k(M);
       }) : k(M, !N);
-    }), E = Ps.useCallback((M, T = {}) => Zt(y(T), d.valid === !1 && !d.disabled && !M ? {
+    }), E = Ds.useCallback((M, T = {}) => Zt(y(T), d.valid === !1 && !d.disabled && !M ? {
       "aria-invalid": !0
     } : ut), [y, d.disabled, d.valid]);
-    return Ps.useMemo(() => ({
+    return Ds.useMemo(() => ({
       getValidationProps: E,
       inputRef: w,
       registeredInputs: h,
@@ -4308,18 +4308,18 @@
       change: A
     }), [E, h, L, I, k, A]);
   }
-  var Ps, t_, r_ = v(() => {
+  var Ds, t_, r_ = v(() => {
     "use client";
     u();
-    Ps = R(F(), 1);
+    Ds = R(F(), 1);
     Ut();
     jr();
-    gt();
+    ht();
     cr();
     hi();
     So();
     qo();
-    Ds();
+    Os();
     jv();
     t_ = Object.keys(Mc);
     n(fre, "isEligibleInput");
@@ -4427,9 +4427,9 @@
     u();
     Kv = R(F(), 1);
     Ke();
-    gt();
+    ht();
     jv();
-    Ds();
+    Os();
     n(o_, "useFieldControlRegistration");
   });
 
@@ -4439,12 +4439,12 @@
     u();
     Or = R(F(), 1);
     Ke();
-    gt();
+    ht();
     Ur();
     uk();
     qo();
     GN();
-    Ds();
+    Os();
     hk();
     qe();
     r_();
@@ -4783,7 +4783,7 @@
     let e = lt(Fn.create).current;
     return Gv(e.disposeEffect), e;
   }
-  var $v, dLe, yk, Yv, Fn, Ns = v(() => {
+  var $v, dLe, yk, Yv, Fn, Ps = v(() => {
     "use client";
     u();
     cr();
@@ -4956,8 +4956,8 @@
     "use client";
     u();
     x_ = R(ro(), 1);
-    Ns();
-    gt();
+    Ps();
+    ht();
     Ut();
     wk();
     h_();
@@ -5008,11 +5008,11 @@
       };
     }, [t, a, l, c, i]);
   }
-  var b_, _s = v(() => {
+  var b_, Ns = v(() => {
     "use client";
     u();
     b_ = R(F(), 1);
-    gt();
+    ht();
     yf();
     n(ho, "useOpenChangeComplete");
   });
@@ -5059,7 +5059,7 @@
     u();
     Sk = R(F(), 1);
     Ke();
-    Ns();
+    Ps();
     n(Ho, "useTransitionStatus");
   });
 
@@ -5090,11 +5090,11 @@
     wf = R(F(), 1);
     Ur();
     qo();
-    Ds();
+    Os();
     qe();
     Gr();
     bf();
-    _s();
+    Ns();
     dr();
     jl();
     bk();
@@ -5206,7 +5206,7 @@
     "use client";
     u();
     Ke();
-    gt();
+    ht();
     Ur();
     n(Ki, "useSetFieldFocused");
   });
@@ -5257,7 +5257,7 @@
     u();
     L_ = R(F(), 1);
     Ke();
-    gt();
+    ht();
     n(Ro, "useValueChanged");
   });
 
@@ -5461,12 +5461,12 @@
     u();
     ty = R(F(), 1);
     Ke();
-    gt();
+    ht();
     jr();
     Ur();
     Cf();
     zh();
-    Ds();
+    Os();
     hi();
     xf();
     Sf();
@@ -5762,7 +5762,7 @@
     K_();
     Vh = R(re(), 1);
     n(oy, "InputGroup");
-    foe = Es(
+    foe = Rs(
       "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
       {
         variants: {
@@ -5779,7 +5779,7 @@
       }
     );
     n(X_, "InputGroupAddon");
-    poe = Es(
+    poe = Rs(
       "flex items-center gap-2 text-sm shadow-none",
       {
         variants: {
@@ -6410,7 +6410,7 @@
     qe();
     xy();
     jl();
-    _s();
+    Ns();
     n(by, "useMenuItemIndicator");
   });
 
@@ -6689,14 +6689,14 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/focus/FocusGuard.mjs
-  var wy, I3, Fs, Cy = v(() => {
+  var wy, I3, _s, Cy = v(() => {
     "use client";
     u();
     wy = R(F(), 1);
     Ke();
     zo();
     zc();
-    I3 = R(re(), 1), Fs = /* @__PURE__ */ wy.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    I3 = R(re(), 1), _s = /* @__PURE__ */ wy.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let [r, o] = wy.useState();
       return Q(() => {
         At.screenReader.voiceOver && At.engine.webkit && o("button");
@@ -6716,7 +6716,7 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/event.mjs
-  function St(e) {
+  function Ct(e) {
     e.preventDefault(), e.stopPropagation();
   }
   function k3(e) {
@@ -6732,7 +6732,7 @@
     e.type === "pointerdown" && e.width === 1 && e.height === 1 && e.pressure === 0 && e.detail === 0 && e.pointerType === "mouse" && (At.os.android || e.buttons === 0) || // iOS VoiceOver returns 0.333• for width/height.
     e.width < 1 && e.height < 1 && e.pressure === 0 && e.detail === 0 && e.pointerType === "touch";
   }
-  function Bs(e, t) {
+  function Fs(e, t) {
     let a = ["mouse", "pen"];
     return t || a.push("", void 0), a.includes(e);
   }
@@ -6746,11 +6746,11 @@
   var Dr = v(() => {
     u();
     zo();
-    n(St, "stopEvent");
+    n(Ct, "stopEvent");
     n(k3, "isReactEvent");
     n(Yl, "isVirtualClick");
     n(Zi, "isVirtualPointerEvent");
-    n(Bs, "isMouseLikePointerType");
+    n(Fs, "isMouseLikePointerType");
     n(R3, "isClickLikeEvent");
     n(Wk, "isStationaryWebKitPointer");
   });
@@ -6848,9 +6848,9 @@
       y: a
     };
   }
-  var Zl, bi, Jl, zs, Ji, Soe, E3, A3, Loe, Ioe, qs = v(() => {
+  var Zl, bi, Jl, Bs, Ji, Soe, E3, A3, Loe, Ioe, zs = v(() => {
     u();
-    Zl = Math.min, bi = Math.max, Jl = Math.round, zs = Math.floor, Ji = /* @__PURE__ */ n((e) => ({
+    Zl = Math.min, bi = Math.max, Jl = Math.round, Bs = Math.floor, Ji = /* @__PURE__ */ n((e) => ({
       x: e,
       y: e
     }), "createCoords"), Soe = {
@@ -7002,7 +7002,7 @@
       }, "navigateVertically"), A = /* @__PURE__ */ n((M) => {
         if (!L || f === -1)
           return;
-        let T = f % I, N = M === "up" ? -I : I, O = d - d % I, P = zs(d / I) + 1;
+        let T = f % I, N = M === "up" ? -I : I, O = d - d % I, P = Bs(d / I) + 1;
         for (let z = f - T + N, K = 0; K < P; K += 1, z += N) {
           if (z < 0 || z > d) {
             if (!r)
@@ -7015,7 +7015,7 @@
               return Y;
         }
       }, "navigateVerticallyWithInferredRows");
-      m && St(t);
+      m && Ct(t);
       let E = k(g) ?? A(g);
       if (E !== void 0)
         p = E;
@@ -7040,8 +7040,8 @@
       eu(e, p) && (p = f);
     }
     if (a === "both") {
-      let y = zs(f / s);
-      t.key === (i ? As : Ts) && (m && St(t), f % s !== s - 1 ? (p = zn(e, {
+      let y = Bs(f / s);
+      t.key === (i ? Es : As) && (m && Ct(t), f % s !== s - 1 ? (p = zn(e, {
         startingIndex: f,
         disabledIndices: l
       }), r && ky(p, s, y) && (p = zn(e, {
@@ -7050,7 +7050,7 @@
       }), o && (p = o(t, f, p)))) : r && (p = zn(e, {
         startingIndex: f - f % s - 1,
         disabledIndices: l
-      }), o && (p = o(t, f, p))), ky(p, s, y) && (p = f)), t.key === (i ? Ts : As) && (m && St(t), f % s !== 0 ? (p = zn(e, {
+      }), o && (p = o(t, f, p))), ky(p, s, y) && (p = f)), t.key === (i ? As : Es) && (m && Ct(t), f % s !== 0 ? (p = zn(e, {
         startingIndex: f,
         decrement: !0,
         disabledIndices: l
@@ -7063,8 +7063,8 @@
         decrement: !0,
         disabledIndices: l
       }), o && (p = o(t, f, p))), ky(p, s, y) && (p = f));
-      let C = zs(d / s) === y;
-      eu(e, p) && (r && C ? (p = t.key === (i ? Ts : As) ? d : zn(e, {
+      let C = Bs(d / s) === y;
+      eu(e, p) && (r && C ? (p = t.key === (i ? As : Es) ? d : zn(e, {
         startingIndex: f - f % s - 1,
         disabledIndices: l
       }), o && (p = o(t, f, p))) : p = f);
@@ -7085,7 +7085,7 @@
   }
   var au = v(() => {
     u();
-    qs();
+    zs();
     ra();
     pa();
     P3();
@@ -7217,7 +7217,7 @@
     }
     return r[o];
   }
-  function Hs(e, t) {
+  function qs(e, t) {
     let a = t || e.currentTarget, r = e.relatedTarget;
     return !r || !ye(a, r);
   }
@@ -7257,7 +7257,7 @@
     n(Ay, "getNextTabbable");
     n(Ty, "getPreviousTabbable");
     n(My, "getTabbableNearElement");
-    n(Hs, "isOutsideEvent");
+    n(qs, "isOutsideEvent");
     n(z3, "disableFocusInside");
     n(Zk, "enableFocusInside");
   });
@@ -7450,7 +7450,7 @@
     Tf();
     Fv();
     Ke();
-    gt();
+    ht();
     Cy();
     Oy();
     Gt();
@@ -7486,7 +7486,7 @@
         if (!f || L)
           return;
         function E(M) {
-          !f || !Hs(M) || (M.type === "focusin" ? S.current && (Zk(f), S.current = !1) : M.relatedTarget && (z3(f), S.current = !0));
+          !f || !qs(M) || (M.type === "focusin" ? S.current && (Zk(f), S.current = !1) : M.relatedTarget && (z3(f), S.current = !0));
         }
         return n(E, "onFocus"), Bn(dt(f, "focusin", E, !0), dt(f, "focusout", E, !0));
       }, [f, L]), Q(() => {
@@ -7502,11 +7502,11 @@
       }), [f]);
       return /* @__PURE__ */ (0, ru.jsxs)($3.Provider, {
         value: A,
-        children: [p, k && /* @__PURE__ */ (0, ru.jsx)(Fs, {
+        children: [p, k && /* @__PURE__ */ (0, ru.jsx)(_s, {
           "data-type": "outside",
           ref: g,
           onFocus: /* @__PURE__ */ n((E) => {
-            if (Hs(E, f))
+            if (qs(E, f))
               C.current?.focus();
             else {
               let M = h.domReference;
@@ -7517,11 +7517,11 @@
           role: c,
           "aria-owns": m,
           style: X3
-        }), k && /* @__PURE__ */ (0, ru.jsx)(Fs, {
+        }), k && /* @__PURE__ */ (0, ru.jsx)(_s, {
           "data-type": "outside",
           ref: y,
           onFocus: /* @__PURE__ */ n((E) => {
-            if (Hs(E, f))
+            if (qs(E, f))
               w.current?.focus();
             else {
               let M = h.domReference;
@@ -7535,7 +7535,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/focus/FloatingFocusManager.mjs
   function Boe(e, t) {
-    let a = Vt(Ct(e));
+    let a = Vt(wt(e));
     return e instanceof a.KeyboardEvent ? "keyboard" : e instanceof a.FocusEvent ? t || "keyboard" : "pointerType" in e ? e.pointerType || (Yl(e) ? "keyboard" : t || "mouse") : "touches" in e ? "touch" : e instanceof a.MouseEvent ? t || (e.detail === 0 ? "keyboard" : "mouse") : "";
   }
   function oR() {
@@ -7593,7 +7593,7 @@
       if (r || !c)
         return;
       function ae(me) {
-        me.key === "Tab" && ye(D, jt(je(D))) && ie().length === 0 && !I && St(me);
+        me.key === "Tab" && ye(D, jt(je(D))) && ie().length === 0 && !I && Ct(me);
       }
       n(ae, "onKeyDown");
       let $ = je(D);
@@ -7607,7 +7607,7 @@
       }
       n($, "clearPointerDownOutside");
       function me(Re) {
-        let fe = Ct(Re), Le = ce(), Te = ye(h, fe) || ye(w, fe) || ye(O?.portalNode, fe) || Le.some((ze) => ye(ze, fe));
+        let fe = wt(Re), Le = ce(), Te = ye(h, fe) || ye(w, fe) || ye(O?.portalNode, fe) || Le.some((ze) => ye(ze, fe));
         K.current = !Te, G.current = Re.pointerType || "keyboard", Cr(fe, `[${K3}]`) && (z.current = !0, ne.start(0, () => {
           z.current = !1;
         }));
@@ -7636,12 +7636,12 @@
       }
       n(me, "handlePointerDown");
       function ke(Te) {
-        let ze = Ct(Te);
+        let ze = wt(Te);
         ng(ze) && (q.current = ze);
       }
       n(ke, "handleFocusIn");
       function Re(Te) {
-        let ze = Te.relatedTarget, xe = Te.currentTarget, W = Ct(Te);
+        let ze = Te.relatedTarget, xe = Te.currentTarget, W = wt(Te);
         c && ze == null && W != null && ye(h, W) && Z3(W), queueMicrotask(() => {
           let Z = t.select("popupNodeId"), te = t.context.triggerElements, le = ce(), ge = ze?.hasAttribute(es("focus-guard")) && [_.current, X.current, O?.beforeInsideRef.current, O?.afterInsideRef.current, O?.beforeOutsideRef.current, O?.afterOutsideRef.current, gi(p), gi(m)].includes(ze), Ie = !(ye(w, ze) || ye(h, ze) || ye(ze, h) || ye(O?.portalNode, ze) || le.some((pe) => ye(pe, ze)) || te.hasMatchingElement((pe) => ye(pe, ze)) || ge || N?.descendantContains(
             Z,
@@ -7789,7 +7789,7 @@
       if (!At.engine.webkit || C || !h)
         return;
       let ae = jt(je(h));
-      !Xe(ae) || !Ms(ae) || ye(h, ae) && ae.blur();
+      !Xe(ae) || !Ts(ae) || ye(h, ae) && ae.blur();
     }, [C, h]), Q(() => {
       if (!(r || !O))
         return O.setFocusManagerState({
@@ -7809,20 +7809,20 @@
     }, [r, D]);
     let _e = !r && (c ? !I : O != null);
     return /* @__PURE__ */ (0, ug.jsxs)(oo.Fragment, {
-      children: [_e && /* @__PURE__ */ (0, ug.jsx)(Fs, {
+      children: [_e && /* @__PURE__ */ (0, ug.jsx)(_s, {
         "data-type": "inside",
         ref: U,
         onFocus: /* @__PURE__ */ n((ae) => {
           if (c) {
             let $ = ie();
             $[$.length - 1]?.focus();
-          } else O?.portalNode && (P.current = !1, Hs(ae, O.portalNode) ? Ay(w)?.focus() : (gi(p) ?? O.beforeOutsideRef.current)?.focus());
+          } else O?.portalNode && (P.current = !1, qs(ae, O.portalNode) ? Ay(w)?.focus() : (gi(p) ?? O.beforeOutsideRef.current)?.focus());
         }, "onFocus")
-      }), a, _e && /* @__PURE__ */ (0, ug.jsx)(Fs, {
+      }), a, _e && /* @__PURE__ */ (0, ug.jsx)(_s, {
         "data-type": "inside",
         ref: ee,
         onFocus: /* @__PURE__ */ n((ae) => {
-          c ? ie()[0]?.focus() : O?.portalNode && (d && (P.current = !0), Hs(ae, O.portalNode) ? Ty(w)?.focus() : (gi(m) ?? O.afterOutsideRef.current ?? My(w, 1, h))?.focus());
+          c ? ie()[0]?.focus() : O?.portalNode && (d && (P.current = !0), qs(ae, O.portalNode) ? Ty(w)?.focus() : (gi(m) ?? O.afterOutsideRef.current ?? My(w, 1, h))?.focus());
         }, "onFocus")
       })]
     });
@@ -7836,11 +7836,11 @@
     Tf();
     Ui();
     Bc();
-    gt();
+    ht();
     Ke();
     jr();
     zo();
-    Ns();
+    Ps();
     Ca();
     pa();
     Cy();
@@ -7870,7 +7870,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/interactions/useHoverShared.mjs
   function Hoe(e, t) {
-    return t != null && !Bs(t) ? 0 : typeof e == "function" ? e() : e;
+    return t != null && !Fs(t) ? 0 : typeof e == "function" ? e() : e;
   }
   function iR(e, t, a) {
     let r = Hoe(e, a);
@@ -7996,9 +7996,9 @@
         let {
           store: r
         } = this;
-        if (this.openChangeTimeout.clear(), this.blockMouseMove = !1, a.mouseOnly && !Bs(this.pointerType))
+        if (this.openChangeTimeout.clear(), this.blockMouseMove = !1, a.mouseOnly && !Fs(this.pointerType))
           return;
-        let o = sR(a.restMs.current), i = iR(a.delay.current, "open", this.pointerType), s = Ct(t), l = t.currentTarget ?? null, c = r.select("anchorElement"), d = l;
+        let o = sR(a.restMs.current), i = iR(a.delay.current, "open", this.pointerType), s = wt(t), l = t.currentTarget ?? null, c = r.select("anchorElement"), d = l;
         if (mt(s) && !r.context.triggerElements.hasElement(s)) {
           for (let S of r.context.triggerElements.elements())
             if (ye(S, s)) {
@@ -8054,7 +8054,7 @@
         } = this, {
           nativeEvent: o
         } = t, i = t.currentTarget, s = r.select("anchorElement"), l = r.select("open"), c = this.isOverInactiveTrigger(s, i, t.target);
-        if (a.mouseOnly && !Bs(this.pointerType))
+        if (a.mouseOnly && !Fs(this.pointerType))
           return;
         if (l && c && this.handleCloseOptions?.blockPointerEvents) {
           let m = r.select("positionerElement");
@@ -8117,7 +8117,7 @@
         }
       }
       onPopupPointerDown(t) {
-        let a = Ct(t), r = t.currentTarget;
+        let a = wt(t), r = t.currentTarget;
         if (!Av(a, r)) {
           this.interactedInside = !1;
           return;
@@ -8252,7 +8252,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/resolvePopupLabel.mjs
   function Nf(e, t, a) {
-    let r = Os(e.render), o = /* @__PURE__ */ cF.isValidElement(r) ? r.props : void 0, i = e["aria-label"] ?? o?.["aria-label"], s = e["aria-labelledby"] ?? o?.["aria-labelledby"];
+    let r = Ms(e.render), o = /* @__PURE__ */ cF.isValidElement(r) ? r.props : void 0, i = e["aria-label"] ?? o?.["aria-label"], s = e["aria-labelledby"] ?? o?.["aria-labelledby"];
     return s == null && !i && (s = t ? t.id || void 0 : a || void 0), s;
   }
   var cF, Xy = v(() => {
@@ -8276,7 +8276,7 @@
     Lf();
     qe();
     Be();
-    _s();
+    Ns();
     Gt();
     ot();
     sF();
@@ -8946,8 +8946,8 @@
   }
   var sne, MF, OF, DF, PF, NF, _F, FF, BF = v(() => {
     u();
-    qs();
-    qs();
+    zs();
+    zs();
     n(AF, "computeCoordsFromPlacement");
     n(TF, "detectOverflow");
     sne = 50, MF = /* @__PURE__ */ n(async (e, t, a) => {
@@ -9499,7 +9499,7 @@
       } = p;
       if (f || t(), !C || !w)
         return;
-      let h = zs(y), x = zs(i.clientWidth - (g + C)), S = zs(i.clientHeight - (y + w)), L = zs(g), k = {
+      let h = Bs(y), x = Bs(i.clientWidth - (g + C)), S = Bs(i.clientHeight - (y + w)), L = Bs(g), k = {
         rootMargin: -h + "px " + -x + "px " + -S + "px " + -L + "px",
         threshold: bi(0, Zl(1, m)) || 1
       }, A = !0;
@@ -9570,7 +9570,7 @@
   var une, mne, wne, jF, KF, XF, QF, $F, YF, SR, LR = v(() => {
     u();
     BF();
-    qs();
+    zs();
     ra();
     ra();
     n(HF, "getCssDimensions");
@@ -9898,7 +9898,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/positioning/arrow.mjs
   var cB, dB = v(() => {
     u();
-    qs();
+    zs();
     cB = /* @__PURE__ */ n((e, t) => ({
       name: "arrow",
       options: t,
@@ -10719,7 +10719,7 @@
     Kc = R(F(), 1);
     NR();
     h0();
-    gt();
+    ht();
     Ke();
     Ut();
     Vf = class extends Hf {
@@ -11003,9 +11003,9 @@
         let {
           width: Ge,
           height: Ft
-        } = B.current.getBoundingClientRect(), ka = mn(Qe.placement), wa = ka === "y" ? Ge : Ft, wt = ka === "y" ? U.left + U.right : U.top + U.bottom;
+        } = B.current.getBoundingClientRect(), ka = mn(Qe.placement), wa = ka === "y" ? Ge : Ft, yt = ka === "y" ? U.left + U.right : U.top + U.bottom;
         return {
-          offset: wa / 2 + wt / 2
+          offset: wa / 2 + yt / 2
         };
       })
     }, [ne, d, A, E, U, I]);
@@ -11023,12 +11023,12 @@
           return;
         let wa = Qe.style;
         wa.setProperty(WB, `${Ge}px`), wa.setProperty(KB, `${Ft}px`);
-        let wt = Vt(Qe).devicePixelRatio || 1, {
+        let yt = Vt(Qe).devicePixelRatio || 1, {
           x: Wt,
           y: $a,
           width: Mi,
           height: Ga
-        } = ka.reference, qr = (Math.round((Wt + Mi) * wt) - Math.round(Wt * wt)) / wt, Ya = (Math.round(($a + Ga) * wt) - Math.round($a * wt)) / wt;
+        } = ka.reference, qr = (Math.round((Wt + Mi) * yt) - Math.round(Wt * yt)) / yt, Ya = (Math.round(($a + Ga) * yt) - Math.round($a * yt)) / yt;
         wa.setProperty(mB, `${qr}px`), wa.setProperty(hB, `${Ya}px`);
       }
     }), cB(B, f), {
@@ -11041,7 +11041,7 @@
           middlewareData: Ft,
           placement: ka,
           platform: wa,
-          rects: wt,
+          rects: yt,
           y: Wt
         } = Qe, $a = go(ka), Mi = pn(ka), Ga = qc(ka), qr = Ga === "x", Ya = B.current, eo = typeof o == "function" ? o(XB(Qe, r, O)) : o, vr;
         if (!Ya && Mi && Math.abs(Ft.shift?.[Ga] || 0) <= 1)
@@ -11051,7 +11051,7 @@
           vr = `${ci + Do / 2}px`;
         }
         let rr = $a === "top" || $a === "left" ? `calc(100% + ${eo}px)` : `${-eo}px`;
-        return _e && qr && Math.abs(Ft.shift?.y || 0) > eo && (rr = `${wt.reference.y + wt.reference.height / 2 - Wt}px`), Ge.style.setProperty(gB, qr ? `${vr} ${rr}` : `${rr} ${vr}`), {};
+        return _e && qr && Math.abs(Ft.shift?.y || 0) > eo && (rr = `${yt.reference.y + yt.reference.height / 2 - Wt}px`), Ge.style.setProperty(gB, qr ? `${vr} ${rr}` : `${rr} ${vr}`), {};
       }
     }, fB, x), Q(() => {
       C || y.clearPositioning();
@@ -11111,7 +11111,7 @@
       if (g && C && fe.reference && fe.floating)
         return o0(fe.reference, fe.floating, xe, ke);
     }, [g, C, fe, xe, ke]);
-    let _t = go(W), Qt = $B(r, _t, O), Fe = pn(W) || "center", yt = !!ze.hide?.referenceHidden;
+    let _t = go(W), Qt = $B(r, _t, O), Fe = pn(W) || "center", vt = !!ze.hide?.referenceHidden;
     Q(() => {
       S && C && te && (_t !== G || K && Fe !== _) && z(W);
     }, [S, K, C, te, W, _t, Fe, G, _]);
@@ -11128,12 +11128,12 @@
       side: Qt,
       align: Fe,
       physicalSide: _t,
-      anchorHidden: yt,
+      anchorHidden: vt,
       refs: Re,
       context: Z,
       isPositioned: te,
       update: xe
-    }), [Ze, br, Ie, zr, Qt, Fe, _t, yt, Re, Z, te, xe]);
+    }), [Ze, br, Ie, zr, Qt, Fe, _t, vt, Re, Z, te, xe]);
   }
   function QB(e) {
     return e != null && "current" in e;
@@ -11142,11 +11142,11 @@
     "use client";
     u();
     hn = R(F(), 1);
-    qs();
+    zs();
     Ca();
     Ke();
     Bc();
-    gt();
+    ht();
     s0();
     uB();
     yi();
@@ -11385,7 +11385,7 @@
     Ca();
     Ke();
     jr();
-    Ns();
+    Ps();
     az = {}, rz = {}, oz = "";
     n(b0, "getViewportScroller");
     n(nz, "isPageScrollLocked");
@@ -11603,17 +11603,17 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/radio-group/MenuRadioGroup.mjs
-  var Vs, w0, HR, fz, VR = v(() => {
+  var Hs, w0, HR, fz, VR = v(() => {
     "use client";
     u();
-    Vs = R(F(), 1);
+    Hs = R(F(), 1);
     _c();
-    gt();
+    ht();
     Vo();
     qR();
     yy();
     qe();
-    w0 = R(re(), 1), HR = /* @__PURE__ */ Vs.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    w0 = R(re(), 1), HR = /* @__PURE__ */ Hs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -11624,7 +11624,7 @@
         style: d,
         "aria-labelledby": f,
         ...m
-      } = t, [p, g] = Vs.useState(void 0), [y, C] = fn({
+      } = t, [p, g] = Hs.useState(void 0), [y, C] = fn({
         controlled: i,
         default: s,
         name: "MenuRadioGroup"
@@ -11641,7 +11641,7 @@
           "aria-disabled": c || void 0,
           ...m
         }
-      }), S = Vs.useMemo(() => ({
+      }), S = Hs.useMemo(() => ({
         value: y,
         setValue: w,
         disabled: c
@@ -11653,7 +11653,7 @@
           children: x
         })
       });
-    }, "MenuRadioGroupPlain")), fz = /* @__PURE__ */ Vs.memo(/* @__PURE__ */ Vs.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    }, "MenuRadioGroupPlain")), fz = /* @__PURE__ */ Hs.memo(/* @__PURE__ */ Hs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Xi()?.RadioGroup ?? HR;
       return /* @__PURE__ */ (0, w0.jsx)(r, {
         ...t,
@@ -11797,7 +11797,7 @@
     }), Y = oe((U) => {
       if (!c || !a || U.button !== 0)
         return;
-      let ee = Ct(U.nativeEvent);
+      let ee = wt(U.nativeEvent);
       ye(e.select("positionerElement"), ee) && (h.current || (h.current = !0, x.current = !1));
     }), G = oe((U) => {
       !c || !a || (U.defaultPrevented || U.nativeEvent.defaultPrevented) && h.current && (x.current = !0);
@@ -11860,7 +11860,7 @@
         }
         if ((KR.get(Z) ?? 0) > K)
           return;
-        let te = Ct(Z), le = `[${es("inert")}]`, ge = mt(te) ? te.getRootNode() : null, Ie = Array.from((Bo(ge) ? ge : je(e.select("positionerElement"))).querySelectorAll(le));
+        let te = wt(Z), le = `[${es("inert")}]`, ge = mt(te) ? te.getRootNode() : null, Ie = Array.from((Bo(ge) ? ge : je(e.select("positionerElement"))).querySelectorAll(le));
         if (e.context.triggerElements.hasMatchingElement((Ze) => ye(Ze, te)))
           return;
         let Ee = mt(te) ? te : null;
@@ -11875,7 +11875,7 @@
         // element was injected after the floating element rendered.
         Ie.every((Ze) => !ye(Ee, Ze)))) {
           if (Xe(te) && !("touches" in Z)) {
-            let Ze = cn(te), Dt = ur(te), _t = /auto|scroll/, Qt = Ze || _t.test(Dt.overflowX), Fe = Ze || _t.test(Dt.overflowY), yt = Qt && te.clientWidth > 0 && te.scrollWidth > te.clientWidth, br = Fe && te.clientHeight > 0 && te.scrollHeight > te.clientHeight, zr = Dt.direction === "rtl", Qe = br && (zr ? Z.offsetX <= te.offsetWidth - te.clientWidth : Z.offsetX > te.clientWidth), Ge = yt && Z.offsetY > te.clientHeight;
+            let Ze = cn(te), Dt = ur(te), _t = /auto|scroll/, Qt = Ze || _t.test(Dt.overflowX), Fe = Ze || _t.test(Dt.overflowY), vt = Qt && te.clientWidth > 0 && te.scrollWidth > te.clientWidth, br = Fe && te.clientHeight > 0 && te.scrollHeight > te.clientHeight, zr = Dt.direction === "rtl", Qe = br && (zr ? Z.offsetX <= te.offsetWidth - te.clientWidth : Z.offsetX > te.clientWidth), Ge = vt && Z.offsetY > te.clientHeight;
             if (Qe || Ge)
               return;
           }
@@ -11913,7 +11913,7 @@
       }
       n(ae, "handleTouchStart");
       function $(Z, te) {
-        let le = Ct(Z);
+        let le = wt(Z);
         if (!le)
           return;
         let ge = dt(le, Z.type, (Ie) => {
@@ -12035,7 +12035,7 @@
     Fc();
     Tf();
     Ca();
-    gt();
+    ht();
     jr();
     ra();
     zo();
@@ -12061,16 +12061,16 @@
     }
   }
   function gn(e, t) {
-    return L0(t, e === Ih || e === cf, e === As || e === Ts);
+    return L0(t, e === Ih || e === cf, e === Es || e === As);
   }
   function hg(e, t, a) {
-    return L0(t, e === cf, a ? e === As : e === Ts) || e === "Enter" || e === " " || e === "";
+    return L0(t, e === cf, a ? e === Es : e === As) || e === "Enter" || e === " " || e === "";
   }
   function gg(e, t, a) {
-    return L0(t, a ? e === As : e === Ts, e === cf);
+    return L0(t, a ? e === Es : e === As, e === cf);
   }
   function Gf(e, t, a, r) {
-    let o = a ? e === Ts : e === As, i = e === Ih;
+    let o = a ? e === As : e === Es, i = e === Ih;
     return t === "both" || t === "horizontal" && r ? e === "Escape" : L0(t, o, i);
   }
   function I0(e, t) {
@@ -12165,20 +12165,20 @@
       if (X.current = !1, ne.current = !0, le.which === 229 || !ce.current && le.currentTarget === K.current)
         return;
       if (d && Gf(le.key, w, f, E)) {
-        gn(le.key, fe()) || St(le), e.setOpen(!1, ve(j.listNavigation, le.nativeEvent));
+        gn(le.key, fe()) || Ct(le), e.setOpen(!1, ve(j.listNavigation, le.nativeEvent));
         let Ee = I?.current ?? N;
         Xe(Ee) && Ee.focus();
         return;
       }
       r != null && r !== G.current && !eu(a.current, r) && (G.current = r);
       let ge = G.current, Ie = tu(a, C), pe = Vc(a, C);
-      if (z || (le.key === "Home" && (St(le), G.current = Ie, U(le)), le.key === "End" && (St(le), G.current = pe, U(le))), k != null) {
+      if (z || (le.key === "Home" && (Ct(le), G.current = Ie, U(le)), le.key === "End" && (Ct(le), G.current = pe, U(le))), k != null) {
         let Ee = k(le, G.current, a, w, c, f, C, Ie, pe);
         if (Ee != null && Ee !== G.current && (G.current = Ee, U(le)), w === "both")
           return;
       }
       if (gn(le.key, w)) {
-        St(le);
+        Ct(le);
         let Ee = jt(le.currentTarget.ownerDocument);
         if (M && !m && ye(le.currentTarget, Ee) && !a.current.some((_t) => _t != null && ye(_t, Ee))) {
           G.current = hg(le.key, w, f) ? Ie : pe, U(le), r === G.current && me();
@@ -12221,10 +12221,10 @@
       ...z ? {} : xe,
       onKeyDown(le) {
         if (le.key === "Tab" && (le.shiftKey || A) && M && !m) {
-          let ge = Ct(le.nativeEvent);
+          let ge = wt(le.nativeEvent);
           if (ge && !ye(K.current, ge))
             return;
-          St(le);
+          Ct(le);
           let Ie = ve(j.focusOut, le.nativeEvent);
           e.setOpen(!1, Ie);
           let pe = I?.current ?? N;
@@ -12253,7 +12253,7 @@
           let Ee = e.select("open");
           X.current = !1;
           let Ze = pe.key.startsWith("Arrow"), Dt = gg(pe.key, fe(), f), _t = gn(pe.key, Ee ? w : h), Qt = (d ? Dt : _t) || pe.key === "Enter" || pe.key.trim() === "";
-          if (m && Ee && (!d || Ms(pe.currentTarget)))
+          if (m && Ee && (!d || Ts(pe.currentTarget)))
             return Te(pe);
           if (!(!Ee && !y && Ze)) {
             if (Qt) {
@@ -12261,10 +12261,10 @@
               _.current = d && Fe ? null : pe.key;
             }
             if (d) {
-              Dt && (St(pe), Ee ? (G.current = Le(), U(pe), m && K.current?.focus()) : le(pe));
+              Dt && (Ct(pe), Ee ? (G.current = Le(), U(pe), m && K.current?.focus()) : le(pe));
               return;
             }
-            _t && (be.current != null && (G.current = be.current), St(pe), !Ee && y ? le(pe) : Te(pe), Ee && U(pe));
+            _t && (be.current != null && (G.current = be.current), Ct(pe), !Ee && y ? le(pe) : Te(pe), Ee && U(pe));
           }
         },
         onFocus(pe) {
@@ -12286,14 +12286,14 @@
       trigger: Z
     } : {}, [i, te, W, Z, ze]);
   }
-  var io, Us = v(() => {
+  var io, Vs = v(() => {
     "use client";
     u();
     io = R(F(), 1);
-    Ns();
+    Ps();
     Ke();
     Ca();
-    gt();
+    ht();
     Bc();
     pa();
     ra();
@@ -12347,11 +12347,11 @@
         }
         return -1;
       }
-      if (n(A, "getMatchingIndex"), g.current.length > 0 && L.key === " " && (St(L), m?.(!0)), g.current.length > 0 && g.current[0] !== " " && A(g.current) === -1 && L.key !== " " && m?.(!1), // Character key.
+      if (n(A, "getMatchingIndex"), g.current.length > 0 && L.key === " " && (Ct(L), m?.(!0)), g.current.length > 0 && g.current[0] !== " " && A(g.current) === -1 && L.key !== " " && m?.(!1), // Character key.
       L.key.length !== 1 || // Modifier key.
       L.ctrlKey || L.metaKey || L.altKey)
         return;
-      f && L.key !== " " && (St(L), m?.(!0));
+      f && L.key !== " " && (Ct(L), m?.(!0));
       let E = g.current === "";
       E && (y.current = d ?? o() ?? -1), g.current === L.key && A(L.key + L.key) === -1 && (g.current = "", y.current = C.current), g.current += L.key, p.start(c, () => {
         g.current = "", y.current = C.current, m?.(!1);
@@ -12374,7 +12374,7 @@
     "use client";
     u();
     k0 = R(F(), 1);
-    gt();
+    ht();
     jr();
     Ut();
     au();
@@ -12422,7 +12422,7 @@
     u();
     QR = R(F(), 1);
     Ke();
-    gt();
+    ht();
     pa();
     wz();
     n(R0, "usePopupTypeahead");
@@ -12487,7 +12487,7 @@
     "use client";
     u();
     bg = R(F(), 1);
-    gt();
+    ht();
     YR();
     zo();
     Sf();
@@ -13050,7 +13050,7 @@
     Q(() => {
       t && c(!1);
     }, [t, c]);
-    let g = Gs.useRef(d), [y, C] = Gs.useState(0), w = Gs.useRef(0), h = Gs.useRef(null), x = !1, S = /* @__PURE__ */ n(() => {
+    let g = Us.useRef(d), [y, C] = Us.useState(0), w = Us.useRef(0), h = Us.useRef(null), x = !1, S = /* @__PURE__ */ n(() => {
       x = !0, g.current = !1, f(!1), i();
     }, "unmount");
     Q(() => {
@@ -13064,8 +13064,8 @@
         }
         S();
       }
-    }), I = d && !t && !p, [k, A] = Gs.useState(0);
-    return Gs.useEffect(() => {
+    }), I = d && !t && !p, [k, A] = Us.useState(0);
+    return Us.useEffect(() => {
       if (!I || a.current != null || !l)
         return;
       let E = l(() => {
@@ -13087,14 +13087,14 @@
       forceUnmount: L
     };
   }
-  var Gs, Dz = v(() => {
+  var Us, Dz = v(() => {
     "use client";
     u();
-    Gs = R(F(), 1);
-    gt();
+    Us = R(F(), 1);
+    ht();
     Ke();
     jl();
-    _s();
+    Ns();
     n(Oz, "useUnmountAfterClose");
   });
 
@@ -13370,7 +13370,7 @@
     u();
     Hz = R(F(), 1);
     Ut();
-    gt();
+    ht();
     Ke();
     kh();
     B0 = {
@@ -13414,14 +13414,14 @@
     u();
     za = R(F(), 1);
     jr();
-    gt();
+    ht();
     Ke();
     cr();
     Ut();
     m0();
     dg();
     XR();
-    Us();
+    Vs();
     $R();
     Ba();
     E0();
@@ -13469,7 +13469,7 @@
         open: Y,
         payload: G,
         transitionStatus: _
-      } = Pz(t, (Fe, yt) => {
+      } = Pz(t, (Fe, vt) => {
         let br = new _0({
           ...Fe,
           parent: A,
@@ -13478,7 +13478,7 @@
           modal: A.type === void 0 ? l : void 0,
           rootId: E,
           instantType: K
-        }, yt);
+        }, vt);
         return br.context.virtualFocusRef = C, br;
       }, O, {
         animateInitialOpen: z,
@@ -13516,9 +13516,9 @@
           Fe();
           return;
         }
-        let yt = new AbortController();
-        return me(Fe, yt.signal), () => {
-          yt.abort();
+        let vt = new AbortController();
+        return me(Fe, vt.signal), () => {
+          vt.abort();
         };
       }, [K, Y, _, me, q]), Q(() => {
         x && !S && q.set("parent", {
@@ -13577,8 +13577,8 @@
         triggerOrientation: y ? "vertical" : d,
         rtl: Te === "rtl",
         disabledIndices: xa,
-        onNavigate(Fe, yt) {
-          q.setActiveIndex(Fe, rs(yt), yt?.nativeEvent);
+        onNavigate(Fe, vt) {
+          q.setActiveIndex(Fe, rs(vt), vt?.nativeEvent);
         },
         // A virtual-focus submenu's keyboard opening is orchestrated by its navigation wrapper based
         // on both menus' orientations; the generic arrow-key opening would also react to the parent's
@@ -13599,24 +13599,24 @@
         elementsRef: q.context.itemDomElements,
         activeIndex: D,
         resetMs: 500,
-        onMatch: /* @__PURE__ */ n((Fe, yt) => {
-          Y && Fe !== D && q.setActiveIndex(Fe, j.keyboard, yt.nativeEvent);
+        onMatch: /* @__PURE__ */ n((Fe, vt) => {
+          Y && Fe !== D && q.setActiveIndex(Fe, j.keyboard, vt.nativeEvent);
         }, "onMatch"),
         onTyping: W
       }), te = oe(o), le = za.useRef(-1), ge = oe(() => {
-        let Fe = q.state.activeIndex, yt = Fe === null ? void 0 : q.context.itemDomElements.current[Fe] ?? void 0;
-        if (yt?.isConnected === !1)
+        let Fe = q.state.activeIndex, vt = Fe === null ? void 0 : q.context.itemDomElements.current[Fe] ?? void 0;
+        if (vt?.isConnected === !1)
           return;
-        let br = yt === void 0 ? -1 : Fe;
-        if (le.current === br && q.context.reportedItem === yt)
+        let br = vt === void 0 ? -1 : Fe;
+        if (le.current === br && q.context.reportedItem === vt)
           return;
-        le.current = br, q.context.reportedItem = yt, y && q.set("highlightedItem", yt);
+        le.current = br, q.context.reportedItem = vt, y && q.set("highlightedItem", vt);
         let {
           highlightReason: zr,
           highlightEvent: Qe
         } = q.context;
-        q.context.highlightReason = j.none, q.context.highlightEvent = void 0, o && te(yt, ey(zr, Qe, {
-          label: yt === void 0 ? void 0 : q.context.itemLabels.current[br] ?? void 0
+        q.context.highlightReason = j.none, q.context.highlightEvent = void 0, o && te(vt, ey(zr, Qe, {
+          label: vt === void 0 ? void 0 : q.context.itemLabels.current[br] ?? void 0
         }));
       });
       Q(() => {
@@ -13629,9 +13629,9 @@
           return ut;
         let {
           onFocus: Fe,
-          ...yt
+          ...vt
         } = xe.trigger;
-        return yt;
+        return vt;
       }, [y, xe.reference, xe.trigger]);
       q.useSyncedValue("inputProps", y ? xe.reference ?? ut : ut);
       let pe = za.useMemo(() => {
@@ -13656,8 +13656,8 @@
           q.select("hoverEnabled") && q.set("hoverEnabled", !1);
         },
         onKeyDown(Fe) {
-          let yt = q.select("keyboardEventRelay");
-          yt && !Fe.isPropagationStopped() && yt(Fe);
+          let vt = q.select("keyboardEventRelay");
+          vt && !Fe.isPropagationStopped() && vt(Fe);
         }
       }, Z.floating, xe.floating, Le.floating), [B.type, q, Z.floating, xe.floating, Le.floating]), Dt = xe.item ?? ut;
       Uz(q, {
@@ -13773,7 +13773,7 @@
         let {
           clientX: I,
           clientY: k
-        } = x, A = Ct(x), E = x.type === "mouseleave", M = ye(L, A), T = ye(S, A);
+        } = x, A = wt(x), E = x.type === "mouseleave", M = ye(L, A), T = ye(S, A);
         if (M && (p = !0, !E))
           return;
         if (T && (p = !1, !E)) {
@@ -13868,13 +13868,13 @@
       }
       return n(C, "getNextOpen"), {
         onPointerDown(w) {
-          f.current = Bs(w.pointerType, !0) && Zi(w.nativeEvent) ? "virtual" : w.pointerType;
+          f.current = Fs(w.pointerType, !0) && Zi(w.nativeEvent) ? "virtual" : w.pointerType;
         },
         onMouseDown(w) {
           let h = f.current, x = w.nativeEvent, S = e.select("open");
-          if (w.button !== 0 || r === "click" || Bs(h, !0) && i)
+          if (w.button !== 0 || r === "click" || Fs(h, !0) && i)
             return;
-          let L = C(S, w.currentTarget, (E) => E === "click" || E === "mousedown"), I = Ct(x), k = Ms(I);
+          let L = C(S, w.currentTarget, (E) => E === "click" || E === "mousedown"), I = wt(x), k = Ts(I);
           if (k || h === "virtual") {
             let E = k ? I : w.currentTarget;
             !S && !k && !w.defaultPrevented && E.focus({
@@ -13895,7 +13895,7 @@
             f.current = void 0;
             return;
           }
-          if (Bs(h, !0) && i)
+          if (Fs(h, !0) && i)
             return;
           let x = e.select("open"), S = C(x, w.currentTarget, (L) => L === "click" || L === "mousedown" || L === "keydown" || L === "keyup");
           y(S, w.nativeEvent, w.currentTarget, h);
@@ -13913,7 +13913,7 @@
     "use client";
     u();
     Lg = R(F(), 1);
-    Ns();
+    Ps();
     jr();
     Ut();
     pa();
@@ -14008,7 +14008,7 @@
     lu = R(F(), 1);
     Fc();
     Tf();
-    gt();
+    ht();
     Bc();
     pa();
     ra();
@@ -14090,7 +14090,7 @@
     n(r, "handlePreFocusGuardFocus");
     function o(i) {
       let s = e.select("positionerElement");
-      s && Hs(i, s) ? e.context.beforeContentFocusGuardRef.current?.focus() : a(i, 1, s);
+      s && qs(i, s) ? e.context.beforeContentFocusGuardRef.current?.focus() : a(i, 1, s);
     }
     return n(o, "handleFocusTargetFocus"), {
       handlePreFocusGuardFocus: r,
@@ -14124,7 +14124,7 @@
     jr();
     Ca();
     m0();
-    gt();
+    ht();
     Ke();
     Ut();
     pa();
@@ -14191,7 +14191,7 @@
         if (!k.current)
           return;
         U.clear(), h.context.allowMouseUpTriggerRef.current = !1;
-        let Le = Ct(fe);
+        let Le = wt(fe);
         ye(k.current, Le) || ye(h.select("positionerElement"), Le) || Le === k.current || Le != null && s1(Le) === h.select("rootId") || j0(fe, k.current) || Ql(h.select("popupTree")).emit("treeClose", {
           domEvent: fe,
           reason: j.cancelOpen
@@ -14261,10 +14261,10 @@
         refs: me,
         getProps: ke
       }) : /* @__PURE__ */ (0, Yf.jsxs)(Hn.Fragment, {
-        children: [L && /* @__PURE__ */ (0, Yf.jsx)(Fs, {
+        children: [L && /* @__PURE__ */ (0, Yf.jsx)(_s, {
           ref: h.context.beforeTriggerFocusGuardRef,
           onFocus: _e
-        }), Re, L && /* @__PURE__ */ (0, Yf.jsx)(Fs, {
+        }), Re, L && /* @__PURE__ */ (0, Yf.jsx)(_s, {
           ref: h.context.triggerFocusTargetRef,
           onFocus: ae
         })]
@@ -14301,7 +14301,7 @@
   }
   var uq = v(() => {
     u();
-    qs();
+    zs();
     ra();
     n(u1, "getCssDimensions");
   });
@@ -14392,9 +14392,9 @@
     "use client";
     u();
     Y0 = R(F(), 1);
-    Ns();
+    Ps();
     Ke();
-    gt();
+    ht();
     Ut();
     yf();
     uq();
@@ -14425,7 +14425,7 @@
   var gq, xq = v(() => {
     u();
     Ca();
-    qs();
+    zs();
     gq = {
       name: "adaptiveOrigin",
       fn({
@@ -14578,10 +14578,10 @@
     u();
     so = R(F(), 1), wq = R(ro(), 1);
     $y();
-    Ns();
+    Ps();
     lq();
     Ke();
-    gt();
+    ht();
     Ca();
     yf();
     mq();
@@ -14671,14 +14671,14 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/submenu-trigger/MenuSubmenuTrigger.mjs
-  var js, Mq, qie, Hie, Oq, Dq = v(() => {
+  var Gs, Mq, qie, Hie, Oq, Dq = v(() => {
     "use client";
     u();
     sa();
-    js = R(F(), 1);
+    Gs = R(F(), 1);
     Ut();
     zo();
-    gt();
+    ht();
     Ke();
     pa();
     Vo();
@@ -14699,7 +14699,7 @@
     Gt();
     Mq = R(re(), 1), qie = {
       "aria-expanded": void 0
-    }, Hie = /* @__PURE__ */ js.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    }, Hie = /* @__PURE__ */ Gs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -14722,7 +14722,7 @@
       } = y, x = y.parent.store, S = Yi({
         guess: !0,
         label: s
-      }), L = zt(l), I = w.useState("open"), k = js.useRef(!1), A = w.useState("positionerElement"), E = w.useState("triggerPopupId", L), M = r1(L, w), T = oe((ae) => {
+      }), L = zt(l), I = w.useState("open"), k = Gs.useRef(!1), A = w.useState("positionerElement"), E = w.useState("triggerPopupId", L), M = r1(L, w), T = oe((ae) => {
         M(ae);
         let $ = w.select("activeTriggerElement");
         ae !== null && w.select("open") && ($ === ae || w.select("activeTriggerId") == null) && w.update({
@@ -14730,14 +14730,14 @@
           activeTriggerElement: ae,
           closeDelay: m
         });
-      }), N = js.useRef(null), O = js.useCallback((ae) => {
+      }), N = Gs.useRef(null), O = Gs.useCallback((ae) => {
         N.current = ae, w.set("activeTriggerElement", ae);
       }, [w]);
       Q(() => (T(N.current), () => T(null)), [T, L, w]), Q(() => {
         if (!I || !A)
           return;
         function ae($) {
-          Ct($) === w.context.beforeContentFocusGuardRef.current && (k.current = $.relatedTarget === N.current);
+          wt($) === w.context.beforeContentFocusGuardRef.current && (k.current = $.relatedTarget === N.current);
         }
         return n(ae, "handleGuardFocusOut"), A.addEventListener("focusout", ae, !0), () => {
           k.current = !1, A.removeEventListener("focusout", ae, !0);
@@ -14830,7 +14830,7 @@
         ],
         ref: [a, S.ref, _, T, O]
       });
-    }, "MenuSubmenuTriggerPlain")), Oq = /* @__PURE__ */ js.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    }, "MenuSubmenuTriggerPlain")), Oq = /* @__PURE__ */ Gs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Qi(t, a, "submenu-trigger");
       if (!r.visible)
         return null;
@@ -15182,7 +15182,7 @@
     tp = R(F(), 1);
     Ke();
     cr();
-    gt();
+    ht();
     n(aw, "useItemRegistry");
   });
 
@@ -15191,34 +15191,34 @@
     throw new Error(Ue(103));
   }
   function os(e = !1) {
-    let t = Ws.useContext(Eg);
+    let t = js.useContext(Eg);
     return t === null && !e && Gq(), t;
   }
   function ns(e = !1) {
-    let t = Ws.useContext(h1);
+    let t = js.useContext(h1);
     return t === null && !e && Gq(), t;
   }
   function jq(e) {
-    let t = Ws.useContext(Eg);
+    let t = js.useContext(Eg);
     for (; t !== null && t.listRef !== e; )
       t = t.parent;
     return t;
   }
   function uu() {
-    return Ws.useContext(g1);
+    return js.useContext(g1);
   }
-  var Ws, Eg, h1, g1, Vn = v(() => {
+  var js, Eg, h1, g1, Vn = v(() => {
     "use client";
     u();
     sa();
-    Ws = R(F(), 1);
+    js = R(F(), 1);
     n(Gq, "throwMissingFilterRoot");
-    Eg = /* @__PURE__ */ Ws.createContext(null);
+    Eg = /* @__PURE__ */ js.createContext(null);
     n(os, "useFilterDropdownItemContext");
-    h1 = /* @__PURE__ */ Ws.createContext(null);
+    h1 = /* @__PURE__ */ js.createContext(null);
     n(ns, "useFilterDropdownRootContext");
     n(jq, "useFilterContextForList");
-    g1 = /* @__PURE__ */ Ws.createContext("");
+    g1 = /* @__PURE__ */ js.createContext("");
     n(uu, "useFilterDropdownValueContext");
   });
 
@@ -15339,7 +15339,7 @@
     u();
     Eo = R(F(), 1);
     cr();
-    gt();
+    ht();
     Ke();
     tw();
     Gr();
@@ -15391,14 +15391,14 @@
     u();
     Ag = R(F(), 1);
     Ke();
-    gt();
+    ht();
     Gt();
     ot();
     n(Yq, "useFilterDropdownCloseQuery");
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/filter-dropdown/utils/refocusOwner.mjs
-  function Ks(e) {
+  function Ws(e) {
     b1 = !0;
     try {
       e.focus({
@@ -15414,7 +15414,7 @@
   var b1, Tg = v(() => {
     u();
     b1 = !1;
-    n(Ks, "refocusOwner");
+    n(Ws, "refocusOwner");
     n(iw, "isRefocusingOwner");
   });
 
@@ -15435,7 +15435,7 @@
       if (p === m || ye(d.currentTarget, p))
         return;
       let g = null;
-      d.nativeEvent.composedPath().find((C) => Xe(C) ? C.getAttribute("role") === "dialog" || C.hasAttribute("data-rootownerid") ? !0 : (C.hasAttribute("aria-haspopup") && (g = C), !1) : !1) === d.currentTarget && (i.current && !(f && g) || f && g && mt(d.relatedTarget) && ye(g, d.relatedTarget) || Ks(m));
+      d.nativeEvent.composedPath().find((C) => Xe(C) ? C.getAttribute("role") === "dialog" || C.hasAttribute("data-rootownerid") ? !0 : (C.hasAttribute("aria-haspopup") && (g = C), !1) : !1) === d.currentTarget && (i.current && !(f && g) || f && g && mt(d.relatedTarget) && ye(g, d.relatedTarget) || Ws(m));
     }
     return n(c, "restoreInputFocus"), {
       // The input owns virtual focus.
@@ -15443,7 +15443,7 @@
       // Not valid on a dialog; the list's implicit orientation is already vertical.
       "aria-orientation": void 0,
       onMouseDown(d) {
-        Ct(d.nativeEvent) === d.currentTarget && d.preventDefault();
+        wt(d.nativeEvent) === d.currentTarget && d.preventDefault();
       },
       onPointerDown: l,
       // `pointerover` precedes the compatibility `mouseover`, so a mouse entering right after a tap
@@ -15457,14 +15457,14 @@
         s.current === "mouse" && i.current && c(d, !0);
       },
       onFocus(d) {
-        let f = Ct(d.nativeEvent);
+        let f = wt(d.nativeEvent);
         f === o.current ? i.current = null : Xe(f) && !ye(d.currentTarget, f) && !iw() && (i.current = f), a.open && f === d.currentTarget && o.current?.focus({
           preventScroll: !0
         });
       },
       onKeyDown(d) {
-        let f = Ct(d.nativeEvent);
-        f === o.current || Ms(f) || Gf(d.key, e, r === "rtl", !1) && (o.current?.focus({
+        let f = wt(d.nativeEvent);
+        f === o.current || Ts(f) || Gf(d.key, e, r === "rtl", !1) && (o.current?.focus({
           preventScroll: !0
         }), d.stopPropagation());
       }
@@ -15480,7 +15480,7 @@
     Vi();
     Vn();
     Tg();
-    Us();
+    Vs();
     yi();
     n(Jq, "useFilterDropdownPopup");
   });
@@ -15553,7 +15553,7 @@
           id: m,
           onFocus(y) {
             let C = d.focusOwnerRef.current, w = f.current;
-            f.current = !1, w && C && y.relatedTarget === C && Ct(y.nativeEvent) === y.currentTarget && Ks(C);
+            f.current = !1, w && C && y.relatedTarget === C && wt(y.nativeEvent) === y.currentTarget && Ws(C);
           },
           onPointerMove() {
             d.setKeyboardModality(!1);
@@ -15617,7 +15617,7 @@
   }
   var u5 = v(() => {
     u();
-    Us();
+    Vs();
     n(l5, "getFilterKeyAction");
   });
 
@@ -15654,7 +15654,7 @@
           break;
         }
         case "submenu": {
-          St(i);
+          Ct(i);
           let f = Vt(s).KeyboardEvent;
           s.dispatchEvent(new f(i.type, i.nativeEvent));
           break;
@@ -15663,10 +15663,10 @@
           i.preventDefault(), _n(s, i);
           break;
         case "block":
-          St(i);
+          Ct(i);
           break;
         case "close": {
-          St(i);
+          Ct(i);
           let f = a.state.parent.type === "menu" && r?.getReturnElement?.() || a.state.activeTriggerElement, m = ve(j.focusOut, i.nativeEvent);
           a.setOpen(!1, m), !m.isCanceled && Xe(f) && f.focus();
           break;
@@ -15680,7 +15680,7 @@
     "use client";
     u();
     Ca();
-    gt();
+    ht();
     Ut();
     ra();
     Ba();
@@ -15691,7 +15691,7 @@
     Dr();
     au();
     ff();
-    Us();
+    Vs();
     u5();
     n(rp, "useMenuFilterKeyDown");
   });
@@ -15723,7 +15723,7 @@
     u();
     Ut();
     au();
-    Us();
+    Vs();
     ot();
     n(fw, "moveHighlightFrom");
   });
@@ -15735,13 +15735,13 @@
     pw = R(F(), 1);
     Ca();
     pa();
-    gt();
+    ht();
     ra();
     Ke();
     s5();
     So();
     dw();
-    Us();
+    Vs();
     Ba();
     my();
     Vn();
@@ -15764,7 +15764,7 @@
       } = os(), {
         subscribeMapChange: p
       } = py(), g = uu(), y = rp(g !== ""), C = oe((I) => {
-        let k = d.current, A = Ct(I.nativeEvent), E = k != null && jt(je(k)) === k, M = !ye(I.currentTarget, A);
+        let k = d.current, A = wt(I.nativeEvent), E = k != null && jt(je(k)) === k, M = !ye(I.currentTarget, A);
         if (k == null || E || M) {
           if (I.which !== 229 && !I.shiftKey && !I.ctrlKey && !I.metaKey && !I.altKey && gn(I.key, o)) {
             I.stopPropagation();
@@ -15778,7 +15778,7 @@
           }
           return;
         }
-        I.defaultPrevented || (Ks(k), y(I));
+        I.defaultPrevented || (Ws(k), y(I));
       });
       function w(I) {
         let k = I.getRootNode();
@@ -15900,7 +15900,7 @@
     } = c ?? Wq, m = l?.registerItem, p = lt(() => Symbol("filter-dropdown-item")).current, g = wi.useRef(null), y = wi.useRef(void 0), C = as(f, rw.isItemVisible, p), [w, h] = wi.useState(C), x = Ma(r), S = Ma(o), L = wi.useRef(void 0), I = wi.useCallback(() => {
       if (t != null)
         return t;
-      let A = C1(x.current ?? Os(S.current)), E = L.current;
+      let A = C1(x.current ?? Ms(S.current)), E = L.current;
       return L.current = A, g.current !== null ? g.current.textContent ?? "" : y.current !== void 0 && A === E ? y.current : A;
     }, [t, x, S]), k = wi.useCallback(() => d(p, {
       getText() {
@@ -16025,7 +16025,7 @@
     Ca();
     pa();
     Ke();
-    gt();
+    ht();
     ot();
     n(y5, "useVirtualFocusParentHandoff");
   });
@@ -16127,7 +16127,7 @@
     u();
     hw = R(F(), 1);
     _c();
-    gt();
+    ht();
     cr();
     E0();
     Dr();
@@ -16311,7 +16311,7 @@
     function h(I) {
       if (!f.select("open"))
         return;
-      St(I);
+      Ct(I);
       let k = f.select("activeTriggerElement"), A = ve(j.listNavigation, I.nativeEvent);
       f.setOpen(!1, A), A.isCanceled || c(I.nativeEvent);
       let E = d() ?? f.select("activeTriggerElement");
@@ -16320,7 +16320,7 @@
     n(h, "close");
     let x = oe((I) => {
       if (gn(I.key, i)) {
-        w(I.currentTarget, I), I.preventBaseUIHandler(), St(I);
+        w(I.currentTarget, I), I.preventBaseUIHandler(), Ct(I);
         return;
       }
       let k = f.select("open"), A = p === "rtl", E = Gf(I.key, m, A, !1);
@@ -16329,7 +16329,7 @@
         return;
       }
       if (gg(I.key, i, A)) {
-        if (St(I), k) {
+        if (Ct(I), k) {
           l(I.currentTarget, I.nativeEvent), f.context.virtualFocusRef?.current?.focus({
             preventScroll: !0
           });
@@ -16356,7 +16356,7 @@
     u();
     Pg = R(F(), 1);
     Ca();
-    gt();
+    ht();
     Ke();
     pa();
     ra();
@@ -16366,7 +16366,7 @@
     e1();
     k1();
     yi();
-    Us();
+    Vs();
     Dr();
     Gt();
     ot();
@@ -16451,7 +16451,7 @@
         let E = p.focusOwnerRef.current;
         !At.engine.webkit || !A || k == null || c != null || E == null || jt(je(E)) !== E || (Cr(E.parentNode, '[role="dialog"]')?.focus({
           preventScroll: !0
-        }), Ks(E));
+        }), Ws(E));
       }, [c, p.focusOwnerRef]);
       function L(k) {
         if (!p.open)
@@ -16503,7 +16503,7 @@
             p.setKeyboardModality(!1);
           },
           onMouseEnter(k) {
-            p.setKeyboardModality(!1), p.open && Ks(k.currentTarget);
+            p.setKeyboardModality(!1), p.open && Ws(k.currentTarget);
           },
           onFocus(k) {
             if (p.setInputFocusVisible(!0), p.autoHighlight === "always" || iw())
@@ -16902,7 +16902,7 @@
   var PGe, NGe, mH = v(() => {
     u();
     Be();
-    PGe = xt.popupOpen, NGe = xt.pressed;
+    PGe = gt.popupOpen, NGe = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/viewport/MenuViewportCssVars.mjs
@@ -16924,7 +16924,7 @@
   var HGe, z1 = v(() => {
     u();
     Be();
-    HGe = xt.popupOpen;
+    HGe = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/input/MenuInputDataAttributes.mjs
@@ -16992,7 +16992,7 @@
           {
             "data-slot": "dropdown-menu-content",
             className: Pt(
-              "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+              "z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto x3-surface bg-popover p-1 text-popover-foreground duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
               o
             ),
             ...l
@@ -17060,7 +17060,7 @@
       {
         "data-slot": "dropdown-menu-sub-content",
         className: Pt(
-          "w-auto min-w-[96px] rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "w-auto min-w-[96px] x3-surface bg-popover p-1 text-popover-foreground duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           o
         ),
         align: e,
@@ -17162,7 +17162,7 @@
       not: !1
     };
   }
-  function Xs(e = "OR", t = []) {
+  function Ks(e = "OR", t = []) {
     return {
       id: U1(),
       kind: "group",
@@ -17171,7 +17171,7 @@
     };
   }
   function ip() {
-    return Xs("AND");
+    return Ks("AND");
   }
   function EH(e) {
     let t = String(e.value || "").trim();
@@ -17239,7 +17239,7 @@
     Cw();
     G1();
     n(np, "newBlock");
-    n(Xs, "newBlockGroup");
+    n(Ks, "newBlockGroup");
     n(ip, "emptyBlockTree");
     n(EH, "compileBlockTerm");
     n(j1, "compileBlockTree");
@@ -17253,7 +17253,7 @@
       return ip();
     if (t.length > 8e3)
       throw new Error("Busca maior que 8.000 caracteres.");
-    let a = ad(t), r = 0, o = /* @__PURE__ */ n(() => a[r]?.value, "at"), i = /* @__PURE__ */ n((y, C) => C.length === 1 ? C[0] : Xs(y, C), "join");
+    let a = ad(t), r = 0, o = /* @__PURE__ */ n(() => a[r]?.value, "at"), i = /* @__PURE__ */ n((y, C) => C.length === 1 ? C[0] : Ks(y, C), "join");
     function s(y, C = !1) {
       if (!y)
         throw new Error("Termo vazio.");
@@ -17302,7 +17302,7 @@
     let f = d(0);
     if (r !== a.length)
       throw new Error("Par\xEAnteses ou operadores n\xE3o reconhecidos.");
-    let m = f.kind === "group" && !f.not ? f : Xs("AND", [f]);
+    let m = f.kind === "group" && !f.not ? f : Ks("AND", [f]);
     if (AH(m) > _g)
       throw new Error("Limite de blocos atingido.");
     let g = /* @__PURE__ */ n((y, C = 0) => {
@@ -17450,7 +17450,7 @@
         if (h === "add" && E && !M || h === "exclude" && M && !E)
           return l(L);
         let T = c(k, S) || ip();
-        (T.kind !== "group" || T.op !== "AND" || T.not) && (T = Xs("AND", [T]));
+        (T.kind !== "group" || T.op !== "AND" || T.not) && (T = Ks("AND", [T]));
         let N = np("hashtag", x);
         if (h === "exclude")
           N.not = !0, T.children.push(N);
@@ -17460,7 +17460,7 @@
             P.children.push(N);
           else {
             let z = f(T);
-            z ? z.parent.children[z.index] = Xs("OR", [
+            z ? z.parent.children[z.index] = Ks("OR", [
               z.node,
               N
             ]) : T.children.push(N);
@@ -17509,7 +17509,7 @@
         if (M(I.tree, h === "exclude") && !M(I.tree, h === "add"))
           return l(L);
         let T = E(I.tree) || ip();
-        if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = Xs("AND", [T])), h === "exclude")
+        if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = Ks("AND", [T])), h === "exclude")
           S.not = !0, T.children.push(S);
         else {
           let O = T.children.at(-1);
@@ -17517,7 +17517,7 @@
             O.children.push(S);
           else {
             let P = f(T);
-            P ? P.parent.children[P.index] = Xs("OR", [
+            P ? P.parent.children[P.index] = Ks("OR", [
               P.node,
               S
             ]) : T.children.push(S);
@@ -17894,38 +17894,44 @@
                   setDraft: I,
                   append: _
                 }),
-                /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground", children: [
-                  /* @__PURE__ */ (0, Oa.jsxs)("span", { children: [
-                    G.length,
-                    " ",
-                    G.length === 1 ? "termo" : "termos"
-                  ] }),
-                  /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-2", children: [
-                    /* @__PURE__ */ (0, Oa.jsx)(
-                      "button",
-                      {
-                        type: "button",
-                        disabled: !e,
-                        className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-                        onClick: () => void navigator.clipboard.writeText(e).catch(() => {
-                        }),
-                        children: "Copiar"
-                      }
-                    ),
-                    /* @__PURE__ */ (0, Oa.jsx)(
-                      "button",
-                      {
-                        type: "button",
-                        disabled: !e && !y,
-                        className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-                        onClick: () => {
-                          O(""), K();
-                        },
-                        children: "Limpar"
-                      }
-                    )
-                  ] })
-                ] })
+                /* @__PURE__ */ (0, Oa.jsxs)(
+                  "div",
+                  {
+                    className: g ? "flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground" : "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground",
+                    children: [
+                      /* @__PURE__ */ (0, Oa.jsxs)("span", { children: [
+                        G.length,
+                        " ",
+                        G.length === 1 ? "termo" : "termos"
+                      ] }),
+                      /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-2", children: [
+                        /* @__PURE__ */ (0, Oa.jsx)(
+                          "button",
+                          {
+                            type: "button",
+                            disabled: !e,
+                            className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
+                            onClick: () => void navigator.clipboard.writeText(e).catch(() => {
+                            }),
+                            children: "Copiar"
+                          }
+                        ),
+                        /* @__PURE__ */ (0, Oa.jsx)(
+                          "button",
+                          {
+                            type: "button",
+                            disabled: !e && !y,
+                            className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
+                            onClick: () => {
+                              O(""), K();
+                            },
+                            children: "Limpar"
+                          }
+                        )
+                      ] })
+                    ]
+                  }
+                )
               ]
             }
           )
@@ -18418,7 +18424,7 @@
       UserRound: Nl,
       Reply: dh,
       Check: ln,
-      Filter: Pl,
+      Filter: Dl,
       ListAvatar: Q1
     };
     n(hse, "hashtagList");
@@ -18552,14 +18558,14 @@
     }
     n(L, "condition");
     let I = "xthree:!flex xthree:!w-full xthree:!items-center xthree:!justify-start xthree:!gap-2 xthree:!min-h-9 xthree:!h-auto xthree:!rounded-lg xthree:!border-0 xthree:!bg-transparent xthree:!px-2 xthree:!py-1.5 xthree:!text-sm xthree:!font-normal xthree:hover:bg-white/10 xthree:disabled:opacity-30", k = "xthree:size-4 xthree:shrink-0";
-    return /* @__PURE__ */ (0, ht.jsxs)(
+    return /* @__PURE__ */ (0, St.jsxs)(
       "aside",
       {
         className: "x3-surface fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] p-1",
         style: { background: "var(--x3-bg)", color: "var(--x3-fg)" },
         children: [
-          /* @__PURE__ */ (0, ht.jsx)("style", { children: '[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}' }),
-          /* @__PURE__ */ (0, ht.jsxs)(
+          /* @__PURE__ */ (0, St.jsx)("style", { children: '[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}' }),
+          /* @__PURE__ */ (0, St.jsxs)(
             "button",
             {
               type: "button",
@@ -18569,82 +18575,82 @@
                 p(null), c((A) => !A);
               },
               children: [
-                /* @__PURE__ */ (0, ht.jsx)(ks, { className: k }),
+                /* @__PURE__ */ (0, St.jsx)(ks, { className: k }),
                 " Query",
                 " ",
-                /* @__PURE__ */ (0, ht.jsx)("span", { className: "xthree:rounded-full xthree:bg-white/10 xthree:px-1.5", children: $1(r).length }),
-                l ? /* @__PURE__ */ (0, ht.jsx)(wc, { className: k }) : /* @__PURE__ */ (0, ht.jsx)(ih, { className: k })
+                /* @__PURE__ */ (0, St.jsx)("span", { className: "xthree:rounded-full xthree:bg-white/10 xthree:px-1.5", children: $1(r).length }),
+                l ? /* @__PURE__ */ (0, St.jsx)(wc, { className: k }) : /* @__PURE__ */ (0, St.jsx)(ih, { className: k })
               ]
             }
           ),
-          m && /* @__PURE__ */ (0, ht.jsxs)(
+          m && /* @__PURE__ */ (0, St.jsxs)(
             "div",
             {
               ref: C,
               role: "dialog",
               "aria-label": "Op\xE7\xF5es de " + d,
-              className: "fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-current/15 p-1.5 shadow-xl max-h-[70dvh] overflow-y-auto",
+              className: "x3-surface fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 p-1.5 max-h-[70dvh] overflow-y-auto",
               style: {
                 ...g,
                 background: "var(--x3-bg)",
                 color: "var(--x3-fg)"
               },
               children: [
-                /* @__PURE__ */ (0, ht.jsxs)("div", { className: "flex items-center justify-between gap-2 px-2 py-1", children: [
-                  /* @__PURE__ */ (0, ht.jsx)("strong", { className: "truncate text-sm", children: d }),
-                  /* @__PURE__ */ (0, ht.jsx)(
+                /* @__PURE__ */ (0, St.jsxs)("div", { className: "flex items-center justify-between gap-2 px-2 py-1", children: [
+                  /* @__PURE__ */ (0, St.jsx)("strong", { className: "truncate text-sm", children: d }),
+                  /* @__PURE__ */ (0, St.jsx)(
                     "button",
                     {
                       type: "button",
                       "aria-label": "Fechar",
                       className: "xthree:!border-0 xthree:!bg-transparent xthree:!p-1 xthree:!min-h-0",
                       onClick: () => p(null),
-                      children: /* @__PURE__ */ (0, ht.jsx)(_l, { className: k })
+                      children: /* @__PURE__ */ (0, St.jsx)(_l, { className: k })
                     }
                   )
                 ] }),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
                     "aria-pressed": !!S && !S.value.startsWith("-"),
                     onClick: () => L(!1),
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(uh, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(uh, { className: k }),
                       "Incluir",
                       " ",
-                      S && !S.value.startsWith("-") && /* @__PURE__ */ (0, ht.jsx)(ln, { className: k })
+                      S && !S.value.startsWith("-") && /* @__PURE__ */ (0, St.jsx)(ln, { className: k })
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
                     "aria-pressed": !!S?.value.startsWith("-"),
                     onClick: () => L(!0),
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(sh, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(sh, { className: k }),
                       "Excluir",
                       " ",
-                      S?.value.startsWith("-") && /* @__PURE__ */ (0, ht.jsx)(ln, { className: k })
+                      S?.value.startsWith("-") && /* @__PURE__ */ (0, St.jsx)(ln, { className: k })
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
                     disabled: !S,
                     onClick: () => S && x(qg(r, S)),
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(_l, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(_l, { className: k }),
                       "Remover termo"
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsx)("div", { className: "my-1 border-t border-current/10" }),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsx)("div", { className: "my-1 border-t border-current/10" }),
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
@@ -18655,12 +18661,12 @@
                       );
                     },
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(rf, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(rf, { className: k }),
                       "Pesquisar"
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
@@ -18669,12 +18675,12 @@
                       "twitter://search?" + new URLSearchParams({ query: r, f: "live" })
                     ),
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(af, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(af, { className: k }),
                       "Abrir no app"
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
@@ -18682,13 +18688,13 @@
                       p(null), c(!0);
                     },
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(lh, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(lh, { className: k }),
                       "Editar query"
                     ]
                   }
                 ),
-                /* @__PURE__ */ (0, ht.jsx)("div", { className: "my-1 border-t border-current/10" }),
-                /* @__PURE__ */ (0, ht.jsxs)(
+                /* @__PURE__ */ (0, St.jsx)("div", { className: "my-1 border-t border-current/10" }),
+                /* @__PURE__ */ (0, St.jsxs)(
                   "button",
                   {
                     className: I,
@@ -18697,7 +18703,7 @@
                       x(""), p(null);
                     },
                     children: [
-                      /* @__PURE__ */ (0, ht.jsx)(Rs, { className: k }),
+                      /* @__PURE__ */ (0, St.jsx)(Pl, { className: k }),
                       "Limpar query"
                     ]
                   }
@@ -18705,11 +18711,11 @@
               ]
             }
           ),
-          l && /* @__PURE__ */ (0, ht.jsxs)("div", { className: "grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2", children: [
-            /* @__PURE__ */ (0, ht.jsx)(
+          l && /* @__PURE__ */ (0, St.jsxs)("div", { className: "grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2", children: [
+            /* @__PURE__ */ (0, St.jsx)(
               Y1,
               {
-                fallback: /* @__PURE__ */ (0, ht.jsx)(
+                fallback: /* @__PURE__ */ (0, St.jsx)(
                   "textarea",
                   {
                     "aria-label": "Query",
@@ -18718,47 +18724,40 @@
                     onChange: (A) => x(A.target.value)
                   }
                 ),
-                children: /* @__PURE__ */ (0, ht.jsx)(WH, { value: r, onChange: x })
+                children: /* @__PURE__ */ (0, St.jsx)(WH, { value: r, onChange: x })
               }
             ),
-            /* @__PURE__ */ (0, ht.jsxs)("div", { className: "flex items-center justify-between gap-1 border-t border-current/10 pt-1", children: [
-              /* @__PURE__ */ (0, ht.jsx)(
+            /* @__PURE__ */ (0, St.jsxs)("div", { className: "flex items-center gap-2 border-t border-current/10 pt-2", children: [
+              /* @__PURE__ */ (0, St.jsxs)(
                 "button",
                 {
+                  type: "button",
+                  "data-slot": "query-search-action",
                   "aria-label": "Pesquisar",
-                  title: "Pesquisar",
-                  className: "xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9",
                   disabled: !r.trim(),
+                  className: "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-foreground px-3 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-30",
                   onClick: () => void rd(
                     "/search?" + new URLSearchParams({ q: r, f: "live" })
                   ),
-                  children: /* @__PURE__ */ (0, ht.jsx)(rf, { className: k })
+                  children: [
+                    /* @__PURE__ */ (0, St.jsx)(rf, { className: "size-4" }),
+                    "Pesquisar"
+                  ]
                 }
               ),
-              /* @__PURE__ */ (0, ht.jsx)(
+              /* @__PURE__ */ (0, St.jsx)(
                 "button",
                 {
+                  type: "button",
+                  "data-slot": "query-native-action",
                   "aria-label": "Abrir no app",
                   title: "Abrir no app",
-                  className: "xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9",
                   disabled: !r.trim(),
+                  className: "grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground hover:bg-muted disabled:opacity-30",
                   onClick: () => location.assign(
                     "twitter://search?" + new URLSearchParams({ query: r, f: "live" })
                   ),
-                  children: /* @__PURE__ */ (0, ht.jsx)(af, { className: k })
-                }
-              ),
-              /* @__PURE__ */ (0, ht.jsx)(
-                "button",
-                {
-                  "aria-label": "Limpar query",
-                  title: "Limpar query",
-                  className: "xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9 xthree:!text-red-400",
-                  disabled: !r,
-                  onClick: () => {
-                    x(""), f("");
-                  },
-                  children: /* @__PURE__ */ (0, ht.jsx)(Rs, { className: k })
+                  children: /* @__PURE__ */ (0, St.jsx)(af, { className: "size-4" })
                 }
               )
             ] })
@@ -18767,7 +18766,7 @@
       }
     );
   }
-  var Wr, ht, XH, Y1, YH = v(() => {
+  var Wr, St, XH, Y1, YH = v(() => {
     "use strict";
     u();
     sr();
@@ -18778,7 +18777,7 @@
     kw();
     Iw();
     X1();
-    ht = R(re(), 1), XH = 'a[href*="/hashtag/"], a[href*="/search?q="]';
+    St = R(re(), 1), XH = 'a[href*="/hashtag/"], a[href*="/search?q="]';
     n(QH, "hashtag");
     n($1, "tokens");
     n(vse, "matching");
@@ -18942,7 +18941,7 @@
     let e = {
       id: Kt.id,
       branch: Kt.branch,
-      version: "0.1.207",
+      version: "0.1.208",
       observedAt: Date.now()
     };
     try {
@@ -19024,7 +19023,7 @@
 
   // src/ChannelManager.tsx
   function Sse({ channel: e }) {
-    let t = e.branch === Kt.branch, a = sV(e.id, e.branch), r = t ? "0.1.207" : a?.version, o = r ? od(e.version, r) : !1;
+    let t = e.branch === Kt.branch, a = sV(e.id, e.branch), r = t ? "0.1.208" : a?.version, o = r ? od(e.version, r) : !1;
     return /* @__PURE__ */ (0, Sa.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, Sa.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, Sa.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -19095,7 +19094,7 @@
     n(s, "refresh");
     let l = {
       ...Kt,
-      version: "0.1.207",
+      version: "0.1.208",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === Kt.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, Sa.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -19279,7 +19278,7 @@
   var IV = v(() => {
     "use client";
     u();
-    gt();
+    ht();
     n(LV, "useStoreIdSetter");
   });
 
@@ -19316,7 +19315,7 @@
   var d7e, TV = v(() => {
     u();
     Be();
-    d7e = xt.popupOpen;
+    d7e = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/dialog/viewport/DialogViewportDataAttributes.mjs
@@ -19777,7 +19776,7 @@
     }), Le = Array.isArray(x) ? null : x;
     if (Le && typeof Le.label != "function")
       throw new Error(Ue(100));
-    let Te = Le ? Le.data : x, ze = Le?.value, xe = ze ? void 0 : Te, W = bt.useMemo(() => {
+    let Te = Le ? Le.data : x, ze = Le?.value, xe = ze ? void 0 : Te, W = xt.useMemo(() => {
       if (!S || !ze)
         return;
       let we = Jf(S), Se = we.map(ze), at;
@@ -19792,32 +19791,32 @@
           return ex(at, $t, Fa);
         }
       };
-    }, [S, ze]), Z = bt.useMemo(() => Le ? (we) => Le.label(we, P, (Se) => {
+    }, [S, ze]), Z = xt.useMemo(() => Le ? (we) => Le.label(we, P, (Se) => {
       let at = W?.findItem(Se, P);
       return at != null ? Le.itemLabel(at) : xn(Se, N);
-    }) : N, [Le, N, W, P]), te = bt.useMemo(() => Le ? Object.assign((we) => Le.itemLabel(we), {
+    }) : N, [Le, N, W, P]), te = xt.useMemo(() => Le ? Object.assign((we) => Le.itemLabel(we), {
       selected: /* @__PURE__ */ n((we) => xn(we, Z), "selected")
     }) : N, [Le, Z, N]);
     function le(we) {
       return xn(we, Z);
     }
     n(le, "stringifyValueLabel");
-    let [ge, Ie] = bt.useState(!1), [pe, Ee] = bt.useState(null), Ze = bt.useRef(pe), Dt = bt.useRef([]), _t = bt.useRef([]), Qt = bt.useRef(null), Fe = bt.useRef(null), yt = bt.useRef(null), br = bt.useRef(null), zr = bt.useRef(null), Qe = bt.useRef(null), Ge = bt.useRef(!1), Ft = bt.useRef(null), ka = bt.useRef(null), wa = bt.useRef(null), wt = lt(() => ({
+    let [ge, Ie] = xt.useState(!1), [pe, Ee] = xt.useState(null), Ze = xt.useRef(pe), Dt = xt.useRef([]), _t = xt.useRef([]), Qt = xt.useRef(null), Fe = xt.useRef(null), vt = xt.useRef(null), br = xt.useRef(null), zr = xt.useRef(null), Qe = xt.useRef(null), Ge = xt.useRef(!1), Ft = xt.useRef(null), ka = xt.useRef(null), wa = xt.useRef(null), yt = lt(() => ({
       index: -1,
       query: null
-    })).current, Wt = bt.useRef(null), $a = bt.useRef([]), Mi = bt.useRef(null), Ga = ce || g, qr = ie ?? m, Ya = f === "multiple", eo = f === "single", vr = l !== void 0 || s !== void 0, rr = Te !== void 0, ci = S !== void 0, Do = rr || ci, or;
+    })).current, Wt = xt.useRef(null), $a = xt.useRef([]), Mi = xt.useRef(null), Ga = ce || g, qr = ie ?? m, Ya = f === "multiple", eo = f === "single", vr = l !== void 0 || s !== void 0, rr = Te !== void 0, ci = S !== void 0, Do = rr || ci, or;
     A === "always" ? or = "always" : or = A ? "input-change" : !1;
     let [Rt, dc] = fn({
       controlled: o,
       default: Ya ? r ?? xa : r,
       name: "Combobox",
       state: "selectedValue"
-    }), Oi = bt.useMemo(() => L === null ? () => !0 : L !== void 0 ? L : Pw(fe, te), [L, fe, te]), ev = lt(() => vr ? s ?? "" : eo ? le(Rt) : "").current, [Ra, fc] = fn({
+    }), Oi = xt.useMemo(() => L === null ? () => !0 : L !== void 0 ? L : Pw(fe, te), [L, fe, te]), ev = lt(() => vr ? s ?? "" : eo ? le(Rt) : "").current, [Ra, fc] = fn({
       controlled: l,
       default: ev,
       name: "Combobox",
       state: "inputValue"
-    }), El = {
+    }), Rl = {
       id: Re,
       selectedValue: Rt,
       items: xe,
@@ -19859,7 +19858,7 @@
     }, (we, Se) => new Ow({
       ...O0(Se),
       ...we,
-      ...El,
+      ...Rl,
       labelId: void 0,
       forceMounted: !1,
       activeIndex: null,
@@ -19909,7 +19908,7 @@
       valuesRef: $a,
       pointerDownItemRef: Mi,
       selectionEventRef: wa
-    }, GV), pc), mc = ew(Te), Hr = !_a && pe !== null ? pe : String(Ra).trim(), di = eo ? le(Rt) : "", hc = eo && !ge && Hr !== "" && mE(fe, di, Hr), gc = I ?? Hr, vo = hc ? "" : gc, Dn = rr && ci && hc && (!Le || Le.hasValue(Rt, P)), Ss = bt.useMemo(() => Te ? Jf(Te) : xa, [Te]), to = bt.useMemo(() => {
+    }, GV), pc), mc = ew(Te), Hr = !_a && pe !== null ? pe : String(Ra).trim(), di = eo ? le(Rt) : "", hc = eo && !ge && Hr !== "" && mE(fe, di, Hr), gc = I ?? Hr, vo = hc ? "" : gc, Dn = rr && ci && hc && (!Le || Le.hasValue(Rt, P)), Ss = xt.useMemo(() => Te ? Jf(Te) : xa, [Te]), to = xt.useMemo(() => {
       if (S && !Dn)
         return S;
       if (!Te)
@@ -19953,7 +19952,7 @@
         Oi(Se, vo, te) && we.push(Se);
       }
       return we;
-    }, [S, Dn, Te, mc, vo, G, Oi, te, Ss]), ja = bt.useMemo(() => {
+    }, [S, Dn, Te, mc, vo, G, Oi, te, Ss]), ja = xt.useMemo(() => {
       if (W && to === S)
         return W.values;
       let we = Jf(to);
@@ -19962,19 +19961,19 @@
     sE(() => {
       K && _a && rr && f !== "none" && Pe.set("selectedIndex", Zg(ja, Rt, P, Ya));
     });
-    let Ls = f === "none" ? Ra : Rt, Al = bt.useMemo(() => f === "none" ? Ls : Array.isArray(Rt) ? Rt.map((we) => ep(we, O)) : ep(Rt, O), [Ls, O, f, Rt]), Um = Pe.useState("activeIndex"), Gd = Pe.useState("selectedIndex"), Tl = Pe.useState("positionerElement"), xc = Pe.useState("listElement"), jd = Pe.useState("triggerElement"), Gm = Pe.useState("inputElement"), dI = Pe.useState("inputGroupElement"), nr = Pe.useState("inline"), Di = Pe.useState("inputInsidePopup"), J = Pe.useState("inputOwnsFormValue"), he = eo && !vr && !Di, Ce = he && !ge, it = Do && (_a || nr) ? Ce ? di : gc : null, tt = eo && !Di && Ra === di, Ht = Ma(jd), {
+    let Ls = f === "none" ? Ra : Rt, El = xt.useMemo(() => f === "none" ? Ls : Array.isArray(Rt) ? Rt.map((we) => ep(we, O)) : ep(Rt, O), [Ls, O, f, Rt]), Um = Pe.useState("activeIndex"), Gd = Pe.useState("selectedIndex"), Al = Pe.useState("positionerElement"), xc = Pe.useState("listElement"), jd = Pe.useState("triggerElement"), Gm = Pe.useState("inputElement"), dI = Pe.useState("inputGroupElement"), nr = Pe.useState("inline"), Di = Pe.useState("inputInsidePopup"), J = Pe.useState("inputOwnsFormValue"), he = eo && !vr && !Di, Ce = he && !ge, it = Do && (_a || nr) ? Ce ? di : gc : null, tt = eo && !Di && Ra === di, Ht = Ma(jd), {
       openMethod: Wa,
       triggerProps: ta
-    } = T0(_a), Ye = oe(() => Al);
+    } = T0(_a), Ye = oe(() => El);
     Wl(Di ? Ht : Fe, Re, Ls, Ye, !Ga, m);
     let ft = oe(() => {
       Te ? _t.current = ja.map(le) : Pe.set("forceMounted", !0);
     });
     function Et(we, Se, at, $t) {
-      if (Se === -1 && wt.index === -1)
+      if (Se === -1 && yt.index === -1)
         return;
-      wt.value = we, wt.index = Se, at !== void 0 && (wt.pointer = at === j.pointer, wt.query = Se === -1 || at === j.none ? null : it, wt.selection = Rt);
-      let Fa = $t && at ? at : j.none, Za = wt.pointer ? void 0 : e.onInlineHighlight;
+      yt.value = we, yt.index = Se, at !== void 0 && (yt.pointer = at === j.pointer, yt.query = Se === -1 || at === j.none ? null : it, yt.selection = Rt);
+      let Fa = $t && at ? at : j.none, Za = yt.pointer ? void 0 : e.onInlineHighlight;
       e.onItemHighlighted?.(we, ey(Fa, $t, {
         index: Se
       })), Za?.(we);
@@ -20019,7 +20018,7 @@
       let Se = !we && Di && !nr && Ra !== "" && (String(Ra).trim() === pe || Ra === di);
       !we && (Se || Ra === "" || tt) && Ie(!1), Ee(null), Se && Ea("", ve(j.inputClear));
     }), Pi = oe((we, Se) => {
-      if (Se.reason === j.escapeKey && rr && ja.length === 0 && !Qe.current && Se.allowPropagation(), e.onOpenChange?.(we, Se), Wt.current?.hasQuery && Se.reason === j.inputChange === Se.isCanceled && (Wt.current = null), !Se.isCanceled && (wt.openedByKey = we && Se.reason === j.listNavigation, we && pe !== null && ir(Se.reason === j.inputChange), !we && ge && (eo ? (nr || Ee(Hr), Hr === "" && Ie(!1)) : Ya && (nr || Ee(Hr), Di && ia({
+      if (Se.reason === j.escapeKey && rr && ja.length === 0 && !Qe.current && Se.allowPropagation(), e.onOpenChange?.(we, Se), Wt.current?.hasQuery && Se.reason === j.inputChange === Se.isCanceled && (Wt.current = null), !Se.isCanceled && (yt.openedByKey = we && Se.reason === j.listNavigation, we && pe !== null && ir(Se.reason === j.inputChange), !we && ge && (eo ? (nr || Ee(Hr), Hr === "" && Ie(!1)) : Ya && (nr || Ee(Hr), Di && ia({
         activeIndex: null
       }), (!Di || nr) && Ea("", ve(j.inputClear, Se.event, void 0, {
         isItemPress: Se.reason === j.itemPress
@@ -20031,8 +20030,8 @@
       if (i?.(we, Se), Se.isCanceled)
         return;
       dc(we), (f === "none" && Qt.current && q || eo && !Pe.state.inputInsidePopup) && Ea(le(we), ve(Se.reason, Se.event));
-    }), Ml = oe((we, Se) => {
-      let at = Ct(we), $t = wa.current ?? we;
+    }), Tl = oe((we, Se) => {
+      let at = wt(we), $t = wa.current ?? we;
       wa.current = null;
       let Fa = ve(j.itemPress, $t), Za = Cr(at, "a")?.getAttribute("href");
       if (Za) {
@@ -20057,7 +20056,7 @@
         Pe.setOpen(!1, Fa);
       }
     }), jm = oe(() => {
-      let we = yt.current?.form ?? Pe.state.inputElement?.form;
+      let we = vt.current?.form ?? Pe.state.inputElement?.form;
       we && typeof we.requestSubmit == "function" && we.requestSubmit();
     }), Wm = oe(() => {
       if (Ie(!1), Ee(null), ia(f === "none" ? {
@@ -20072,9 +20071,9 @@
           Ea(we, ve(Se));
         }
       }
-    }), fi = bt.useMemo(() => nr && Tl ? {
-      current: Cr(Tl, '[role="dialog"]')
-    } : Qt, [nr, Tl]);
+    }), fi = xt.useMemo(() => nr && Al ? {
+      current: Cr(Al, '[role="dialog"]')
+    } : Qt, [nr, Al]);
     Q(() => {
       pc.target = fi;
     }, [pc, fi]), Q(/* @__PURE__ */ n(function() {
@@ -20091,8 +20090,8 @@
       !_a && Wt.current?.hasQuery && (Wt.current = null);
     }, [_a]);
     let Wd = oe(() => {
-      if ((wt.query !== it || Wt.current) && (wt.query = null), !_a && nr && fi.current) {
-        wt.query = null, Wt.current = null;
+      if ((yt.query !== it || Wt.current) && (yt.query = null), !_a && nr && fi.current) {
+        yt.query = null, Wt.current = null;
         return;
       }
       let we = Do ? ja : $a.current, Se = Wt.current;
@@ -20127,8 +20126,8 @@
         Et(void 0, -1, j.none);
         return;
       }
-      let $t = we[at], Fa = wt.value, Za = Uo($t, Fa, P);
-      if (wt.query !== null && Fa !== void 0 && wt.index === at && !Za) {
+      let $t = we[at], Fa = yt.value, Za = Uo($t, Fa, P);
+      if (yt.query !== null && Fa !== void 0 && yt.index === at && !Za) {
         let fa = gu(ja, Fa, P);
         if (fa !== -1) {
           Pe.set("activeIndex", fa), Et(ja[fa], fa);
@@ -20139,13 +20138,13 @@
         Et(void 0, -1, j.none), Pe.set("activeIndex", null);
         return;
       }
-      (wt.index !== at || !Za) && Et($t, at, j.none);
+      (yt.index !== at || !Za) && Et($t, at, j.none);
     });
     Q(Wd, [
       Um,
       or,
       Wd,
-      wt,
+      yt,
       it,
       Do,
       ja,
@@ -20162,7 +20161,7 @@
         return;
       }
       D(Ya ? Array.isArray(Rt) && Rt.length > 0 : Rt != null);
-    }, [D, f, Ra, Rt, Ya]), bt.useEffect(() => {
+    }, [D, f, Ra, Rt, Ya]), xt.useEffect(() => {
       rr && or && ja.length === 0 && ia({
         activeIndex: null
       });
@@ -20176,23 +20175,23 @@
     }
     n(Po, "handleOpenChanged");
     let wo = !1;
-    function Ol() {
+    function Ml() {
       !wo && Ra !== di && (wo = !0, Ea(di, ve(j.none)));
     }
-    n(Ol, "syncInputToSelectedLabel");
+    n(Ml, "syncInputToSelectedLabel");
     function av() {
-      f !== "none" && (se(qr), ne(pE(Rt, B.initialValue, P)), $.change(Rt), he && Ol());
+      f !== "none" && (se(qr), ne(pE(Rt, B.initialValue, P)), $.change(Rt), he && Ml());
     }
     n(av, "handleSelectedValueChanged");
     function Ni() {
-      Ce && Ol();
+      Ce && Ml();
     }
     n(Ni, "syncInputAfterItemsOrLabelChange");
     function Km() {
       f === "none" && (se(qr), ne(Ra !== B.initialValue), $.change(Ra));
     }
     n(Km, "handleInputValueChanged"), Ro(Hr, tv), Ro(_a, Po), Ro(Rt, av), Ro(di, Ni), Ro(Te, Ni), Ro(Ra, Km);
-    let on = h ? "grid" : "listbox", nn = _a || nr, Is = nn ? "true" : "false", Xm = nn ? xc?.id : void 0, Co = bt.useMemo(() => {
+    let on = h ? "grid" : "listbox", nn = _a || nr, Is = nn ? "true" : "false", Xm = nn ? xc?.id : void 0, Co = xt.useMemo(() => {
       let we = Gm?.tagName === "INPUT", Se = Gm == null || we, at = Se || nn, $t = Se ? {
         autoComplete: "off",
         spellCheck: "false",
@@ -20213,7 +20212,7 @@
       // This avoids top-bottom flip flickers if the preferred position is "top" when first tapping.
       touchOpenDelay: Di ? 0 : 100,
       reason: j.inputPress
-    }), Dl = S0(Pe.interactions, {
+    }), Ol = S0(Pe.interactions, {
       enabled: !Ga && !nr,
       outsidePressEvent: {
         mouse: "sloppy",
@@ -20225,7 +20224,7 @@
       // Without a popup, let the Escape key bubble the event up to other popups' handlers.
       bubbles: nr ? !0 : void 0,
       outsidePress(we) {
-        let Se = Ct(we);
+        let Se = wt(we);
         return !ye(jd, Se) && !ye(ka.current, Se) && !ye(Ft.current, Se) && !ye(dI, Se);
       }
     }), _i = I0(Pe.interactions, {
@@ -20248,20 +20247,20 @@
         if (!Se && !_a && !(nr && we === null) || // A reopen that interrupts the exit transition keeps this status for a frame.
         !_a && Vm === "ending")
           return;
-        let at = wt.openedByKey;
-        wt.openedByKey = !1;
-        let $t = wt.selection;
-        !Se && we !== null && wt.query !== null && (Object.is($t, Rt) || (Ya ? !pE(Rt, $t, P) : Uo(Rt, $t, P))) || ia({
+        let at = yt.openedByKey;
+        yt.openedByKey = !1;
+        let $t = yt.selection;
+        !Se && we !== null && yt.query !== null && (Object.is($t, Rt) || (Ya ? !pE(Rt, $t, P) : Uo(Rt, $t, P))) || ia({
           activeIndex: we,
           type: at && !Se ? j.keyboard : rs(Se),
           event: Se?.nativeEvent
         });
       }
-    }), No = bt.useMemo(() => Zt(_i.reference, {
+    }), No = xt.useMemo(() => Zt(_i.reference, {
       onKeyDown(we) {
         h && Pe.state.activeIndex == null && (we.key === "ArrowLeft" || we.key === "ArrowRight") && we.preventBaseUIHandler();
       }
-    }, Dl.reference, Kd.reference, Co.reference), [_i.reference, Dl.reference, Kd.reference, Co.reference, h, Pe]), Xd = bt.useMemo(() => Zt(B0, Dl.floating), [Dl.floating]), Qm = bt.useMemo(() => Zt(_i.floating, Co.floating), [_i.floating, Co.floating]), $m = bt.useMemo(() => {
+    }, Ol.reference, Kd.reference, Co.reference), [_i.reference, Ol.reference, Kd.reference, Co.reference, h, Pe]), Xd = xt.useMemo(() => Zt(B0, Ol.floating), [Ol.floating]), Qm = xt.useMemo(() => Zt(_i.floating, Co.floating), [_i.floating, Co.floating]), $m = xt.useMemo(() => {
       let we = _i.item;
       return {
         // Combobox keeps focus on the input; item focus would incorrectly sync
@@ -20277,7 +20276,7 @@
         isItemEqualToValue: P
       };
     }, [_i.item, Re, f, Ga, y, P]);
-    Pe.useContextCallback("handleUnmount", Wm), Pe.useContextCallback("setInputValue", Ea), Pe.useContextCallback("setSelectedValue", yo), Pe.useContextCallback("setIndices", ia), Pe.useContextCallback("handleSelection", Ml), Pe.useContextCallback("forceMount", ft), Pe.useContextCallback("requestSubmit", jm);
+    Pe.useContextCallback("handleUnmount", Wm), Pe.useContextCallback("setInputValue", Ea), Pe.useContextCallback("setSelectedValue", yo), Pe.useContextCallback("setIndices", ia), Pe.useContextCallback("handleSelection", Tl), Pe.useContextCallback("forceMount", ft), Pe.useContextCallback("requestSubmit", jm);
     let aa = {
       popupProps: Xd,
       listProps: Qm,
@@ -20289,7 +20288,7 @@
       Pe.update(aa);
     });
     let _o = {
-      ...El,
+      ...Rl,
       ...aa,
       openMethod: Wa
     };
@@ -20299,11 +20298,11 @@
         inputOwnsFormValue: f === "none" && (K || !Pe.state.inputInsidePopup)
       });
     }, [Pe, ...Object.values(_o)]);
-    let pi = Sr(w, $.inputRef, yt), mi = bt.useMemo(() => ({
+    let pi = Sr(w, $.inputRef, vt), mi = xt.useMemo(() => ({
       hasItems: rr,
       filteredItems: to,
       flatFilteredValues: ja
-    }), [rr, to, ja]), Qd = bt.useMemo(() => Array.isArray(Ls) ? "" : ep(Ls, O), [Ls, O]), Ym = Ya && Array.isArray(Rt) && Rt.length > 0, Fi = !Ya && !(f === "none" && J), bc = Fi ? qr : void 0, hte = bt.useMemo(() => !Ya || !Array.isArray(Rt) || !qr ? null : Rt.map((we) => {
+    }), [rr, to, ja]), Qd = xt.useMemo(() => Array.isArray(Ls) ? "" : ep(Ls, O), [Ls, O]), Ym = Ya && Array.isArray(Rt) && Rt.length > 0, Fi = !Ya && !(f === "none" && J), bc = Fi ? qr : void 0, hte = xt.useMemo(() => !Ya || !Array.isArray(Rt) || !qr ? null : Rt.map((we) => {
       let Se = ep(we, O);
       return /* @__PURE__ */ (0, is.jsx)("input", {
         type: "hidden",
@@ -20312,7 +20311,7 @@
         value: Se,
         disabled: Ga
       }, Se);
-    }), [Ya, Rt, p, qr, O, Ga]), gte = /* @__PURE__ */ (0, is.jsxs)(bt.Fragment, {
+    }), [Ya, Rt, p, qr, O, Ga]), gte = /* @__PURE__ */ (0, is.jsxs)(xt.Fragment, {
       children: [e.children, /* @__PURE__ */ (0, is.jsx)("input", {
         ...$.getValidationProps(Ga, {
           // Move focus when the hidden input is focused.
@@ -20384,15 +20383,15 @@
       })
     });
   }
-  var bt, is, e4 = v(() => {
+  var xt, is, e4 = v(() => {
     "use client";
     u();
     sa();
-    bt = R(F(), 1);
+    xt = R(F(), 1);
     _c();
     Ke();
     PV();
-    gt();
+    ht();
     Ui();
     Bc();
     zc();
@@ -20404,7 +20403,7 @@
     XR();
     a1();
     Xf();
-    Us();
+    Vs();
     Ig();
     _V();
     Gt();
@@ -20415,7 +20414,7 @@
     wg();
     Ur();
     zh();
-    Ds();
+    Os();
     xf();
     Jg();
     hE();
@@ -20438,7 +20437,7 @@
   var dKe, fKe, t4, a4, Fw = v(() => {
     u();
     Be();
-    dKe = xt.popupOpen, fKe = xt.pressed, t4 = "data-popup-side", a4 = "data-list-empty";
+    dKe = gt.popupOpen, fKe = gt.pressed, t4 = "data-popup-side", a4 = "data-list-empty";
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/combobox/utils/stateAttributesMapping.mjs
@@ -20626,7 +20625,7 @@
               let xe = w.state.triggerElement;
               if (!xe)
                 return;
-              let W = Ct(ze), Z = w.state.positionerElement, te = w.state.listElement;
+              let W = wt(ze), Z = w.state.positionerElement, te = w.state.listElement;
               ye(xe, W) || ye(Z, W) || ye(te, W) || j0(ze, xe) || w.setOpen(!1, ve(j.cancelOpen, ze));
             }
             n(Te, "handleMouseUp"), M && Le.addEventListener("mouseup", Te, {
@@ -20634,7 +20633,7 @@
             });
           },
           onKeyDown(fe) {
-            (fe.key === "ArrowDown" || fe.key === "ArrowUp") && (St(fe), w.setOpen(!0, ve(j.listNavigation, fe.nativeEvent)), w.context.inputRef.current?.focus());
+            (fe.key === "ArrowDown" || fe.key === "ArrowUp") && (Ct(fe), w.setOpen(!0, ve(j.listNavigation, fe.nativeEvent)), w.context.inputRef.current?.focus());
           }
         }, y.getValidationProps(_, d), $],
         stateAttributesMapping: dp
@@ -20704,11 +20703,11 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/combobox/input/ComboboxInput.mjs
-  var Qs, rx, c4, d4 = v(() => {
+  var Xs, rx, c4, d4 = v(() => {
     "use client";
     u();
-    Qs = R(F(), 1);
-    gt();
+    Xs = R(F(), 1);
+    ht();
     Ke();
     zo();
     Gr();
@@ -20728,7 +20727,7 @@
     yi();
     wE();
     xu();
-    rx = R(re(), 1), c4 = /* @__PURE__ */ Qs.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    rx = R(re(), 1), c4 = /* @__PURE__ */ Xs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -20744,7 +20743,7 @@
         validation: g
       } = Xt(), {
         labelId: y
-      } = Ir(), C = Hw(), h = !!bu(!0), x = Lt(), S = lp(), L = Ja(), I = x.useState("required"), k = Tw(), A = x.useState("readOnly"), E = x.useState("name"), M = x.useState("form"), T = x.useState("selectionMode"), N = x.useState("autoHighlight"), O = x.useState("inputProps"), P = x.useState("triggerProps", !0), z = x.useState("open"), K = x.useState("mounted"), q = x.useState("selectedValue"), Y = x.useState("id"), G = x.useState("inline"), _ = x.useState("modal"), X = !!N, U = fp(x), ee = f || k || i, se = ss(), ne = Ki(ee, x.context.inputRef), B = h || G, D = !B || _, ie = zt(s ?? (B ? void 0 : Y)), ce = h ? sk : d, [be, _e] = Qs.useState(null), ae = Qs.useRef(!1), $ = Qs.useRef(null);
+      } = Ir(), C = Hw(), h = !!bu(!0), x = Lt(), S = lp(), L = Ja(), I = x.useState("required"), k = Tw(), A = x.useState("readOnly"), E = x.useState("name"), M = x.useState("form"), T = x.useState("selectionMode"), N = x.useState("autoHighlight"), O = x.useState("inputProps"), P = x.useState("triggerProps", !0), z = x.useState("open"), K = x.useState("mounted"), q = x.useState("selectedValue"), Y = x.useState("id"), G = x.useState("inline"), _ = x.useState("modal"), X = !!N, U = fp(x), ee = f || k || i, se = ss(), ne = Ki(ee, x.context.inputRef), B = h || G, D = !B || _, ie = zt(s ?? (B ? void 0 : Y)), ce = h ? sk : d, [be, _e] = Xs.useState(null), ae = Xs.useRef(!1), $ = Xs.useRef(null);
       Q(() => {
         z || ($.current = null);
       }, [z]);
@@ -20837,18 +20836,18 @@
             if (xe.ctrlKey || xe.shiftKey || xe.altKey || xe.metaKey)
               return;
             if (ee || A) {
-              A && xe.key === "Enter" && z && x.state.activeIndex !== null && St(xe);
+              A && xe.key === "Enter" && z && x.state.activeIndex !== null && Ct(xe);
               return;
             }
             let W = xe.currentTarget, Z = W.scrollWidth - W.clientWidth, te = L === "rtl";
             if (xe.key === "Home") {
-              St(xe);
+              Ct(xe);
               let le = At.engine.gecko && te ? W.value.length : 0;
               W.setSelectionRange(le, le), W.scrollLeft = 0;
               return;
             }
             if (xe.key === "End") {
-              St(xe);
+              Ct(xe);
               let le = At.engine.gecko && te ? 0 : W.value.length;
               W.setSelectionRange(le, le), W.scrollLeft = te ? -Z : Z;
               return;
@@ -20865,7 +20864,7 @@
             }
             if (C && xe.key === zw(L)[0] && (W.selectionStart ?? 0) === 0 && q.length > 0 && (xe.preventDefault(), C.current[C.current.length - 1]?.focus()), xe.which !== 229) {
               if (xe.key === " " && z && W.value === "") {
-                St(xe), x.state.activeIndex !== null && tx(x, x.state.activeIndex, xe.nativeEvent);
+                Ct(xe), x.state.activeIndex !== null && tx(x, x.state.activeIndex, xe.nativeEvent);
                 return;
               }
               if (xe.key === "Enter" && z) {
@@ -20876,7 +20875,7 @@
                   x.setOpen(!1, ve(j.none, ge));
                   return;
                 }
-                St(xe), tx(x, le, ge);
+                Ct(xe), tx(x, le, ge);
               }
             }
           }
@@ -20886,7 +20885,7 @@
         value: lk,
         children: Te
       }) : Te;
-      return /* @__PURE__ */ (0, rx.jsxs)(Qs.Fragment, {
+      return /* @__PURE__ */ (0, rx.jsxs)(Xs.Fragment, {
         children: [z && D && /* @__PURE__ */ (0, rx.jsx)(Gw, {
           ref: x.context.startDismissRef
         }), ze]
@@ -20898,7 +20897,7 @@
   function jw(e, t, a, r) {
     if (e.baseUIHandlerPrevented)
       return;
-    let o = Ct(e.nativeEvent), i = mt(o) ? o : null;
+    let o = wt(e.nativeEvent), i = mt(o) ? o : null;
     i && !ye(e.currentTarget, i) || i !== e.currentTarget && (r?.(i) || Av(i, e.currentTarget)) || (e.preventDefault(), !a && (t.context.inputRef.current?.focus(), t.state.openOnInputClick && t.setOpen(!0, ve(j.inputPress, e.nativeEvent))));
   }
   var CE = v(() => {
@@ -20988,7 +20987,7 @@
     Ur();
     jl();
     dr();
-    _s();
+    Ns();
     Gt();
     ot();
     Wf();
@@ -21136,7 +21135,7 @@
               let P = d.state.activeIndex;
               if (P == null)
                 return;
-              St(O), tx(d, P, O.nativeEvent);
+              Ct(O), tx(d, P, O.nativeEvent);
             }
           }
         }, c]
@@ -21308,7 +21307,7 @@
     qa();
     Be();
     pp();
-    _s();
+    Ns();
     Wy();
     wE();
     Jg();
@@ -21346,7 +21345,7 @@
           id: k,
           role: h ? "dialog" : "presentation",
           onFocus(P) {
-            let z = Ct(P.nativeEvent);
+            let z = wt(P.nativeEvent);
             g !== "touch" && (ye(d.state.listElement, z) || z === P.currentTarget) && d.context.inputRef.current?.focus();
           }
         }, Of(w), c],
@@ -21753,7 +21752,7 @@
   var FYe, BYe, mU = v(() => {
     u();
     Be();
-    FYe = xt.popupOpen, BYe = xt.pressed;
+    FYe = gt.popupOpen, BYe = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/autocomplete/input-group/AutocompleteInputGroupDataAttributes.mjs
@@ -21765,7 +21764,7 @@
   var VYe, UYe, GYe, _E = v(() => {
     u();
     Be();
-    VYe = xt.popupOpen, UYe = H.startingStyle, GYe = H.endingStyle;
+    VYe = gt.popupOpen, UYe = H.startingStyle, GYe = H.endingStyle;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/autocomplete/clear/AutocompleteClearDataAttributes.mjs
@@ -21900,7 +21899,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/resolveRenderedAriaLabel.mjs
   function oC(e) {
-    let t = Os(e.render);
+    let t = Ms(e.render);
     if (/* @__PURE__ */ DU.isValidElement(t)) {
       let a = t.props;
       if (Object.hasOwn(a, "aria-label"))
@@ -21963,7 +21962,7 @@
     Cf();
     zh();
     _h();
-    Ds();
+    Os();
     hi();
     fk();
     GE();
@@ -22070,7 +22069,7 @@
             }
             let Ft = Ge.currentTarget.checked, ka = ve(j.none, Ge.nativeEvent);
             if (g?.(Ft, ka), !ka.isCanceled && (ke?.(Ft, ka), !ka.isCanceled && (te(Ft), D !== void 0 && U !== void 0 && !y && !se))) {
-              let wa = Ft ? [...U.value, D] : U.value.filter((wt) => wt !== D);
+              let wa = Ft ? [...U.value, D] : U.value.filter((yt) => yt !== D);
               U.setValue(wa, ka);
             }
           },
@@ -22097,15 +22096,15 @@
           Ge.delete(D);
         };
       }, [ee, ne, D]);
-      let yt = Si.useMemo(() => ({
+      let vt = Si.useMemo(() => ({
         ...P,
         checked: le,
         disabled: ne,
         readOnly: C,
         required: h,
         indeterminate: ge
-      }), [P, le, ne, C, h, ge]), br = rC(yt), zr = ue("span", t, {
-        state: yt,
+      }), [P, le, ne, C, h, ge]), br = rC(vt), zr = ue("span", t, {
+        state: vt,
         ref: [xe, Le, a],
         props: [{
           id: _e,
@@ -22125,13 +22124,13 @@
           onKeyDown(Ge) {
             if (Ge.key !== "Enter" || (Ge.preventBaseUIHandler(), Ge.defaultPrevented))
               return;
-            let Ft = pe.current?.form ?? null, ka = Ge.currentTarget, wa = Ge.nativeEvent, wt = Ge.preventDefault, Wt = wa.preventDefault, $a = !1;
+            let Ft = pe.current?.form ?? null, ka = Ge.currentTarget, wa = Ge.nativeEvent, yt = Ge.preventDefault, Wt = wa.preventDefault, $a = !1;
             Ge.preventDefault = () => {
-              $a = !0, wt.call(Ge);
+              $a = !0, yt.call(Ge);
             }, wa.preventDefault = () => {
               $a = !0, Wt.call(wa);
             }, Wt.call(wa), Vt(ka).queueMicrotask(() => {
-              Ge.preventDefault = wt, wa.preventDefault = Wt, $a || EU(Ft)?.click();
+              Ge.preventDefault = yt, wa.preventDefault = Wt, $a || EU(Ft)?.click();
             });
           },
           onClick(Ge) {
@@ -22148,7 +22147,7 @@
         if (!(!Ie || y || D === void 0 || Qe === void 0))
           return Ie(D, Qe);
       }, [Ie, y, D, Qe]), /* @__PURE__ */ (0, ix.jsxs)(jE.Provider, {
-        value: yt,
+        value: vt,
         children: [zr, !Z && !U && B && !y && x !== void 0 && /* @__PURE__ */ (0, ix.jsx)("input", {
           type: "hidden",
           form: c,
@@ -22171,7 +22170,7 @@
     WE();
     qe();
     UE();
-    _s();
+    Ns();
     jl();
     dr();
     zU = /* @__PURE__ */ sC.forwardRef(/* @__PURE__ */ n(function(t, a) {
@@ -22365,7 +22364,7 @@
     u();
     hp = R(F(), 1);
     jl();
-    _s();
+    Ns();
     qe();
     dr();
     o6 = /* @__PURE__ */ hp.memo(/* @__PURE__ */ hp.forwardRef(/* @__PURE__ */ n(function(t, a) {
@@ -22501,14 +22500,14 @@
       } = Yi();
       function C(x) {
         let S = y, [L, I] = zw(d);
-        return x.key === L ? (x.preventDefault(), S = y > 0 ? y - 1 : void 0) : x.key === I ? (x.preventDefault(), S = y < c.current.length - 1 ? y + 1 : void 0) : x.key === "Backspace" || x.key === "Delete" ? (S = n4(y, p.length), St(x), ZE.flushSync(() => {
+        return x.key === L ? (x.preventDefault(), S = y > 0 ? y - 1 : void 0) : x.key === I ? (x.preventDefault(), S = y < c.current.length - 1 ? y + 1 : void 0) : x.key === "Backspace" || x.key === "Delete" ? (S = n4(y, p.length), Ct(x), ZE.flushSync(() => {
           l.context.setIndices({
             activeIndex: null,
             selectedIndex: null,
             type: j.keyboard,
             event: x.nativeEvent
           }), l.context.setSelectedValue(p.filter((k, A) => A !== y), ve(j.none, x.nativeEvent));
-        })) : x.key === "Enter" || x.key === " " ? (St(x), S = void 0) : x.key === "ArrowDown" || x.key === "ArrowUp" ? (St(x), ZE.flushSync(() => {
+        })) : x.key === "Enter" || x.key === " " ? (Ct(x), S = void 0) : x.key === "ArrowDown" || x.key === "ArrowUp" ? (Ct(x), ZE.flushSync(() => {
           l.setOpen(!0, ve(j.listNavigation, x.nativeEvent));
         }), S = void 0) : (
           // Check for printable characters (letters, numbers, symbols)
@@ -22596,7 +22595,7 @@
             S(I).isPropagationAllowed || I.stopPropagation();
           },
           onKeyDown(I) {
-            (I.key === "Enter" || I.key === " ") && (S(I).isPropagationAllowed || St(I));
+            (I.key === "Enter" || I.key === " ") && (S(I).isPropagationAllowed || Ct(I));
           }
         }, c, h]
       });
@@ -22732,7 +22731,7 @@
   var uat, cat, k6 = v(() => {
     u();
     Be();
-    uat = xt.popupOpen, cat = xt.pressed;
+    uat = gt.popupOpen, cat = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/combobox/list/ComboboxListDataAttributes.mjs
@@ -22787,7 +22786,7 @@
   var Sat, Lat, D6 = v(() => {
     u();
     Be();
-    Sat = xt.popupOpen, Lat = xt.pressed;
+    Sat = gt.popupOpen, Lat = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/context-menu/index.mjs
@@ -22825,7 +22824,7 @@
   var Oat, JE = v(() => {
     u();
     Be();
-    Oat = xt.popupOpen;
+    Oat = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/dialog/index.mjs
@@ -23106,7 +23105,7 @@
   var mot, hot, bG = v(() => {
     u();
     Be();
-    mot = xt.popupOpen, hot = xt.pressed;
+    mot = gt.popupOpen, hot = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/navigation-menu/positioner/NavigationMenuPositionerDataAttributes.mjs
@@ -23146,7 +23145,7 @@
   var Kot, LG = v(() => {
     u();
     Be();
-    Kot = xt.popupOpen;
+    Kot = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/navigation-menu/index.mjs
@@ -23292,7 +23291,7 @@
   var Rnt, Ent, jG = v(() => {
     u();
     Be();
-    Rnt = xt.popupOpen, Ent = xt.pressed;
+    Rnt = gt.popupOpen, Ent = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/popover/positioner/PopoverPositionerCssVars.mjs
@@ -23367,7 +23366,7 @@
   var dit, a8 = v(() => {
     u();
     Be();
-    dit = xt.popupOpen;
+    dit = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/preview-card/positioner/PreviewCardPositionerCssVars.mjs
@@ -23466,10 +23465,10 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/progress/root/ProgressRoot.mjs
-  var $s, lx, h8, g8 = v(() => {
+  var Qs, lx, h8, g8 = v(() => {
     "use client";
     u();
-    $s = R(F(), 1);
+    Qs = R(F(), 1);
     zc();
     V6();
     aA();
@@ -23478,7 +23477,7 @@
     oA();
     gp();
     xp();
-    lx = R(re(), 1), h8 = /* @__PURE__ */ $s.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    lx = R(re(), 1), h8 = /* @__PURE__ */ Qs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         format: r,
         getAriaValueText: o,
@@ -23491,12 +23490,12 @@
         children: m,
         style: p,
         ...g
-      } = t, [y, C] = $s.useState(), w = fC(i), h = "indeterminate", x = null, S = null, L = "", I = "indeterminate progress";
+      } = t, [y, C] = Qs.useState(), w = fC(i), h = "indeterminate", x = null, S = null, L = "", I = "indeterminate progress";
       if (c != null && Number.isFinite(c)) {
         let T = lG(c, l, s);
         x = eA(Number.isNaN(T) ? 0 : T, 0, 100), S = eA(c, l, s), h = S === s ? "complete" : "progressing", L = cC(S, x, w, r), I = L;
       }
-      let k = $s.useMemo(() => ({
+      let k = Qs.useMemo(() => ({
         status: h
       }), [h]), A = {
         "aria-labelledby": y,
@@ -23505,14 +23504,14 @@
         "aria-valuenow": S ?? void 0,
         "aria-valuetext": o ? o(L, c) : I,
         role: "progressbar",
-        children: /* @__PURE__ */ (0, lx.jsxs)($s.Fragment, {
+        children: /* @__PURE__ */ (0, lx.jsxs)(Qs.Fragment, {
           children: [m, /* @__PURE__ */ (0, lx.jsx)("span", {
             role: "presentation",
             style: eg,
             children: "x"
           })]
         })
-      }, E = $s.useMemo(() => ({
+      }, E = Qs.useMemo(() => ({
         clampedValue: S,
         format: r,
         locale: i,
@@ -23809,7 +23808,7 @@
   var xlt, blt, $8 = v(() => {
     u();
     Be();
-    xlt = xt.popupOpen, blt = xt.pressed;
+    xlt = gt.popupOpen, blt = gt.pressed;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/select/positioner/SelectPositionerCssVars.mjs
@@ -23831,7 +23830,7 @@
   var Llt, ej = v(() => {
     u();
     Be();
-    Llt = xt.popupOpen;
+    Llt = gt.popupOpen;
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/select/backdrop/SelectBackdropDataAttributes.mjs
@@ -24029,7 +24028,7 @@
     Ur();
     Cf();
     zh();
-    Ds();
+    Os();
     hi();
     fk();
     GE();
@@ -24645,7 +24644,7 @@
             "data-slot": "combobox-content",
             "data-chips": !!i,
             className: Pt(
-              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden x3-surface bg-popover text-popover-foreground duration-100 data-[chips=true]:min-w-(--anchor-width) data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
               e
             ),
             ...s
@@ -24926,7 +24925,7 @@
     pA();
     vh();
     Pn();
-    tde = Es(
+    tde = Rs(
       "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
       {
         variants: {
@@ -24968,7 +24967,7 @@
     u();
     vh();
     Pn();
-    B9 = R(re(), 1), ade = Es(
+    B9 = R(re(), 1), ade = Rs(
       "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
       {
         variants: {
@@ -26030,7 +26029,7 @@
   // src/graphql-registry.ts
   function mx() {
     let e = V();
-    e !== us && (us = e, Ys.clear(), Lp.clear(), Sp = !1, RA = e ? ct("graphql-registry", [], e).then((t) => {
+    e !== us && (us = e, $s.clear(), Lp.clear(), Sp = !1, RA = e ? ct("graphql-registry", [], e).then((t) => {
       if (!(us !== e || V() !== e))
         for (let a of t) p7(a);
     }).catch(() => {
@@ -26047,13 +26046,13 @@
   }
   function p7(e) {
     if (!/^[\w-]{8,64}$/.test(e.queryId) || !/^\w+$/.test(e.operation)) return;
-    let t = e.operation + ":" + e.queryId + ":" + e.method, a = Ys.get(t), r = e.operation === "likesQuery" && e.method === "GET" && e.source === "network" && f7(e) && (!a || e.at >= a.at);
-    a && !r && (a.verified && !e.verified || a.verified === e.verified && a.at > e.at) || (Ys.set(t, {
+    let t = e.operation + ":" + e.queryId + ":" + e.method, a = $s.get(t), r = e.operation === "likesQuery" && e.method === "GET" && e.source === "network" && f7(e) && (!a || e.at >= a.at);
+    a && !r && (a.verified && !e.verified || a.verified === e.verified && a.at > e.at) || ($s.set(t, {
       ...a,
       ...e,
       relayFlags: { ...a?.relayFlags, ...e.relayFlags },
       variables: { ...a?.variables, ...e.variables }
-    }), Ys.size > 2e3 && Ys.delete(Ys.keys().next().value));
+    }), $s.size > 2e3 && $s.delete($s.keys().next().value));
   }
   function hx(e) {
     if (mx(), !!us) {
@@ -26064,7 +26063,7 @@
     }
   }
   function gx() {
-    return mx(), [...Ys.values()].sort((e, t) => t.at - e.at);
+    return mx(), [...$s.values()].sort((e, t) => t.at - e.at);
   }
   async function m7(e, t) {
     mx();
@@ -26107,8 +26106,8 @@
   }
   function h7(e, t) {
     mx(), Lp.add(t);
-    for (let [a, r] of Ys)
-      r.operation === e && r.queryId === t && Ys.delete(a);
+    for (let [a, r] of $s)
+      r.operation === e && r.queryId === t && $s.delete(a);
     Sp = !0;
   }
   async function g7() {
@@ -26121,12 +26120,12 @@
       us === e && (Sp = !0);
     }
   }
-  var Lp, Ys, us, RA, Sp, LC = v(() => {
+  var Lp, $s, us, RA, Sp, LC = v(() => {
     "use strict";
     u();
     kA();
     Bt();
-    Lp = /* @__PURE__ */ new Set(), Ys = /* @__PURE__ */ new Map(), us = "", RA = Promise.resolve(), Sp = !1;
+    Lp = /* @__PURE__ */ new Set(), $s = /* @__PURE__ */ new Map(), us = "", RA = Promise.resolve(), Sp = !1;
     n(mx, "scope");
     n(f7, "completeLikesFlags");
     n(p7, "merge");
@@ -27754,7 +27753,7 @@
     if (!e.id || !e.sourceIds.length || e.sourceIds.includes(e.targetId) || !t.every((a) => /^\d+$/.test(a)) || !Number.isSafeInteger(e.intervalMs) || e.intervalMs < 6e4 || !Number.isFinite(e.nextRunAt) || typeof e.enabled != "boolean" || typeof e.allowRemovals != "boolean")
       throw Error("Regra inv\xE1lida");
   }
-  function Zs(e) {
+  function Ys(e) {
     let t = localStorage.getItem(K7(e));
     if (!t) return [];
     let a = JSON.parse(t);
@@ -27764,7 +27763,7 @@
   async function Qo(e, t) {
     if (!navigator.locks) throw Error("Persist\xEAncia exclusiva indispon\xEDvel");
     return navigator.locks.request("x3-smart-list-store:" + e, () => {
-      let a = Zs(e), r = t(a);
+      let a = Ys(e), r = t(a);
       r.forEach(X7);
       let o = new Set(r.map((i) => i.targetId));
       if (o.size !== r.length) throw Error("Destino duplicado");
@@ -27788,7 +27787,7 @@
     u();
     n(K7, "storageKey");
     n(X7, "validateRule");
-    n(Zs, "readSmartLists");
+    n(Ys, "readSmartLists");
     n(Qo, "updateSmartLists");
   });
 
@@ -28167,7 +28166,7 @@
       if (!h) return;
       let B = !0, D = /* @__PURE__ */ n(() => {
         try {
-          let ce = Zs(h);
+          let ce = Ys(h);
           M(ce), I(
             Math.max(0, Math.ceil((Go(h) - Date.now()) / 1e3))
           ), Promise.all(
@@ -29412,9 +29411,9 @@
             await st(Ze, Date.now(), te);
             let Qt = AbortSignal.any([Z.signal, AbortSignal.timeout(6e4)]);
             if (pe || await G(te, Qt), pe) {
-              let Fe = await cs(pe, Qt), yt = await ct("members", [], te);
+              let Fe = await cs(pe, Qt), vt = await ct("members", [], te);
               Qt.throwIfAborted();
-              let br = [...yt.filter((zr) => zr.listId !== pe), ...Fe];
+              let br = [...vt.filter((zr) => zr.listId !== pe), ...Fe];
               await st("members", br, te), W && te === V() && (A(br), d((zr) => [
                 .../* @__PURE__ */ new Set([...zr, "members:" + pe])
               ]));
@@ -29439,7 +29438,7 @@
         if (!(f.current || Z || !W || !te || V() !== te)) {
           Z = !0, f.current = !0;
           try {
-            let Ie = await ct("lists", [], te), pe = lf(Ie, CP()), Ee = await ct("members", [], te), Ze = e ? SP().filter((Fe) => pe.some((yt) => yt.id === Fe.listId)) : [], Dt = [...new Set(Ze.map((Fe) => Fe.listId))], _t = new Set(
+            let Ie = await ct("lists", [], te), pe = lf(Ie, CP()), Ee = await ct("members", [], te), Ze = e ? SP().filter((Fe) => pe.some((vt) => vt.id === Fe.listId)) : [], Dt = [...new Set(Ze.map((Fe) => Fe.listId))], _t = new Set(
               (await Promise.all(
                 Dt.map(
                   async (Fe) => await ct("sync:" + Fe + ":success", 0, te) > 0 ? Fe : null
@@ -29949,7 +29948,7 @@
         return;
       let p = m.account;
       if (Px = m.action + " \xB7 " + m.tweetId, !/^\d+$/.test(p) || !/^\d+$/.test(m.tweetId)) {
-        Js.set(
+        Zs.set(
           p,
           "Evento recebido, mas conta ou tweet n\xE3o identificado"
         );
@@ -29977,7 +29976,7 @@
       await Dx.get(e.account);
       let t = await ku(e.account);
       if (!t.enabled || !t[e.action] || e.account !== V()) {
-        Js.set(
+        Zs.set(
           e.account,
           t.enabled ? t[e.action] ? "Evento recebido \xB7 conta alterada" : "Evento recebido \xB7 gatilho " + e.action + " desativado" : "Evento recebido \xB7 Relay desativado nas configura\xE7\xF5es salvas"
         );
@@ -30003,9 +30002,9 @@
           nextAt: Date.now() + 500 + Math.random() * 1e3,
           createdAt: Date.now()
         }
-      ])), r && (Js.set(e.account, "M\xEDdia adicionada \xE0 fila"), e.account === V() && FW("M\xEDdia adicionada \xE0 fila do Relay"), Ae("relay", "queued", e.action, e.url), pd(e.account));
+      ])), r && (Zs.set(e.account, "M\xEDdia adicionada \xE0 fila"), e.account === V() && FW("M\xEDdia adicionada \xE0 fila do Relay"), Ae("relay", "queued", e.action, e.url), pd(e.account));
     })().catch(() => {
-      Js.set(e.account, "Falha ao persistir fila local"), e.account === V() && FW("Falha ao adicionar m\xEDdia \xE0 fila", !0);
+      Zs.set(e.account, "Falha ao persistir fila local"), e.account === V() && FW("Falha ao adicionar m\xEDdia \xE0 fila", !0);
     });
   }
   async function Tde() {
@@ -30045,7 +30044,7 @@
       likes: f.likes + (a === "like" ? d : 0),
       bookmarks: f.bookmarks + (a === "bookmark" ? d : 0),
       duplicates: f.duplicates + c.length - d
-    }), d && (Px = a + " \xB7 " + d + " capturados na p\xE1gina", Js.set(t, Px));
+    }), d && (Px = a + " \xB7 " + d + " capturados na p\xE1gina", Zs.set(t, Px));
   }
   async function GW(e, t, a, r = "like", o) {
     await Dx.get(e);
@@ -30165,7 +30164,7 @@
           sd(e) > Date.now() || await Nde(e);
         });
       } catch (t) {
-        Js.set(e, String(t));
+        Zs.set(e, String(t));
       } finally {
         QA.delete(e);
       }
@@ -30284,7 +30283,7 @@
             destination: i.channel.trim() || void 0,
             items: s.map((c) => ({ url: c.url, action: c.action }))
           });
-          await HC(e, t, M9(s, l)), Js.set(
+          await HC(e, t, M9(s, l)), Zs.set(
             e,
             `${s.length} itens reconciliados com a fila remota`
           );
@@ -30300,14 +30299,14 @@
           ), c || vA(e, d);
         }
       } catch (t) {
-        Js.set(e, String(t)), vA(e, Math.max(Date.now() + 6e4, bA(t, 0)));
+        Zs.set(e, String(t)), vA(e, Math.max(Date.now() + 6e4, bA(t, 0)));
       }
   }
   function KW() {
     let e = qW(), [t, a] = (0, Nr.useState)(V), [r, o] = (0, Nr.useState)(Mp), [i, s] = (0, Nr.useState)(""), [l, c] = (0, Nr.useState)(""), [d, f] = (0, Nr.useState)(Px), [m, p] = (0, Nr.useState)({ likes: 0, bookmarks: 0, duplicates: 0 }), [g, y] = (0, Nr.useState)("N\xE3o verificada"), [C, w] = (0, Nr.useState)([]), [h, x] = (0, Nr.useState)(!1), [S, L] = (0, Nr.useState)(!1), [I, k] = (0, Nr.useState)("all"), [A, E] = (0, Nr.useState)(25), [M, T] = (0, Nr.useState)(null);
     (0, Nr.useEffect)(() => {
       let _ = window.setInterval(() => {
-        a(V()), c(Js.get(t) ?? ""), f(Px), p(
+        a(V()), c(Zs.get(t) ?? ""), f(Px), p(
           $A.get(
             JSON.stringify([t, r.url, r.channel])
           ) ?? { likes: 0, bookmarks: 0, duplicates: 0 }
@@ -30723,7 +30722,7 @@
   function YA(e, t) {
     return GM_setValue(Yt(e), t);
   }
-  var Nr, De, Mp, PW, QA, Dx, zW, Js, $A, _W, Px, XW = v(() => {
+  var Nr, De, Mp, PW, QA, Dx, zW, Zs, $A, _W, Px, XW = v(() => {
     "use strict";
     u();
     _9();
@@ -30761,7 +30760,7 @@
     n(ZA, "detail");
     n(qW, "useRelayQueue");
     n(HW, "RelayBadge");
-    Js = /* @__PURE__ */ new Map(), $A = /* @__PURE__ */ new Map(), _W = /* @__PURE__ */ new Map(), Px = "Nenhuma a\xE7\xE3o social recebida nesta sess\xE3o";
+    Zs = /* @__PURE__ */ new Map(), $A = /* @__PURE__ */ new Map(), _W = /* @__PURE__ */ new Map(), Px = "Nenhuma a\xE7\xE3o social recebida nesta sess\xE3o";
     n(ku, "load");
     n(VW, "endpoint");
     n(hd, "request");
@@ -30787,7 +30786,7 @@
 
   // src/updates.tsx
   function QW() {
-    let e = typeof GM_info > "u" ? "0.1.207" : GM_info.script.version, [t, a] = (0, fs.useState)(), [r, o] = (0, fs.useState)(!1), [i, s] = (0, fs.useState)(!1), l = (0, fs.useRef)(!1), c = (0, fs.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.208" : GM_info.script.version, [t, a] = (0, fs.useState)(), [r, o] = (0, fs.useState)(!1), [i, s] = (0, fs.useState)(!1), l = (0, fs.useRef)(!1), c = (0, fs.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -30868,10 +30867,10 @@
   });
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js
-  var Op, tK, JA, el, e2, GC = v(() => {
+  var Op, tK, JA, Js, e2, GC = v(() => {
     "use client";
     u();
-    Op = R(F(), 1), tK = R(re(), 1), JA = Op.createContext(void 0), el = /* @__PURE__ */ n((e) => {
+    Op = R(F(), 1), tK = R(re(), 1), JA = Op.createContext(void 0), Js = /* @__PURE__ */ n((e) => {
       let t = Op.useContext(JA);
       if (e) return e;
       if (!t) throw new Error("No QueryClient set, use QueryClientProvider to set one");
@@ -31533,7 +31532,7 @@
       }, "setScheduler")
     };
   }
-  var mK, ua, tl = v(() => {
+  var mK, ua, el = v(() => {
     u();
     _x();
     mK = oK;
@@ -31786,7 +31785,7 @@
   var xK, c2 = v(() => {
     u();
     pK();
-    tl();
+    el();
     n2();
     l2();
     Kn();
@@ -32282,7 +32281,7 @@
     u();
     YC();
     jC();
-    tl();
+    el();
     c2();
     xd();
     _x();
@@ -32648,7 +32647,7 @@
   }
   var wK, h2 = v(() => {
     u();
-    tl();
+    el();
     n2();
     l2();
     wK = class extends ZC {
@@ -32911,7 +32910,7 @@
   var CK, SK = v(() => {
     u();
     h2();
-    tl();
+    el();
     xd();
     Kn();
     CK = class extends Wn {
@@ -33125,7 +33124,7 @@
   var g2, LK = v(() => {
     u();
     h2();
-    tl();
+    el();
     xd();
     Kn();
     g2 = class extends Wn {
@@ -33291,7 +33290,7 @@
   // ../../node_modules/.pnpm/@tanstack+query-core@5.108.7/node_modules/@tanstack/query-core/build/modern/queryCache.js
   var IK, kK = v(() => {
     u();
-    tl();
+    el();
     c2();
     xd();
     Kn();
@@ -33505,7 +33504,7 @@
     u();
     jC();
     SK();
-    tl();
+    el();
     i2();
     kK();
     Kn();
@@ -34169,7 +34168,7 @@
   var zp = v(() => {
     u();
     LK();
-    tl();
+    el();
     RK();
     yK();
     Kn();
@@ -34205,7 +34204,7 @@
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js
   function FK(e, t, a) {
-    let r = JW(), o = aK(), i = el(a), s = i.defaultQueryOptions(e), l = i.getQueryCache().get(s.queryHash), c = e.subscribed !== !1;
+    let r = JW(), o = aK(), i = Js(a), s = i.defaultQueryOptions(e), l = i.getQueryCache().get(s.queryHash), c = e.subscribed !== !1;
     s._optimisticResults = r ? "isRestoring" : c ? "optimistic" : void 0, DK(s), AK(s, o, l), TK(o);
     let [d] = Au.useState(() => new t(i, s)), f = d.getOptimisticResult(s);
     Au.useEffect(() => {
@@ -34252,11 +34251,11 @@
 
   // ../../node_modules/.pnpm/@tanstack+react-query@5.108.7_@types+react@19.2.2_react@19.2.0/node_modules/@tanstack/react-query/build/modern/useMutation.js
   function b2(e, t) {
-    let a = el(t), [r] = al.useState(() => new g2(a, e));
-    al.useEffect(() => {
+    let a = Js(t), [r] = tl.useState(() => new g2(a, e));
+    tl.useEffect(() => {
       r.setOptions(e);
     }, [r, e]);
-    let o = al.useSyncExternalStore(al.useCallback((s) => r.subscribe(ua.batchCalls(s)), [r]), () => r.getCurrentResult(), () => r.getCurrentResult()), i = al.useCallback((...s) => {
+    let o = tl.useSyncExternalStore(tl.useCallback((s) => r.subscribe(ua.batchCalls(s)), [r]), () => r.getCurrentResult(), () => r.getCurrentResult()), i = tl.useCallback((...s) => {
       r.mutate(s[0], s[1]).catch(Xa);
     }, [r]);
     if (o.error && _p(r.options.throwOnError, [o.error])) throw o.error;
@@ -34266,12 +34265,12 @@
       mutateAsync: o.mutate
     };
   }
-  var al, qK = v(() => {
+  var tl, qK = v(() => {
     "use client";
     u();
     GC();
     zp();
-    al = R(F(), 1);
+    tl = R(F(), 1);
     n(b2, "useMutation");
   });
 
@@ -34636,7 +34635,7 @@
       let D = window.setInterval(() => a(vc()), 1e3);
       return () => window.clearInterval(D);
     }, []);
-    let [r, o] = (0, mr.useState)(""), [i, s] = (0, mr.useState)("Verificando\u2026"), [l, c] = (0, mr.useState)(!1), [d, f] = (0, mr.useState)([]), [m, p] = (0, mr.useState)([]), [g, y] = (0, mr.useState)([]), [C, w] = (0, mr.useState)(""), [h, x] = (0, mr.useState)(!1), [S, L] = (0, mr.useState)(""), I = el(), k = (0, mr.useRef)(null), A = ["mosaico-sync-state", e], { data: E } = Tu({
+    let [r, o] = (0, mr.useState)(""), [i, s] = (0, mr.useState)("Verificando\u2026"), [l, c] = (0, mr.useState)(!1), [d, f] = (0, mr.useState)([]), [m, p] = (0, mr.useState)([]), [g, y] = (0, mr.useState)([]), [C, w] = (0, mr.useState)(""), [h, x] = (0, mr.useState)(!1), [S, L] = (0, mr.useState)(""), I = Js(), k = (0, mr.useRef)(null), A = ["mosaico-sync-state", e], { data: E } = Tu({
       queryKey: A,
       queryFn: /* @__PURE__ */ n(() => dd(e), "queryFn"),
       enabled: !!e,
@@ -35926,15 +35925,15 @@
   function Vp(e, t = []) {
     let a = [];
     function r(i, s) {
-      let l = rl.createContext(s), c = a.length;
+      let l = al.createContext(s), c = a.length;
       a = [...a, s];
       let d = /* @__PURE__ */ n((m) => {
-        let { scope: p, children: g, ...y } = m, C = p?.[e]?.[c] || l, w = rl.useMemo(() => y, Object.values(y));
+        let { scope: p, children: g, ...y } = m, C = p?.[e]?.[c] || l, w = al.useMemo(() => y, Object.values(y));
         return /* @__PURE__ */ (0, rX.jsx)(C.Provider, { value: w, children: g });
       }, "Provider");
       d.displayName = i + "Provider";
       function f(m, p) {
-        let g = p?.[e]?.[c] || l, y = rl.useContext(g);
+        let g = p?.[e]?.[c] || l, y = al.useContext(g);
         if (y) return y;
         if (s !== void 0) return s;
         throw new Error(`\`${m}\` must be used within \`${i}\``);
@@ -35943,10 +35942,10 @@
     }
     n(r, "createContext3");
     let o = /* @__PURE__ */ n(() => {
-      let i = a.map((s) => rl.createContext(s));
+      let i = a.map((s) => al.createContext(s));
       return /* @__PURE__ */ n(function(l) {
         let c = l?.[e] || i;
-        return rl.useMemo(
+        return al.useMemo(
           () => ({ [`__scope${e}`]: { ...l, [e]: c } }),
           [l, c]
         );
@@ -35967,14 +35966,14 @@
           let m = c(i)[`__scope${d}`];
           return { ...l, ...m };
         }, {});
-        return rl.useMemo(() => ({ [`__scope${t.scopeName}`]: s }), [s]);
+        return al.useMemo(() => ({ [`__scope${t.scopeName}`]: s }), [s]);
       }, "useComposedScopes");
     }, "createScope");
     return a.scopeName = t.scopeName, a;
   }
-  var rl, rX, oS = v(() => {
+  var al, rX, oS = v(() => {
     u();
-    rl = R(F(), 1), rX = R(re(), 1);
+    al = R(F(), 1), rX = R(re(), 1);
     n(Vp, "createContextScope");
     n(sfe, "composeContextScopes");
   });
@@ -36525,10 +36524,10 @@
   function MX(e, t) {
     return `${e}-content-${t}`;
   }
-  var nl, ol, mS, Bfe, eCt, CX, zfe, N2, SX, LX, IX, kX, RX, EX, AX, OX, DX, yd, wd, PX = v(() => {
+  var ol, rl, mS, Bfe, eCt, CX, zfe, N2, SX, LX, IX, kX, RX, EX, AX, OX, DX, yd, wd, PX = v(() => {
     "use client";
     u();
-    nl = R(F(), 1);
+    ol = R(F(), 1);
     C2();
     oS();
     D2();
@@ -36538,9 +36537,9 @@
     A2();
     E2();
     k2();
-    ol = R(re(), 1), mS = "Tabs", [Bfe, eCt] = Vp(mS, [
+    rl = R(re(), 1), mS = "Tabs", [Bfe, eCt] = Vp(mS, [
       O2
-    ]), CX = O2(), [zfe, N2] = Bfe(mS), SX = nl.forwardRef(
+    ]), CX = O2(), [zfe, N2] = Bfe(mS), SX = ol.forwardRef(
       (e, t) => {
         let {
           __scopeTabs: a,
@@ -36557,7 +36556,7 @@
           defaultProp: i ?? "",
           caller: mS
         });
-        return /* @__PURE__ */ (0, ol.jsx)(
+        return /* @__PURE__ */ (0, rl.jsx)(
           zfe,
           {
             scope: a,
@@ -36567,7 +36566,7 @@
             orientation: s,
             dir: f,
             activationMode: c,
-            children: /* @__PURE__ */ (0, ol.jsx)(
+            children: /* @__PURE__ */ (0, rl.jsx)(
               Ou.div,
               {
                 dir: f,
@@ -36581,10 +36580,10 @@
       }
     );
     SX.displayName = mS;
-    LX = "TabsList", IX = nl.forwardRef(
+    LX = "TabsList", IX = ol.forwardRef(
       (e, t) => {
         let { __scopeTabs: a, loop: r = !0, ...o } = e, i = N2(LX, a), s = CX(a);
-        return /* @__PURE__ */ (0, ol.jsx)(
+        return /* @__PURE__ */ (0, rl.jsx)(
           bX,
           {
             asChild: !0,
@@ -36592,7 +36591,7 @@
             orientation: i.orientation,
             dir: i.dir,
             loop: r,
-            children: /* @__PURE__ */ (0, ol.jsx)(
+            children: /* @__PURE__ */ (0, rl.jsx)(
               Ou.div,
               {
                 role: "tablist",
@@ -36606,17 +36605,17 @@
       }
     );
     IX.displayName = LX;
-    kX = "TabsTrigger", RX = nl.forwardRef(
+    kX = "TabsTrigger", RX = ol.forwardRef(
       (e, t) => {
         let { __scopeTabs: a, value: r, disabled: o = !1, ...i } = e, s = N2(kX, a), l = CX(a), c = TX(s.baseId, r), d = MX(s.baseId, r), f = r === s.value;
-        return /* @__PURE__ */ (0, ol.jsx)(
+        return /* @__PURE__ */ (0, rl.jsx)(
           vX,
           {
             asChild: !0,
             ...l,
             focusable: !o,
             active: f,
-            children: /* @__PURE__ */ (0, ol.jsx)(
+            children: /* @__PURE__ */ (0, rl.jsx)(
               Ou.button,
               {
                 type: "button",
@@ -36646,13 +36645,13 @@
       }
     );
     RX.displayName = kX;
-    EX = "TabsContent", AX = nl.forwardRef(
+    EX = "TabsContent", AX = ol.forwardRef(
       (e, t) => {
-        let { __scopeTabs: a, value: r, forceMount: o, children: i, ...s } = e, l = N2(EX, a), c = TX(l.baseId, r), d = MX(l.baseId, r), f = r === l.value, m = nl.useRef(f);
-        return nl.useEffect(() => {
+        let { __scopeTabs: a, value: r, forceMount: o, children: i, ...s } = e, l = N2(EX, a), c = TX(l.baseId, r), d = MX(l.baseId, r), f = r === l.value, m = ol.useRef(f);
+        return ol.useEffect(() => {
           let p = requestAnimationFrame(() => m.current = !1);
           return () => cancelAnimationFrame(p);
-        }, []), /* @__PURE__ */ (0, ol.jsx)(P2, { present: o || f, children: /* @__PURE__ */ n(({ present: p }) => /* @__PURE__ */ (0, ol.jsx)(
+        }, []), /* @__PURE__ */ (0, rl.jsx)(P2, { present: o || f, children: /* @__PURE__ */ n(({ present: p }) => /* @__PURE__ */ (0, rl.jsx)(
           Ou.div,
           {
             "data-state": f ? "active" : "inactive",
@@ -37371,7 +37370,7 @@ await Promise.resolve(title)`,
       not: !1
     };
   }
-  function il(e = "OR", t = []) {
+  function nl(e = "OR", t = []) {
     return {
       id: CS(),
       kind: "group",
@@ -37380,7 +37379,7 @@ await Promise.resolve(title)`,
     };
   }
   function Kp() {
-    return il("AND");
+    return nl("AND");
   }
   function Jfe(e) {
     let t = String(e.value || "").trim();
@@ -37456,7 +37455,7 @@ await Promise.resolve(title)`,
       return t;
     }, "copyFields");
     n(Wp, "newBlock");
-    n(il, "newBlockGroup");
+    n(nl, "newBlockGroup");
     n(Kp, "emptyBlockTree");
     n(Jfe, "compileBlockTerm");
     n(SS, "compileBlockTree");
@@ -37483,7 +37482,7 @@ await Promise.resolve(title)`,
     }
     if (o !== t.length)
       throw new Error("Busca cont\xE9m caracteres n\xE3o reconhecidos.");
-    let i = 0, s = /* @__PURE__ */ n(() => a[i]?.value, "at"), l = /* @__PURE__ */ n((w, h) => h.length === 1 ? h[0] : il(w, h), "join");
+    let i = 0, s = /* @__PURE__ */ n(() => a[i]?.value, "at"), l = /* @__PURE__ */ n((w, h) => h.length === 1 ? h[0] : nl(w, h), "join");
     function c(w, h = !1) {
       if (!w)
         throw new Error("Termo vazio.");
@@ -37532,7 +37531,7 @@ await Promise.resolve(title)`,
     let p = m(0);
     if (i !== a.length)
       throw new Error("Par\xEAnteses ou operadores n\xE3o reconhecidos.");
-    let g = p.kind === "group" && !p.not ? p : il("AND", [p]);
+    let g = p.kind === "group" && !p.not ? p : nl("AND", [p]);
     if (iQ(g) > wS)
       throw new Error("Limite de blocos atingido.");
     let C = /* @__PURE__ */ n((w, h = 0) => {
@@ -37758,7 +37757,7 @@ await Promise.resolve(title)`,
         if (h === "add" && E && !M || h === "exclude" && M && !E)
           return l(L);
         let T = c(k, S) || Kp();
-        (T.kind !== "group" || T.op !== "AND" || T.not) && (T = il("AND", [T]));
+        (T.kind !== "group" || T.op !== "AND" || T.not) && (T = nl("AND", [T]));
         let N = Wp("hashtag", x);
         if (h === "exclude")
           N.not = !0, T.children.push(N);
@@ -37768,7 +37767,7 @@ await Promise.resolve(title)`,
             P.children.push(N);
           else {
             let z = f(T);
-            z ? z.parent.children[z.index] = il("OR", [
+            z ? z.parent.children[z.index] = nl("OR", [
               z.node,
               N
             ]) : T.children.push(N);
@@ -37817,7 +37816,7 @@ await Promise.resolve(title)`,
         if (M(I.tree, h === "exclude") && !M(I.tree, h === "add"))
           return l(L);
         let T = E(I.tree) || Kp();
-        if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = il("AND", [T])), h === "exclude")
+        if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = nl("AND", [T])), h === "exclude")
           S.not = !0, T.children.push(S);
         else {
           let O = T.children.at(-1);
@@ -37825,7 +37824,7 @@ await Promise.resolve(title)`,
             O.children.push(S);
           else {
             let P = f(T);
-            P ? P.parent.children[P.index] = il("OR", [
+            P ? P.parent.children[P.index] = nl("OR", [
               P.node,
               S
             ]) : T.children.push(S);
@@ -40656,7 +40655,7 @@ await Promise.resolve(title)`,
     query: e,
     account: t
   }) {
-    let [a, r] = (0, sl.useState)(""), [o, i] = (0, sl.useState)(!1), s = (0, sl.useRef)(null), l = (0, sl.useRef)(null), c = (0, sl.useRef)(null), d = fT(e), f = dT(e), { data: m = [] } = Tu({
+    let [a, r] = (0, il.useState)(""), [o, i] = (0, il.useState)(!1), s = (0, il.useRef)(null), l = (0, il.useRef)(null), c = (0, il.useRef)(null), d = fT(e), f = dT(e), { data: m = [] } = Tu({
       queryKey: ["native-search-lists", t],
       queryFn: /* @__PURE__ */ n(() => ct("lists", [], t), "queryFn"),
       enabled: !!t
@@ -40671,7 +40670,7 @@ await Promise.resolve(title)`,
       overscan: 5,
       getItemKey: /* @__PURE__ */ n((w) => g[w].id, "getItemKey")
     });
-    (0, sl.useEffect)(() => {
+    (0, il.useEffect)(() => {
       if (!o) return;
       let w = /* @__PURE__ */ n((x) => {
         x.target instanceof Node && !l.current?.contains(x.target) && i(!1);
@@ -40804,10 +40803,10 @@ await Promise.resolve(title)`,
       }
     );
   }
-  var sl, $r, JQ = v(() => {
+  var il, $r, JQ = v(() => {
     "use strict";
     u();
-    sl = R(F(), 1);
+    il = R(F(), 1);
     oT();
     cT();
     qp();
@@ -40826,7 +40825,7 @@ await Promise.resolve(title)`,
   }) {
     let o = DS().split("?")[0].match(
       /^\/([a-z0-9_]{1,15})(?:\/(?:media|with_replies|highlights|articles|reposts|likes))?\/?$/i
-    )?.[1], i = V(), s = el(), c = !!(e && i && o && !(/* @__PURE__ */ new Set([
+    )?.[1], i = V(), s = Js(), c = !!(e && i && o && !(/* @__PURE__ */ new Set([
       "home",
       "explore",
       "search",
@@ -41407,7 +41406,7 @@ await Promise.resolve(title)`,
     v$ = `/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
 @layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer ui-sdk{:where([data-slot][hidden]:not([hidden=until-found])){display:none!important}:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}:where([data-slot=slider-thumb]:dir(rtl)){--slider-thumb-sign:1}:where(:is(input,textarea)[data-slot][aria-hidden=true][tabindex="-1"]){clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none;border:0;width:1px;height:1px;margin:0;padding:0;position:absolute;inset:0;overflow:hidden}:where([data-slot=slider-thumb]){position:relative}:where([data-slot=slider-thumb-input]){opacity:0;clip-path:inset(50%);white-space:nowrap;border:0;width:100%;height:100%;margin:0;padding:0;position:absolute;inset:0;overflow:hidden}:where([data-slot=otp-input]){position:relative}:where([data-slot=otp-input-control]){height:100%;box-shadow:none;appearance:none;color:#0000;-webkit-text-fill-color:transparent;caret-color:#0000;letter-spacing:-.5em;background:0 0;border:0;outline:none;width:100%;margin:0;padding:0;font-family:monospace;font-size:16px;position:absolute;inset:0}}@layer theme{:root,:host{--xthree-font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--xthree-color-red-400:oklch(70.4% .191 22.216);--xthree-color-red-500:oklch(63.7% .237 25.331);--xthree-color-red-600:oklch(57.7% .245 27.325);--xthree-color-orange-500:oklch(70.5% .213 47.604);--xthree-color-amber-300:oklch(87.9% .169 91.605);--xthree-color-amber-500:oklch(76.9% .188 70.08);--xthree-color-amber-700:oklch(55.5% .163 48.998);--xthree-color-green-500:oklch(72.3% .219 149.579);--xthree-color-emerald-300:oklch(84.5% .143 164.978);--xthree-color-emerald-400:oklch(76.5% .177 163.223);--xthree-color-emerald-500:oklch(69.6% .17 162.48);--xthree-color-emerald-700:oklch(50.8% .118 165.612);--xthree-color-sky-300:oklch(82.8% .111 230.318);--xthree-color-sky-500:oklch(68.5% .169 237.323);--xthree-color-sky-700:oklch(50% .134 242.749);--xthree-color-blue-400:oklch(70.7% .165 254.624);--xthree-color-blue-500:oklch(62.3% .214 259.815);--xthree-color-violet-300:oklch(81.1% .111 293.571);--xthree-color-violet-500:oklch(60.6% .25 292.717);--xthree-color-violet-700:oklch(49.1% .27 292.581);--xthree-color-rose-400:oklch(71.2% .194 13.428);--xthree-color-zinc-50:oklch(98.5% 0 0);--xthree-color-zinc-100:oklch(96.7% .001 286.375);--xthree-color-zinc-500:oklch(55.2% .016 285.938);--xthree-color-zinc-700:oklch(37% .013 285.805);--xthree-color-zinc-800:oklch(27.4% .006 286.033);--xthree-color-zinc-900:oklch(21% .006 285.885);--xthree-color-zinc-950:oklch(14.1% .005 285.823);--xthree-color-neutral-900:oklch(20.5% 0 0);--xthree-color-black:#000;--xthree-color-white:#fff;--xthree-spacing:.25rem;--xthree-container-xs:20rem;--xthree-container-sm:24rem;--xthree-text-xs:.75rem;--xthree-text-xs--line-height:calc(1/.75);--xthree-text-sm:.875rem;--xthree-text-sm--line-height:calc(1.25/.875);--xthree-text-base:1rem;--xthree-text-base--line-height:calc(1.5/1);--xthree-text-lg:1.125rem;--xthree-text-lg--line-height:calc(1.75/1.125);--xthree-text-xl:1.25rem;--xthree-text-xl--line-height:calc(1.75/1.25);--xthree-text-2xl:1.5rem;--xthree-text-2xl--line-height:calc(2/1.5);--xthree-font-weight-normal:400;--xthree-font-weight-medium:500;--xthree-font-weight-semibold:600;--xthree-font-weight-bold:700;--xthree-tracking-tight:-.025em;--xthree-tracking-widest:.1em;--xthree-leading-snug:1.375;--xthree-leading-normal:1.5;--xthree-radius-sm:.25rem;--xthree-radius-md:.375rem;--xthree-radius-lg:.5rem;--xthree-radius-xl:.75rem;--xthree-radius-2xl:1rem;--xthree-radius-4xl:2rem;--xthree-animate-spin:spin 1s linear infinite;--xthree-animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--xthree-blur-xs:4px;--xthree-default-transition-duration:.15s;--xthree-default-transition-timing-function:cubic-bezier(.4,0,.2,1)}}@layer utilities{.xthree\\:fixed{position:fixed}.xthree\\:bottom-4{bottom:calc(var(--xthree-spacing)*4)}.xthree\\:bottom-20{bottom:calc(var(--xthree-spacing)*20)}.xthree\\:left-1\\/2{left:50%}.xthree\\:z-50{z-index:50}.xthree\\:z-\\[2147483647\\]{z-index:2147483647}.xthree\\:my-2{margin-block:calc(var(--xthree-spacing)*2)}.xthree\\:mt-2{margin-top:calc(var(--xthree-spacing)*2)}.xthree\\:mt-3{margin-top:calc(var(--xthree-spacing)*3)}.xthree\\:ml-3{margin-left:calc(var(--xthree-spacing)*3)}.xthree\\:\\!flex{display:flex!important}.xthree\\:block{display:block}.xthree\\:flex{display:flex}.xthree\\:grid{display:grid}.xthree\\:size-4{width:calc(var(--xthree-spacing)*4);height:calc(var(--xthree-spacing)*4)}.xthree\\:\\!h-auto{height:auto!important}.xthree\\:max-h-56{max-height:calc(var(--xthree-spacing)*56)}.xthree\\:\\!min-h-0{min-height:calc(var(--xthree-spacing)*0)!important}.xthree\\:\\!min-h-9{min-height:calc(var(--xthree-spacing)*9)!important}.xthree\\:min-h-10{min-height:calc(var(--xthree-spacing)*10)}.xthree\\:min-h-11{min-height:calc(var(--xthree-spacing)*11)}.xthree\\:\\!w-full{width:100%!important}.xthree\\:w-full{width:100%}.xthree\\:w-max{width:max-content}.xthree\\:max-w-\\[90vw\\]{max-width:90vw}.xthree\\:min-w-0{min-width:calc(var(--xthree-spacing)*0)}.xthree\\:flex-1{flex:1}.xthree\\:shrink-0{flex-shrink:0}.xthree\\:-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.xthree\\:cursor-pointer{cursor:pointer}.xthree\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.xthree\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.xthree\\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.xthree\\:\\!flex-row{flex-direction:row!important}.xthree\\:flex-col{flex-direction:column}.xthree\\:flex-wrap{flex-wrap:wrap}.xthree\\:\\!items-center{align-items:center!important}.xthree\\:items-center{align-items:center}.xthree\\:\\!justify-start{justify-content:flex-start!important}.xthree\\:justify-between{justify-content:space-between}.xthree\\:justify-center{justify-content:center}.xthree\\:\\!gap-2{gap:calc(var(--xthree-spacing)*2)!important}.xthree\\:gap-0\\.5{gap:calc(var(--xthree-spacing)*.5)}.xthree\\:gap-1{gap:calc(var(--xthree-spacing)*1)}.xthree\\:gap-2{gap:calc(var(--xthree-spacing)*2)}.xthree\\:gap-3{gap:calc(var(--xthree-spacing)*3)}.xthree\\:truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.xthree\\:overflow-y-auto{overflow-y:auto}.xthree\\:\\!rounded-lg{border-radius:var(--xthree-radius-lg)!important}.xthree\\:rounded-full{border-radius:3.40282e38px}.xthree\\:rounded-lg{border-radius:var(--xthree-radius-lg)}.xthree\\:rounded-xl{border-radius:var(--xthree-radius-xl)}.xthree\\:\\!border-0{border-style:var(--tw-border-style)!important;border-width:0!important}.xthree\\:border{border-style:var(--tw-border-style);border-width:1px}.xthree\\:border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.xthree\\:border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.xthree\\:border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.xthree\\:border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.xthree\\:border-white\\/10{border-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-white\\/10{border-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}.xthree\\:\\!bg-transparent{background-color:#0000!important}.xthree\\:bg-black{background-color:var(--xthree-color-black)}.xthree\\:bg-neutral-900{background-color:var(--xthree-color-neutral-900)}.xthree\\:bg-transparent{background-color:#0000}.xthree\\:bg-white\\/5{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:bg-white\\/5{background-color:color-mix(in oklab,var(--xthree-color-white)5%,transparent)}}.xthree\\:bg-white\\/10{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:bg-white\\/10{background-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}.xthree\\:\\!p-1{padding:calc(var(--xthree-spacing)*1)!important}.xthree\\:\\!p-2{padding:calc(var(--xthree-spacing)*2)!important}.xthree\\:p-1{padding:calc(var(--xthree-spacing)*1)}.xthree\\:p-2{padding:calc(var(--xthree-spacing)*2)}.xthree\\:p-3{padding:calc(var(--xthree-spacing)*3)}.xthree\\:\\!px-2{padding-inline:calc(var(--xthree-spacing)*2)!important}.xthree\\:\\!px-2\\.5{padding-inline:calc(var(--xthree-spacing)*2.5)!important}.xthree\\:px-1{padding-inline:calc(var(--xthree-spacing)*1)}.xthree\\:px-1\\.5{padding-inline:calc(var(--xthree-spacing)*1.5)}.xthree\\:px-2{padding-inline:calc(var(--xthree-spacing)*2)}.xthree\\:px-3{padding-inline:calc(var(--xthree-spacing)*3)}.xthree\\:px-4{padding-inline:calc(var(--xthree-spacing)*4)}.xthree\\:\\!py-1\\.5{padding-block:calc(var(--xthree-spacing)*1.5)!important}.xthree\\:py-1{padding-block:calc(var(--xthree-spacing)*1)}.xthree\\:py-2{padding-block:calc(var(--xthree-spacing)*2)}.xthree\\:py-3{padding-block:calc(var(--xthree-spacing)*3)}.xthree\\:pt-3{padding-top:calc(var(--xthree-spacing)*3)}.xthree\\:\\!text-sm{font-size:var(--xthree-text-sm)!important;line-height:var(--tw-leading,var(--xthree-text-sm--line-height))!important}.xthree\\:\\!text-xs{font-size:var(--xthree-text-xs)!important;line-height:var(--tw-leading,var(--xthree-text-xs--line-height))!important}.xthree\\:text-base{font-size:var(--xthree-text-base);line-height:var(--tw-leading,var(--xthree-text-base--line-height))}.xthree\\:text-lg{font-size:var(--xthree-text-lg);line-height:var(--tw-leading,var(--xthree-text-lg--line-height))}.xthree\\:text-sm{font-size:var(--xthree-text-sm);line-height:var(--tw-leading,var(--xthree-text-sm--line-height))}.xthree\\:text-xs{font-size:var(--xthree-text-xs);line-height:var(--tw-leading,var(--xthree-text-xs--line-height))}.xthree\\:\\!font-normal{--tw-font-weight:var(--xthree-font-weight-normal)!important;font-weight:var(--xthree-font-weight-normal)!important}.xthree\\:font-medium{--tw-font-weight:var(--xthree-font-weight-medium);font-weight:var(--xthree-font-weight-medium)}.xthree\\:font-semibold{--tw-font-weight:var(--xthree-font-weight-semibold);font-weight:var(--xthree-font-weight-semibold)}.xthree\\:break-words{overflow-wrap:break-word}.xthree\\:whitespace-normal{white-space:normal}.xthree\\:\\!text-red-400{color:var(--xthree-color-red-400)!important}.xthree\\:text-white{color:var(--xthree-color-white)}.xthree\\:tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.xthree\\:opacity-60{opacity:.6}.xthree\\:opacity-70{opacity:.7}.xthree\\:shadow-2xl{--tw-shadow:0 25px 50px -12px var(--tw-shadow-color,#00000040);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.xthree\\:shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}@media (hover:hover){.xthree\\:hover\\:bg-white\\/10:hover{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:hover\\:bg-white\\/10:hover{background-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}}.xthree\\:disabled\\:opacity-30:disabled{opacity:.3}}@layer components{@layer ui-sdk{:where(:root,:host){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--ui-background:light-dark(oklch(100% 0 0),oklch(14.5% 0 0));--ui-foreground:light-dark(oklch(14.5% 0 0),oklch(98.5% 0 0));--ui-muted:light-dark(oklch(96.7% 0 0),oklch(22.6% 0 0));--ui-muted-foreground:light-dark(oklch(52.8% 0 0),oklch(70.6% 0 0));--ui-border:light-dark(oklch(91.9% 0 0),oklch(28.5% 0 0));--ui-input:light-dark(oklch(64% 0 0),oklch(52% 0 0));--ui-primary:var(--ui-foreground);--ui-primary-foreground:var(--ui-background);--ui-destructive:light-dark(oklch(55.2% .224 25.5),oklch(71.2% .181 22.8));--ui-ring:light-dark(oklch(55% 0 0),oklch(62% 0 0));--ui-ring-border:light-dark(oklch(55% 0 0),oklch(62% 0 0));--ui-overlay:light-dark(oklch(100% 0 0/.7),oklch(0% 0 0/.7));--ui-shadow:0 1px 2px light-dark(oklch(0% 0 0/.06),oklch(0% 0 0/.4)),0 8px 24px -8px light-dark(oklch(0% 0 0/.16),oklch(0% 0 0/.6));--ui-radius:0;--ui-spacing:.25rem;--ui-font-size:.8125rem;--ui-line-height:1.5;--ui-font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ui-font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--ui-icon-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");--ui-icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");--ui-icon-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--ui-icon-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");--ui-icon-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");--ui-icon-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");--ui-icon-eye-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");--ui-icon-calendar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3Crect x='3' y='4' width='18' height='18'/%3E%3C/svg%3E");--ui-icon-pipette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m2 22 1-1h3l9-9'/%3E%3Cpath d='M3 21v-3l9-9'/%3E%3Cpath d='m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z'/%3E%3C/svg%3E");--ui-icon-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 7.2 7.9.7-6 5.2 1.8 7.7L12 18.2l-6.8 4.1 1.8-7.7-6-5.2 7.9-.7z'/%3E%3C/svg%3E")}[data-slot][hidden]:not([hidden=until-found]){display:none}[data-slot]{box-sizing:border-box}[data-slot][hidden=until-found]{padding:0}:is([data-slot=field-description],[data-slot=field-error],[data-slot=accordion-panel],[data-slot=collapsible-panel],[data-slot=tabs-panel],[data-slot=popover-content],[data-slot=hover-card-content],[data-slot=tooltip-content],[data-slot=dialog-content],[data-slot=alert-dialog-content]){line-height:var(--ui-line-height)}a{color:var(--ui-foreground);text-decoration:underline;-webkit-text-decoration-color:var(--ui-input);-webkit-text-decoration-color:var(--ui-input);text-decoration-color:var(--ui-input);text-underline-offset:.1875rem}a:hover{text-decoration-color:currentColor}:where(a,button,input,select,textarea,label,summary,[data-slot]){touch-action:manipulation;-webkit-tap-highlight-color:transparent}:is(a,summary):focus-visible{outline:4px solid var(--ui-ring);outline-offset:0}hr{height:1px;margin:calc(var(--ui-spacing)*4)0;background:var(--ui-border);border:0;align-self:stretch}code{padding:1px calc(var(--ui-spacing)*1);border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);font-family:var(--ui-font-mono);font-size:.9em}kbd{padding:1px calc(var(--ui-spacing)*1.25);border-radius:calc(var(--ui-radius)/2);border:1px solid var(--ui-input);font-family:inherit;font-size:.85em}:where([data-slot]):focus-visible{outline:4px solid var(--ui-ring);outline-offset:0}[data-slot]>svg{flex-shrink:0;width:1rem;height:1rem}[data-slot=visually-hidden]{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;margin:0;position:absolute;inset:0;overflow:hidden}:is([data-slot=select-item-icon],[data-slot=select-value-icon],[data-slot=combobox-item-icon],[data-slot=combobox-value-icon],[data-slot=autocomplete-item-icon],[data-slot=listbox-item-icon],[data-slot=command-item-icon],[data-slot=menu-item-icon],[data-slot=trigger-menu-item-icon],[data-slot=tabs-tab-icon],[data-slot=navigation-menu-link-icon],[data-slot=toggle-icon]){flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}[data-slot=select-trigger]:not(:has(>svg)):after,[data-slot=combobox-trigger]:not(:has(>svg)):after,[data-slot=navigation-menu-trigger]:not(:has(>svg)):after,[data-slot=accordion-trigger]:not(:has(>svg)):after,[data-slot=collapsible-trigger]:not(:has(>svg)):after,[data-slot=checkbox-indicator]:not(:has(svg)):before,[data-slot=select-item-indicator]:not(:has(svg)):before,[data-slot=combobox-item-indicator]:not(:has(svg)):before,[data-slot=listbox-item-indicator]:not(:has(svg)):before,[data-slot=menu-item-indicator]:not(:has(svg)):before,[data-slot=number-input-decrement]:not(:has(svg)):before,[data-slot=number-input-increment]:not(:has(svg)):before{content:"";width:var(--ui-icon-size,1rem);height:var(--ui-icon-size,1rem);-webkit-mask:var(--ui-icon)center/contain no-repeat;-webkit-mask:var(--ui-icon)center/contain no-repeat;mask:var(--ui-icon)center/contain no-repeat;background:currentColor;flex-shrink:0}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]){--ui-icon:var(--ui-icon-chevron)}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]):after{color:var(--ui-muted-foreground)}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger])[data-open]:after{rotate:180deg}:is([data-slot=checkbox-indicator],[data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator],[data-slot=menu-item-indicator]){--ui-icon:var(--ui-icon-check)}[data-slot=checkbox-indicator][data-indeterminate],[data-slot=number-input-decrement]{--ui-icon:var(--ui-icon-minus)}[data-slot=number-input-increment]{--ui-icon:var(--ui-icon-plus)}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])){align-items:flex-start;gap:calc(var(--ui-spacing)*1.5);font-size:var(--ui-font-size);line-height:var(--ui-line-height);display:inline-flex}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch]))>:is([data-slot=checkbox],[data-slot=radio]){margin-block-start:calc(.5lh - .5rem)}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch]))>[data-slot=switch]{margin-block-start:calc(.5lh - .5625rem)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger]){justify-content:center;align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;font-weight:500;display:inline-flex}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]{border-color:var(--ui-primary);background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]:hover:not([data-disabled]){background:var(--ui-primary)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-primary)85%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{border-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{border-color:color-mix(in oklab,var(--ui-destructive)30%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{background:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{background:color-mix(in oklab,var(--ui-destructive)8%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{color:var(--ui-destructive)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]:hover:not([data-disabled]){background:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-destructive)14%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[aria-label]:has(>svg:only-child,>[data-slot$=-icon]:only-child){width:calc(var(--ui-spacing)*8);padding:0}:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger){display:flex}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>:is([data-slot=combobox-input],ui-combobox-input){flex:1;min-width:0}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-input],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-input]{padding-inline-end:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-trigger],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-trigger]{width:calc(var(--ui-spacing)*8);background:0 0;border-color:#0000;margin-inline-start:calc(var(--ui-spacing)*-8);padding:0;position:relative}:is(:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-trigger],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-trigger]):hover:not([data-disabled]){background:0 0}[data-slot=menubar]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);gap:2px;padding:2px;display:inline-flex}[data-slot=menubar] [data-slot=menu-trigger]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border-radius:max(0px,calc(var(--ui-radius) - 3px));border-color:#0000}[data-slot=menubar] [data-slot=menu-trigger][data-open]{background:var(--ui-muted)}[data-slot=toggle][data-pressed]{border-color:var(--ui-foreground);background:var(--ui-muted)}:is([data-slot=toggle-group]>[data-slot=toggle]:first-child,[data-slot=toggle-group]>:first-child>[data-slot=toggle]){border-start-start-radius:var(--ui-radius);border-end-start-radius:var(--ui-radius)}:is([data-slot=toggle-group]>[data-slot=toggle]:last-child,[data-slot=toggle-group]>:last-child>[data-slot=toggle]){border-start-end-radius:var(--ui-radius);border-end-end-radius:var(--ui-radius)}[data-slot=toggle-group]{padding-inline-start:1px;display:inline-flex}[data-slot=toggle-group] [data-slot=toggle]{border-radius:0;margin-inline-start:-1px;position:relative}[data-slot=toggle-group] [data-slot=toggle]:is([data-pressed],:focus-visible){z-index:1}[data-slot=field]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;min-width:0;display:flex}[data-slot=field-set]{gap:calc(var(--ui-spacing)*1.5);border:0;flex-direction:column;min-width:0;margin:0;padding:0;display:flex}[data-slot=field-legend]{margin-bottom:calc(var(--ui-spacing)*1.5);color:var(--ui-foreground);font-size:var(--ui-font-size);padding:0;font-weight:600}[data-slot=field-group]{gap:calc(var(--ui-spacing)*4);margin-top:calc(var(--ui-spacing)*3.5);flex-direction:column;display:flex}:is([data-slot=field-label],[data-slot=select-label]){color:var(--ui-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500;display:block}[data-slot=field-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}[data-slot=field-error]{color:var(--ui-destructive);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input]){width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])::placeholder{color:var(--ui-muted-foreground)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input]):focus-visible{border-color:var(--ui-ring-border)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])[data-invalid]{border-color:var(--ui-destructive)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=combobox-label],[data-slot=autocomplete-label]){font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500;display:block}:is([data-slot=textarea],[data-slot=trigger-menu-input]){height:auto;min-height:calc(var(--ui-spacing)*20);padding-block:calc(var(--ui-spacing)*2);resize:vertical}[data-slot=number-input]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;display:flex}[data-slot=number-input-group]{display:inline-flex}[data-slot=number-input-scrub-area]{align-self:flex-start;align-items:center;gap:calc(var(--ui-spacing)*2);cursor:ew-resize;display:inline-flex}[data-slot=number-input-scrub-area][data-orientation=vertical]{cursor:ns-resize}[data-slot=number-input-scrub-area] [data-slot=field-label]{cursor:inherit}[data-slot=number-input-scrub-area-cursor]{color:var(--ui-foreground);margin:-.625rem 0 0 -.625rem}[data-slot=number-input-scrub-area-cursor]>svg{width:1.25rem;height:1.25rem}:is([data-slot=number-input-decrement],[data-slot=number-input-increment]){width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);cursor:pointer;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=number-input-decrement],[data-slot=number-input-increment]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=number-input-decrement],[data-slot=number-input-increment])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=number-input-decrement]{border-start-end-radius:0;border-end-end-radius:0}[data-slot=number-input-increment]{border-start-start-radius:0;border-end-start-radius:0}[data-slot=number-input-control]{width:4rem;height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;text-align:center;border-radius:0;margin-inline:-1px;position:relative}[data-slot=number-input-control]:focus-visible{z-index:1;border-color:var(--ui-ring-border)}[data-slot=number-input-group]:not(:has([data-slot=number-input-decrement],[data-slot=number-input-increment])) [data-slot=number-input-control]{border-radius:var(--ui-radius);text-align:start;flex:1;min-width:0;margin-inline:0}:is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-input],[data-slot=autocomplete-input])[data-invalid]:focus-visible{border-color:var(--ui-destructive);outline-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-input],[data-slot=autocomplete-input])[data-invalid]:focus-visible{outline-color:color-mix(in oklab,var(--ui-destructive)20%,transparent)}}:is([data-slot=checkbox],[data-slot=radio]){border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)/2);background:var(--ui-background);width:1rem;height:1rem;color:var(--ui-primary-foreground);font:inherit;cursor:pointer;contain:layout;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=checkbox],[data-slot=radio])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=checkbox]:is([data-checked],[data-indeterminate]){border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=checkbox-indicator]{--ui-icon-size:.75rem;display:flex}[data-slot=radio-group]{gap:calc(var(--ui-spacing)*2);flex-direction:column;display:flex}[data-slot=radio]{border-radius:50%}[data-slot=radio][data-checked]{border-color:var(--ui-primary)}[data-slot=radio-indicator]{background:var(--ui-primary);border-radius:50%;width:.5rem;height:.5rem}[data-slot=switch]{border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*999);background:var(--ui-muted);width:2rem;height:1.125rem;font:inherit;cursor:pointer;flex-shrink:0;align-items:center;padding:2px;display:inline-flex}[data-slot=switch][data-checked]{border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=switch][data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])[data-invalid],[data-slot=radio-group][data-invalid] [data-slot=radio]{border-color:var(--ui-destructive)}[data-slot=switch-thumb]{border-radius:calc(var(--ui-radius)*999);background:var(--ui-muted-foreground);width:.75rem;height:.75rem}[data-slot=switch-thumb][data-checked]{background:var(--ui-primary-foreground);margin-inline-start:auto}[data-slot=slider]{gap:calc(var(--ui-spacing)*2);flex-direction:column;width:100%;min-width:12rem;display:flex}:is([data-slot=slider-value],[data-slot=progress-value],[data-slot=meter-value]){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=slider-control]{touch-action:none;align-items:center;width:100%;height:1.25rem;display:flex}[data-slot=slider-control][data-orientation=vertical]{justify-content:center;width:1.25rem;height:10rem}[data-slot=slider-track]{border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);width:100%;height:.25rem}[data-slot=slider-track][data-orientation=vertical]{width:.25rem;height:100%}[data-slot=slider-indicator]{border-radius:inherit;background:var(--ui-primary)}[data-slot=slider-thumb]{border:1px solid var(--ui-primary);border-radius:calc(var(--ui-radius)*999);background:var(--ui-background);width:1rem;height:1rem}[data-slot=slider-thumb]:has(:focus-visible){outline:4px solid var(--ui-ring)}[data-slot=slider-thumb][data-disabled]{opacity:.5}:is([data-slot=progress],[data-slot=meter]){gap:calc(var(--ui-spacing)*1.5);grid-template-columns:1fr auto;width:100%;min-width:12rem;display:grid}:is([data-slot=progress-label],[data-slot=meter-label]){font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500}:is([data-slot=progress-track],[data-slot=meter-track]){border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);grid-column:1/-1;height:.5rem;position:relative;overflow:hidden}:is([data-slot=progress-indicator],[data-slot=meter-indicator]){background:var(--ui-primary);position:absolute;inset-block:0}[data-slot=progress-indicator][data-indeterminate]{background:repeating-linear-gradient(-45deg,var(--ui-primary)0 .25rem,transparent .25rem .5rem);inset-inline:0}@supports (color:color-mix(in lab, red, red)){[data-slot=progress-indicator][data-indeterminate]{background:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--ui-primary)35%,transparent)0 .25rem,transparent .25rem .5rem)}}[data-slot=accordion]{border-top:1px solid var(--ui-border);width:100%;max-width:28rem}[data-slot=accordion-item]{border-bottom:1px solid var(--ui-border)}[data-slot=accordion-header]{font:inherit;margin:0}:is([data-slot=accordion-trigger],[data-slot=collapsible-trigger]){justify-content:space-between;align-items:center;gap:calc(var(--ui-spacing)*2);width:100%;min-height:calc(var(--ui-spacing)*10);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);text-align:start;cursor:pointer;background:0 0;border:0;padding:0;font-weight:500;display:flex}:is([data-slot=accordion-trigger],[data-slot=collapsible-trigger])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=collapsible-trigger]{width:auto;min-height:calc(var(--ui-spacing)*8);justify-content:flex-start;display:inline-flex}:is([data-slot=accordion-panel],[data-slot=collapsible-panel]){color:var(--ui-muted-foreground);font-size:var(--ui-font-size)}[data-slot=accordion-panel]{padding-bottom:calc(var(--ui-spacing)*4)}[data-slot=avatar]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border-radius:var(--ui-radius);background:var(--ui-muted);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem);-webkit-user-select:none;user-select:none;flex-shrink:0;justify-content:center;align-items:center;font-weight:500;display:inline-flex;position:relative;overflow:hidden}[data-slot=avatar-image]{object-fit:cover;width:100%;height:100%}[data-slot=separator]{background:var(--ui-border);align-self:center;width:100%;height:1px}[data-slot=separator][data-orientation=vertical]{width:1px;height:auto;min-height:calc(var(--ui-spacing)*4);flex-shrink:0;align-self:stretch}[data-slot=select-trigger]{justify-content:space-between;align-items:center;gap:calc(var(--ui-spacing)*2);min-width:12rem;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);text-align:start;cursor:pointer;display:inline-flex}[data-slot=select-trigger]:is(:focus-visible,[data-open]){border-color:var(--ui-ring-border)}[data-slot=select-trigger][data-invalid]{border-color:var(--ui-destructive)}[data-slot=select-trigger][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=field] [data-slot=select-trigger]{width:100%;min-width:0}[data-slot=select-value][data-placeholder]{color:var(--ui-muted-foreground)}:is([data-slot=menu-content],[data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content],[data-slot=trigger-menu-content],[data-slot=popover-content],[data-slot=hover-card-content],[data-slot=navigation-menu-viewport],:where([data-slot=navigation-menu-content][popover])){min-width:10rem;max-height:var(--available-height);padding:calc(var(--ui-spacing)*1);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;margin:0;overflow-y:auto}:is([data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content]){min-width:var(--anchor-width)}:is([data-slot=combobox-empty],[data-slot=autocomplete-empty],[data-slot=command-empty],[data-slot=trigger-menu-empty]):not(:empty){padding:calc(var(--ui-spacing)*2);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem)}:is([data-slot=popover-content],[data-slot=hover-card-content]){gap:calc(var(--ui-spacing)*2);max-width:20rem;padding:calc(var(--ui-spacing)*4);flex-direction:column;display:flex}[data-slot=tooltip-content]{padding:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*2);border-radius:var(--ui-radius);background:var(--ui-foreground);color:var(--ui-background);font-size:calc(var(--ui-font-size) - .125rem);border:0;margin:0;overflow:visible}[data-slot=popover-title]{font-size:var(--ui-font-size);margin:0;font-weight:600}[data-slot=popover-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]){align-items:center;gap:calc(var(--ui-spacing)*2);min-height:calc(var(--ui-spacing)*7.5);padding-inline:calc(var(--ui-spacing)*2);border-radius:max(0px,calc(var(--ui-radius)*1.5 - var(--ui-spacing)));cursor:default;-webkit-user-select:none;user-select:none;outline:none;display:flex}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-highlighted]{background:var(--ui-muted)}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]):focus-visible:not([data-modality=pointer] *),[data-modality=keyboard] :is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-highlighted]:not([data-open],:focus){outline:2px solid var(--ui-ring);outline-offset:-2px}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-disabled]{opacity:.5}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-destructive]{color:var(--ui-destructive)}:where([data-slot=menu-content]) [data-slot=menu-trigger]{width:100%;height:auto;font-weight:inherit;background:0 0;border:0;justify-content:flex-start}:where([data-slot=menu-content]) [data-slot=menu-trigger][data-open]{background:var(--ui-muted)}:where([data-slot=menu-content]) [data-slot=menu-trigger]:not(:has(>svg)):after{width:1rem;height:1rem;color:var(--ui-muted-foreground);content:"";-webkit-mask:var(--ui-icon-chevron)center/contain no-repeat;-webkit-mask:var(--ui-icon-chevron)center/contain no-repeat;mask:var(--ui-icon-chevron)center/contain no-repeat;background:currentColor;margin-inline-start:auto;rotate:-90deg}:where([data-slot=menu-content]) [data-slot=menu-trigger]:is([dir=rtl] *):after{rotate:90deg}:is([data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator]){margin-inline-start:auto;display:flex}:is([data-slot=menu-checkbox-item],[data-slot=menu-radio-item]){padding-inline-start:calc(var(--ui-spacing)*4 + 1rem);position:relative}[data-slot=menu-item-indicator]{display:flex;position:absolute;inset-inline-start:calc(var(--ui-spacing)*2)}:is([data-slot=checkbox-indicator],[data-slot=radio-indicator],[data-slot=menu-item-indicator],[data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator])[data-unchecked]{visibility:hidden}:is([data-slot=command-shortcut],[data-slot=menu-shortcut]){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem);margin-inline-start:auto}:is([data-slot=menu-group-label],[data-slot=command-group-label]){padding:calc(var(--ui-spacing)*1.5)calc(var(--ui-spacing)*2)calc(var(--ui-spacing)*1);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem)}:is([data-slot=menu-separator],[data-slot=command-separator]){height:1px;margin:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*-1);background:var(--ui-border)}[data-slot=command]{border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);width:22rem;max-width:100%;color:var(--ui-foreground);font-size:var(--ui-font-size);flex-direction:column;display:flex;overflow:hidden}[data-slot=command] :has(>svg):has([data-slot=command-input]){align-items:center;gap:calc(var(--ui-spacing)*2);padding-inline:calc(var(--ui-spacing)*3);border-bottom:1px solid var(--ui-border);color:var(--ui-muted-foreground);display:flex}[data-slot=command] :has(>svg):has([data-slot=command-input])>svg{flex-shrink:0;width:1rem;height:1rem}[data-slot=command] :has(>svg):has([data-slot=command-input]) [data-slot=command-input]{color:var(--ui-foreground);border-bottom:0;padding-inline:0}[data-slot=command-input]{width:100%;height:calc(var(--ui-spacing)*10);padding-inline:calc(var(--ui-spacing)*3);border:0;border-bottom:1px solid var(--ui-border);color:inherit;font:inherit;background:0 0;border-radius:0;outline:none}[data-slot=command-input]::placeholder{color:var(--ui-muted-foreground)}[data-slot=command-list]{max-height:18rem;padding:var(--ui-spacing);overscroll-behavior:contain;overflow-y:auto}[data-slot=listbox]{width:16rem;max-width:100%;padding:var(--ui-spacing);border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);font-size:var(--ui-font-size);flex-direction:column;display:flex}[data-slot=navigation-menu]{position:relative}[data-slot=navigation-menu-list]{flex-wrap:wrap;align-items:center;gap:2px;margin:0;padding:0;list-style:none;display:flex}[data-slot=navigation-menu-list][data-orientation=vertical]{flex-direction:column;align-items:stretch}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *)){align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border-radius:var(--ui-radius);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;background:0 0;border:0;font-weight:500;text-decoration:none;display:inline-flex}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *)):is(:hover,[data-open],[data-current]){background:var(--ui-muted)}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *))[data-current]{box-shadow:inset 0 -2px var(--ui-ring)}[data-slot=navigation-menu-viewport]{width:var(--viewport-width);height:var(--viewport-height);padding:0;overflow:hidden}[data-slot=navigation-menu-viewport] [data-slot=navigation-menu-content]:not([popover]){position:absolute;inset-block-start:0;inset-inline-start:0}[data-slot=navigation-menu-content]{width:max-content;max-width:calc(100vw - 3rem);padding:var(--ui-spacing);outline:none}[data-slot=navigation-menu-content] ul{flex-direction:column;width:16rem;margin:0;padding:0;list-style:none;display:flex}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]{padding:calc(var(--ui-spacing)*2);border-radius:max(0px,calc(var(--ui-radius)*1.5 - var(--ui-spacing)));color:var(--ui-foreground);font-size:var(--ui-font-size);outline-offset:-4px;flex-direction:column;gap:2px;font-weight:500;text-decoration:none;display:flex}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]:is(:hover,[data-highlighted]){background:var(--ui-muted)}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]>:not(:first-child){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:400;line-height:var(--ui-line-height)}[data-slot=tabs]{flex-direction:column;display:flex}[data-slot=tabs][data-orientation=vertical]{flex-direction:row}[data-slot=tabs-list]{border-bottom:1px solid var(--ui-border);display:flex}[data-slot=tabs-list][data-orientation=vertical]{border-bottom:0;border-inline-end:1px solid var(--ui-border);flex-direction:column}[data-slot=tabs-tab]{align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);color:var(--ui-muted-foreground);font:inherit;font-size:var(--ui-font-size);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;border-radius:0;margin-bottom:-1px;font-weight:500;display:inline-flex}[data-slot=tabs-tab]:hover:not([data-disabled]){color:var(--ui-foreground)}[data-slot=tabs-tab][data-selected]{border-color:var(--ui-foreground);color:var(--ui-foreground)}[data-slot=tabs-tab][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=tabs-tab][data-orientation=vertical]{border-bottom:0;margin-bottom:0;border-inline-end:2px solid #0000;margin-inline-end:-1px}[data-slot=tabs-tab][data-orientation=vertical][data-selected]{border-color:var(--ui-foreground)}[data-slot=tabs-panel]{font-size:var(--ui-font-size)}[data-slot=tabs-panel]:not([hidden]){padding-block-start:calc(var(--ui-spacing)*3)}[data-slot=tabs-panel][data-orientation=vertical]:not([hidden]){padding-block-start:0;padding-inline-start:calc(var(--ui-spacing)*3)}[data-slot=drawer-backdrop][data-hidden]{display:none}:is([data-slot=dialog-backdrop],[data-slot=alert-dialog-backdrop],[data-slot=drawer-backdrop]){z-index:50;background:var(--ui-overlay);border:0;width:auto;height:auto;margin:0;padding:0;position:fixed;inset:0}[data-slot=drawer-viewport]{z-index:50;pointer-events:none;flex-direction:column;justify-content:flex-end;display:flex;position:fixed;inset:0}[data-slot=drawer-viewport][data-side=top]{justify-content:flex-start}[data-slot=drawer-viewport]:is([data-side=left],[data-side=right]){flex-direction:row}[data-slot=drawer-viewport][data-side=left]>*{margin-right:auto}[data-slot=drawer-viewport][data-side=right]>*{margin-left:auto}[data-slot=drawer-viewport]>*{pointer-events:auto}:is([data-slot=dialog-content],[data-slot=alert-dialog-content]){z-index:50;gap:calc(var(--ui-spacing)*4);width:min(28rem,100% - 2rem);height:fit-content;max-height:calc(100dvh - 2rem);padding:calc(var(--ui-spacing)*6);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;flex-direction:column;margin:auto;display:flex;position:fixed;inset:0;overflow-y:auto}:is([data-slot=dialog-content],[data-slot=alert-dialog-content])[data-presentation=sheet]{border-end-end-radius:0;border-end-start-radius:0;margin-block:0;inset:auto}[data-slot=dialog-viewport][data-presentation=dialog]{z-index:50;overscroll-behavior:contain;background:0 0;border:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:1rem;display:flex;position:fixed;inset:0;overflow-y:auto}[data-slot=dialog-viewport][data-presentation=dialog] [data-slot=dialog-content][data-viewport]{flex:none;max-height:none;position:static;overflow-y:visible}[data-slot=drawer-content]{gap:calc(var(--ui-spacing)*4);width:100%;max-height:85dvh;padding:calc(var(--ui-spacing)*6);border:1px solid var(--ui-border);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);line-height:var(--ui-line-height);outline:none;flex-direction:column;display:flex;position:relative}[data-slot=drawer-content]:after{background:inherit;content:"";position:absolute}[data-slot=drawer-content]:is([data-side=bottom],[data-side=top]){max-width:32rem;height:fit-content;margin-inline:auto}[data-slot=drawer-content]:is([data-side=bottom],[data-side=top]):after{height:6rem;inset-inline:-1px}[data-slot=drawer-content][data-side=bottom]{border-bottom:0;border-start-start-radius:calc(var(--ui-radius)*1.5);border-start-end-radius:calc(var(--ui-radius)*1.5)}[data-slot=drawer-content][data-side=bottom]:after{top:100%}[data-slot=drawer-content][data-side=top]{border-top:0;border-end-end-radius:calc(var(--ui-radius)*1.5);border-end-start-radius:calc(var(--ui-radius)*1.5)}[data-slot=drawer-content][data-side=top]:after{bottom:100%}[data-slot=drawer-content]:is([data-side=left],[data-side=right]){width:20rem;max-width:85vw;height:100%;max-height:none}[data-slot=drawer-content]:is([data-side=left],[data-side=right]):after{width:6rem;inset-block:0}[data-slot=drawer-content][data-side=left]:after{right:100%}[data-slot=drawer-content][data-side=right]:after{left:100%}:is([data-slot=menu-content],[data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content],[data-slot=popover-content],[data-slot=date-picker-content],[data-slot=dialog-content],[data-slot=alert-dialog-content])[data-presentation=sheet]:not([data-nested]){box-shadow:0 1.5rem 0 var(--ui-background),0 3rem 0 var(--ui-background),0 4.5rem 0 var(--ui-background),0 6rem 0 var(--ui-background),var(--ui-shadow);border-bottom:0}:is([data-slot=dialog-title],[data-slot=alert-dialog-title],[data-slot=drawer-title]){font-size:calc(var(--ui-font-size) + .125rem);margin:0;font-weight:600}:is([data-slot=dialog-description],[data-slot=alert-dialog-description],[data-slot=drawer-description]){margin:calc(var(--ui-spacing)*-2)0 0;color:var(--ui-muted-foreground)}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=tree-indicator],[data-slot=password-input-toggle],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=color-picker-eye-dropper],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=otp-input-separator]):not(:has(svg)):before{content:"";width:var(--ui-icon-size,1rem);height:var(--ui-icon-size,1rem);-webkit-mask:var(--ui-icon)center/contain no-repeat;-webkit-mask:var(--ui-icon)center/contain no-repeat;mask:var(--ui-icon)center/contain no-repeat;background:currentColor;flex-shrink:0}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=tree-indicator]){--ui-icon:var(--ui-icon-chevron)}:is([data-slot=calendar-previous],[data-slot=carousel-previous],[data-slot=pagination-previous]):before{rotate:90deg}:is([data-slot=calendar-next],[data-slot=carousel-next],[data-slot=pagination-next]):before,:is([data-slot=calendar-previous],[data-slot=carousel-previous],[data-slot=pagination-previous]):is([dir=rtl] *):before{rotate:-90deg}:is([data-slot=calendar-next],[data-slot=carousel-next],[data-slot=pagination-next]):is([dir=rtl] *):before{rotate:90deg}[data-slot=carousel][data-orientation=vertical] [data-slot=carousel-previous]:before{rotate:180deg}[data-slot=carousel][data-orientation=vertical] [data-slot=carousel-next]:before{rotate:none}[data-slot=password-input-toggle]{--ui-icon:var(--ui-icon-eye)}[data-slot=password-input-toggle][data-visible]{--ui-icon:var(--ui-icon-eye-off)}[data-slot=date-picker-trigger]{--ui-icon:var(--ui-icon-calendar)}[data-slot=color-picker-eye-dropper]{--ui-icon:var(--ui-icon-pipette)}:is([data-slot=date-picker-clear],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close]){--ui-icon:var(--ui-icon-x)}[data-slot=otp-input-separator]{--ui-icon:var(--ui-icon-minus)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link]){justify-content:center;align-items:center;gap:calc(var(--ui-spacing)*1.5);min-width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;flex-shrink:0;font-weight:500;text-decoration:none;display:inline-flex}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]{border-color:var(--ui-primary);background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]:hover:not([data-disabled]){background:var(--ui-primary)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-primary)85%,var(--ui-background))}}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=color-picker-eye-dropper]):not(:has(:not(svg,[data-slot=visually-hidden]))){width:calc(var(--ui-spacing)*8);padding:0}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close]){width:calc(var(--ui-spacing)*7);height:calc(var(--ui-spacing)*7);border-radius:max(0px,calc(var(--ui-radius) - 2px));color:var(--ui-muted-foreground);font:inherit;cursor:pointer;background:0 0;border:0;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close]):hover:not([data-disabled]){background:var(--ui-muted);color:var(--ui-foreground)}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear]){width:calc(var(--ui-spacing)*6);height:calc(var(--ui-spacing)*6)}[data-slot=date-picker-clear][data-empty],[data-slot=input-clear]:not([data-filled]){visibility:hidden}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]){align-items:center;gap:calc(var(--ui-spacing)*1);min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);display:inline-flex}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):has(:focus-visible){border-color:var(--ui-ring-border);outline:4px solid var(--ui-ring)}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):is([data-invalid],:has([aria-invalid=true])){border-color:var(--ui-destructive)}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):is([data-disabled],:has(input:disabled)){opacity:.5;cursor:not-allowed}:is([data-slot=date-input],[data-slot=time-input]){font-variant-numeric:tabular-nums;align-self:flex-start;gap:0}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=literal]{color:var(--ui-muted-foreground);white-space:pre;padding-inline:1px}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]){width:calc(2ch + 4px);height:calc(var(--ui-spacing)*5.5);border-radius:calc(var(--ui-radius)/2);color:inherit;font:inherit;text-align:center;caret-color:#0000;background:0 0;border:0;outline:none;padding:0 2px}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal])::placeholder{color:var(--ui-muted-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal])::selection{background:0 0}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus{background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus::placeholder{color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus::selection{color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=year]{width:calc(4ch + 4px)}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=dayPeriod]{width:calc(2.6ch + 4px)}[data-slot=password-input]{padding-inline-end:calc(var(--ui-spacing)*1);display:flex}[data-slot=input-group]{color:var(--ui-muted-foreground);display:flex}[data-slot=input-group]:has([data-slot=input-clear]){padding-inline-end:calc(var(--ui-spacing)*1)}[data-slot=input-group] [data-slot=input]{height:100%;color:var(--ui-foreground);background:0 0;border:0;outline:none;flex:1;padding:0}[data-slot=input-group] :is([data-slot=input],[data-slot=textarea]){opacity:1}[data-slot=password-input-control]{min-width:0;height:100%;color:inherit;font:inherit;background:0 0;border:0;outline:none;flex:1;padding:0}[data-slot=password-input-control]::placeholder{color:var(--ui-muted-foreground)}[data-slot=date-picker]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;width:14rem;max-width:100%;display:inline-flex}[data-slot=date-picker-input]{width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums}[data-slot=date-picker-input]::placeholder{color:var(--ui-muted-foreground)}[data-slot=date-picker-input]:focus-visible{border-color:var(--ui-ring-border)}[data-slot=date-picker-input][aria-invalid=true]{border-color:var(--ui-destructive)}[data-slot=date-picker-input][data-disabled]{opacity:.5;cursor:not-allowed}:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)){align-items:center;display:flex}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>*>[data-slot=date-picker-input]{flex:1;padding-inline-end:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range]){flex-flow:wrap;column-gap:0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>*>[data-slot=date-picker-input]{flex-basis:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>[data-slot=date-picker-hint]{flex-basis:100%}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>*>[data-slot=date-picker-trigger]{margin-inline:calc(var(--ui-spacing)*-7)var(--ui-spacing);position:relative}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-input]{padding-inline-end:calc(var(--ui-spacing)*14)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-clear]{margin-inline-start:calc(var(--ui-spacing)*-13);position:relative}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-trigger]{margin-inline-start:0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):not(:has([data-slot=date-picker-trigger]))>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):not(:has([data-slot=date-picker-trigger]))>*>[data-slot=date-picker-clear]{margin-inline:calc(var(--ui-spacing)*-7)var(--ui-spacing)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>*>[data-slot=date-picker-trigger]{margin-inline:calc(var(--ui-spacing)*-13)0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>*>[data-slot=date-picker-clear]{margin-inline:0 var(--ui-spacing)}[data-slot=date-picker-hint]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=otp-input]{align-items:center;gap:calc(var(--ui-spacing)*2);display:inline-flex}[data-slot=otp-input-group]{display:flex}[data-slot=otp-input-slot]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;place-items:center;display:grid;position:relative}[data-slot=otp-input-slot]+[data-slot=otp-input-slot]{margin-inline-start:-1px}[data-slot=otp-input-slot]:first-child{border-start-start-radius:var(--ui-radius);border-end-start-radius:var(--ui-radius)}[data-slot=otp-input-slot]:last-child{border-start-end-radius:var(--ui-radius);border-end-end-radius:var(--ui-radius)}[data-slot=otp-input-slot][data-active]{z-index:1;border-color:var(--ui-ring-border);outline:4px solid var(--ui-ring)}[data-slot=otp-input-slot][data-fake-caret]:empty:after{content:"";background:currentColor;width:1px;height:1em}[data-slot=otp-input-slot][data-disabled]{opacity:.5}[data-slot=otp-input]:has([aria-invalid=true]) [data-slot=otp-input-slot]{border-color:var(--ui-destructive)}[data-slot=otp-input-separator]{color:var(--ui-muted-foreground);display:flex}[data-slot=token-input-editor]{width:100%;min-height:calc(var(--ui-spacing)*20);padding:calc(var(--ui-spacing)*2)calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);line-height:calc(var(--ui-spacing)*6);display:block;position:relative}[data-slot=token-input-editor]:focus-visible{border-color:var(--ui-ring-border)}[data-slot=token-input-editor][data-empty]:before{color:var(--ui-muted-foreground);content:attr(aria-placeholder);pointer-events:none;position:absolute}[data-slot=token-input-editor][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=token-input-host]{white-space:normal}[data-slot=token-input-token]{align-items:center;gap:calc(var(--ui-spacing)*1);height:calc(var(--ui-spacing)*5.5);padding-inline:calc(var(--ui-spacing)*1.5);border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);font-size:calc(var(--ui-font-size) - .0625rem);white-space:nowrap;vertical-align:1px;line-height:1;display:inline-flex}[data-slot=token-input-token]:has([data-slot=token-input-token-remove]:not([data-disabled],[data-readonly])){padding-inline-end:2px}[data-slot=token-input-token][data-selected]{border-color:var(--ui-foreground)}[data-slot=token-input-token]:is([data-pending],[data-unresolved]){color:var(--ui-muted-foreground)}[data-slot=token-input-token-remove]{--ui-icon-size:.75rem;width:1rem;height:1rem;color:var(--ui-muted-foreground);cursor:pointer;justify-content:center;align-items:center;display:inline-flex}[data-slot=token-input-token-remove]:hover{color:var(--ui-foreground)}[data-slot=token-input-token-remove]:is([data-disabled],[data-readonly]){display:none}[data-slot=file-input]{gap:calc(var(--ui-spacing)*3);flex-direction:column;width:100%;max-width:24rem;display:flex}[data-slot=file-input-dropzone]{align-items:center;gap:calc(var(--ui-spacing)*1);padding:calc(var(--ui-spacing)*8)calc(var(--ui-spacing)*6);border:1px dashed var(--ui-input);border-radius:var(--ui-radius);color:var(--ui-muted-foreground);font-size:var(--ui-font-size);text-align:center;flex-direction:column;display:flex}[data-slot=file-input-dropzone]>p{margin:0}[data-slot=file-input-dropzone]>p:first-of-type{color:var(--ui-foreground);font-weight:500}[data-slot=file-input-dropzone]>svg{width:1.5rem;height:1.5rem;margin-bottom:calc(var(--ui-spacing)*2)}[data-slot=file-input-dropzone]>:has(>[data-slot=file-input-trigger]),[data-slot=file-input-dropzone]>[data-slot=file-input-trigger],[data-slot=file-input-dropzone]>ui-file-input-trigger>[data-slot=file-input-trigger]{margin-top:calc(var(--ui-spacing)*3)}[data-slot=file-input-dropzone][data-dragging]{border-style:solid;border-color:var(--ui-foreground);background:var(--ui-muted)}[data-slot=file-input-dropzone][data-drag-reject]{border-color:var(--ui-destructive);color:var(--ui-destructive)}[data-slot=file-input-dropzone][data-disabled]{opacity:.5}[data-slot=file-input-list]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);font-size:var(--ui-font-size);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}[data-slot=file-input-list]:not(:has([data-slot=file-input-item])){display:none}[data-slot=file-input-item]{align-items:center;gap:calc(var(--ui-spacing)*2);min-height:calc(var(--ui-spacing)*9);padding-inline:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*1);display:flex}[data-slot=file-input-item]+[data-slot=file-input-item]{border-top:1px solid var(--ui-border)}[data-slot=file-input-item]>:first-of-type:not(svg,[data-slot]){text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;overflow:hidden}[data-slot=file-input-item]>:not(:first-of-type):not([data-slot],svg){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=file-input-item]>svg{color:var(--ui-muted-foreground)}[data-slot=calendar]{align-items:center;gap:calc(var(--ui-spacing)*2)0;padding:calc(var(--ui-spacing)*3);border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);grid-template-columns:auto 1fr auto;display:inline-grid}[data-slot=calendar]>:not(:has(>:is([data-slot=calendar-previous],[data-slot=calendar-next]))):not([data-slot=calendar-heading],[data-slot=calendar-previous],[data-slot=calendar-next]){grid-column:1/-1}[data-slot=calendar]>:has(>:is([data-slot=calendar-previous],ui-calendar-previous)):has(>:is([data-slot=calendar-next],ui-calendar-next)){display:contents}[data-slot=calendar][data-disabled]{opacity:.5}[data-slot=calendar-heading]{font-size:var(--ui-font-size);text-align:center;margin:0;font-weight:600}[data-slot=calendar-grid]{border-collapse:collapse}[data-slot=calendar-grid]:not(table){flex-direction:column;display:flex}[data-slot=calendar-grid] :is(th,td){padding:0}:is([data-slot=calendar-weekdays],[data-slot=calendar-week]):not(tr){display:flex}:is([data-slot=calendar-weekday],[data-slot=calendar-day]){width:calc(var(--ui-spacing)*8.5);height:calc(var(--ui-spacing)*8.5);font-size:var(--ui-font-size);text-align:center;border:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is(th,td):is([data-slot=calendar-weekday],[data-slot=calendar-day]){vertical-align:middle;display:table-cell}[data-slot=calendar-weekday]{height:calc(var(--ui-spacing)*7);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:400}[data-slot=calendar-weekday] abbr{text-decoration:none}[data-slot=calendar-day]{border-radius:var(--ui-radius);font-variant-numeric:tabular-nums;cursor:pointer;-webkit-user-select:none;user-select:none}[data-slot=calendar-day]:hover:not([data-outside],[data-disabled],[data-unavailable],[data-selected]){background:var(--ui-muted)}[data-slot=calendar-day][data-today]{text-underline-offset:.25em;font-weight:600;text-decoration:underline}[data-slot=calendar-day]:is([data-outside],[data-disabled]){color:var(--ui-muted-foreground);cursor:default}[data-slot=calendar-day][data-disabled]{opacity:.5}[data-slot=calendar-day][data-unavailable]{color:var(--ui-muted-foreground);cursor:not-allowed;text-decoration:line-through}[data-slot=calendar-day][data-range-middle]{background:var(--ui-muted);box-shadow:inset 0 2px var(--ui-ring),inset 0 -2px var(--ui-ring);border-radius:0}[data-slot=calendar-day]:is([data-selected]:not([data-range-middle]),[data-range-start],[data-range-end]){background:var(--ui-primary);color:var(--ui-primary-foreground)}[data-slot=calendar-day][data-range-start]:not([data-range-end]){border-start-end-radius:0;border-end-end-radius:0}[data-slot=calendar-day][data-range-end]:not([data-range-start]){border-start-start-radius:0;border-end-start-radius:0}[data-slot=calendar-day]:focus-visible{z-index:1;position:relative}[data-slot=date-picker-content]{align-items:center;gap:calc(var(--ui-spacing)*2)0;max-width:var(--available-width);max-height:var(--available-height);padding:calc(var(--ui-spacing)*3);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;grid-template-columns:auto 1fr auto;margin:0;display:grid;overflow-y:auto}[data-slot=date-picker-content]>:not(:has(>:is([data-slot=calendar-previous],[data-slot=calendar-next]))):not([data-slot=calendar-heading],[data-slot=calendar-previous],[data-slot=calendar-next]){grid-column:1/-1}[data-slot=date-picker-content]>:has(>:is([data-slot=calendar-previous],ui-calendar-previous)):has(>:is([data-slot=calendar-next],ui-calendar-next)){display:contents}[data-slot=date-picker-content] [data-slot=calendar]{border:0;padding:0}[data-slot=date-picker-preset]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:inherit;font:inherit;cursor:pointer}[data-slot=date-picker-preset]:hover,[data-slot=date-picker-preset][data-selected]{background:var(--ui-muted)}[data-slot=date-picker-preset][data-selected]{border-color:var(--ui-foreground)}[data-slot=color-picker]{--ui-checker:repeating-conic-gradient(var(--ui-muted)0 25%,var(--ui-background)0 50%)0 0/8px 8px;gap:calc(var(--ui-spacing)*3);flex-direction:column;width:16rem;max-width:100%;display:flex}[data-slot=color-picker]>div:not([data-slot]){align-items:center;gap:calc(var(--ui-spacing)*2);display:flex}[data-slot=color-picker]>div:not([data-slot])>div:not([data-slot]){gap:calc(var(--ui-spacing)*3);flex-direction:column;flex:1;min-width:0;display:flex}[data-slot=color-picker-area]{border-radius:var(--ui-radius);background:var(--color-area-background,var(--ui-checker));height:10rem;box-shadow:inset 0 0 0 1px var(--ui-border);cursor:crosshair;touch-action:none;position:relative}[data-slot=color-picker-area][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=color-picker-slider]{border-radius:calc(var(--ui-radius)*999);background:var(--color-slider-background);height:.75rem;box-shadow:inset 0 0 0 1px var(--ui-border);touch-action:none;position:relative}[data-slot=color-picker-slider][data-channel=alpha]{background:var(--color-slider-background),var(--ui-checker)}[data-slot=color-picker-slider][data-orientation=vertical]{width:.75rem;height:10rem}[data-slot=color-picker-slider][data-disabled]{opacity:.5}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb]){border-radius:calc(var(--ui-radius)*999);background:var(--color-picker-color);border:2px solid oklch(100% 0 0);width:1rem;height:1rem;translate:-50% -50%;box-shadow:0 0 0 1px oklch(0% 0 0/.4)}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb]):is([dir=rtl] *){translate:50% -50%}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb])[data-out-of-gamut]{border-style:dashed}[data-slot=color-picker-slider-thumb][data-orientation=horizontal]{translate:calc(var(--color-slider-thumb-position)*-1)-50%;top:50%}[data-slot=color-picker-slider-thumb][data-orientation=horizontal]:is([dir=rtl] *){translate:var(--color-slider-thumb-position)-50%}[data-slot=color-picker-slider-thumb][data-orientation=vertical]{translate:-50% var(--color-slider-thumb-position);left:50%}:is([data-slot=color-picker-swatch],[data-slot=color-picker-swatch-item]){width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border-radius:var(--ui-radius);background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),var(--ui-checker);border:0;flex-shrink:0;padding:0;box-shadow:inset 0 0 0 1px oklch(0% 0 0/.1)}[data-slot=color-picker-swatches]{gap:calc(var(--ui-spacing)*2);grid-template-columns:repeat(8,1fr);display:grid}[data-slot=color-picker-swatch-item]{aspect-ratio:1;cursor:pointer;width:auto;height:auto}[data-slot=color-picker-swatch-item][data-selected]{outline:2px solid var(--ui-foreground);outline-offset:2px}[data-slot=color-picker-swatch-item]:focus-visible{outline:4px solid var(--ui-ring);outline-offset:2px}:is([data-slot=color-picker-input],[data-slot=color-picker-channel-input]){width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-family:var(--ui-font-mono);font-size:var(--ui-font-size)}:is([data-slot=color-picker-input],[data-slot=color-picker-channel-input]):focus-visible{border-color:var(--ui-ring-border)}[data-slot=color-picker-channel-input]{font-variant-numeric:tabular-nums;font-family:inherit}[data-slot=image-cropper]{gap:calc(var(--ui-spacing)*3);flex-direction:column;width:100%;max-width:28rem;display:flex}[data-slot=image-cropper-viewport]{aspect-ratio:var(--image-cropper-aspect-ratio,32/21);border-radius:var(--ui-radius);background:var(--ui-muted);touch-action:none;position:relative;overflow:hidden}[data-slot=image-cropper-viewport][data-mode=frame]{aspect-ratio:1;padding:calc(var(--ui-spacing)*6);background:oklch(14.5% 0 0)}[data-slot=image-cropper-viewport][data-disabled]{opacity:.5}[data-slot=image-cropper-image]{object-fit:contain;width:100%;height:100%;display:block}[data-slot=image-cropper-selection]{outline:1px solid oklch(100% 0 0);box-shadow:0 0 0 100vmax oklch(0% 0 0/.5)}[data-slot=image-cropper-selection][data-shape=circle]{border-radius:50%}[data-slot=image-cropper-selection]:focus-visible{outline:2px solid oklch(100% 0 0)}[data-slot=image-cropper-grid]{--ui-grid-line:oklch(100% 0 0/.6);border-radius:inherit;background:linear-gradient(to right,transparent calc(100%/3 - .5px),var(--ui-grid-line)0 calc(100%/3 + .5px),transparent 0 calc(200%/3 - .5px),var(--ui-grid-line)0 calc(200%/3 + .5px),transparent 0),linear-gradient(to bottom,transparent calc(100%/3 - .5px),var(--ui-grid-line)0 calc(100%/3 + .5px),transparent 0 calc(200%/3 - .5px),var(--ui-grid-line)0 calc(200%/3 + .5px),transparent 0);pointer-events:none;visibility:hidden;position:absolute;inset:0}[data-slot=image-cropper-grid][data-dragging]{visibility:visible}[data-slot=image-cropper-handle]{width:1.5rem;height:1.5rem;translate:-50% -50%}[data-slot=image-cropper-handle]:after{content:"";background:oklch(100% 0 0);position:absolute;inset:calc(50% - .3125rem);box-shadow:0 0 0 1px oklch(0% 0 0/.4)}[data-slot=image-cropper-handle]:focus-visible{outline:none}[data-slot=image-cropper-handle]:focus-visible:after{outline:4px solid var(--ui-ring)}[data-slot=carousel]{align-items:center;gap:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*2);grid-template-columns:auto minmax(0,1fr) auto;width:100%;max-width:28rem;display:grid}[data-slot=carousel]>:is([data-slot=carousel-viewport],ui-carousel-viewport){grid-area:1/2}[data-slot=carousel]>:is([data-slot=carousel-previous],ui-carousel-previous>*){grid-area:1/1}[data-slot=carousel]>:is([data-slot=carousel-next],ui-carousel-next>*){grid-area:1/3}[data-slot=carousel]>[data-slot=carousel-indicator-group]{grid-column:2}[data-slot=carousel-viewport]{scrollbar-width:none;overflow:hidden}[data-slot=carousel-content]{gap:calc(var(--ui-spacing)*4);display:flex}[data-slot=carousel-content][data-orientation=vertical]{flex-direction:column}[data-slot=carousel-item]{flex:0 0 100%;min-width:0}[data-slot=carousel-indicator-group]{justify-content:center;gap:calc(var(--ui-spacing)*2);display:flex}[data-slot=carousel-indicator]{border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*999);background:var(--ui-background);cursor:pointer;width:.5rem;height:.5rem;padding:0}[data-slot=carousel-indicator][data-selected]{border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=pagination-list]{flex-wrap:wrap;align-items:center;margin:0;padding:0;list-style:none;display:flex}:is([data-slot=pagination-link],[data-slot=pagination-previous],[data-slot=pagination-next]){padding-inline:calc(var(--ui-spacing)*2);background:0 0;border-color:#0000}:is([data-slot=pagination-link],[data-slot=pagination-previous],[data-slot=pagination-next]):is([aria-current=page],[data-current]){border-color:var(--ui-input);background:var(--ui-background)}[data-slot=pagination-ellipsis]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);color:var(--ui-muted-foreground);justify-content:center;align-items:center;display:inline-flex}[data-slot=pagination-ellipsis]:empty:before{content:"\u2026"}[data-slot=rating]{gap:2px;display:inline-flex}[data-slot=rating][data-disabled]{opacity:.5}[data-slot=rating-item]{--ui-rating-direction:to right;--ui-rating-color:var(--ui-primary);width:1.25rem;height:1.25rem;display:inline-flex;position:relative}[data-slot=rating-item]:is([dir=rtl] *){--ui-rating-direction:to left}[data-slot=rating-item][data-highlighted]{--ui-rating-color:var(--ui-muted-foreground)}[data-slot=rating-item]:before{background:linear-gradient(var(--ui-rating-direction),var(--ui-rating-color)calc(var(--rating-fill,0)*100%),var(--ui-input)0);content:"";-webkit-mask:var(--ui-icon-star)center/contain no-repeat;-webkit-mask:var(--ui-icon-star)center/contain no-repeat;mask:var(--ui-icon-star)center/contain no-repeat;pointer-events:none;position:absolute;inset:0}[data-slot=rating-item]>svg{visibility:hidden;width:100%;height:100%}[data-slot=rating-radio]{border-radius:var(--ui-radius);cursor:pointer;position:absolute;inset:0}[data-slot=rating]:is([data-disabled],[data-readonly]) [data-slot=rating-radio]{cursor:default}[data-slot=resizable]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);width:100%;min-height:12rem;font-size:var(--ui-font-size);overflow:hidden}[data-slot=resizable] [data-slot=resizable]{border:0;border-radius:0;min-height:0}[data-slot=resizable-panel]{overflow:hidden}[data-slot=resizable-panel]:not(:has(>[data-slot=resizable])){padding:calc(var(--ui-spacing)*4)}[data-slot=resizable-handle]{z-index:1;background:var(--ui-border);cursor:col-resize;touch-action:none;outline:none;flex-shrink:0;width:1px;position:relative}[data-slot=resizable-handle]:before{content:"";position:absolute;inset:0 -.375rem}[data-slot=resizable-handle][aria-orientation=horizontal]{cursor:row-resize;width:auto;height:1px}[data-slot=resizable-handle][aria-orientation=horizontal]:before{inset:-.375rem 0}[data-slot=resizable-handle]:is(:hover,[data-hovering],[data-dragging],:focus-visible){background:var(--ui-foreground)}[data-slot=resizable-handle]:focus-visible{box-shadow:0 0 0 3px var(--ui-ring)}[data-slot=resizable-handle][data-disabled]{background:var(--ui-border);cursor:default}[data-slot=scroll-area]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);font-size:var(--ui-font-size);position:relative;overflow:hidden}[data-slot=scroll-area-viewport]{border-radius:inherit;outline-offset:-4px;width:100%;height:100%}[data-slot=scroll-area-content]{padding:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*4)}[data-slot=scroll-area-scrollbar]{visibility:hidden;padding:2px;display:flex}[data-slot=scroll-area-scrollbar][data-orientation=vertical]{flex-direction:column;width:.625rem}[data-slot=scroll-area-scrollbar][data-orientation=horizontal]{height:.625rem}[data-slot=scroll-area-scrollbar]:is([data-visible],[data-hovering],[data-scrolling]){visibility:visible}[data-slot=scroll-area-thumb]{border-radius:calc(var(--ui-radius)*999);background:var(--ui-input);position:relative}[data-slot=scroll-area-thumb][data-dragging]{background:var(--ui-muted-foreground)}[data-slot=segmented-control]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-muted);isolation:isolate;gap:2px;padding:2px;display:inline-flex;position:relative}[data-slot=segmented-control][data-orientation=vertical]{flex-direction:column}[data-slot=segmented-control][data-disabled]{opacity:.5}[data-slot=segmented-control-item]{z-index:1;height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*3);border-radius:max(0px,calc(var(--ui-radius) - 3px));color:var(--ui-muted-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;background:0 0;border:0;flex:1;justify-content:center;align-items:center;font-weight:500;display:inline-flex;position:relative}[data-slot=segmented-control-item]:is(:hover,[data-checked]){color:var(--ui-foreground)}[data-slot=segmented-control-item][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=segmented-control-indicator]{top:var(--segmented-control-indicator-top);left:var(--segmented-control-indicator-left);width:var(--segmented-control-indicator-width);height:var(--segmented-control-indicator-height);border:1px solid var(--ui-input);border-radius:max(0px,calc(var(--ui-radius) - 3px));background:var(--ui-background);position:absolute}[data-slot=toolbar]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-background);flex-wrap:wrap;align-items:center;gap:2px;max-width:100%;padding:2px;display:inline-flex}[data-slot=toolbar][data-orientation=vertical]{flex-direction:column}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle]){min-width:calc(var(--ui-spacing)*7);height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border-radius:max(0px,calc(var(--ui-radius) - 3px));border-color:#0000}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle])[data-pressed]{border-color:var(--ui-foreground)}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle])[aria-label]:has(>svg:only-child,>[data-slot$=-icon]:only-child){width:calc(var(--ui-spacing)*7);padding:0}[data-slot=toolbar] [data-slot=toolbar-link]{text-decoration:underline;-webkit-text-decoration-color:var(--ui-input);-webkit-text-decoration-color:var(--ui-input);text-decoration-color:var(--ui-input);text-underline-offset:.1875rem;font-weight:400}[data-slot=toolbar] [data-slot=toolbar-input]{width:9rem;height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2);border:1px solid var(--ui-input);border-radius:max(0px,calc(var(--ui-radius) - 3px));background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size)}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group]){align-items:center;gap:2px;padding:0;display:flex}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group])[data-orientation=vertical]{flex-direction:column}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group]) [data-slot=toggle]{margin:0}[data-slot=toolbar-separator]{width:1px;margin:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*1);background:var(--ui-border);flex-shrink:0;align-self:stretch}[data-slot=toolbar-separator][data-orientation=horizontal]{width:auto;height:1px}[data-slot=tree]{width:100%;max-width:18rem;color:var(--ui-foreground);font-size:var(--ui-font-size);flex-direction:column;gap:1px;display:flex}[data-slot=tree-item]{outline:none}[data-slot=tree-item]:focus-visible>[data-slot=tree-label],[data-slot=tree-item]:focus-visible>:not([data-slot])>[data-slot=tree-label]{outline:4px solid var(--ui-ring)}[data-slot=tree-group]{flex-direction:column;gap:1px;margin-top:1px;display:flex}[data-slot=tree-label]{--ui-tree-indent:calc((var(--tree-level,1) - 1)*var(--ui-spacing)*4);align-items:center;gap:calc(var(--ui-spacing)*2);min-width:0;height:calc(var(--ui-spacing)*7.5);padding-inline:calc(var(--ui-spacing)*2 + var(--ui-tree-indent))calc(var(--ui-spacing)*2);border-radius:var(--ui-radius);color:inherit;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;text-decoration:none;display:flex}[data-slot=tree-label]:not([data-branch]){padding-inline-start:calc(var(--ui-spacing)*4 + 1rem + var(--ui-tree-indent))}[data-slot=tree-label]:hover:not([data-disabled]){background:var(--ui-muted)}[data-slot=tree-label]:is([data-selected],[data-current]){background:var(--ui-muted);font-weight:500}[data-slot=tree-label][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=tree-label]>svg{color:var(--ui-muted-foreground)}[data-slot=tree-label]>span:not([data-slot]){text-overflow:ellipsis;overflow:hidden}[data-slot=tree-indicator]{color:var(--ui-muted-foreground);flex-shrink:0;display:inline-flex;rotate:-90deg}[data-slot=tree-indicator]:is([dir=rtl] *){rotate:90deg}[data-slot=tree-indicator][data-expanded]{rotate:none}[data-slot=toast-region]{z-index:60;background:0 0;border:0;width:22rem;max-width:calc(100vw - 2rem);margin:1rem;padding:0;position:fixed;inset:auto;overflow:visible}[data-slot=toast-region][data-side=bottom]{bottom:0}[data-slot=toast-region][data-side=top]{top:0}[data-slot=toast-region][data-align=end]{inset-inline-end:0}[data-slot=toast-region][data-align=start]{inset-inline-start:0}[data-slot=toast-region][data-align=center]{margin-inline:0;left:50%;translate:-50%}[data-slot=toast-list]{gap:calc(var(--ui-spacing)*2);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}[data-side=bottom]>[data-slot=toast-list]{flex-direction:column-reverse}[data-slot=toast]{align-items:center;gap:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*3);padding:calc(var(--ui-spacing)*4);border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);flex-wrap:wrap;display:flex;position:relative}[data-slot=toast][data-type=error]{border-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){[data-slot=toast][data-type=error]{border-color:color-mix(in oklab,var(--ui-destructive)30%,var(--ui-background))}}[data-slot=toast-title]{font-size:var(--ui-font-size);flex:60%;margin:0;font-weight:600}[data-slot=toast-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);flex:100%;order:1;margin:0}[data-slot=toast-action]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5)}[data-slot=toast-progress]{background:var(--ui-muted-foreground);width:100%;height:2px;animation:ui-toast-progress var(--toast-duration)linear forwards;position:absolute;inset-block-end:0;inset-inline-start:0}[data-slot=toast-progress][data-paused]{animation-play-state:paused}@keyframes ui-toast-progress{to{width:0}}[data-slot][data-pending]{filter:opacity(.6);cursor:progress;transition:filter 0s linear .15s}@media (pointer:coarse){:is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select,[contenteditable=true]):is([data-slot],[data-slot] *){font-size:max(1rem,var(--ui-font-size))}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]){min-height:2.75rem}[data-slot=tree-label]{height:2.75rem}[data-slot=rating-item]{width:1.5rem;height:1.5rem}[data-slot=carousel-indicator-group]{gap:1rem}[data-slot=image-cropper-handle]{width:2.75rem;height:2.75rem}:where(button[data-slot],[data-slot=navigation-menu-link],[data-slot=segmented-control-item],:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])),:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])){position:relative}:is(button[data-slot],[data-slot=navigation-menu-link],[data-slot=segmented-control-item],[data-slot=rating-radio]):not([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger],[data-slot=menu-content] [data-slot=menu-trigger],[data-slot=carousel-indicator],[data-slot=color-picker-eye-dropper],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=password-input-toggle],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=slider-thumb],[data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb],:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after,:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after,:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]):before{content:"";position:absolute;inset-block:min(0px,50% - 1.375rem);inset-inline:0}[data-slot=carousel-indicator]:after{content:"";position:absolute;inset:min(0px,50% - 1.375rem) -.5rem}:is([data-slot=color-picker-eye-dropper],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=password-input-toggle],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=slider-thumb],[data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb],:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after{content:"";position:absolute;inset:min(0px,50% - 1.375rem)}}}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
 /*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-space-x-reverse:0;--tw-border-style:solid;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-duration:initial;--tw-content:"";--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial}}}@layer theme{:root,:host{--font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--color-red-500:oklch(63.7% .237 25.331);--color-orange-500:oklch(70.5% .213 47.604);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-500:oklch(76.9% .188 70.08);--color-amber-700:oklch(55.5% .163 48.998);--color-emerald-300:oklch(84.5% .143 164.978);--color-emerald-400:oklch(76.5% .177 163.223);--color-emerald-500:oklch(69.6% .17 162.48);--color-emerald-700:oklch(50.8% .118 165.612);--color-sky-300:oklch(82.8% .111 230.318);--color-sky-500:oklch(68.5% .169 237.323);--color-sky-700:oklch(50% .134 242.749);--color-blue-400:oklch(70.7% .165 254.624);--color-blue-500:oklch(62.3% .214 259.815);--color-violet-300:oklch(81.1% .111 293.571);--color-violet-500:oklch(60.6% .25 292.717);--color-violet-700:oklch(49.1% .27 292.581);--color-rose-400:oklch(71.2% .194 13.428);--color-gray-50:oklch(98.5% .002 247.839);--color-gray-100:oklch(96.7% .003 264.542);--color-gray-200:oklch(92.8% .006 264.531);--color-zinc-50:oklch(98.5% 0 0);--color-zinc-100:oklch(96.7% .001 286.375);--color-zinc-500:oklch(55.2% .016 285.938);--color-zinc-700:oklch(37% .013 285.805);--color-zinc-800:oklch(27.4% .006 286.033);--color-zinc-900:oklch(21% .006 285.885);--color-zinc-950:oklch(14.1% .005 285.823);--color-neutral-100:oklch(97% 0 0);--color-neutral-300:oklch(87% 0 0);--color-neutral-400:oklch(70.8% 0 0);--color-neutral-500:oklch(55.6% 0 0);--color-neutral-700:oklch(37.1% 0 0);--color-neutral-800:oklch(26.9% 0 0);--color-neutral-900:oklch(20.5% 0 0);--color-black:#000;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-sm:24rem;--container-md:28rem;--text-xs:.75rem;--text-xs--line-height:calc(1/.75);--text-sm:.875rem;--text-sm--line-height:calc(1.25/.875);--text-base:1rem;--text-base--line-height:calc(1.5/1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75/1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75/1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2/1.5);--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--tracking-widest:.1em;--leading-snug:1.375;--leading-normal:1.5;--leading-loose:2;--radius-sm:.25rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius-2xl:1rem;--radius-4xl:2rem;--animate-spin:spin 1s linear infinite;--animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--blur-xs:4px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4,0,.2,1);--color-secondary:var(--x3-query-muted);--color-popover:var(--x3-bg)}}@scope(#x3-root){:scope{--x3-query-muted:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted:color-mix(in srgb,var(--x3-fg)10%,var(--x3-bg))}}:scope{--x3-query-muted-fg:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted-fg:color-mix(in srgb,var(--x3-fg)65%,var(--x3-bg))}}:scope{--x3-query-border:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-border:color-mix(in srgb,var(--x3-fg)20%,var(--x3-bg))}}[data-query-composer][data-density=compact] button:focus-visible{outline:2px solid var(--x3-query-border);outline-offset:2px}[data-query-composer][data-density=compact] input{min-height:32px;font-size:16px!important}.\\@container\\/card-header{container:card-header/inline-size}.\\@container\\/field-group{container:field-group/inline-size}.\\@container{container-type:inline-size}.pointer-events-none{pointer-events:none}.collapse{visibility:collapse}.invisible{visibility:hidden}.visible{visibility:visible}.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.not-sr-only{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.static{position:static}.sticky{position:sticky}.inset-0{inset:calc(var(--spacing)*0)}.inset-x-0{inset-inline:calc(var(--spacing)*0)}.-top-8{top:calc(var(--spacing)*-8)}.top-0{top:calc(var(--spacing)*0)}.top-1{top:calc(var(--spacing)*1)}.top-1\\/2{top:50%}.top-1\\/3{top:33.3333%}.top-2{top:calc(var(--spacing)*2)}.right-1{right:calc(var(--spacing)*1)}.right-2{right:calc(var(--spacing)*2)}.bottom-0{bottom:calc(var(--spacing)*0)}.bottom-8{bottom:calc(var(--spacing)*8)}.bottom-20{bottom:calc(var(--spacing)*20)}.bottom-full{bottom:100%}.left-0{left:calc(var(--spacing)*0)}.left-1{left:calc(var(--spacing)*1)}.left-1\\/2{left:50%}.left-3{left:calc(var(--spacing)*3)}.isolate{isolation:isolate}.z-10{z-index:10}.z-50{z-index:50}.z-\\[9999\\]{z-index:9999}.z-\\[10000\\]{z-index:10000}.z-\\[10001\\]\\!{z-index:10001!important}.z-\\[10002\\]\\!{z-index:10002!important}.order-first{order:-9999}.order-last{order:9999}.col-start-2{grid-column-start:2}.row-span-2{grid-row:span 2/span 2}.row-start-1{grid-row-start:1}.container{width:100%}@media (min-width:40rem){.container{max-width:40rem}}@media (min-width:48rem){.container{max-width:48rem}}@media (min-width:64rem){.container{max-width:64rem}}@media (min-width:80rem){.container{max-width:80rem}}@media (min-width:96rem){.container{max-width:96rem}}.-mx-1{margin-inline:calc(var(--spacing)*-1)}.-mx-4{margin-inline:calc(var(--spacing)*-4)}.mx-auto{margin-inline:auto}.-my-2{margin-block:calc(var(--spacing)*-2)}.my-1{margin-block:calc(var(--spacing)*1)}.my-2{margin-block:calc(var(--spacing)*2)}.my-3{margin-block:calc(var(--spacing)*3)}.mt-1{margin-top:calc(var(--spacing)*1)}.mt-2{margin-top:calc(var(--spacing)*2)}.mt-3{margin-top:calc(var(--spacing)*3)}.-mb-4{margin-bottom:calc(var(--spacing)*-4)}.mb-1{margin-bottom:calc(var(--spacing)*1)}.mb-1\\.5{margin-bottom:calc(var(--spacing)*1.5)}.mb-2{margin-bottom:calc(var(--spacing)*2)}.-ml-1{margin-left:calc(var(--spacing)*-1)}.ml-1{margin-left:calc(var(--spacing)*1)}.ml-2{margin-left:calc(var(--spacing)*2)}.ml-4{margin-left:calc(var(--spacing)*4)}.ml-auto{margin-left:auto}.line-clamp-1{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.line-clamp-2{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.block{display:block}.contents{display:contents}.flex{display:flex}.flow-root{display:flow-root}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.inline-grid{display:inline-grid}.table{display:table}.table-caption{display:table-caption}.table-cell{display:table-cell}.table-column{display:table-column}.table-column-group{display:table-column-group}.table-footer-group{display:table-footer-group}.table-header-group{display:table-header-group}.table-row{display:table-row}.field-sizing-content{field-sizing:content}.aspect-square{aspect-ratio:1}.size-2{width:calc(var(--spacing)*2);height:calc(var(--spacing)*2)}.size-2\\.5{width:calc(var(--spacing)*2.5);height:calc(var(--spacing)*2.5)}.size-3{width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.size-3\\.5{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.size-4{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.size-5{width:calc(var(--spacing)*5);height:calc(var(--spacing)*5)}.size-6{width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.size-7{width:calc(var(--spacing)*7);height:calc(var(--spacing)*7)}.size-8{width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.size-9{width:calc(var(--spacing)*9);height:calc(var(--spacing)*9)}.size-10{width:calc(var(--spacing)*10);height:calc(var(--spacing)*10)}.size-11{width:calc(var(--spacing)*11);height:calc(var(--spacing)*11)}.size-12{width:calc(var(--spacing)*12);height:calc(var(--spacing)*12)}.size-full{width:100%;height:100%}.\\!h-auto{height:auto!important}.h-\\(--accordion-panel-height\\){height:var(--accordion-panel-height)}.h-0{height:calc(var(--spacing)*0)}.h-1{height:calc(var(--spacing)*1)}.h-1\\.5{height:calc(var(--spacing)*1.5)}.h-2{height:calc(var(--spacing)*2)}.h-3{height:calc(var(--spacing)*3)}.h-4{height:calc(var(--spacing)*4)}.h-5{height:calc(var(--spacing)*5)}.h-6{height:calc(var(--spacing)*6)}.h-7{height:calc(var(--spacing)*7)}.h-8{height:calc(var(--spacing)*8)}.h-8\\!{height:calc(var(--spacing)*8)!important}.h-9{height:calc(var(--spacing)*9)}.h-10{height:calc(var(--spacing)*10)}.h-16{height:calc(var(--spacing)*16)}.h-56{height:calc(var(--spacing)*56)}.h-\\[35rem\\]{height:35rem}.h-\\[calc\\(--spacing\\(5\\.25\\)\\)\\]{height:calc(calc(var(--spacing)*5.25))}.h-\\[calc\\(100\\%-1px\\)\\]{height:calc(100% - 1px)}.h-auto{height:auto}.h-auto\\!{height:auto!important}.h-full{height:100%}.h-px{height:1px}.max-h-\\(--available-height\\){max-height:var(--available-height)}.max-h-64{max-height:calc(var(--spacing)*64)}.max-h-72{max-height:calc(var(--spacing)*72)}.max-h-\\[45vh\\]{max-height:45vh}.max-h-\\[65dvh\\]{max-height:65dvh}.max-h-\\[70dvh\\]{max-height:70dvh}.max-h-\\[min\\(calc\\(--spacing\\(72\\)---spacing\\(9\\)\\)\\,calc\\(var\\(--available-height\\)---spacing\\(9\\)\\)\\)\\]{max-height:min(calc(calc(var(--spacing)*72) - calc(var(--spacing)*9)),calc(var(--available-height) - calc(var(--spacing)*9)))}.min-h-4{min-height:calc(var(--spacing)*4)}.min-h-8{min-height:calc(var(--spacing)*8)}.min-h-10{min-height:calc(var(--spacing)*10)}.min-h-11{min-height:calc(var(--spacing)*11)}.min-h-12{min-height:calc(var(--spacing)*12)}.min-h-16{min-height:calc(var(--spacing)*16)}.min-h-svh{min-height:100svh}.w-\\(--anchor-width\\){width:var(--anchor-width)}.w-0{width:calc(var(--spacing)*0)}.w-1{width:calc(var(--spacing)*1)}.w-1\\/3{width:33.3333%}.w-2{width:calc(var(--spacing)*2)}.w-2\\/3{width:66.6667%}.w-4{width:calc(var(--spacing)*4)}.w-5{width:calc(var(--spacing)*5)}.w-8{width:calc(var(--spacing)*8)}.w-9{width:calc(var(--spacing)*9)}.w-10{width:calc(var(--spacing)*10)}.w-16{width:calc(var(--spacing)*16)}.w-20{width:calc(var(--spacing)*20)}.w-56{width:calc(var(--spacing)*56)}.w-72{width:calc(var(--spacing)*72)}.w-80{width:calc(var(--spacing)*80)}.w-95{width:calc(var(--spacing)*95)}.w-auto{width:auto}.w-fit{width:fit-content}.w-full{width:100%}.max-w-\\(--available-width\\){max-width:var(--available-width)}.max-w-\\[calc\\(100\\%-2rem\\)\\]{max-width:calc(100% - 2rem)}.max-w-\\[calc\\(100\\%-8px\\)\\]{max-width:calc(100% - 8px)}.max-w-\\[calc\\(100vw-1\\.5rem\\)\\]{max-width:calc(100vw - 1.5rem)}.max-w-\\[calc\\(100vw-16px\\)\\]{max-width:calc(100vw - 16px)}.max-w-full{max-width:100%}.max-w-md{max-width:var(--container-md)}.max-w-xs{max-width:var(--container-xs)}.min-w-0{min-width:calc(var(--spacing)*0)}.min-w-4{min-width:calc(var(--spacing)*4)}.min-w-7{min-width:calc(var(--spacing)*7)}.min-w-8{min-width:calc(var(--spacing)*8)}.min-w-9{min-width:calc(var(--spacing)*9)}.min-w-16{min-width:calc(var(--spacing)*16)}.min-w-24{min-width:calc(var(--spacing)*24)}.min-w-32{min-width:calc(var(--spacing)*32)}.min-w-36{min-width:calc(var(--spacing)*36)}.min-w-\\[96px\\]{min-width:96px}.min-w-\\[calc\\(var\\(--anchor-width\\)\\+--spacing\\(7\\)\\)\\]{min-width:calc(var(--anchor-width) + calc(var(--spacing)*7))}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.basis-full{flex-basis:100%}.origin-\\(--transform-origin\\){transform-origin:var(--transform-origin)}.-translate-x-1{--tw-translate-x:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1{--tw-translate-y:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1\\/2{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-0{--tw-translate-y:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-20{--tw-translate-y:calc(var(--spacing)*20);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-\\[calc\\(-50\\%-2px\\)\\]{--tw-translate-y:calc(-50% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.scale-100{--tw-scale-x:100%;--tw-scale-y:100%;--tw-scale-z:100%;scale:var(--tw-scale-x)var(--tw-scale-y)}.rotate-45{rotate:45deg}.transform{transform:var(--tw-rotate-x,)var(--tw-rotate-y,)var(--tw-rotate-z,)var(--tw-skew-x,)var(--tw-skew-y,)}.animate-pulse{animation:var(--animate-pulse)}.animate-spin{animation:var(--animate-spin)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.touch-none{touch-action:none}.resize{resize:both}.resize-none{resize:none}.scroll-my-1{scroll-margin-block:calc(var(--spacing)*1)}.scroll-py-1{scroll-padding-block:calc(var(--spacing)*1)}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.auto-rows-min{grid-auto-rows:min-content}.\\!flex-col{flex-direction:column!important}.flex-col{flex-direction:column}.flex-col\\!{flex-direction:column!important}.flex-col-reverse{flex-direction:column-reverse}.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}.place-content-center{place-content:center}.place-items-center{place-items:center}.\\!items-stretch{align-items:stretch!important}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.items-stretch{align-items:stretch}.items-stretch\\!{align-items:stretch!important}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.gap-\\(--card-spacing\\){gap:var(--card-spacing)}.gap-0{gap:calc(var(--spacing)*0)}.gap-0\\.5{gap:calc(var(--spacing)*.5)}.gap-1{gap:calc(var(--spacing)*1)}.gap-1\\.5{gap:calc(var(--spacing)*1.5)}.gap-2{gap:calc(var(--spacing)*2)}.gap-2\\.5{gap:calc(var(--spacing)*2.5)}.gap-3{gap:calc(var(--spacing)*3)}.gap-4{gap:calc(var(--spacing)*4)}.gap-5{gap:calc(var(--spacing)*5)}.gap-\\[--spacing\\(var\\(--gap\\)\\)\\]{gap:calc(var(--spacing)*var(--gap))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1\\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1.5)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1.5)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*2)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*4)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*4)*calc(1 - var(--tw-space-y-reverse)))}:where(.-space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*-2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*-2)*calc(1 - var(--tw-space-x-reverse)))}:where(.space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-x-reverse)))}.self-start{align-self:flex-start}.self-stretch{align-self:stretch}.justify-self-end{justify-self:flex-end}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.x3-surface{border-style:solid;border-width:1px;border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.x3-surface{border-color:color-mix(in srgb,var(--x3-fg)24%,transparent)}}.x3-surface{box-shadow:0 0 32px var(--x3-fg),0 8px 32px #0000003d;border-radius:10px}@supports (color:color-mix(in lab, red, red)){.x3-surface{box-shadow:0 0 32px color-mix(in srgb,var(--x3-fg)8%,transparent),0 8px 32px #0000003d}}.x3-surface:where([data-theme=dark] *){box-shadow:0 0 32px #ffffff3d,0 8px 32px #00000052}.\\!rounded-xl{border-radius:var(--radius-xl)!important}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:var(--radius-2xl)}.rounded-4xl{border-radius:var(--radius-4xl)}.rounded-\\[2px\\]{border-radius:2px}.rounded-\\[4px\\]{border-radius:4px}.rounded-\\[calc\\(var\\(--radius\\)-3px\\)\\]{border-radius:calc(var(--radius) - 3px)}.rounded-\\[inherit\\]{border-radius:inherit}.rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\]{border-radius:min(var(--radius-md),10px)}.rounded-\\[min\\(var\\(--radius-md\\)\\,12px\\)\\]{border-radius:min(var(--radius-md),12px)}.rounded-full{border-radius:3.40282e38px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-lg\\!{border-radius:var(--radius-lg)!important}.rounded-md{border-radius:var(--radius-md)}.rounded-none{border-radius:0}.rounded-none\\!{border-radius:0!important}.rounded-sm{border-radius:var(--radius-sm)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xl\\!{border-radius:var(--radius-xl)!important}.rounded-t-xl{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}.rounded-b-xl{border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-0\\!{border-style:var(--tw-border-style)!important;border-width:0!important}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.border-dashed{--tw-border-style:dashed;border-style:dashed}.\\!border-border{border-color:var(--x3-query-border)!important}.border-\\[\\#1d9bf0\\]\\/30{border-color:oklab(66.7053% -.0668511 -.146963/.3)}.border-\\[\\#1d9bf0\\]\\/40{border-color:oklab(66.7053% -.0668511 -.146963/.4)}.border-\\[\\#536471\\]{border-color:#536471}.border-amber-500{border-color:var(--color-amber-500)}.border-amber-500\\/20{border-color:#f99c0033}@supports (color:color-mix(in lab, red, red)){.border-amber-500\\/20{border-color:color-mix(in oklab,var(--color-amber-500)20%,transparent)}}.border-border{border-color:var(--x3-query-border)}.border-current,.border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.border-emerald-500{border-color:var(--color-emerald-500)}.border-emerald-500\\/20{border-color:#00bb7f33}@supports (color:color-mix(in lab, red, red)){.border-emerald-500\\/20{border-color:color-mix(in oklab,var(--color-emerald-500)20%,transparent)}}.border-gray-200{border-color:var(--color-gray-200)}.border-input,.border-input\\/30{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.border-input\\/30{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.border-red-500{border-color:var(--color-red-500)}.border-red-500\\/30{border-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.border-red-500\\/30{border-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.border-ring{border-color:var(--x3-query-border)}.border-sky-500{border-color:var(--color-sky-500)}.border-sky-500\\/20{border-color:#00a5ef33}@supports (color:color-mix(in lab, red, red)){.border-sky-500\\/20{border-color:color-mix(in oklab,var(--color-sky-500)20%,transparent)}}.border-transparent{border-color:#0000}.border-violet-500{border-color:var(--color-violet-500)}.border-violet-500\\/20{border-color:#8d54ff33}@supports (color:color-mix(in lab, red, red)){.border-violet-500\\/20{border-color:color-mix(in oklab,var(--color-violet-500)20%,transparent)}}.border-zinc-950{border-color:var(--color-zinc-950)}.border-zinc-950\\/10{border-color:#09090b1a}@supports (color:color-mix(in lab, red, red)){.border-zinc-950\\/10{border-color:color-mix(in oklab,var(--color-zinc-950)10%,transparent)}}.bg-\\[\\#1d9bf0\\]{background-color:#1d9bf0}.bg-\\[\\#1d9bf0\\]\\/10{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.bg-\\[\\#f4212e\\]{background-color:#f4212e}.bg-accent{background-color:var(--x3-query-muted)}.bg-amber-500{background-color:var(--color-amber-500)}.bg-amber-500\\/10{background-color:#f99c001a}@supports (color:color-mix(in lab, red, red)){.bg-amber-500\\/10{background-color:color-mix(in oklab,var(--color-amber-500)10%,transparent)}}.bg-background{background-color:var(--x3-bg)}.bg-black{background-color:var(--color-black)}.bg-black\\/10{background-color:#0000001a}@supports (color:color-mix(in lab, red, red)){.bg-black\\/10{background-color:color-mix(in oklab,var(--color-black)10%,transparent)}}.bg-border{background-color:var(--x3-query-border)}.bg-card{background-color:var(--x3-bg)}.bg-current,.bg-current\\/5{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/5{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.bg-current\\/10{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/10{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.bg-destructive{background-color:var(--color-red-500)}.bg-destructive\\/10{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.bg-destructive\\/10{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.bg-emerald-500{background-color:var(--color-emerald-500)}.bg-emerald-500\\/10{background-color:#00bb7f1a}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\\/10{background-color:color-mix(in oklab,var(--color-emerald-500)10%,transparent)}}.bg-foreground{background-color:var(--x3-fg)}.bg-gray-50{background-color:var(--color-gray-50)}.bg-gray-100{background-color:var(--color-gray-100)}.bg-gray-200{background-color:var(--color-gray-200)}.bg-input,.bg-input\\/30{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.bg-input\\/30{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.bg-muted,.bg-muted\\/50{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.bg-muted\\/50{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.bg-popover{background-color:var(--x3-bg)}.bg-primary{background-color:var(--x3-fg)}.bg-primary-foreground{background-color:var(--x3-bg)}.bg-red-500{background-color:var(--color-red-500)}.bg-red-500\\/5{background-color:#fb2c360d}@supports (color:color-mix(in lab, red, red)){.bg-red-500\\/5{background-color:color-mix(in oklab,var(--color-red-500)5%,transparent)}}.bg-secondary{background-color:var(--x3-query-muted)}.bg-sky-500{background-color:var(--color-sky-500)}.bg-sky-500\\/10{background-color:#00a5ef1a}@supports (color:color-mix(in lab, red, red)){.bg-sky-500\\/10{background-color:color-mix(in oklab,var(--color-sky-500)10%,transparent)}}.bg-transparent{background-color:#0000}.bg-transparent\\!{background-color:#0000!important}.bg-violet-500{background-color:var(--color-violet-500)}.bg-violet-500\\/10{background-color:#8d54ff1a}@supports (color:color-mix(in lab, red, red)){.bg-violet-500\\/10{background-color:color-mix(in oklab,var(--color-violet-500)10%,transparent)}}.bg-white{background-color:var(--color-white)}.bg-zinc-100{background-color:var(--color-zinc-100)}.bg-linear-to-br{--tw-gradient-position:to bottom right}@supports (background-image:linear-gradient(in lab, red, red)){.bg-linear-to-br{--tw-gradient-position:to bottom right in oklab}}.bg-linear-to-br{background-image:linear-gradient(var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:var(--color-blue-500);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.to-blue-400{--tw-gradient-to:var(--color-blue-400);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.bg-clip-padding{background-clip:padding-box}.fill-current{fill:currentColor}.fill-foreground{fill:var(--x3-fg)}.object-cover{object-fit:cover}.p-\\(--card-spacing\\){padding:var(--card-spacing)}.p-0{padding:calc(var(--spacing)*0)}.p-1{padding:calc(var(--spacing)*1)}.p-1\\.5{padding:calc(var(--spacing)*1.5)}.p-2{padding:calc(var(--spacing)*2)}.p-2\\.5{padding:calc(var(--spacing)*2.5)}.p-3{padding:calc(var(--spacing)*3)}.p-4{padding:calc(var(--spacing)*4)}.p-6{padding:calc(var(--spacing)*6)}.p-\\[3px\\]{padding:3px}.p-px{padding:1px}.px-\\(--card-spacing\\){padding-inline:var(--card-spacing)}.px-1{padding-inline:calc(var(--spacing)*1)}.px-1\\.5{padding-inline:calc(var(--spacing)*1.5)}.px-2{padding-inline:calc(var(--spacing)*2)}.px-2\\.5{padding-inline:calc(var(--spacing)*2.5)}.px-3{padding-inline:calc(var(--spacing)*3)}.px-4{padding-inline:calc(var(--spacing)*4)}.py-\\(--card-spacing\\){padding-block:var(--card-spacing)}.py-0{padding-block:calc(var(--spacing)*0)}.py-0\\.5{padding-block:calc(var(--spacing)*.5)}.py-1{padding-block:calc(var(--spacing)*1)}.py-1\\.5{padding-block:calc(var(--spacing)*1.5)}.py-2{padding-block:calc(var(--spacing)*2)}.py-2\\.5{padding-block:calc(var(--spacing)*2.5)}.py-3{padding-block:calc(var(--spacing)*3)}.py-6{padding-block:calc(var(--spacing)*6)}.pt-0{padding-top:calc(var(--spacing)*0)}.pt-1{padding-top:calc(var(--spacing)*1)}.pt-2{padding-top:calc(var(--spacing)*2)}.pr-1{padding-right:calc(var(--spacing)*1)}.pr-1\\.5\\!{padding-right:calc(var(--spacing)*1.5)!important}.pr-2{padding-right:calc(var(--spacing)*2)}.pr-8{padding-right:calc(var(--spacing)*8)}.pb-0{padding-bottom:calc(var(--spacing)*0)}.pb-2{padding-bottom:calc(var(--spacing)*2)}.pb-2\\.5{padding-bottom:calc(var(--spacing)*2.5)}.pb-3{padding-bottom:calc(var(--spacing)*3)}.pl-1{padding-left:calc(var(--spacing)*1)}.pl-1\\.5{padding-left:calc(var(--spacing)*1.5)}.pl-1\\.5\\!{padding-left:calc(var(--spacing)*1.5)!important}.pl-2{padding-left:calc(var(--spacing)*2)}.pl-2\\.5{padding-left:calc(var(--spacing)*2.5)}.pl-3{padding-left:calc(var(--spacing)*3)}.text-center{text-align:center}.text-left{text-align:left}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.\\!text-base{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-base\\!{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[0\\.8rem\\]{font-size:.8rem}.text-\\[10px\\]{font-size:10px}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-loose{--tw-leading:var(--leading-loose);line-height:var(--leading-loose)}.leading-none{--tw-leading:1;line-height:1}.leading-normal{--tw-leading:var(--leading-normal);line-height:var(--leading-normal)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.tracking-widest{--tw-tracking:var(--tracking-widest);letter-spacing:var(--tracking-widest)}.text-balance{text-wrap:balance}.wrap-break-word{overflow-wrap:break-word}.break-all{word-break:break-all}.whitespace-nowrap{white-space:nowrap}.whitespace-pre{white-space:pre}.whitespace-pre-wrap{white-space:pre-wrap}.text-\\[\\#1d9bf0\\]{color:#1d9bf0}.text-amber-700{color:var(--color-amber-700)}.text-background{color:var(--x3-bg)}.text-card-foreground{color:var(--x3-fg)}.text-current{color:currentColor}.text-destructive{color:var(--color-red-500)}.text-emerald-400{color:var(--color-emerald-400)}.text-emerald-500{color:var(--color-emerald-500)}.text-emerald-700{color:var(--color-emerald-700)}.text-foreground,.text-foreground\\/60{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/60{color:color-mix(in oklab,var(--x3-fg)60%,transparent)}}.text-foreground\\/80{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/80{color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.text-inherit{color:inherit}.text-muted-foreground{color:var(--x3-query-muted-fg)}.text-neutral-500{color:var(--color-neutral-500)}.text-neutral-700{color:var(--color-neutral-700)}.text-orange-500{color:var(--color-orange-500)}.text-popover-foreground,.text-primary{color:var(--x3-fg)}.text-primary-foreground{color:var(--x3-bg)}.text-red-500{color:var(--color-red-500)}.text-rose-400{color:var(--color-rose-400)}.text-secondary-foreground{color:var(--x3-fg)}.text-sky-700{color:var(--color-sky-700)}.text-violet-700{color:var(--color-violet-700)}.text-white{color:var(--color-white)}.text-zinc-500{color:var(--color-zinc-500)}.text-zinc-700{color:var(--color-zinc-700)}.text-zinc-800{color:var(--color-zinc-800)}.text-zinc-900{color:var(--color-zinc-900)}.text-zinc-950{color:var(--color-zinc-950)}.capitalize{text-transform:capitalize}.lowercase{text-transform:lowercase}.normal-case{text-transform:none}.italic{font-style:italic}.diagonal-fractions{--tw-numeric-fraction:diagonal-fractions;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.lining-nums{--tw-numeric-figure:lining-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.proportional-nums{--tw-numeric-spacing:proportional-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.no-underline{text-decoration-line:none}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::placeholder{color:var(--color-zinc-500)}.accent-\\[\\#1d9bf0\\]{accent-color:#1d9bf0}.opacity-0{opacity:0}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a),0 4px 6px -4px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a),0 2px 4px -2px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none\\!{--tw-shadow:0 0 #0000!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0\\!{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.ring-1{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-border,.ring-border\\/60{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-border\\/60{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)60%,transparent)}}.ring-foreground,.ring-foreground\\/10{--tw-ring-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.ring-foreground\\/10{--tw-ring-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.ring-ring,.ring-ring\\/50{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-ring\\/50{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.ring-offset-background{--tw-ring-offset-color:var(--x3-bg)}.outline-hidden{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.outline-hidden{outline-offset:2px;outline:2px solid #0000}}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.blur{--tw-blur:blur(8px);filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.filter{filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-\\[color\\,box-shadow\\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-none{transition-property:none}.duration-100{--tw-duration:.1s;transition-duration:.1s}.outline-none{--tw-outline-style:none;outline-style:none}.select-all{-webkit-user-select:all;user-select:all}.select-none{-webkit-user-select:none;user-select:none}.\\[--card-spacing\\:--spacing\\(4\\)\\]{--card-spacing:calc(var(--spacing)*4)}:is(.\\*\\:w-full>*){width:100%}.not-last\\:border-b:not(:last-child){border-bottom-style:var(--tw-border-style);border-bottom-width:1px}@media (hover:hover){.group-hover\\:translate-x-1:is(:where(.group):hover *){--tw-translate-x:calc(var(--spacing)*1);translate:var(--tw-translate-x)var(--tw-translate-y)}}.group-focus\\/context-menu-item\\:text-accent-foreground:is(:where(.group\\/context-menu-item):focus *),.group-focus\\/dropdown-menu-item\\:text-accent-foreground:is(:where(.group\\/dropdown-menu-item):focus *){color:var(--x3-fg)}.group-has-disabled\\/field\\:opacity-50:is(:where(.group\\/field):has(:disabled) *){opacity:.5}.group-has-data-horizontal\\/field\\:text-balance:is(:where(.group\\/field):has([data-horizontal]) *){text-wrap:balance}.group-has-data-\\[slot\\=combobox-clear\\]\\/input-group\\:hidden:is(:where(.group\\/input-group):has([data-slot=combobox-clear]) *),.group-has-data-\\[slot\\=command-shortcut\\]\\/command-item\\:hidden:is(:where(.group\\/command-item):has([data-slot=command-shortcut]) *){display:none}.group-has-data-\\[slot\\=item-description\\]\\/item\\:translate-y-0\\.5:is(:where(.group\\/item):has([data-slot=item-description]) *){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}.group-has-data-\\[slot\\=item-description\\]\\/item\\:self-start:is(:where(.group\\/item):has([data-slot=item-description]) *){align-self:flex-start}.group-has-\\[\\:focus-visible\\]\\/field-label\\:border-transparent:is(:where(.group\\/field-label):has(:focus-visible) *){border-color:#0000}.group-has-\\[\\:focus-visible\\]\\/field-label\\:ring-0:is(:where(.group\\/field-label):has(:focus-visible) *){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:not-data-checked\\:border-input:is(:where(.group\\/field-label):has(:focus-visible) *):not([data-checked]){border-color:var(--x3-query-border)}.group-has-\\[\\>input\\]\\/input-group\\:pt-2:is(:where(.group\\/input-group):has(>input) *){padding-top:calc(var(--spacing)*2)}.group-has-\\[\\>input\\]\\/input-group\\:pb-2:is(:where(.group\\/input-group):has(>input) *){padding-bottom:calc(var(--spacing)*2)}.group-has-\\[\\>svg\\]\\/alert\\:col-start-2:is(:where(.group\\/alert):has(>svg) *){grid-column-start:2}.group-aria-expanded\\/accordion-trigger\\:hidden:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:none}.group-aria-expanded\\/accordion-trigger\\:inline:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:inline}.group-data-empty\\/combobox-content\\:flex:is(:where(.group\\/combobox-content)[data-empty] *){display:flex}.group-data-horizontal\\/tabs\\:h-8:is(:where(.group\\/tabs)[data-horizontal] *){height:calc(var(--spacing)*8)}.group-data-selected\\/command-item\\:text-foreground:is(:where(.group\\/command-item)[data-selected] *){color:var(--x3-fg)}.group-data-vertical\\/tabs\\:h-fit:is(:where(.group\\/tabs)[data-vertical] *){height:fit-content}.group-data-vertical\\/tabs\\:w-full:is(:where(.group\\/tabs)[data-vertical] *){width:100%}.group-data-vertical\\/tabs\\:flex-col:is(:where(.group\\/tabs)[data-vertical] *){flex-direction:column}.group-data-vertical\\/tabs\\:justify-start:is(:where(.group\\/tabs)[data-vertical] *){justify-content:flex-start}.group-data-\\[checked\\=true\\]\\/command-item\\:opacity-100:is(:where(.group\\/command-item)[data-checked=true] *){opacity:1}.group-data-\\[disabled\\=true\\]\\:pointer-events-none:is(:where(.group)[data-disabled=true] *){pointer-events:none}.group-data-\\[disabled\\=true\\]\\:opacity-50:is(:where(.group)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/field\\:opacity-50:is(:where(.group\\/field)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/input-group\\:opacity-50:is(:where(.group\\/input-group)[data-disabled=true] *){opacity:.5}.group-data-\\[size\\=default\\]\\/switch\\:size-4:is(:where(.group\\/switch)[data-size=default] *){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.group-data-\\[size\\=sm\\]\\/card\\:text-sm:is(:where(.group\\/card)[data-size=sm] *){font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.group-data-\\[size\\=sm\\]\\/item\\:size-8:is(:where(.group\\/item)[data-size=sm] *){width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.group-data-\\[size\\=sm\\]\\/switch\\:size-3:is(:where(.group\\/switch)[data-size=sm] *){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.group-data-\\[size\\=xs\\]\\/item\\:size-6:is(:where(.group\\/item)[data-size=xs] *){width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.group-data-\\[size\\=xs\\]\\/item\\:gap-0:is(:where(.group\\/item)[data-size=xs] *){gap:calc(var(--spacing)*0)}.group-data-\\[size\\=xs\\]\\/item\\:text-xs:is(:where(.group\\/item)[data-size=xs] *){font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:rounded-none:is(:where(.group\\/toggle-group)[data-spacing="0"] *){border-radius:0}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:px-2:is(:where(.group\\/toggle-group)[data-spacing="0"] *){padding-inline:calc(var(--spacing)*2)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *){background-color:#0000}.group-data-\\[variant\\=outline\\]\\/field-group\\:-mb-2:is(:where(.group\\/field-group)[data-variant=outline] *){margin-bottom:calc(var(--spacing)*-2)}.group-data-\\[variant\\=separator\\]\\/marker\\:flex-none:is(:where(.group\\/marker)[data-variant=separator] *){flex:none}.group-data-\\[variant\\=separator\\]\\/marker\\:text-center:is(:where(.group\\/marker)[data-variant=separator] *){text-align:center}.peer-disabled\\:cursor-not-allowed:is(:where(.peer):disabled~*){cursor:not-allowed}.peer-disabled\\:opacity-50:is(:where(.peer):disabled~*){opacity:.5}.peer-disabled\\:opacity-70:is(:where(.peer):disabled~*){opacity:.7}.file\\:inline-flex::file-selector-button{display:inline-flex}.file\\:h-6::file-selector-button{height:calc(var(--spacing)*6)}.file\\:border-0::file-selector-button{border-style:var(--tw-border-style);border-width:0}.file\\:bg-transparent::file-selector-button{background-color:#0000}.file\\:text-sm::file-selector-button{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.file\\:font-medium::file-selector-button{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.file\\:text-foreground::file-selector-button{color:var(--x3-fg)}.placeholder\\:text-background\\/50::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/50::placeholder{color:color-mix(in oklab,var(--x3-bg)50%,transparent)}}.placeholder\\:text-background\\/80::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/80::placeholder{color:color-mix(in oklab,var(--x3-bg)80%,transparent)}}.placeholder\\:text-muted-foreground::placeholder{color:var(--x3-query-muted-fg)}.before\\:mr-1:before{content:var(--tw-content);margin-right:calc(var(--spacing)*1)}.before\\:h-px:before{content:var(--tw-content);height:1px}.before\\:min-w-0:before{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.before\\:flex-1:before{content:var(--tw-content);flex:1}.before\\:bg-border:before{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:absolute:after{content:var(--tw-content);position:absolute}.after\\:-inset-2:after{content:var(--tw-content);inset:calc(var(--spacing)*-2)}.after\\:-inset-x-3:after{content:var(--tw-content);inset-inline:calc(var(--spacing)*-3)}.after\\:-inset-y-2:after{content:var(--tw-content);inset-block:calc(var(--spacing)*-2)}.after\\:ml-1:after{content:var(--tw-content);margin-left:calc(var(--spacing)*1)}.after\\:h-px:after{content:var(--tw-content);height:1px}.after\\:min-w-0:after{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.after\\:flex-1:after{content:var(--tw-content);flex:1}.after\\:bg-border:after{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:bg-foreground:after{content:var(--tw-content);background-color:var(--x3-fg)}.after\\:opacity-0:after{content:var(--tw-content);opacity:0}.after\\:transition-opacity:after{content:var(--tw-content);transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.group-data-horizontal\\/tabs\\:after\\:inset-x-0:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);inset-inline:calc(var(--spacing)*0)}.group-data-horizontal\\/tabs\\:after\\:bottom-\\[-5px\\]:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);bottom:-5px}.group-data-horizontal\\/tabs\\:after\\:h-0\\.5:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);height:calc(var(--spacing)*.5)}.group-data-vertical\\/tabs\\:after\\:inset-y-0:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);inset-block:calc(var(--spacing)*0)}.group-data-vertical\\/tabs\\:after\\:-right-1:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);right:calc(var(--spacing)*-1)}.group-data-vertical\\/tabs\\:after\\:w-0\\.5:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);width:calc(var(--spacing)*.5)}.last\\:mt-0:last-child{margin-top:calc(var(--spacing)*0)}.focus-within\\:border-ring:focus-within{border-color:var(--x3-query-border)}.focus-within\\:ring-1:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-3:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-ring:focus-within,.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}@media (hover:hover){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:var(--secondary)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:color-mix(in oklch,var(--secondary),var(--foreground)5%)}}.hover\\:bg-accent:hover{background-color:var(--x3-query-muted)}.hover\\:bg-background:hover{background-color:var(--x3-bg)}.hover\\:bg-current\\/5:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/5:hover{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.hover\\:bg-current\\/10:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/10:hover{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.hover\\:bg-destructive\\/20:hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-destructive\\/20:hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.hover\\:bg-muted:hover{background-color:var(--x3-query-muted)}.hover\\:bg-primary\\/80:hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-primary\\/80:hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.hover\\:bg-zinc-100:hover{background-color:var(--color-zinc-100)}.hover\\:text-foreground:hover{color:var(--x3-fg)}.hover\\:text-muted-foreground:hover{color:var(--x3-query-muted-fg)}.hover\\:text-zinc-800:hover{color:var(--color-zinc-800)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:opacity-100:hover{opacity:1}.hover\\:ring-3:hover{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}}.focus\\:z-10:focus{z-index:10}.focus\\:bg-accent:focus{background-color:var(--x3-query-muted)}.focus\\:text-accent-foreground:focus{color:var(--x3-fg)}.focus\\:outline-hidden:focus{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus\\:outline-hidden:focus{outline-offset:2px;outline:2px solid #0000}}:is(.focus\\:\\*\\*\\:text-accent-foreground:focus *),:is(.not-data-\\[variant\\=destructive\\]\\:focus\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive]):focus *){color:var(--x3-fg)}.focus-visible\\:z-10:focus-visible{z-index:10}.focus-visible\\:border-destructive\\/40:focus-visible{border-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:border-destructive\\/40:focus-visible{border-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.focus-visible\\:border-ring:focus-visible{border-color:var(--x3-query-border)}.focus-visible\\:ring-0:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-2:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(2px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-3:focus-visible,.focus-visible\\:ring-\\[3px\\]:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.focus-visible\\:ring-ring:focus-visible,.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.focus-visible\\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px;--tw-ring-offset-shadow:var(--tw-ring-inset,)0 0 0 var(--tw-ring-offset-width)var(--tw-ring-offset-color)}.focus-visible\\:ring-offset-background:focus-visible{--tw-ring-offset-color:var(--x3-bg)}.focus-visible\\:outline-hidden:focus-visible{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus-visible\\:outline-hidden:focus-visible{outline-offset:2px;outline:2px solid #0000}}.focus-visible\\:outline-1:focus-visible{outline-style:var(--tw-outline-style);outline-width:1px}.focus-visible\\:outline-ring:focus-visible{outline-color:var(--x3-query-border)}:is(.\\*\\:focus-visible\\:relative>*):focus-visible{position:relative}:is(.\\*\\:focus-visible\\:z-10>*):focus-visible{z-index:10}.focus-visible\\:after\\:border-ring:focus-visible:after{content:var(--tw-content);border-color:var(--x3-query-border)}.active\\:scale-\\[0\\.98\\]:active{scale:.98}.active\\:ring-3:active{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.active\\:not-aria-\\[haspopup\\]\\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px;translate:var(--tw-translate-x)var(--tw-translate-y)}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:bg-input\\/50:disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.disabled\\:bg-input\\/50:disabled{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.disabled\\:bg-transparent:disabled{background-color:#0000}.disabled\\:opacity-15:disabled{opacity:.15}.disabled\\:opacity-30:disabled{opacity:.3}.disabled\\:opacity-50:disabled{opacity:.5}:where([data-slot=button-group]) .in-data-\\[slot\\=button-group\\]\\:rounded-lg{border-radius:var(--radius-lg)}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:border-inherit:focus-within{border-color:inherit}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:ring-0:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:where([data-slot=dialog-content]) .in-data-\\[slot\\=dialog-content\\]\\:rounded-lg\\!{border-radius:var(--radius-lg)!important}:where([data-slot=dropdown-menu-content]) .in-data-\\[slot\\=dropdown-menu-content\\]\\:p-0,:where([data-slot=menu-content]) .in-data-\\[slot\\=menu-content\\]\\:p-0{padding:calc(var(--spacing)*0)}.has-disabled\\:pointer-events-none:has(:disabled){pointer-events:none}.has-disabled\\:cursor-not-allowed:has(:disabled){cursor:not-allowed}.has-disabled\\:opacity-50:has(:disabled){opacity:.5}.has-aria-invalid\\:border-destructive:has([aria-invalid=true]){border-color:var(--color-red-500)}.has-aria-invalid\\:ring-3:has([aria-invalid=true]){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)30%,transparent)}}.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)5%,transparent)}}.has-data-\\[icon\\=inline-end\\]\\:pr-1:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-end\\]\\:pr-2:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-1:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-2:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[size\\=sm\\]\\:gap-2\\.5:has([data-size=sm]){gap:calc(var(--spacing)*2.5)}.has-data-\\[size\\=xs\\]\\:gap-2:has([data-size=xs]){gap:calc(var(--spacing)*2)}.has-data-\\[slot\\=alert-action\\]\\:relative:has([data-slot=alert-action]){position:relative}.has-data-\\[slot\\=alert-action\\]\\:pr-18:has([data-slot=alert-action]){padding-right:calc(var(--spacing)*18)}.has-data-\\[slot\\=card-action\\]\\:grid-cols-\\[1fr_auto\\]:has([data-slot=card-action]){grid-template-columns:1fr auto}.has-data-\\[slot\\=card-description\\]\\:grid-rows-\\[auto_auto\\]:has([data-slot=card-description]){grid-template-rows:auto auto}.has-data-\\[slot\\=card-footer\\]\\:pb-0:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}.has-data-\\[slot\\=combobox-chip\\]\\:px-1:has([data-slot=combobox-chip]){padding-inline:calc(var(--spacing)*1)}.has-data-\\[slot\\=combobox-chip-remove\\]\\:pr-0:has([data-slot=combobox-chip-remove]){padding-right:calc(var(--spacing)*0)}.has-data-\\[slot\\=kbd\\]\\:pr-1\\.5:has([data-slot=kbd]){padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:h-auto:has(>[data-align=block-end]){height:auto}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:flex-col:has(>[data-align=block-end]){flex-direction:column}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:h-auto:has(>[data-align=block-start]){height:auto}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:flex-col:has(>[data-align=block-start]){flex-direction:column}.has-\\[\\>\\[data-slot\\=button-group\\]\\]\\:gap-2:has(>[data-slot=button-group]){gap:calc(var(--spacing)*2)}.has-\\[\\>\\[data-slot\\=checkbox-group\\]\\]\\:gap-3:has(>[data-slot=checkbox-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:w-full:has(>[data-slot=field]){width:100%}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:flex-col:has(>[data-slot=field]){flex-direction:column}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:rounded-lg:has(>[data-slot=field]){border-radius:var(--radius-lg)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:border:has(>[data-slot=field]){border-style:var(--tw-border-style);border-width:1px}@media (hover:hover){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:border-ring:has(>[data-slot=field]):has(:focus-visible){border-color:var(--x3-query-border)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-3:has(>[data-slot=field]):has(:focus-visible){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\>\\[data-slot\\=radio-group\\]\\]\\:gap-3:has(>[data-slot=radio-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>button\\]\\:mr-\\[-0\\.3rem\\]:has(>button){margin-right:-.3rem}.has-\\[\\>button\\]\\:ml-\\[-0\\.3rem\\]:has(>button){margin-left:-.3rem}.has-\\[\\>img\\:first-child\\]\\:pt-0:has(>img:first-child){padding-top:calc(var(--spacing)*0)}.has-\\[\\>kbd\\]\\:mr-\\[-0\\.15rem\\]:has(>kbd){margin-right:-.15rem}.has-\\[\\>kbd\\]\\:ml-\\[-0\\.15rem\\]:has(>kbd){margin-left:-.15rem}.has-\\[\\>svg\\]\\:grid-cols-\\[auto_1fr\\]:has(>svg){grid-template-columns:auto 1fr}.has-\\[\\>svg\\]\\:gap-x-2:has(>svg){column-gap:calc(var(--spacing)*2)}.has-\\[\\>svg\\]\\:p-0:has(>svg){padding:calc(var(--spacing)*0)}.has-\\[\\>textarea\\]\\:h-auto:has(>textarea){height:auto}.aria-disabled\\:pointer-events-none[aria-disabled=true]{pointer-events:none}.aria-disabled\\:opacity-50[aria-disabled=true]{opacity:.5}.aria-expanded\\:bg-muted[aria-expanded=true],.aria-expanded\\:bg-secondary[aria-expanded=true]{background-color:var(--x3-query-muted)}.aria-expanded\\:text-foreground[aria-expanded=true],.aria-expanded\\:text-secondary-foreground[aria-expanded=true]{color:var(--x3-fg)}.aria-invalid\\:border-destructive[aria-invalid=true]{border-color:var(--color-red-500)}.aria-invalid\\:ring-0[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.aria-invalid\\:aria-checked\\:border-primary[aria-invalid=true][aria-checked=true]{border-color:var(--x3-fg)}.aria-pressed\\:border-\\[\\#1d9bf0\\][aria-pressed=true]{border-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\][aria-pressed=true]{background-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\]\\/10[aria-pressed=true]{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.aria-pressed\\:bg-muted[aria-pressed=true]{background-color:var(--x3-query-muted)}.aria-pressed\\:text-white[aria-pressed=true]{color:var(--color-white)}.data-active\\:bg-background[data-active]{background-color:var(--x3-bg)}.data-active\\:text-foreground[data-active]{color:var(--x3-fg)}.group-data-\\[variant\\=default\\]\\/tabs-list\\:data-active\\:shadow-sm:is(:where(.group\\/tabs-list)[data-variant=default] *)[data-active]{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:shadow-none:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:after\\:opacity-100:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]:after{content:var(--tw-content);opacity:1}.data-checked\\:border-primary[data-checked]{border-color:var(--x3-fg)}.data-checked\\:bg-primary[data-checked]{background-color:var(--x3-fg)}.data-checked\\:text-primary-foreground[data-checked]{color:var(--x3-bg)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:data-checked\\:border-primary:is(:where(.group\\/field-label):has(:focus-visible) *)[data-checked]{border-color:var(--x3-fg)}.group-data-\\[size\\=default\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=default] *)[data-checked],.group-data-\\[size\\=sm\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=sm] *)[data-checked]{--tw-translate-x:calc(100% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-closed\\:overflow-hidden[data-closed]{overflow:hidden}.data-disabled\\:pointer-events-none[data-disabled]{pointer-events:none}.data-disabled\\:cursor-not-allowed[data-disabled]{cursor:not-allowed}.data-disabled\\:opacity-50[data-disabled]{opacity:.5}.data-editable\\:select-none[data-editable]{-webkit-user-select:none;user-select:none}.data-editing\\:bg-transparent[data-editing]{background-color:#0000}.data-editing\\:ring-1[data-editing]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.data-editing\\:ring-ring[data-editing]{--tw-ring-color:var(--x3-query-border)}.data-empty\\:p-0[data-empty]{padding:calc(var(--spacing)*0)}.data-ending-style\\:h-0[data-ending-style]{height:calc(var(--spacing)*0)}.data-highlighted\\:bg-accent[data-highlighted]{background-color:var(--x3-query-muted)}.data-highlighted\\:text-accent-foreground[data-highlighted],:is(.not-data-\\[variant\\=destructive\\]\\:data-highlighted\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive])[data-highlighted] *){color:var(--x3-fg)}.data-horizontal\\:mx-px[data-horizontal]{margin-inline:1px}.data-horizontal\\:h-1[data-horizontal]{height:calc(var(--spacing)*1)}.data-horizontal\\:h-2\\.5[data-horizontal]{height:calc(var(--spacing)*2.5)}.data-horizontal\\:h-full[data-horizontal]{height:100%}.data-horizontal\\:h-px[data-horizontal]{height:1px}.data-horizontal\\:w-auto[data-horizontal]{width:auto}.data-horizontal\\:w-full[data-horizontal]{width:100%}.data-horizontal\\:flex-col[data-horizontal]{flex-direction:column}.data-horizontal\\:border-t[data-horizontal]{border-top-style:var(--tw-border-style);border-top-width:1px}.data-horizontal\\:border-t-transparent[data-horizontal]{border-top-color:#0000}.data-inset\\:pl-7[data-inset]{padding-left:calc(var(--spacing)*7)}.data-open\\:bg-accent[data-open]{background-color:var(--x3-query-muted)}.data-open\\:text-accent-foreground[data-open]{color:var(--x3-fg)}.data-placeholder\\:text-muted-foreground[data-placeholder]{color:var(--x3-query-muted-fg)}.data-popup-open\\:bg-accent[data-popup-open]{background-color:var(--x3-query-muted)}.data-popup-open\\:text-accent-foreground[data-popup-open]{color:var(--x3-fg)}.data-pressed\\:bg-neutral-100[data-pressed]{background-color:var(--color-neutral-100)}.data-pressed\\:bg-transparent[data-pressed]{background-color:#0000}.data-selected\\:bg-muted[data-selected]{background-color:var(--x3-query-muted)}.data-selected\\:text-foreground[data-selected]{color:var(--x3-fg)}:is(.\\*\\:data-slot\\:rounded-r-none>*)[data-slot]{border-top-right-radius:0;border-bottom-right-radius:0}:is(.\\*\\:data-slot\\:rounded-b-none>*)[data-slot]{border-bottom-right-radius:0;border-bottom-left-radius:0}.data-starting-style\\:h-0[data-starting-style]{height:calc(var(--spacing)*0)}.data-unchecked\\:bg-input[data-unchecked]{background-color:var(--x3-query-border)}.group-data-\\[size\\=default\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=default] *)[data-unchecked],.group-data-\\[size\\=sm\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=sm] *)[data-unchecked]{--tw-translate-x:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-vertical\\:my-px[data-vertical]{margin-block:1px}.data-vertical\\:h-auto[data-vertical]{height:auto}.data-vertical\\:h-full[data-vertical]{height:100%}.data-vertical\\:min-h-40[data-vertical]{min-height:calc(var(--spacing)*40)}.data-vertical\\:w-1[data-vertical]{width:calc(var(--spacing)*1)}.data-vertical\\:w-2\\.5[data-vertical]{width:calc(var(--spacing)*2.5)}.data-vertical\\:w-auto[data-vertical]{width:auto}.data-vertical\\:w-full[data-vertical]{width:100%}.data-vertical\\:w-px[data-vertical]{width:1px}.data-vertical\\:flex-col[data-vertical]{flex-direction:column}.data-vertical\\:items-stretch[data-vertical]{align-items:stretch}.data-vertical\\:self-stretch[data-vertical]{align-self:stretch}.data-vertical\\:border-l[data-vertical]{border-left-style:var(--tw-border-style);border-left-width:1px}.data-vertical\\:border-l-transparent[data-vertical]{border-left-color:#0000}.data-\\[align-trigger\\=true\\]\\:animate-none[data-align-trigger=true]{animation:none}.data-\\[chips\\=true\\]\\:min-w-\\(--anchor-width\\)[data-chips=true]{min-width:var(--anchor-width)}.data-\\[disabled\\=true\\]\\:pointer-events-none[data-disabled=true]{pointer-events:none}.data-\\[disabled\\=true\\]\\:opacity-50[data-disabled=true]{opacity:.5}.data-\\[invalid\\=true\\]\\:text-destructive[data-invalid=true]{color:var(--color-red-500)}.data-\\[side\\=bottom\\]\\:top-1[data-side=bottom]{top:calc(var(--spacing)*1)}.data-\\[side\\=inline-end\\]\\:top-1\\/2\\![data-side=inline-end]{top:50%!important}.data-\\[side\\=inline-end\\]\\:-left-1[data-side=inline-end]{left:calc(var(--spacing)*-1)}.data-\\[side\\=inline-end\\]\\:-translate-y-1\\/2[data-side=inline-end]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=inline-start\\]\\:top-1\\/2\\![data-side=inline-start]{top:50%!important}.data-\\[side\\=inline-start\\]\\:-right-1[data-side=inline-start]{right:calc(var(--spacing)*-1)}.data-\\[side\\=inline-start\\]\\:-translate-y-1\\/2[data-side=inline-start]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=left\\]\\:top-1\\/2\\![data-side=left]{top:50%!important}.data-\\[side\\=left\\]\\:-right-1[data-side=left]{right:calc(var(--spacing)*-1)}.data-\\[side\\=left\\]\\:-translate-y-1\\/2[data-side=left]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=right\\]\\:top-1\\/2\\![data-side=right]{top:50%!important}.data-\\[side\\=right\\]\\:-left-1[data-side=right]{left:calc(var(--spacing)*-1)}.data-\\[side\\=right\\]\\:-translate-y-1\\/2[data-side=right]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=top\\]\\:-bottom-2\\.5[data-side=top]{bottom:calc(var(--spacing)*-2.5)}.data-\\[size\\=default\\]\\:h-8[data-size=default]{height:calc(var(--spacing)*8)}.data-\\[size\\=default\\]\\:h-\\[18\\.4px\\][data-size=default]{height:18.4px}.data-\\[size\\=default\\]\\:w-\\[32px\\][data-size=default]{width:32px}.data-\\[size\\=sm\\]\\:h-7[data-size=sm]{height:calc(var(--spacing)*7)}.data-\\[size\\=sm\\]\\:h-\\[14px\\][data-size=sm]{height:14px}.data-\\[size\\=sm\\]\\:w-\\[24px\\][data-size=sm]{width:24px}.data-\\[size\\=sm\\]\\:rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\][data-size=sm]{border-radius:min(var(--radius-md),10px)}.data-\\[size\\=sm\\]\\:\\[--card-spacing\\:--spacing\\(3\\)\\][data-size=sm]{--card-spacing:calc(var(--spacing)*3)}.data-\\[size\\=sm\\]\\:has-data-\\[slot\\=card-footer\\]\\:pb-0[data-size=sm]:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:ml-auto *)[data-slot=accordion-trigger-icon]{margin-left:auto}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:size-4 *)[data-slot=accordion-trigger-icon]{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:text-muted-foreground *)[data-slot=accordion-trigger-icon]{color:var(--x3-query-muted-fg)}:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:#fb2c36e6}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:color-mix(in oklab,var(--color-red-500)90%,transparent)}}.data-\\[slot\\=checkbox-group\\]\\:gap-3[data-slot=checkbox-group]{gap:calc(var(--spacing)*3)}:is(.\\*\\:data-\\[slot\\=field\\]\\:p-2\\.5>*)[data-slot=field]{padding:calc(var(--spacing)*2.5)}:is(.\\*\\:data-\\[slot\\=field-group\\]\\:gap-4>*)[data-slot=field-group]{gap:calc(var(--spacing)*4)}:is(.\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:m-1>*)[data-slot=input-group]{margin:calc(var(--spacing)*1)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:mb-0>*)[data-slot=input-group]{margin-bottom:calc(var(--spacing)*0)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:h-8>*)[data-slot=input-group]{height:calc(var(--spacing)*8)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:shadow-none>*)[data-slot=input-group]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:is(.\\*\\:data-\\[slot\\=input-group-addon\\]\\:pl-2\\!>*)[data-slot=input-group-addon]{padding-left:calc(var(--spacing)*2)!important}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:relative *)[data-slot=kbd]{position:relative}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:isolate *)[data-slot=kbd]{isolation:isolate}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:z-50 *)[data-slot=kbd]{z-index:50}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:rounded-sm *)[data-slot=kbd]{border-radius:var(--radius-sm)}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:line-clamp-1>*)[data-slot=select-value]{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:flex>*)[data-slot=select-value]{display:flex}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:items-center>*)[data-slot=select-value]{align-items:center}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:gap-1\\.5>*)[data-slot=select-value]{gap:calc(var(--spacing)*1.5)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-l-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-t-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-r-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:last-child{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-b-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:last-child{border-bottom-right-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.data-\\[state\\=on\\]\\:bg-muted[data-state=on]{background-color:var(--x3-query-muted)}.data-\\[variant\\=destructive\\]\\:text-destructive[data-variant=destructive]{color:var(--color-red-500)}.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.data-\\[variant\\=destructive\\]\\:focus\\:text-destructive[data-variant=destructive]:focus{color:var(--color-red-500)}.data-\\[variant\\=label\\]\\:text-sm[data-variant=label]{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.data-\\[variant\\=legend\\]\\:text-base[data-variant=legend]{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.data-\\[variant\\=line\\]\\:rounded-none[data-variant=line]{border-radius:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-l-0:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]{border-left-style:var(--tw-border-style);border-left-width:0}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-t-0:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]{border-top-style:var(--tw-border-style);border-top-width:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-l:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]:first-child{border-left-style:var(--tw-border-style);border-left-width:1px}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-t:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]:first-child{border-top-style:var(--tw-border-style);border-top-width:1px}.nth-last-2\\:-mt-1:nth-last-child(2){margin-top:calc(var(--spacing)*-1)}@supports ((-webkit-backdrop-filter:var(--tw)) or (backdrop-filter:var(--tw))){.supports-backdrop-filter\\:backdrop-blur-xs{--tw-backdrop-blur:blur(var(--blur-xs));-webkit-backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,)}}@media (prefers-reduced-motion:reduce){.motion-reduce\\:animate-none{animation:none}}@media (min-width:40rem){.sm\\:block{display:block}.sm\\:max-w-sm{max-width:var(--container-sm)}.sm\\:flex-row{flex-direction:row}.sm\\:justify-end{justify-content:flex-end}}@media (min-width:48rem){.md\\:flex{display:flex}.md\\:hidden{display:none}.md\\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.md\\:text-pretty{text-wrap:pretty}}@container field-group (min-width:28rem){.\\@md\\/field-group\\:flex-row{flex-direction:row}.\\@md\\/field-group\\:items-center{align-items:center}:is(.\\@md\\/field-group\\:\\*\\:w-auto>*){width:auto}.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}:is(.\\@md\\/field-group\\:\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}}.dark\\:border-input:where([data-theme=dark],[data-theme=dark] *){border-color:var(--x3-query-border)}.dark\\:border-neutral-900:where([data-theme=dark],[data-theme=dark] *){border-color:var(--color-neutral-900)}.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:bg-neutral-800:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-800)}.dark\\:bg-neutral-900:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-900)}.dark\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *){background-color:#0000}.dark\\:text-amber-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-amber-300)}.dark\\:text-emerald-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-emerald-300)}.dark\\:text-muted-foreground:where([data-theme=dark],[data-theme=dark] *){color:var(--x3-query-muted-fg)}.dark\\:text-neutral-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-300)}.dark\\:text-neutral-400:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-400)}.dark\\:text-sky-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-sky-300)}.dark\\:text-violet-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-violet-300)}.dark\\:text-white:where([data-theme=dark],[data-theme=dark] *){color:var(--color-white)}.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)45%,transparent)}}.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)70%,transparent)}}@media (hover:hover){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.dark\\:hover\\:text-foreground:where([data-theme=dark],[data-theme=dark] *):hover{color:var(--x3-fg)}}.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:disabled\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:#0000}.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)20%,transparent)}}.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:data-active\\:border-input:where([data-theme=dark],[data-theme=dark] *)[data-active]{border-color:var(--x3-query-border)}.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:data-active\\:text-foreground:where([data-theme=dark],[data-theme=dark] *)[data-active]{color:var(--x3-fg)}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:border-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{border-color:#0000}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.dark\\:data-checked\\:bg-primary:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-fg)}.dark\\:data-checked\\:bg-primary-foreground:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-bg)}.dark\\:data-unchecked\\:bg-foreground:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-fg)}.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[\\&_a\\]\\:underline a{text-decoration-line:underline}.\\[\\&_a\\]\\:underline-offset-3 a{text-underline-offset:3px}@media (hover:hover){.\\[\\&_a\\]\\:hover\\:text-foreground a:hover{color:var(--x3-fg)}}.\\[\\&_img\\]\\:size-full img{width:100%;height:100%}.\\[\\&_img\\]\\:object-cover img{object-fit:cover}.\\[\\&_p\\:not\\(\\:last-child\\)\\]\\:mb-4 p:not(:last-child){margin-bottom:calc(var(--spacing)*4)}.\\[\\&_svg\\]\\:pointer-events-none svg{pointer-events:none}.\\[\\&_svg\\]\\:shrink-0 svg{flex-shrink:0}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3 svg:not([class*=size-]){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5 svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4 svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\+\\[data-slot\\=item-content\\]\\]\\:flex-none+[data-slot=item-content]{flex:none}.\\[\\.border-b\\]\\:pb-\\(--card-spacing\\).border-b{padding-bottom:var(--card-spacing)}.\\[\\.border-b\\]\\:pb-2.border-b{padding-bottom:calc(var(--spacing)*2)}.\\[\\.border-t\\]\\:pt-2.border-t{padding-top:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:px-2 *)[cmdk-group-heading]{padding-inline:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:py-1\\.5 *)[cmdk-group-heading]{padding-block:calc(var(--spacing)*1.5)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-xs *)[cmdk-group-heading]{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:font-medium *)[cmdk-group-heading]{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-muted-foreground *)[cmdk-group-heading]{color:var(--x3-query-muted-fg)}.\\[a\\]\\:underline:is(a){text-decoration-line:underline}.\\[a\\]\\:underline-offset-3:is(a){text-underline-offset:3px}.\\[a\\]\\:transition-colors:is(a){transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(.\\*\\:\\[a\\]\\:underline>*):is(a){text-decoration-line:underline}:is(.\\*\\:\\[a\\]\\:underline-offset-3>*):is(a){text-underline-offset:3px}@media (hover:hover){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[a\\]\\:hover\\:bg-muted:is(a):hover{background-color:var(--x3-query-muted)}.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-query-muted)80%,transparent)}}.\\[a\\]\\:hover\\:text-foreground:is(a):hover{color:var(--x3-fg)}.\\[a\\]\\:hover\\:text-muted-foreground:is(a):hover{color:var(--x3-query-muted-fg)}:is(.\\*\\:\\[a\\]\\:hover\\:text-foreground>*):is(a):hover{color:var(--x3-fg)}}:is(.\\*\\:\\[img\\:first-child\\]\\:rounded-t-xl>*):is(img:first-child){border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}:is(.\\*\\:\\[img\\:last-child\\]\\:rounded-b-xl>*):is(img:last-child){border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}:is(.\\*\\:\\[span\\]\\:last\\:flex>*):is(span):last-child{display:flex}:is(.\\*\\:\\[span\\]\\:last\\:items-center>*):is(span):last-child{align-items:center}:is(.\\*\\:\\[span\\]\\:last\\:gap-2>*):is(span):last-child{gap:calc(var(--spacing)*2)}:is(.\\*\\:\\[svg\\]\\:row-span-2>*):is(svg){grid-row:span 2/span 2}:is(.\\*\\:\\[svg\\]\\:translate-y-0\\.5>*):is(svg){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}:is(.\\*\\:\\[svg\\]\\:text-current>*):is(svg){color:currentColor}:is(.focus\\:\\*\\:\\[svg\\]\\:text-accent-foreground:focus>*):is(svg),:is(.data-selected\\:\\*\\:\\[svg\\]\\:text-foreground[data-selected]>*):is(svg){color:var(--x3-fg)}:is(.data-\\[variant\\=destructive\\]\\:\\*\\:\\[svg\\]\\:text-destructive[data-variant=destructive]>*):is(svg){color:var(--color-red-500)}:is(.\\*\\:\\[svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>*):is(svg:not([class*=size-])){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:opacity-50:has(:disabled):not(:has([popover] :disabled)){opacity:.5}.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:border-ring:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){border-color:var(--x3-query-border)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-3:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:border-destructive:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){border-color:var(--color-red-500)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-3:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.\\[\\&\\:not\\(\\[data-editing\\]\\)\\]\\:pr-1\\.5:not([data-editing]){padding-right:calc(var(--spacing)*1.5)}.\\[\\&\\>\\.sr-only\\]\\:w-auto>.sr-only{width:auto}.has-\\[select\\[aria-hidden\\=true\\]\\:last-child\\]\\:\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:last-of-type\\]\\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child))>[data-slot=select-trigger]:last-of-type{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:not\\(\\[class\\*\\=\\'w-\\'\\]\\)\\]\\:w-fit>[data-slot=select-trigger]:not([class*=w-]){width:fit-content}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-r-lg\\!>[data-slot]:not(:has(~[data-slot])){border-top-right-radius:var(--radius-lg)!important;border-bottom-right-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-b-lg\\!>[data-slot]:not(:has(~[data-slot])){border-bottom-right-radius:var(--radius-lg)!important;border-bottom-left-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-t-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-top-right-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-l-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-bottom-left-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-t-0>[data-slot]~[data-slot]{border-top-style:var(--tw-border-style);border-top-width:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-l-0>[data-slot]~[data-slot]{border-left-style:var(--tw-border-style);border-left-width:0}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}@container field-group (min-width:28rem){.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}}.\\[\\&\\>a\\]\\:underline>a{text-decoration-line:underline}.\\[\\&\\>a\\]\\:underline-offset-4>a{text-underline-offset:4px}.\\[\\&\\>a\\:hover\\]\\:text-primary>a:hover{color:var(--x3-fg)}.\\[\\&\\>input\\]\\:flex-1>input{flex:1}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:\\[\\&\\>input\\]\\:pt-3:has(>[data-align=block-end])>input{padding-top:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:\\[\\&\\>input\\]\\:pb-3:has(>[data-align=block-start])>input{padding-bottom:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=inline-end\\]\\]\\:\\[\\&\\>input\\]\\:pr-1\\.5:has(>[data-align=inline-end])>input{padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=inline-start\\]\\]\\:\\[\\&\\>input\\]\\:pl-1\\.5:has(>[data-align=inline-start])>input{padding-left:calc(var(--spacing)*1.5)}.\\[\\&\\>kbd\\]\\:rounded-\\[calc\\(var\\(--radius\\)-5px\\)\\]>kbd{border-radius:calc(var(--radius) - 5px)}.\\[\\&\\>svg\\]\\:pointer-events-none>svg{pointer-events:none}.\\[\\&\\>svg\\]\\:size-3\\!>svg{width:calc(var(--spacing)*3)!important;height:calc(var(--spacing)*3)!important}.\\[\\&\\>svg\\]\\:size-3\\.5>svg{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\]\\:size-4>svg{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5>svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:bg-accent[data-highlighted]:not([data-editing]){background-color:var(--x3-query-muted)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:text-accent-foreground[data-highlighted]:not([data-editing]){color:var(--x3-fg)}[data-variant=legend]+.\\[\\[data-variant\\=legend\\]\\+\\&\\]\\:-mt-1\\.5{margin-top:calc(var(--spacing)*-1.5)}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}`;
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-space-x-reverse:0;--tw-border-style:solid;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-duration:initial;--tw-content:"";--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial}}}@layer theme{:root,:host{--font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--color-red-500:oklch(63.7% .237 25.331);--color-orange-500:oklch(70.5% .213 47.604);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-500:oklch(76.9% .188 70.08);--color-amber-700:oklch(55.5% .163 48.998);--color-emerald-300:oklch(84.5% .143 164.978);--color-emerald-400:oklch(76.5% .177 163.223);--color-emerald-500:oklch(69.6% .17 162.48);--color-emerald-700:oklch(50.8% .118 165.612);--color-sky-300:oklch(82.8% .111 230.318);--color-sky-500:oklch(68.5% .169 237.323);--color-sky-700:oklch(50% .134 242.749);--color-blue-400:oklch(70.7% .165 254.624);--color-blue-500:oklch(62.3% .214 259.815);--color-violet-300:oklch(81.1% .111 293.571);--color-violet-500:oklch(60.6% .25 292.717);--color-violet-700:oklch(49.1% .27 292.581);--color-rose-400:oklch(71.2% .194 13.428);--color-gray-50:oklch(98.5% .002 247.839);--color-gray-100:oklch(96.7% .003 264.542);--color-gray-200:oklch(92.8% .006 264.531);--color-zinc-50:oklch(98.5% 0 0);--color-zinc-100:oklch(96.7% .001 286.375);--color-zinc-500:oklch(55.2% .016 285.938);--color-zinc-700:oklch(37% .013 285.805);--color-zinc-800:oklch(27.4% .006 286.033);--color-zinc-900:oklch(21% .006 285.885);--color-zinc-950:oklch(14.1% .005 285.823);--color-neutral-100:oklch(97% 0 0);--color-neutral-300:oklch(87% 0 0);--color-neutral-400:oklch(70.8% 0 0);--color-neutral-500:oklch(55.6% 0 0);--color-neutral-700:oklch(37.1% 0 0);--color-neutral-800:oklch(26.9% 0 0);--color-neutral-900:oklch(20.5% 0 0);--color-black:#000;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-sm:24rem;--container-md:28rem;--text-xs:.75rem;--text-xs--line-height:calc(1/.75);--text-sm:.875rem;--text-sm--line-height:calc(1.25/.875);--text-base:1rem;--text-base--line-height:calc(1.5/1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75/1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75/1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2/1.5);--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--tracking-widest:.1em;--leading-snug:1.375;--leading-normal:1.5;--leading-loose:2;--radius-sm:.25rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius-2xl:1rem;--radius-4xl:2rem;--animate-spin:spin 1s linear infinite;--animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--blur-xs:4px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4,0,.2,1);--color-secondary:var(--x3-query-muted);--color-popover:var(--x3-bg)}}@scope(#x3-root){:scope{--x3-query-muted:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted:color-mix(in srgb,var(--x3-fg)10%,var(--x3-bg))}}:scope{--x3-query-muted-fg:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted-fg:color-mix(in srgb,var(--x3-fg)65%,var(--x3-bg))}}:scope{--x3-query-border:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-border:color-mix(in srgb,var(--x3-fg)20%,var(--x3-bg))}}[data-query-composer][data-density=compact] button:focus-visible{outline:2px solid var(--x3-query-border);outline-offset:2px}[data-query-composer][data-density=compact] input{min-height:32px;font-size:16px!important}.\\@container\\/card-header{container:card-header/inline-size}.\\@container\\/field-group{container:field-group/inline-size}.\\@container{container-type:inline-size}.pointer-events-none{pointer-events:none}.collapse{visibility:collapse}.invisible{visibility:hidden}.visible{visibility:visible}.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.not-sr-only{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.static{position:static}.sticky{position:sticky}.inset-0{inset:calc(var(--spacing)*0)}.inset-x-0{inset-inline:calc(var(--spacing)*0)}.-top-8{top:calc(var(--spacing)*-8)}.top-0{top:calc(var(--spacing)*0)}.top-1{top:calc(var(--spacing)*1)}.top-1\\/2{top:50%}.top-1\\/3{top:33.3333%}.top-2{top:calc(var(--spacing)*2)}.right-1{right:calc(var(--spacing)*1)}.right-2{right:calc(var(--spacing)*2)}.bottom-0{bottom:calc(var(--spacing)*0)}.bottom-8{bottom:calc(var(--spacing)*8)}.bottom-20{bottom:calc(var(--spacing)*20)}.bottom-full{bottom:100%}.left-0{left:calc(var(--spacing)*0)}.left-1{left:calc(var(--spacing)*1)}.left-1\\/2{left:50%}.left-3{left:calc(var(--spacing)*3)}.isolate{isolation:isolate}.z-10{z-index:10}.z-50{z-index:50}.z-\\[9999\\]{z-index:9999}.z-\\[10000\\]{z-index:10000}.z-\\[10001\\]\\!{z-index:10001!important}.z-\\[10002\\]\\!{z-index:10002!important}.order-first{order:-9999}.order-last{order:9999}.col-start-2{grid-column-start:2}.row-span-2{grid-row:span 2/span 2}.row-start-1{grid-row-start:1}.container{width:100%}@media (min-width:40rem){.container{max-width:40rem}}@media (min-width:48rem){.container{max-width:48rem}}@media (min-width:64rem){.container{max-width:64rem}}@media (min-width:80rem){.container{max-width:80rem}}@media (min-width:96rem){.container{max-width:96rem}}.-mx-1{margin-inline:calc(var(--spacing)*-1)}.-mx-4{margin-inline:calc(var(--spacing)*-4)}.mx-auto{margin-inline:auto}.-my-2{margin-block:calc(var(--spacing)*-2)}.my-1{margin-block:calc(var(--spacing)*1)}.my-2{margin-block:calc(var(--spacing)*2)}.my-3{margin-block:calc(var(--spacing)*3)}.mt-1{margin-top:calc(var(--spacing)*1)}.mt-2{margin-top:calc(var(--spacing)*2)}.mt-3{margin-top:calc(var(--spacing)*3)}.-mb-4{margin-bottom:calc(var(--spacing)*-4)}.mb-1{margin-bottom:calc(var(--spacing)*1)}.mb-1\\.5{margin-bottom:calc(var(--spacing)*1.5)}.mb-2{margin-bottom:calc(var(--spacing)*2)}.-ml-1{margin-left:calc(var(--spacing)*-1)}.ml-1{margin-left:calc(var(--spacing)*1)}.ml-2{margin-left:calc(var(--spacing)*2)}.ml-4{margin-left:calc(var(--spacing)*4)}.ml-auto{margin-left:auto}.line-clamp-1{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.line-clamp-2{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.block{display:block}.contents{display:contents}.flex{display:flex}.flow-root{display:flow-root}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.inline-grid{display:inline-grid}.table{display:table}.table-caption{display:table-caption}.table-cell{display:table-cell}.table-column{display:table-column}.table-column-group{display:table-column-group}.table-footer-group{display:table-footer-group}.table-header-group{display:table-header-group}.table-row{display:table-row}.field-sizing-content{field-sizing:content}.aspect-square{aspect-ratio:1}.size-2{width:calc(var(--spacing)*2);height:calc(var(--spacing)*2)}.size-2\\.5{width:calc(var(--spacing)*2.5);height:calc(var(--spacing)*2.5)}.size-3{width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.size-3\\.5{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.size-4{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.size-5{width:calc(var(--spacing)*5);height:calc(var(--spacing)*5)}.size-6{width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.size-7{width:calc(var(--spacing)*7);height:calc(var(--spacing)*7)}.size-8{width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.size-9{width:calc(var(--spacing)*9);height:calc(var(--spacing)*9)}.size-10{width:calc(var(--spacing)*10);height:calc(var(--spacing)*10)}.size-11{width:calc(var(--spacing)*11);height:calc(var(--spacing)*11)}.size-12{width:calc(var(--spacing)*12);height:calc(var(--spacing)*12)}.size-full{width:100%;height:100%}.\\!h-auto{height:auto!important}.h-\\(--accordion-panel-height\\){height:var(--accordion-panel-height)}.h-0{height:calc(var(--spacing)*0)}.h-1{height:calc(var(--spacing)*1)}.h-1\\.5{height:calc(var(--spacing)*1.5)}.h-2{height:calc(var(--spacing)*2)}.h-3{height:calc(var(--spacing)*3)}.h-4{height:calc(var(--spacing)*4)}.h-5{height:calc(var(--spacing)*5)}.h-6{height:calc(var(--spacing)*6)}.h-7{height:calc(var(--spacing)*7)}.h-8{height:calc(var(--spacing)*8)}.h-8\\!{height:calc(var(--spacing)*8)!important}.h-9{height:calc(var(--spacing)*9)}.h-10{height:calc(var(--spacing)*10)}.h-16{height:calc(var(--spacing)*16)}.h-56{height:calc(var(--spacing)*56)}.h-\\[35rem\\]{height:35rem}.h-\\[calc\\(--spacing\\(5\\.25\\)\\)\\]{height:calc(calc(var(--spacing)*5.25))}.h-\\[calc\\(100\\%-1px\\)\\]{height:calc(100% - 1px)}.h-auto{height:auto}.h-auto\\!{height:auto!important}.h-full{height:100%}.h-px{height:1px}.max-h-\\(--available-height\\){max-height:var(--available-height)}.max-h-64{max-height:calc(var(--spacing)*64)}.max-h-72{max-height:calc(var(--spacing)*72)}.max-h-\\[45vh\\]{max-height:45vh}.max-h-\\[65dvh\\]{max-height:65dvh}.max-h-\\[70dvh\\]{max-height:70dvh}.max-h-\\[min\\(calc\\(--spacing\\(72\\)---spacing\\(9\\)\\)\\,calc\\(var\\(--available-height\\)---spacing\\(9\\)\\)\\)\\]{max-height:min(calc(calc(var(--spacing)*72) - calc(var(--spacing)*9)),calc(var(--available-height) - calc(var(--spacing)*9)))}.min-h-4{min-height:calc(var(--spacing)*4)}.min-h-8{min-height:calc(var(--spacing)*8)}.min-h-10{min-height:calc(var(--spacing)*10)}.min-h-11{min-height:calc(var(--spacing)*11)}.min-h-12{min-height:calc(var(--spacing)*12)}.min-h-16{min-height:calc(var(--spacing)*16)}.min-h-svh{min-height:100svh}.w-\\(--anchor-width\\){width:var(--anchor-width)}.w-0{width:calc(var(--spacing)*0)}.w-1{width:calc(var(--spacing)*1)}.w-1\\/3{width:33.3333%}.w-2{width:calc(var(--spacing)*2)}.w-2\\/3{width:66.6667%}.w-4{width:calc(var(--spacing)*4)}.w-5{width:calc(var(--spacing)*5)}.w-8{width:calc(var(--spacing)*8)}.w-9{width:calc(var(--spacing)*9)}.w-10{width:calc(var(--spacing)*10)}.w-16{width:calc(var(--spacing)*16)}.w-20{width:calc(var(--spacing)*20)}.w-56{width:calc(var(--spacing)*56)}.w-72{width:calc(var(--spacing)*72)}.w-80{width:calc(var(--spacing)*80)}.w-95{width:calc(var(--spacing)*95)}.w-auto{width:auto}.w-fit{width:fit-content}.w-full{width:100%}.max-w-\\(--available-width\\){max-width:var(--available-width)}.max-w-\\[calc\\(100\\%-2rem\\)\\]{max-width:calc(100% - 2rem)}.max-w-\\[calc\\(100\\%-8px\\)\\]{max-width:calc(100% - 8px)}.max-w-\\[calc\\(100vw-1\\.5rem\\)\\]{max-width:calc(100vw - 1.5rem)}.max-w-\\[calc\\(100vw-16px\\)\\]{max-width:calc(100vw - 16px)}.max-w-full{max-width:100%}.max-w-md{max-width:var(--container-md)}.max-w-xs{max-width:var(--container-xs)}.min-w-0{min-width:calc(var(--spacing)*0)}.min-w-4{min-width:calc(var(--spacing)*4)}.min-w-7{min-width:calc(var(--spacing)*7)}.min-w-8{min-width:calc(var(--spacing)*8)}.min-w-9{min-width:calc(var(--spacing)*9)}.min-w-16{min-width:calc(var(--spacing)*16)}.min-w-24{min-width:calc(var(--spacing)*24)}.min-w-32{min-width:calc(var(--spacing)*32)}.min-w-36{min-width:calc(var(--spacing)*36)}.min-w-\\[96px\\]{min-width:96px}.min-w-\\[calc\\(var\\(--anchor-width\\)\\+--spacing\\(7\\)\\)\\]{min-width:calc(var(--anchor-width) + calc(var(--spacing)*7))}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.basis-full{flex-basis:100%}.origin-\\(--transform-origin\\){transform-origin:var(--transform-origin)}.-translate-x-1{--tw-translate-x:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1{--tw-translate-y:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1\\/2{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-0{--tw-translate-y:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-20{--tw-translate-y:calc(var(--spacing)*20);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-\\[calc\\(-50\\%-2px\\)\\]{--tw-translate-y:calc(-50% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.scale-100{--tw-scale-x:100%;--tw-scale-y:100%;--tw-scale-z:100%;scale:var(--tw-scale-x)var(--tw-scale-y)}.rotate-45{rotate:45deg}.transform{transform:var(--tw-rotate-x,)var(--tw-rotate-y,)var(--tw-rotate-z,)var(--tw-skew-x,)var(--tw-skew-y,)}.animate-pulse{animation:var(--animate-pulse)}.animate-spin{animation:var(--animate-spin)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.touch-none{touch-action:none}.resize{resize:both}.resize-none{resize:none}.scroll-my-1{scroll-margin-block:calc(var(--spacing)*1)}.scroll-py-1{scroll-padding-block:calc(var(--spacing)*1)}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.auto-rows-min{grid-auto-rows:min-content}.\\!flex-col{flex-direction:column!important}.flex-col{flex-direction:column}.flex-col\\!{flex-direction:column!important}.flex-col-reverse{flex-direction:column-reverse}.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}.place-content-center{place-content:center}.place-items-center{place-items:center}.\\!items-stretch{align-items:stretch!important}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.items-stretch{align-items:stretch}.items-stretch\\!{align-items:stretch!important}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.gap-\\(--card-spacing\\){gap:var(--card-spacing)}.gap-0{gap:calc(var(--spacing)*0)}.gap-0\\.5{gap:calc(var(--spacing)*.5)}.gap-1{gap:calc(var(--spacing)*1)}.gap-1\\.5{gap:calc(var(--spacing)*1.5)}.gap-2{gap:calc(var(--spacing)*2)}.gap-2\\.5{gap:calc(var(--spacing)*2.5)}.gap-3{gap:calc(var(--spacing)*3)}.gap-4{gap:calc(var(--spacing)*4)}.gap-5{gap:calc(var(--spacing)*5)}.gap-\\[--spacing\\(var\\(--gap\\)\\)\\]{gap:calc(var(--spacing)*var(--gap))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1\\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1.5)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1.5)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*2)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*4)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*4)*calc(1 - var(--tw-space-y-reverse)))}:where(.-space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*-2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*-2)*calc(1 - var(--tw-space-x-reverse)))}:where(.space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-x-reverse)))}.self-start{align-self:flex-start}.self-stretch{align-self:stretch}.justify-self-end{justify-self:flex-end}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.x3-surface{border-style:solid;border-width:1px;border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.x3-surface{border-color:color-mix(in srgb,var(--x3-fg)24%,transparent)}}.x3-surface{box-shadow:0 0 32px var(--x3-fg),0 8px 32px #0000003d;border-radius:10px}@supports (color:color-mix(in lab, red, red)){.x3-surface{box-shadow:0 0 32px color-mix(in srgb,var(--x3-fg)8%,transparent),0 8px 32px #0000003d}}.x3-surface:where([data-theme=dark] *){box-shadow:0 0 32px #ffffff3d,0 8px 32px #00000052}.\\!rounded-xl{border-radius:var(--radius-xl)!important}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:var(--radius-2xl)}.rounded-4xl{border-radius:var(--radius-4xl)}.rounded-\\[2px\\]{border-radius:2px}.rounded-\\[4px\\]{border-radius:4px}.rounded-\\[calc\\(var\\(--radius\\)-3px\\)\\]{border-radius:calc(var(--radius) - 3px)}.rounded-\\[inherit\\]{border-radius:inherit}.rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\]{border-radius:min(var(--radius-md),10px)}.rounded-\\[min\\(var\\(--radius-md\\)\\,12px\\)\\]{border-radius:min(var(--radius-md),12px)}.rounded-full{border-radius:3.40282e38px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-lg\\!{border-radius:var(--radius-lg)!important}.rounded-md{border-radius:var(--radius-md)}.rounded-none{border-radius:0}.rounded-none\\!{border-radius:0!important}.rounded-sm{border-radius:var(--radius-sm)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xl\\!{border-radius:var(--radius-xl)!important}.rounded-t-xl{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}.rounded-b-xl{border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-0\\!{border-style:var(--tw-border-style)!important;border-width:0!important}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.border-dashed{--tw-border-style:dashed;border-style:dashed}.\\!border-border{border-color:var(--x3-query-border)!important}.border-\\[\\#1d9bf0\\]\\/30{border-color:oklab(66.7053% -.0668511 -.146963/.3)}.border-\\[\\#1d9bf0\\]\\/40{border-color:oklab(66.7053% -.0668511 -.146963/.4)}.border-\\[\\#536471\\]{border-color:#536471}.border-amber-500{border-color:var(--color-amber-500)}.border-amber-500\\/20{border-color:#f99c0033}@supports (color:color-mix(in lab, red, red)){.border-amber-500\\/20{border-color:color-mix(in oklab,var(--color-amber-500)20%,transparent)}}.border-border{border-color:var(--x3-query-border)}.border-current,.border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.border-emerald-500{border-color:var(--color-emerald-500)}.border-emerald-500\\/20{border-color:#00bb7f33}@supports (color:color-mix(in lab, red, red)){.border-emerald-500\\/20{border-color:color-mix(in oklab,var(--color-emerald-500)20%,transparent)}}.border-gray-200{border-color:var(--color-gray-200)}.border-input,.border-input\\/30{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.border-input\\/30{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.border-red-500{border-color:var(--color-red-500)}.border-red-500\\/30{border-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.border-red-500\\/30{border-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.border-ring{border-color:var(--x3-query-border)}.border-sky-500{border-color:var(--color-sky-500)}.border-sky-500\\/20{border-color:#00a5ef33}@supports (color:color-mix(in lab, red, red)){.border-sky-500\\/20{border-color:color-mix(in oklab,var(--color-sky-500)20%,transparent)}}.border-transparent{border-color:#0000}.border-violet-500{border-color:var(--color-violet-500)}.border-violet-500\\/20{border-color:#8d54ff33}@supports (color:color-mix(in lab, red, red)){.border-violet-500\\/20{border-color:color-mix(in oklab,var(--color-violet-500)20%,transparent)}}.border-zinc-950{border-color:var(--color-zinc-950)}.border-zinc-950\\/10{border-color:#09090b1a}@supports (color:color-mix(in lab, red, red)){.border-zinc-950\\/10{border-color:color-mix(in oklab,var(--color-zinc-950)10%,transparent)}}.bg-\\[\\#1d9bf0\\]{background-color:#1d9bf0}.bg-\\[\\#1d9bf0\\]\\/10{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.bg-\\[\\#f4212e\\]{background-color:#f4212e}.bg-accent{background-color:var(--x3-query-muted)}.bg-amber-500{background-color:var(--color-amber-500)}.bg-amber-500\\/10{background-color:#f99c001a}@supports (color:color-mix(in lab, red, red)){.bg-amber-500\\/10{background-color:color-mix(in oklab,var(--color-amber-500)10%,transparent)}}.bg-background{background-color:var(--x3-bg)}.bg-black{background-color:var(--color-black)}.bg-black\\/10{background-color:#0000001a}@supports (color:color-mix(in lab, red, red)){.bg-black\\/10{background-color:color-mix(in oklab,var(--color-black)10%,transparent)}}.bg-border{background-color:var(--x3-query-border)}.bg-card{background-color:var(--x3-bg)}.bg-current,.bg-current\\/5{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/5{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.bg-current\\/10{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/10{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.bg-destructive{background-color:var(--color-red-500)}.bg-destructive\\/10{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.bg-destructive\\/10{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.bg-emerald-500{background-color:var(--color-emerald-500)}.bg-emerald-500\\/10{background-color:#00bb7f1a}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\\/10{background-color:color-mix(in oklab,var(--color-emerald-500)10%,transparent)}}.bg-foreground{background-color:var(--x3-fg)}.bg-gray-50{background-color:var(--color-gray-50)}.bg-gray-100{background-color:var(--color-gray-100)}.bg-gray-200{background-color:var(--color-gray-200)}.bg-input,.bg-input\\/30{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.bg-input\\/30{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.bg-muted,.bg-muted\\/50{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.bg-muted\\/50{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.bg-popover{background-color:var(--x3-bg)}.bg-primary{background-color:var(--x3-fg)}.bg-primary-foreground{background-color:var(--x3-bg)}.bg-red-500{background-color:var(--color-red-500)}.bg-red-500\\/5{background-color:#fb2c360d}@supports (color:color-mix(in lab, red, red)){.bg-red-500\\/5{background-color:color-mix(in oklab,var(--color-red-500)5%,transparent)}}.bg-secondary{background-color:var(--x3-query-muted)}.bg-sky-500{background-color:var(--color-sky-500)}.bg-sky-500\\/10{background-color:#00a5ef1a}@supports (color:color-mix(in lab, red, red)){.bg-sky-500\\/10{background-color:color-mix(in oklab,var(--color-sky-500)10%,transparent)}}.bg-transparent{background-color:#0000}.bg-transparent\\!{background-color:#0000!important}.bg-violet-500{background-color:var(--color-violet-500)}.bg-violet-500\\/10{background-color:#8d54ff1a}@supports (color:color-mix(in lab, red, red)){.bg-violet-500\\/10{background-color:color-mix(in oklab,var(--color-violet-500)10%,transparent)}}.bg-white{background-color:var(--color-white)}.bg-zinc-100{background-color:var(--color-zinc-100)}.bg-linear-to-br{--tw-gradient-position:to bottom right}@supports (background-image:linear-gradient(in lab, red, red)){.bg-linear-to-br{--tw-gradient-position:to bottom right in oklab}}.bg-linear-to-br{background-image:linear-gradient(var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:var(--color-blue-500);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.to-blue-400{--tw-gradient-to:var(--color-blue-400);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.bg-clip-padding{background-clip:padding-box}.fill-current{fill:currentColor}.fill-foreground{fill:var(--x3-fg)}.object-cover{object-fit:cover}.p-\\(--card-spacing\\){padding:var(--card-spacing)}.p-0{padding:calc(var(--spacing)*0)}.p-1{padding:calc(var(--spacing)*1)}.p-1\\.5{padding:calc(var(--spacing)*1.5)}.p-2{padding:calc(var(--spacing)*2)}.p-2\\.5{padding:calc(var(--spacing)*2.5)}.p-3{padding:calc(var(--spacing)*3)}.p-4{padding:calc(var(--spacing)*4)}.p-6{padding:calc(var(--spacing)*6)}.p-\\[3px\\]{padding:3px}.p-px{padding:1px}.px-\\(--card-spacing\\){padding-inline:var(--card-spacing)}.px-1{padding-inline:calc(var(--spacing)*1)}.px-1\\.5{padding-inline:calc(var(--spacing)*1.5)}.px-2{padding-inline:calc(var(--spacing)*2)}.px-2\\.5{padding-inline:calc(var(--spacing)*2.5)}.px-3{padding-inline:calc(var(--spacing)*3)}.px-4{padding-inline:calc(var(--spacing)*4)}.py-\\(--card-spacing\\){padding-block:var(--card-spacing)}.py-0{padding-block:calc(var(--spacing)*0)}.py-0\\.5{padding-block:calc(var(--spacing)*.5)}.py-1{padding-block:calc(var(--spacing)*1)}.py-1\\.5{padding-block:calc(var(--spacing)*1.5)}.py-2{padding-block:calc(var(--spacing)*2)}.py-2\\.5{padding-block:calc(var(--spacing)*2.5)}.py-3{padding-block:calc(var(--spacing)*3)}.py-6{padding-block:calc(var(--spacing)*6)}.pt-0{padding-top:calc(var(--spacing)*0)}.pt-1{padding-top:calc(var(--spacing)*1)}.pt-2{padding-top:calc(var(--spacing)*2)}.pr-1{padding-right:calc(var(--spacing)*1)}.pr-1\\.5\\!{padding-right:calc(var(--spacing)*1.5)!important}.pr-2{padding-right:calc(var(--spacing)*2)}.pr-8{padding-right:calc(var(--spacing)*8)}.pb-0{padding-bottom:calc(var(--spacing)*0)}.pb-2{padding-bottom:calc(var(--spacing)*2)}.pb-2\\.5{padding-bottom:calc(var(--spacing)*2.5)}.pb-3{padding-bottom:calc(var(--spacing)*3)}.pl-1{padding-left:calc(var(--spacing)*1)}.pl-1\\.5{padding-left:calc(var(--spacing)*1.5)}.pl-1\\.5\\!{padding-left:calc(var(--spacing)*1.5)!important}.pl-2{padding-left:calc(var(--spacing)*2)}.pl-2\\.5{padding-left:calc(var(--spacing)*2.5)}.pl-3{padding-left:calc(var(--spacing)*3)}.text-center{text-align:center}.text-left{text-align:left}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.\\!text-base{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-base\\!{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[0\\.8rem\\]{font-size:.8rem}.text-\\[10px\\]{font-size:10px}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-loose{--tw-leading:var(--leading-loose);line-height:var(--leading-loose)}.leading-none{--tw-leading:1;line-height:1}.leading-normal{--tw-leading:var(--leading-normal);line-height:var(--leading-normal)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.tracking-widest{--tw-tracking:var(--tracking-widest);letter-spacing:var(--tracking-widest)}.text-balance{text-wrap:balance}.wrap-break-word{overflow-wrap:break-word}.break-all{word-break:break-all}.whitespace-nowrap{white-space:nowrap}.whitespace-pre{white-space:pre}.whitespace-pre-wrap{white-space:pre-wrap}.text-\\[\\#1d9bf0\\]{color:#1d9bf0}.text-amber-700{color:var(--color-amber-700)}.text-background{color:var(--x3-bg)}.text-card-foreground{color:var(--x3-fg)}.text-current{color:currentColor}.text-destructive{color:var(--color-red-500)}.text-emerald-400{color:var(--color-emerald-400)}.text-emerald-500{color:var(--color-emerald-500)}.text-emerald-700{color:var(--color-emerald-700)}.text-foreground,.text-foreground\\/60{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/60{color:color-mix(in oklab,var(--x3-fg)60%,transparent)}}.text-foreground\\/80{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/80{color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.text-inherit{color:inherit}.text-muted-foreground{color:var(--x3-query-muted-fg)}.text-neutral-500{color:var(--color-neutral-500)}.text-neutral-700{color:var(--color-neutral-700)}.text-orange-500{color:var(--color-orange-500)}.text-popover-foreground,.text-primary{color:var(--x3-fg)}.text-primary-foreground{color:var(--x3-bg)}.text-red-500{color:var(--color-red-500)}.text-rose-400{color:var(--color-rose-400)}.text-secondary-foreground{color:var(--x3-fg)}.text-sky-700{color:var(--color-sky-700)}.text-violet-700{color:var(--color-violet-700)}.text-white{color:var(--color-white)}.text-zinc-500{color:var(--color-zinc-500)}.text-zinc-700{color:var(--color-zinc-700)}.text-zinc-800{color:var(--color-zinc-800)}.text-zinc-900{color:var(--color-zinc-900)}.text-zinc-950{color:var(--color-zinc-950)}.capitalize{text-transform:capitalize}.lowercase{text-transform:lowercase}.normal-case{text-transform:none}.italic{font-style:italic}.diagonal-fractions{--tw-numeric-fraction:diagonal-fractions;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.lining-nums{--tw-numeric-figure:lining-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.proportional-nums{--tw-numeric-spacing:proportional-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.no-underline{text-decoration-line:none}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::placeholder{color:var(--color-zinc-500)}.accent-\\[\\#1d9bf0\\]{accent-color:#1d9bf0}.opacity-0{opacity:0}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a),0 4px 6px -4px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a),0 2px 4px -2px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none\\!{--tw-shadow:0 0 #0000!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0\\!{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.ring-1{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-border,.ring-border\\/60{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-border\\/60{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)60%,transparent)}}.ring-foreground,.ring-foreground\\/10{--tw-ring-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.ring-foreground\\/10{--tw-ring-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.ring-ring,.ring-ring\\/50{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-ring\\/50{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.ring-offset-background{--tw-ring-offset-color:var(--x3-bg)}.outline-hidden{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.outline-hidden{outline-offset:2px;outline:2px solid #0000}}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.blur{--tw-blur:blur(8px);filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.filter{filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-\\[color\\,box-shadow\\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-none{transition-property:none}.duration-100{--tw-duration:.1s;transition-duration:.1s}.outline-none{--tw-outline-style:none;outline-style:none}.select-all{-webkit-user-select:all;user-select:all}.select-none{-webkit-user-select:none;user-select:none}.\\[--card-spacing\\:--spacing\\(4\\)\\]{--card-spacing:calc(var(--spacing)*4)}:is(.\\*\\:w-full>*){width:100%}.not-last\\:border-b:not(:last-child){border-bottom-style:var(--tw-border-style);border-bottom-width:1px}@media (hover:hover){.group-hover\\:translate-x-1:is(:where(.group):hover *){--tw-translate-x:calc(var(--spacing)*1);translate:var(--tw-translate-x)var(--tw-translate-y)}}.group-focus\\/context-menu-item\\:text-accent-foreground:is(:where(.group\\/context-menu-item):focus *),.group-focus\\/dropdown-menu-item\\:text-accent-foreground:is(:where(.group\\/dropdown-menu-item):focus *){color:var(--x3-fg)}.group-has-disabled\\/field\\:opacity-50:is(:where(.group\\/field):has(:disabled) *){opacity:.5}.group-has-data-horizontal\\/field\\:text-balance:is(:where(.group\\/field):has([data-horizontal]) *){text-wrap:balance}.group-has-data-\\[slot\\=combobox-clear\\]\\/input-group\\:hidden:is(:where(.group\\/input-group):has([data-slot=combobox-clear]) *),.group-has-data-\\[slot\\=command-shortcut\\]\\/command-item\\:hidden:is(:where(.group\\/command-item):has([data-slot=command-shortcut]) *){display:none}.group-has-data-\\[slot\\=item-description\\]\\/item\\:translate-y-0\\.5:is(:where(.group\\/item):has([data-slot=item-description]) *){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}.group-has-data-\\[slot\\=item-description\\]\\/item\\:self-start:is(:where(.group\\/item):has([data-slot=item-description]) *){align-self:flex-start}.group-has-\\[\\:focus-visible\\]\\/field-label\\:border-transparent:is(:where(.group\\/field-label):has(:focus-visible) *){border-color:#0000}.group-has-\\[\\:focus-visible\\]\\/field-label\\:ring-0:is(:where(.group\\/field-label):has(:focus-visible) *){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:not-data-checked\\:border-input:is(:where(.group\\/field-label):has(:focus-visible) *):not([data-checked]){border-color:var(--x3-query-border)}.group-has-\\[\\>input\\]\\/input-group\\:pt-2:is(:where(.group\\/input-group):has(>input) *){padding-top:calc(var(--spacing)*2)}.group-has-\\[\\>input\\]\\/input-group\\:pb-2:is(:where(.group\\/input-group):has(>input) *){padding-bottom:calc(var(--spacing)*2)}.group-has-\\[\\>svg\\]\\/alert\\:col-start-2:is(:where(.group\\/alert):has(>svg) *){grid-column-start:2}.group-aria-expanded\\/accordion-trigger\\:hidden:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:none}.group-aria-expanded\\/accordion-trigger\\:inline:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:inline}.group-data-empty\\/combobox-content\\:flex:is(:where(.group\\/combobox-content)[data-empty] *){display:flex}.group-data-horizontal\\/tabs\\:h-8:is(:where(.group\\/tabs)[data-horizontal] *){height:calc(var(--spacing)*8)}.group-data-selected\\/command-item\\:text-foreground:is(:where(.group\\/command-item)[data-selected] *){color:var(--x3-fg)}.group-data-vertical\\/tabs\\:h-fit:is(:where(.group\\/tabs)[data-vertical] *){height:fit-content}.group-data-vertical\\/tabs\\:w-full:is(:where(.group\\/tabs)[data-vertical] *){width:100%}.group-data-vertical\\/tabs\\:flex-col:is(:where(.group\\/tabs)[data-vertical] *){flex-direction:column}.group-data-vertical\\/tabs\\:justify-start:is(:where(.group\\/tabs)[data-vertical] *){justify-content:flex-start}.group-data-\\[checked\\=true\\]\\/command-item\\:opacity-100:is(:where(.group\\/command-item)[data-checked=true] *){opacity:1}.group-data-\\[disabled\\=true\\]\\:pointer-events-none:is(:where(.group)[data-disabled=true] *){pointer-events:none}.group-data-\\[disabled\\=true\\]\\:opacity-50:is(:where(.group)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/field\\:opacity-50:is(:where(.group\\/field)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/input-group\\:opacity-50:is(:where(.group\\/input-group)[data-disabled=true] *){opacity:.5}.group-data-\\[size\\=default\\]\\/switch\\:size-4:is(:where(.group\\/switch)[data-size=default] *){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.group-data-\\[size\\=sm\\]\\/card\\:text-sm:is(:where(.group\\/card)[data-size=sm] *){font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.group-data-\\[size\\=sm\\]\\/item\\:size-8:is(:where(.group\\/item)[data-size=sm] *){width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.group-data-\\[size\\=sm\\]\\/switch\\:size-3:is(:where(.group\\/switch)[data-size=sm] *){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.group-data-\\[size\\=xs\\]\\/item\\:size-6:is(:where(.group\\/item)[data-size=xs] *){width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.group-data-\\[size\\=xs\\]\\/item\\:gap-0:is(:where(.group\\/item)[data-size=xs] *){gap:calc(var(--spacing)*0)}.group-data-\\[size\\=xs\\]\\/item\\:text-xs:is(:where(.group\\/item)[data-size=xs] *){font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:rounded-none:is(:where(.group\\/toggle-group)[data-spacing="0"] *){border-radius:0}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:px-2:is(:where(.group\\/toggle-group)[data-spacing="0"] *){padding-inline:calc(var(--spacing)*2)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *){background-color:#0000}.group-data-\\[variant\\=outline\\]\\/field-group\\:-mb-2:is(:where(.group\\/field-group)[data-variant=outline] *){margin-bottom:calc(var(--spacing)*-2)}.group-data-\\[variant\\=separator\\]\\/marker\\:flex-none:is(:where(.group\\/marker)[data-variant=separator] *){flex:none}.group-data-\\[variant\\=separator\\]\\/marker\\:text-center:is(:where(.group\\/marker)[data-variant=separator] *){text-align:center}.peer-disabled\\:cursor-not-allowed:is(:where(.peer):disabled~*){cursor:not-allowed}.peer-disabled\\:opacity-50:is(:where(.peer):disabled~*){opacity:.5}.peer-disabled\\:opacity-70:is(:where(.peer):disabled~*){opacity:.7}.file\\:inline-flex::file-selector-button{display:inline-flex}.file\\:h-6::file-selector-button{height:calc(var(--spacing)*6)}.file\\:border-0::file-selector-button{border-style:var(--tw-border-style);border-width:0}.file\\:bg-transparent::file-selector-button{background-color:#0000}.file\\:text-sm::file-selector-button{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.file\\:font-medium::file-selector-button{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.file\\:text-foreground::file-selector-button{color:var(--x3-fg)}.placeholder\\:text-background\\/50::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/50::placeholder{color:color-mix(in oklab,var(--x3-bg)50%,transparent)}}.placeholder\\:text-background\\/80::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/80::placeholder{color:color-mix(in oklab,var(--x3-bg)80%,transparent)}}.placeholder\\:text-muted-foreground::placeholder{color:var(--x3-query-muted-fg)}.before\\:mr-1:before{content:var(--tw-content);margin-right:calc(var(--spacing)*1)}.before\\:h-px:before{content:var(--tw-content);height:1px}.before\\:min-w-0:before{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.before\\:flex-1:before{content:var(--tw-content);flex:1}.before\\:bg-border:before{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:absolute:after{content:var(--tw-content);position:absolute}.after\\:-inset-2:after{content:var(--tw-content);inset:calc(var(--spacing)*-2)}.after\\:-inset-x-3:after{content:var(--tw-content);inset-inline:calc(var(--spacing)*-3)}.after\\:-inset-y-2:after{content:var(--tw-content);inset-block:calc(var(--spacing)*-2)}.after\\:ml-1:after{content:var(--tw-content);margin-left:calc(var(--spacing)*1)}.after\\:h-px:after{content:var(--tw-content);height:1px}.after\\:min-w-0:after{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.after\\:flex-1:after{content:var(--tw-content);flex:1}.after\\:bg-border:after{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:bg-foreground:after{content:var(--tw-content);background-color:var(--x3-fg)}.after\\:opacity-0:after{content:var(--tw-content);opacity:0}.after\\:transition-opacity:after{content:var(--tw-content);transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.group-data-horizontal\\/tabs\\:after\\:inset-x-0:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);inset-inline:calc(var(--spacing)*0)}.group-data-horizontal\\/tabs\\:after\\:bottom-\\[-5px\\]:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);bottom:-5px}.group-data-horizontal\\/tabs\\:after\\:h-0\\.5:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);height:calc(var(--spacing)*.5)}.group-data-vertical\\/tabs\\:after\\:inset-y-0:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);inset-block:calc(var(--spacing)*0)}.group-data-vertical\\/tabs\\:after\\:-right-1:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);right:calc(var(--spacing)*-1)}.group-data-vertical\\/tabs\\:after\\:w-0\\.5:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);width:calc(var(--spacing)*.5)}.last\\:mt-0:last-child{margin-top:calc(var(--spacing)*0)}.focus-within\\:border-ring:focus-within{border-color:var(--x3-query-border)}.focus-within\\:ring-1:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-3:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-ring:focus-within,.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}@media (hover:hover){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:var(--secondary)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:color-mix(in oklch,var(--secondary),var(--foreground)5%)}}.hover\\:bg-accent:hover{background-color:var(--x3-query-muted)}.hover\\:bg-background:hover{background-color:var(--x3-bg)}.hover\\:bg-current\\/5:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/5:hover{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.hover\\:bg-current\\/10:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/10:hover{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.hover\\:bg-destructive\\/20:hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-destructive\\/20:hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.hover\\:bg-muted:hover{background-color:var(--x3-query-muted)}.hover\\:bg-primary\\/80:hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-primary\\/80:hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.hover\\:bg-zinc-100:hover{background-color:var(--color-zinc-100)}.hover\\:text-foreground:hover{color:var(--x3-fg)}.hover\\:text-muted-foreground:hover{color:var(--x3-query-muted-fg)}.hover\\:text-zinc-800:hover{color:var(--color-zinc-800)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:opacity-90:hover{opacity:.9}.hover\\:opacity-100:hover{opacity:1}.hover\\:ring-3:hover{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}}.focus\\:z-10:focus{z-index:10}.focus\\:bg-accent:focus{background-color:var(--x3-query-muted)}.focus\\:text-accent-foreground:focus{color:var(--x3-fg)}.focus\\:outline-hidden:focus{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus\\:outline-hidden:focus{outline-offset:2px;outline:2px solid #0000}}:is(.focus\\:\\*\\*\\:text-accent-foreground:focus *),:is(.not-data-\\[variant\\=destructive\\]\\:focus\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive]):focus *){color:var(--x3-fg)}.focus-visible\\:z-10:focus-visible{z-index:10}.focus-visible\\:border-destructive\\/40:focus-visible{border-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:border-destructive\\/40:focus-visible{border-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.focus-visible\\:border-ring:focus-visible{border-color:var(--x3-query-border)}.focus-visible\\:ring-0:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-2:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(2px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-3:focus-visible,.focus-visible\\:ring-\\[3px\\]:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.focus-visible\\:ring-ring:focus-visible,.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.focus-visible\\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px;--tw-ring-offset-shadow:var(--tw-ring-inset,)0 0 0 var(--tw-ring-offset-width)var(--tw-ring-offset-color)}.focus-visible\\:ring-offset-background:focus-visible{--tw-ring-offset-color:var(--x3-bg)}.focus-visible\\:outline-hidden:focus-visible{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus-visible\\:outline-hidden:focus-visible{outline-offset:2px;outline:2px solid #0000}}.focus-visible\\:outline-1:focus-visible{outline-style:var(--tw-outline-style);outline-width:1px}.focus-visible\\:outline-ring:focus-visible{outline-color:var(--x3-query-border)}:is(.\\*\\:focus-visible\\:relative>*):focus-visible{position:relative}:is(.\\*\\:focus-visible\\:z-10>*):focus-visible{z-index:10}.focus-visible\\:after\\:border-ring:focus-visible:after{content:var(--tw-content);border-color:var(--x3-query-border)}.active\\:scale-\\[0\\.98\\]:active{scale:.98}.active\\:ring-3:active{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.active\\:not-aria-\\[haspopup\\]\\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px;translate:var(--tw-translate-x)var(--tw-translate-y)}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:bg-input\\/50:disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.disabled\\:bg-input\\/50:disabled{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.disabled\\:bg-transparent:disabled{background-color:#0000}.disabled\\:opacity-15:disabled{opacity:.15}.disabled\\:opacity-30:disabled{opacity:.3}.disabled\\:opacity-50:disabled{opacity:.5}:where([data-slot=button-group]) .in-data-\\[slot\\=button-group\\]\\:rounded-lg{border-radius:var(--radius-lg)}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:border-inherit:focus-within{border-color:inherit}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:ring-0:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:where([data-slot=dialog-content]) .in-data-\\[slot\\=dialog-content\\]\\:rounded-lg\\!{border-radius:var(--radius-lg)!important}:where([data-slot=dropdown-menu-content]) .in-data-\\[slot\\=dropdown-menu-content\\]\\:p-0,:where([data-slot=menu-content]) .in-data-\\[slot\\=menu-content\\]\\:p-0{padding:calc(var(--spacing)*0)}.has-disabled\\:pointer-events-none:has(:disabled){pointer-events:none}.has-disabled\\:cursor-not-allowed:has(:disabled){cursor:not-allowed}.has-disabled\\:opacity-50:has(:disabled){opacity:.5}.has-aria-invalid\\:border-destructive:has([aria-invalid=true]){border-color:var(--color-red-500)}.has-aria-invalid\\:ring-3:has([aria-invalid=true]){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)30%,transparent)}}.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)5%,transparent)}}.has-data-\\[icon\\=inline-end\\]\\:pr-1:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-end\\]\\:pr-2:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-1:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-2:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[size\\=sm\\]\\:gap-2\\.5:has([data-size=sm]){gap:calc(var(--spacing)*2.5)}.has-data-\\[size\\=xs\\]\\:gap-2:has([data-size=xs]){gap:calc(var(--spacing)*2)}.has-data-\\[slot\\=alert-action\\]\\:relative:has([data-slot=alert-action]){position:relative}.has-data-\\[slot\\=alert-action\\]\\:pr-18:has([data-slot=alert-action]){padding-right:calc(var(--spacing)*18)}.has-data-\\[slot\\=card-action\\]\\:grid-cols-\\[1fr_auto\\]:has([data-slot=card-action]){grid-template-columns:1fr auto}.has-data-\\[slot\\=card-description\\]\\:grid-rows-\\[auto_auto\\]:has([data-slot=card-description]){grid-template-rows:auto auto}.has-data-\\[slot\\=card-footer\\]\\:pb-0:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}.has-data-\\[slot\\=combobox-chip\\]\\:px-1:has([data-slot=combobox-chip]){padding-inline:calc(var(--spacing)*1)}.has-data-\\[slot\\=combobox-chip-remove\\]\\:pr-0:has([data-slot=combobox-chip-remove]){padding-right:calc(var(--spacing)*0)}.has-data-\\[slot\\=kbd\\]\\:pr-1\\.5:has([data-slot=kbd]){padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:h-auto:has(>[data-align=block-end]){height:auto}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:flex-col:has(>[data-align=block-end]){flex-direction:column}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:h-auto:has(>[data-align=block-start]){height:auto}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:flex-col:has(>[data-align=block-start]){flex-direction:column}.has-\\[\\>\\[data-slot\\=button-group\\]\\]\\:gap-2:has(>[data-slot=button-group]){gap:calc(var(--spacing)*2)}.has-\\[\\>\\[data-slot\\=checkbox-group\\]\\]\\:gap-3:has(>[data-slot=checkbox-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:w-full:has(>[data-slot=field]){width:100%}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:flex-col:has(>[data-slot=field]){flex-direction:column}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:rounded-lg:has(>[data-slot=field]){border-radius:var(--radius-lg)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:border:has(>[data-slot=field]){border-style:var(--tw-border-style);border-width:1px}@media (hover:hover){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:border-ring:has(>[data-slot=field]):has(:focus-visible){border-color:var(--x3-query-border)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-3:has(>[data-slot=field]):has(:focus-visible){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\>\\[data-slot\\=radio-group\\]\\]\\:gap-3:has(>[data-slot=radio-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>button\\]\\:mr-\\[-0\\.3rem\\]:has(>button){margin-right:-.3rem}.has-\\[\\>button\\]\\:ml-\\[-0\\.3rem\\]:has(>button){margin-left:-.3rem}.has-\\[\\>img\\:first-child\\]\\:pt-0:has(>img:first-child){padding-top:calc(var(--spacing)*0)}.has-\\[\\>kbd\\]\\:mr-\\[-0\\.15rem\\]:has(>kbd){margin-right:-.15rem}.has-\\[\\>kbd\\]\\:ml-\\[-0\\.15rem\\]:has(>kbd){margin-left:-.15rem}.has-\\[\\>svg\\]\\:grid-cols-\\[auto_1fr\\]:has(>svg){grid-template-columns:auto 1fr}.has-\\[\\>svg\\]\\:gap-x-2:has(>svg){column-gap:calc(var(--spacing)*2)}.has-\\[\\>svg\\]\\:p-0:has(>svg){padding:calc(var(--spacing)*0)}.has-\\[\\>textarea\\]\\:h-auto:has(>textarea){height:auto}.aria-disabled\\:pointer-events-none[aria-disabled=true]{pointer-events:none}.aria-disabled\\:opacity-50[aria-disabled=true]{opacity:.5}.aria-expanded\\:bg-muted[aria-expanded=true],.aria-expanded\\:bg-secondary[aria-expanded=true]{background-color:var(--x3-query-muted)}.aria-expanded\\:text-foreground[aria-expanded=true],.aria-expanded\\:text-secondary-foreground[aria-expanded=true]{color:var(--x3-fg)}.aria-invalid\\:border-destructive[aria-invalid=true]{border-color:var(--color-red-500)}.aria-invalid\\:ring-0[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.aria-invalid\\:aria-checked\\:border-primary[aria-invalid=true][aria-checked=true]{border-color:var(--x3-fg)}.aria-pressed\\:border-\\[\\#1d9bf0\\][aria-pressed=true]{border-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\][aria-pressed=true]{background-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\]\\/10[aria-pressed=true]{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.aria-pressed\\:bg-muted[aria-pressed=true]{background-color:var(--x3-query-muted)}.aria-pressed\\:text-white[aria-pressed=true]{color:var(--color-white)}.data-active\\:bg-background[data-active]{background-color:var(--x3-bg)}.data-active\\:text-foreground[data-active]{color:var(--x3-fg)}.group-data-\\[variant\\=default\\]\\/tabs-list\\:data-active\\:shadow-sm:is(:where(.group\\/tabs-list)[data-variant=default] *)[data-active]{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:shadow-none:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:after\\:opacity-100:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]:after{content:var(--tw-content);opacity:1}.data-checked\\:border-primary[data-checked]{border-color:var(--x3-fg)}.data-checked\\:bg-primary[data-checked]{background-color:var(--x3-fg)}.data-checked\\:text-primary-foreground[data-checked]{color:var(--x3-bg)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:data-checked\\:border-primary:is(:where(.group\\/field-label):has(:focus-visible) *)[data-checked]{border-color:var(--x3-fg)}.group-data-\\[size\\=default\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=default] *)[data-checked],.group-data-\\[size\\=sm\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=sm] *)[data-checked]{--tw-translate-x:calc(100% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-closed\\:overflow-hidden[data-closed]{overflow:hidden}.data-disabled\\:pointer-events-none[data-disabled]{pointer-events:none}.data-disabled\\:cursor-not-allowed[data-disabled]{cursor:not-allowed}.data-disabled\\:opacity-50[data-disabled]{opacity:.5}.data-editable\\:select-none[data-editable]{-webkit-user-select:none;user-select:none}.data-editing\\:bg-transparent[data-editing]{background-color:#0000}.data-editing\\:ring-1[data-editing]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.data-editing\\:ring-ring[data-editing]{--tw-ring-color:var(--x3-query-border)}.data-empty\\:p-0[data-empty]{padding:calc(var(--spacing)*0)}.data-ending-style\\:h-0[data-ending-style]{height:calc(var(--spacing)*0)}.data-highlighted\\:bg-accent[data-highlighted]{background-color:var(--x3-query-muted)}.data-highlighted\\:text-accent-foreground[data-highlighted],:is(.not-data-\\[variant\\=destructive\\]\\:data-highlighted\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive])[data-highlighted] *){color:var(--x3-fg)}.data-horizontal\\:mx-px[data-horizontal]{margin-inline:1px}.data-horizontal\\:h-1[data-horizontal]{height:calc(var(--spacing)*1)}.data-horizontal\\:h-2\\.5[data-horizontal]{height:calc(var(--spacing)*2.5)}.data-horizontal\\:h-full[data-horizontal]{height:100%}.data-horizontal\\:h-px[data-horizontal]{height:1px}.data-horizontal\\:w-auto[data-horizontal]{width:auto}.data-horizontal\\:w-full[data-horizontal]{width:100%}.data-horizontal\\:flex-col[data-horizontal]{flex-direction:column}.data-horizontal\\:border-t[data-horizontal]{border-top-style:var(--tw-border-style);border-top-width:1px}.data-horizontal\\:border-t-transparent[data-horizontal]{border-top-color:#0000}.data-inset\\:pl-7[data-inset]{padding-left:calc(var(--spacing)*7)}.data-open\\:bg-accent[data-open]{background-color:var(--x3-query-muted)}.data-open\\:text-accent-foreground[data-open]{color:var(--x3-fg)}.data-placeholder\\:text-muted-foreground[data-placeholder]{color:var(--x3-query-muted-fg)}.data-popup-open\\:bg-accent[data-popup-open]{background-color:var(--x3-query-muted)}.data-popup-open\\:text-accent-foreground[data-popup-open]{color:var(--x3-fg)}.data-pressed\\:bg-neutral-100[data-pressed]{background-color:var(--color-neutral-100)}.data-pressed\\:bg-transparent[data-pressed]{background-color:#0000}.data-selected\\:bg-muted[data-selected]{background-color:var(--x3-query-muted)}.data-selected\\:text-foreground[data-selected]{color:var(--x3-fg)}:is(.\\*\\:data-slot\\:rounded-r-none>*)[data-slot]{border-top-right-radius:0;border-bottom-right-radius:0}:is(.\\*\\:data-slot\\:rounded-b-none>*)[data-slot]{border-bottom-right-radius:0;border-bottom-left-radius:0}.data-starting-style\\:h-0[data-starting-style]{height:calc(var(--spacing)*0)}.data-unchecked\\:bg-input[data-unchecked]{background-color:var(--x3-query-border)}.group-data-\\[size\\=default\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=default] *)[data-unchecked],.group-data-\\[size\\=sm\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=sm] *)[data-unchecked]{--tw-translate-x:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-vertical\\:my-px[data-vertical]{margin-block:1px}.data-vertical\\:h-auto[data-vertical]{height:auto}.data-vertical\\:h-full[data-vertical]{height:100%}.data-vertical\\:min-h-40[data-vertical]{min-height:calc(var(--spacing)*40)}.data-vertical\\:w-1[data-vertical]{width:calc(var(--spacing)*1)}.data-vertical\\:w-2\\.5[data-vertical]{width:calc(var(--spacing)*2.5)}.data-vertical\\:w-auto[data-vertical]{width:auto}.data-vertical\\:w-full[data-vertical]{width:100%}.data-vertical\\:w-px[data-vertical]{width:1px}.data-vertical\\:flex-col[data-vertical]{flex-direction:column}.data-vertical\\:items-stretch[data-vertical]{align-items:stretch}.data-vertical\\:self-stretch[data-vertical]{align-self:stretch}.data-vertical\\:border-l[data-vertical]{border-left-style:var(--tw-border-style);border-left-width:1px}.data-vertical\\:border-l-transparent[data-vertical]{border-left-color:#0000}.data-\\[align-trigger\\=true\\]\\:animate-none[data-align-trigger=true]{animation:none}.data-\\[chips\\=true\\]\\:min-w-\\(--anchor-width\\)[data-chips=true]{min-width:var(--anchor-width)}.data-\\[disabled\\=true\\]\\:pointer-events-none[data-disabled=true]{pointer-events:none}.data-\\[disabled\\=true\\]\\:opacity-50[data-disabled=true]{opacity:.5}.data-\\[invalid\\=true\\]\\:text-destructive[data-invalid=true]{color:var(--color-red-500)}.data-\\[side\\=bottom\\]\\:top-1[data-side=bottom]{top:calc(var(--spacing)*1)}.data-\\[side\\=inline-end\\]\\:top-1\\/2\\![data-side=inline-end]{top:50%!important}.data-\\[side\\=inline-end\\]\\:-left-1[data-side=inline-end]{left:calc(var(--spacing)*-1)}.data-\\[side\\=inline-end\\]\\:-translate-y-1\\/2[data-side=inline-end]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=inline-start\\]\\:top-1\\/2\\![data-side=inline-start]{top:50%!important}.data-\\[side\\=inline-start\\]\\:-right-1[data-side=inline-start]{right:calc(var(--spacing)*-1)}.data-\\[side\\=inline-start\\]\\:-translate-y-1\\/2[data-side=inline-start]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=left\\]\\:top-1\\/2\\![data-side=left]{top:50%!important}.data-\\[side\\=left\\]\\:-right-1[data-side=left]{right:calc(var(--spacing)*-1)}.data-\\[side\\=left\\]\\:-translate-y-1\\/2[data-side=left]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=right\\]\\:top-1\\/2\\![data-side=right]{top:50%!important}.data-\\[side\\=right\\]\\:-left-1[data-side=right]{left:calc(var(--spacing)*-1)}.data-\\[side\\=right\\]\\:-translate-y-1\\/2[data-side=right]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=top\\]\\:-bottom-2\\.5[data-side=top]{bottom:calc(var(--spacing)*-2.5)}.data-\\[size\\=default\\]\\:h-8[data-size=default]{height:calc(var(--spacing)*8)}.data-\\[size\\=default\\]\\:h-\\[18\\.4px\\][data-size=default]{height:18.4px}.data-\\[size\\=default\\]\\:w-\\[32px\\][data-size=default]{width:32px}.data-\\[size\\=sm\\]\\:h-7[data-size=sm]{height:calc(var(--spacing)*7)}.data-\\[size\\=sm\\]\\:h-\\[14px\\][data-size=sm]{height:14px}.data-\\[size\\=sm\\]\\:w-\\[24px\\][data-size=sm]{width:24px}.data-\\[size\\=sm\\]\\:rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\][data-size=sm]{border-radius:min(var(--radius-md),10px)}.data-\\[size\\=sm\\]\\:\\[--card-spacing\\:--spacing\\(3\\)\\][data-size=sm]{--card-spacing:calc(var(--spacing)*3)}.data-\\[size\\=sm\\]\\:has-data-\\[slot\\=card-footer\\]\\:pb-0[data-size=sm]:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:ml-auto *)[data-slot=accordion-trigger-icon]{margin-left:auto}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:size-4 *)[data-slot=accordion-trigger-icon]{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:text-muted-foreground *)[data-slot=accordion-trigger-icon]{color:var(--x3-query-muted-fg)}:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:#fb2c36e6}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:color-mix(in oklab,var(--color-red-500)90%,transparent)}}.data-\\[slot\\=checkbox-group\\]\\:gap-3[data-slot=checkbox-group]{gap:calc(var(--spacing)*3)}:is(.\\*\\:data-\\[slot\\=field\\]\\:p-2\\.5>*)[data-slot=field]{padding:calc(var(--spacing)*2.5)}:is(.\\*\\:data-\\[slot\\=field-group\\]\\:gap-4>*)[data-slot=field-group]{gap:calc(var(--spacing)*4)}:is(.\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:m-1>*)[data-slot=input-group]{margin:calc(var(--spacing)*1)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:mb-0>*)[data-slot=input-group]{margin-bottom:calc(var(--spacing)*0)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:h-8>*)[data-slot=input-group]{height:calc(var(--spacing)*8)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:shadow-none>*)[data-slot=input-group]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:is(.\\*\\:data-\\[slot\\=input-group-addon\\]\\:pl-2\\!>*)[data-slot=input-group-addon]{padding-left:calc(var(--spacing)*2)!important}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:relative *)[data-slot=kbd]{position:relative}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:isolate *)[data-slot=kbd]{isolation:isolate}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:z-50 *)[data-slot=kbd]{z-index:50}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:rounded-sm *)[data-slot=kbd]{border-radius:var(--radius-sm)}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:line-clamp-1>*)[data-slot=select-value]{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:flex>*)[data-slot=select-value]{display:flex}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:items-center>*)[data-slot=select-value]{align-items:center}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:gap-1\\.5>*)[data-slot=select-value]{gap:calc(var(--spacing)*1.5)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-l-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-t-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-r-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:last-child{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-b-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:last-child{border-bottom-right-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.data-\\[state\\=on\\]\\:bg-muted[data-state=on]{background-color:var(--x3-query-muted)}.data-\\[variant\\=destructive\\]\\:text-destructive[data-variant=destructive]{color:var(--color-red-500)}.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.data-\\[variant\\=destructive\\]\\:focus\\:text-destructive[data-variant=destructive]:focus{color:var(--color-red-500)}.data-\\[variant\\=label\\]\\:text-sm[data-variant=label]{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.data-\\[variant\\=legend\\]\\:text-base[data-variant=legend]{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.data-\\[variant\\=line\\]\\:rounded-none[data-variant=line]{border-radius:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-l-0:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]{border-left-style:var(--tw-border-style);border-left-width:0}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-t-0:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]{border-top-style:var(--tw-border-style);border-top-width:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-l:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]:first-child{border-left-style:var(--tw-border-style);border-left-width:1px}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-t:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]:first-child{border-top-style:var(--tw-border-style);border-top-width:1px}.nth-last-2\\:-mt-1:nth-last-child(2){margin-top:calc(var(--spacing)*-1)}@supports ((-webkit-backdrop-filter:var(--tw)) or (backdrop-filter:var(--tw))){.supports-backdrop-filter\\:backdrop-blur-xs{--tw-backdrop-blur:blur(var(--blur-xs));-webkit-backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,)}}@media (prefers-reduced-motion:reduce){.motion-reduce\\:animate-none{animation:none}}@media (min-width:40rem){.sm\\:block{display:block}.sm\\:max-w-sm{max-width:var(--container-sm)}.sm\\:flex-row{flex-direction:row}.sm\\:justify-end{justify-content:flex-end}}@media (min-width:48rem){.md\\:flex{display:flex}.md\\:hidden{display:none}.md\\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.md\\:text-pretty{text-wrap:pretty}}@container field-group (min-width:28rem){.\\@md\\/field-group\\:flex-row{flex-direction:row}.\\@md\\/field-group\\:items-center{align-items:center}:is(.\\@md\\/field-group\\:\\*\\:w-auto>*){width:auto}.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}:is(.\\@md\\/field-group\\:\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}}.dark\\:border-input:where([data-theme=dark],[data-theme=dark] *){border-color:var(--x3-query-border)}.dark\\:border-neutral-900:where([data-theme=dark],[data-theme=dark] *){border-color:var(--color-neutral-900)}.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:bg-neutral-800:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-800)}.dark\\:bg-neutral-900:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-900)}.dark\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *){background-color:#0000}.dark\\:text-amber-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-amber-300)}.dark\\:text-emerald-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-emerald-300)}.dark\\:text-muted-foreground:where([data-theme=dark],[data-theme=dark] *){color:var(--x3-query-muted-fg)}.dark\\:text-neutral-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-300)}.dark\\:text-neutral-400:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-400)}.dark\\:text-sky-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-sky-300)}.dark\\:text-violet-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-violet-300)}.dark\\:text-white:where([data-theme=dark],[data-theme=dark] *){color:var(--color-white)}.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)45%,transparent)}}.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)70%,transparent)}}@media (hover:hover){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.dark\\:hover\\:text-foreground:where([data-theme=dark],[data-theme=dark] *):hover{color:var(--x3-fg)}}.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:disabled\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:#0000}.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)20%,transparent)}}.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:data-active\\:border-input:where([data-theme=dark],[data-theme=dark] *)[data-active]{border-color:var(--x3-query-border)}.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:data-active\\:text-foreground:where([data-theme=dark],[data-theme=dark] *)[data-active]{color:var(--x3-fg)}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:border-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{border-color:#0000}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.dark\\:data-checked\\:bg-primary:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-fg)}.dark\\:data-checked\\:bg-primary-foreground:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-bg)}.dark\\:data-unchecked\\:bg-foreground:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-fg)}.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[\\&_a\\]\\:underline a{text-decoration-line:underline}.\\[\\&_a\\]\\:underline-offset-3 a{text-underline-offset:3px}@media (hover:hover){.\\[\\&_a\\]\\:hover\\:text-foreground a:hover{color:var(--x3-fg)}}.\\[\\&_img\\]\\:size-full img{width:100%;height:100%}.\\[\\&_img\\]\\:object-cover img{object-fit:cover}.\\[\\&_p\\:not\\(\\:last-child\\)\\]\\:mb-4 p:not(:last-child){margin-bottom:calc(var(--spacing)*4)}.\\[\\&_svg\\]\\:pointer-events-none svg{pointer-events:none}.\\[\\&_svg\\]\\:shrink-0 svg{flex-shrink:0}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3 svg:not([class*=size-]){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5 svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4 svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\+\\[data-slot\\=item-content\\]\\]\\:flex-none+[data-slot=item-content]{flex:none}.\\[\\.border-b\\]\\:pb-\\(--card-spacing\\).border-b{padding-bottom:var(--card-spacing)}.\\[\\.border-b\\]\\:pb-2.border-b{padding-bottom:calc(var(--spacing)*2)}.\\[\\.border-t\\]\\:pt-2.border-t{padding-top:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:px-2 *)[cmdk-group-heading]{padding-inline:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:py-1\\.5 *)[cmdk-group-heading]{padding-block:calc(var(--spacing)*1.5)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-xs *)[cmdk-group-heading]{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:font-medium *)[cmdk-group-heading]{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-muted-foreground *)[cmdk-group-heading]{color:var(--x3-query-muted-fg)}.\\[a\\]\\:underline:is(a){text-decoration-line:underline}.\\[a\\]\\:underline-offset-3:is(a){text-underline-offset:3px}.\\[a\\]\\:transition-colors:is(a){transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(.\\*\\:\\[a\\]\\:underline>*):is(a){text-decoration-line:underline}:is(.\\*\\:\\[a\\]\\:underline-offset-3>*):is(a){text-underline-offset:3px}@media (hover:hover){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[a\\]\\:hover\\:bg-muted:is(a):hover{background-color:var(--x3-query-muted)}.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-query-muted)80%,transparent)}}.\\[a\\]\\:hover\\:text-foreground:is(a):hover{color:var(--x3-fg)}.\\[a\\]\\:hover\\:text-muted-foreground:is(a):hover{color:var(--x3-query-muted-fg)}:is(.\\*\\:\\[a\\]\\:hover\\:text-foreground>*):is(a):hover{color:var(--x3-fg)}}:is(.\\*\\:\\[img\\:first-child\\]\\:rounded-t-xl>*):is(img:first-child){border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}:is(.\\*\\:\\[img\\:last-child\\]\\:rounded-b-xl>*):is(img:last-child){border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}:is(.\\*\\:\\[span\\]\\:last\\:flex>*):is(span):last-child{display:flex}:is(.\\*\\:\\[span\\]\\:last\\:items-center>*):is(span):last-child{align-items:center}:is(.\\*\\:\\[span\\]\\:last\\:gap-2>*):is(span):last-child{gap:calc(var(--spacing)*2)}:is(.\\*\\:\\[svg\\]\\:row-span-2>*):is(svg){grid-row:span 2/span 2}:is(.\\*\\:\\[svg\\]\\:translate-y-0\\.5>*):is(svg){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}:is(.\\*\\:\\[svg\\]\\:text-current>*):is(svg){color:currentColor}:is(.focus\\:\\*\\:\\[svg\\]\\:text-accent-foreground:focus>*):is(svg),:is(.data-selected\\:\\*\\:\\[svg\\]\\:text-foreground[data-selected]>*):is(svg){color:var(--x3-fg)}:is(.data-\\[variant\\=destructive\\]\\:\\*\\:\\[svg\\]\\:text-destructive[data-variant=destructive]>*):is(svg){color:var(--color-red-500)}:is(.\\*\\:\\[svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>*):is(svg:not([class*=size-])){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:opacity-50:has(:disabled):not(:has([popover] :disabled)){opacity:.5}.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:border-ring:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){border-color:var(--x3-query-border)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-3:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:border-destructive:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){border-color:var(--color-red-500)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-3:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.\\[\\&\\:not\\(\\[data-editing\\]\\)\\]\\:pr-1\\.5:not([data-editing]){padding-right:calc(var(--spacing)*1.5)}.\\[\\&\\>\\.sr-only\\]\\:w-auto>.sr-only{width:auto}.has-\\[select\\[aria-hidden\\=true\\]\\:last-child\\]\\:\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:last-of-type\\]\\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child))>[data-slot=select-trigger]:last-of-type{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:not\\(\\[class\\*\\=\\'w-\\'\\]\\)\\]\\:w-fit>[data-slot=select-trigger]:not([class*=w-]){width:fit-content}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-r-lg\\!>[data-slot]:not(:has(~[data-slot])){border-top-right-radius:var(--radius-lg)!important;border-bottom-right-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-b-lg\\!>[data-slot]:not(:has(~[data-slot])){border-bottom-right-radius:var(--radius-lg)!important;border-bottom-left-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-t-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-top-right-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-l-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-bottom-left-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-t-0>[data-slot]~[data-slot]{border-top-style:var(--tw-border-style);border-top-width:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-l-0>[data-slot]~[data-slot]{border-left-style:var(--tw-border-style);border-left-width:0}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}@container field-group (min-width:28rem){.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}}.\\[\\&\\>a\\]\\:underline>a{text-decoration-line:underline}.\\[\\&\\>a\\]\\:underline-offset-4>a{text-underline-offset:4px}.\\[\\&\\>a\\:hover\\]\\:text-primary>a:hover{color:var(--x3-fg)}.\\[\\&\\>input\\]\\:flex-1>input{flex:1}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:\\[\\&\\>input\\]\\:pt-3:has(>[data-align=block-end])>input{padding-top:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:\\[\\&\\>input\\]\\:pb-3:has(>[data-align=block-start])>input{padding-bottom:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=inline-end\\]\\]\\:\\[\\&\\>input\\]\\:pr-1\\.5:has(>[data-align=inline-end])>input{padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=inline-start\\]\\]\\:\\[\\&\\>input\\]\\:pl-1\\.5:has(>[data-align=inline-start])>input{padding-left:calc(var(--spacing)*1.5)}.\\[\\&\\>kbd\\]\\:rounded-\\[calc\\(var\\(--radius\\)-5px\\)\\]>kbd{border-radius:calc(var(--radius) - 5px)}.\\[\\&\\>svg\\]\\:pointer-events-none>svg{pointer-events:none}.\\[\\&\\>svg\\]\\:size-3\\!>svg{width:calc(var(--spacing)*3)!important;height:calc(var(--spacing)*3)!important}.\\[\\&\\>svg\\]\\:size-3\\.5>svg{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\]\\:size-4>svg{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5>svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:bg-accent[data-highlighted]:not([data-editing]){background-color:var(--x3-query-muted)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:text-accent-foreground[data-highlighted]:not([data-editing]){color:var(--x3-fg)}[data-variant=legend]+.\\[\\[data-variant\\=legend\\]\\+\\&\\]\\:-mt-1\\.5{margin-top:calc(var(--spacing)*-1.5)}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}`;
   });
 
   // src/smart-list-lease.ts
@@ -41462,7 +41461,7 @@ await Promise.resolve(title)`,
   // src/smart-list-rule-sync.ts
   async function C$(e) {
     if (!await yn(e)) return;
-    let t = await DC(e), a = Zs(e), r = "x3:smart-list-revisions:" + e, o = JSON.parse(localStorage.getItem(r) ?? "{}"), i = /* @__PURE__ */ n(() => localStorage.setItem(r, JSON.stringify(o)), "persist");
+    let t = await DC(e), a = Ys(e), r = "x3:smart-list-revisions:" + e, o = JSON.parse(localStorage.getItem(r) ?? "{}"), i = /* @__PURE__ */ n(() => localStorage.setItem(r, JSON.stringify(o)), "persist");
     for (let [s, l] of Object.entries(o)) {
       if (a.some((f) => f.id === s) || wn(e, s) || localStorage.getItem(`x3:smart-list-delete:${e}:${s}`) !== "1") continue;
       let d = t.find((f) => f.id === s);
@@ -41492,7 +41491,7 @@ await Promise.resolve(title)`,
         ];
       }), o[s.id] = s.revision, i());
     for (let s of a) {
-      let l = t.find((m) => m.id === s.id), c = Zs(e).find((m) => m.id === s.id);
+      let l = t.find((m) => m.id === s.id), c = Ys(e).find((m) => m.id === s.id);
       if (!c || Sx(c) !== Sx(s))
         continue;
       let d = U7(
@@ -41703,7 +41702,7 @@ await Promise.resolve(title)`,
                     status: "interrupted",
                     error: "Execu\xE7\xE3o anterior interrompida; nova consulta necess\xE1ria."
                   });
-                let p = Zs(e).find(
+                let p = Ys(e).find(
                   (x) => x.enabled && !wn(e, x.id) && x.nextRunAt <= Date.now()
                 );
                 if (!p) return;
@@ -41716,7 +41715,7 @@ await Promise.resolve(title)`,
                 let g = /* @__PURE__ */ n(() => {
                   if (r.throwIfAborted(), f.assert(), wn(e, p.id))
                     throw Error("Regra bloqueada para revis\xE3o");
-                  let x = Zs(e).find(
+                  let x = Ys(e).find(
                     (S) => S.id === p.id
                   );
                   if (!x?.enabled || x.targetId !== p.targetId || JSON.stringify(x.sourceIds) !== JSON.stringify(p.sourceIds) || x.allowRemovals !== p.allowRemovals)
@@ -41883,12 +41882,12 @@ await Promise.resolve(title)`,
     }) : (hT = Date, A$ = hT.now(), Va.unstable_now = function() {
       return hT.now() - A$;
     });
-    var E$, hT, A$, ll = [], Bu = [], Ape = 1, Zn = null, xo = 3, vT = !1, eb = !1, tb = !1, yT = !1, O$ = typeof setTimeout == "function" ? setTimeout : null, D$ = typeof clearTimeout == "function" ? clearTimeout : null, T$ = typeof setImmediate < "u" ? setImmediate : null;
+    var E$, hT, A$, sl = [], Bu = [], Ape = 1, Zn = null, xo = 3, vT = !1, eb = !1, tb = !1, yT = !1, O$ = typeof setTimeout == "function" ? setTimeout : null, D$ = typeof clearTimeout == "function" ? clearTimeout : null, T$ = typeof setImmediate < "u" ? setImmediate : null;
     function FS(e) {
       for (var t = gs(Bu); t !== null; ) {
         if (t.callback === null) BS(Bu);
         else if (t.startTime <= e)
-          BS(Bu), t.sortIndex = t.expirationTime, bT(ll, t);
+          BS(Bu), t.sortIndex = t.expirationTime, bT(sl, t);
         else break;
         t = gs(Bu);
       }
@@ -41896,7 +41895,7 @@ await Promise.resolve(title)`,
     n(FS, "advanceTimers");
     function wT(e) {
       if (tb = !1, FS(e), !eb)
-        if (gs(ll) !== null)
+        if (gs(sl) !== null)
           eb = !0, Zp || (Zp = !0, Yp());
         else {
           var t = gs(Bu);
@@ -41920,7 +41919,7 @@ await Promise.resolve(title)`,
             var a = xo;
             try {
               t: {
-                for (FS(e), Zn = gs(ll); Zn !== null && !(Zn.expirationTime > e && _$()); ) {
+                for (FS(e), Zn = gs(sl); Zn !== null && !(Zn.expirationTime > e && _$()); ) {
                   var r = Zn.callback;
                   if (typeof r == "function") {
                     Zn.callback = null, xo = Zn.priorityLevel;
@@ -41931,9 +41930,9 @@ await Promise.resolve(title)`,
                       Zn.callback = o, FS(e), t = !0;
                       break t;
                     }
-                    Zn === gs(ll) && BS(ll), FS(e);
-                  } else BS(ll);
-                  Zn = gs(ll);
+                    Zn === gs(sl) && BS(sl), FS(e);
+                  } else BS(sl);
+                  Zn = gs(sl);
                 }
                 if (Zn !== null) t = !0;
                 else {
@@ -42053,7 +42052,7 @@ await Promise.resolve(title)`,
         startTime: a,
         expirationTime: o,
         sortIndex: -1
-      }, a > r ? (e.sortIndex = a, bT(Bu, e), gs(ll) === null && e === gs(Bu) && (tb ? (D$(ab), ab = -1) : tb = !0, CT(wT, a - r))) : (e.sortIndex = o, bT(ll, e), eb || vT || (eb = !0, Zp || (Zp = !0, Yp()))), e;
+      }, a > r ? (e.sortIndex = a, bT(Bu, e), gs(sl) === null && e === gs(Bu) && (tb ? (D$(ab), ab = -1) : tb = !0, CT(wT, a - r))) : (e.sortIndex = o, bT(sl, e), eb || vT || (eb = !0, Zp || (Zp = !0, Yp()))), e;
     };
     Va.unstable_shouldYield = _$;
     Va.unstable_wrapCallback = function(e) {
@@ -42207,7 +42206,7 @@ await Promise.resolve(title)`,
       return null;
     }
     n(hZ, "findCurrentHostFiberImpl");
-    var Na = Object.assign, Ope = Symbol.for("react.element"), zS = Symbol.for("react.transitional.element"), cb = Symbol.for("react.portal"), om = Symbol.for("react.fragment"), gZ = Symbol.for("react.strict_mode"), aM = Symbol.for("react.profiler"), xZ = Symbol.for("react.consumer"), gl = Symbol.for("react.context"), YM = Symbol.for("react.forward_ref"), rM = Symbol.for("react.suspense"), oM = Symbol.for("react.suspense_list"), ZM = Symbol.for("react.memo"), zu = Symbol.for("react.lazy");
+    var Na = Object.assign, Ope = Symbol.for("react.element"), zS = Symbol.for("react.transitional.element"), cb = Symbol.for("react.portal"), om = Symbol.for("react.fragment"), gZ = Symbol.for("react.strict_mode"), aM = Symbol.for("react.profiler"), xZ = Symbol.for("react.consumer"), hl = Symbol.for("react.context"), YM = Symbol.for("react.forward_ref"), rM = Symbol.for("react.suspense"), oM = Symbol.for("react.suspense_list"), ZM = Symbol.for("react.memo"), zu = Symbol.for("react.lazy");
     Symbol.for("react.scope");
     var nM = Symbol.for("react.activity");
     Symbol.for("react.legacy_hidden");
@@ -42243,7 +42242,7 @@ await Promise.resolve(title)`,
         switch (e.$$typeof) {
           case cb:
             return "Portal";
-          case gl:
+          case hl:
             return e.displayName || "Context";
           case xZ:
             return (e._context.displayName || "Context") + ".Consumer";
@@ -42799,7 +42798,7 @@ Error generating stack: ` + r.message + `
       }
     }
     n(US, "setValueForKnownAttribute");
-    function ul(e, t, a, r) {
+    function ll(e, t, a, r) {
       if (r === null) e.removeAttribute(a);
       else {
         switch (typeof r) {
@@ -42813,7 +42812,7 @@ Error generating stack: ` + r.message + `
         e.setAttributeNS(t, a, "" + r);
       }
     }
-    n(ul, "setValueForNamespacedAttribute");
+    n(ll, "setValueForNamespacedAttribute");
     function ei(e) {
       switch (typeof e) {
         case "bigint":
@@ -43099,9 +43098,9 @@ Error generating stack: ` + r.message + `
       return tme.test("" + e) ? "javascript:throw new Error('React has blocked a javascript: URL as a security precaution.')" : e;
     }
     n(oL, "sanitizeURL");
-    function xl() {
+    function gl() {
     }
-    n(xl, "noop$1");
+    n(gl, "noop$1");
     var mM = null;
     function oO(e) {
       return e = e.target || e.srcElement || window, e.correspondingUseElement && (e = e.correspondingUseElement), e.nodeType === 3 ? e.parentNode : e;
@@ -43203,8 +43202,8 @@ Error generating stack: ` + r.message + `
       return a;
     }
     n(Ab, "getListener");
-    var Cl = !(typeof window > "u" || typeof window.document > "u" || typeof window.document.createElement > "u"), hM = !1;
-    if (Cl)
+    var wl = !(typeof window > "u" || typeof window.document > "u" || typeof window.document.createElement > "u"), hM = !1;
+    if (wl)
       try {
         Jp = {}, Object.defineProperty(Jp, "passive", {
           get: /* @__PURE__ */ n(function() {
@@ -43427,9 +43426,9 @@ Error generating stack: ` + r.message + `
     }), Sme = rn(Cme), Lme = Na({}, qd, {
       newState: 0,
       oldState: 0
-    }), Ime = rn(Lme), kme = [9, 13, 27, 32], sO = Cl && "CompositionEvent" in window, hb = null;
-    Cl && "documentMode" in document && (hb = document.documentMode);
-    var Rme = Cl && "TextEvent" in window && !hb, _Z = Cl && (!sO || hb && 8 < hb && 11 >= hb), eY = " ", tY = !1;
+    }), Ime = rn(Lme), kme = [9, 13, 27, 32], sO = wl && "CompositionEvent" in window, hb = null;
+    wl && "documentMode" in document && (hb = document.documentMode);
+    var Rme = wl && "TextEvent" in window && !hb, _Z = wl && (!sO || hb && 8 < hb && 11 >= hb), eY = " ", tY = !1;
     function FZ(e, t) {
       switch (e) {
         case "keyup":
@@ -43530,7 +43529,7 @@ Error generating stack: ` + r.message + `
     }
     n(rY, "getTargetInstForChangeEvent");
     var qZ = !1;
-    Cl && (Cl ? (WS = "oninput" in document, WS || (OT = document.createElement("div"), OT.setAttribute("oninput", "return;"), WS = typeof OT.oninput == "function"), jS = WS) : jS = !1, qZ = jS && (!document.documentMode || 9 < document.documentMode));
+    wl && (wl ? (WS = "oninput" in document, WS || (OT = document.createElement("div"), OT.setAttribute("oninput", "return;"), WS = typeof OT.oninput == "function"), jS = WS) : jS = !1, qZ = jS && (!document.documentMode || 9 < document.documentMode));
     var jS, WS, OT;
     function oY() {
       gb && (gb.detachEvent("onpropertychange", HZ), Tb = gb = null);
@@ -43637,7 +43636,7 @@ Error generating stack: ` + r.message + `
       return t && (t === "input" && (e.type === "text" || e.type === "search" || e.type === "tel" || e.type === "url" || e.type === "password") || t === "textarea" || e.contentEditable === "true");
     }
     n(lO, "hasSelectionCapabilities");
-    var Fme = Cl && "documentMode" in document && 11 >= document.documentMode, um = null, gM = null, xb = null, xM = !1;
+    var Fme = wl && "documentMode" in document && 11 >= document.documentMode, um = null, gM = null, xb = null, xM = !1;
     function sY(e, t, a) {
       var r = a.window === a ? a.document : a.nodeType === 9 ? a : a.ownerDocument;
       xM || um == null || um !== CL(r) || (r = um, "selectionStart" in r && lO(r) ? r = { start: r.selectionStart, end: r.selectionEnd } : (r = (r.ownerDocument && r.ownerDocument.defaultView || window).getSelection(), r = {
@@ -43668,7 +43667,7 @@ Error generating stack: ` + r.message + `
       transitioncancel: Ld("Transition", "TransitionCancel"),
       transitionend: Ld("Transition", "TransitionEnd")
     }, DT = {}, GZ = {};
-    Cl && (GZ = document.createElement("div").style, "AnimationEvent" in window || (delete cm.animationend.animation, delete cm.animationiteration.animation, delete cm.animationstart.animation), "TransitionEvent" in window || delete cm.transitionend.transition);
+    wl && (GZ = document.createElement("div").style, "AnimationEvent" in window || (delete cm.animationend.animation, delete cm.animationiteration.animation, delete cm.animationstart.animation), "TransitionEvent" in window || delete cm.transitionend.transition);
     function Hd(e) {
       if (DT[e]) return DT[e];
       if (!cm[e]) return e;
@@ -43761,7 +43760,7 @@ Error generating stack: ` + r.message + `
       return e = e.prototype, !(!e || !e.isReactComponent);
     }
     n(dO, "shouldConstruct");
-    function vl(e, t) {
+    function bl(e, t) {
       var a = e.alternate;
       return a === null ? (a = In(
         e.tag,
@@ -43770,7 +43769,7 @@ Error generating stack: ` + r.message + `
         e.mode
       ), a.elementType = e.elementType, a.type = e.type, a.stateNode = e.stateNode, a.alternate = e, e.alternate = a) : (a.pendingProps = t, a.type = e.type, a.flags = 0, a.subtreeFlags = 0, a.deletions = null), a.flags = e.flags & 65011712, a.childLanes = e.childLanes, a.lanes = e.lanes, a.child = e.child, a.memoizedProps = e.memoizedProps, a.memoizedState = e.memoizedState, a.updateQueue = e.updateQueue, t = e.dependencies, a.dependencies = t === null ? null : { lanes: t.lanes, firstContext: t.firstContext }, a.sibling = e.sibling, a.index = e.index, a.ref = e.ref, a.refCleanup = e.refCleanup, a;
     }
-    n(vl, "createWorkInProgress");
+    n(bl, "createWorkInProgress");
     function YZ(e, t) {
       e.flags &= 65011714;
       var a = e.alternate;
@@ -43807,7 +43806,7 @@ Error generating stack: ` + r.message + `
           default:
             if (typeof e == "object" && e !== null)
               switch (e.$$typeof) {
-                case gl:
+                case hl:
                   s = 10;
                   break e;
                 case xZ:
@@ -43874,10 +43873,10 @@ Error generating stack: ` + r.message + `
     }
     n(oi, "createCapturedValueAtFiber");
     var pm = [], mm = 0, IL = null, Ob = 0, ti = [], ai = 0, nc = null, xs = 1, bs = "";
-    function ml(e, t) {
+    function pl(e, t) {
       pm[mm++] = Ob, pm[mm++] = IL, IL = e, Ob = t;
     }
-    n(ml, "pushTreeFork");
+    n(pl, "pushTreeFork");
     function JZ(e, t, a) {
       ti[ai++] = xs, ti[ai++] = bs, ti[ai++] = nc, nc = e;
       var r = xs;
@@ -43893,7 +43892,7 @@ Error generating stack: ` + r.message + `
     }
     n(JZ, "pushTreeId");
     function fO(e) {
-      e.return !== null && (ml(e, 1), JZ(e, 1, 0));
+      e.return !== null && (pl(e, 1), JZ(e, 1, 0));
     }
     n(fO, "pushMaterializedTreeId");
     function pO(e) {
@@ -43964,7 +43963,7 @@ Error generating stack: ` + r.message + `
         case "textarea":
           Mt("invalid", t), OZ(t, r.value, r.defaultValue, r.children);
       }
-      a = r.children, typeof a != "string" && typeof a != "number" && typeof a != "bigint" || t.textContent === "" + a || r.suppressHydrationWarning === !0 || _ee(t.textContent, a) ? (r.popover != null && (Mt("beforetoggle", t), Mt("toggle", t)), r.onScroll != null && Mt("scroll", t), r.onScrollEnd != null && Mt("scrollend", t), r.onClick != null && (t.onclick = xl), t = !0) : t = !1, t || ic(e, !0);
+      a = r.children, typeof a != "string" && typeof a != "number" && typeof a != "bigint" || t.textContent === "" + a || r.suppressHydrationWarning === !0 || _ee(t.textContent, a) ? (r.popover != null && (Mt("beforetoggle", t), Mt("toggle", t)), r.onScroll != null && Mt("scroll", t), r.onScrollEnd != null && Mt("scrollend", t), r.onClick != null && (t.onclick = gl), t = !0) : t = !1, t || ic(e, !0);
     }
     n(uY, "prepareToHydrateHostInstance");
     function cY(e) {
@@ -44015,15 +44014,15 @@ Error generating stack: ` + r.message + `
       Yu === null ? Yu = [e] : Yu.push(e);
     }
     n(Db, "queueHydrationError");
-    var yM = ws(null), Ud = null, bl = null;
+    var yM = ws(null), Ud = null, xl = null;
     function Hu(e, t, a) {
       Ia(yM, t._currentValue), t._currentValue = a;
     }
     n(Hu, "pushProvider");
-    function yl(e) {
+    function vl(e) {
       e._currentValue = yM.current, Jr(yM);
     }
-    n(yl, "popProvider");
+    n(vl, "popProvider");
     function wM(e, t, a) {
       for (; e !== null; ) {
         var r = e.alternate;
@@ -44115,7 +44114,7 @@ Error generating stack: ` + r.message + `
     }
     n(kL, "checkIfContextChanged");
     function Nd(e) {
-      Ud = e, bl = null, e = e.dependencies, e !== null && (e.firstContext = null);
+      Ud = e, xl = null, e = e.dependencies, e !== null && (e.firstContext = null);
     }
     n(Nd, "prepareToReadContext");
     function fo(e) {
@@ -44128,10 +44127,10 @@ Error generating stack: ` + r.message + `
     n(KS, "readContextDuringReconciliation");
     function tJ(e, t) {
       var a = t._currentValue;
-      if (t = { context: t, memoizedValue: a, next: null }, bl === null) {
+      if (t = { context: t, memoizedValue: a, next: null }, xl === null) {
         if (e === null) throw Error(de(308));
-        bl = t, e.dependencies = { lanes: 0, firstContext: t }, e.flags |= 524288;
-      } else bl = bl.next = t;
+        xl = t, e.dependencies = { lanes: 0, firstContext: t }, e.flags |= 524288;
+      } else xl = xl.next = t;
       return a;
     }
     n(tJ, "readContextForConsumer");
@@ -44148,7 +44147,7 @@ Error generating stack: ` + r.message + `
         });
       };
     }, Ume = Br.unstable_scheduleCallback, Gme = Br.unstable_NormalPriority, Tr = {
-      $$typeof: gl,
+      $$typeof: hl,
       Consumer: null,
       Provider: null,
       _currentValue: null,
@@ -44240,13 +44239,13 @@ Error generating stack: ` + r.message + `
     }
     n(pY, "isThenableResolved");
     function rJ(e, t, a) {
-      switch (a = e[a], a === void 0 ? e.push(t) : a !== t && (t.then(xl, xl), t = a), t.status) {
+      switch (a = e[a], a === void 0 ? e.push(t) : a !== t && (t.then(gl, gl), t = a), t.status) {
         case "fulfilled":
           return t.value;
         case "rejected":
           throw e = t.reason, hY(e), e;
         default:
-          if (typeof t.status == "string") t.then(xl, xl);
+          if (typeof t.status == "string") t.then(gl, gl);
           else {
             if (e = ya, e !== null && 100 < e.shellSuspendCounter)
               throw Error(de(482));
@@ -44337,7 +44336,7 @@ Error generating stack: ` + r.message + `
       }
       n(r, "mapRemainingChildren");
       function o(h, x) {
-        return h = vl(h, x), h.index = 0, h.sibling = null, h;
+        return h = bl(h, x), h.index = 0, h.sibling = null, h;
       }
       n(o, "useFiber");
       function i(h, x, S) {
@@ -44419,7 +44418,7 @@ Error generating stack: ` + r.message + `
             ), x.return = h, x;
           if (typeof x.then == "function")
             return m(h, XS(x), S);
-          if (x.$$typeof === gl)
+          if (x.$$typeof === hl)
             return m(
               h,
               KS(h, x),
@@ -44452,7 +44451,7 @@ Error generating stack: ` + r.message + `
               XS(S),
               L
             );
-          if (S.$$typeof === gl)
+          if (S.$$typeof === hl)
             return p(
               h,
               x,
@@ -44496,7 +44495,7 @@ Error generating stack: ` + r.message + `
               XS(L),
               I
             );
-          if (L.$$typeof === gl)
+          if (L.$$typeof === hl)
             return g(
               h,
               x,
@@ -44525,7 +44524,7 @@ Error generating stack: ` + r.message + `
           e && A && T.alternate === null && t(h, A), x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T, A = M;
         }
         if (E === S.length)
-          return a(h, A), qt && ml(h, E), I;
+          return a(h, A), qt && pl(h, E), I;
         if (A === null) {
           for (; E < S.length; E++)
             A = m(h, S[E], L), A !== null && (x = i(
@@ -44533,7 +44532,7 @@ Error generating stack: ` + r.message + `
               x,
               E
             ), k === null ? I = A : k.sibling = A, k = A);
-          return qt && ml(h, E), I;
+          return qt && pl(h, E), I;
         }
         for (A = r(A); E < S.length; E++)
           M = g(
@@ -44551,7 +44550,7 @@ Error generating stack: ` + r.message + `
           ), k === null ? I = M : k.sibling = M, k = M);
         return e && A.forEach(function(N) {
           return t(h, N);
-        }), qt && ml(h, E), I;
+        }), qt && pl(h, E), I;
       }
       n(y, "reconcileChildrenArray");
       function C(h, x, S, L) {
@@ -44566,17 +44565,17 @@ Error generating stack: ` + r.message + `
           e && A && N.alternate === null && t(h, A), x = i(N, x, E), k === null ? I = N : k.sibling = N, k = N, A = M;
         }
         if (T.done)
-          return a(h, A), qt && ml(h, E), I;
+          return a(h, A), qt && pl(h, E), I;
         if (A === null) {
           for (; !T.done; E++, T = S.next())
             T = m(h, T.value, L), T !== null && (x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T);
-          return qt && ml(h, E), I;
+          return qt && pl(h, E), I;
         }
         for (A = r(A); !T.done; E++, T = S.next())
           T = g(A, h, E, T.value, L), T !== null && (e && T.alternate !== null && A.delete(T.key === null ? E : T.key), x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T);
         return e && A.forEach(function(O) {
           return t(h, O);
-        }), qt && ml(h, E), I;
+        }), qt && pl(h, E), I;
       }
       n(C, "reconcileChildrenIterator");
       function w(h, x, S, L) {
@@ -44675,7 +44674,7 @@ Error generating stack: ` + r.message + `
               XS(S),
               L
             );
-          if (S.$$typeof === gl)
+          if (S.$$typeof === hl)
             return w(
               h,
               x,
@@ -44865,15 +44864,15 @@ Error generating stack: ` + r.message + `
     n(sJ, "commitCallbacks");
     var Rm = ws(null), EL = ws(0);
     function gY(e, t) {
-      e = kl, Ia(EL, e), Ia(Rm, t), kl = e | t.baseLanes;
+      e = Il, Ia(EL, e), Ia(Rm, t), Il = e | t.baseLanes;
     }
     n(gY, "pushHiddenContext");
     function kM() {
-      Ia(EL, kl), Ia(Rm, Rm.current);
+      Ia(EL, Il), Ia(Rm, Rm.current);
     }
     n(kM, "reuseHiddenContextOnStack");
     function bO() {
-      kl = EL.current, Jr(Rm), Jr(EL);
+      Il = EL.current, Jr(Rm), Jr(EL);
     }
     n(bO, "popHiddenContext");
     var On = ws(null), ii = null;
@@ -44921,7 +44920,7 @@ Error generating stack: ` + r.message + `
       return null;
     }
     n(AL, "findFirstSuspended");
-    var Sl = 0, vt = null, ga = null, Er = null, TL = !1, wm = !1, Fd = !1, ML = 0, Nb = 0, Cm = null, Kme = 0;
+    var Cl = 0, bt = null, ga = null, Er = null, TL = !1, wm = !1, Fd = !1, ML = 0, Nb = 0, Cm = null, Kme = 0;
     function tr() {
       throw Error(de(321));
     }
@@ -44934,7 +44933,7 @@ Error generating stack: ` + r.message + `
     }
     n(vO, "areHookInputsEqual");
     function yO(e, t, a, r, o, i) {
-      return Sl = i, vt = t, t.memoizedState = null, t.updateQueue = null, t.lanes = 0, et.H = e === null || e.memoizedState === null ? zJ : MO, Fd = !1, i = a(r, o), Fd = !1, wm && (i = cJ(
+      return Cl = i, bt = t, t.memoizedState = null, t.updateQueue = null, t.lanes = 0, et.H = e === null || e.memoizedState === null ? zJ : MO, Fd = !1, i = a(r, o), Fd = !1, wm && (i = cJ(
         t,
         a,
         r,
@@ -44945,12 +44944,12 @@ Error generating stack: ` + r.message + `
     function uJ(e) {
       et.H = _b;
       var t = ga !== null && ga.next !== null;
-      if (Sl = 0, Er = ga = vt = null, TL = !1, Nb = 0, Cm = null, t) throw Error(de(300));
+      if (Cl = 0, Er = ga = bt = null, TL = !1, Nb = 0, Cm = null, t) throw Error(de(300));
       e === null || Mr || (e = e.dependencies, e !== null && kL(e) && (Mr = !0));
     }
     n(uJ, "finishRenderingHooks");
     function cJ(e, t, a, r) {
-      vt = e;
+      bt = e;
       var o = 0;
       do {
         if (wm && (Cm = null), Nb = 0, wm = !1, 25 <= o) throw Error(de(301));
@@ -44965,7 +44964,7 @@ Error generating stack: ` + r.message + `
     n(cJ, "renderWithHooksAgain");
     function Xme() {
       var e = et.H, t = e.useState()[0];
-      return t = typeof t.then == "function" ? Qb(t) : t, e = e.useState()[0], (ga !== null ? ga.memoizedState : null) !== e && (vt.flags |= 1024), t;
+      return t = typeof t.then == "function" ? Qb(t) : t, e = e.useState()[0], (ga !== null ? ga.memoizedState : null) !== e && (bt.flags |= 1024), t;
     }
     n(Xme, "TransitionAwareHostComponent");
     function wO() {
@@ -44985,7 +44984,7 @@ Error generating stack: ` + r.message + `
         }
         TL = !1;
       }
-      Sl = 0, Er = ga = vt = null, wm = !1, Nb = ML = 0, Cm = null;
+      Cl = 0, Er = ga = bt = null, wm = !1, Nb = ML = 0, Cm = null;
     }
     n(SO, "resetHooksOnUnwind");
     function Oo() {
@@ -44996,27 +44995,27 @@ Error generating stack: ` + r.message + `
         queue: null,
         next: null
       };
-      return Er === null ? vt.memoizedState = Er = e : Er = Er.next = e, Er;
+      return Er === null ? bt.memoizedState = Er = e : Er = Er.next = e, Er;
     }
     n(Oo, "mountWorkInProgressHook");
     function xr() {
       if (ga === null) {
-        var e = vt.alternate;
+        var e = bt.alternate;
         e = e !== null ? e.memoizedState : null;
       } else e = ga.next;
-      var t = Er === null ? vt.memoizedState : Er.next;
+      var t = Er === null ? bt.memoizedState : Er.next;
       if (t !== null)
         Er = t, ga = e;
       else {
         if (e === null)
-          throw vt.alternate === null ? Error(de(467)) : Error(de(310));
+          throw bt.alternate === null ? Error(de(467)) : Error(de(310));
         ga = e, e = {
           memoizedState: ga.memoizedState,
           baseState: ga.baseState,
           baseQueue: ga.baseQueue,
           queue: ga.queue,
           next: null
-        }, Er === null ? vt.memoizedState = Er = e : Er = Er.next = e;
+        }, Er === null ? bt.memoizedState = Er = e : Er = Er.next = e;
       }
       return Er;
     }
@@ -45027,21 +45026,21 @@ Error generating stack: ` + r.message + `
     n(eI, "createFunctionComponentUpdateQueue");
     function Qb(e) {
       var t = Nb;
-      return Nb += 1, Cm === null && (Cm = []), e = rJ(Cm, e, t), t = vt, (Er === null ? t.memoizedState : Er.next) === null && (t = t.alternate, et.H = t === null || t.memoizedState === null ? zJ : MO), e;
+      return Nb += 1, Cm === null && (Cm = []), e = rJ(Cm, e, t), t = bt, (Er === null ? t.memoizedState : Er.next) === null && (t = t.alternate, et.H = t === null || t.memoizedState === null ? zJ : MO), e;
     }
     n(Qb, "useThenable");
     function tI(e) {
       if (e !== null && typeof e == "object") {
         if (typeof e.then == "function") return Qb(e);
-        if (e.$$typeof === gl) return fo(e);
+        if (e.$$typeof === hl) return fo(e);
       }
       throw Error(de(438, String(e)));
     }
     n(tI, "use");
     function LO(e) {
-      var t = null, a = vt.updateQueue;
+      var t = null, a = bt.updateQueue;
       if (a !== null && (t = a.memoCache), t == null) {
-        var r = vt.alternate;
+        var r = bt.alternate;
         r !== null && (r = r.updateQueue, r !== null && (r = r.memoCache, r != null && (t = {
           data: r.data.map(function(o) {
             return o.slice();
@@ -45049,16 +45048,16 @@ Error generating stack: ` + r.message + `
           index: 0
         })));
       }
-      if (t == null && (t = { data: [], index: 0 }), a === null && (a = eI(), vt.updateQueue = a), a.memoCache = t, a = t.data[t.index], a === void 0)
+      if (t == null && (t = { data: [], index: 0 }), a === null && (a = eI(), bt.updateQueue = a), a.memoCache = t, a = t.data[t.index], a === void 0)
         for (a = t.data[t.index] = Array(e), r = 0; r < e; r++)
           a[r] = Dpe;
       return t.index++, a;
     }
     n(LO, "useMemoCache");
-    function Ll(e, t) {
+    function Sl(e, t) {
       return typeof t == "function" ? t(e) : t;
     }
-    n(Ll, "basicStateReducer");
+    n(Sl, "basicStateReducer");
     function uL(e) {
       var t = xr();
       return IO(t, ga, e);
@@ -45082,7 +45081,7 @@ Error generating stack: ` + r.message + `
         var l = s = null, c = null, d = t, f = !1;
         do {
           var m = d.lane & -536870913;
-          if (m !== d.lane ? (Nt & m) === m : (Sl & m) === m) {
+          if (m !== d.lane ? (Nt & m) === m : (Cl & m) === m) {
             var p = d.revertLane;
             if (p === 0)
               c !== null && (c = c.next = {
@@ -45094,7 +45093,7 @@ Error generating stack: ` + r.message + `
                 eagerState: d.eagerState,
                 next: null
               }), m === km && (f = !0);
-            else if ((Sl & p) === p) {
+            else if ((Cl & p) === p) {
               d = d.next, p === km && (f = !0);
               continue;
             } else
@@ -45106,7 +45105,7 @@ Error generating stack: ` + r.message + `
                 hasEagerState: d.hasEagerState,
                 eagerState: d.eagerState,
                 next: null
-              }, c === null ? (l = c = m, s = i) : c = c.next = m, vt.lanes |= p, lc |= p;
+              }, c === null ? (l = c = m, s = i) : c = c.next = m, bt.lanes |= p, lc |= p;
             m = d.action, Fd && a(i, m), i = d.hasEagerState ? d.eagerState : a(i, m);
           } else
             p = {
@@ -45117,7 +45116,7 @@ Error generating stack: ` + r.message + `
               hasEagerState: d.hasEagerState,
               eagerState: d.eagerState,
               next: null
-            }, c === null ? (l = c = p, s = i) : c = c.next = p, vt.lanes |= m, lc |= m;
+            }, c === null ? (l = c = p, s = i) : c = c.next = p, bt.lanes |= m, lc |= m;
           d = d.next;
         } while (d !== null && d !== t);
         if (c === null ? s = i : c.next = l, !Mn(i, e.memoizedState) && (Mr = !0, f && (a = vm, a !== null)))
@@ -45144,7 +45143,7 @@ Error generating stack: ` + r.message + `
     }
     n(BT, "rerenderReducer");
     function dJ(e, t, a) {
-      var r = vt, o = xr(), i = qt;
+      var r = bt, o = xr(), i = qt;
       if (i) {
         if (a === void 0) throw Error(de(407));
         a = a();
@@ -45168,13 +45167,13 @@ Error generating stack: ` + r.message + `
           ),
           null
         ), ya === null) throw Error(de(349));
-        i || (Sl & 127) !== 0 || fJ(r, t, a);
+        i || (Cl & 127) !== 0 || fJ(r, t, a);
       }
       return a;
     }
     n(dJ, "updateSyncExternalStore");
     function fJ(e, t, a) {
-      e.flags |= 16384, e = { getSnapshot: t, value: a }, t = vt.updateQueue, t === null ? (t = eI(), vt.updateQueue = t, t.stores = [e]) : (a = t.stores, a === null ? t.stores = [e] : a.push(e));
+      e.flags |= 16384, e = { getSnapshot: t, value: a }, t = bt.updateQueue, t === null ? (t = eI(), bt.updateQueue = t, t.stores = [e]) : (a = t.stores, a === null ? t.stores = [e] : a.push(e));
     }
     n(fJ, "pushStoreConsistencyCheck");
     function pJ(e, t, a, r) {
@@ -45220,7 +45219,7 @@ Error generating stack: ` + r.message + `
         pending: null,
         lanes: 0,
         dispatch: null,
-        lastRenderedReducer: Ll,
+        lastRenderedReducer: Sl,
         lastRenderedState: e
       }, t;
     }
@@ -45229,7 +45228,7 @@ Error generating stack: ` + r.message + `
       return e.baseState = a, IO(
         e,
         ga,
-        typeof r == "function" ? r : Ll
+        typeof r == "function" ? r : Sl
       );
     }
     n(xJ, "updateOptimisticImpl");
@@ -45314,7 +45313,7 @@ Error generating stack: ` + r.message + `
         var a = ya.formState;
         if (a !== null) {
           e: {
-            var r = vt;
+            var r = bt;
             if (qt) {
               if (Pa) {
                 t: {
@@ -45354,11 +45353,11 @@ Error generating stack: ` + r.message + `
         lastRenderedState: t
       }, a.queue = r, a = _J.bind(
         null,
-        vt,
+        bt,
         r
       ), r.dispatch = a, r = EM(!1), i = TO.bind(
         null,
-        vt,
+        bt,
         !1,
         r.queue
       ), r = Oo(), o = {
@@ -45368,7 +45367,7 @@ Error generating stack: ` + r.message + `
         pending: null
       }, r.queue = o, a = Qme.bind(
         null,
-        vt,
+        bt,
         o,
         i,
         a
@@ -45385,7 +45384,7 @@ Error generating stack: ` + r.message + `
         e,
         t,
         yJ
-      )[0], e = uL(Ll)[0], typeof t == "object" && t !== null && typeof t.then == "function")
+      )[0], e = uL(Sl)[0], typeof t == "object" && t !== null && typeof t.then == "function")
         try {
           var r = Qb(t);
         } catch (s) {
@@ -45394,7 +45393,7 @@ Error generating stack: ` + r.message + `
       else r = t;
       t = xr();
       var o = t.queue, i = o.dispatch;
-      return a !== t.memoizedState && (vt.flags |= 2048, Em(
+      return a !== t.memoizedState && (bt.flags |= 2048, Em(
         9,
         { destroy: void 0 },
         $me.bind(null, o, a),
@@ -45416,7 +45415,7 @@ Error generating stack: ` + r.message + `
     }
     n(wY, "rerenderActionState");
     function Em(e, t, a, r) {
-      return e = { tag: e, create: a, deps: r, inst: t, next: null }, t = vt.updateQueue, t === null && (t = eI(), vt.updateQueue = t), a = t.lastEffect, a === null ? t.lastEffect = e.next = e : (r = a.next, a.next = e, e.next = r, t.lastEffect = e), e;
+      return e = { tag: e, create: a, deps: r, inst: t, next: null }, t = bt.updateQueue, t === null && (t = eI(), bt.updateQueue = t), a = t.lastEffect, a === null ? t.lastEffect = e.next = e : (r = a.next, a.next = e, e.next = r, t.lastEffect = e), e;
     }
     n(Em, "pushSimpleEffect");
     function CJ() {
@@ -45425,7 +45424,7 @@ Error generating stack: ` + r.message + `
     n(CJ, "updateRef");
     function cL(e, t, a, r) {
       var o = Oo();
-      vt.flags |= e, o.memoizedState = Em(
+      bt.flags |= e, o.memoizedState = Em(
         1 | t,
         { destroy: void 0 },
         a,
@@ -45437,7 +45436,7 @@ Error generating stack: ` + r.message + `
       var o = xr();
       r = r === void 0 ? null : r;
       var i = o.memoizedState.inst;
-      ga !== null && r !== null && vO(r, ga.memoizedState.deps) ? o.memoizedState = Em(t, i, a, r) : (vt.flags |= e, o.memoizedState = Em(
+      ga !== null && r !== null && vO(r, ga.memoizedState.deps) ? o.memoizedState = Em(t, i, a, r) : (bt.flags |= e, o.memoizedState = Em(
         1 | t,
         i,
         a,
@@ -45454,10 +45453,10 @@ Error generating stack: ` + r.message + `
     }
     n(kO, "updateEffect");
     function Yme(e) {
-      vt.flags |= 4;
-      var t = vt.updateQueue;
+      bt.flags |= 4;
+      var t = bt.updateQueue;
       if (t === null)
-        t = eI(), vt.updateQueue = t, t.events = [e];
+        t = eI(), bt.updateQueue = t, t.events = [e];
       else {
         var a = t.events;
         a === null ? t.events = [e] : a.push(e);
@@ -45526,11 +45525,11 @@ Error generating stack: ` + r.message + `
     }
     n(AJ, "updateMemo");
     function EO(e, t, a) {
-      return a === void 0 || (Sl & 1073741824) !== 0 && (Nt & 261930) === 0 ? e.memoizedState = t : (e.memoizedState = a, e = xee(), vt.lanes |= e, lc |= e, a);
+      return a === void 0 || (Cl & 1073741824) !== 0 && (Nt & 261930) === 0 ? e.memoizedState = t : (e.memoizedState = a, e = xee(), bt.lanes |= e, lc |= e, a);
     }
     n(EO, "mountDeferredValueImpl");
     function TJ(e, t, a, r) {
-      return Mn(a, t) ? a : Rm.current !== null ? (e = EO(e, a, r), Mn(e, t) || (Mr = !0), e) : (Sl & 42) === 0 || (Sl & 1073741824) !== 0 && (Nt & 261930) === 0 ? (Mr = !0, e.memoizedState = a) : (e = xee(), vt.lanes |= e, lc |= e, t);
+      return Mn(a, t) ? a : Rm.current !== null ? (e = EO(e, a, r), Mn(e, t) || (Mr = !0), e) : (Cl & 42) === 0 || (Cl & 1073741824) !== 0 && (Nt & 261930) === 0 ? (Mr = !0, e.memoizedState = a) : (e = xee(), bt.lanes |= e, lc |= e, t);
     }
     n(TJ, "updateDeferredValueImpl");
     function MJ(e, t, a, r, o) {
@@ -45599,7 +45598,7 @@ Error generating stack: ` + r.message + `
           pending: null,
           lanes: 0,
           dispatch: null,
-          lastRenderedReducer: Ll,
+          lastRenderedReducer: Sl,
           lastRenderedState: Ad
         },
         next: null
@@ -45613,7 +45612,7 @@ Error generating stack: ` + r.message + `
           pending: null,
           lanes: 0,
           dispatch: null,
-          lastRenderedReducer: Ll,
+          lastRenderedReducer: Sl,
           lastRenderedState: a
         },
         next: null
@@ -45724,7 +45723,7 @@ Error generating stack: ` + r.message + `
     n(TO, "dispatchOptimisticSetState");
     function rI(e) {
       var t = e.alternate;
-      return e === vt || t !== null && t === vt;
+      return e === bt || t !== null && t === bt;
     }
     n(rI, "isRenderPhaseUpdate");
     function FJ(e, t) {
@@ -45826,7 +45825,7 @@ Error generating stack: ` + r.message + `
           lastRenderedState: o
         }, r.queue = e, e = e.dispatch = ehe.bind(
           null,
-          vt,
+          bt,
           e
         ), [r.memoizedState, e];
       }, "useReducer"),
@@ -45836,7 +45835,7 @@ Error generating stack: ` + r.message + `
       }, "useRef"),
       useState: /* @__PURE__ */ n(function(e) {
         e = EM(e);
-        var t = e.queue, a = _J.bind(null, vt, t);
+        var t = e.queue, a = _J.bind(null, bt, t);
         return t.dispatch = a, [e.memoizedState, a];
       }, "useState"),
       useDebugValue: RO,
@@ -45848,14 +45847,14 @@ Error generating stack: ` + r.message + `
         var e = EM(!1);
         return e = MJ.bind(
           null,
-          vt,
+          bt,
           e.queue,
           !0,
           !1
         ), Oo().memoizedState = e, [!1, e];
       }, "useTransition"),
       useSyncExternalStore: /* @__PURE__ */ n(function(e, t, a) {
-        var r = vt, o = Oo();
+        var r = bt, o = Oo();
         if (qt) {
           if (a === void 0)
             throw Error(de(407));
@@ -45906,7 +45905,7 @@ Error generating stack: ` + r.message + `
         };
         return t.queue = a, t = TO.bind(
           null,
-          vt,
+          bt,
           !0,
           a
         ), a.dispatch = t, [e, t];
@@ -45915,7 +45914,7 @@ Error generating stack: ` + r.message + `
       useCacheRefresh: /* @__PURE__ */ n(function() {
         return Oo().memoizedState = Jme.bind(
           null,
-          vt
+          bt
         );
       }, "useCacheRefresh"),
       useEffectEvent: /* @__PURE__ */ n(function(e) {
@@ -45939,7 +45938,7 @@ Error generating stack: ` + r.message + `
       useReducer: uL,
       useRef: CJ,
       useState: /* @__PURE__ */ n(function() {
-        return uL(Ll);
+        return uL(Sl);
       }, "useState"),
       useDebugValue: RO,
       useDeferredValue: /* @__PURE__ */ n(function(e, t) {
@@ -45952,7 +45951,7 @@ Error generating stack: ` + r.message + `
         );
       }, "useDeferredValue"),
       useTransition: /* @__PURE__ */ n(function() {
-        var e = uL(Ll)[0], t = xr().memoizedState;
+        var e = uL(Sl)[0], t = xr().memoizedState;
         return [
           typeof e == "boolean" ? e : Qb(e),
           t
@@ -45984,7 +45983,7 @@ Error generating stack: ` + r.message + `
       useReducer: BT,
       useRef: CJ,
       useState: /* @__PURE__ */ n(function() {
-        return BT(Ll);
+        return BT(Sl);
       }, "useState"),
       useDebugValue: RO,
       useDeferredValue: /* @__PURE__ */ n(function(e, t) {
@@ -45997,7 +45996,7 @@ Error generating stack: ` + r.message + `
         );
       }, "useDeferredValue"),
       useTransition: /* @__PURE__ */ n(function() {
-        var e = BT(Ll)[0], t = xr().memoizedState;
+        var e = BT(Sl)[0], t = xr().memoizedState;
         return [
           typeof e == "boolean" ? e : Qb(e),
           t
@@ -46206,7 +46205,7 @@ Error generating stack: ` + r.message + `
         s,
         i,
         o
-      ), l = wO(), e !== null && !Mr ? (CO(e, t, o), Il(e, t, o)) : (qt && l && fO(t), t.flags |= 1, lo(e, t, r, o), t.child);
+      ), l = wO(), e !== null && !Mr ? (CO(e, t, o), Ll(e, t, o)) : (qt && l && fO(t), t.flags |= 1, lo(e, t, r, o), t.child);
     }
     n(kY, "updateForwardRef");
     function RY(e, t, a, r, o) {
@@ -46230,9 +46229,9 @@ Error generating stack: ` + r.message + `
       if (i = e.child, !DO(e, o)) {
         var s = i.memoizedProps;
         if (a = a.compare, a = a !== null ? a : Mb, a(s, r) && e.ref === t.ref)
-          return Il(e, t, o);
+          return Ll(e, t, o);
       }
-      return t.flags |= 1, e = vl(i, r), e.ref = t.ref, e.return = t, t.child = e;
+      return t.flags |= 1, e = bl(i, r), e.ref = t.ref, e.return = t, t.child = e;
     }
     n(RY, "updateMemoComponent");
     function WJ(e, t, a, r, o) {
@@ -46242,7 +46241,7 @@ Error generating stack: ` + r.message + `
           if (Mr = !1, t.pendingProps = r = i, DO(e, o))
             (e.flags & 131072) !== 0 && (Mr = !0);
           else
-            return t.lanes = e.lanes, Il(e, t, o);
+            return t.lanes = e.lanes, Ll(e, t, o);
       }
       return DM(
         e,
@@ -46365,7 +46364,7 @@ Error generating stack: ` + r.message + `
           e = i.treeContext, Pa = si(s.nextSibling), co = t, qt = !0, Yu = null, ni = !1, e !== null && eJ(t, e), t = dL(t, r), t.flags |= 4096;
         return t;
       }
-      return e = vl(e.child, {
+      return e = bl(e.child, {
         mode: r.mode,
         children: r.children
       }), e.ref = t.ref, t.child = e, e.return = t, e;
@@ -46390,7 +46389,7 @@ Error generating stack: ` + r.message + `
         r,
         void 0,
         o
-      ), r = wO(), e !== null && !Mr ? (CO(e, t, o), Il(e, t, o)) : (qt && r && fO(t), t.flags |= 1, lo(e, t, a, o), t.child);
+      ), r = wO(), e !== null && !Mr ? (CO(e, t, o), Ll(e, t, o)) : (qt && r && fO(t), t.flags |= 1, lo(e, t, a, o), t.child);
     }
     n(DM, "updateFunctionComponent");
     function TY(e, t, a, r, o, i) {
@@ -46399,7 +46398,7 @@ Error generating stack: ` + r.message + `
         r,
         a,
         o
-      ), uJ(e), r = wO(), e !== null && !Mr ? (CO(e, t, i), Il(e, t, i)) : (qt && r && fO(t), t.flags |= 1, lo(e, t, a, i), t.child);
+      ), uJ(e), r = wO(), e !== null && !Mr ? (CO(e, t, i), Ll(e, t, i)) : (qt && r && fO(t), t.flags |= 1, lo(e, t, a, i), t.child);
     }
     n(TY, "replayFunctionComponent");
     function MY(e, t, a, r, o) {
@@ -46476,7 +46475,7 @@ Error generating stack: ` + r.message + `
         null,
         a,
         o
-      )) : lo(e, t, a, o), t.memoizedState = i.state, e = t.child) : e = Il(
+      )) : lo(e, t, a, o), t.memoizedState = i.state, e = t.child) : e = Ll(
         e,
         t,
         o
@@ -46580,10 +46579,10 @@ Error generating stack: ` + r.message + `
           ), t.flags |= 4096);
         return t;
       }
-      return o ? (Uu(t), l = r.fallback, o = t.mode, c = e.child, d = c.sibling, r = vl(c, {
+      return o ? (Uu(t), l = r.fallback, o = t.mode, c = e.child, d = c.sibling, r = bl(c, {
         mode: "hidden",
         children: r.children
-      }), r.subtreeFlags = c.subtreeFlags & 65011712, d !== null ? l = vl(
+      }), r.subtreeFlags = c.subtreeFlags & 65011712, d !== null ? l = bl(
         d,
         l
       ) : (l = Td(
@@ -46598,7 +46597,7 @@ Error generating stack: ` + r.message + `
         e,
         s,
         a
-      ), t.memoizedState = qT, pb(e.child, r)) : (Vu(t), a = e.child, e = a.sibling, a = vl(a, {
+      ), t.memoizedState = qT, pb(e.child, r)) : (Vu(t), a = e.child, e = a.sibling, a = bl(a, {
         mode: "visible",
         children: r.children
       }), a.return = t, a.sibling = null, e !== null && (s = t.deletions, s === null ? (t.deletions = [e], t.flags |= 16) : s.push(e)), t.child = a, t.memoizedState = null, a);
@@ -46710,7 +46709,7 @@ Error generating stack: ` + r.message + `
       return t.child;
     }
     n(QJ, "updateSuspenseListComponent");
-    function Il(e, t, a) {
+    function Ll(e, t, a) {
       if (e !== null && (t.dependencies = e.dependencies), lc |= t.lanes, (a & t.childLanes) === 0)
         if (e !== null) {
           if (_m(
@@ -46724,13 +46723,13 @@ Error generating stack: ` + r.message + `
       if (e !== null && t.child !== e.child)
         throw Error(de(153));
       if (t.child !== null) {
-        for (e = t.child, a = vl(e, e.pendingProps), t.child = a, a.return = t; e.sibling !== null; )
-          e = e.sibling, a = a.sibling = vl(e, e.pendingProps), a.return = t;
+        for (e = t.child, a = bl(e, e.pendingProps), t.child = a, a.return = t; e.sibling !== null; )
+          e = e.sibling, a = a.sibling = bl(e, e.pendingProps), a.return = t;
         a.sibling = null;
       }
       return t.child;
     }
-    n(Il, "bailoutOnAlreadyFinishedWork");
+    n(Ll, "bailoutOnAlreadyFinishedWork");
     function DO(e, t) {
       return (e.lanes & t) !== 0 ? !0 : (e = e.dependencies, !!(e !== null && kL(e)));
     }
@@ -46761,7 +46760,7 @@ Error generating stack: ` + r.message + `
         case 13:
           var r = t.memoizedState;
           if (r !== null)
-            return r.dehydrated !== null ? (Vu(t), t.flags |= 128, null) : (a & t.child.childLanes) !== 0 ? XJ(e, t, a) : (Vu(t), e = Il(
+            return r.dehydrated !== null ? (Vu(t), t.flags |= 128, null) : (a & t.child.childLanes) !== 0 ? XJ(e, t, a) : (Vu(t), e = Ll(
               e,
               t,
               a
@@ -46796,7 +46795,7 @@ Error generating stack: ` + r.message + `
         case 24:
           Hu(t, Tr, e.memoizedState.cache);
       }
-      return Il(e, t, a);
+      return Ll(e, t, a);
     }
     n(rhe, "attemptEarlyBailoutIfNoScheduledUpdate");
     function $J(e, t, a) {
@@ -46935,7 +46934,7 @@ Error generating stack: ` + r.message + `
               }
             else {
               if (Pd(), r === o) {
-                t = Il(
+                t = Ll(
                   e,
                   t,
                   a
@@ -47082,10 +47081,10 @@ Error generating stack: ` + r.message + `
       throw Error(de(156, t.tag));
     }
     n($J, "beginWork");
-    function cl(e) {
+    function ul(e) {
       e.flags |= 4;
     }
-    n(cl, "markUpdate");
+    n(ul, "markUpdate");
     function jT(e, t, a, r, o) {
       if ((t = (e.mode & 32) !== 0) && (t = !1), t) {
         if (e.flags |= 16777216, (o & 335544128) === o)
@@ -47153,16 +47152,16 @@ Error generating stack: ` + r.message + `
         case 1:
           return Da(t), null;
         case 3:
-          return a = t.stateNode, r = null, e !== null && (r = e.memoizedState.cache), t.memoizedState.cache !== r && (t.flags |= 2048), yl(Tr), Sm(), a.pendingContext && (a.context = a.pendingContext, a.pendingContext = null), (e === null || e.child === null) && (em(t) ? cl(t) : e === null || e.memoizedState.isDehydrated && (t.flags & 256) === 0 || (t.flags |= 1024, _T())), Da(t), null;
+          return a = t.stateNode, r = null, e !== null && (r = e.memoizedState.cache), t.memoizedState.cache !== r && (t.flags |= 2048), vl(Tr), Sm(), a.pendingContext && (a.context = a.pendingContext, a.pendingContext = null), (e === null || e.child === null) && (em(t) ? ul(t) : e === null || e.memoizedState.isDehydrated && (t.flags & 256) === 0 || (t.flags |= 1024, _T())), Da(t), null;
         case 26:
           var o = t.type, i = t.memoizedState;
-          return e === null ? (cl(t), i !== null ? (Da(t), PY(t, i)) : (Da(t), jT(
+          return e === null ? (ul(t), i !== null ? (Da(t), PY(t, i)) : (Da(t), jT(
             t,
             o,
             null,
             r,
             a
-          ))) : i ? i !== e.memoizedState ? (cl(t), Da(t), PY(t, i)) : (Da(t), t.flags &= -16777217) : (e = e.memoizedProps, e !== r && cl(t), Da(t), jT(
+          ))) : i ? i !== e.memoizedState ? (ul(t), Da(t), PY(t, i)) : (Da(t), t.flags &= -16777217) : (e = e.memoizedProps, e !== r && ul(t), Da(t), jT(
             t,
             o,
             e,
@@ -47171,19 +47170,19 @@ Error generating stack: ` + r.message + `
           )), null;
         case 27:
           if (yL(t), a = $u.current, o = t.type, e !== null && t.stateNode != null)
-            e.memoizedProps !== r && cl(t);
+            e.memoizedProps !== r && ul(t);
           else {
             if (!r) {
               if (t.stateNode === null)
                 throw Error(de(166));
               return Da(t), null;
             }
-            e = ys.current, em(t) ? uY(t, e) : (e = qee(o, r, a), t.stateNode = e, cl(t));
+            e = ys.current, em(t) ? uY(t, e) : (e = qee(o, r, a), t.stateNode = e, ul(t));
           }
           return Da(t), null;
         case 5:
           if (yL(t), o = t.type, e !== null && t.stateNode != null)
-            e.memoizedProps !== r && cl(t);
+            e.memoizedProps !== r && ul(t);
           else {
             if (!r) {
               if (t.stateNode === null)
@@ -47267,7 +47266,7 @@ Error generating stack: ` + r.message + `
                 default:
                   r = !1;
               }
-              r && cl(t);
+              r && ul(t);
             }
           }
           return Da(t), jT(
@@ -47279,7 +47278,7 @@ Error generating stack: ` + r.message + `
           ), null;
         case 6:
           if (e && t.stateNode != null)
-            e.memoizedProps !== r && cl(t);
+            e.memoizedProps !== r && ul(t);
           else {
             if (typeof r != "string" && t.stateNode === null)
               throw Error(de(166));
@@ -47334,7 +47333,7 @@ Error generating stack: ` + r.message + `
         case 4:
           return Sm(), e === null && qO(t.stateNode.containerInfo), Da(t), null;
         case 10:
-          return yl(t.type), Da(t), null;
+          return vl(t.type), Da(t), null;
         case 19:
           if (Jr(gr), r = t.memoizedState, r === null) return Da(t), null;
           if (o = (t.flags & 128) !== 0, i = r.rendering, i === null)
@@ -47348,7 +47347,7 @@ Error generating stack: ` + r.message + `
                     return Ia(
                       gr,
                       gr.current & 1 | 2
-                    ), qt && ml(t, r.treeForkCount), t.child;
+                    ), qt && pl(t, r.treeForkCount), t.child;
                   }
                   e = e.sibling;
                 }
@@ -47366,12 +47365,12 @@ Error generating stack: ` + r.message + `
           return r.tail !== null ? (e = r.tail, r.rendering = e, r.tail = e.sibling, r.renderingStartTime = Rn(), e.sibling = null, a = gr.current, Ia(
             gr,
             o ? a & 1 | 2 : a & 1
-          ), qt && ml(t, r.treeForkCount), e) : (Da(t), null);
+          ), qt && pl(t, r.treeForkCount), e) : (Da(t), null);
         case 22:
         case 23:
           return Ln(t), bO(), r = t.memoizedState !== null, e !== null ? e.memoizedState !== null !== r && (t.flags |= 8192) : r && (t.flags |= 8192), r ? (a & 536870912) !== 0 && (t.flags & 128) === 0 && (Da(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : Da(t), a = t.updateQueue, a !== null && $S(t, a.retryQueue), a = null, e !== null && e.memoizedState !== null && e.memoizedState.cachePool !== null && (a = e.memoizedState.cachePool.pool), r = null, t.memoizedState !== null && t.memoizedState.cachePool !== null && (r = t.memoizedState.cachePool.pool), r !== a && (t.flags |= 2048), e !== null && Jr(Md), null;
         case 24:
-          return a = null, e !== null && (a = e.memoizedState.cache), t.memoizedState.cache !== a && (t.flags |= 2048), yl(Tr), Da(t), null;
+          return a = null, e !== null && (a = e.memoizedState.cache), t.memoizedState.cache !== a && (t.flags |= 2048), vl(Tr), Da(t), null;
         case 25:
           return null;
         case 30:
@@ -47385,7 +47384,7 @@ Error generating stack: ` + r.message + `
         case 1:
           return e = t.flags, e & 65536 ? (t.flags = e & -65537 | 128, t) : null;
         case 3:
-          return yl(Tr), Sm(), e = t.flags, (e & 65536) !== 0 && (e & 128) === 0 ? (t.flags = e & -65537 | 128, t) : null;
+          return vl(Tr), Sm(), e = t.flags, (e & 65536) !== 0 && (e & 128) === 0 ? (t.flags = e & -65537 | 128, t) : null;
         case 26:
         case 27:
         case 5:
@@ -47409,12 +47408,12 @@ Error generating stack: ` + r.message + `
         case 4:
           return Sm(), null;
         case 10:
-          return yl(t.type), null;
+          return vl(t.type), null;
         case 22:
         case 23:
           return Ln(t), bO(), e !== null && Jr(Md), e = t.flags, e & 65536 ? (t.flags = e & -65537 | 128, t) : null;
         case 24:
-          return yl(Tr), null;
+          return vl(Tr), null;
         case 25:
           return null;
         default:
@@ -47425,7 +47424,7 @@ Error generating stack: ` + r.message + `
     function YJ(e, t) {
       switch (pO(t), t.tag) {
         case 3:
-          yl(Tr), Sm();
+          vl(Tr), Sm();
           break;
         case 26:
         case 27:
@@ -47445,14 +47444,14 @@ Error generating stack: ` + r.message + `
           Jr(gr);
           break;
         case 10:
-          yl(t.type);
+          vl(t.type);
           break;
         case 22:
         case 23:
           Ln(t), bO(), e !== null && Jr(Md);
           break;
         case 24:
-          yl(Tr);
+          vl(Tr);
       }
     }
     n(YJ, "unwindInterruptedWork");
@@ -47622,7 +47621,7 @@ Error generating stack: ` + r.message + `
     function NM(e, t, a) {
       var r = e.tag;
       if (r === 5 || r === 6)
-        e = e.stateNode, t ? (a.nodeType === 9 ? a.body : a.nodeName === "HTML" ? a.ownerDocument.body : a).insertBefore(e, t) : (t = a.nodeType === 9 ? a.body : a.nodeName === "HTML" ? a.ownerDocument.body : a, t.appendChild(e), a = a._reactRootContainer, a != null || t.onclick !== null || (t.onclick = xl));
+        e = e.stateNode, t ? (a.nodeType === 9 ? a.body : a.nodeName === "HTML" ? a.ownerDocument.body : a).insertBefore(e, t) : (t = a.nodeType === 9 ? a.body : a.nodeName === "HTML" ? a.ownerDocument.body : a, t.appendChild(e), a = a._reactRootContainer, a != null || t.onclick !== null || (t.onclick = gl));
       else if (r !== 4 && (r === 27 && cc(e.type) && (a = e.stateNode, t = null), e = e.child, e !== null))
         for (NM(e, t, a), e = e.sibling; e !== null; )
           NM(e, t, a), e = e.sibling;
@@ -47648,7 +47647,7 @@ Error generating stack: ` + r.message + `
       }
     }
     n(aee, "commitHostSingletonAcquisition");
-    var hl = !1, Ar = !1, XT = !1, NY = typeof WeakSet == "function" ? WeakSet : Set, Yr = null;
+    var ml = !1, Ar = !1, XT = !1, NY = typeof WeakSet == "function" ? WeakSet : Set, Yr = null;
     function ihe(e, t) {
       if (e = e.containerInfo, VM = jL, e = UZ(e), lO(e)) {
         if ("selectionStart" in e)
@@ -47761,10 +47760,10 @@ Error generating stack: ` + r.message + `
         case 0:
         case 11:
         case 15:
-          fl(e, a), r & 4 && $b(5, a);
+          dl(e, a), r & 4 && $b(5, a);
           break;
         case 1:
-          if (fl(e, a), r & 4)
+          if (dl(e, a), r & 4)
             if (e = a.stateNode, t === null)
               try {
                 e.componentDidMount();
@@ -47794,7 +47793,7 @@ Error generating stack: ` + r.message + `
           r & 64 && ZJ(a), r & 512 && Sb(a, a.return);
           break;
         case 3:
-          if (fl(e, a), r & 64 && (e = a.updateQueue, e !== null)) {
+          if (dl(e, a), r & 64 && (e = a.updateQueue, e !== null)) {
             if (t = null, a.child !== null)
               switch (a.child.tag) {
                 case 27:
@@ -47815,35 +47814,35 @@ Error generating stack: ` + r.message + `
           t === null && r & 4 && aee(a);
         case 26:
         case 5:
-          fl(e, a), t === null && r & 4 && eee(a), r & 512 && Sb(a, a.return);
+          dl(e, a), t === null && r & 4 && eee(a), r & 512 && Sb(a, a.return);
           break;
         case 12:
-          fl(e, a);
+          dl(e, a);
           break;
         case 31:
-          fl(e, a), r & 4 && iee(e, a);
+          dl(e, a), r & 4 && iee(e, a);
           break;
         case 13:
-          fl(e, a), r & 4 && see(e, a), r & 64 && (e = a.memoizedState, e !== null && (e = e.dehydrated, e !== null && (a = hhe.bind(
+          dl(e, a), r & 4 && see(e, a), r & 64 && (e = a.memoizedState, e !== null && (e = e.dehydrated, e !== null && (a = hhe.bind(
             null,
             a
           ), Dhe(e, a))));
           break;
         case 22:
-          if (r = a.memoizedState !== null || hl, !r) {
-            t = t !== null && t.memoizedState !== null || Ar, o = hl;
+          if (r = a.memoizedState !== null || ml, !r) {
+            t = t !== null && t.memoizedState !== null || Ar, o = ml;
             var i = Ar;
-            hl = r, (Ar = t) && !i ? pl(
+            ml = r, (Ar = t) && !i ? fl(
               e,
               a,
               (a.subtreeFlags & 8772) !== 0
-            ) : fl(e, a), hl = o, Ar = i;
+            ) : dl(e, a), ml = o, Ar = i;
           }
           break;
         case 30:
           break;
         default:
-          fl(e, a);
+          dl(e, a);
       }
     }
     n(ree, "commitLayoutEffectOnFiber");
@@ -47853,11 +47852,11 @@ Error generating stack: ` + r.message + `
     }
     n(oee, "detachFiberAfterEffects");
     var Ua = null, Jo = !1;
-    function dl(e, t, a) {
+    function cl(e, t, a) {
       for (a = a.child; a !== null; )
         nee(e, t, a), a = a.sibling;
     }
-    n(dl, "recursivelyTraverseDeletionEffects");
+    n(cl, "recursivelyTraverseDeletionEffects");
     function nee(e, t, a) {
       if (En && typeof En.onCommitFiberUnmount == "function")
         try {
@@ -47866,7 +47865,7 @@ Error generating stack: ` + r.message + `
         }
       switch (a.tag) {
         case 26:
-          Ar || vs(a, t), dl(
+          Ar || vs(a, t), cl(
             e,
             t,
             a
@@ -47875,7 +47874,7 @@ Error generating stack: ` + r.message + `
         case 27:
           Ar || vs(a, t);
           var r = Ua, o = Jo;
-          cc(a.type) && (Ua = a.stateNode, Jo = !1), dl(
+          cc(a.type) && (Ua = a.stateNode, Jo = !1), cl(
             e,
             t,
             a
@@ -47884,7 +47883,7 @@ Error generating stack: ` + r.message + `
         case 5:
           Ar || vs(a, t);
         case 6:
-          if (r = Ua, o = Jo, Ua = null, dl(
+          if (r = Ua, o = Jo, Ua = null, cl(
             e,
             t,
             a
@@ -47917,7 +47916,7 @@ Error generating stack: ` + r.message + `
           ), Dm(e)) : $Y(Ua, a.stateNode));
           break;
         case 4:
-          r = Ua, o = Jo, Ua = a.stateNode.containerInfo, Jo = !0, dl(
+          r = Ua, o = Jo, Ua = a.stateNode.containerInfo, Jo = !0, cl(
             e,
             t,
             a
@@ -47927,7 +47926,7 @@ Error generating stack: ` + r.message + `
         case 11:
         case 14:
         case 15:
-          sc(2, a, t), Ar || sc(4, a, t), dl(
+          sc(2, a, t), Ar || sc(4, a, t), cl(
             e,
             t,
             a
@@ -47938,28 +47937,28 @@ Error generating stack: ` + r.message + `
             a,
             t,
             r
-          )), dl(
+          )), cl(
             e,
             t,
             a
           );
           break;
         case 21:
-          dl(
+          cl(
             e,
             t,
             a
           );
           break;
         case 22:
-          Ar = (r = Ar) || a.memoizedState !== null, dl(
+          Ar = (r = Ar) || a.memoizedState !== null, cl(
             e,
             t,
             a
           ), Ar = r;
           break;
         default:
-          dl(
+          cl(
             e,
             t,
             a
@@ -48054,7 +48053,7 @@ Error generating stack: ` + r.message + `
           Yo(t, e), Zo(e), r & 4 && (sc(3, e, e.return), $b(3, e), sc(5, e, e.return));
           break;
         case 1:
-          Yo(t, e), Zo(e), r & 512 && (Ar || a === null || vs(a, a.return)), r & 64 && hl && (e = e.updateQueue, e !== null && (r = e.callbacks, r !== null && (a = e.shared.hiddenCallbacks, e.shared.hiddenCallbacks = a === null ? r : a.concat(r))));
+          Yo(t, e), Zo(e), r & 512 && (Ar || a === null || vs(a, a.return)), r & 64 && ml && (e = e.updateQueue, e !== null && (r = e.callbacks, r !== null && (a = e.shared.hiddenCallbacks, e.shared.hiddenCallbacks = a === null ? r : a.concat(r))));
           break;
         case 26:
           var o = Ai;
@@ -48194,9 +48193,9 @@ Error generating stack: ` + r.message + `
           break;
         case 22:
           o = e.memoizedState !== null;
-          var c = a !== null && a.memoizedState !== null, d = hl, f = Ar;
-          if (hl = d || o, Ar = f || c, Yo(t, e), Ar = f, hl = d, Zo(e), r & 8192)
-            e: for (t = e.stateNode, t._visibility = o ? t._visibility & -2 : t._visibility | 1, o && (a === null || c || hl || Ar || Ed(e)), a = null, t = e; ; ) {
+          var c = a !== null && a.memoizedState !== null, d = ml, f = Ar;
+          if (ml = d || o, Ar = f || c, Yo(t, e), Ar = f, ml = d, Zo(e), r & 8192)
+            e: for (t = e.stateNode, t._visibility = o ? t._visibility & -2 : t._visibility | 1, o && (a === null || c || ml || Ar || Ed(e)), a = null, t = e; ; ) {
               if (t.tag === 5 || t.tag === 26) {
                 if (a === null) {
                   c = a = t;
@@ -48307,12 +48306,12 @@ Error generating stack: ` + r.message + `
         }
     }
     n(uee, "recursivelyResetForms");
-    function fl(e, t) {
+    function dl(e, t) {
       if (t.subtreeFlags & 8772)
         for (t = t.child; t !== null; )
           ree(e, t.alternate, t), t = t.sibling;
     }
-    n(fl, "recursivelyTraverseLayoutEffects");
+    n(dl, "recursivelyTraverseLayoutEffects");
     function Ed(e) {
       for (e = e.child; e !== null; ) {
         var t = e;
@@ -48351,21 +48350,21 @@ Error generating stack: ` + r.message + `
       }
     }
     n(Ed, "recursivelyTraverseDisappearLayoutEffects");
-    function pl(e, t, a) {
+    function fl(e, t, a) {
       for (a = a && (t.subtreeFlags & 8772) !== 0, t = t.child; t !== null; ) {
         var r = t.alternate, o = e, i = t, s = i.flags;
         switch (i.tag) {
           case 0:
           case 11:
           case 15:
-            pl(
+            fl(
               o,
               i,
               a
             ), $b(4, i);
             break;
           case 1:
-            if (pl(
+            if (fl(
               o,
               i,
               a
@@ -48392,35 +48391,35 @@ Error generating stack: ` + r.message + `
             aee(i);
           case 26:
           case 5:
-            pl(
+            fl(
               o,
               i,
               a
             ), a && r === null && s & 4 && eee(i), Sb(i, i.return);
             break;
           case 12:
-            pl(
+            fl(
               o,
               i,
               a
             );
             break;
           case 31:
-            pl(
+            fl(
               o,
               i,
               a
             ), a && s & 4 && iee(o, i);
             break;
           case 13:
-            pl(
+            fl(
               o,
               i,
               a
             ), a && s & 4 && see(o, i);
             break;
           case 22:
-            i.memoizedState === null && pl(
+            i.memoizedState === null && fl(
               o,
               i,
               a
@@ -48429,7 +48428,7 @@ Error generating stack: ` + r.message + `
           case 30:
             break;
           default:
-            pl(
+            fl(
               o,
               i,
               a
@@ -48438,7 +48437,7 @@ Error generating stack: ` + r.message + `
         t = t.sibling;
       }
     }
-    n(pl, "recursivelyTraverseReappearLayoutEffects");
+    n(fl, "recursivelyTraverseReappearLayoutEffects");
     function PO(e, t) {
       var a = null;
       e !== null && e.memoizedState !== null && e.memoizedState.cachePool !== null && (a = e.memoizedState.cachePool.pool), e = null, t.memoizedState !== null && t.memoizedState.cachePool !== null && (e = t.memoizedState.cachePool.pool), e !== a && (e != null && e.refCount++, a != null && Xb(a));
@@ -48838,7 +48837,7 @@ Error generating stack: ` + r.message + `
       cacheSignal: /* @__PURE__ */ n(function() {
         return fo(Tr).controller.signal;
       }, "cacheSignal")
-    }, uhe = typeof WeakMap == "function" ? WeakMap : Map, Jt = 0, ya = null, Ot = null, Nt = 0, ca = 0, Sn = null, Ku = !1, Bm = !1, _O = !1, kl = 0, ar = 0, lc = 0, Dd = 0, FO = 0, kn = 0, Am = 0, Ib = null, en = null, _M = !1, oI = 0, hee = 0, NL = 1 / 0, _L = null, ec = null, Fr = 0, tc = null, Tm = null, wl = 0, FM = 0, BM = null, gee = null, kb = 0, zM = null;
+    }, uhe = typeof WeakMap == "function" ? WeakMap : Map, Jt = 0, ya = null, Ot = null, Nt = 0, ca = 0, Sn = null, Ku = !1, Bm = !1, _O = !1, Il = 0, ar = 0, lc = 0, Dd = 0, FO = 0, kn = 0, Am = 0, Ib = null, en = null, _M = !1, oI = 0, hee = 0, NL = 1 / 0, _L = null, ec = null, Fr = 0, tc = null, Tm = null, yl = 0, FM = 0, BM = null, gee = null, kb = 0, zM = null;
     function Tn() {
       return (Jt & 2) !== 0 && Nt !== 0 ? Nt & -Nt : et.T !== null ? zO() : IZ();
     }
@@ -48943,7 +48942,7 @@ Error generating stack: ` + r.message + `
                 kn,
                 !Ku
               ), KL(r, 0, !0) !== 0) break e;
-              wl = t, r.timeoutHandle = Bee(
+              yl = t, r.timeoutHandle = Bee(
                 _Y.bind(
                   null,
                   r,
@@ -48998,7 +48997,7 @@ Error generating stack: ` + r.message + `
           suspenseyImages: [],
           waitingForImages: !0,
           waitingForViewTransition: !1,
-          unsuspend: xl
+          unsuspend: gl
         }, dee(
           t,
           i,
@@ -49009,7 +49008,7 @@ Error generating stack: ` + r.message + `
           m,
           y
         ), y !== null) {
-          wl = i, e.cancelPendingCommit = y(
+          yl = i, e.cancelPendingCommit = y(
             BY.bind(
               null,
               e,
@@ -49089,7 +49088,7 @@ Error generating stack: ` + r.message + `
         if (ca === 0)
           var e = Ot.return;
         else
-          e = Ot, bl = Ud = null, SO(e), ym = null, Pb = 0, e = Ot;
+          e = Ot, xl = Ud = null, SO(e), ym = null, Pb = 0, e = Ot;
         for (; e !== null; )
           YJ(e.alternate, e), e = e.return;
         Ot = null;
@@ -49098,18 +49097,18 @@ Error generating stack: ` + r.message + `
     n(BO, "resetWorkInProgressStack");
     function Mm(e, t) {
       var a = e.timeoutHandle;
-      a !== -1 && (e.timeoutHandle = -1, Ehe(a)), a = e.cancelPendingCommit, a !== null && (e.cancelPendingCommit = null, a()), wl = 0, BO(), ya = e, Ot = a = vl(e.current, null), Nt = t, ca = 0, Sn = null, Ku = !1, Bm = Gb(e, t), _O = !1, Am = kn = FO = Dd = lc = ar = 0, en = Ib = null, _M = !1, (t & 8) !== 0 && (t |= t & 32);
+      a !== -1 && (e.timeoutHandle = -1, Ehe(a)), a = e.cancelPendingCommit, a !== null && (e.cancelPendingCommit = null, a()), yl = 0, BO(), ya = e, Ot = a = bl(e.current, null), Nt = t, ca = 0, Sn = null, Ku = !1, Bm = Gb(e, t), _O = !1, Am = kn = FO = Dd = lc = ar = 0, en = Ib = null, _M = !1, (t & 8) !== 0 && (t |= t & 32);
       var r = e.entangledLanes;
       if (r !== 0)
         for (e = e.entanglements, r &= t; 0 < r; ) {
           var o = 31 - An(r), i = 1 << o;
           t |= e[o], r &= ~i;
         }
-      return kl = t, YL(), a;
+      return Il = t, YL(), a;
     }
     n(Mm, "prepareFreshStack");
     function vee(e, t) {
-      vt = null, et.H = _b, t === Fm || t === JL ? (t = mY(), ca = 3) : t === gO ? (t = mY(), ca = 4) : ca = t === OO ? 8 : t !== null && typeof t == "object" && typeof t.then == "function" ? 6 : 1, Sn = t, Ot === null && (ar = 1, OL(
+      bt = null, et.H = _b, t === Fm || t === JL ? (t = mY(), ca = 3) : t === gO ? (t = mY(), ca = 4) : ca = t === OO ? 8 : t !== null && typeof t == "object" && typeof t.then == "function" ? 6 : 1, Sn = t, Ot === null && (ar = 1, OL(
         e,
         oi(t, e.current)
       ));
@@ -49174,7 +49173,7 @@ Error generating stack: ` + r.message + `
           vee(e, f);
         }
       while (!0);
-      return t && e.shellSuspendCounter++, bl = Ud = null, Jt = r, et.H = o, et.A = i, Ot === null && (ya = null, Nt = 0, YL()), s;
+      return t && e.shellSuspendCounter++, xl = Ud = null, Jt = r, et.H = o, et.A = i, Ot === null && (ya = null, Nt = 0, YL()), s;
     }
     n(QT, "renderRootSync");
     function dhe() {
@@ -49254,7 +49253,7 @@ Error generating stack: ` + r.message + `
           vee(e, f);
         }
       while (!0);
-      return bl = Ud = null, et.H = r, et.A = o, Jt = a, Ot !== null ? 0 : (ya = null, Nt = 0, YL(), ar);
+      return xl = Ud = null, et.H = r, et.A = o, Jt = a, Ot !== null ? 0 : (ya = null, Nt = 0, YL(), ar);
     }
     n(fhe, "renderRootConcurrent");
     function phe() {
@@ -49263,7 +49262,7 @@ Error generating stack: ` + r.message + `
     }
     n(phe, "workLoopConcurrentByScheduler");
     function See(e) {
-      var t = $J(e.alternate, e, kl);
+      var t = $J(e.alternate, e, Il);
       e.memoizedProps = e.pendingProps, t === null ? iI(e) : Ot = t;
     }
     n(See, "performUnitOfWork");
@@ -49294,13 +49293,13 @@ Error generating stack: ` + r.message + `
         case 5:
           SO(t);
         default:
-          YJ(a, t), t = Ot = YZ(t, kl), t = $J(a, t, kl);
+          YJ(a, t), t = Ot = YZ(t, Il), t = $J(a, t, Il);
       }
       e.memoizedProps = e.pendingProps, t === null ? iI(e) : Ot = t;
     }
     n(FY, "replaySuspendedUnitOfWork");
     function hm(e, t, a, r) {
-      bl = Ud = null, SO(t), ym = null, Pb = 0;
+      xl = Ud = null, SO(t), ym = null, Pb = 0;
       var o = t.return;
       try {
         if (the(
@@ -49341,7 +49340,7 @@ Error generating stack: ` + r.message + `
         var a = ohe(
           t.alternate,
           t,
-          kl
+          Il
         );
         if (a !== null) {
           Ot = a;
@@ -49387,7 +49386,7 @@ Error generating stack: ` + r.message + `
           s,
           l,
           c
-        ), e === ya && (Ot = ya = null, Nt = 0), Tm = t, tc = e, wl = a, FM = i, BM = o, gee = r, (t.subtreeFlags & 10256) !== 0 || (t.flags & 10256) !== 0 ? (e.callbackNode = null, e.callbackPriority = 0, xhe(wL, function() {
+        ), e === ya && (Ot = ya = null, Nt = 0), Tm = t, tc = e, yl = a, FM = i, BM = o, gee = r, (t.subtreeFlags & 10256) !== 0 || (t.flags & 10256) !== 0 ? (e.callbackNode = null, e.callbackPriority = 0, xhe(wL, function() {
           return Aee(), null;
         })) : (e.callbackNode = null, e.callbackPriority = 0), r = (t.flags & 13878) !== 0, (t.subtreeFlags & 13878) !== 0 || r) {
           r = et.T, et.T = null, o = ea.p, ea.p = 2, s = Jt, Jt |= 4;
@@ -49487,7 +49486,7 @@ Error generating stack: ` + r.message + `
     function Ree() {
       if (Fr === 4 || Fr === 3) {
         Fr = 0, Fpe();
-        var e = tc, t = Tm, a = wl, r = gee;
+        var e = tc, t = Tm, a = yl, r = gee;
         (t.subtreeFlags & 10256) !== 0 || (t.flags & 10256) !== 0 ? Fr = 5 : (Fr = 0, Tm = tc = null, Eee(e, e.pendingLanes));
         var o = e.pendingLanes;
         if (o === 0 && (ec = null), tO(a), t = t.stateNode, En && typeof En.onCommitFiberRoot == "function")
@@ -49513,7 +49512,7 @@ Error generating stack: ` + r.message + `
             et.T = t, ea.p = o;
           }
         }
-        (wl & 3) !== 0 && sI(), Cs(e), o = e.pendingLanes, (a & 261930) !== 0 && (o & 42) !== 0 ? e === zM ? kb++ : (kb = 0, zM = e) : kb = 0, Yb(0, !1);
+        (yl & 3) !== 0 && sI(), Cs(e), o = e.pendingLanes, (a & 261930) !== 0 && (o & 42) !== 0 ? e === zM ? kb++ : (kb = 0, zM = e) : kb = 0, Yb(0, !1);
       }
     }
     n(Ree, "flushSpawnedWork");
@@ -49529,11 +49528,11 @@ Error generating stack: ` + r.message + `
       if (Fr !== 5) return !1;
       var e = tc, t = FM;
       FM = 0;
-      var a = tO(wl), r = et.T, o = ea.p;
+      var a = tO(yl), r = et.T, o = ea.p;
       try {
         ea.p = 32 > a ? 32 : a, et.T = null, a = BM, BM = null;
-        var i = tc, s = wl;
-        if (Fr = 0, Tm = tc = null, wl = 0, (Jt & 6) !== 0) throw Error(de(331));
+        var i = tc, s = yl;
+        if (Fr = 0, Tm = tc = null, yl = 0, (Jt & 6) !== 0) throw Error(de(331));
         var l = Jt;
         if (Jt |= 4, pee(i.current), cee(
           i,
@@ -50351,7 +50350,7 @@ Error generating stack: ` + r.message + `
           r = oL("" + r), e.setAttribute(a, r);
           break;
         case "onClick":
-          r != null && (e.onclick = xl);
+          r != null && (e.onclick = gl);
           break;
         case "onScroll":
           r != null && Mt("scroll", e);
@@ -50448,7 +50447,7 @@ Error generating stack: ` + r.message + `
           Mt("beforetoggle", e), Mt("toggle", e), rL(e, "popover", r);
           break;
         case "xlinkActuate":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:actuate",
@@ -50456,7 +50455,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xlinkArcrole":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:arcrole",
@@ -50464,7 +50463,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xlinkRole":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:role",
@@ -50472,7 +50471,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xlinkShow":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:show",
@@ -50480,7 +50479,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xlinkTitle":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:title",
@@ -50488,7 +50487,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xlinkType":
-          ul(
+          ll(
             e,
             "http://www.w3.org/1999/xlink",
             "xlink:type",
@@ -50496,7 +50495,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xmlBase":
-          ul(
+          ll(
             e,
             "http://www.w3.org/XML/1998/namespace",
             "xml:base",
@@ -50504,7 +50503,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xmlLang":
-          ul(
+          ll(
             e,
             "http://www.w3.org/XML/1998/namespace",
             "xml:lang",
@@ -50512,7 +50511,7 @@ Error generating stack: ` + r.message + `
           );
           break;
         case "xmlSpace":
-          ul(
+          ll(
             e,
             "http://www.w3.org/XML/1998/namespace",
             "xml:space",
@@ -50555,7 +50554,7 @@ Error generating stack: ` + r.message + `
           r != null && Mt("scrollend", e);
           break;
         case "onClick":
-          r != null && (e.onclick = xl);
+          r != null && (e.onclick = gl);
           break;
         case "suppressContentEditableWarning":
         case "suppressHydrationWarning":
@@ -51311,7 +51310,7 @@ Error generating stack: ` + r.message + `
       return typeof e.getRootNode == "function" ? e.getRootNode() : e.nodeType === 9 ? e : e.ownerDocument;
     }
     n(VL, "getHoistableRoot");
-    var Rl = ea.d;
+    var kl = ea.d;
     ea.d = {
       f: Phe,
       r: Nhe,
@@ -51324,13 +51323,13 @@ Error generating stack: ` + r.message + `
       M: Vhe
     };
     function Phe() {
-      var e = Rl.f(), t = nI();
+      var e = kl.f(), t = nI();
       return e || t;
     }
     n(Phe, "flushSyncWork");
     function Nhe(e) {
       var t = Nm(e);
-      t !== null && t.tag === 5 && t.type === "form" ? DJ(t) : Rl.r(e);
+      t !== null && t.tag === 5 && t.type === "form" ? DJ(t) : kl.r(e);
     }
     n(Nhe, "requestFormReset");
     var zm = typeof document > "u" ? null : document;
@@ -51343,15 +51342,15 @@ Error generating stack: ` + r.message + `
     }
     n(Hee, "preconnectAs");
     function _he(e) {
-      Rl.D(e), Hee("dns-prefetch", e, null);
+      kl.D(e), Hee("dns-prefetch", e, null);
     }
     n(_he, "prefetchDNS");
     function Fhe(e, t) {
-      Rl.C(e, t), Hee("preconnect", e, t);
+      kl.C(e, t), Hee("preconnect", e, t);
     }
     n(Fhe, "preconnect");
     function Bhe(e, t, a) {
-      Rl.L(e, t, a);
+      kl.L(e, t, a);
       var r = zm;
       if (r && e && t) {
         var o = 'link[rel="preload"][as="' + ri(t) + '"]';
@@ -51380,7 +51379,7 @@ Error generating stack: ` + r.message + `
     }
     n(Bhe, "preload");
     function zhe(e, t) {
-      Rl.m(e, t);
+      kl.m(e, t);
       var a = zm;
       if (a && e) {
         var r = t && typeof t.as == "string" ? t.as : "script", o = 'link[rel="modulepreload"][as="' + ri(r) + '"][href="' + ri(e) + '"]', i = o;
@@ -51410,7 +51409,7 @@ Error generating stack: ` + r.message + `
     }
     n(zhe, "preloadModule");
     function qhe(e, t, a) {
-      Rl.S(e, t, a);
+      kl.S(e, t, a);
       var r = zm;
       if (r && e) {
         var o = gm(r).hoistableStyles, i = Om(e);
@@ -51447,7 +51446,7 @@ Error generating stack: ` + r.message + `
     }
     n(qhe, "preinitStyle");
     function Hhe(e, t) {
-      Rl.X(e, t);
+      kl.X(e, t);
       var a = zm;
       if (a && e) {
         var r = gm(a).hoistableScripts, o = qm(e), i = r.get(o);
@@ -51461,7 +51460,7 @@ Error generating stack: ` + r.message + `
     }
     n(Hhe, "preinitScript");
     function Vhe(e, t) {
-      Rl.M(e, t);
+      kl.M(e, t);
       var a = zm;
       if (a && e) {
         var r = gm(a).hoistableScripts, o = qm(e), i = r.get(o);
@@ -51768,7 +51767,7 @@ Error generating stack: ` + r.message + `
     }
     n(Khe, "insertStylesheetIntoRoot");
     var zb = {
-      $$typeof: gl,
+      $$typeof: hl,
       Provider: null,
       Consumer: null,
       _currentValue: Ad,
@@ -52831,7 +52830,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       Kt.stable ? "Stable" : Kt.branch,
                       " \xB7 ",
-                      "0.1.207"
+                      "0.1.208"
                     ]
                   }
                 )
@@ -53163,7 +53162,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.207", a.dataset.x3Version = "0.1.207", a.dataset.x3Channel = Kt.branch, a.dataset.x3ChannelId = Kt.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.208", a.dataset.x3Version = "0.1.208", a.dataset.x3Channel = Kt.branch, a.dataset.x3ChannelId = Kt.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + v$ + `
