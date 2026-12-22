@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.205
+// @version 0.1.206
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -838,7 +838,7 @@
             ...I
           },
           [
-            ...k.map(([E, A]) => (0, rh.createElement)(E, A)),
+            ...k.map(([A, E]) => (0, rh.createElement)(A, E)),
             ...Array.isArray(c) ? c : [c]
           ]
         );
@@ -1804,41 +1804,41 @@
       }
       return o ^ o >>> 15 | 0;
     }, "spanHash"), HP = /* @__PURE__ */ n((e, t, a = {}) => {
-      let { GROUP_COUNT: r, edgeStart: o, labelStart: i, labelText: s, edgeTarget: l, nodeGroup: c, nodeVlist: d, vlistPat: f, vlistOps: m, vlistRef: p, vlistGroup: g, litAnchor: y, litGroup: C, litPool: w, poolOffsets: h, poolText: x, adjGid: S, adjStart: L, adjTgt: I, patGid: k, patTgt: E, postfixLookupGroups: A, customValidatorNames: M, orderSensitiveModifiers: T } = e, P = new Int32Array(r).fill(-1);
-      for (let ee = 0; ee < S.length; ee++) P[S[ee]] = ee;
+      let { GROUP_COUNT: r, edgeStart: o, labelStart: i, labelText: s, edgeTarget: l, nodeGroup: c, nodeVlist: d, vlistPat: f, vlistOps: m, vlistRef: p, vlistGroup: g, litAnchor: y, litGroup: C, litPool: w, poolOffsets: h, poolText: x, adjGid: S, adjStart: L, adjTgt: I, patGid: k, patTgt: A, postfixLookupGroups: E, customValidatorNames: M, orderSensitiveModifiers: T } = e, N = new Int32Array(r).fill(-1);
+      for (let J = 0; J < S.length; J++) N[S[J]] = J;
       let O = 0;
-      for (let ee = 0; ee + 1 < L.length; ee++) {
-        let he = L[ee + 1] - L[ee];
+      for (let J = 0; J + 1 < L.length; J++) {
+        let he = L[J + 1] - L[J];
         he > O && (O = he);
       }
-      let D = 32;
-      for (; D < 2 * (1 + O + k.length); ) D <<= 1;
+      let P = 32;
+      for (; P < 2 * (1 + O + k.length); ) P <<= 1;
       let z = new Int32Array(p.length + 1);
-      for (let ee = 0; ee < p.length; ee++) z[ee + 1] = z[ee] + f[p[ee] + 1] - f[p[ee]];
-      let X = new Uint8Array(r);
-      for (let ee = 0; ee < A.length; ee++) X[A[ee]] = 1;
-      let q = o.length - 1, Y = new Uint8Array(q), G = 0, B = !0;
-      for (let ee = 0; ee < y.length; ee++) {
-        Y[y[ee]] = 1;
-        let he = h[w[ee] * 2 + 1];
+      for (let J = 0; J < p.length; J++) z[J + 1] = z[J] + f[p[J] + 1] - f[p[J]];
+      let K = new Uint8Array(r);
+      for (let J = 0; J < E.length; J++) K[E[J]] = 1;
+      let q = o.length - 1, Y = new Uint8Array(q), G = 0, _ = !0;
+      for (let J = 0; J < y.length; J++) {
+        Y[y[J]] = 1;
+        let he = h[w[J] * 2 + 1];
         he > G && (G = he);
-        let Ce = x.charCodeAt(h[w[ee] * 2]);
-        (Ce === 91 || Ce === 40) && (B = !1);
+        let Ce = x.charCodeAt(h[w[J] * 2]);
+        (Ce === 91 || Ce === 40) && (_ = !1);
       }
-      let Q = 1;
-      for (; Q < y.length * 2; ) Q <<= 1;
-      let U = new Int32Array(Q).fill(-1);
-      for (let ee = 0; ee < y.length; ee++) {
-        let he = h[w[ee] * 2], Ce = (TI(x, he, he + h[w[ee] * 2 + 1]) ^ Math.imul(y[ee], 2654435761) | 0) & Q - 1;
-        for (; U[Ce] !== -1; ) Ce = Ce + 1 & Q - 1;
-        U[Ce] = ee;
+      let X = 1;
+      for (; X < y.length * 2; ) X <<= 1;
+      let U = new Int32Array(X).fill(-1);
+      for (let J = 0; J < y.length; J++) {
+        let he = h[w[J] * 2], Ce = (TI(x, he, he + h[w[J] * 2 + 1]) ^ Math.imul(y[J], 2654435761) | 0) & X - 1;
+        for (; U[Ce] !== -1; ) Ce = Ce + 1 & X - 1;
+        U[Ce] = J;
       }
-      let te = /* @__PURE__ */ n((ee, he, Ce, We) => {
-        let it = (TI(he, Ce, We) ^ Math.imul(ee, 2654435761) | 0) & Q - 1, tt = We - Ce;
+      let ee = /* @__PURE__ */ n((J, he, Ce, We) => {
+        let it = (TI(he, Ce, We) ^ Math.imul(J, 2654435761) | 0) & X - 1, tt = We - Ce;
         for (; ; ) {
           let Ht = U[it];
           if (Ht === -1) return -1;
-          if (y[Ht] === ee && h[w[Ht] * 2 + 1] === tt) {
+          if (y[Ht] === J && h[w[Ht] * 2 + 1] === tt) {
             let Wa = h[w[Ht] * 2], ta = !0;
             for (let Ye = 0; Ye < tt; Ye++) if (x.charCodeAt(Wa + Ye) !== he.charCodeAt(Ce + Ye)) {
               ta = !1;
@@ -1846,37 +1846,37 @@
             }
             if (ta) return C[Ht];
           }
-          it = it + 1 & Q - 1;
+          it = it + 1 & X - 1;
         }
-      }, "litProbe"), se = a.cacheSize ?? 8192, K = a.prefix ?? e.prefix ?? "", _ = K === "" ? "" : K + ":", N = _.length, de = (M ?? []).map((ee) => {
-        let he = t && t[ee];
-        if (!he) throw new Error("cn: missing validator " + ee);
+      }, "litProbe"), se = a.cacheSize ?? 8192, ne = a.prefix ?? e.prefix ?? "", B = ne === "" ? "" : ne + ":", D = B.length, ie = (M ?? []).map((J) => {
+        let he = t && t[J];
+        if (!he) throw new Error("cn: missing validator " + J);
         return he;
-      }), ue = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, be = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, _e = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, re = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, Z = 0, me = -1, ke = -1, Re = -1, fe = -1, Le = /* @__PURE__ */ n((ee) => ee >= 97 && ee <= 122 || ee >= 65 && ee <= 90 || ee >= 48 && ee <= 57 || ee === 95, "isWordCode"), Te = /* @__PURE__ */ n((ee) => /\s/.test(String.fromCharCode(ee)), "isUniWS"), ze = /* @__PURE__ */ n((ee, he, Ce) => {
-        if (Z = 0, me = -1, Ce - he < 3) return;
-        let We = ee.charCodeAt(he), it = ee.charCodeAt(Ce - 1);
-        if (We === 91 && it === 93) Z = 1;
-        else if (We === 40 && it === 41) Z = 2;
+      }), ce = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, be = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, _e = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, ae = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, $ = 0, me = -1, ke = -1, Re = -1, fe = -1, Le = /* @__PURE__ */ n((J) => J >= 97 && J <= 122 || J >= 65 && J <= 90 || J >= 48 && J <= 57 || J === 95, "isWordCode"), Te = /* @__PURE__ */ n((J) => /\s/.test(String.fromCharCode(J)), "isUniWS"), ze = /* @__PURE__ */ n((J, he, Ce) => {
+        if ($ = 0, me = -1, Ce - he < 3) return;
+        let We = J.charCodeAt(he), it = J.charCodeAt(Ce - 1);
+        if (We === 91 && it === 93) $ = 1;
+        else if (We === 40 && it === 41) $ = 2;
         else return;
         Re = he + 1, fe = Ce - 1;
         let tt = he + 1;
-        if (Le(ee.charCodeAt(tt))) {
+        if (Le(J.charCodeAt(tt))) {
           for (tt++; tt < Ce - 1; ) {
-            let Ht = ee.charCodeAt(tt);
+            let Ht = J.charCodeAt(tt);
             if (!Le(Ht) && Ht !== 45) break;
             tt++;
           }
-          tt < Ce - 2 && ee.charCodeAt(tt) === 58 && (me = he + 1, ke = tt, Re = tt + 1);
+          tt < Ce - 2 && J.charCodeAt(tt) === 58 && (me = he + 1, ke = tt, Re = tt + 1);
         }
-      }, "analyzeArb"), xe = /* @__PURE__ */ n((ee, he, Ce, We) => {
+      }, "analyzeArb"), xe = /* @__PURE__ */ n((J, he, Ce, We) => {
         if (Ce - he !== We.length) return !1;
-        for (let it = 0; it < We.length; it++) if (ee.charCodeAt(he + it) !== We.charCodeAt(it)) return !1;
+        for (let it = 0; it < We.length; it++) if (J.charCodeAt(he + it) !== We.charCodeAt(it)) return !1;
         return !0;
-      }, "spanEq"), W = /^\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/, J = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, ae = /* @__PURE__ */ n((ee) => !!ee && !Number.isNaN(Number(ee)), "isNumStr"), ie = /* @__PURE__ */ n((ee, he, Ce) => {
-        if (Ce - he < 11 || !xe(ee, he, he + 10, "@container")) return !1;
-        if (ee.charCodeAt(he + 10) === 47) return Ce - he >= 12;
-        let We = ee.charCodeAt(he + 11);
-        return We === 115 && Ce - he >= 17 && xe(ee, he + 10, he + 16, "-size/") || We === 110 && Ce - he >= 19 && xe(ee, he + 10, he + 18, "-normal/");
+      }, "spanEq"), W = /^\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/, Z = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, te = /* @__PURE__ */ n((J) => !!J && !Number.isNaN(Number(J)), "isNumStr"), le = /* @__PURE__ */ n((J, he, Ce) => {
+        if (Ce - he < 11 || !xe(J, he, he + 10, "@container")) return !1;
+        if (J.charCodeAt(he + 10) === 47) return Ce - he >= 12;
+        let We = J.charCodeAt(he + 11);
+        return We === 115 && Ce - he >= 17 && xe(J, he + 10, he + 16, "-size/") || We === 110 && Ce - he >= 19 && xe(J, he + 10, he + 18, "-normal/");
       }, "spanIsNamedContainerQuery"), ge = [
         1,
         1,
@@ -1893,7 +1893,7 @@
         2,
         2,
         2
-      ], Ie = "length|number|number weight|family-name|position percentage|length size bg-size|image url|shadow|length|family-name|position percentage|length size bg-size|image url|shadow|number weight".split("|").map((ee) => ee.split(" ")), pe = [
+      ], Ie = "length|number|number weight|family-name|position percentage|length size bg-size|image url|shadow|length|family-name|position percentage|length size bg-size|image url|shadow|number weight".split("|").map((J) => J.split(" ")), pe = [
         2,
         3,
         1,
@@ -1909,11 +1909,11 @@
         0,
         1,
         1
-      ], Ee = /* @__PURE__ */ n((ee, he, Ce, We) => {
-        if (ee >= 10) {
-          if (ee >= 25) return de[ee - 25](he.slice(Ce, We));
-          let it = ee - 10;
-          if (Z !== ge[it]) return !1;
+      ], Ee = /* @__PURE__ */ n((J, he, Ce, We) => {
+        if (J >= 10) {
+          if (J >= 25) return ie[J - 25](he.slice(Ce, We));
+          let it = J - 10;
+          if ($ !== ge[it]) return !1;
           if (me >= 0) {
             for (let tt of Ie[it]) if (xe(he, me, ke, tt)) return !0;
             return !1;
@@ -1925,42 +1925,42 @@
               return !0;
             case 2: {
               let tt = he.slice(Re, fe);
-              return ue.test(tt) && !be.test(tt);
+              return ce.test(tt) && !be.test(tt);
             }
             case 3:
-              return ae(he.slice(Re, fe));
+              return te(he.slice(Re, fe));
             case 4:
-              return re.test(he.slice(Re, fe));
+              return ae.test(he.slice(Re, fe));
             default:
               return _e.test(he.slice(Re, fe));
           }
         }
-        switch (ee) {
+        switch (J) {
           case 0:
             return !0;
           case 1:
-            return Z === 0;
+            return $ === 0;
           case 2:
-            return Z === 1;
+            return $ === 1;
           case 3:
-            return Z === 2;
+            return $ === 2;
           case 4:
             return W.test(he.slice(Ce, We));
           case 5:
-            return ae(he.slice(Ce, We));
+            return te(he.slice(Ce, We));
           case 6: {
             let it = he.slice(Ce, We);
             return !!it && Number.isInteger(Number(it));
           }
           case 7:
-            return We > Ce && he.charCodeAt(We - 1) === 37 && ae(he.slice(Ce, We - 1));
+            return We > Ce && he.charCodeAt(We - 1) === 37 && te(he.slice(Ce, We - 1));
           case 8:
-            return J.test(he.slice(Ce, We));
+            return Z.test(he.slice(Ce, We));
           default:
-            return ie(he, Ce, We);
+            return le(he, Ce, We);
         }
-      }, "runValidator"), Ze = new Set(typeof T == "string" ? T.split(" ") : T), Dt = /* @__PURE__ */ n((ee, he, Ce, We, it, tt) => {
-        let Ht = TI(he, Ce, We) ^ (it ? 2654435769 : 0) | 0, Wa = ee.get(Ht);
+      }, "runValidator"), Ze = new Set(typeof T == "string" ? T.split(" ") : T), Dt = /* @__PURE__ */ n((J, he, Ce, We, it, tt) => {
+        let Ht = TI(he, Ce, We) ^ (it ? 2654435769 : 0) | 0, Wa = J.get(Ht);
         if (Wa !== void 0) e: for (let ft = 0; ft < Wa.length; ft++) {
           let Et = Wa[ft];
           if (!(Et.imp !== it || Et.k.length !== We - Ce)) {
@@ -1968,20 +1968,20 @@
             return Et.id;
           }
         }
-        else ee.set(Ht, Wa = []);
+        else J.set(Ht, Wa = []);
         let ta = he.slice(Ce, We), Ye = tt(ta);
         return Wa.push({
           k: ta,
           imp: it,
           id: Ye
         }), Ye;
-      }, "internSpan"), _t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, yt = 4096, br = /* @__PURE__ */ n((ee, he) => {
+      }, "internSpan"), _t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, yt = 4096, br = /* @__PURE__ */ n((J, he) => {
         let Ce = [], We = 0, it = 0, tt = 0;
-        for (let Ye = 0; Ye < ee.length; Ye++) {
-          let ft = ee.charCodeAt(Ye);
-          We === 0 && it === 0 && ft === 58 ? (Ce.push(ee.slice(tt, Ye)), tt = Ye + 1) : ft === 91 ? We++ : ft === 93 ? We-- : ft === 40 ? it++ : ft === 41 && it--;
+        for (let Ye = 0; Ye < J.length; Ye++) {
+          let ft = J.charCodeAt(Ye);
+          We === 0 && it === 0 && ft === 58 ? (Ce.push(J.slice(tt, Ye)), tt = Ye + 1) : ft === 91 ? We++ : ft === 93 ? We-- : ft === 40 ? it++ : ft === 41 && it--;
         }
-        Ce.push(ee.slice(tt));
+        Ce.push(J.slice(tt));
         let Ht = Ce[0];
         if (Ce.length > 1) {
           let Ye = [], ft = [];
@@ -1990,11 +1990,11 @@
         }
         let Wa = he ? Ht + " !" : Ht, ta = Qt.get(Wa);
         return ta === void 0 && Qt.set(Wa, ta = Fe++), ta;
-      }, "canonicalizeContext"), zr = /* @__PURE__ */ new Map(), Qe = r, Ge = r + 4096, Ft = /* @__PURE__ */ n(() => Qe++, "newDynId"), ka = 2097152, wa = 8192, wt = new Int32Array(wa), Wt = new Array(wa).fill(null), $a = new Int32Array(wa), Mi = new Int32Array(wa), Ga = new Uint8Array(wa), qr = 0, Ya = /* @__PURE__ */ n((ee, he, Ce, We, it, tt, Ht, Wa) => {
-        let ta = ee;
-        if (Wt[ee] !== null)
-          if (Wt[ee | 1] === null) ta = ee | 1;
-          else if ((qr++ & 3) === 0) ta = ee | qr >> 2 & 1;
+      }, "canonicalizeContext"), zr = /* @__PURE__ */ new Map(), Qe = r, Ge = r + 4096, Ft = /* @__PURE__ */ n(() => Qe++, "newDynId"), ka = 2097152, wa = 8192, wt = new Int32Array(wa), Wt = new Array(wa).fill(null), $a = new Int32Array(wa), Mi = new Int32Array(wa), Ga = new Uint8Array(wa), qr = 0, Ya = /* @__PURE__ */ n((J, he, Ce, We, it, tt, Ht, Wa) => {
+        let ta = J;
+        if (Wt[J] !== null)
+          if (Wt[J | 1] === null) ta = J | 1;
+          else if ((qr++ & 3) === 0) ta = J | qr >> 2 & 1;
           else return;
         Wt[ta] = he.slice(Ce, We), wt[ta] = it, $a[ta] = tt, Mi[ta] = Ht, Ga[ta] = Wa;
       }, "memoPut"), eo = /* @__PURE__ */ n(() => Wt.fill(null), "memoReset"), vr = 256, rr = [
@@ -2007,25 +2007,25 @@
           let Ce = new Int32Array(vr);
           return Ce.set(he), Ce;
         }), [ci, Do, or, Rt] = rr;
-        let ee = new Uint8Array(vr);
-        ee.set(dc), dc = ee, Oi = new Uint8Array(vr);
-      }, "growTokens"), Ra = 64, fc = new Int32Array(Ra), El = new Int32Array(Ra), pc = new Int32Array(r), Pe = 2048, _a = 21, Vm = new Float64Array(Pe), mc = new Int32Array(Pe), Hr = 0, di = /* @__PURE__ */ n((ee, he) => {
-        if (ee === 0 && he < r)
+        let J = new Uint8Array(vr);
+        J.set(dc), dc = J, Oi = new Uint8Array(vr);
+      }, "growTokens"), Ra = 64, fc = new Int32Array(Ra), El = new Int32Array(Ra), pc = new Int32Array(r), Pe = 2048, _a = 21, Vm = new Float64Array(Pe), mc = new Int32Array(Pe), Hr = 0, di = /* @__PURE__ */ n((J, he) => {
+        if (J === 0 && he < r)
           return pc[he] === Hr ? 1 : (pc[he] = Hr, 0);
-        let Ce = ee * 2097152 + he + 1, We = Math.imul(Ce, 2654435761) >>> _a;
+        let Ce = J * 2097152 + he + 1, We = Math.imul(Ce, 2654435761) >>> _a;
         for (; mc[We] === Hr; ) {
           if (Vm[We] === Ce) return 1;
           We = We + 1 & Pe - 1;
         }
         return Vm[We] = Ce, mc[We] = Hr, 0;
-      }, "claimTest"), hc = /* @__PURE__ */ n((ee, he, Ce, We, it) => {
-        if (Ce - he >= 2 && ee.charCodeAt(he) === 91 && ee.charCodeAt(Ce - 1) === 93) {
+      }, "claimTest"), hc = /* @__PURE__ */ n((J, he, Ce, We, it) => {
+        if (Ce - he >= 2 && J.charCodeAt(he) === 91 && J.charCodeAt(Ce - 1) === 93) {
           let tt = -1;
-          for (let Ht = he + 1; Ht < Ce - 1; Ht++) if (ee.charCodeAt(Ht) === 58) {
+          for (let Ht = he + 1; Ht < Ce - 1; Ht++) if (J.charCodeAt(Ht) === 58) {
             tt = Ht;
             break;
           }
-          return tt === -1 || tt === he + 1 ? zi : Dt(zr, ee, he + 1, tt, 0, Ft);
+          return tt === -1 || tt === he + 1 ? zi : Dt(zr, J, he + 1, tt, 0, Ft);
         }
         if (We >= 0 && c[We] >= 0) return c[We];
         for (let tt = it - 1; tt >= 0; tt--) {
@@ -2033,9 +2033,9 @@
           if (Ht > Ce) continue;
           let Wa = fc[tt], ta = Ce - Ht;
           if (Y[Wa] === 1 && ta > 0 && ta <= G) {
-            let ir = ee.charCodeAt(Ht);
-            if (B === !1 || ir !== 91 && ir !== 40) {
-              let Pi = te(Wa, ee, Ht, Ce);
+            let ir = J.charCodeAt(Ht);
+            if (_ === !1 || ir !== 91 && ir !== 40) {
+              let Pi = ee(Wa, J, Ht, Ce);
               if (Pi >= 0) return Pi;
             }
           }
@@ -2043,24 +2043,24 @@
           if (Ye < 0) continue;
           let ft = p[Ye], Et = f[ft], ia = f[ft + 1];
           if (Et === ia) continue;
-          ze(ee, Ht, Ce);
+          ze(J, Ht, Ce);
           let Ea = z[Ye] - Et;
-          for (let ir = Et; ir < ia; ir++) if (Ee(m[ir], ee, Ht, Ce)) return g[Ea + ir];
+          for (let ir = Et; ir < ia; ir++) if (Ee(m[ir], J, Ht, Ce)) return g[Ea + ir];
         }
         return zi;
-      }, "resolveAt"), gc = /* @__PURE__ */ n((ee) => {
-        let he = ee.length, Ce = 0, We = 0, it = !1;
+      }, "resolveAt"), gc = /* @__PURE__ */ n((J) => {
+        let he = J.length, Ce = 0, We = 0, it = !1;
         (Fe > yt || _t.size > yt) && (_t = /* @__PURE__ */ new Map(), Qt = /* @__PURE__ */ new Map(), Fe = 2, eo()), Qe > Ge && (zr = /* @__PURE__ */ new Map(), Qe = r, eo());
         let tt = 0;
         for (; tt < he; ) {
-          let Ye = ee.charCodeAt(tt);
+          let Ye = J.charCodeAt(tt);
           if (Ye === 32 || Ye >= 9 && Ye <= 13 || Ye >= 160 && Te(Ye)) {
             Ye !== 32 && (it = !0), tt++;
             continue;
           }
           let ft = tt, Et = 0;
           for (; tt < he; ) {
-            if (Ye = ee.charCodeAt(tt), Ye <= 32) {
+            if (Ye = J.charCodeAt(tt), Ye <= 32) {
               if (Ye === 32) break;
               if (Ye >= 9 && Ye <= 13) {
                 it = !0;
@@ -2081,7 +2081,7 @@
             let aa = -1;
             if (wt[yo] === Pi && Wt[yo] !== null && Wt[yo].length === Ea ? aa = yo : wt[yo | 1] === Pi && Wt[yo | 1] !== null && Wt[yo | 1].length === Ea && (aa = yo | 1), aa >= 0) {
               let _o = Wt[aa], pi = !0;
-              for (let mi = 0; mi < Ea; mi++) if (_o.charCodeAt(mi) !== ee.charCodeAt(ft + mi)) {
+              for (let mi = 0; mi < Ea; mi++) if (_o.charCodeAt(mi) !== J.charCodeAt(ft + mi)) {
                 pi = !1;
                 break;
               }
@@ -2092,16 +2092,16 @@
             }
           }
           let Ml = ft;
-          if (N !== 0) {
-            if (ia - ft <= N || !ee.startsWith(_, ft)) {
-              or[ir] = zi, Ya(yo, ee, ft, ia, Pi, zi, 0, 0);
+          if (D !== 0) {
+            if (ia - ft <= D || !J.startsWith(B, ft)) {
+              or[ir] = zi, Ya(yo, J, ft, ia, Pi, zi, 0, 0);
               continue;
             }
-            Ml = ft + N;
+            Ml = ft + D;
           }
           let jm = 0, Wm = 0, fi = -1, Wd = -1;
           for (let aa = Ml; aa < ia; aa++) {
-            let _o = ee.charCodeAt(aa);
+            let _o = J.charCodeAt(aa);
             if (jm === 0 && Wm === 0) {
               if (_o === 58) {
                 fi = aa;
@@ -2115,17 +2115,17 @@
             _o === 91 ? jm++ : _o === 93 ? jm-- : _o === 40 ? Wm++ : _o === 41 && Wm--;
           }
           let tv = fi >= Ml ? fi + 1 : Ml, Po = tv, wo = ia, Ol = !1, av = 0;
-          wo > Po && ee.charCodeAt(wo - 1) === 33 ? (Ol = !0, wo--) : wo > Po && ee.charCodeAt(Po) === 33 && (Ol = !0, Po++, av = 1);
+          wo > Po && J.charCodeAt(wo - 1) === 33 ? (Ol = !0, wo--) : wo > Po && J.charCodeAt(Po) === 33 && (Ol = !0, Po++, av = 1);
           let Ni = -1;
           Wd > tv && (Ni = Wd + av, Ni >= wo && (Ni = -1));
           let Km = Po;
-          wo - Po > 1 && ee.charCodeAt(Po) === 45 && (Km = Po + 1);
+          wo - Po > 1 && J.charCodeAt(Po) === 45 && (Km = Po + 1);
           let on = 0, nn = 0, Is = 0, Xm = -1, Co = 0;
           (d[0] >= 0 || Y[0] === 1) && (fc[0] = 0, El[0] = Km, Co = 1);
           let Kd = Sc, Dl = 0;
           for (let aa = Km; aa < wo; aa++)
             if (aa === Ni && (Kd = nn < Is ? Sc : on, Dl = Co), on !== Sc) {
-              let _o = ee.charCodeAt(aa), pi = -1;
+              let _o = J.charCodeAt(aa), pi = -1;
               if (nn < Is)
                 s.charCodeAt(nn) === _o ? (nn++, nn === Is && (pi = on = Xm)) : on = Sc;
               else {
@@ -2139,7 +2139,7 @@
                 }
                 on = Ym;
               }
-              if (pi >= 0 && (d[pi] >= 0 || Y[pi] === 1) && aa + 1 < wo && ee.charCodeAt(aa + 1) === 45) {
+              if (pi >= 0 && (d[pi] >= 0 || Y[pi] === 1) && aa + 1 < wo && J.charCodeAt(aa + 1) === 45) {
                 if (Co === Ra) {
                   Ra *= 2;
                   let mi = new Int32Array(Ra);
@@ -2153,18 +2153,18 @@
           Ni === wo && (Kd = nn < Is ? Sc : on, Dl = Co);
           let _i = nn < Is ? Sc : on, No, Xd = !1;
           if (Ni >= 0)
-            if (Xd = !0, No = hc(ee, Po, Ni, Kd, Dl), No !== zi && No < r && X[No]) {
-              let aa = hc(ee, Po, wo, _i, Co);
+            if (Xd = !0, No = hc(J, Po, Ni, Kd, Dl), No !== zi && No < r && K[No]) {
+              let aa = hc(J, Po, wo, _i, Co);
               aa !== zi && aa !== No && (No = aa, Xd = !1);
-            } else No === zi && (No = hc(ee, Po, wo, _i, Co), Xd = !1);
-          else No = hc(ee, Po, wo, _i, Co);
+            } else No === zi && (No = hc(J, Po, wo, _i, Co), Xd = !1);
+          else No = hc(J, Po, wo, _i, Co);
           let Qm = 0, $m = 0;
-          No === zi ? or[ir] = zi : ($m = Xd ? 1 : 0, Qm = Ml >= fi ? Ol ? 1 : 0 : Dt(_t, ee, Ml, fi, Ol ? 1 : 0, (aa) => br(aa, Ol)), or[ir] = No, dc[ir] = $m, Rt[ir] = Qm), Ya(yo, ee, ft, ia, Pi, No, Qm, $m);
+          No === zi ? or[ir] = zi : ($m = Xd ? 1 : 0, Qm = Ml >= fi ? Ol ? 1 : 0 : Dt(_t, J, Ml, fi, Ol ? 1 : 0, (aa) => br(aa, Ol)), or[ir] = No, dc[ir] = $m, Rt[ir] = Qm), Ya(yo, J, ft, ia, Pi, No, Qm, $m);
         }
         if (Ce === 0) return "";
-        if (Ce === 1) return ci[0] === 0 && Do[0] === he ? ee : ee.slice(ci[0], Do[0]);
-        if (Ce * D > Pe) {
-          for (; Ce * D > Pe; )
+        if (Ce === 1) return ci[0] === 0 && Do[0] === he ? J : J.slice(ci[0], Do[0]);
+        if (Ce * P > Pe) {
+          for (; Ce * P > Pe; )
             Pe <<= 1, _a--;
           Vm = new Float64Array(Pe), mc = new Int32Array(Pe);
         }
@@ -2183,13 +2183,13 @@
             continue;
           }
           if (Oi[Ye] = 1, ft < r) {
-            let ia = P[ft];
+            let ia = N[ft];
             if (ia >= 0) for (let Ea = L[ia]; Ea < L[ia + 1]; Ea++) di(Et, I[Ea]);
             if (dc[Ye] & 1)
-              for (let Ea = 0; Ea < k.length; Ea++) k[Ea] === ft && di(Et, E[Ea]);
+              for (let Ea = 0; Ea < k.length; Ea++) k[Ea] === ft && di(Et, A[Ea]);
           }
         }
-        if (!Ht && !it && he === We + Ce - 1) return ee;
+        if (!Ht && !it && he === We + Ce - 1) return J;
         let Wa = "", ta = 0;
         for (; ta < Ce; ) {
           if (!Oi[ta]) {
@@ -2197,29 +2197,29 @@
             continue;
           }
           let Ye = ci[ta], ft = Do[ta], Et = ta + 1;
-          for (; Et < Ce && Oi[Et] && ci[Et] === ft + 1 && ee.charCodeAt(ft) === 32; )
+          for (; Et < Ce && Oi[Et] && ci[Et] === ft + 1 && J.charCodeAt(ft) === 32; )
             ft = Do[Et], Et++;
-          Wa.length > 0 && (Wa += " "), Wa += ee.slice(Ye, ft), ta = Et;
+          Wa.length > 0 && (Wa += " "), Wa += J.slice(Ye, ft), ta = Et;
         }
         return Wa;
       }, "mergeClassList"), vo = 16384, Dn = new Int32Array(vo * 2), Ss = 0, to = 1, ja = /* @__PURE__ */ Object.create(null), Ls = /* @__PURE__ */ Object.create(null), Al = /* @__PURE__ */ new Map(), Um = /* @__PURE__ */ new Map(), Gd = 0, Tl = 0, xc = /* @__PURE__ */ n(() => {
         Ss ^= vo, to = to + 1 | 0, Tl = 0;
-      }, "rotateDoor"), jd = /* @__PURE__ */ n((ee) => {
-        let he = ja[ee];
+      }, "rotateDoor"), jd = /* @__PURE__ */ n((J) => {
+        let he = ja[J];
         if (he !== void 0) return he;
-        let Ce = fv(ee, 0, ee.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
-        return it && (he = Ls[ee], he !== void 0) ? (ja[ee] = he, he) : (he = gc(ee), it ? (ja[ee] = he, ++Gd > se && (Gd = 0, Ls = ja, ja = /* @__PURE__ */ Object.create(null), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
-      }, "mergeCached"), Gm = /* @__PURE__ */ n((ee) => {
-        let he = Al.get(ee);
+        let Ce = fv(J, 0, J.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
+        return it && (he = Ls[J], he !== void 0) ? (ja[J] = he, he) : (he = gc(J), it ? (ja[J] = he, ++Gd > se && (Gd = 0, Ls = ja, ja = /* @__PURE__ */ Object.create(null), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
+      }, "mergeCached"), Gm = /* @__PURE__ */ n((J) => {
+        let he = Al.get(J);
         if (he !== void 0) return he;
-        let Ce = fv(ee, 0, ee.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
-        return it && (he = Um.get(ee), he !== void 0) ? (Al.set(ee, he), he) : (he = gc(ee), it ? (Al.set(ee, he), ++Gd > se && (Gd = 0, Um = Al, Al = /* @__PURE__ */ new Map(), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
-      }, "mergeCachedMap"), dI = /* @__PURE__ */ n((ee) => {
-        let he = fv(ee, 0, ee.length), Ce = (he & 16383) + Ss;
+        let Ce = fv(J, 0, J.length), We = (Ce & 16383) + Ss, it = Dn[We] === (Ce ^ to) || Dn[We ^ vo] === (Ce ^ to - 1);
+        return it && (he = Um.get(J), he !== void 0) ? (Al.set(J, he), he) : (he = gc(J), it ? (Al.set(J, he), ++Gd > se && (Gd = 0, Um = Al, Al = /* @__PURE__ */ new Map(), xc())) : (Dn[We] = Ce ^ to, ++Tl > vo && xc()), he);
+      }, "mergeCachedMap"), dI = /* @__PURE__ */ n((J) => {
+        let he = fv(J, 0, J.length), Ce = (he & 16383) + Ss;
         return Dn[Ce] === (he ^ to) || Dn[Ce ^ vo] === (he ^ to - 1) ? !0 : (Dn[Ce] = he ^ to, ++Tl > vo && xc(), !1);
-      }, "seenBefore"), nr = se === 0 ? gc : uae ? (ee) => {
-        let he = Al.get(ee);
-        return he !== void 0 ? he : Gm(ee);
+      }, "seenBefore"), nr = se === 0 ? gc : uae ? (J) => {
+        let he = Al.get(J);
+        return he !== void 0 ? he : Gm(J);
       } : jd;
       return {
         merge: /* @__PURE__ */ n(function() {
@@ -2300,20 +2300,20 @@
             return l = L, L.r;
           if (l !== null && l !== L && y(l, h)) return l.r;
         }
-        let I = "", k = -1, E = 0, A = !1;
-        for (let P = 0; P < S; P++) {
-          let O = h[P];
+        let I = "", k = -1, A = 0, E = !1;
+        for (let N = 0; N < S; N++) {
+          let O = h[N];
           if (O) {
             if (typeof O != "string") {
-              if (O = h[P] = pv(O, !0), !O) continue;
-              A = !0;
+              if (O = h[N] = pv(O, !0), !O) continue;
+              E = !0;
             }
-            k < 0 && (I = O, k = P), E++;
+            k < 0 && (I = O, k = N), A++;
           }
         }
-        if (E === 0) return "";
-        if (E === 1) return e(I);
-        if (A) {
+        if (A === 0) return "";
+        if (A === 1) return e(I);
+        if (E) {
           if (L !== null && y(L, h))
             return l = L, L.r;
           if (l !== null && l !== L && y(l, h)) return l.r;
@@ -2325,35 +2325,35 @@
           if (M.skip > 0) {
             M.skip--, l = null;
             let O = I;
-            for (let D = k + 1; D < S; D++) {
-              let z = h[D];
+            for (let P = k + 1; P < S; P++) {
+              let z = h[P];
               z && (O += " " + z);
             }
             return p(O, "", !1);
           }
-          let P = M.e;
-          e: for (let O = 0; O < P.length; O++) {
-            let D = P[O];
-            if (D.t !== E) continue;
-            let z = D.a, X = 1;
+          let N = M.e;
+          e: for (let O = 0; O < N.length; O++) {
+            let P = N[O];
+            if (P.t !== A) continue;
+            let z = P.a, K = 1;
             for (let q = k + 1; q < S; q++) {
               let Y = h[q];
-              if (Y && Y !== z[X++]) continue e;
+              if (Y && Y !== z[K++]) continue e;
             }
-            T = D;
+            T = P;
             break;
           }
           T !== null && (M.miss = 0);
         }
         if (T === null) {
-          let P = I, O = [I];
+          let N = I, O = [I];
           for (let z = k + 1; z < S; z++) {
-            let X = h[z];
-            X && (P += " " + X, O.push(X));
+            let K = h[z];
+            K && (N += " " + K, O.push(K));
           }
-          if (!a(P)) return r(P);
+          if (!a(N)) return r(N);
           T = {
-            r: e(P),
+            r: e(N),
             t: O.length,
             a0: O[0],
             a1: O[1],
@@ -2366,25 +2366,25 @@
             skip: 0,
             at: 0
           }) : ++M.miss > qP && (M.miss = qP, M.skip = fae, M.e.length = 0, M.at = 0);
-          let D = M.e;
-          D.length < dae ? D.push(T) : (D[M.at] = T, M.at = M.at + 1 & 255), ++s > 1e3 && (s = 0, i = o, o = /* @__PURE__ */ new Map());
+          let P = M.e;
+          P.length < dae ? P.push(T) : (P[M.at] = T, M.at = M.at + 1 & 255), ++s > 1e3 && (s = 0, i = o, o = /* @__PURE__ */ new Map());
         }
         return l !== null && l !== T && (l.n = T), l = T, T.r;
       }, "resolveArgs"), w = /* @__PURE__ */ n((h) => Array.isArray(h) ? C(h.slice(), !1) : e(pv(h, !0)), "mergeSingleValue");
       return function(h, x, S) {
         let L = arguments.length;
         if ((L | 1) === 3) {
-          let E = l;
-          if (E !== null) {
-            let A = E.n;
-            if (A !== null && g(A, h, x, S))
-              return l = A, A.r;
-            if (E !== A && g(E, h, x, S)) return E.r;
+          let A = l;
+          if (A !== null) {
+            let E = A.n;
+            if (E !== null && g(E, h, x, S))
+              return l = E, E.r;
+            if (A !== E && g(A, h, x, S)) return A.r;
           }
           if (L === 2 && typeof x == "string" && x !== "") {
-            let A = o.get(h);
-            if (A !== void 0 && A.skip > 0)
-              return A.skip--, l = null, p(x, h, !0);
+            let E = o.get(h);
+            if (E !== void 0 && E.skip > 0)
+              return E.skip--, l = null, p(x, h, !0);
           }
           return C([
             h,
@@ -2395,28 +2395,28 @@
         if (L === 1) return typeof h == "string" ? e(h) : w(h);
         let I = l;
         if (I !== null) {
-          let E = I.n;
-          if (E !== null) {
-            let A = E.a, M = 0, T = !0;
-            for (let P = 0; P < L; P++) {
-              let O = arguments[P];
+          let A = I.n;
+          if (A !== null) {
+            let E = A.a, M = 0, T = !0;
+            for (let N = 0; N < L; N++) {
+              let O = arguments[N];
               if (O) {
-                if (O !== A[M]) {
+                if (O !== E[M]) {
                   T = !1;
                   break;
                 }
                 M++;
               }
             }
-            if (T && M === E.t)
-              return l = E, E.r;
+            if (T && M === A.t)
+              return l = A, A.r;
           }
-          if (I !== E) {
-            let A = I.a, M = 0, T = !0;
-            for (let P = 0; P < L; P++) {
-              let O = arguments[P];
+          if (I !== A) {
+            let E = I.a, M = 0, T = !0;
+            for (let N = 0; N < L; N++) {
+              let O = arguments[N];
               if (O) {
-                if (O !== A[M]) {
+                if (O !== E[M]) {
                   T = !1;
                   break;
                 }
@@ -2427,7 +2427,7 @@
           }
         }
         let k = [];
-        for (let E = 0; E < L; E++) k.push(arguments[E]);
+        for (let A = 0; A < L; A++) k.push(arguments[A]);
         return C(k, !0);
       };
     }, "wrapClsx");
@@ -2601,7 +2601,7 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+utils@0.6.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/utils/useStableCallback.mjs
-  function ne(e) {
+  function oe(e) {
     let t = lt(xae).current;
     return t.next = e, gae(t.effect), t.trampoline;
   }
@@ -2626,17 +2626,17 @@
     PI = kc.useInsertionEffect, gae = // React 17 doesn't have useInsertionEffect.
     PI && // Preact replaces useInsertionEffect with useLayoutEffect and fires too late.
     PI !== kc.useLayoutEffect ? PI : (e) => e();
-    n(ne, "useStableCallback");
+    n(oe, "useStableCallback");
     n(xae, "createStableCallback");
     n(bae, "assertNotCalled");
   });
 
   // ../../node_modules/.pnpm/@base-ui+utils@0.6.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/utils/useIsoLayoutEffect.mjs
-  var $P, vae, $, Ke = v(() => {
+  var $P, vae, Q, Ke = v(() => {
     "use client";
     u();
     $P = R(F(), 1), vae = /* @__PURE__ */ n(() => {
-    }, "noop"), $ = typeof document < "u" ? $P.useLayoutEffect : vae;
+    }, "noop"), Q = typeof document < "u" ? $P.useLayoutEffect : vae;
   });
 
   // ../../node_modules/.pnpm/@base-ui+utils@0.6.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/utils/mergeObjects.mjs
@@ -3189,7 +3189,7 @@
       let g = s.current;
       tk(g) && c && t && d.disabled === void 0 && g.disabled && (g.disabled = !1);
     }, [t, d.disabled, c]);
-    $(f, [f]);
+    Q(f, [f]);
     let m = pf.useCallback((g = {}) => {
       let {
         onClick: y,
@@ -3213,15 +3213,15 @@
         onKeyDown(L) {
           if (t || (wv(L), h?.(L), L.baseUIHandlerPrevented))
             return;
-          let I = L.target === L.currentTarget, k = L.currentTarget, E = tk(k), A = !o && Wae(k), M = L.key === "Enter", T = L.key === " ", P = k.getAttribute("role"), O = P?.startsWith("menuitem") || P === "option" || P === "gridcell";
+          let I = L.target === L.currentTarget, k = L.currentTarget, A = tk(k), E = !o && Wae(k), M = L.key === "Enter", T = L.key === " ", N = k.getAttribute("role"), O = N?.startsWith("menuitem") || N === "option" || N === "gridcell";
           if (I && c && T) {
             if (L.defaultPrevented && O)
               return;
-            L.preventDefault(), (!o || E) && (L.preventBaseUIHandler(), _n(k, L));
+            L.preventDefault(), (!o || A) && (L.preventBaseUIHandler(), _n(k, L));
             return;
           }
-          if (o || !I || A || !T && !M) {
-            I && A && T && L.preventDefault();
+          if (o || !I || E || !T && !M) {
+            I && E && T && L.preventDefault();
             return;
           }
           L.defaultPrevented || (L.preventDefault(), M && (L.preventBaseUIHandler(), _n(k, L)));
@@ -3247,7 +3247,7 @@
       } : {
         role: "button"
       }, d, S);
-    }, [t, d, c, o]), p = ne((g) => {
+    }, [t, d, c, o]), p = oe((g) => {
       s.current = g, f();
     });
     return {
@@ -3409,7 +3409,7 @@
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/useRenderElement.mjs
-  function le(e, t, a = {}) {
+  function ue(e, t, a = {}) {
     let {
       ref: r,
       props: o
@@ -3465,7 +3465,7 @@
     TN();
     So();
     rk = R(F(), 1);
-    n(le, "useRenderElement");
+    n(ue, "useRenderElement");
     n($ae, "resolveRenderFunctionProps");
     Yae = Symbol.for("react.lazy");
     n(Os, "unwrapLazyRenderProp");
@@ -3497,7 +3497,7 @@
         focusableWhenDisabled: s,
         native: l
       });
-      return le("button", t, {
+      return ue("button", t, {
         state: {
           disabled: i
         },
@@ -3555,7 +3555,7 @@
   });
 
   // ../../node_modules/.pnpm/react@19.2.0/node_modules/react/jsx-runtime.js
-  var oe = Fo((hwe, _N) => {
+  var re = Fo((hwe, _N) => {
     "use strict";
     u();
     _N.exports = NN();
@@ -3583,7 +3583,7 @@
     nk();
     vh();
     Pn();
-    FN = R(oe(), 1), rre = Es(
+    FN = R(re(), 1), rre = Es(
       "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       {
         variants: {
@@ -3850,10 +3850,10 @@
     cr();
     Gr();
     hi();
-    XN = R(oe(), 1), zv = /* @__PURE__ */ n(function(t) {
+    XN = R(re(), 1), zv = /* @__PURE__ */ n(function(t) {
       let a = zt(), [r, o] = Vl.useState(a), [i, s] = Vl.useState(), [l, c] = Vl.useState([]), d = r === void 0 ? a : r, f = lt(() => /* @__PURE__ */ new Map()), {
         messageIds: m
-      } = Ir(), p = ne((w, h) => {
+      } = Ir(), p = oe((w, h) => {
         let x = f.current;
         h === void 0 ? x.delete(w) : x.set(w, h), o((S) => {
           if (x.size === 0)
@@ -3866,7 +3866,7 @@
           }
           return L;
         });
-      }), g = ne(() => {
+      }), g = oe(() => {
         f.current.size === 0 && o(a);
       }), y = Vl.useCallback((w) => {
         let h = w["aria-describedby"] ? w["aria-describedby"].split(" ") : [];
@@ -3894,7 +3894,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/labelable-provider/useAriaLabelledBy.mjs
   function qv(e, t, a, r = !0, o, i) {
     let [s, l] = $N.useState(), c = zt(o ? `${o}-label` : void 0), d = !!i?.trim(), m = e ?? (d ? void 0 : t) ?? s;
-    return $(() => {
+    return Q(() => {
       let p = e || t || d || !r ? void 0 : lre(a.current, c);
       s !== p && l(p);
     }), m;
@@ -3939,10 +3939,10 @@
       controlId: r,
       registerControlId: o,
       resetControlId: i
-    } = Ir(), s = zt(), l = lt(() => Symbol()), c = pk.useRef(!1), d = pk.useRef(!1), f = ne(() => {
+    } = Ir(), s = zt(), l = lt(() => Symbol()), c = pk.useRef(!1), d = pk.useRef(!1), f = oe(() => {
       !c.current || o === Je || (c.current = !1, o(l.current, void 0));
     });
-    return $(() => {
+    return Q(() => {
       if (!a || o === Je) {
         f();
         return;
@@ -3961,7 +3961,7 @@
         return;
       }
       c.current = !0, o(l.current, m);
-    }, [t, a, o, i, s, l, f]), $(() => f, [f]), (a ? r : void 0) ?? t ?? s;
+    }, [t, a, o, i, s, l, f]), Q(() => f, [f]), (a ? r : void 0) ?? t ?? s;
   }
   var pk, xf = v(() => {
     "use client";
@@ -4001,7 +4001,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/useRegisteredLabelId.mjs
   function Ul(e, t) {
     let a = zt(e.id), r = Dc(e, a) || void 0;
-    return $(() => {
+    return Q(() => {
       if (r !== void 0)
         return t(r), () => {
           t((o) => o === r ? void 0 : o);
@@ -4030,7 +4030,7 @@
     } = e, {
       controlId: c,
       setLabelId: d
-    } = Ir(), f = ne((C) => {
+    } = Ir(), f = oe((C) => {
       l && d(C), i?.(C);
     }), m = Ul({
       id: t,
@@ -4211,102 +4211,102 @@
       getDescriptionProps: y
     } = Ir(), C = oa(), w = Ps.useRef(null), h = lt(() => /* @__PURE__ */ new Map()).current, x = Ps.useRef(0), S = Ps.useRef(null), L = Ps.useCallback((M, T) => (h.set(M, T), () => {
       h.delete(M);
-    }), [h]), I = ne(() => {
+    }), [h]), I = oe(() => {
       let M = ZN(h, t.current);
       return M && h.get(M)?.controlRef.current || null;
-    }), k = ne(async (M, T = !1) => {
+    }), k = oe(async (M, T = !1) => {
       x.current += 1;
-      let P = x.current;
+      let N = x.current;
       function O() {
-        let B = S.current;
-        S.current = null, B && (!B[0].willValidate || B[0].validationMessage === B[1]) && B[0].setCustomValidity(B[2]);
+        let _ = S.current;
+        S.current = null, _ && (!_[0].willValidate || _[0].validationMessage === _[1]) && _[0].setCustomValidity(_[2]);
       }
       n(O, "clearCustomValidity");
-      function D(B, Q, U = l) {
-        let te = B.valid === !1 ? Q : [], se = {
+      function P(_, X, U = l) {
+        let ee = _.valid === !1 ? X : [], se = {
           value: M,
-          state: B,
-          error: te[0] ?? "",
-          errors: te,
+          state: _,
+          error: ee[0] ?? "",
+          errors: ee,
           initialValue: i.initialValue
-        }, K = p.current ?? g ?? "", _ = a.current.fields.get(K);
-        _ && a.current.fields.set(K, {
-          ..._,
+        }, ne = p.current ?? g ?? "", B = a.current.fields.get(ne);
+        B && a.current.fields.set(ne, {
+          ...B,
           validityData: Pc(se, U)
         }), r(se);
       }
-      n(D, "publish");
+      n(P, "publish");
       function z() {
         return h.size > 0 ? ZN(h, t.current) : w.current;
       }
       n(z, "resolveRepresentativeInput");
-      let X = z();
+      let K = z();
       function q() {
-        if (X = z(), !X?.willValidate)
+        if (K = z(), !K?.willValidate)
           return JN(!1);
         let {
-          validity: B
-        } = X, Q = {};
+          validity: _
+        } = K, X = {};
         for (let U of t_)
-          Q[U] = B[U];
-        return Q.valueMissing && !c.current && !e_(Q) && (Q.valid = !0, Q.valueMissing = !1), Q;
+          X[U] = _[U];
+        return X.valueMissing && !c.current && !e_(X) && (X.valid = !0, X.valueMissing = !1), X;
       }
       if (n(q, "refreshState"), T) {
-        if (d.valid !== !1 || !X)
+        if (d.valid !== !1 || !K)
           return;
-        if (!X.validity.valueMissing) {
+        if (!K.validity.valueMissing) {
           O();
-          let B = z(), Q = B?.validity.customError ? xk(B) : [];
-          D(JN(Q.length > 0), Q, !1);
+          let _ = z(), X = _?.validity.customError ? xk(_) : [];
+          P(JN(X.length > 0), X, !1);
           return;
         }
-        if (e_(X.validity, "customError"))
+        if (e_(K.validity, "customError"))
           return;
       }
       C.clear(), O();
-      let Y = q(), G = xk(X);
+      let Y = q(), G = xk(K);
       if (G.length === 0 || f()) {
-        let B = {};
-        a.current.fields.forEach((te) => {
-          te.name && (B[te.name] = te.getValue());
+        let _ = {};
+        a.current.fields.forEach((ee) => {
+          ee.name && (_[ee.name] = ee.getValue());
         });
-        let Q = o(M, B), U;
-        if (Q && typeof Q == "object" && "then" in Q) {
-          if ((Y.valid === !1 || m === "onSubmit" || !i.state.customError) && (Y.valid &&= null, D(Y, G)), U = await Q, P !== x.current)
+        let X = o(M, _), U;
+        if (X && typeof X == "object" && "then" in X) {
+          if ((Y.valid === !1 || m === "onSubmit" || !i.state.customError) && (Y.valid &&= null, P(Y, G)), U = await X, N !== x.current)
             return;
           Y = q();
         } else
-          U = Q;
+          U = X;
         if (G = U ? [].concat(U).filter(Boolean) : [], G.length > 0) {
-          if (Y.valid = !1, Y.customError = !0, X?.willValidate) {
-            let te = X.validity.customError ? X.validationMessage : "", se = G.join(`
+          if (Y.valid = !1, Y.customError = !0, K?.willValidate) {
+            let ee = K.validity.customError ? K.validationMessage : "", se = G.join(`
 `).replace(/\r\n?/g, `
 `);
-            X.setCustomValidity(se), S.current = [X, se, te];
+            K.setCustomValidity(se), S.current = [K, se, ee];
           }
         } else
-          G = xk(X);
+          G = xk(K);
       }
-      D(Y, G);
-    }), E = ne((M, T = !1) => {
+      P(Y, G);
+    }), A = oe((M, T = !1) => {
       if (C.clear(), x.current += 1, T)
         return;
-      let P = f();
-      P && M !== "" && s ? C.start(s, () => {
+      let N = f();
+      N && M !== "" && s ? C.start(s, () => {
         k(M);
-      }) : k(M, !P);
-    }), A = Ps.useCallback((M, T = {}) => Zt(y(T), d.valid === !1 && !d.disabled && !M ? {
+      }) : k(M, !N);
+    }), E = Ps.useCallback((M, T = {}) => Zt(y(T), d.valid === !1 && !d.disabled && !M ? {
       "aria-invalid": !0
     } : ut), [y, d.disabled, d.valid]);
     return Ps.useMemo(() => ({
-      getValidationProps: A,
+      getValidationProps: E,
       inputRef: w,
       registeredInputs: h,
       registerInput: L,
       getInputControl: I,
       commit: k,
-      change: E
-    }), [A, h, L, I, k, E]);
+      change: A
+    }), [E, h, L, I, k, A]);
   }
   var Ps, t_, r_ = v(() => {
     "use client";
@@ -4354,7 +4354,7 @@
       validityData: d
     } = e, {
       formRef: f
-    } = mo(), m = Kv.useRef(null), p = Kv.useRef(null), g = Kv.useRef(!1), y = ne(() => {
+    } = mo(), m = Kv.useRef(null), p = Kv.useRef(null), g = Kv.useRef(!1), y = oe(() => {
       let I = p.current;
       if (I)
         return I.getValue ? I.getValue() : I.value;
@@ -4363,7 +4363,7 @@
       return I.value === void 0 ? y() : I.value;
     }
     n(C, "getRegistrationValue");
-    let w = ne(() => {
+    let w = oe(() => {
       let I = p.current;
       if (o.current = !0, !I) {
         a(d.value);
@@ -4391,12 +4391,12 @@
         return;
       g.current = !0;
       let k = C(I);
-      c((E) => E.initialValue === k ? E : {
-        ...E,
+      c((A) => A.initialValue === k ? A : {
+        ...A,
         initialValue: k
       });
     }
-    n(S, "captureInitialValue"), $(() => {
+    n(S, "captureInitialValue"), Q(() => {
       let I = p.current;
       !I || !I.id || (s(i ? void 0 : I.name), f.current.fields.set(I.id, {
         getValue: y,
@@ -4405,20 +4405,20 @@
         validityData: Pc(d, r),
         validate: w
       }));
-    }, [f, y, r, i, s, w, d]), $(() => {
+    }, [f, y, r, i, s, w, d]), Q(() => {
       let I = f.current.fields;
       return () => {
         let k = p.current?.id;
         k && I.delete(k);
       };
     }, [f]);
-    let L = ne((I, k) => {
+    let L = oe((I, k) => {
       if (!k) {
         m.current === I && (m.current = null, t(void 0, !0), x(), p.current = null, s(void 0), l.current = void 0);
         return;
       }
-      let E = p.current?.id, A = m.current;
-      A && A !== I && t(void 0, !0), m.current = I, p.current = k, i || s(k.name), l.current = k.id, E && E !== k.id && x(E), S(k), h();
+      let A = p.current?.id, E = m.current;
+      E && E !== I && t(void 0, !0), m.current = I, p.current = k, i || s(k.name), l.current = k.id, A && A !== k.id && x(A), S(k), h();
     });
     return [w, L];
   }
@@ -4450,7 +4450,7 @@
     r_();
     bk();
     n_();
-    Nh = R(oe(), 1), pre = /* @__PURE__ */ Or.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    Nh = R(re(), 1), pre = /* @__PURE__ */ Or.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         errors: r,
         validationMode: o,
@@ -4469,69 +4469,69 @@
         actionsRef: w,
         style: h,
         ...x
-      } = t, S = UN(!0)?.disabled, L = ne(c || (() => null)), I = S || p, [k, E] = Or.useState(!1), [A, M] = Or.useState(!1), [T, P] = Or.useState(!1), [O, D] = Or.useState(!1), z = Or.useRef(void 0), X = y ?? A, q = C ?? k, Y = Or.useRef(X), G = Or.useRef(void 0), [B, Q] = Or.useState(), U = m ?? B;
-      $(() => {
+      } = t, S = UN(!0)?.disabled, L = oe(c || (() => null)), I = S || p, [k, A] = Or.useState(!1), [E, M] = Or.useState(!1), [T, N] = Or.useState(!1), [O, P] = Or.useState(!1), z = Or.useRef(void 0), K = y ?? E, q = C ?? k, Y = Or.useRef(K), G = Or.useRef(void 0), [_, X] = Or.useState(), U = m ?? _;
+      Q(() => {
         y !== void 0 && (Y.current = y);
       }, [y]);
-      let te = ne((Re) => {
+      let ee = oe((Re) => {
         y === void 0 && (Re && (Y.current = !0), M(Re));
-      }), se = ne((Re) => {
-        C === void 0 && E(Re);
-      }), K = ne(() => f === "onChange" || f === "onSubmit" && i.current > 0), _ = g === !0 || !!Wv(r, U), [N, de] = Or.useState({
+      }), se = oe((Re) => {
+        C === void 0 && A(Re);
+      }), ne = oe(() => f === "onChange" || f === "onSubmit" && i.current > 0), B = g === !0 || !!Wv(r, U), [D, ie] = Or.useState({
         state: Mc,
         error: "",
         errors: [],
         value: null,
         initialValue: null
-      }), ue = !_ && (I ? null : N.state.valid), be = Or.useMemo(() => ({
+      }), ce = !B && (I ? null : D.state.valid), be = Or.useMemo(() => ({
         disabled: I,
         touched: q,
-        dirty: X,
-        valid: ue,
+        dirty: K,
+        valid: ce,
         filled: T,
         focused: O
-      }), [I, q, X, ue, T, O]), _e = a_({
-        setValidityData: de,
+      }), [I, q, K, ce, T, O]), _e = a_({
+        setValidityData: ie,
         validate: L,
-        validityData: N,
+        validityData: D,
         validationDebounceTime: d,
-        invalid: _,
+        invalid: B,
         markedDirtyRef: Y,
         state: be,
-        shouldValidateOnChange: K,
+        shouldValidateOnChange: ne,
         validationMode: f,
         registeredFieldIdRef: G
-      }), [re, Z] = o_({
+      }), [ae, $] = o_({
         change: _e.change,
         commit: _e.commit,
-        invalid: _,
+        invalid: B,
         markedDirtyRef: Y,
         name: m,
-        setRegisteredFieldName: Q,
+        setRegisteredFieldName: X,
         registeredFieldIdRef: G,
-        setValidityData: de,
-        validityData: N
+        setValidityData: ie,
+        validityData: D
       });
       Or.useImperativeHandle(w, () => ({
-        validate: re
-      }), [re]);
+        validate: ae
+      }), [ae]);
       let me = Or.useMemo(() => ({
-        invalid: _,
+        invalid: B,
         name: U,
-        validityData: N,
-        setValidityData: de,
+        validityData: D,
+        setValidityData: ie,
         disabled: I,
         setTouched: se,
-        setDirty: te,
-        setFilled: P,
-        setFocused: D,
+        setDirty: ee,
+        setFilled: N,
+        setFocused: P,
         focusOwnerRef: z,
         validationMode: f,
-        shouldValidateOnChange: K,
+        shouldValidateOnChange: ne,
         state: be,
-        registerFieldControl: Z,
+        registerFieldControl: $,
         validation: _e
-      }), [_, U, N, I, se, te, P, D, f, K, be, Z, _e]), ke = le("div", t, {
+      }), [B, U, D, I, se, ee, N, P, f, ne, be, $, _e]), ke = ue("div", t, {
         ref: a,
         state: be,
         props: x,
@@ -4593,7 +4593,7 @@
         render: r,
         native: l
       });
-      return le("label", t, {
+      return ue("label", t, {
         ref: [a, p],
         state: m,
         props: [g, c],
@@ -4903,7 +4903,7 @@
   }
   function Wi(e, t, a) {
     let r = dn();
-    return ne((o, i) => {
+    return oe((o, i) => {
       r.cancel();
       let s = gi(e);
       if (s == null)
@@ -4998,7 +4998,7 @@
       batch: o,
       restartKey: i,
       onComplete: s
-    } = e, l = ne(s), c = Wi(r, a, o);
+    } = e, l = oe(s), c = Wi(r, a, o);
     b_.useEffect(() => {
       if (!t)
         return;
@@ -5020,7 +5020,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/useTransitionStatus.mjs
   function Ho(e, t = !1, a = !1, r) {
     let [o, i] = Sk.useState(e && t ? "idle" : void 0), [s, l] = Sk.useState(e && !r);
-    return e && !s && (l(!0), i("starting")), !e && s && o !== "ending" && !a && i("ending"), !e && !s && o === "ending" && i(void 0), $(() => {
+    return e && !s && (l(!0), i("starting")), !e && s && o !== "ending" && !a && i("ending"), !e && !s && o === "ending" && i(void 0), Q(() => {
       if (!e && s && o !== "ending" && a) {
         let c = Fn.request(() => {
           i("ending");
@@ -5029,7 +5029,7 @@
           Fn.cancel(c);
         };
       }
-    }, [e, s, o, a]), $(() => {
+    }, [e, s, o, a]), Q(() => {
       if (!e || t || o === void 0)
         return;
       let c = Fn.request(() => {
@@ -5038,7 +5038,7 @@
       return () => {
         Fn.cancel(c);
       };
-    }, [t, e, o]), $(() => {
+    }, [t, e, o]), Q(() => {
       if (!e || !t)
         return;
       s && o !== "idle" && i("starting");
@@ -5068,7 +5068,7 @@
     let {
       setMessageIds: t
     } = Ir();
-    $(() => {
+    Q(() => {
       if (e)
         return t((a) => a.concat(e)), () => {
           t((a) => a.filter((r) => r !== e));
@@ -5099,7 +5099,7 @@
     jl();
     bk();
     Lk();
-    Ik = R(oe(), 1), yre = {
+    Ik = R(re(), 1), yre = {
       ...Lr,
       ...Nn
     }, v_ = /* @__PURE__ */ wf.forwardRef(/* @__PURE__ */ n(function(t, a) {
@@ -5122,28 +5122,28 @@
         setMounted: S
       } = Ho(w), L = h && Dc(t, d) || void 0;
       Jv(w ? L : void 0);
-      let I = wf.useRef(null), [k, E] = wf.useState([null, null]), A = f.error;
-      !C && y ? A = y : f.errors.length > 1 && (A = f.errors);
-      let M = A;
-      Array.isArray(A) && (M = A.length > 1 ? /* @__PURE__ */ (0, Ik.jsx)("ul", {
-        children: A.map((D) => /* @__PURE__ */ (0, Ik.jsx)("li", {
-          children: D
-        }, D))
-      }) : A[0]);
-      let T = Array.isArray(A) ? JSON.stringify(A) : A;
-      w && T !== k[0] && E([T, M]), ho({
+      let I = wf.useRef(null), [k, A] = wf.useState([null, null]), E = f.error;
+      !C && y ? E = y : f.errors.length > 1 && (E = f.errors);
+      let M = E;
+      Array.isArray(E) && (M = E.length > 1 ? /* @__PURE__ */ (0, Ik.jsx)("ul", {
+        children: E.map((P) => /* @__PURE__ */ (0, Ik.jsx)("li", {
+          children: P
+        }, P))
+      }) : E[0]);
+      let T = Array.isArray(E) ? JSON.stringify(E) : E;
+      w && T !== k[0] && A([T, M]), ho({
         open: w,
         ref: I,
         onComplete() {
           w || S(!1);
         }
       });
-      let P = {
+      let N = {
         ...m,
         transitionStatus: x
-      }, O = le("div", t, {
+      }, O = ue("div", t, {
         ref: [a, I],
-        state: P,
+        state: N,
         props: [{
           id: L,
           children: w ? M : k[1]
@@ -5178,7 +5178,7 @@
         ...f.state,
         disabled: f.disabled || m.disabled
       };
-      return Jv(d), le("p", t, {
+      return Jv(d), ue("p", t, {
         ref: a,
         state: p,
         props: [{
@@ -5194,10 +5194,10 @@
     let {
       setFocused: r,
       focusOwnerRef: o
-    } = Xt(), i = ne((s) => {
+    } = Xt(), i = oe((s) => {
       (s ? !e : o.current === i) && (o.current = s && i, a?.(s), r(s));
     });
-    return $(() => {
+    return Q(() => {
       let s = t.current;
       return s?.getRootNode()?.activeElement === s && i(!0), () => i(!1);
     }, [e, t, i]), i;
@@ -5216,7 +5216,7 @@
     let {
       registerFieldControl: s
     } = Xt(), l = lt(() => Symbol());
-    $(() => {
+    Q(() => {
       let c = l.current;
       if (!o) {
         s(c, void 0);
@@ -5229,7 +5229,7 @@
         name: i,
         value: a
       });
-    }, [e, o, r, t, i, s, l, a]), $(() => {
+    }, [e, o, r, t, i, s, l, a]), Q(() => {
       let c = l.current;
       return () => {
         s(c, void 0);
@@ -5247,8 +5247,8 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/useValueChanged.mjs
   function Ro(e, t) {
-    let a = L_.useRef(e), r = ne(t);
-    $(() => {
+    let a = L_.useRef(e), r = oe(t);
+    Q(() => {
       a.current !== e && r(a.current), a.current = e;
     }, [e, r]);
   }
@@ -5378,30 +5378,30 @@
     } = Xt(), {
       clearErrors: I,
       elementRef: k,
-      submitCountRef: E
-    } = mo(), A = ty.useContext(Ov), M = A !== void 0, T = y || s, P = g ?? o, O = {
+      submitCountRef: A
+    } = mo(), E = ty.useContext(Ov), M = E !== void 0, T = y || s, N = g ?? o, O = {
       ...p,
       disabled: T
     }, {
-      labelId: D
+      labelId: P
     } = Ir(), z = ji({
       id: r,
       enabled: !M
-    }), X = i !== void 0, q = h.initialValue ?? "", Y = i == null ? void 0 : String(i), G = ne(() => L.inputRef.current?.value);
-    Wl(L.inputRef, z, Y, G, !T && !M, o), $(() => {
+    }), K = i !== void 0, q = h.initialValue ?? "", Y = i == null ? void 0 : String(i), G = oe(() => L.inputRef.current?.value);
+    Wl(L.inputRef, z, Y, G, !T && !M, o), Q(() => {
       if (M)
         return;
-      let K = Y ?? L.inputRef.current?.value;
-      K !== void 0 && x(K !== "");
+      let ne = Y ?? L.inputRef.current?.value;
+      ne !== void 0 && x(ne !== "");
     }, [M, Y, c, L.inputRef, x]), Ro(Y, () => {
-      M || Y === void 0 || (I(P), w(Y !== q), L.change(Y));
+      M || Y === void 0 || (I(N), w(Y !== q), L.change(Y));
     });
-    let B = ty.useRef(null), Q = Ki(T, B), U = oa(), te = {
+    let _ = ty.useRef(null), X = Ki(T, _), U = oa(), ee = {
       id: z,
       disabled: T,
-      name: P,
+      name: N,
       autoFocus: d,
-      ...X ? {
+      ...K ? {
         value: i
       } : {
         defaultValue: c
@@ -5409,50 +5409,50 @@
     };
     if (M)
       return {
-        state: A,
-        ref: B,
+        state: E,
+        ref: _,
         props: [{
-          ...te,
-          onChange(K) {
-            l?.(K.currentTarget.value, ve(j.none, K.nativeEvent));
+          ...ee,
+          onChange(ne) {
+            l?.(ne.currentTarget.value, ve(j.none, ne.nativeEvent));
           }
         }, m]
       };
     let se = [{
-      ...te,
+      ...ee,
       ref: L.inputRef,
-      "aria-labelledby": D,
-      onChange(K) {
-        let _ = K.currentTarget.value, N = ve(j.none, K.nativeEvent);
-        l?.(_, N), !X && (w(_ !== q), x(_ !== ""), !K.nativeEvent.defaultPrevented && !N.isCanceled && (I(P), L.change(_)));
+      "aria-labelledby": P,
+      onChange(ne) {
+        let B = ne.currentTarget.value, D = ve(j.none, ne.nativeEvent);
+        l?.(B, D), !K && (w(B !== q), x(B !== ""), !ne.nativeEvent.defaultPrevented && !D.isCanceled && (I(N), L.change(B)));
       },
       onFocus() {
-        Q(!0);
+        X(!0);
       },
-      onBlur(K) {
-        if (C(!0), Q(!1), S === "onBlur") {
-          let _ = K.currentTarget.value;
-          L.commit(_), X && queueMicrotask(() => {
-            let N = L.inputRef.current?.value;
-            N !== void 0 && N !== _ && N !== q && L.commit(N);
+      onBlur(ne) {
+        if (C(!0), X(!1), S === "onBlur") {
+          let B = ne.currentTarget.value;
+          L.commit(B), K && queueMicrotask(() => {
+            let D = L.inputRef.current?.value;
+            D !== void 0 && D !== B && D !== q && L.commit(D);
           });
         }
       },
-      onKeyDown(K) {
-        let _ = K.currentTarget;
-        if (_.tagName === "INPUT" && K.key === "Enter")
-          if (C(!0), _.form && _.form === k.current && !K.defaultPrevented) {
-            let N = E.current;
+      onKeyDown(ne) {
+        let B = ne.currentTarget;
+        if (B.tagName === "INPUT" && ne.key === "Enter")
+          if (C(!0), B.form && B.form === k.current && !ne.defaultPrevented) {
+            let D = A.current;
             U.start(0, () => {
-              E.current === N && L.commit(_.value);
+              A.current === D && L.commit(B.value);
             });
           } else
-            L.commit(_.value);
+            L.commit(B.value);
       }
-    }, m, (K) => L.getValidationProps(T, K)];
+    }, m, (ne) => L.getValidationProps(T, ne)];
     return {
       state: O,
-      ref: B,
+      ref: _,
       props: se
     };
   }
@@ -5490,7 +5490,7 @@
         ref: o,
         props: i
       } = k_(t);
-      return le("input", t, {
+      return ue("input", t, {
         ref: [a, o],
         state: r,
         props: i,
@@ -5507,7 +5507,7 @@
     Ur();
     jv();
     jl();
-    M_ = R(oe(), 1), O_ = /* @__PURE__ */ n(function(t) {
+    M_ = R(re(), 1), O_ = /* @__PURE__ */ n(function(t) {
       let {
         children: a
       } = t, {
@@ -5536,7 +5536,7 @@
     qe();
     _h();
     hk();
-    kk = R(oe(), 1), P_ = /* @__PURE__ */ ay.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    kk = R(re(), 1), P_ = /* @__PURE__ */ ay.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -5551,7 +5551,7 @@
         disabled: f
       }, p = ay.useMemo(() => ({
         disabled: f
-      }), [f]), g = le("div", t, {
+      }), [f]), g = ue("div", t, {
         ref: a,
         state: m,
         props: l,
@@ -5633,7 +5633,7 @@
     u();
     V_ = R(F(), 1);
     Rk();
-    U_ = R(oe(), 1), Ek = /* @__PURE__ */ V_.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    U_ = R(re(), 1), Ek = /* @__PURE__ */ V_.forwardRef(/* @__PURE__ */ n(function(t, a) {
       return /* @__PURE__ */ (0, U_.jsx)(ry.Control, {
         ref: a,
         ...t
@@ -5673,7 +5673,7 @@
     u();
     Ak();
     Pn();
-    W_ = R(oe(), 1);
+    W_ = R(re(), 1);
     n(xi, "Input");
   });
 
@@ -5681,7 +5681,7 @@
   var doe, K_ = v(() => {
     "use strict";
     u();
-    doe = R(oe(), 1);
+    doe = R(re(), 1);
   });
 
   // components/ui/input-group.tsx
@@ -5760,7 +5760,7 @@
     hf();
     Hh();
     K_();
-    Vh = R(oe(), 1);
+    Vh = R(re(), 1);
     n(oy, "InputGroup");
     foe = Es(
       "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
@@ -5869,7 +5869,7 @@
         align: f,
         uncentered: m
       };
-      return le("div", t, {
+      return ue("div", t, {
         ref: [c, a],
         stateAttributesMapping: Tc,
         state: y,
@@ -5919,7 +5919,7 @@
         open: c,
         transitionStatus: f
       };
-      return le("div", t, {
+      return ue("div", t, {
         ref: p?.backdropRef ? [a, p.backdropRef] : a,
         state: g,
         stateAttributesMapping: ql,
@@ -6289,7 +6289,7 @@
     xy();
     Gt();
     ot();
-    qk = R(oe(), 1), voe = /* @__PURE__ */ $h.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    qk = R(re(), 1), voe = /* @__PURE__ */ $h.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -6320,13 +6320,13 @@
         checked: f
       }), [y, C, f]);
       function L(k) {
-        let E = ve(j.itemPress, k.nativeEvent, void 0, {
+        let A = ve(j.itemPress, k.nativeEvent, void 0, {
           preventUnmountOnClose: Je
         });
-        m?.(!f, E);
+        m?.(!f, A);
       }
       n(L, "handleClick");
-      let I = le("div", t, {
+      let I = ue("div", t, {
         state: S,
         stateAttributesMapping: Af,
         props: [w, {
@@ -6392,7 +6392,7 @@
       highlighted: a.highlighted,
       transitionStatus: d
     };
-    return le("span", e, {
+    return ue("span", e, {
       state: p,
       ref: [t, c],
       stateAttributesMapping: Af,
@@ -6449,13 +6449,13 @@
     Vo();
     qe();
     yy();
-    Vk = R(oe(), 1), Uk = /* @__PURE__ */ Zh.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    Vk = R(re(), 1), Uk = /* @__PURE__ */ Zh.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
         style: i,
         ...s
-      } = t, [l, c] = Zh.useState(void 0), d = le("div", t, {
+      } = t, [l, c] = Zh.useState(void 0), d = ue("div", t, {
         ref: a,
         props: {
           role: "group",
@@ -6492,7 +6492,7 @@
         id: s,
         ...l
       } = t, c = p3(), d = Ul(t, c);
-      return le("div", t, {
+      return ue("div", t, {
         ref: a,
         props: {
           id: d,
@@ -6511,7 +6511,7 @@
     Vo();
     Qh();
     qe();
-    b3 = R(oe(), 1), yoe = /* @__PURE__ */ jk.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    b3 = R(re(), 1), yoe = /* @__PURE__ */ jk.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -6535,7 +6535,7 @@
         closeOnClick: d,
         nativeButton: l
       }, a);
-      return le("div", t, {
+      return ue("div", t, {
         state: {
           disabled: p,
           highlighted: g
@@ -6565,7 +6565,7 @@
     _k();
     $i();
     So();
-    w3 = R(oe(), 1), woe = /* @__PURE__ */ Jh.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    w3 = R(re(), 1), woe = /* @__PURE__ */ Jh.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -6594,7 +6594,7 @@
       function S(I) {
         return Zt(x, I, w);
       }
-      return n(S, "getItemProps"), le("a", t, {
+      return n(S, "getItemProps"), ue("a", t, {
         state: {
           highlighted: y
         },
@@ -6638,7 +6638,7 @@
   // ../../node_modules/.pnpm/@base-ui+utils@0.6.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/utils/useValueAsRef.mjs
   function Ma(e) {
     let t = lt(Coe, e).current;
-    return t.next = e, $(t.effect), t;
+    return t.next = e, Q(t.effect), t;
   }
   function Coe(e) {
     let t = {
@@ -6696,9 +6696,9 @@
     Ke();
     zo();
     zc();
-    I3 = R(oe(), 1), Fs = /* @__PURE__ */ wy.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    I3 = R(re(), 1), Fs = /* @__PURE__ */ wy.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let [r, o] = wy.useState();
-      return $(() => {
+      return Q(() => {
         At.screenReader.voiceOver && At.engine.webkit && o("button");
       }, []), /* @__PURE__ */ (0, I3.jsx)("span", {
         ...t,
@@ -6962,12 +6962,12 @@
       let y = [], C = [], w = !1, h = 0;
       {
         let M = null, T = -1;
-        e.forEach((P, O) => {
-          if (P == null)
+        e.forEach((N, O) => {
+          if (N == null)
             return;
           h += 1;
-          let D = Cr(P, '[role="row"]');
-          D && (w = !0), (D !== M || T === -1) && (M = D, T += 1, y[T] = []), y[T].push(O), C[O] = T;
+          let P = Cr(N, '[role="row"]');
+          P && (w = !0), (P !== M || T === -1) && (M = P, T += 1, y[T] = []), y[T].push(O), C[O] = T;
         });
       }
       let x = !1, S = 0;
@@ -6982,28 +6982,28 @@
         let T = C[f];
         if (T == null)
           return;
-        let P = y[T].indexOf(f), O = M === "up" ? -1 : 1;
-        for (let D = T + O, z = 0; z < y.length; z += 1, D += O) {
-          if (D < 0 || D >= y.length) {
+        let N = y[T].indexOf(f), O = M === "up" ? -1 : 1;
+        for (let P = T + O, z = 0; z < y.length; z += 1, P += O) {
+          if (P < 0 || P >= y.length) {
             if (!r || L)
               return;
-            if (D = D < 0 ? y.length - 1 : 0, o) {
-              let q = Math.min(P, y[D].length - 1), Y = y[D][q] ?? y[D][0], G = o(t, f, Y);
-              D = C[G] ?? D;
+            if (P = P < 0 ? y.length - 1 : 0, o) {
+              let q = Math.min(N, y[P].length - 1), Y = y[P][q] ?? y[P][0], G = o(t, f, Y);
+              P = C[G] ?? P;
             }
           }
-          let X = y[D];
-          for (let q = Math.min(P, X.length - 1); q >= 0; q -= 1) {
-            let Y = X[q];
+          let K = y[P];
+          for (let q = Math.min(N, K.length - 1); q >= 0; q -= 1) {
+            let Y = K[q];
             if (!og(e, Y, l))
               return Y;
           }
         }
-      }, "navigateVertically"), E = /* @__PURE__ */ n((M) => {
+      }, "navigateVertically"), A = /* @__PURE__ */ n((M) => {
         if (!L || f === -1)
           return;
-        let T = f % I, P = M === "up" ? -I : I, O = d - d % I, D = zs(d / I) + 1;
-        for (let z = f - T + P, X = 0; X < D; X += 1, z += P) {
+        let T = f % I, N = M === "up" ? -I : I, O = d - d % I, P = zs(d / I) + 1;
+        for (let z = f - T + N, K = 0; K < P; K += 1, z += N) {
           if (z < 0 || z > d) {
             if (!r)
               return;
@@ -7016,9 +7016,9 @@
         }
       }, "navigateVerticallyWithInferredRows");
       m && St(t);
-      let A = k(g) ?? E(g);
-      if (A !== void 0)
-        p = A;
+      let E = k(g) ?? A(g);
+      if (E !== void 0)
+        p = E;
       else if (f === -1)
         p = g === "up" ? d : c;
       else if (p = zn(e, {
@@ -7028,8 +7028,8 @@
         disabledIndices: l
       }), r) {
         if (g === "up" && (f - I < c || p < 0)) {
-          let M = f % I, T = d % I, P = d - (T - M);
-          T === M ? p = d : p = T > M ? P : P - I, o && (p = o(t, f, p));
+          let M = f % I, T = d % I, N = d - (T - M);
+          T === M ? p = d : p = T > M ? N : N - I, o && (p = o(t, f, p));
         }
         g === "down" && f + I > d && (p = zn(e, {
           startingIndex: f % I - I,
@@ -7389,29 +7389,29 @@
       componentProps: r,
       elementProps: o,
       children: i
-    } = e, s = Oc(), c = aR()?.portalNode, [d, f] = na.useState(null), [m, p] = na.useState(null), g = ne((k) => {
+    } = e, s = Oc(), c = aR()?.portalNode, [d, f] = na.useState(null), [m, p] = na.useState(null), g = oe((k) => {
       k !== null && p(k);
     }), y = na.useRef(null), [C, w] = na.useState(0), h = na.useRef(null);
-    $(() => {
+    Q(() => {
       let k = h.current;
       k && (h.current = null, Noe(k));
-    }, [C]), $(() => {
+    }, [C]), Q(() => {
       if (a === null) {
         y.current && (y.current = null, p(null), f(null));
         return;
       }
       let k = !1;
-      function E() {
+      function A() {
         if (k)
           return;
-        let A = (a && (yh(a) ? a : a.current)) ?? c ?? document.body;
-        y.current !== A && (y.current = A, p(null), f(A));
+        let E = (a && (yh(a) ? a : a.current)) ?? c ?? document.body;
+        y.current !== E && (y.current = E, p(null), f(E));
       }
-      return n(E, "resolveContainer"), a && !yh(a) && !a.current ? (h.current = E, w((A) => A + 1)) : E(), () => {
-        k = !0, h.current === E && (h.current = null);
+      return n(A, "resolveContainer"), a && !yh(a) && !a.current ? (h.current = A, w((E) => E + 1)) : A(), () => {
+        k = !0, h.current === A && (h.current = null);
       };
     }, [a, c]);
-    let x = le("div", r, {
+    let x = ue("div", r, {
       ref: [t, g],
       props: [{
         id: s,
@@ -7459,7 +7459,7 @@
     qe();
     Gc();
     Ck();
-    ru = R(oe(), 1), $3 = /* @__PURE__ */ na.createContext(null), aR = /* @__PURE__ */ n(() => na.useContext($3), "usePortalContext"), Q3 = es("portal"), Noe = Zv();
+    ru = R(re(), 1), $3 = /* @__PURE__ */ na.createContext(null), aR = /* @__PURE__ */ n(() => na.useContext($3), "usePortalContext"), Q3 = es("portal"), Noe = Zv();
     n(_oe, "PortalContent");
     n(Foe, "useFloatingPortalNode");
     qy = /* @__PURE__ */ na.forwardRef(/* @__PURE__ */ n(function(t, a) {
@@ -7485,14 +7485,14 @@
       na.useEffect(() => {
         if (!f || L)
           return;
-        function A(M) {
+        function E(M) {
           !f || !Hs(M) || (M.type === "focusin" ? S.current && (Zk(f), S.current = !1) : M.relatedTarget && (z3(f), S.current = !0));
         }
-        return n(A, "onFocus"), Bn(dt(f, "focusin", A, !0), dt(f, "focusout", A, !0));
-      }, [f, L]), $(() => {
+        return n(E, "onFocus"), Bn(dt(f, "focusin", E, !0), dt(f, "focusout", E, !0));
+      }, [f, L]), Q(() => {
         !f || I !== !0 || !S.current || (Zk(f), S.current = !1);
       }, [I, f]);
-      let E = na.useMemo(() => ({
+      let A = na.useMemo(() => ({
         beforeOutsideRef: g,
         afterOutsideRef: y,
         beforeInsideRef: C,
@@ -7501,12 +7501,12 @@
         setFocusManagerState: x
       }), [f]);
       return /* @__PURE__ */ (0, ru.jsxs)($3.Provider, {
-        value: E,
+        value: A,
         children: [p, k && /* @__PURE__ */ (0, ru.jsx)(Fs, {
           "data-type": "outside",
           ref: g,
-          onFocus: /* @__PURE__ */ n((A) => {
-            if (Hs(A, f))
+          onFocus: /* @__PURE__ */ n((E) => {
+            if (Hs(E, f))
               C.current?.focus();
             else {
               let M = h.domReference;
@@ -7520,12 +7520,12 @@
         }), k && /* @__PURE__ */ (0, ru.jsx)(Fs, {
           "data-type": "outside",
           ref: y,
-          onFocus: /* @__PURE__ */ n((A) => {
-            if (Hs(A, f))
+          onFocus: /* @__PURE__ */ n((E) => {
+            if (Hs(E, f))
               w.current?.focus();
             else {
               let M = h.domReference;
-              Ay(M)?.focus(), h.closeOnFocusOut && h.onOpenChange(!1, ve(j.focusOut, A.nativeEvent));
+              Ay(M)?.focus(), h.closeOnFocusOut && h.onOpenChange(!1, ve(j.focusOut, E.nativeEvent));
             }
           }, "onFocus")
         })]
@@ -7588,27 +7588,27 @@
       getInsideElements: y
     } = e, C = t.useState("open"), w = t.useState("anchorElement"), h = t.useState("positionerElement"), x = t.context, {
       events: S
-    } = x, L = o === !1, I = Ah(w) && L, k = Ma(o), E = Ma(i), A = Ma(s), M = Ma(f), T = Ma(C), P = t.useState("popupTree"), O = aR(), D = oo.useRef(!1), z = oo.useRef(!1), X = oo.useRef(!1), q = oo.useRef(null), Y = oo.useRef(""), G = oo.useRef(""), B = oo.useRef(null), Q = oo.useRef(null), U = Sr(B, g, O?.beforeInsideRef), te = Sr(Q, O?.afterInsideRef), se = oa(), K = oa(), _ = dn(), N = Th(h), de = ne((re = N) => re ? ig(re) : []), ue = ne(() => y?.().filter((re) => re != null) ?? []);
+    } = x, L = o === !1, I = Ah(w) && L, k = Ma(o), A = Ma(i), E = Ma(s), M = Ma(f), T = Ma(C), N = t.useState("popupTree"), O = aR(), P = oo.useRef(!1), z = oo.useRef(!1), K = oo.useRef(!1), q = oo.useRef(null), Y = oo.useRef(""), G = oo.useRef(""), _ = oo.useRef(null), X = oo.useRef(null), U = Sr(_, g, O?.beforeInsideRef), ee = Sr(X, O?.afterInsideRef), se = oa(), ne = oa(), B = dn(), D = Th(h), ie = oe((ae = D) => ae ? ig(ae) : []), ce = oe(() => y?.().filter((ae) => ae != null) ?? []);
     oo.useEffect(() => {
       if (r || !c)
         return;
-      function re(me) {
-        me.key === "Tab" && ye(N, jt(je(N))) && de().length === 0 && !I && St(me);
+      function ae(me) {
+        me.key === "Tab" && ye(D, jt(je(D))) && ie().length === 0 && !I && St(me);
       }
-      n(re, "onKeyDown");
-      let Z = je(N);
-      return dt(Z, "keydown", re);
-    }, [r, N, c, I, de]), oo.useEffect(() => {
+      n(ae, "onKeyDown");
+      let $ = je(D);
+      return dt($, "keydown", ae);
+    }, [r, D, c, I, ie]), oo.useEffect(() => {
       if (r || !C)
         return;
-      let re = je(N);
-      function Z() {
-        X.current = !1;
+      let ae = je(D);
+      function $() {
+        K.current = !1;
       }
-      n(Z, "clearPointerDownOutside");
+      n($, "clearPointerDownOutside");
       function me(Re) {
-        let fe = Ct(Re), Le = ue(), Te = ye(h, fe) || ye(w, fe) || ye(O?.portalNode, fe) || Le.some((ze) => ye(ze, fe));
-        X.current = !Te, G.current = Re.pointerType || "keyboard", Cr(fe, `[${K3}]`) && (z.current = !0, K.start(0, () => {
+        let fe = Ct(Re), Le = ce(), Te = ye(h, fe) || ye(w, fe) || ye(O?.portalNode, fe) || Le.some((ze) => ye(ze, fe));
+        K.current = !Te, G.current = Re.pointerType || "keyboard", Cr(fe, `[${K3}]`) && (z.current = !0, ne.start(0, () => {
           z.current = !1;
         }));
       }
@@ -7617,20 +7617,20 @@
         G.current = "keyboard";
       }
       return n(ke, "onKeyDown"), Bn(
-        dt(re, "pointerdown", me, !0),
-        dt(re, "pointerup", Z, !0),
-        dt(re, "pointercancel", Z, !0),
-        dt(re, "keydown", ke, !0),
+        dt(ae, "pointerdown", me, !0),
+        dt(ae, "pointerup", $, !0),
+        dt(ae, "pointercancel", $, !0),
+        dt(ae, "keydown", ke, !0),
         // Avoid a stale `true` leaking into the next open (e.g. keep-mounted popups)
         // if the popup dismissed between pointerdown and pointerup.
-        Z
+        $
       );
-    }, [r, h, w, N, C, O, K, ue]), oo.useEffect(() => {
+    }, [r, h, w, D, C, O, ne, ce]), oo.useEffect(() => {
       if (r || !d)
         return;
-      let re = je(N), Z = /* @__PURE__ */ new WeakSet();
+      let ae = je(D), $ = /* @__PURE__ */ new WeakSet();
       function me() {
-        z.current = !0, K.start(0, () => {
+        z.current = !0, ne.start(0, () => {
           z.current = !1;
         });
       }
@@ -7643,26 +7643,26 @@
       function Re(Te) {
         let ze = Te.relatedTarget, xe = Te.currentTarget, W = Ct(Te);
         c && ze == null && W != null && ye(h, W) && Z3(W), queueMicrotask(() => {
-          let J = t.select("popupNodeId"), ae = t.context.triggerElements, ie = ue(), ge = ze?.hasAttribute(es("focus-guard")) && [B.current, Q.current, O?.beforeInsideRef.current, O?.afterInsideRef.current, O?.beforeOutsideRef.current, O?.afterOutsideRef.current, gi(p), gi(m)].includes(ze), Ie = !(ye(w, ze) || ye(h, ze) || ye(ze, h) || ye(O?.portalNode, ze) || ie.some((pe) => ye(pe, ze)) || ae.hasMatchingElement((pe) => ye(pe, ze)) || ge || P?.descendantContains(
-            J,
+          let Z = t.select("popupNodeId"), te = t.context.triggerElements, le = ce(), ge = ze?.hasAttribute(es("focus-guard")) && [_.current, X.current, O?.beforeInsideRef.current, O?.afterInsideRef.current, O?.beforeOutsideRef.current, O?.afterOutsideRef.current, gi(p), gi(m)].includes(ze), Ie = !(ye(w, ze) || ye(h, ze) || ye(ze, h) || ye(O?.portalNode, ze) || le.some((pe) => ye(pe, ze)) || te.hasMatchingElement((pe) => ye(pe, ze)) || ge || N?.descendantContains(
+            Z,
             ze,
             /* includeClosed */
             !1,
             /* includeTriggers */
             !0
-          ) || P?.ancestors(J).some((pe) => [pe.context?.elements.floating, Th(pe.context?.elements.floating)].includes(ze) || pe.context?.elements.domReference === ze));
-          if (xe === w && N && J3(N), l && xe !== w && !Uc(W) && jt(re) === re.body) {
-            if (Xe(N) && (N.focus(), l === "popup")) {
-              _.request(() => {
-                let Dt = jt(re);
-                (Dt == null || Dt === re.body) && N.focus();
+          ) || N?.ancestors(Z).some((pe) => [pe.context?.elements.floating, Th(pe.context?.elements.floating)].includes(ze) || pe.context?.elements.domReference === ze));
+          if (xe === w && D && J3(D), l && xe !== w && !Uc(W) && jt(ae) === ae.body) {
+            if (Xe(D) && (D.focus(), l === "popup")) {
+              B.request(() => {
+                let Dt = jt(ae);
+                (Dt == null || Dt === ae.body) && D.focus();
               });
               return;
             }
-            let pe = de(), Ee = q.current, Ze = (Ee && pe.includes(Ee) ? Ee : null) || pe[pe.length - 1] || N;
+            let pe = ie(), Ee = q.current, Ze = (Ee && pe.includes(Ee) ? Ee : null) || pe[pe.length - 1] || D;
             Xe(Ze) && Ze.focus();
           }
-          if (Z.has(Te) || x.insideReactTree) {
+          if ($.has(Te) || x.insideReactTree) {
             x.insideReactTree = !1;
             return;
           }
@@ -7673,12 +7673,12 @@
           // focused again. Otherwise, the popup remains open on the second Tab sequence:
           // click input -> Tab (closes) -> click input -> Tab.
           // Allow closing when `isUntrappedTypeableCombobox` regardless of the previously focused element.
-          (I || ze !== rR()) && (D.current = !0, t.select("open") && t.setOpen(!1, ve(j.focusOut, Te)));
+          (I || ze !== rR()) && (P.current = !0, t.select("open") && t.setOpen(!1, ve(j.focusOut, Te)));
         });
       }
       n(Re, "handleFocusOutside");
       function fe(Te) {
-        X.current || (Z.add(Te), x.insideReactTree = !0, se.start(0, () => {
+        K.current || ($.add(Te), x.insideReactTree = !0, se.start(0, () => {
           x.insideReactTree = !1;
         }));
       }
@@ -7686,12 +7686,12 @@
       let Le = Xe(w) ? w : null;
       if (!(!h && !Le))
         return Bn(Le && dt(Le, "focusout", Re), Le && dt(Le, "pointerdown", me), h && dt(h, "focusin", ke), h && dt(h, "focusout", Re), h && O && dt(h, "focusout", fe, !0));
-    }, [r, w, h, N, c, P, O, t, d, l, de, I, x, se, K, _, m, p, ue]), oo.useEffect(() => {
+    }, [r, w, h, D, c, N, O, t, d, l, ie, I, x, se, ne, B, m, p, ce]), oo.useEffect(() => {
       if (r || !h || !C)
         return;
-      let re = Array.from(O?.portalNode?.querySelectorAll(`[${es("portal")}]`) || []), Z = P?.ancestors(t.select("popupNodeId")).find((Te) => Ah(Te.context?.elements.domReference || null))?.context?.elements.domReference, ke = [
-        ...[h, ...re, B.current, Q.current, O?.beforeOutsideRef.current, O?.afterOutsideRef.current, ...ue()],
-        Z,
+      let ae = Array.from(O?.portalNode?.querySelectorAll(`[${es("portal")}]`) || []), $ = N?.ancestors(t.select("popupNodeId")).find((Te) => Ah(Te.context?.elements.domReference || null))?.context?.elements.domReference, ke = [
+        ...[h, ...ae, _.current, X.current, O?.beforeOutsideRef.current, O?.afterOutsideRef.current, ...ce()],
+        $,
         gi(p),
         gi(m),
         I ? w : null,
@@ -7700,97 +7700,97 @@
       ].filter((Te) => Te != null), Re = tR(ke, {
         ariaHidden: c || I,
         mark: !1
-      }), fe = [h, ...re].filter((Te) => Te != null), Le = tR(fe);
+      }), fe = [h, ...ae].filter((Te) => Te != null), Le = tR(fe);
       return () => {
         Le(), Re();
       };
-    }, [C, r, w, h, c, O, I, P, t, m, p, ue]), $(() => {
-      if (!C || r || !Xe(N))
+    }, [C, r, w, h, c, O, I, N, t, m, p, ce]), Q(() => {
+      if (!C || r || !Xe(D))
         return;
       Y.current = "", G.current = "";
-      let re = je(N), Z = jt(re);
+      let ae = je(D), $ = jt(ae);
       queueMicrotask(() => {
         let me = k.current, ke = typeof me == "function" ? me(M.current || "") : me;
-        if (ke === void 0 || ke === !1 || ye(N, Z))
+        if (ke === void 0 || ke === !1 || ye(D, $))
           return;
-        let fe = null, Le = /* @__PURE__ */ n(() => (fe == null && (fe = de(N)), fe[0] || N), "getDefaultFocusElement"), Te;
+        let fe = null, Le = /* @__PURE__ */ n(() => (fe == null && (fe = ie(D)), fe[0] || D), "getDefaultFocusElement"), Te;
         ke === !0 || ke === null ? Te = Le() : Te = gi(ke), Te = Te || Le();
-        let ze = ye(N, jt(re)), xe = x.openEvent, W = xe?.type === "mousedown" && Yl(xe);
+        let ze = ye(D, jt(ae)), xe = x.openEvent, W = xe?.type === "mousedown" && Yl(xe);
         Ny(Te, {
           sync: W,
-          preventScroll: Te === N,
+          preventScroll: Te === D,
           shouldFocus() {
             if (!T.current)
               return !1;
             if (ze)
               return !0;
-            let J = jt(re);
-            return !(J !== Te && ye(N, J));
+            let Z = jt(ae);
+            return !(Z !== Te && ye(D, Z));
           }
         });
       });
-    }, [r, C, N, de, k, M, T, x]);
+    }, [r, C, D, ie, k, M, T, x]);
     let be = oo.useRef(null);
-    $(() => {
-      if (r || !N) {
+    Q(() => {
+      if (r || !D) {
         be.current = null;
         return;
       }
       be.current && (be.current.cancelled = !0, be.current = null);
-      let re = je(N), Z = jt(re), me = M.current == null;
-      Z3(Z === re.body && !me ? w : Z);
+      let ae = je(D), $ = jt(ae), me = M.current == null;
+      Z3($ === ae.body && !me ? w : $);
       function ke(fe) {
-        if (fe.open || (Y.current = Boe(fe.nativeEvent, G.current)), (fe.reason === j.focusOut && fe.triggerElement?.hasAttribute(es("focus-guard")) || fe.reason === j.triggerHover && fe.nativeEvent.type === "mouseleave") && (D.current = !0), fe.reason !== j.outsidePress)
+        if (fe.open || (Y.current = Boe(fe.nativeEvent, G.current)), (fe.reason === j.focusOut && fe.triggerElement?.hasAttribute(es("focus-guard")) || fe.reason === j.triggerHover && fe.nativeEvent.type === "mouseleave") && (P.current = !0), fe.reason !== j.outsidePress)
           return;
         let Le = t.select("popupParentNodeId") != null || Yl(fe.nativeEvent) || Zi(fe.nativeEvent);
-        Le || je(N).createElement("div").focus({
+        Le || je(D).createElement("div").focus({
           get preventScroll() {
             return Le = !0, !1;
           }
-        }), D.current = !Le;
+        }), P.current = !Le;
       }
       n(ke, "onOpenChangeLocal"), S.on("openChange", ke);
       function Re() {
-        let fe = w?.isConnected ? w : null, Le = Z?.isConnected && lr(Z) !== "body" ? Z : null;
+        let fe = w?.isConnected ? w : null, Le = $?.isConnected && lr($) !== "body" ? $ : null;
         return (me ? Le || fe : fe || Le) || rR() || null;
       }
       return n(Re, "getDefaultReturnElement"), () => {
         S.off("openChange", ke);
-        let fe = jt(re), Le = ue(), Te = ye(h, fe) || Le.some((Ee) => ye(Ee, fe)) || P?.descendantContains(
+        let fe = jt(ae), Le = ce(), Te = ye(h, fe) || Le.some((Ee) => ye(Ee, fe)) || N?.descendantContains(
           t.select("popupNodeId"),
           fe,
           /* includeClosed */
           !0
-        ), ze = E.current, xe = Y.current, W = typeof ze == "function" ? ze(xe) : ze, J = typeof W == "object" && gi(W), ae = Re(), ie = Cr(ae, `[${es("portal")}]`), ge = Cr(h, `[${es("portal")}]`), Ie = ye(ge, fe), pe = {
+        ), ze = A.current, xe = Y.current, W = typeof ze == "function" ? ze(xe) : ze, Z = typeof W == "object" && gi(W), te = Re(), le = Cr(te, `[${es("portal")}]`), ge = Cr(h, `[${es("portal")}]`), Ie = ye(ge, fe), pe = {
           cancelled: !1
         };
         be.current = pe, queueMicrotask(() => {
           be.current === pe && (be.current = null);
-          let Ee = W === void 0 || W === !1 ? null : J || (ie?.isConnected === !1 ? Re() : ae), Ze = zoe(Ee);
-          Ze?.isConnected && Cr(Ze, "[hidden]") && (Ze = [fe, re.body].includes(jt(re)) && rR(!0) || null);
+          let Ee = W === void 0 || W === !1 ? null : Z || (le?.isConnected === !1 ? Re() : te), Ze = zoe(Ee);
+          Ze?.isConnected && Cr(Ze, "[hidden]") && (Ze = [fe, ae.body].includes(jt(ae)) && rR(!0) || null);
           let Dt = (
             // eslint-disable-next-line react-hooks/exhaustive-deps
-            A.current ?? typeof ze != "boolean"
+            E.current ?? typeof ze != "boolean"
           );
-          if (!pe.cancelled && ze && !D.current && Xe(Ze) && // If the focus moved somewhere else after mount, avoid returning focus
+          if (!pe.cancelled && ze && !P.current && Xe(Ze) && // If the focus moved somewhere else after mount, avoid returning focus
           // since it likely entered a different element which should be
           // respected: https://github.com/floating-ui/floating-ui/issues/2607
-          (Dt || Ze === fe || fe === re.body || // The focused element was removed with the popup's portal.
+          (Dt || Ze === fe || fe === ae.body || // The focused element was removed with the popup's portal.
           Ie && !ge?.isConnected || Te)) {
             let _t = {
               preventScroll: !0
             };
             xe === "keyboard" && (_t.focusVisible = !0), Ze.focus(_t);
           }
-          D.current = !1;
+          P.current = !1;
         });
       };
-    }, [r, h, N, E, A, M, S, P, w, ue, t]), $(() => {
+    }, [r, h, D, A, E, M, S, N, w, ce, t]), Q(() => {
       if (!At.engine.webkit || C || !h)
         return;
-      let re = jt(je(h));
-      !Xe(re) || !Ms(re) || ye(h, re) && re.blur();
-    }, [C, h]), $(() => {
+      let ae = jt(je(h));
+      !Xe(ae) || !Ms(ae) || ye(h, ae) && ae.blur();
+    }, [C, h]), Q(() => {
       if (!(r || !O))
         return O.setFocusManagerState({
           modal: c,
@@ -7801,28 +7801,28 @@
         }), () => {
           O.setFocusManagerState(null);
         };
-    }, [r, O, c, C, t, d, w]), $(() => {
-      if (!(r || !N))
-        return J3(N), () => {
+    }, [r, O, c, C, t, d, w]), Q(() => {
+      if (!(r || !D))
+        return J3(D), () => {
           queueMicrotask(oR);
         };
-    }, [r, N]);
+    }, [r, D]);
     let _e = !r && (c ? !I : O != null);
     return /* @__PURE__ */ (0, ug.jsxs)(oo.Fragment, {
       children: [_e && /* @__PURE__ */ (0, ug.jsx)(Fs, {
         "data-type": "inside",
         ref: U,
-        onFocus: /* @__PURE__ */ n((re) => {
+        onFocus: /* @__PURE__ */ n((ae) => {
           if (c) {
-            let Z = de();
-            Z[Z.length - 1]?.focus();
-          } else O?.portalNode && (D.current = !1, Hs(re, O.portalNode) ? Ay(w)?.focus() : (gi(p) ?? O.beforeOutsideRef.current)?.focus());
+            let $ = ie();
+            $[$.length - 1]?.focus();
+          } else O?.portalNode && (P.current = !1, Hs(ae, O.portalNode) ? Ay(w)?.focus() : (gi(p) ?? O.beforeOutsideRef.current)?.focus());
         }, "onFocus")
       }), a, _e && /* @__PURE__ */ (0, ug.jsx)(Fs, {
         "data-type": "inside",
-        ref: te,
-        onFocus: /* @__PURE__ */ n((re) => {
-          c ? de()[0]?.focus() : O?.portalNode && (d && (D.current = !0), Hs(re, O.portalNode) ? Ty(w)?.focus() : (gi(m) ?? O.afterOutsideRef.current ?? My(w, 1, h))?.focus());
+        ref: ee,
+        onFocus: /* @__PURE__ */ n((ae) => {
+          c ? ie()[0]?.focus() : O?.portalNode && (d && (P.current = !0), Hs(ae, O.portalNode) ? Ty(w)?.focus() : (gi(m) ?? O.afterOutsideRef.current ?? My(w, 1, h))?.focus());
         }, "onFocus")
       })]
     });
@@ -7856,7 +7856,7 @@
     Hy();
     Gc();
     wk();
-    ug = R(oe(), 1);
+    ug = R(re(), 1);
     n(Boe, "getEventType");
     Y3 = 20, ou = [];
     n(oR, "clearDisconnectedPreviouslyFocusedElements");
@@ -8150,11 +8150,11 @@
       enabled: a = !0,
       closeDelay: r = 0
     } = t, o = e.useState("open"), i = e.useState("positionerElement"), s = e.useState("anchorElement"), l = e.useState("popupTree"), c = e.useState("popupNodeId"), d = e.useState("popupParentNodeId"), f = c ?? d, m = Gy(e), p = oa();
-    $(() => {
+    Q(() => {
       o || m.reset();
     }, [o, m]), dR.useEffect(() => () => {
       m.cancelPendingOpen(), m.restoreOutsidePointerEvents();
-    }, [m]), $(() => {
+    }, [m]), Q(() => {
       if (a && o && mt(s) && i && m.blockOutsidePointerEventsForPopup(s, i, l, f))
         return m.restoreOutsidePointerEvents;
     }, [a, o, s, i, m, l, f]), dR.useEffect(() => {
@@ -8287,7 +8287,7 @@
     Xy();
     Vo();
     Xh();
-    fR = R(oe(), 1), pR = /* @__PURE__ */ jc.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    fR = R(re(), 1), pR = /* @__PURE__ */ jc.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -8305,8 +8305,8 @@
       } = nt(), C = Df(), {
         side: w,
         align: h
-      } = Kl(), x = iF(!0) != null, S = f.useState("open"), L = f.useState("transitionStatus"), I = f.useState("popupProps"), k = f.useState("mounted"), E = f.useState("instantType"), A = f.useState("activeTriggerElement"), M = f.useState("parent"), T = f.useState("lastOpenChangeReason"), P = f.useState("rootId"), O = f.useState("popupTree"), D = f.useState("closeDelay"), z = f.useState("hoverEnabled"), X = f.useState("disabled"), q = f.useState("openMethod"), Y = f.useState("activeTriggerId"), G = f.useState("listElement"), [B, Q] = Vv(t, m, p), U = Nf(t, A, Y), te = M.type === "menu" ? C : void 0, se = M.type === "context-menu", K = c ?? M.type !== "menu";
-      c === void 0 && G && M.type !== "menu" && (K = /* @__PURE__ */ n(() => f.state.activeIndex !== null ? !1 : G, "initialFocus")), ho({
+      } = Kl(), x = iF(!0) != null, S = f.useState("open"), L = f.useState("transitionStatus"), I = f.useState("popupProps"), k = f.useState("mounted"), A = f.useState("instantType"), E = f.useState("activeTriggerElement"), M = f.useState("parent"), T = f.useState("lastOpenChangeReason"), N = f.useState("rootId"), O = f.useState("popupTree"), P = f.useState("closeDelay"), z = f.useState("hoverEnabled"), K = f.useState("disabled"), q = f.useState("openMethod"), Y = f.useState("activeTriggerId"), G = f.useState("listElement"), [_, X] = Vv(t, m, p), U = Nf(t, E, Y), ee = M.type === "menu" ? C : void 0, se = M.type === "context-menu", ne = c ?? M.type !== "menu";
+      c === void 0 && G && M.type !== "menu" && (ne = /* @__PURE__ */ n(() => f.state.activeIndex !== null ? !1 : G, "initialFocus")), ho({
         open: S,
         ref: f.context.popupRef,
         onComplete() {
@@ -8322,25 +8322,25 @@
           ke.off("treeClose", me);
         };
       }, [O, f]), oF(f, {
-        enabled: z && !X && !se && M.type !== "menubar",
-        closeDelay: D
+        enabled: z && !K && !se && M.type !== "menubar",
+        closeDelay: P
       });
-      let _ = f.useStateSetter("popupElement"), N = jc.useContext(Kh)?.useParentHandoff ?? $oe, {
-        parentVirtualFocusRef: de,
-        handleFocus: ue
-      } = N(f, M, S, g), be = {
+      let B = f.useStateSetter("popupElement"), D = jc.useContext(Kh)?.useParentHandoff ?? $oe, {
+        parentVirtualFocusRef: ie,
+        handleFocus: ce
+      } = D(f, M, S, g), be = {
         transitionStatus: L,
         side: w,
         align: h,
         open: S,
         nested: M.type === "menu",
-        instant: E
-      }, _e = le("div", t, {
+        instant: A
+      }, _e = ue("div", t, {
         state: be,
-        ref: [a, f.context.popupRef, _, Q],
+        ref: [a, f.context.popupRef, B, X],
         stateAttributesMapping: ql,
         props: [I, {
-          id: B,
+          id: _,
           // A rendered `Menu.List` carries the `menu` semantics instead.
           ...G ? {
             role: "presentation"
@@ -8352,24 +8352,24 @@
             "aria-labelledby": U
           },
           onKeyDown(me) {
-            te?.onPopupKeyDown?.(me), x && lF.has(me.key) && me.stopPropagation();
+            ee?.onPopupKeyDown?.(me), x && lF.has(me.key) && me.stopPropagation();
           },
-          onFocus: ue
+          onFocus: ce
         }, Of(L), d, {
-          "data-rootownerid": P
+          "data-rootownerid": N
         }]
-      }), re = M.type === void 0 || se || A != null || M.type === "menubar" && T !== j.outsidePress, Z = te?.getReturnElement ?? de;
+      }), ae = M.type === void 0 || se || E != null || M.type === "menubar" && T !== j.outsidePress, $ = ee?.getReturnElement ?? ie;
       return /* @__PURE__ */ (0, fR.jsx)(Vy, {
         store: f,
         openInteractionType: q,
         modal: se,
         disabled: !k,
-        returnFocus: s ?? Z ?? re,
-        explicitReturnFocus: s === void 0 && Z ? !1 : void 0,
-        initialFocus: K,
+        returnFocus: s ?? $ ?? ae,
+        explicitReturnFocus: s === void 0 && $ ? !1 : void 0,
+        initialFocus: ne,
         restoreFocus: !0,
         getInsideElements: M.type === void 0 ? () => [f.context.beforeTriggerFocusGuardRef.current] : void 0,
-        previousFocusableElement: A,
+        previousFocusableElement: E,
         nextFocusableElement: M.type === void 0 ? f.context.triggerFocusTargetRef : void 0,
         beforeContentFocusGuardRef: f.context.beforeContentFocusGuardRef,
         children: _e
@@ -8411,7 +8411,7 @@
     Hy();
     Ba();
     gR();
-    xR = R(oe(), 1), mF = /* @__PURE__ */ pF.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    xR = R(re(), 1), mF = /* @__PURE__ */ pF.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         keepMounted: r = !1,
         ...o
@@ -8519,7 +8519,7 @@
   var Ff, xF, bF, bR, Zy, Jy, dg = v(() => {
     "use client";
     u();
-    Ff = R(F(), 1), xF = R(oe(), 1), bF = /* @__PURE__ */ Ff.createContext(void 0), bR = /* @__PURE__ */ Ff.createContext(null), Zy = /* @__PURE__ */ n(() => Ff.useContext(bF) || null, "usePopupParentNodeId"), Jy = /* @__PURE__ */ n(() => Ff.useContext(bR), "usePopupTree");
+    Ff = R(F(), 1), xF = R(re(), 1), bF = /* @__PURE__ */ Ff.createContext(void 0), bR = /* @__PURE__ */ Ff.createContext(null), Zy = /* @__PURE__ */ n(() => Ff.useContext(bF) || null, "usePopupParentNodeId"), Jy = /* @__PURE__ */ n(() => Ff.useContext(bR), "usePopupTree");
     n(vF, "PopupTreeNode");
   });
 
@@ -8752,9 +8752,9 @@
       labelsRef: a,
       requestFlush: o
     })).current;
-    return $(() => {
+    return Q(() => {
       i.onMapChange = r, i.setRefs(t, a), i.dirty && i.flush();
-    }), $(() => () => i.dispose(), [i]), i.context;
+    }), Q(() => () => i.dispose(), [i]), i.context;
   }
   function Bf(e) {
     let t = ine(e);
@@ -8771,7 +8771,7 @@
     Ke();
     my();
     SF();
-    LF = R(oe(), 1);
+    LF = R(re(), 1);
     n(ine, "useCompositeList");
     n(Bf, "CompositeList");
   });
@@ -8779,7 +8779,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/InternalBackdrop.mjs
   var IF, kF, a0, vR = v(() => {
     u();
-    IF = R(F(), 1), kF = R(oe(), 1), a0 = /* @__PURE__ */ IF.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    IF = R(F(), 1), kF = R(re(), 1), a0 = /* @__PURE__ */ IF.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         cutout: r,
         ...o
@@ -8812,9 +8812,9 @@
       positionerElement: r,
       open: o
     } = e, i = yR.useRef(null), s = yR.useRef(null), l = Wi(r);
-    $(() => {
+    Q(() => {
       o || (s.current?.abort(), s.current = null, t.state.instantType === "trigger-change" && t.set("instantType", void 0));
-    }, [o, t]), $(() => {
+    }, [o, t]), Q(() => {
       let c = a, d = i.current;
       if (c && (i.current = c), !d || !c || c === d || !t.select("open"))
         return;
@@ -9038,18 +9038,18 @@
             return {};
           let h = go(o), x = mn(l), S = go(l) === l, L = await (c.isRTL == null ? void 0 : c.isRTL(d.floating)), I = p || (S || !C ? [tg(l)] : M3(l)), k = y !== "none";
           !p && k && I.push(...O3(l, C, y, L));
-          let E = [l, ...I], A = await c.detectOverflow(t, w), M = [], T = ((r = i.flip) == null ? void 0 : r.overflows) || [];
-          if (f && M.push(A[h]), m) {
+          let A = [l, ...I], E = await c.detectOverflow(t, w), M = [], T = ((r = i.flip) == null ? void 0 : r.overflows) || [];
+          if (f && M.push(E[h]), m) {
             let z = T3(o, s, L);
-            M.push(A[z[0]], A[z[1]]);
+            M.push(E[z[0]], E[z[1]]);
           }
           if (T = [...T, {
             placement: o,
             overflows: M
           }], !M.every((z) => z <= 0)) {
-            var P, O;
-            let z = (((P = i.flip) == null ? void 0 : P.index) || 0) + 1, X = E[z];
-            if (X && (!(m === "alignment" ? x !== mn(X) : !1) || // We leave the current main axis only if every placement on that axis
+            var N, O;
+            let z = (((N = i.flip) == null ? void 0 : N.index) || 0) + 1, K = A[z];
+            if (K && (!(m === "alignment" ? x !== mn(K) : !1) || // We leave the current main axis only if every placement on that axis
             // overflows the main axis.
             T.every((G) => mn(G.placement) === x ? G.overflows[0] > 0 : !0)))
               return {
@@ -9058,23 +9058,23 @@
                   overflows: T
                 },
                 reset: {
-                  placement: X
+                  placement: K
                 }
               };
             let q = (O = T.filter((Y) => Y.overflows[0] <= 0).sort((Y, G) => Y.overflows[1] - G.overflows[1])[0]) == null ? void 0 : O.placement;
             if (!q)
               switch (g) {
                 case "bestFit": {
-                  var D;
-                  let Y = (D = T.filter((G) => {
+                  var P;
+                  let Y = (P = T.filter((G) => {
                     if (k) {
-                      let B = mn(G.placement);
-                      return B === x || // Create a bias to the `y` side axis due to horizontal
+                      let _ = mn(G.placement);
+                      return _ === x || // Create a bias to the `y` side axis due to horizontal
                       // reading directions favoring greater width.
-                      B === "y";
+                      _ === "y";
                     }
                     return !0;
-                  }).map((G) => [G.placement, G.overflows.filter((B) => B > 0).reduce((B, Q) => B + Q, 0)]).sort((G, B) => G[1] - B[1])[0]) == null ? void 0 : D[0];
+                  }).map((G) => [G.placement, G.overflows.filter((_) => _ > 0).reduce((_, X) => _ + X, 0)]).sort((G, _) => G[1] - _[1])[0]) == null ? void 0 : P[0];
                   Y && (q = Y);
                   break;
                 }
@@ -9191,13 +9191,13 @@
             crossAxis: (r = h.crossAxis) != null ? r : 0
           };
           if (f) {
-            let I = y === "y" ? "height" : "width", k = l.reference[y] - l.floating[I] + x.mainAxis, E = l.reference[y] + l.reference[I] - x.mainAxis;
-            C < k ? C = k : C > E && (C = E);
+            let I = y === "y" ? "height" : "width", k = l.reference[y] - l.floating[I] + x.mainAxis, A = l.reference[y] + l.reference[I] - x.mainAxis;
+            C < k ? C = k : C > A && (C = A);
           }
           if (m) {
             var S, L;
-            let I = y === "y" ? "width" : "height", k = DF.has(go(s)), E = l.reference[g] - l.floating[I] + (k && ((S = c.offset) == null ? void 0 : S[g]) || 0) + (k ? 0 : x.crossAxis), A = l.reference[g] + l.reference[I] + (k ? 0 : ((L = c.offset) == null ? void 0 : L[g]) || 0) - (k ? x.crossAxis : 0);
-            w < E ? w = E : w > A && (w = A);
+            let I = y === "y" ? "width" : "height", k = DF.has(go(s)), A = l.reference[g] - l.floating[I] + (k && ((S = c.offset) == null ? void 0 : S[g]) || 0) + (k ? 0 : x.crossAxis), E = l.reference[g] + l.reference[I] + (k ? 0 : ((L = c.offset) == null ? void 0 : L[g]) || 0) - (k ? x.crossAxis : 0);
+            w < A ? w = A : w > E && (w = E);
           }
           return {
             [y]: C,
@@ -9224,14 +9224,14 @@
             height: g
           } = r.floating, y, C;
           d === "top" || d === "bottom" ? (y = d, C = f === (await (o.isRTL == null ? void 0 : o.isRTL(i.floating)) ? "start" : "end") ? "left" : "right") : (C = d, y = f === "end" ? "top" : "bottom");
-          let w = g - c.top - c.bottom, h = p - c.left - c.right, x = Zl(g - c[y], w), S = Zl(p - c[C], h), L = t.middlewareData.shift, I = !L, k = x, E = S;
-          L != null && L.enabled.x && (E = h), L != null && L.enabled.y && (k = w), I && !f && (m ? E = p - 2 * bi(c.left, c.right) : k = g - 2 * bi(c.top, c.bottom)), await s({
+          let w = g - c.top - c.bottom, h = p - c.left - c.right, x = Zl(g - c[y], w), S = Zl(p - c[C], h), L = t.middlewareData.shift, I = !L, k = x, A = S;
+          L != null && L.enabled.x && (A = h), L != null && L.enabled.y && (k = w), I && !f && (m ? A = p - 2 * bi(c.left, c.right) : k = g - 2 * bi(c.top, c.bottom)), await s({
             ...t,
-            availableWidth: E,
+            availableWidth: A,
             availableHeight: k
           });
-          let A = await o.getDimensions(i.floating);
-          return p !== A.width || g !== A.height ? {
+          let E = await o.getDimensions(i.floating);
+          return p !== E.width || g !== E.height ? {
             reset: {
               rects: !0
             }
@@ -9502,29 +9502,29 @@
       let h = zs(y), x = zs(i.clientWidth - (g + C)), S = zs(i.clientHeight - (y + w)), L = zs(g), k = {
         rootMargin: -h + "px " + -x + "px " + -S + "px " + -L + "px",
         threshold: bi(0, Zl(1, m)) || 1
-      }, E = !0;
-      function A(M) {
+      }, A = !0;
+      function E(M) {
         let T = M[0].intersectionRatio;
         if (!WF(p, e.getBoundingClientRect()))
           return l();
         if (T !== m) {
-          if (!E)
+          if (!A)
             return l();
           T ? l(!1, T) : o = setTimeout(() => {
             l(!1, 1e-7);
           }, 1e3);
         }
-        E = !1;
+        A = !1;
       }
-      n(A, "handleObserve");
+      n(E, "handleObserve");
       try {
-        r = new IntersectionObserver(A, {
+        r = new IntersectionObserver(E, {
           ...k,
           // Handle <iframe>s
           root: i.ownerDocument
         });
       } catch {
-        r = new IntersectionObserver(A, k);
+        r = new IntersectionObserver(E, k);
       }
       r.observe(e);
     }
@@ -9707,31 +9707,31 @@
     let [y, C] = kr.useState(null), [w, h] = kr.useState(null), x = kr.useCallback((G) => {
       G !== k.current && (k.current = G, C(G));
     }, []), S = kr.useCallback((G) => {
-      G !== E.current && (E.current = G, h(G));
-    }, []), L = i || y, I = s || w, k = kr.useRef(null), E = kr.useRef(null), A = kr.useRef(f), M = c != null, T = IR(c), P = IR(o), O = IR(d), D = kr.useCallback(() => {
-      if (!k.current || !E.current)
+      G !== A.current && (A.current = G, h(G));
+    }, []), L = i || y, I = s || w, k = kr.useRef(null), A = kr.useRef(null), E = kr.useRef(f), M = c != null, T = IR(c), N = IR(o), O = IR(d), P = kr.useCallback(() => {
+      if (!k.current || !A.current)
         return;
       let G = {
         placement: t,
         strategy: a,
         middleware: p
       };
-      P.current && (G.platform = P.current), SR(k.current, E.current, G).then((B) => {
-        let Q = {
-          ...B,
+      N.current && (G.platform = N.current), SR(k.current, A.current, G).then((_) => {
+        let X = {
+          ..._,
           // The floating element's position may be recomputed while it's closed
           // but still mounted (such as when transitioning out). To ensure
           // `isPositioned` will be `false` initially on the next open, avoid
           // setting it to `true` when `open === false` (must be specified).
           isPositioned: O.current !== !1
         };
-        z.current && !i0(A.current, Q) && (A.current = Q, eB.flushSync(() => {
-          m(Q);
+        z.current && !i0(E.current, X) && (E.current = X, eB.flushSync(() => {
+          m(X);
         }));
       });
-    }, [p, t, a, P, O]);
+    }, [p, t, a, N, O]);
     n0(() => {
-      d === !1 && A.current.isPositioned && (A.current.isPositioned = !1, m((G) => ({
+      d === !1 && E.current.isPositioned && (E.current.isPositioned = !1, m((G) => ({
         ...G,
         isPositioned: !1
       })));
@@ -9740,15 +9740,15 @@
     n0(() => (z.current = !0, () => {
       z.current = !1;
     }), []), n0(() => {
-      if (L && (k.current = L), I && (E.current = I), L && I) {
+      if (L && (k.current = L), I && (A.current = I), L && I) {
         if (T.current)
-          return T.current(L, I, D);
-        D();
+          return T.current(L, I, P);
+        P();
       }
-    }, [L, I, D, T, M]);
-    let X = kr.useMemo(() => ({
+    }, [L, I, P, T, M]);
+    let K = kr.useMemo(() => ({
       reference: k,
-      floating: E,
+      floating: A,
       setReference: x,
       setFloating: S
     }), [x, S]), q = kr.useMemo(() => ({
@@ -9762,26 +9762,26 @@
       };
       if (!q.floating)
         return G;
-      let B = ZF(q.floating, f.x), Q = ZF(q.floating, f.y);
+      let _ = ZF(q.floating, f.x), X = ZF(q.floating, f.y);
       return l ? {
         ...G,
-        transform: "translate(" + B + "px, " + Q + "px)",
+        transform: "translate(" + _ + "px, " + X + "px)",
         ...tB(q.floating) >= 1.5 && {
           willChange: "transform"
         }
       } : {
         position: a,
-        left: B,
-        top: Q
+        left: _,
+        top: X
       };
     }, [a, l, q.floating, f.x, f.y]);
     return kr.useMemo(() => ({
       ...f,
-      update: D,
-      refs: X,
+      update: P,
+      refs: K,
       elements: q,
       floatingStyles: Y
-    }), [f, D, X, q, Y]);
+    }), [f, P, K, q, Y]);
   }
   var kr, JF, eB, Lne, Ine, n0, rB, oB, nB, iB, sB, s0 = v(() => {
     u();
@@ -9863,7 +9863,7 @@
       elements: g,
       rootStore: t
     }), [f, p, g, t, i]);
-    return $(() => {
+    return Q(() => {
       t.context.positioning = y;
       let C = c?.getNode(t.select("popupNodeId"));
       C && (C.context = y);
@@ -10146,10 +10146,10 @@
         );
       }, "recomputationWrapper"), ...C), S = !0, L = g(/* @__PURE__ */ n(function() {
         s++;
-        let { length: k } = h, E = new Array(k);
-        for (let A = 0; A < k; A++)
-          E[A] = h[A].apply(null, arguments);
-        return l = x.apply(null, E), l;
+        let { length: k } = h, A = new Array(k);
+        for (let E = 0; E < k; E++)
+          A[E] = h[E].apply(null, arguments);
+        return l = x.apply(null, A), l;
       }, "dependenciesChecker"), ...w);
       return Object.assign(L, {
         resultFunc: d,
@@ -10748,7 +10748,7 @@
       useSyncedValue(t, a) {
         Kc.useDebugValue(t);
         let r = this;
-        $(() => {
+        Q(() => {
           r.state[t] !== a && r.set(t, a);
         }, [r, t, a]);
       }
@@ -10761,7 +10761,7 @@
        */
       useSyncedValueWithCleanup(t, a) {
         let r = this;
-        $(() => (r.state[t] !== a && r.set(t, a), () => {
+        Q(() => (r.state[t] !== a && r.set(t, a), () => {
           r.set(t, void 0);
         }), [r, t, a]);
       }
@@ -10777,7 +10777,7 @@
        */
       useSyncedValues(t) {
         let a = this, r = Object.values(t);
-        $(() => {
+        Q(() => {
           a.update(t);
         }, [a, ...r]);
       }
@@ -10788,7 +10788,7 @@
       useControlledProp(t, a) {
         Kc.useDebugValue(t);
         let r = this, o = a !== void 0;
-        $(() => {
+        Q(() => {
           o && !Object.is(r.state[t], a) && r.setState({
             ...r.state,
             [t]: a
@@ -10822,7 +10822,7 @@
        */
       useContextCallback(t, a) {
         Kc.useDebugValue(t);
-        let r = ne(a ?? Je);
+        let r = oe(a ?? Je);
         this.context[t] = r;
       }
       /**
@@ -10862,7 +10862,7 @@
   var g0, cie, die, VB, UB = v(() => {
     "use client";
     u();
-    g0 = R(F(), 1), cie = R(ro(), 1), die = R(pg(), 1), VB = R(oe(), 1);
+    g0 = R(F(), 1), cie = R(ro(), 1), die = R(pg(), 1), VB = R(re(), 1);
   });
 
   // ../../node_modules/.pnpm/@base-ui+utils@0.6.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/utils/store/index.mjs
@@ -10944,24 +10944,24 @@
       shift: h,
       adaptiveOrigin: x,
       lazyFlip: S
-    } = e, L = w.side || "flip", I = w.align || "flip", k = w.fallbackAxisSide || "end", E = h?.crossAxis, A = h?.rootBoundary, M = typeof t == "function" ? !0 : t, T = Ma({
+    } = e, L = w.side || "flip", I = w.align || "flip", k = w.fallbackAxisSide || "end", A = h?.crossAxis, E = h?.rootBoundary, M = typeof t == "function" ? !0 : t, T = Ma({
       anchor: t,
       mounted: C,
       sideOffset: o,
       alignOffset: s
-    }), O = Ja() === "rtl", [D, z] = hn.useState(null);
-    !C && D !== null && z(null);
-    let X = S === "placement", q = D ? go(D) : null, Y = D && X ? pn(D) || "center" : null, G = q || fie(r, O), B = Y || i, Q = B === "center" ? G : `${G}-${B}`, U = rg(0), te = rg(0);
+    }), O = Ja() === "rtl", [P, z] = hn.useState(null);
+    !C && P !== null && z(null);
+    let K = S === "placement", q = P ? go(P) : null, Y = P && K ? pn(P) || "center" : null, G = q || fie(r, O), _ = Y || i, X = _ === "center" ? G : `${G}-${_}`, U = rg(0), ee = rg(0);
     function se(Qe, Ge) {
       let Ft = typeof c == "number" ? c : c[Qe] || 0;
-      U[Qe] = Ft, te[Qe] = Ft + 1 + (r === Ge ? 1 : 0);
+      U[Qe] = Ft, ee[Qe] = Ft + 1 + (r === Ge ? 1 : 0);
     }
     n(se, "setPadding"), se("top", "bottom"), se("right", "left"), se("bottom", "top"), se("left", "right");
-    let K = {
+    let ne = {
       boundary: l === "clipping-ancestors" ? "clippingAncestors" : l,
       padding: U
-    }, _ = hn.useRef(null), N = typeof o != "function" ? o : 0, de = typeof s != "function" ? s : 0, ue = [];
-    p && ue.push(p), ue.push(rB((Qe) => {
+    }, B = hn.useRef(null), D = typeof o != "function" ? o : 0, ie = typeof s != "function" ? s : 0, ce = [];
+    p && ce.push(p), ce.push(rB((Qe) => {
       let {
         sideOffset: Ge,
         alignOffset: Ft
@@ -10975,42 +10975,42 @@
         crossAxis: Ft,
         alignmentAxis: Ft
       };
-    }, [N, de, O, r]));
-    let be = I === "none" && L !== "shift", _e = !be && (d || E || L === "shift"), re = {
-      ...K,
-      padding: te,
-      mainAxis: !E && L === "flip",
+    }, [D, ie, O, r]));
+    let be = I === "none" && L !== "shift", _e = !be && (d || A || L === "shift"), ae = {
+      ...ne,
+      padding: ee,
+      mainAxis: !A && L === "flip",
       crossAxis: I === "flip" ? "alignment" : !1,
       fallbackAxisSideDirection: k
-    }, Z = L === "none" ? null : iB(
+    }, $ = L === "none" ? null : iB(
       // Once size() has run in this pass (it may have raised the cap), accept its new cap.
       ({
         middlewareData: Qe
       }) => Qe.size ? {
-        ...re,
+        ...ae,
         padding: U
-      } : re,
-      [re]
+      } : ae,
+      [ae]
     ), me = be ? null : oB({
-      ...K,
+      ...ne,
       // Use the Layout Viewport to avoid shifting around when pinch-zooming.
-      rootBoundary: A,
+      rootBoundary: E,
       mainAxis: I !== "none",
       crossAxis: _e,
-      limiter: d || E ? void 0 : nB((Qe) => {
-        if (!_.current)
+      limiter: d || A ? void 0 : nB((Qe) => {
+        if (!B.current)
           return {};
         let {
           width: Ge,
           height: Ft
-        } = _.current.getBoundingClientRect(), ka = mn(Qe.placement), wa = ka === "y" ? Ge : Ft, wt = ka === "y" ? U.left + U.right : U.top + U.bottom;
+        } = B.current.getBoundingClientRect(), ka = mn(Qe.placement), wa = ka === "y" ? Ge : Ft, wt = ka === "y" ? U.left + U.right : U.top + U.bottom;
         return {
           offset: wa / 2 + wt / 2
         };
       })
-    }, [K, d, E, A, U, I]);
-    L === "shift" || I === "shift" || B === "center" ? ue.push(me, Z) : ue.push(Z, me), ue.push(sB({
-      ...K,
+    }, [ne, d, A, E, U, I]);
+    L === "shift" || I === "shift" || _ === "center" ? ce.push(me, $) : ce.push($, me), ce.push(sB({
+      ...ne,
       apply({
         elements: {
           floating: Qe
@@ -11031,7 +11031,7 @@
         } = ka.reference, qr = (Math.round((Wt + Mi) * wt) - Math.round(Wt * wt)) / wt, Ya = (Math.round(($a + Ga) * wt) - Math.round($a * wt)) / wt;
         wa.setProperty(mB, `${qr}px`), wa.setProperty(hB, `${Ya}px`);
       }
-    }), cB(_, f), {
+    }), cB(B, f), {
       name: "transformOrigin",
       fn(Qe) {
         let {
@@ -11043,7 +11043,7 @@
           platform: wa,
           rects: wt,
           y: Wt
-        } = Qe, $a = go(ka), Mi = pn(ka), Ga = qc(ka), qr = Ga === "x", Ya = _.current, eo = typeof o == "function" ? o(XB(Qe, r, O)) : o, vr;
+        } = Qe, $a = go(ka), Mi = pn(ka), Ga = qc(ka), qr = Ga === "x", Ya = B.current, eo = typeof o == "function" ? o(XB(Qe, r, O)) : o, vr;
         if (!Ya && Mi && Math.abs(Ft.shift?.[Ga] || 0) <= 1)
           vr = Mi === "start" === (qr && wa.isRTL?.(Ge) === !0) ? "100%" : "0%";
         else {
@@ -11053,7 +11053,7 @@
         let rr = $a === "top" || $a === "left" ? `calc(100% + ${eo}px)` : `${-eo}px`;
         return _e && qr && Math.abs(Ft.shift?.y || 0) > eo && (rr = `${wt.reference.y + wt.reference.height / 2 - Wt}px`), Ge.style.setProperty(gB, qr ? `${vr} ${rr}` : `${rr} ${vr}`), {};
       }
-    }, fB, x), $(() => {
+    }, fB, x), Q(() => {
       C || y.clearPositioning();
     }, [C, y]);
     let ke = hn.useMemo(() => ({
@@ -11068,36 +11068,36 @@
       middlewareData: ze,
       update: xe,
       placement: W,
-      context: J,
-      isPositioned: ae,
-      floatingStyles: ie
+      context: Z,
+      isPositioned: te,
+      floatingStyles: le
     } = lB({
       rootStore: y,
       open: g ? C : void 0,
-      placement: Q,
-      middleware: ue,
+      placement: X,
+      middleware: ce,
       strategy: a,
       whileElementsMounted: g ? void 0 : (...Qe) => o0(...Qe, ke)
-    }), ge = ne(xe), Ie = ne((Qe) => {
-      _.current = Qe, ae && queueMicrotask(ge);
-    }), pe = ze.adaptiveOrigin, Ee = ae ? a : "fixed", Ze = hn.useMemo(() => {
+    }), ge = oe(xe), Ie = oe((Qe) => {
+      B.current = Qe, te && queueMicrotask(ge);
+    }), pe = ze.adaptiveOrigin, Ee = te ? a : "fixed", Ze = hn.useMemo(() => {
       let Qe;
-      return ae ? x ? Qe = {
+      return te ? x ? Qe = {
         position: Ee,
         ...pe ?? {
           left: Le,
           top: Te
         }
       } : Qe = {
-        ...ie,
+        ...le,
         position: Ee
       } : Qe = {
         position: Ee,
         top: 0,
         left: 0
-      }, Qe[WB] = "100vw", Qe[KB] = "100vh", ae || (Qe.opacity = 0), Qe;
-    }, [x, Ee, pe, Le, Te, ie, ae]), Dt = hn.useRef(null);
-    $(() => {
+      }, Qe[WB] = "100vw", Qe[KB] = "100vh", te || (Qe.opacity = 0), Qe;
+    }, [x, Ee, pe, Le, Te, le, te]), Dt = hn.useRef(null);
+    Q(() => {
       if (!C)
         return;
       let Qe = T.current.anchor, Ge = typeof Qe == "function" ? Qe() : Qe, Ft = (QB(Ge) ? Ge.current : Ge) || null;
@@ -11112,9 +11112,9 @@
         return o0(fe.reference, fe.floating, xe, ke);
     }, [g, C, fe, xe, ke]);
     let _t = go(W), Qt = $B(r, _t, O), Fe = pn(W) || "center", yt = !!ze.hide?.referenceHidden;
-    $(() => {
-      S && C && ae && (_t !== G || X && Fe !== B) && z(W);
-    }, [S, X, C, ae, W, _t, Fe, G, B]);
+    Q(() => {
+      S && C && te && (_t !== G || K && Fe !== _) && z(W);
+    }, [S, K, C, te, W, _t, Fe, G, _]);
     let br = hn.useMemo(() => ({
       position: "absolute",
       top: ze.arrow?.y,
@@ -11130,10 +11130,10 @@
       physicalSide: _t,
       anchorHidden: yt,
       refs: Re,
-      context: J,
-      isPositioned: ae,
+      context: Z,
+      isPositioned: te,
       update: xe
-    }), [Ze, br, Ie, zr, Qt, Fe, _t, yt, Re, J, ae, xe]);
+    }), [Ze, br, Ie, zr, Qt, Fe, _t, yt, Re, Z, te, xe]);
   }
   function QB(e) {
     return e != null && "current" in e;
@@ -11173,7 +11173,7 @@
     let c = {
       ...a
     };
-    return l && (c.pointerEvents = "none"), le("div", e, {
+    return l && (c.pointerEvents = "none"), ue("div", e, {
       state: t,
       ref: i,
       props: [{
@@ -11216,11 +11216,11 @@
       forwardedRef: S,
       keepMounted: L,
       positioning: I
-    } = a, k = e.useState("open"), E = e.useState("mounted"), A = e.useState("transitionStatus"), M = e.useState("instantType"), T = e.useState("adaptiveOrigin"), P = YB({
+    } = a, k = e.useState("open"), A = e.useState("mounted"), E = e.useState("transitionStatus"), M = e.useState("instantType"), T = e.useState("adaptiveOrigin"), N = YB({
       anchor: s,
       interactionStore: e,
       positionMethod: l,
-      mounted: E,
+      mounted: A,
       side: c,
       sideOffset: f,
       align: d,
@@ -11234,12 +11234,12 @@
       collisionAvoidance: h ?? By,
       adaptiveOrigin: T,
       ...I
-    }), O = a.state, D = O ? Object.values(O) : xa, z = tz.useMemo(
+    }), O = a.state, P = O ? Object.values(O) : xa, z = tz.useMemo(
       () => ({
         open: k,
-        side: P.side,
-        align: P.align,
-        anchorHidden: P.anchorHidden,
+        side: N.side,
+        align: N.align,
+        anchorHidden: N.anchorHidden,
         instant: M,
         ...O
       }),
@@ -11248,26 +11248,26 @@
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [
         k,
-        P.side,
-        P.align,
-        P.anchorHidden,
+        N.side,
+        N.align,
+        N.anchorHidden,
         M,
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        ...D
+        ...P
       ]
     );
     return {
       element: JB(t, z, {
-        styles: P.positionerStyles,
-        transitionStatus: A,
+        styles: N.positionerStyles,
+        transitionStatus: E,
         props: x,
         refs: [S, e.useStateSetter("positionerElement")],
-        hidden: !E,
+        hidden: !A,
         inert: a.inert ?? !k
       }),
-      positioning: P,
+      positioning: N,
       open: k,
-      mounted: E
+      mounted: A
     };
   }
   var tz, _R = v(() => {
@@ -11336,9 +11336,9 @@
         overflowX: a.style.overflowX,
         scrollBehavior: a.style.scrollBehavior
       };
-      let w = t.scrollHeight > t.clientHeight, h = t.scrollWidth > t.clientWidth, x = m.overflowY === "scroll" || p.overflowY === "scroll", S = m.overflowX === "scroll" || p.overflowX === "scroll", L = Math.max(0, e.innerWidth - a.clientWidth), I = Math.max(0, e.innerHeight - a.clientHeight), k = parseFloat(p.marginTop) + parseFloat(p.marginBottom), E = parseFloat(p.marginLeft) + parseFloat(p.marginRight), A = b0(t, a);
+      let w = t.scrollHeight > t.clientHeight, h = t.scrollWidth > t.clientWidth, x = m.overflowY === "scroll" || p.overflowY === "scroll", S = m.overflowX === "scroll" || p.overflowX === "scroll", L = Math.max(0, e.innerWidth - a.clientWidth), I = Math.max(0, e.innerHeight - a.clientHeight), k = parseFloat(p.marginTop) + parseFloat(p.marginBottom), A = parseFloat(p.marginLeft) + parseFloat(p.marginRight), E = b0(t, a);
       if (i = mie(t, a), i) {
-        t.style.scrollbarGutter = C, A.style.overflowY = "hidden", A.style.overflowX = "hidden";
+        t.style.scrollbarGutter = C, E.style.overflowY = "hidden", E.style.overflowX = "hidden";
         return;
       }
       Object.assign(t.style, {
@@ -11348,7 +11348,7 @@
       }), (w || x) && (t.style.overflowY = "scroll"), (h || S) && (t.style.overflowX = "scroll"), Object.assign(a.style, {
         position: "relative",
         height: k || I ? `calc(100dvh - ${k + I}px)` : "100dvh",
-        width: E || L ? `calc(100vw - ${E + L}px)` : "100vw",
+        width: A || L ? `calc(100vw - ${A + L}px)` : "100vw",
         boxSizing: "border-box",
         // Assign the longhands that `cleanup` restores, so nothing is left behind.
         overflowY: "hidden",
@@ -11371,7 +11371,7 @@
     };
   }
   function iz(e = !0, t = null) {
-    $(() => {
+    Q(() => {
       if (e)
         return xie.acquire(t);
     }, [e, t]);
@@ -11433,7 +11433,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/useAnchoredPopupScrollLock.mjs
   function v0(e, t, a, r) {
     let [o, i] = lz.useState(!1);
-    $(() => {
+    Q(() => {
       if (!e || !t || a == null) {
         i(!1);
         return;
@@ -11474,7 +11474,7 @@
     EF();
     _R();
     BR();
-    Uf = R(oe(), 1), uz = /* @__PURE__ */ nu.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    Uf = R(re(), 1), uz = /* @__PURE__ */ nu.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         store: r,
         virtualFocus: o,
@@ -11484,13 +11484,13 @@
         side: L,
         sideOffset: I,
         align: k,
-        alignOffset: E
+        alignOffset: A
       } = t;
-      c.type !== void 0 && (k ??= "start"), c.type === "context-menu" ? (S ??= c.context?.anchor, !L && k !== "center" && (E ??= 2, I ??= -5)) : c.type === "menu" ? L ??= "inline-end" : c.type === "menubar" && (L ??= c.context.orientation === "vertical" ? "inline-end" : "bottom");
-      let A = c.type === "menu" ? By : Fy, M = t.collisionAvoidance ?? A, T = c.type === "context-menu", {
-        element: P,
+      c.type !== void 0 && (k ??= "start"), c.type === "context-menu" ? (S ??= c.context?.anchor, !L && k !== "center" && (A ??= 2, I ??= -5)) : c.type === "menu" ? L ??= "inline-end" : c.type === "menubar" && (L ??= c.context.orientation === "vertical" ? "inline-end" : "bottom");
+      let E = c.type === "menu" ? By : Fy, M = t.collisionAvoidance ?? E, T = c.type === "context-menu", {
+        element: N,
         positioning: O,
-        open: D,
+        open: P,
         mounted: z
       } = x0(r, t, {
         forwardedRef: a,
@@ -11502,7 +11502,7 @@
           side: L,
           sideOffset: I,
           align: k,
-          alignOffset: E,
+          alignOffset: A,
           arrowPadding: T ? 0 : t.arrowPadding,
           shift: T ? {
             crossAxis: !("side" in M && M.side === "flip"),
@@ -11515,8 +11515,8 @@
         }
       });
       nu.useEffect(() => {
-        function G(B) {
-          B.open && (B.parentNodeId === w && r.set("hoverEnabled", !1), B.nodeId !== w && B.parentNodeId === r.select("popupParentNodeId") && (r.state.open || r.state.openProp) && r.setOpen(!1, ve(j.siblingOpen)));
+        function G(_) {
+          _.open && (_.parentNodeId === w && r.set("hoverEnabled", !1), _.nodeId !== w && _.parentNodeId === r.select("popupParentNodeId") && (r.state.open || r.state.openProp) && r.setOpen(!1, ve(j.siblingOpen)));
         }
         return n(G, "onMenuOpenChange"), f.on("nodeOpenChange", G), () => {
           f.off("nodeOpenChange", G);
@@ -11524,55 +11524,55 @@
       }, [r, f, w]), nu.useEffect(() => {
         if (r.select("popupParentNodeId") == null)
           return;
-        function G(B) {
-          if (B.open || B.nodeId !== r.select("popupParentNodeId"))
+        function G(_) {
+          if (_.open || _.nodeId !== r.select("popupParentNodeId"))
             return;
-          let Q = B.reason ?? j.siblingOpen;
-          r.setOpen(!1, ve(Q));
+          let X = _.reason ?? j.siblingOpen;
+          r.setOpen(!1, ve(X));
         }
         return n(G, "onParentClose"), f.on("nodeOpenChange", G), () => {
           f.off("nodeOpenChange", G);
         };
       }, [f, r]);
-      let X = oa();
+      let K = oa();
       nu.useEffect(() => {
-        D || X.clear();
-      }, [D, X]), nu.useEffect(() => {
-        function G(B) {
-          if (!(!D || B.nodeId !== r.select("popupParentNodeId")))
-            if (B.target && g && g !== B.target) {
-              let Q = r.select("closeDelay");
-              Q > 0 ? X.isStarted() || X.start(Q, () => {
+        P || K.clear();
+      }, [P, K]), nu.useEffect(() => {
+        function G(_) {
+          if (!(!P || _.nodeId !== r.select("popupParentNodeId")))
+            if (_.target && g && g !== _.target) {
+              let X = r.select("closeDelay");
+              X > 0 ? K.isStarted() || K.start(X, () => {
                 r.setOpen(!1, ve(j.siblingOpen));
               }) : r.setOpen(!1, ve(j.siblingOpen));
             } else
-              X.clear();
+              K.clear();
         }
         return n(G, "onItemHover"), f.on("nodeItemHover", G), () => {
           f.off("nodeItemHover", G);
         };
-      }, [f, D, g, r, X]), nu.useEffect(() => {
+      }, [f, P, g, r, K]), nu.useEffect(() => {
         let G = {
-          open: D,
+          open: P,
           nodeId: w,
           parentNodeId: h,
           reason: r.select("lastOpenChangeReason")
         };
         f.emit("nodeOpenChange", G);
-      }, [f, D, r, w, h]), RF({
+      }, [f, P, r, w, h]), RF({
         store: r,
         domReference: x,
         positionerElement: y,
-        open: D
+        open: P
       });
       let q = c.type === "menubar" && c.context.modal || m && C !== j.triggerHover;
-      v0(D && q, p === "touch", y, g);
+      v0(P && q, p === "touch", y, g);
       let Y = null;
       return c.type === "menubar" ? Y = c.context.contentElement : c.type === void 0 && (Y = g), /* @__PURE__ */ (0, Uf.jsxs)(Dk.Provider, {
         value: O,
         children: [z && q && /* @__PURE__ */ (0, Uf.jsx)(a0, {
           ref: c.type === "context-menu" ? c.context.internalBackdropRef : null,
-          inert: _f(!D),
+          inert: _f(!P),
           cutout: Y
         }), /* @__PURE__ */ (0, Uf.jsx)(vF, {
           id: w,
@@ -11580,7 +11580,7 @@
             elementsRef: r.context.itemDomElements,
             labelsRef: r.context.itemLabels,
             onMapChange: i,
-            children: P
+            children: N
           })
         })]
       });
@@ -11613,7 +11613,7 @@
     qR();
     yy();
     qe();
-    w0 = R(oe(), 1), HR = /* @__PURE__ */ Vs.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    w0 = R(re(), 1), HR = /* @__PURE__ */ Vs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -11628,9 +11628,9 @@
         controlled: i,
         default: s,
         name: "MenuRadioGroup"
-      }), w = ne((L, I) => {
+      }), w = oe((L, I) => {
         l?.(L, I), !I.isCanceled && C(L);
-      }), x = le("div", t, {
+      }), x = ue("div", t, {
         state: {
           disabled: c
         },
@@ -11692,7 +11692,7 @@
     Qh();
     Gt();
     ot();
-    jR = R(oe(), 1), vie = /* @__PURE__ */ mg.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    jR = R(re(), 1), vie = /* @__PURE__ */ mg.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -11727,26 +11727,26 @@
         highlighted: h,
         checked: I
       }), [w, h, I]);
-      function E(M) {
+      function A(M) {
         let T = ve(j.itemPress, M.nativeEvent, void 0, {
           preventUnmountOnClose: Je
         });
         y(f, T);
       }
-      n(E, "handleClick");
-      let A = le("div", t, {
+      n(A, "handleClick");
+      let E = ue("div", t, {
         state: k,
         stateAttributesMapping: Af,
         props: [x, {
           role: "menuitemradio",
           "aria-checked": I,
-          onClick: E
+          onClick: A
         }, p, S],
         ref: L
       });
       return /* @__PURE__ */ (0, jR.jsx)(UR.Provider, {
         value: k,
-        children: A
+        children: E
       });
     }, "MenuRadioItemPlain")), mz = /* @__PURE__ */ mg.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Qi(t, a);
@@ -11780,40 +11780,40 @@
       bubbles: l
     } = t, c = e.useState("open"), d = e.useState("positionerElement"), f = e.context, {
       events: m
-    } = f, p = e.useState("popupTree"), g = ne(o), y = ne(() => i), C = typeof l == "boolean" ? l : l?.escapeKey ?? !1, w = l !== !1, h = no.useRef(!1), x = no.useRef(!1), S = no.useRef(!1), L = no.useRef(!1), I = no.useRef(!1), k = no.useRef(""), E = no.useRef(null), A = oa(), M = oa(), T = oa(), P = ne(() => {
+    } = f, p = e.useState("popupTree"), g = oe(o), y = oe(() => i), C = typeof l == "boolean" ? l : l?.escapeKey ?? !1, w = l !== !1, h = no.useRef(!1), x = no.useRef(!1), S = no.useRef(!1), L = no.useRef(!1), I = no.useRef(!1), k = no.useRef(""), A = no.useRef(null), E = oa(), M = oa(), T = oa(), N = oe(() => {
       M.clear(), f.insideReactTree = !1;
-    }), O = ne((U) => df(U, e.select("positionerElement")) || df(U, e.select("anchorElement"))), D = ne((U) => {
+    }), O = oe((U) => df(U, e.select("positionerElement")) || df(U, e.select("anchorElement"))), P = oe((U) => {
       s?.() && e.setOpen(!1, ve(j.triggerPress, U.nativeEvent));
-    }), z = ne((U) => {
+    }), z = oe((U) => {
       if (!c || !a || !r || U.key !== "Escape")
         return;
-      let te = k3(U) ? U.nativeEvent : U, se = te.keyCode === 229;
-      if (I.current || te.isComposing || se || !C && p?.hasBlockingChild(e.select("popupNodeId"), "escapeKeyBubbles"))
+      let ee = k3(U) ? U.nativeEvent : U, se = ee.keyCode === 229;
+      if (I.current || ee.isComposing || se || !C && p?.hasBlockingChild(e.select("popupNodeId"), "escapeKeyBubbles"))
         return;
-      let K = ve(j.escapeKey, te);
-      e.setOpen(!1, K), K.isCanceled || U.preventDefault(), !C && !K.isPropagationAllowed && U.stopPropagation();
-    }), X = no.useMemo(() => c ? (vz += 1, vz) : 0, [c]), q = ne(() => {
-      f.insideReactTree = !0, M.start(0, P);
-    }), Y = ne((U) => {
+      let ne = ve(j.escapeKey, ee);
+      e.setOpen(!1, ne), ne.isCanceled || U.preventDefault(), !C && !ne.isPropagationAllowed && U.stopPropagation();
+    }), K = no.useMemo(() => c ? (vz += 1, vz) : 0, [c]), q = oe(() => {
+      f.insideReactTree = !0, M.start(0, N);
+    }), Y = oe((U) => {
       if (!c || !a || U.button !== 0)
         return;
-      let te = Ct(U.nativeEvent);
-      ye(e.select("positionerElement"), te) && (h.current || (h.current = !0, x.current = !1));
-    }), G = ne((U) => {
+      let ee = Ct(U.nativeEvent);
+      ye(e.select("positionerElement"), ee) && (h.current || (h.current = !0, x.current = !1));
+    }), G = oe((U) => {
       !c || !a || (U.defaultPrevented || U.nativeEvent.defaultPrevented) && h.current && (x.current = !0);
     });
     no.useEffect(() => {
-      function U(te) {
-        te.open || (L.current = !1);
+      function U(ee) {
+        ee.open || (L.current = !1);
       }
       return n(U, "handleOpenChange"), m.on("openChange", U), () => {
         m.off("openChange", U);
       };
-    }, [m]), no.useEffect(() => P, [P]), no.useEffect(() => {
+    }, [m]), no.useEffect(() => N, [N]), no.useEffect(() => {
       if (!c || !a)
-        return c || (L.current = !1, I.current = !1, k.current = "", E.current = null), P;
+        return c || (L.current = !1, I.current = !1, k.current = "", A.current = null), N;
       f.escapeKeyBubbles = C, f.outsidePressBubbles = w;
-      let U = new Lo(), te = je(d);
+      let U = new Lo(), ee = je(d);
       function se() {
         I.current = !0, T.start(
           // 0ms or 1ms don't work in Safari. 5ms appears to consistently work.
@@ -11825,186 +11825,186 @@
         );
       }
       n(se, "handleCompositionEnd");
-      function K() {
+      function ne() {
         S.current = !0, U.start(0, () => {
           S.current = !1;
         });
       }
-      n(K, "suppressImmediateOutsideClickAfterPreventedStart");
-      function _() {
+      n(ne, "suppressImmediateOutsideClickAfterPreventedStart");
+      function B() {
         h.current = !1, x.current = !1;
       }
-      n(_, "resetPressStartState");
-      function N() {
-        let J = k.current, ae = J === "pen" || !J ? "mouse" : J, ie = y(), ge = typeof ie == "function" ? ie() : ie;
-        return typeof ge == "string" ? ge : ge[ae];
+      n(B, "resetPressStartState");
+      function D() {
+        let Z = k.current, te = Z === "pen" || !Z ? "mouse" : Z, le = y(), ge = typeof le == "function" ? le() : le;
+        return typeof ge == "string" ? ge : ge[te];
       }
-      n(N, "getOutsidePressEvent");
-      function de(J) {
-        let ae = N();
-        return ae === "intentional" && J.type !== "click" || ae === "sloppy" && J.type === "click";
+      n(D, "getOutsidePressEvent");
+      function ie(Z) {
+        let te = D();
+        return te === "intentional" && Z.type !== "click" || te === "sloppy" && Z.type === "click";
       }
-      n(de, "shouldIgnoreEvent");
-      function ue(J) {
-        return O(J) || p?.descendants(e.select("popupNodeId")).some((ae) => df(J, ae.context?.elements.floating));
+      n(ie, "shouldIgnoreEvent");
+      function ce(Z) {
+        return O(Z) || p?.descendants(e.select("popupNodeId")).some((te) => df(Z, te.context?.elements.floating));
       }
-      n(ue, "isEventWithinFloatingTree");
-      function be(J) {
-        if (de(J)) {
-          J.type !== "click" && !O(J) && (U.clear(), S.current = !1), P();
+      n(ce, "isEventWithinFloatingTree");
+      function be(Z) {
+        if (ie(Z)) {
+          Z.type !== "click" && !O(Z) && (U.clear(), S.current = !1), N();
           return;
         }
         if (f.insideReactTree) {
-          P();
+          N();
           return;
         }
-        if ((KR.get(J) ?? 0) > X)
+        if ((KR.get(Z) ?? 0) > K)
           return;
-        let ae = Ct(J), ie = `[${es("inert")}]`, ge = mt(ae) ? ae.getRootNode() : null, Ie = Array.from((Bo(ge) ? ge : je(e.select("positionerElement"))).querySelectorAll(ie));
-        if (e.context.triggerElements.hasMatchingElement((Ze) => ye(Ze, ae)))
+        let te = Ct(Z), le = `[${es("inert")}]`, ge = mt(te) ? te.getRootNode() : null, Ie = Array.from((Bo(ge) ? ge : je(e.select("positionerElement"))).querySelectorAll(le));
+        if (e.context.triggerElements.hasMatchingElement((Ze) => ye(Ze, te)))
           return;
-        let Ee = mt(ae) ? ae : null;
+        let Ee = mt(te) ? te : null;
         for (; Ee && !cn(Ee); ) {
           let Ze = un(Ee);
           if (cn(Ze) || !mt(Ze))
             break;
           Ee = Ze;
         }
-        if (!(Ie.length && mt(ae) && !hN(ae) && // Clicked on a direct ancestor (e.g. FloatingOverlay).
-        !ye(ae, e.select("positionerElement")) && // If the target root element contains none of the markers, then the
+        if (!(Ie.length && mt(te) && !hN(te) && // Clicked on a direct ancestor (e.g. FloatingOverlay).
+        !ye(te, e.select("positionerElement")) && // If the target root element contains none of the markers, then the
         // element was injected after the floating element rendered.
         Ie.every((Ze) => !ye(Ee, Ze)))) {
-          if (Xe(ae) && !("touches" in J)) {
-            let Ze = cn(ae), Dt = ur(ae), _t = /auto|scroll/, Qt = Ze || _t.test(Dt.overflowX), Fe = Ze || _t.test(Dt.overflowY), yt = Qt && ae.clientWidth > 0 && ae.scrollWidth > ae.clientWidth, br = Fe && ae.clientHeight > 0 && ae.scrollHeight > ae.clientHeight, zr = Dt.direction === "rtl", Qe = br && (zr ? J.offsetX <= ae.offsetWidth - ae.clientWidth : J.offsetX > ae.clientWidth), Ge = yt && J.offsetY > ae.clientHeight;
+          if (Xe(te) && !("touches" in Z)) {
+            let Ze = cn(te), Dt = ur(te), _t = /auto|scroll/, Qt = Ze || _t.test(Dt.overflowX), Fe = Ze || _t.test(Dt.overflowY), yt = Qt && te.clientWidth > 0 && te.scrollWidth > te.clientWidth, br = Fe && te.clientHeight > 0 && te.scrollHeight > te.clientHeight, zr = Dt.direction === "rtl", Qe = br && (zr ? Z.offsetX <= te.offsetWidth - te.clientWidth : Z.offsetX > te.clientWidth), Ge = yt && Z.offsetY > te.clientHeight;
             if (Qe || Ge)
               return;
           }
-          if (!ue(J)) {
-            if (N() === "intentional") {
-              if (J.detail !== 0 && !Yl(J) && !L.current)
+          if (!ce(Z)) {
+            if (D() === "intentional") {
+              if (Z.detail !== 0 && !Yl(Z) && !L.current)
                 return;
               if (S.current) {
                 U.clear(), S.current = !1;
                 return;
               }
             }
-            g(J) && (p?.hasBlockingChild(e.select("popupNodeId"), "outsidePressBubbles") || (e.setOpen(!1, ve(j.outsidePress, J)), P()));
+            g(Z) && (p?.hasBlockingChild(e.select("popupNodeId"), "outsidePressBubbles") || (e.setOpen(!1, ve(j.outsidePress, Z)), N()));
           }
         }
       }
       n(be, "closeOnPressOutside");
-      function _e(J) {
-        N() !== "sloppy" || J.pointerType === "touch" || !e.select("open") || O(J) || be(J);
+      function _e(Z) {
+        D() !== "sloppy" || Z.pointerType === "touch" || !e.select("open") || O(Z) || be(Z);
       }
       n(_e, "handlePointerDown");
-      function re(J) {
-        if (N() !== "sloppy" || !e.select("open") || O(J))
+      function ae(Z) {
+        if (D() !== "sloppy" || !e.select("open") || O(Z))
           return;
-        let ae = J.touches[0];
-        ae && (E.current = {
+        let te = Z.touches[0];
+        te && (A.current = {
           startTime: Date.now(),
-          startX: ae.clientX,
-          startY: ae.clientY,
+          startX: te.clientX,
+          startY: te.clientY,
           dismissOnTouchEnd: !1,
           dismissOnMouseDown: !0
-        }, A.start(1e3, () => {
-          E.current && (E.current.dismissOnTouchEnd = !1, E.current.dismissOnMouseDown = !1);
+        }, E.start(1e3, () => {
+          A.current && (A.current.dismissOnTouchEnd = !1, A.current.dismissOnMouseDown = !1);
         }));
       }
-      n(re, "handleTouchStart");
-      function Z(J, ae) {
-        let ie = Ct(J);
-        if (!ie)
+      n(ae, "handleTouchStart");
+      function $(Z, te) {
+        let le = Ct(Z);
+        if (!le)
           return;
-        let ge = dt(ie, J.type, (Ie) => {
-          ge(), Ie === J && ae(J);
+        let ge = dt(le, Z.type, (Ie) => {
+          ge(), Ie === Z && te(Z);
         });
       }
-      n(Z, "addTargetEventListenerOnce");
-      function me(J) {
-        k.current = "touch", Z(J, re);
+      n($, "addTargetEventListenerOnce");
+      function me(Z) {
+        k.current = "touch", $(Z, ae);
       }
       n(me, "handleTouchStartCapture");
-      function ke(J) {
-        A.clear(), J.type === "pointerdown" && (J.button === 0 && (L.current = !0), k.current = J.pointerType), !(J.type === "mousedown" && E.current && !E.current.dismissOnMouseDown) && Z(J, (ae) => {
-          ae.type === "pointerdown" ? _e(ae) : be(ae);
+      function ke(Z) {
+        E.clear(), Z.type === "pointerdown" && (Z.button === 0 && (L.current = !0), k.current = Z.pointerType), !(Z.type === "mousedown" && A.current && !A.current.dismissOnMouseDown) && $(Z, (te) => {
+          te.type === "pointerdown" ? _e(te) : be(te);
         });
       }
       n(ke, "closeOnPressOutsideCapture");
-      function Re(J) {
-        if (J.type === "pointercancel" && (L.current = !1), !h.current)
+      function Re(Z) {
+        if (Z.type === "pointercancel" && (L.current = !1), !h.current)
           return;
-        let ae = x.current;
-        if (_(), N() === "intentional") {
-          if (J.type === "pointercancel") {
-            ae && K();
+        let te = x.current;
+        if (B(), D() === "intentional") {
+          if (Z.type === "pointercancel") {
+            te && ne();
             return;
           }
-          if (!ue(J)) {
-            if (ae) {
-              K();
+          if (!ce(Z)) {
+            if (te) {
+              ne();
               return;
             }
-            g(J) && (U.clear(), S.current = !0, P());
+            g(Z) && (U.clear(), S.current = !0, N());
           }
         }
       }
       n(Re, "handlePressEndCapture");
-      function fe(J) {
-        if (N() !== "sloppy" || !E.current || O(J))
+      function fe(Z) {
+        if (D() !== "sloppy" || !A.current || O(Z))
           return;
-        let ae = J.touches[0];
-        if (!ae)
+        let te = Z.touches[0];
+        if (!te)
           return;
-        let ie = Math.abs(ae.clientX - E.current.startX), ge = Math.abs(ae.clientY - E.current.startY), Ie = Math.sqrt(ie * ie + ge * ge);
-        Ie > 5 && (E.current.dismissOnTouchEnd = !0), Ie > 10 && (be(J), A.clear(), E.current = null);
+        let le = Math.abs(te.clientX - A.current.startX), ge = Math.abs(te.clientY - A.current.startY), Ie = Math.sqrt(le * le + ge * ge);
+        Ie > 5 && (A.current.dismissOnTouchEnd = !0), Ie > 10 && (be(Z), E.clear(), A.current = null);
       }
       n(fe, "handleTouchMove");
-      function Le(J) {
-        Z(J, fe);
+      function Le(Z) {
+        $(Z, fe);
       }
       n(Le, "handleTouchMoveCapture");
-      function Te(J) {
-        N() !== "sloppy" || !E.current || O(J) || (E.current.dismissOnTouchEnd && be(J), A.clear(), E.current = null);
+      function Te(Z) {
+        D() !== "sloppy" || !A.current || O(Z) || (A.current.dismissOnTouchEnd && be(Z), E.clear(), A.current = null);
       }
       n(Te, "handleTouchEnd");
-      function ze(J) {
-        Z(J, Te);
+      function ze(Z) {
+        $(Z, Te);
       }
       n(ze, "handleTouchEndCapture");
-      function xe(J) {
-        df(J, e.select("positionerElement")) && KR.set(J, Math.max(KR.get(J) ?? 0, X));
+      function xe(Z) {
+        df(Z, e.select("positionerElement")) && KR.set(Z, Math.max(KR.get(Z) ?? 0, K));
       }
       n(xe, "recordPressLayer");
-      let W = Bn(dt(te, "pointerdown", xe, !0), dt(te, "mousedown", xe, !0), dt(te, "click", xe, !0), dt(te, "touchmove", xe, {
+      let W = Bn(dt(ee, "pointerdown", xe, !0), dt(ee, "mousedown", xe, !0), dt(ee, "click", xe, !0), dt(ee, "touchmove", xe, {
         capture: !0,
         passive: !0
-      }), dt(te, "touchend", xe, {
+      }), dt(ee, "touchend", xe, {
         capture: !0,
         passive: !0
-      }), r && Bn(dt(te, "keydown", (J) => {
-        C || WR.set(J, Math.max(WR.get(J) ?? 0, X));
-      }, !0), dt(te, "keydown", (J) => {
-        X >= (WR.get(J) ?? 0) && z(J);
-      }), dt(te, "compositionend", se)), dt(te, "click", ke, !0), dt(te, "pointerdown", ke, !0), dt(te, "pointerup", Re, !0), dt(te, "pointercancel", Re, !0), dt(te, "mousedown", ke, !0), dt(te, "mouseup", Re, !0), dt(te, "touchstart", me, {
+      }), r && Bn(dt(ee, "keydown", (Z) => {
+        C || WR.set(Z, Math.max(WR.get(Z) ?? 0, K));
+      }, !0), dt(ee, "keydown", (Z) => {
+        K >= (WR.get(Z) ?? 0) && z(Z);
+      }), dt(ee, "compositionend", se)), dt(ee, "click", ke, !0), dt(ee, "pointerdown", ke, !0), dt(ee, "pointerup", Re, !0), dt(ee, "pointercancel", Re, !0), dt(ee, "mousedown", ke, !0), dt(ee, "mouseup", Re, !0), dt(ee, "touchstart", me, {
         capture: !0,
         passive: !0
-      }), dt(te, "touchmove", Le, {
+      }), dt(ee, "touchmove", Le, {
         capture: !0,
         passive: !0
-      }), dt(te, "touchend", ze, {
+      }), dt(ee, "touchend", ze, {
         capture: !0,
         passive: !0
       }));
       return () => {
-        W(), U.clear(), _(), S.current = !1;
+        W(), U.clear(), B(), S.current = !1;
       };
-    }, [f, d, r, g, c, a, C, w, z, X, P, y, O, p, e, A, T]);
-    let B = no.useMemo(() => ({
+    }, [f, d, r, g, c, a, C, w, z, K, N, y, O, p, e, E, T]);
+    let _ = no.useMemo(() => ({
       onKeyDown: z,
-      onPointerDown: D,
-      onClick: D
-    }), [z, D]), Q = no.useMemo(() => ({
+      onPointerDown: P,
+      onClick: P
+    }), [z, P]), X = no.useMemo(() => ({
       onKeyDown: z,
       // `onMouseDown` may be blocked if `event.preventDefault()` is called in
       // `onPointerDown`, such as with <NumberField.ScrubArea>.
@@ -12023,10 +12023,10 @@
       onTouchMoveCapture: q
     }), [z, q, Y, G]);
     return no.useMemo(() => a ? {
-      reference: B,
-      floating: Q,
-      trigger: B
-    } : {}, [a, B, Q]);
+      reference: _,
+      floating: X,
+      trigger: _
+    } : {}, [a, _, X]);
   }
   var no, vz, WR, KR, yie, XR = v(() => {
     "use client";
@@ -12097,150 +12097,150 @@
       resetOnPointerLeave: L = !0,
       nestedReturnFocusRef: I,
       grid: k,
-      closeOnTab: E = !1
-    } = t, A = k != null, M = e.useState("open"), T = e.useState("positionerElement"), P = e.useState("anchorElement"), O = e.context, D = Th(T), z = Ah(P), X = Ma(D), q = e.useState("popupTree"), Y = io.useRef(p), G = io.useRef(s ?? -1), B = io.useRef(null), Q = io.useRef(!0), U = ne((ie) => {
-      o(G.current === -1 ? null : G.current, ie);
-    }), te = io.useRef(!!T), se = io.useRef(M), K = io.useRef(!1), _ = io.useRef(!1), N = io.useRef(null), de = Ma(C), ue = Ma(M), be = Ma(s), _e = Ma(L), re = dn(), Z = dn(), me = ne(() => {
-      re.cancel();
-      function ie(Ee) {
-        m || (N.current = Ny(Ee, {
-          sync: K.current,
+      closeOnTab: A = !1
+    } = t, E = k != null, M = e.useState("open"), T = e.useState("positionerElement"), N = e.useState("anchorElement"), O = e.context, P = Th(T), z = Ah(N), K = Ma(P), q = e.useState("popupTree"), Y = io.useRef(p), G = io.useRef(s ?? -1), _ = io.useRef(null), X = io.useRef(!0), U = oe((le) => {
+      o(G.current === -1 ? null : G.current, le);
+    }), ee = io.useRef(!!T), se = io.useRef(M), ne = io.useRef(!1), B = io.useRef(!1), D = io.useRef(null), ie = Ma(C), ce = Ma(M), be = Ma(s), _e = Ma(L), ae = dn(), $ = dn(), me = oe(() => {
+      ae.cancel();
+      function le(Ee) {
+        m || (D.current = Ny(Ee, {
+          sync: ne.current,
           preventScroll: !0
         }));
       }
-      n(ie, "runFocus");
-      let ge = a.current[G.current], Ie = _.current;
-      ge && ie(ge);
+      n(le, "runFocus");
+      let ge = a.current[G.current], Ie = B.current;
+      ge && le(ge);
       let pe = /* @__PURE__ */ n(() => {
         let Ee = a.current[G.current] || ge;
-        Ee && (ge || ie(Ee), (Ie || !Q.current) && Ee.scrollIntoView?.({
+        Ee && (ge || le(Ee), (Ie || !X.current) && Ee.scrollIntoView?.({
           block: "nearest",
           inline: "nearest"
         }));
       }, "focusWaitedItem");
-      K.current ? pe() : re.request(pe);
+      ne.current ? pe() : ae.request(pe);
     });
-    $(() => {
+    Q(() => {
       O.orientation = w;
-    }, [O, w]), $(() => {
-      M || (B.current = null);
-    }, [M]), $(() => {
+    }, [O, w]), Q(() => {
+      M || (_.current = null);
+    }, [M]), Q(() => {
       (!M || p !== "auto") && (Y.current = p);
-    }, [M, p]), $(() => {
-      i && (M && T ? (G.current = s ?? -1, Y.current && s != null && (_.current = !0, U())) : te.current && (G.current = -1, U()));
-    }, [i, M, T, s, U]), $(() => {
+    }, [M, p]), Q(() => {
+      i && (M && T ? (G.current = s ?? -1, Y.current && s != null && (B.current = !0, U())) : ee.current && (G.current = -1, U()));
+    }, [i, M, T, s, U]), Q(() => {
       if (i) {
         if (!M) {
-          K.current = !1;
+          ne.current = !1;
           return;
         }
         if (T)
           if (r == null) {
-            if (K.current = !1, be.current != null)
+            if (ne.current = !1, be.current != null)
               return;
-            if (te.current && (G.current = -1, me()), (!se.current || !te.current) && Y.current && (B.current != null || Y.current === !0)) {
-              let ie = 0, ge = /* @__PURE__ */ n(() => {
-                a.current[0] == null ? (ie === 0 ? queueMicrotask(ge) : ie === 1 && Z.request(ge), ie += 1) : (G.current = B.current == null || hg(B.current, h, f) || d ? tu(a) : Vc(a), B.current = null, U());
+            if (ee.current && (G.current = -1, me()), (!se.current || !ee.current) && Y.current && (_.current != null || Y.current === !0)) {
+              let le = 0, ge = /* @__PURE__ */ n(() => {
+                a.current[0] == null ? (le === 0 ? queueMicrotask(ge) : le === 1 && $.request(ge), le += 1) : (G.current = _.current == null || hg(_.current, h, f) || d ? tu(a) : Vc(a), _.current = null, U());
               }, "waitForListPopulated");
               ge();
             }
-          } else eu(a.current, r) || (G.current = r, me(), _.current = !1);
+          } else eu(a.current, r) || (G.current = r, me(), B.current = !1);
       }
-    }, [i, M, T, r, be, d, a, h, f, U, me, Z]), $(() => {
-      if (!i || T || !q || m || !te.current)
+    }, [i, M, T, r, be, d, a, h, f, U, me, $]), Q(() => {
+      if (!i || T || !q || m || !ee.current)
         return;
-      let ie = q.getNode(e.select("popupParentNodeId"))?.context?.elements.floating, ge = jt(je(P ?? ie ?? null)), Ie = q.nodes.some((pe) => ye(pe.context?.elements.floating, ge));
-      ie && !Ie && Q.current && ie.focus({
+      let le = q.getNode(e.select("popupParentNodeId"))?.context?.elements.floating, ge = jt(je(N ?? le ?? null)), Ie = q.nodes.some((pe) => ye(pe.context?.elements.floating, ge));
+      le && !Ie && X.current && le.focus({
         preventScroll: !0
       });
-    }, [i, T, P, q, e, m]), $(() => {
-      se.current = M, te.current = !!T;
+    }, [i, T, N, q, e, m]), Q(() => {
+      se.current = M, ee.current = !!T;
     });
-    let ke = r != null, Re = ne((ie) => {
-      if (!ue.current)
+    let ke = r != null, Re = oe((le) => {
+      if (!ce.current)
         return;
-      let ge = a.current.indexOf(ie.currentTarget);
-      ge !== -1 && (G.current !== ge || r !== ge) && (G.current = ge, U(ie));
-    }), fe = ne(() => x ?? q?.getNode(e.select("popupParentNodeId"))?.context?.rootStore.context.orientation), Le = ne(() => tu(a, de.current)), Te = ne((ie) => {
-      if (Q.current = !1, K.current = !0, ie.which === 229 || !ue.current && ie.currentTarget === X.current)
+      let ge = a.current.indexOf(le.currentTarget);
+      ge !== -1 && (G.current !== ge || r !== ge) && (G.current = ge, U(le));
+    }), fe = oe(() => x ?? q?.getNode(e.select("popupParentNodeId"))?.context?.rootStore.context.orientation), Le = oe(() => tu(a, ie.current)), Te = oe((le) => {
+      if (X.current = !1, ne.current = !0, le.which === 229 || !ce.current && le.currentTarget === K.current)
         return;
-      if (d && Gf(ie.key, w, f, A)) {
-        gn(ie.key, fe()) || St(ie), e.setOpen(!1, ve(j.listNavigation, ie.nativeEvent));
-        let Ee = I?.current ?? P;
+      if (d && Gf(le.key, w, f, E)) {
+        gn(le.key, fe()) || St(le), e.setOpen(!1, ve(j.listNavigation, le.nativeEvent));
+        let Ee = I?.current ?? N;
         Xe(Ee) && Ee.focus();
         return;
       }
       r != null && r !== G.current && !eu(a.current, r) && (G.current = r);
       let ge = G.current, Ie = tu(a, C), pe = Vc(a, C);
-      if (z || (ie.key === "Home" && (St(ie), G.current = Ie, U(ie)), ie.key === "End" && (St(ie), G.current = pe, U(ie))), k != null) {
-        let Ee = k(ie, G.current, a, w, c, f, C, Ie, pe);
-        if (Ee != null && Ee !== G.current && (G.current = Ee, U(ie)), w === "both")
+      if (z || (le.key === "Home" && (St(le), G.current = Ie, U(le)), le.key === "End" && (St(le), G.current = pe, U(le))), k != null) {
+        let Ee = k(le, G.current, a, w, c, f, C, Ie, pe);
+        if (Ee != null && Ee !== G.current && (G.current = Ee, U(le)), w === "both")
           return;
       }
-      if (gn(ie.key, w)) {
-        St(ie);
-        let Ee = jt(ie.currentTarget.ownerDocument);
-        if (M && !m && ye(ie.currentTarget, Ee) && !a.current.some((_t) => _t != null && ye(_t, Ee))) {
-          G.current = hg(ie.key, w, f) ? Ie : pe, U(ie), r === G.current && me();
+      if (gn(le.key, w)) {
+        St(le);
+        let Ee = jt(le.currentTarget.ownerDocument);
+        if (M && !m && ye(le.currentTarget, Ee) && !a.current.some((_t) => _t != null && ye(_t, Ee))) {
+          G.current = hg(le.key, w, f) ? Ie : pe, U(le), r === G.current && me();
           return;
         }
         let {
           index: Ze,
           wrapped: Dt
         } = Ry(a.current, ge, {
-          decrement: !hg(ie.key, w, f),
+          decrement: !hg(le.key, w, f),
           loopFocus: c,
           allowEscape: l,
           disabledIndices: C,
           minIndex: Ie,
           maxIndex: pe
         });
-        Dt && (K.current = !1), G.current = Ze, U(ie);
+        Dt && (ne.current = !1), G.current = Ze, U(le);
       }
     }), ze = io.useMemo(() => ({
       onFocus(ge) {
-        K.current = !0, Re(ge);
+        ne.current = !0, Re(ge);
       },
       onMouseMove(ge) {
-        Wk(ge) || (K.current = !0, _.current = !1, g && Re(ge));
+        Wk(ge) || (ne.current = !0, B.current = !1, g && Re(ge));
       },
       onPointerLeave(ge) {
-        if (!ue.current || !Q.current || ge.pointerType === "touch" || (K.current = !0, !_e.current))
+        if (!ce.current || !X.current || ge.pointerType === "touch" || (ne.current = !0, !_e.current))
           return;
         let Ie = mt(ge.relatedTarget) ? ge.relatedTarget : null;
-        if (!(!g || a.current.some((pe) => ye(pe, Ie))) && (N.current?.(), N.current = null, G.current = -1, U(ge), !m)) {
-          let pe = X.current, Ee = jt(je(pe));
+        if (!(!g || a.current.some((pe) => ye(pe, Ie))) && (D.current?.(), D.current = null, G.current = -1, U(ge), !m)) {
+          let pe = K.current, Ee = jt(je(pe));
           pe && ye(pe, Ee) && pe.focus({
             preventScroll: !0
           });
         }
       }
-    }), [Re, ue, X, g, a, U, _e, m]), xe = io.useMemo(() => m && M && ke && {
+    }), [Re, ce, K, g, a, U, _e, m]), xe = io.useMemo(() => m && M && ke && {
       "aria-activedescendant": `${S}-${r}`
     }, [m, M, ke, S, r]), W = io.useMemo(() => ({
       ...z ? {} : xe,
-      onKeyDown(ie) {
-        if (ie.key === "Tab" && (ie.shiftKey || E) && M && !m) {
-          let ge = Ct(ie.nativeEvent);
-          if (ge && !ye(X.current, ge))
+      onKeyDown(le) {
+        if (le.key === "Tab" && (le.shiftKey || A) && M && !m) {
+          let ge = Ct(le.nativeEvent);
+          if (ge && !ye(K.current, ge))
             return;
-          St(ie);
-          let Ie = ve(j.focusOut, ie.nativeEvent);
+          St(le);
+          let Ie = ve(j.focusOut, le.nativeEvent);
           e.setOpen(!1, Ie);
-          let pe = I?.current ?? P;
+          let pe = I?.current ?? N;
           !Ie.isCanceled && Xe(pe) && pe.focus();
           return;
         }
-        Te(ie);
+        Te(le);
       },
-      onPointerMove(ie) {
-        Wk(ie) || (Q.current = !0);
+      onPointerMove(le) {
+        Wk(le) || (X.current = !0);
       }
-    }), [xe, Te, X, z, e, M, m, P, I, E]), J = io.useMemo(() => {
-      function ie(pe) {
+    }), [xe, Te, K, z, e, M, m, N, I, A]), Z = io.useMemo(() => {
+      function le(pe) {
         e.setOpen(!0, ve(j.listNavigation, pe.nativeEvent, pe.currentTarget));
       }
-      n(ie, "openOnNavigationKeyDown");
+      n(le, "openOnNavigationKeyDown");
       function ge(pe) {
         p === "auto" && Yl(pe.nativeEvent) && (Y.current = !m);
       }
@@ -12251,20 +12251,20 @@
       return n(Ie, "checkVirtualPointer"), {
         onKeyDown(pe) {
           let Ee = e.select("open");
-          Q.current = !1;
+          X.current = !1;
           let Ze = pe.key.startsWith("Arrow"), Dt = gg(pe.key, fe(), f), _t = gn(pe.key, Ee ? w : h), Qt = (d ? Dt : _t) || pe.key === "Enter" || pe.key.trim() === "";
           if (m && Ee && (!d || Ms(pe.currentTarget)))
             return Te(pe);
           if (!(!Ee && !y && Ze)) {
             if (Qt) {
               let Fe = gn(pe.key, fe());
-              B.current = d && Fe ? null : pe.key;
+              _.current = d && Fe ? null : pe.key;
             }
             if (d) {
-              Dt && (St(pe), Ee ? (G.current = Le(), U(pe), m && X.current?.focus()) : ie(pe));
+              Dt && (St(pe), Ee ? (G.current = Le(), U(pe), m && K.current?.focus()) : le(pe));
               return;
             }
-            _t && (be.current != null && (G.current = be.current), St(pe), !Ee && y ? ie(pe) : Te(pe), Ee && U(pe));
+            _t && (be.current != null && (G.current = be.current), St(pe), !Ee && y ? le(pe) : Te(pe), Ee && U(pe));
           }
         },
         onFocus(pe) {
@@ -12275,16 +12275,16 @@
         onMouseDown: ge,
         onClick: ge
       };
-    }, [Te, p, Le, d, U, e, y, w, h, fe, f, be, m, X]), ae = io.useMemo(() => ({
+    }, [Te, p, Le, d, U, e, y, w, h, fe, f, be, m, K]), te = io.useMemo(() => ({
       ...xe,
-      ...J
-    }), [xe, J]);
+      ...Z
+    }), [xe, Z]);
     return io.useMemo(() => i ? {
-      reference: ae,
+      reference: te,
       floating: W,
       item: ze,
-      trigger: J
-    } : {}, [i, ae, W, J, ze]);
+      trigger: Z
+    } : {}, [i, te, W, Z, ze]);
   }
   var io, Us = v(() => {
     "use client";
@@ -12325,42 +12325,42 @@
       resetMs: c = 750,
       selectedIndex: d = null,
       stopTypingKeys: f = !1
-    } = e, m = ne(l), p = oa(), g = k0.useRef(""), y = k0.useRef(-1), C = k0.useRef(null), w = ne(() => g.current !== ""), h = ne((L) => {
+    } = e, m = oe(l), p = oa(), g = k0.useRef(""), y = k0.useRef(-1), C = k0.useRef(null), w = oe(() => g.current !== ""), h = oe((L) => {
       function I(O) {
         return r?.current[O];
       }
       n(I, "getElement");
       function k(O) {
-        let D = I(O);
-        return D && !Uc(D) || D?.matches(":disabled") ? !1 : s == null || !og(xa, O, s);
+        let P = I(O);
+        return P && !Uc(P) || P?.matches(":disabled") ? !1 : s == null || !og(xa, O, s);
       }
       n(k, "isItemAvailable");
-      function E(O, D = 0) {
+      function A(O, P = 0) {
         let z = a();
         if (z === 0)
           return -1;
-        let X = (D % z + z) % z, q = O.toLowerCase();
+        let K = (P % z + z) % z, q = O.toLowerCase();
         for (let Y = 0; Y < z; Y += 1) {
-          let G = (X + Y) % z;
+          let G = (K + Y) % z;
           if (!(!t(G)?.toLowerCase().startsWith(q) || !k(G)))
             return G;
         }
         return -1;
       }
-      if (n(E, "getMatchingIndex"), g.current.length > 0 && L.key === " " && (St(L), m?.(!0)), g.current.length > 0 && g.current[0] !== " " && E(g.current) === -1 && L.key !== " " && m?.(!1), // Character key.
+      if (n(A, "getMatchingIndex"), g.current.length > 0 && L.key === " " && (St(L), m?.(!0)), g.current.length > 0 && g.current[0] !== " " && A(g.current) === -1 && L.key !== " " && m?.(!1), // Character key.
       L.key.length !== 1 || // Modifier key.
       L.ctrlKey || L.metaKey || L.altKey)
         return;
       f && L.key !== " " && (St(L), m?.(!0));
-      let A = g.current === "";
-      A && (y.current = d ?? o() ?? -1), g.current === L.key && E(L.key + L.key) === -1 && (g.current = "", y.current = C.current), g.current += L.key, p.start(c, () => {
+      let E = g.current === "";
+      E && (y.current = d ?? o() ?? -1), g.current === L.key && A(L.key + L.key) === -1 && (g.current = "", y.current = C.current), g.current += L.key, p.start(c, () => {
         g.current = "", y.current = C.current, m?.(!1);
       });
-      let T = ((A ? d ?? o() ?? -1 : y.current) ?? 0) + 1, P = E(g.current, T);
-      P !== -1 ? (i?.(P, L), C.current = P) : L.key !== " " && (g.current = "", m?.(!1));
-    }), x = ne(() => {
+      let T = ((E ? d ?? o() ?? -1 : y.current) ?? 0) + 1, N = A(g.current, T);
+      N !== -1 ? (i?.(N, L), C.current = N) : L.key !== " " && (g.current = "", m?.(!1));
+    }), x = oe(() => {
       p.clear(), g.current = "", y.current = C.current, m?.(!1);
-    }), S = ne(() => {
+    }), S = oe(() => {
       p.clear(), C.current = null, g.current !== "" && (g.current = "", m?.(!1));
     });
     return {
@@ -12401,11 +12401,11 @@
       getLabel: /* @__PURE__ */ n((g) => a.current[g], "getLabel"),
       getCount: /* @__PURE__ */ n(() => a.current.length, "getCount"),
       stopTypingKeys: l
-    }), m = ne((g) => {
+    }), m = oe((g) => {
       let y = g.relatedTarget, C = e.select("anchorElement"), w = e.select("positionerElement");
       ye(C, y) || ye(w, y) || d();
     });
-    $(() => {
+    Q(() => {
       !l && i !== null || f();
     }, [l, i, f]);
     let p = QR.useMemo(() => ({
@@ -12460,7 +12460,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/popups/interactions/useOpenInteractionType.mjs
   function wie(e, t) {
-    let a = ne((i, s) => {
+    let a = oe((i, s) => {
       (typeof e == "function" ? e() : e) || t(s || // On iOS Safari, the hitslop around touch targets means tapping outside an element's
       // bounds does not fire `pointerdown` but does fire `mousedown`. The `interactionType`
       // will be "" in that case.
@@ -13042,21 +13042,21 @@
       onUnmount: i,
       animateInitialOpen: s,
       subscribeToAttach: l
-    } = e, c = ne(o), {
+    } = e, c = oe(o), {
       mounted: d,
       setMounted: f,
       transitionStatus: m
     } = Ho(t, !1, !1, s), p = t ? !1 : r;
-    $(() => {
+    Q(() => {
       t && c(!1);
     }, [t, c]);
     let g = Gs.useRef(d), [y, C] = Gs.useState(0), w = Gs.useRef(0), h = Gs.useRef(null), x = !1, S = /* @__PURE__ */ n(() => {
       x = !0, g.current = !1, f(!1), i();
     }, "unmount");
-    $(() => {
+    Q(() => {
       x || (g.current = d), h.current !== null && h.current <= y && (h.current = null, !t && g.current && S());
     });
-    let L = ne(() => {
+    let L = oe(() => {
       if (g.current) {
         if (t) {
           w.current += 1, h.current = w.current, C(w.current);
@@ -13064,14 +13064,14 @@
         }
         S();
       }
-    }), I = d && !t && !p, [k, E] = Gs.useState(0);
+    }), I = d && !t && !p, [k, A] = Gs.useState(0);
     return Gs.useEffect(() => {
       if (!I || a.current != null || !l)
         return;
-      let A = l(() => {
-        a.current != null && (A(), E((M) => M + 1));
+      let E = l(() => {
+        a.current != null && (E(), A((M) => M + 1));
       });
-      return A;
+      return E;
     }, [I, a, l]), ho({
       enabled: I,
       open: t,
@@ -13202,13 +13202,13 @@
     handle: e,
     store: t
   }) {
-    return $(() => e.attachStore(t), [e, t]), null;
+    return Q(() => e.attachStore(t), [e, t]), null;
   }
   function kie(e, t = {}) {
     let {
       closeOnActiveTriggerUnmount: a = !1
     } = t, r = Qf.useRef(null), o = e.useState("open"), i = e.useState("triggerCount"), s = e.useState("activeTriggerId"), l = e.useState("activeTriggerElement");
-    $(() => {
+    Q(() => {
       if (!o) {
         r.current = null, e.set("triggerCount", 0), e.set("openedWithoutTrigger", !1);
         return;
@@ -13249,7 +13249,7 @@
     }, [o, e, i, s, l, a]);
   }
   function Rie(e, t, a, r, o = t.context.popupRef) {
-    $(() => {
+    Q(() => {
       t.applyOpenProp(a);
     }, [a, t]);
     let {
@@ -13287,7 +13287,7 @@
     Dz();
     Gt();
     ot();
-    F0 = R(oe(), 1);
+    F0 = R(re(), 1);
     n(Pz, "usePopupRootWithPopupId");
     n(Nz, "useSingleAnchorPopupRoot");
     n(_z, "usePopupRootOpenState");
@@ -13305,7 +13305,7 @@
   }
   function r1(e, t) {
     let a = Hz.useRef(null);
-    return ne((r) => {
+    return oe((r) => {
       let o = a.current;
       if (o !== null) {
         if (o.element === r && o.store === t && o.id === e)
@@ -13322,7 +13322,7 @@
     });
   }
   function Vz(e, t, a, r) {
-    let o = a.useState("isMountedByTrigger", e), i = r1(e, a), s = ne((c) => {
+    let o = a.useState("isMountedByTrigger", e), i = r1(e, a), s = oe((c) => {
       let d = a.select("open"), f = a.select("activeTriggerId");
       if (f === e) {
         let m = {
@@ -13340,10 +13340,10 @@
         };
         a.update(m);
       }
-    }), l = ne((c) => {
+    }), l = oe((c) => {
       i(c), c && s(c);
     });
-    return $(() => (l(t.current), () => l(null)), [l, t, a, e]), $(() => {
+    return Q(() => (l(t.current), () => l(null)), [l, t, a, e]), Q(() => {
       if (o) {
         let c = {
           activeTriggerElement: t.current,
@@ -13357,7 +13357,7 @@
     };
   }
   function Uz(e, t) {
-    e.useSyncedValues(t), $(() => () => {
+    e.useSyncedValues(t), Q(() => () => {
       e.update({
         activeTriggerProps: ut,
         inactiveTriggerProps: ut,
@@ -13438,7 +13438,7 @@
     wg();
     Gr();
     z0();
-    Yc = R(oe(), 1), Zc = DR(/* @__PURE__ */ n(function(t) {
+    Yc = R(re(), 1), Zc = DR(/* @__PURE__ */ n(function(t) {
       let {
         children: a,
         open: r,
@@ -13456,7 +13456,7 @@
         virtualFocusRef: C,
         allowEscape: w = !0,
         resetOnPointerLeave: h = !0
-      } = t, x = Xl(!0), S = nt(!0), L = za.useContext(jf), I = S?.store, k = S?.virtualFocus ?? !1, E = za.useMemo(() => g && I ? {
+      } = t, x = Xl(!0), S = nt(!0), L = za.useContext(jf), I = S?.store, k = S?.virtualFocus ?? !1, A = za.useMemo(() => g && I ? {
         type: "menu",
         store: I
       } : L ? L.parent : x && !I ? {
@@ -13464,53 +13464,53 @@
         context: x
       } : {
         type: void 0
-      }, [x, I, L, g]), A = zt(), M = zt(), [T, P] = za.useState(void 0), O = (T ?? M) || void 0, D = E.type === "menu" ? E.store : void 0, z = (r ?? i) && D?.state.transitionStatus === "starting", X = lt(() => z ? D?.state.instantType : void 0).current, {
+      }, [x, I, L, g]), E = zt(), M = zt(), [T, N] = za.useState(void 0), O = (T ?? M) || void 0, P = A.type === "menu" ? A.store : void 0, z = (r ?? i) && P?.state.transitionStatus === "starting", K = lt(() => z ? P?.state.instantType : void 0).current, {
         store: q,
         open: Y,
         payload: G,
-        transitionStatus: B
+        transitionStatus: _
       } = Pz(t, (Fe, yt) => {
         let br = new _0({
           ...Fe,
-          parent: E,
+          parent: A,
           disabled: s,
           highlightItemOnHover: p,
-          modal: E.type === void 0 ? l : void 0,
-          rootId: A,
-          instantType: X
+          modal: A.type === void 0 ? l : void 0,
+          rootId: E,
+          instantType: K
         }, yt);
         return br.context.virtualFocusRef = C, br;
       }, O, {
         animateInitialOpen: z,
         ownsTreeNode: !0
-      }), Q = q.useState("popupTree"), U = q.useState("activeTriggerElement"), te = q.useState("positionerElement"), se = q.useState("hoverEnabled"), K = q.useState("disabled"), _ = q.useState("parent"), N = q.useState("activeIndex"), de = q.useState("keyboardOpen"), ue = za.useRef(_.type !== "context-menu"), be = oa(), {
+      }), X = q.useState("popupTree"), U = q.useState("activeTriggerElement"), ee = q.useState("positionerElement"), se = q.useState("hoverEnabled"), ne = q.useState("disabled"), B = q.useState("parent"), D = q.useState("activeIndex"), ie = q.useState("keyboardOpen"), ce = za.useRef(B.type !== "context-menu"), be = oa(), {
         openMethod: _e,
-        triggerProps: re
+        triggerProps: ae
       } = T0(Y);
       q.useSyncedValues({
         disabled: s,
         highlightItemOnHover: p,
-        modal: _.type === void 0 ? l : void 0,
+        modal: B.type === void 0 ? l : void 0,
         openMethod: _e,
-        rootId: A
+        rootId: E
       });
-      let Z = q.useState("popupNodeId");
-      $(() => {
-        if (Z)
-          return q.registerTreeNode(Z);
-      }, [q, Z]);
+      let $ = q.useState("popupNodeId");
+      Q(() => {
+        if ($)
+          return q.registerTreeNode($);
+      }, [q, $]);
       let me = Wi(q.context.popupRef);
       za.useEffect(() => {
-        if (X === void 0)
+        if (K === void 0)
           return;
         let Fe = /* @__PURE__ */ n(() => {
-          q.state.instantType === X && q.set("instantType", void 0);
+          q.state.instantType === K && q.set("instantType", void 0);
         }, "clearSeededInstantType");
         if (!Y) {
           Fe();
           return;
         }
-        if (B !== void 0)
+        if (_ !== void 0)
           return;
         if (q.context.popupRef.current == null) {
           Fe();
@@ -13520,56 +13520,56 @@
         return me(Fe, yt.signal), () => {
           yt.abort();
         };
-      }, [X, Y, B, me, q]), $(() => {
+      }, [K, Y, _, me, q]), Q(() => {
         x && !S && q.set("parent", {
           type: "context-menu",
           context: x
         });
       }, [x, S, q]), za.useEffect(() => {
-        if (Y || (q.context.lastOpenChangeEvent = void 0), _.type === "context-menu") {
+        if (Y || (q.context.lastOpenChangeEvent = void 0), B.type === "context-menu") {
           if (!Y) {
-            be.clear(), ue.current = !1;
+            be.clear(), ce.current = !1;
             return;
           }
           be.start(500, () => {
-            ue.current = !0;
+            ce.current = !0;
           });
         }
-      }, [be, Y, _.type, q]), za.useEffect(() => q.context.allowTouchToCloseTimeout.disposeEffect(), [q]), $(() => {
+      }, [be, Y, B.type, q]), za.useEffect(() => q.context.allowTouchToCloseTimeout.disposeEffect(), [q]), Q(() => {
         !Y && !se && q.set("hoverEnabled", !0);
-      }, [Y, se, q]), $(() => q.subscribeToParentMenu(), [q]);
-      let ke = q.useState("lastOpenChangeReason"), Re = ne(() => ({
+      }, [Y, se, q]), Q(() => q.subscribeToParentMenu(), [q]);
+      let ke = q.useState("lastOpenChangeReason"), Re = oe(() => ({
         open: Y,
         activeTriggerElement: U,
         openChangeReason: ke
       }));
-      $(() => (q.context.getCommittedOpenState = Re, () => {
+      Q(() => (q.context.getCommittedOpenState = Re, () => {
         q.context.getCommittedOpenState = void 0;
       }), [q, Re]);
-      let fe = _.type === "context-menu" ? _.context : void 0;
-      za.useImperativeHandle(fe?.positionerRef, () => te, [te]), za.useImperativeHandle(fe?.actionsRef, () => ({
+      let fe = B.type === "context-menu" ? B.context : void 0;
+      za.useImperativeHandle(fe?.positionerRef, () => ee, [ee]), za.useImperativeHandle(fe?.actionsRef, () => ({
         setOpen: q.setOpen
       }), [q]);
       let Le = S0(q, {
-        enabled: !K,
+        enabled: !ne,
         bubbles: {
-          escapeKey: f && _.type === "menu"
+          escapeKey: f && B.type === "menu"
         },
         outsidePress() {
-          return _.type !== "context-menu" || q.context.lastOpenChangeEvent?.type === "contextmenu" ? !0 : ue.current;
+          return B.type !== "context-menu" || q.context.lastOpenChangeEvent?.type === "contextmenu" ? !0 : ce.current;
         }
-      }), Te = Ja(), ze = _.type === "menubar" || !y && _.type === "menu", xe = I0(q, {
-        enabled: !K,
+      }), Te = Ja(), ze = B.type === "menubar" || !y && B.type === "menu", xe = I0(q, {
+        enabled: !ne,
         listRef: q.context.itemDomElements,
-        activeIndex: N,
+        activeIndex: D,
         virtual: y,
         nested: ze,
-        parentOrientation: _.type === "menubar" ? _.context.orientation : void 0,
+        parentOrientation: B.type === "menubar" ? B.context.orientation : void 0,
         loopFocus: c,
         // Filtered menus keep DOM focus on the input, while keyboard and virtual opens initially
         // highlight an item as ordinary menus do. The input stays in the arrow-key loop unless the
         // filter highlights automatically.
-        focusItemOnOpen: y ? de : void 0,
+        focusItemOnOpen: y ? ie : void 0,
         allowEscape: y && c && w,
         orientation: d,
         // A virtual-focus list can navigate on either axis, but its trigger always opens on the
@@ -13583,45 +13583,45 @@
         // A virtual-focus submenu's keyboard opening is orchestrated by its navigation wrapper based
         // on both menus' orientations; the generic arrow-key opening would also react to the parent's
         // forwarded cross-axis keys while closed.
-        openOnArrowKeyDown: _.type !== "context-menu" && !(y && g),
+        openOnArrowKeyDown: B.type !== "context-menu" && !(y && g),
         // A root context menu's focus manager is modal, so its guard swallows Tab when no item is
         // tabbable. Close it here instead, as a regular menu closes when Tab moves focus out.
-        closeOnTab: _.type === "context-menu",
-        nestedReturnFocusRef: D?.context.virtualFocusRef,
+        closeOnTab: B.type === "context-menu",
+        nestedReturnFocusRef: P?.context.virtualFocusRef,
         focusItemOnHover: p,
         resetOnPointerLeave: h
       }), W = za.useCallback((Fe) => {
         q.context.typingRef.current = Fe;
-      }, [q]), J = R0(q, {
+      }, [q]), Z = R0(q, {
         // Under virtual focus the input owns typing, so typeahead would race the filter query.
-        enabled: !K && !y,
+        enabled: !ne && !y,
         listRef: q.context.itemLabels,
         elementsRef: q.context.itemDomElements,
-        activeIndex: N,
+        activeIndex: D,
         resetMs: 500,
         onMatch: /* @__PURE__ */ n((Fe, yt) => {
-          Y && Fe !== N && q.setActiveIndex(Fe, j.keyboard, yt.nativeEvent);
+          Y && Fe !== D && q.setActiveIndex(Fe, j.keyboard, yt.nativeEvent);
         }, "onMatch"),
         onTyping: W
-      }), ae = ne(o), ie = za.useRef(-1), ge = ne(() => {
+      }), te = oe(o), le = za.useRef(-1), ge = oe(() => {
         let Fe = q.state.activeIndex, yt = Fe === null ? void 0 : q.context.itemDomElements.current[Fe] ?? void 0;
         if (yt?.isConnected === !1)
           return;
         let br = yt === void 0 ? -1 : Fe;
-        if (ie.current === br && q.context.reportedItem === yt)
+        if (le.current === br && q.context.reportedItem === yt)
           return;
-        ie.current = br, q.context.reportedItem = yt, y && q.set("highlightedItem", yt);
+        le.current = br, q.context.reportedItem = yt, y && q.set("highlightedItem", yt);
         let {
           highlightReason: zr,
           highlightEvent: Qe
         } = q.context;
-        q.context.highlightReason = j.none, q.context.highlightEvent = void 0, o && ae(yt, ey(zr, Qe, {
+        q.context.highlightReason = j.none, q.context.highlightEvent = void 0, o && te(yt, ey(zr, Qe, {
           label: yt === void 0 ? void 0 : q.context.itemLabels.current[br] ?? void 0
         }));
       });
-      $(() => {
+      Q(() => {
         ge();
-      }, [N, ge]);
+      }, [D, ge]);
       let Ie = za.useMemo(() => {
         if (!y)
           return xe.reference;
@@ -13635,22 +13635,22 @@
       }, [y, xe.reference, xe.trigger]);
       q.useSyncedValue("inputProps", y ? xe.reference ?? ut : ut);
       let pe = za.useMemo(() => {
-        let Fe = Zt(J.reference, Ie, Le.reference, {
+        let Fe = Zt(Z.reference, Ie, Le.reference, {
           onMouseMove() {
             q.set("allowMouseEnter", !0);
           }
-        }, re);
+        }, ae);
         return Fe["aria-haspopup"] = "menu", Fe["aria-expanded"] = Y, Fe;
-      }, [q, J.reference, Ie, Le.reference, re, Y]), Ee = za.useMemo(() => {
-        let Fe = Zt(xe.trigger, Le.trigger, re);
+      }, [q, Z.reference, Ie, Le.reference, ae, Y]), Ee = za.useMemo(() => {
+        let Fe = Zt(xe.trigger, Le.trigger, ae);
         return Fe["aria-haspopup"] = "menu", Fe["aria-expanded"] = !1, Fe;
-      }, [xe.trigger, Le.trigger, re]);
+      }, [xe.trigger, Le.trigger, ae]);
       lt(() => (q.update({
         inactiveTriggerProps: Ee
       }), null));
       let Ze = za.useMemo(() => Zt(B0, {
         onMouseMove() {
-          q.set("allowMouseEnter", !0), _.type === "menu" && q.set("hoverEnabled", !1);
+          q.set("allowMouseEnter", !0), B.type === "menu" && q.set("hoverEnabled", !1);
         },
         onClick() {
           q.select("hoverEnabled") && q.set("hoverEnabled", !1);
@@ -13659,7 +13659,7 @@
           let yt = q.select("keyboardEventRelay");
           yt && !Fe.isPropagationStopped() && yt(Fe);
         }
-      }, J.floating, xe.floating, Le.floating), [_.type, q, J.floating, xe.floating, Le.floating]), Dt = xe.item ?? ut;
+      }, Z.floating, xe.floating, Le.floating), [B.type, q, Z.floating, xe.floating, Le.floating]), Dt = xe.item ?? ut;
       Uz(q, {
         activeTriggerProps: pe,
         inactiveTriggerProps: Ee,
@@ -13668,16 +13668,16 @@
       });
       let _t = za.useMemo(() => ({
         store: q,
-        parent: E,
+        parent: A,
         orientation: d,
         loopFocus: c,
         allowEscape: w,
         generatedPopupId: M,
-        setRenderedPopupId: P,
+        setRenderedPopupId: N,
         virtualFocus: y,
         parentVirtualFocus: k,
         syncHighlightedItem: ge
-      }), [q, E, d, c, w, M, y, k, ge]), Qt = /* @__PURE__ */ (0, Yc.jsx)(Gh.Provider, {
+      }), [q, A, d, c, w, M, y, k, ge]), Qt = /* @__PURE__ */ (0, Yc.jsx)(Gh.Provider, {
         value: _t,
         children: /* @__PURE__ */ (0, Yc.jsx)(sy.Provider, {
           value: s,
@@ -13689,8 +13689,8 @@
           })
         })
       });
-      return (_.type === void 0 || _.type === "context-menu") && (Qt = /* @__PURE__ */ (0, Yc.jsx)(bR.Provider, {
-        value: Q,
+      return (B.type === void 0 || B.type === "context-menu") && (Qt = /* @__PURE__ */ (0, Yc.jsx)(bR.Provider, {
+        value: X,
         children: Qt
       })), Qt;
     }, "MenuRootInternal"));
@@ -13727,7 +13727,7 @@
     Ba();
     Pf();
     z0();
-    Sg = R(oe(), 1), Eie = {};
+    Sg = R(re(), 1), Eie = {};
     n(Kz, "MenuSubmenuRoot");
   });
 
@@ -13762,8 +13762,8 @@
         let S = performance.now(), L = S - C;
         if (g === null || y === null || L === 0)
           return g = h, y = x, C = S, !1;
-        let I = h - g, k = x - y, E = I * I + k * k, A = L * L * Aie;
-        return g = h, y = x, C = S, E < A;
+        let I = h - g, k = x - y, A = I * I + k * k, E = L * L * Aie;
+        return g = h, y = x, C = S, A < E;
       }
       return n(w, "isCursorMovingSlowly"), /* @__PURE__ */ n(function(x) {
         a.clear();
@@ -13773,57 +13773,57 @@
         let {
           clientX: I,
           clientY: k
-        } = x, E = Ct(x), A = x.type === "mouseleave", M = ye(L, E), T = ye(S, E);
-        if (M && (p = !0, !A))
+        } = x, A = Ct(x), E = x.type === "mouseleave", M = ye(L, A), T = ye(S, A);
+        if (M && (p = !0, !E))
           return;
-        if (T && (p = !1, !A)) {
+        if (T && (p = !1, !E)) {
           p = !0;
           return;
         }
-        if (A && mt(x.relatedTarget) && ye(L, x.relatedTarget))
+        if (E && mt(x.relatedTarget) && ye(L, x.relatedTarget))
           return;
-        function P() {
+        function N() {
           return !!f?.descendants(d).length;
         }
-        n(P, "hasOpenChildNode");
+        n(N, "hasOpenChildNode");
         function O() {
-          P() || (a.clear(), c());
+          N() || (a.clear(), c());
         }
-        if (n(O, "closeIfNoOpenChild"), P())
+        if (n(O, "closeIfNoOpenChild"), N())
           return;
-        let D = S.getBoundingClientRect(), z = L.getBoundingClientRect(), X = o > z.right - z.width / 2, q = i > z.bottom - z.height / 2, Y = z.width > D.width, G = z.height > D.height, B = (Y ? D : z).left, Q = (Y ? D : z).right, U = (G ? D : z).top, te = (G ? D : z).bottom;
-        if (m === "top" && i >= D.bottom - 1 || m === "bottom" && i <= D.top + 1 || m === "left" && o >= D.right - 1 || m === "right" && o <= D.left + 1) {
+        let P = S.getBoundingClientRect(), z = L.getBoundingClientRect(), K = o > z.right - z.width / 2, q = i > z.bottom - z.height / 2, Y = z.width > P.width, G = z.height > P.height, _ = (Y ? P : z).left, X = (Y ? P : z).right, U = (G ? P : z).top, ee = (G ? P : z).bottom;
+        if (m === "top" && i >= P.bottom - 1 || m === "bottom" && i <= P.top + 1 || m === "left" && o >= P.right - 1 || m === "right" && o <= P.left + 1) {
           O();
           return;
         }
         let se = !1;
         switch (m) {
           case "top":
-            se = H0(I, k, B, D.top + 1, Q, z.bottom - 1);
+            se = H0(I, k, _, P.top + 1, X, z.bottom - 1);
             break;
           case "bottom":
-            se = H0(I, k, B, z.top + 1, Q, D.bottom - 1);
+            se = H0(I, k, _, z.top + 1, X, P.bottom - 1);
             break;
           case "left":
-            se = H0(I, k, z.right - 1, te, D.left + 1, U);
+            se = H0(I, k, z.right - 1, ee, P.left + 1, U);
             break;
           case "right":
-            se = H0(I, k, D.right - 1, te, z.left + 1, U);
+            se = H0(I, k, P.right - 1, ee, z.left + 1, U);
             break;
           default:
         }
         if (se)
           return;
-        if (p && !Tie(I, k, D)) {
+        if (p && !Tie(I, k, P)) {
           O();
           return;
         }
-        if (!A && w(I, k)) {
+        if (!E && w(I, k)) {
           O();
           return;
         }
-        let K = m === "top" || m === "bottom", _ = m === "top" || m === "left", N = K ? Y : G, de = K ? X : q, ue = K ? o : i, be = K ? i : o, _e = N ? $f / 2 : $f * 4, re = N || de ? ue + _e : ue - _e, Z = !N && de ? ue + _e : ue - _e, me = _ ? be + $f + 1 : be - $f, ke = K ? z.top : z.left, Re = K ? z.bottom : z.right, fe = _ ? Re - $f : ke + $f, Le = _ ? ke : Re, Te = de || N ? fe : Le, ze = de && !N ? Le : fe;
-        (K ? $z(I, k, re, me, Z, me, z.left, Te, z.right, ze) : $z(I, k, me, re, me, Z, Te, z.top, ze, z.bottom)) ? p || a.start(40, O) : O();
+        let ne = m === "top" || m === "bottom", B = m === "top" || m === "left", D = ne ? Y : G, ie = ne ? K : q, ce = ne ? o : i, be = ne ? i : o, _e = D ? $f / 2 : $f * 4, ae = D || ie ? ce + _e : ce - _e, $ = !D && ie ? ce + _e : ce - _e, me = B ? be + $f + 1 : be - $f, ke = ne ? z.top : z.left, Re = ne ? z.bottom : z.right, fe = B ? Re - $f : ke + $f, Le = B ? ke : Re, Te = ie || D ? fe : Le, ze = ie && !D ? Le : fe;
+        (ne ? $z(I, k, ae, me, $, me, z.left, Te, z.right, ze) : $z(I, k, me, ae, me, $, Te, z.top, ze, z.bottom)) ? p || a.start(40, O) : O();
       }, "onMouseMove");
     }, "fn");
     return r.__options = {
@@ -13874,17 +13874,17 @@
           let h = f.current, x = w.nativeEvent, S = e.select("open");
           if (w.button !== 0 || r === "click" || Bs(h, !0) && i)
             return;
-          let L = C(S, w.currentTarget, (A) => A === "click" || A === "mousedown"), I = Ct(x), k = Ms(I);
+          let L = C(S, w.currentTarget, (E) => E === "click" || E === "mousedown"), I = Ct(x), k = Ms(I);
           if (k || h === "virtual") {
-            let A = k ? I : w.currentTarget;
-            !S && !k && !w.defaultPrevented && A.focus({
+            let E = k ? I : w.currentTarget;
+            !S && !k && !w.defaultPrevented && E.focus({
               preventScroll: !0
-            }), y(L, x, A, h);
+            }), y(L, x, E, h);
             return;
           }
-          let E = w.currentTarget;
+          let A = w.currentTarget;
           m.request(() => {
-            y(L, x, E, h);
+            y(L, x, A, h);
           });
         },
         onClick(w) {
@@ -13940,14 +13940,14 @@
       guardStaleOpen: p = !1
     } = t, {
       events: g
-    } = e.context, y = Gy(e), C = lu.useRef(!1), w = Ma(o), h = Ma(r), x = Ma(s), S = Ma(a), L = Ma(m), I = ne(() => L.current?.() !== !1);
+    } = e.context, y = Gy(e), C = lu.useRef(!1), w = Ma(o), h = Ma(r), x = Ma(s), S = Ma(a), L = Ma(m), I = oe(() => L.current?.() !== !1);
     return d && (y.handleCloseOptions = o?.__options), lu.useEffect(() => () => {
       y.cancelPendingOpen(), y.stopSafePolygon();
     }, [y]), lu.useEffect(() => {
       if (!a)
         return;
-      function k(E) {
-        E.open ? C.current = !1 : (C.current = E.reason === j.triggerHover, y.cancel());
+      function k(A) {
+        A.open ? C.current = !1 : (C.current = A.reason === j.triggerHover, y.cancel());
       }
       return n(k, "onOpenChangeLocal"), g.on("openChange", k), () => {
         g.off("openChange", k);
@@ -13958,7 +13958,7 @@
       let k = c.current ?? (d ? e.select("anchorElement") : null);
       if (!mt(k))
         return;
-      let E = {
+      let A = {
         delay: h,
         restMs: x,
         handleClose: w,
@@ -13969,31 +13969,31 @@
         shouldOpen: I,
         getHandleCloseContext: f
       };
-      function A(P) {
-        y.onTriggerMouseEnter(P, E);
+      function E(N) {
+        y.onTriggerMouseEnter(N, A);
       }
-      n(A, "onMouseEnter");
-      function M(P) {
-        y.onTriggerMouseLeave(P, E);
+      n(E, "onMouseEnter");
+      function M(N) {
+        y.onTriggerMouseLeave(N, A);
       }
       n(M, "onMouseLeave");
-      function T(P) {
-        ye(k, P.relatedTarget) || y.cancelPendingOpen();
+      function T(N) {
+        ye(k, N.relatedTarget) || y.cancelPendingOpen();
       }
-      return n(T, "onMouseOut"), Bn(l && dt(k, "mousemove", A, {
+      return n(T, "onMouseOut"), Bn(l && dt(k, "mousemove", E, {
         once: !0
-      }), dt(k, "mouseenter", A), dt(k, "mouseleave", M), p && dt(k, "mouseout", T));
+      }), dt(k, "mouseenter", E), dt(k, "mouseleave", M), p && dt(k, "mouseout", T));
     }, [h, e, a, w, y, d, i, l, x, c, S, f, I, p]), lu.useMemo(() => {
       if (!a)
         return;
-      function k(E) {
-        y.pointerType = E.pointerType;
+      function k(A) {
+        y.pointerType = A.pointerType;
       }
       return n(k, "setPointerRef"), {
         onPointerDown: k,
         onPointerEnter: k,
-        onMouseMove(E) {
-          y.onTriggerMouseMove(E, {
+        onMouseMove(A) {
+          y.onTriggerMouseMove(A, {
             restMs: x,
             mouseOnly: i,
             shouldOpen: I
@@ -14110,7 +14110,7 @@
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/trigger/MenuTrigger.mjs
   function Pie(e, t) {
     let a = oa(), [r, o] = Hn.useState(!1);
-    return $(() => {
+    return Q(() => {
       e && t === j.triggerHover ? (o(!0), a.start(500, () => {
         o(!1);
       })) : e || (a.clear(), o(!1));
@@ -14147,7 +14147,7 @@
     E0();
     Cy();
     Xh();
-    Yf = R(oe(), 1), Die = {
+    Yf = R(re(), 1), Die = {
       type: void 0
     }, oq = BB(/* @__PURE__ */ n(function(t, a) {
       let {
@@ -14166,28 +14166,28 @@
       } = t, C = nt(!0), h = Jz(p) ?? C?.store;
       if (!h)
         throw new Error(Ue(85));
-      let x = zt(c), S = h.useState("isTriggerActive", x), L = h.useState("isOpenedByTrigger", x), I = h.useState("triggerControlsId", x), k = Hn.useRef(null), E = Hn.useContext(jf), A = E?.parent ?? Die, M = A.type === "menubar", T = Sv(!0), P = Jy(), O = Zy(), {
-        registerTrigger: D,
+      let x = zt(c), S = h.useState("isTriggerActive", x), L = h.useState("isOpenedByTrigger", x), I = h.useState("triggerControlsId", x), k = Hn.useRef(null), A = Hn.useContext(jf), E = A?.parent ?? Die, M = E.type === "menubar", T = Sv(!0), N = Jy(), O = Zy(), {
+        registerTrigger: P,
         isMountedByThisTrigger: z
       } = Vz(x, k, h, {
         payload: g,
         closeDelay: m,
-        parent: A,
-        triggerTree: P,
+        parent: E,
+        triggerTree: N,
         triggerParentNodeId: O,
         // Only a Menubar navigates between menus with keys pressed inside them.
         keyboardEventRelay: M ? T?.relayKeyboardEvent : void 0
-      }), X = h.useState("disabled"), q = Hn.useContext(sy), Y = C?.store === h ? q : X, G = s || Y || M && A.context.disabled, {
-        getButtonProps: B,
-        buttonRef: Q
+      }), K = h.useState("disabled"), q = Hn.useContext(sy), Y = C?.store === h ? q : K, G = s || Y || M && E.context.disabled, {
+        getButtonProps: _,
+        buttonRef: X
       } = Ta({
         disabled: G,
         native: l
       });
       Hn.useEffect(() => {
-        !L && A.type === void 0 && (h.context.allowMouseUpTriggerRef.current = !1);
-      }, [h, L, A.type]);
-      let U = oa(), te = ne((fe) => {
+        !L && E.type === void 0 && (h.context.allowMouseUpTriggerRef.current = !1);
+      }, [h, L, E.type]);
+      let U = oa(), ee = oe((fe) => {
         if (!k.current)
           return;
         U.clear(), h.context.allowMouseUpTriggerRef.current = !1;
@@ -14200,38 +14200,38 @@
       Hn.useEffect(() => {
         let fe = je(k.current);
         if (L && h.select("lastOpenChangeReason") === j.triggerHover)
-          return fe.addEventListener("mouseup", te, {
+          return fe.addEventListener("mouseup", ee, {
             once: !0
           }), () => {
-            fe.removeEventListener("mouseup", te);
+            fe.removeEventListener("mouseup", ee);
           };
-      }, [L, te, h]);
-      let se = M && A.context.hasSubmenuOpen, _ = U0(h, {
+      }, [L, ee, h]);
+      let se = M && E.context.hasSubmenuOpen, B = U0(h, {
         enabled: (d ?? se) && !G && (!M || se && !z),
         handleClose: V0({
           blockPointerEvents: !M
         }),
         mouseOnly: !0,
         move: !1,
-        restMs: A.type === void 0 ? f : void 0,
+        restMs: E.type === void 0 ? f : void 0,
         delay: {
           close: m
         },
         triggerElementRef: k,
         isActiveTrigger: S
-      }), N = Pie(L, h.select("lastOpenChangeReason")), de = su(h, {
+      }), D = Pie(L, h.select("lastOpenChangeReason")), ie = su(h, {
         enabled: !G,
         event: L && M ? "click" : "mousedown",
         toggle: !0,
         ignoreMouse: !1,
-        stickIfOpen: A.type === void 0 ? N : !1
-      }), ue = h.useState("triggerProps", z), be = h.useState("filterTriggerProps"), {
+        stickIfOpen: E.type === void 0 ? D : !1
+      }), ce = h.useState("triggerProps", z), be = h.useState("filterTriggerProps"), {
         handlePreFocusGuardFocus: _e,
-        handleFocusTargetFocus: re
-      } = aq(h, k), Z = {
+        handleFocusTargetFocus: ae
+      } = aq(h, k), $ = {
         disabled: G,
         open: L
-      }, me = [a, Q, D, k], ke = /* @__PURE__ */ n((fe) => [de.reference, _ ?? ut, ue, {
+      }, me = [a, X, P, k], ke = /* @__PURE__ */ n((fe) => [ie.reference, B ?? ut, ce, {
         "aria-haspopup": "menu",
         "aria-controls": I,
         id: x,
@@ -14240,24 +14240,24 @@
             return;
           U.start(200, () => {
             h.context.allowMouseUpTriggerRef.current = !0;
-          }), je(Le.currentTarget).addEventListener("mouseup", te, {
+          }), je(Le.currentTarget).addEventListener("mouseup", ee, {
             once: !0
           });
         }, "onMouseDown")
-      }, be, fe, y, B], "getProps"), Re = le("button", t, {
+      }, be, fe, y, _], "getProps"), Re = ue("button", t, {
         enabled: !M,
         stateAttributesMapping: Ev,
-        state: Z,
+        state: $,
         ref: me,
         props: M ? void 0 : ke()
       });
-      return E ? /* @__PURE__ */ (0, Yf.jsx)(E.Trigger, {
+      return A ? /* @__PURE__ */ (0, Yf.jsx)(A.Trigger, {
         store: h,
         focusEnabled: !G && se,
         render: r,
         className: o,
         style: i,
-        state: Z,
+        state: $,
         refs: me,
         getProps: ke
       }) : /* @__PURE__ */ (0, Yf.jsxs)(Hn.Fragment, {
@@ -14266,7 +14266,7 @@
           onFocus: _e
         }), Re, L && /* @__PURE__ */ (0, Yf.jsx)(Fs, {
           ref: h.context.triggerFocusTargetRef,
-          onFocus: re
+          onFocus: ae
         })]
       });
     }, "MenuTrigger"));
@@ -14323,8 +14323,8 @@
       onMeasureLayoutComplete: s,
       side: l,
       direction: c
-    } = e, d = Wi(t, !0), f = dn(), m = Y0.useRef(null), p = ne(i), g = ne(s), y = Y0.useMemo(() => Nie(l, c), [l, c]);
-    $(() => {
+    } = e, d = Wi(t, !0), f = dn(), m = Y0.useRef(null), p = oe(i), g = oe(s), y = Y0.useMemo(() => Nie(l, c), [l, c]);
+    Q(() => {
       if (!o) {
         m.current = null;
         return;
@@ -14342,19 +14342,19 @@
       }
       if (n(L, "restoreMeasurementOverrides"), p(), m.current === null) {
         Q0(a, "max-content");
-        let A = u1(t);
-        return m.current = A, Q0(a, A), L(), g(null), C;
+        let E = u1(t);
+        return m.current = E, Q0(a, E), L(), g(null), C;
       }
       Q0(a, "max-content");
       let I = m.current, k = u1(t);
       m.current = k, X0(t, I), L(), g(I), Q0(a, k);
-      let E = new AbortController();
+      let A = new AbortController();
       return f.request(() => {
         X0(t, k), d(() => {
           X0(t, "auto");
-        }, E.signal);
+        }, A.signal);
       }), () => {
-        E.abort(), f.cancel(), C();
+        A.abort(), f.cancel(), C();
       };
     }, [r, t, a, d, f, o, p, g, y]);
   }
@@ -14468,43 +14468,43 @@
       store: t,
       side: a,
       children: r
-    } = e, o = Ja(), i = t.useState("activeTriggerElement"), s = t.useState("activeTriggerId"), l = t.useState("open"), c = t.useState("payload"), d = t.useState("mounted"), f = t.useState("popupElement"), m = t.useState("positionerElement"), p = sq(l ? i : null), g = zie(s, c), y = so.useRef(null), [C, w] = so.useState(null), [h, x] = so.useState(null), S = so.useRef(null), L = so.useRef(null), I = Wi(S, !0), k = dn(), E = so.useRef(null), [A, M] = so.useState(null), [T, P] = so.useState(!1);
-    $(() => (t.set("adaptiveOrigin", gq), () => {
+    } = e, o = Ja(), i = t.useState("activeTriggerElement"), s = t.useState("activeTriggerId"), l = t.useState("open"), c = t.useState("payload"), d = t.useState("mounted"), f = t.useState("popupElement"), m = t.useState("positionerElement"), p = sq(l ? i : null), g = zie(s, c), y = so.useRef(null), [C, w] = so.useState(null), [h, x] = so.useState(null), S = so.useRef(null), L = so.useRef(null), I = Wi(S, !0), k = dn(), A = so.useRef(null), [E, M] = so.useState(null), [T, N] = so.useState(!1);
+    Q(() => (t.set("adaptiveOrigin", gq), () => {
       t.set("adaptiveOrigin", void 0);
     }), [t]);
-    let O = ne(() => {
+    let O = oe(() => {
       S.current?.style.setProperty("animation", "none"), S.current?.style.setProperty("transition", "none"), L.current?.style.setProperty("display", "none");
-    }), D = ne((B) => {
-      S.current?.style.removeProperty("animation"), S.current?.style.removeProperty("transition"), L.current?.style.removeProperty("display"), B && M(B);
-    }), z = ne(() => {
-      E.current?.abort();
-      let B = new AbortController();
-      E.current = B, I(() => {
+    }), P = oe((_) => {
+      S.current?.style.removeProperty("animation"), S.current?.style.removeProperty("transition"), L.current?.style.removeProperty("display"), _ && M(_);
+    }), z = oe(() => {
+      A.current?.abort();
+      let _ = new AbortController();
+      A.current = _, I(() => {
         w(null), M(null), y.current = null;
-      }, B.signal);
-    }), X = so.useRef(null);
-    $(() => {
-      (!l || !d) && (X.current = null);
-    }, [l, d]), $(() => {
-      if (l && i && p && i !== p && X.current !== i && y.current) {
-        w(y.current), P(!0);
-        let B = Bie(p, i);
-        x(B), X.current = i;
+      }, _.signal);
+    }), K = so.useRef(null);
+    Q(() => {
+      (!l || !d) && (K.current = null);
+    }, [l, d]), Q(() => {
+      if (l && i && p && i !== p && K.current !== i && y.current) {
+        w(y.current), N(!0);
+        let _ = Bie(p, i);
+        x(_), K.current = i;
       }
-    }, [l, i, p]), $(() => {
-      C != null && (E.current?.abort(), P(!0), k.request(() => {
+    }, [l, i, p]), Q(() => {
+      C != null && (A.current?.abort(), N(!0), k.request(() => {
         wq.flushSync(() => {
-          P(!1);
+          N(!1);
         }), z();
       }));
-    }, [g, C, z, k]), $(() => {
-      let B = S.current;
-      if (!B)
+    }, [g, C, z, k]), Q(() => {
+      let _ = S.current;
+      if (!_)
         return;
-      let Q = je(B).createElement("div");
-      for (let U of Array.from(B.childNodes))
-        Q.appendChild(U.cloneNode(!0));
-      y.current = Q;
+      let X = je(_).createElement("div");
+      for (let U of Array.from(_.childNodes))
+        X.appendChild(U.cloneNode(!0));
+      y.current = X;
     });
     let q = C != null, Y;
     q ? Y = /* @__PURE__ */ (0, Zf.jsxs)(so.Fragment, {
@@ -14513,9 +14513,9 @@
         inert: _f(!0),
         ref: L,
         style: {
-          ...A ? {
-            [W0]: `${A.width}px`,
-            [K0]: `${A.height}px`
+          ...E ? {
+            [W0]: `${E.width}px`,
+            [K0]: `${E.height}px`
           } : null,
           position: "absolute"
         },
@@ -14530,16 +14530,16 @@
       "data-current": !0,
       ref: S,
       children: r
-    }, g), $(() => {
-      let B = L.current;
-      !B || !C || B.replaceChildren(...Array.from(C.childNodes));
+    }, g), Q(() => {
+      let _ = L.current;
+      !_ || !C || _.replaceChildren(...Array.from(C.childNodes));
     }, [C]), fq({
       popupElement: f,
       positionerElement: m,
       mounted: d,
       content: c,
       onMeasureLayout: O,
-      onMeasureLayoutComplete: D,
+      onMeasureLayoutComplete: P,
       side: a,
       direction: o
     });
@@ -14568,7 +14568,7 @@
   }
   function zie(e, t) {
     let [a, r] = so.useState(0), o = so.useRef(e), i = so.useRef(t), s = so.useRef(!1);
-    return $(() => {
+    return Q(() => {
       let l = o.current, c = i.current, d = e !== l, f = t !== c;
       d ? (r((m) => m + 1), s.current = !f) : s.current && f && (r((m) => m + 1), s.current = !1), o.current = e, i.current = t;
     }, [e, t]), `${e ?? "current"}-${a}`;
@@ -14589,7 +14589,7 @@
     xq();
     c1();
     vq();
-    Zf = R(oe(), 1), Cq = {
+    Zf = R(re(), 1), Cq = {
       activationDirection: /* @__PURE__ */ n((e) => e ? {
         [bq]: e
       } : null, "activationDirection")
@@ -14632,7 +14632,7 @@
         ...p,
         instant: f
       };
-      return le("div", t, {
+      return ue("div", t, {
         state: g,
         ref: a,
         props: [l, {
@@ -14657,7 +14657,7 @@
         style: s,
         ...l
       } = t;
-      return le("div", t, {
+      return ue("div", t, {
         state: {
           orientation: i
         },
@@ -14697,7 +14697,7 @@
     Pf();
     ot();
     Gt();
-    Mq = R(oe(), 1), qie = {
+    Mq = R(re(), 1), qie = {
       "aria-expanded": void 0
     }, Hie = /* @__PURE__ */ js.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
@@ -14722,39 +14722,39 @@
       } = y, x = y.parent.store, S = Yi({
         guess: !0,
         label: s
-      }), L = zt(l), I = w.useState("open"), k = js.useRef(!1), E = w.useState("positionerElement"), A = w.useState("triggerPopupId", L), M = r1(L, w), T = ne((re) => {
-        M(re);
-        let Z = w.select("activeTriggerElement");
-        re !== null && w.select("open") && (Z === re || w.select("activeTriggerId") == null) && w.update({
+      }), L = zt(l), I = w.useState("open"), k = js.useRef(!1), A = w.useState("positionerElement"), E = w.useState("triggerPopupId", L), M = r1(L, w), T = oe((ae) => {
+        M(ae);
+        let $ = w.select("activeTriggerElement");
+        ae !== null && w.select("open") && ($ === ae || w.select("activeTriggerId") == null) && w.update({
           activeTriggerId: L ?? null,
-          activeTriggerElement: re,
+          activeTriggerElement: ae,
           closeDelay: m
         });
-      }), P = js.useRef(null), O = js.useCallback((re) => {
-        P.current = re, w.set("activeTriggerElement", re);
+      }), N = js.useRef(null), O = js.useCallback((ae) => {
+        N.current = ae, w.set("activeTriggerElement", ae);
       }, [w]);
-      $(() => (T(P.current), () => T(null)), [T, L, w]), $(() => {
-        if (!I || !E)
+      Q(() => (T(N.current), () => T(null)), [T, L, w]), Q(() => {
+        if (!I || !A)
           return;
-        function re(Z) {
-          Ct(Z) === w.context.beforeContentFocusGuardRef.current && (k.current = Z.relatedTarget === P.current);
+        function ae($) {
+          Ct($) === w.context.beforeContentFocusGuardRef.current && (k.current = $.relatedTarget === N.current);
         }
-        return n(re, "handleGuardFocusOut"), E.addEventListener("focusout", re, !0), () => {
-          k.current = !1, E.removeEventListener("focusout", re, !0);
+        return n(ae, "handleGuardFocusOut"), A.addEventListener("focusout", ae, !0), () => {
+          k.current = !1, A.removeEventListener("focusout", ae, !0);
         };
-      }, [I, E, w]), w.useSyncedValue("closeDelay", m);
-      let D = w.useState("disabled"), z = x.useState("disabled"), X = p || D || z, q = x.useState("itemProps"), Y = x.useState("isActive", S.index), {
+      }, [I, A, w]), w.useSyncedValue("closeDelay", m);
+      let P = w.useState("disabled"), z = x.useState("disabled"), K = p || P || z, q = x.useState("itemProps"), Y = x.useState("isActive", S.index), {
         getItemProps: G,
-        itemRef: B
+        itemRef: _
       } = Bk({
         closeOnClick: !1,
-        disabled: X,
+        disabled: K,
         highlighted: Y,
         id: L,
         nativeButton: c,
         isSubmenuTrigger: !0
-      }), Q = w.useState("hoverEnabled"), U = U0(w, {
-        enabled: Q && d && !X,
+      }), X = w.useState("hoverEnabled"), U = U0(w, {
+        enabled: X && d && !K,
         handleClose: V0({
           blockPointerEvents: !0
         }),
@@ -14766,12 +14766,12 @@
           close: m
         },
         shouldOpen: f > 0 ? () => x.select("allowMouseEnter") : void 0,
-        triggerElementRef: P,
+        triggerElementRef: N,
         // Chrome can drop the trigger's `mouseleave` during a fast pointer sweep,
         // leaving a stale submenu open (see #5152) — cancel from `mouseout` too.
         guardStaleOpen: !0
       }), se = su(w, {
-        enabled: !X,
+        enabled: !K,
         event: "mousedown",
         // Without toggling, TalkBack users cannot close the submenu to reach the next parent menu
         // item: moving the virtual cursor outside does not close it, and moving forward again
@@ -14781,27 +14781,27 @@
         toggle: !0,
         ignoreMouse: d,
         stickIfOpen: d
-      }).reference ?? ut, K = w.useState("triggerProps", !0);
-      delete K.id;
-      let _ = {
-        disabled: X,
+      }).reference ?? ut, ne = w.useState("triggerProps", !0);
+      delete ne.id;
+      let B = {
+        disabled: K,
         highlighted: Y,
         open: I
-      }, N = w.useState("openMethod"), ue = w.useState("lastOpenChangeReason") === j.listNavigation || N === "keyboard", be = I && ue && At.screenReader.voiceOver, _e = C?.onTriggerKeyDown ? {
+      }, D = w.useState("openMethod"), ce = w.useState("lastOpenChangeReason") === j.listNavigation || D === "keyboard", be = I && ce && At.screenReader.voiceOver, _e = C?.onTriggerKeyDown ? {
         onKeyDown: C.onTriggerKeyDown
       } : void 0;
-      return le("div", t, {
-        state: _,
+      return ue("div", t, {
+        state: B,
         stateAttributesMapping: Rv,
         props: [
           {
-            onMouseEnter(re) {
-              x.select("highlightItemOnHover") && x.setActiveIndex(S.index, j.pointer, re.nativeEvent);
+            onMouseEnter(ae) {
+              x.select("highlightItemOnHover") && x.setActiveIndex(S.index, j.pointer, ae.nativeEvent);
             }
           },
           se,
           U,
-          K,
+          ne,
           // MenuFilterSubmenuRoot overrides the generic trigger handler because entry and exit
           // depend on both the parent and child menu orientations.
           _e,
@@ -14813,12 +14813,12 @@
           // `aria-haspopup` still conveys that the item opens a submenu.
           be ? qie : void 0,
           {
-            "aria-controls": A,
+            "aria-controls": E,
             // A virtually focused parent keeps real focus on its input, so the trigger must stay out
             // of the tab order.
             tabIndex: h || !(I || Y) ? -1 : 0,
-            onFocus(re) {
-              w.select("open") && k.current && (k.current = !1, w.setOpen(!1, ve(j.focusOut, re.nativeEvent)));
+            onFocus(ae) {
+              w.select("open") && k.current && (k.current = !1, w.setOpen(!1, ve(j.focusOut, ae.nativeEvent)));
             },
             onBlur() {
               Y && x.setActiveIndex(null, j.none);
@@ -14828,7 +14828,7 @@
           // `getItemProps` stays last so `useButton` keeps gating consumer handlers while disabled.
           G
         ],
-        ref: [a, S.ref, B, T, O]
+        ref: [a, S.ref, _, T, O]
       });
     }, "MenuSubmenuTriggerPlain")), Oq = /* @__PURE__ */ js.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Qi(t, a, "submenu-trigger");
@@ -15098,7 +15098,7 @@
     u();
     Bq = R(F(), 1);
     Fq();
-    zq = R(oe(), 1);
+    zq = R(re(), 1);
     n(Vie, "isGroup");
     n(ew, "isGroupedItems");
     n(Jf, "flattenLeafItems");
@@ -15158,9 +15158,9 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/internals/useItemRegistry.mjs
   function aw() {
-    let e = lt(() => /* @__PURE__ */ new Map()).current, [t, a] = tp.useState(0), r = tp.useRef(!1), o = ne(() => {
+    let e = lt(() => /* @__PURE__ */ new Map()).current, [t, a] = tp.useState(0), r = tp.useRef(!1), o = oe(() => {
       r.current || (r.current = !0, a((l) => l + 1));
-    }), i = ne((l, c) => (e.set(l, c), o(), () => {
+    }), i = oe((l, c) => (e.set(l, c), o(), () => {
       e.delete(l), o();
     })), s = tp.useMemo(
       () => new Map(e),
@@ -15168,7 +15168,7 @@
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [t]
     );
-    return $(() => {
+    return Q(() => {
       r.current = !1;
     }, [t]), {
       items: s,
@@ -15263,44 +15263,44 @@
       getActiveIndex: g,
       setActiveIndex: y,
       focusOwnerRef: C
-    } = e, w = Eo.useContext(Eg), [h, x] = Eo.useState(void 0), [S, L] = Eo.useState(o), [I, k] = Eo.useState(o), [E, A] = Eo.useState(a), [M, T] = Eo.useState(o);
-    o !== M && (T(o), L(o), k(o)), a !== E && (A(a), a && k(o));
+    } = e, w = Eo.useContext(Eg), [h, x] = Eo.useState(void 0), [S, L] = Eo.useState(o), [I, k] = Eo.useState(o), [A, E] = Eo.useState(a), [M, T] = Eo.useState(o);
+    o !== M && (T(o), L(o), k(o)), a !== A && (E(a), a && k(o));
     let {
-      items: P,
+      items: N,
       registerItem: O,
-      liveItems: D
-    } = aw(), z = zt(), X = lt(x1).current, q = ne((re, Z) => {
-      let me = O(re, Z);
-      return X.set("registeredItemCount", D.size), () => {
-        me(), X.set("registeredItemCount", D.size);
+      liveItems: P
+    } = aw(), z = zt(), K = lt(x1).current, q = oe((ae, $) => {
+      let me = O(ae, $);
+      return K.set("registeredItemCount", P.size), () => {
+        me(), K.set("registeredItemCount", P.size);
       };
-    }), Y = Eo.useRef(null), G = Eo.useRef(null), B = Eo.useMemo(() => ed({
+    }), Y = Eo.useRef(null), G = Eo.useRef(null), _ = Eo.useMemo(() => ed({
       locale: i
-    }).contains, [i]), Q = C ?? Y, U = (l ?? s).trim(), te = U === "" || d === null ? null : d ?? B, se = a && (f === "always" || f && U !== ""), K = z ? `${z}-list` : void 0, _ = (h ?? K) || void 0, N = m || void 0, de = ne((re, Z) => {
-      c?.(re, Z), !Z.isCanceled && !f && y(null);
-    }), ue = ne((re) => {
-      let Z = p.current, me = g();
-      me != null && Z[me] != null && Z[me] === re[me] || y(se && Z.length > 0 ? 0 : null);
+    }).contains, [i]), X = C ?? Y, U = (l ?? s).trim(), ee = U === "" || d === null ? null : d ?? _, se = a && (f === "always" || f && U !== ""), ne = z ? `${z}-list` : void 0, B = (h ?? ne) || void 0, D = m || void 0, ie = oe((ae, $) => {
+      c?.(ae, $), !$.isCanceled && !f && y(null);
+    }), ce = oe((ae) => {
+      let $ = p.current, me = g();
+      me != null && $[me] != null && $[me] === ae[me] || y(se && $.length > 0 ? 0 : null);
     });
-    $(() => {
+    Q(() => {
       if (!a && l === void 0)
         return;
-      let re = G.current !== null && G.current !== U;
-      if (G.current = U, te === null) {
-        X.set("visibleItemIds", null), se && D.size > 0 ? (re || g() == null) && y(0) : U === "" && re && y(null);
+      let ae = G.current !== null && G.current !== U;
+      if (G.current = U, ee === null) {
+        K.set("visibleItemIds", null), se && P.size > 0 ? (ae || g() == null) && y(0) : U === "" && ae && y(null);
         return;
       }
-      let Z = X.state.visibleItemIds;
-      if (Z === null && D.size === 0)
+      let $ = K.state.visibleItemIds;
+      if ($ === null && P.size === 0)
         return;
-      let me = /* @__PURE__ */ new Set(), ke = Z === null;
-      D.forEach(({
+      let me = /* @__PURE__ */ new Set(), ke = $ === null;
+      P.forEach(({
         getText: Re
       }, fe) => {
         let Le = Re();
-        Le != null && te(Le, U) && (me.add(fe), ke ||= !Z?.has(fe));
-      }), ke || Z?.size !== me.size ? (se && me.size > 0 ? y(0) : (Z !== null || re) && y(null), X.set("visibleItemIds", me)) : se && re && me.size > 0 && y(0);
-    }, [a, l, U, P, D, te, se, X, y, g]);
+        Le != null && ee(Le, U) && (me.add(fe), ke ||= !$?.has(fe));
+      }), ke || $?.size !== me.size ? (se && me.size > 0 ? y(0) : ($ !== null || ae) && y(null), K.set("visibleItemIds", me)) : se && ae && me.size > 0 && y(0);
+    }, [a, l, U, N, P, ee, se, K, y, g]);
     let be = Eo.useMemo(() => ({
       open: a,
       disabled: r,
@@ -15309,20 +15309,20 @@
       keyboardModality: I,
       setKeyboardModality: k,
       autoHighlight: f,
-      triggerId: N,
-      defaultListId: K,
-      listId: _,
+      triggerId: D,
+      defaultListId: ne,
+      listId: B,
       setRenderedListId: x,
-      focusOwnerRef: Q,
+      focusOwnerRef: X,
       setActiveIndex: y,
-      onItemsChange: ue,
-      onValueChange: de
-    }), [a, r, S, I, f, N, K, _, Q, y, ue, de]), _e = Eo.useMemo(() => ({
+      onItemsChange: ce,
+      onValueChange: ie
+    }), [a, r, S, I, f, D, ne, B, X, y, ce, ie]), _e = Eo.useMemo(() => ({
       parent: w,
-      store: X,
+      store: K,
       registerItem: q,
       listRef: p
-    }), [w, X, q, p]);
+    }), [w, K, q, p]);
     return /* @__PURE__ */ (0, nw.jsx)(Eg.Provider, {
       value: _e,
       children: /* @__PURE__ */ (0, nw.jsx)(h1.Provider, {
@@ -15346,16 +15346,16 @@
     m1();
     Vn();
     ow();
-    nw = R(oe(), 1);
+    nw = R(re(), 1);
     n(Kq, "FilterDropdownRoot");
   });
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/filter-dropdown/root/useKeyboardOpenReset.mjs
   function Qq(e, t, a) {
     let r = oa();
-    $(() => {
+    Q(() => {
       t || e.set("keyboardOpen", !1);
-    }, [t, e]), $(() => {
+    }, [t, e]), Q(() => {
       t || !a || r.start(0, () => {
         e.select("open") || e.set("keyboardOpen", !1);
       });
@@ -15376,13 +15376,13 @@
       mounted: a,
       value: r,
       onValueChange: o
-    } = e, [i, s] = Ag.useState(null), l = Ag.useRef(t), c = Ag.useRef(!1), d = ne(() => {
+    } = e, [i, s] = Ag.useState(null), l = Ag.useRef(t), c = Ag.useRef(!1), d = oe(() => {
       c.current = !1, r !== "" && o("", ve(j.popupClose));
     });
-    return $(() => {
+    return Q(() => {
       let f = l.current;
       l.current = t, f && !t && r !== "" ? (c.current = !0, s(r)) : (t || !a) && i !== null && (s(null), d());
-    }, [t, a, r, i, d]), $(() => () => {
+    }, [t, a, r, i, d]), Q(() => () => {
       c.current && d();
     }, [d]), !t && i !== null ? i : r;
   }
@@ -15495,7 +15495,7 @@
     Ba();
     So();
     ot();
-    a5 = R(oe(), 1), r5 = /* @__PURE__ */ t5.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    a5 = R(re(), 1), r5 = /* @__PURE__ */ t5.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         store: r,
         orientation: o
@@ -15536,7 +15536,7 @@
     Mg();
     bf();
     Tg();
-    n5 = R(oe(), 1), i5 = /* @__PURE__ */ cw.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    n5 = R(re(), 1), i5 = /* @__PURE__ */ cw.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -15545,7 +15545,7 @@
         internalProps: l,
         ...c
       } = t, d = ns(), f = cw.useRef(!1), [m, p] = Vv(t, d.defaultListId, d.setRenderedListId);
-      return le("div", t, {
+      return ue("div", t, {
         ref: [a, p],
         props: [{
           // Chromium includes scrollable elements in sequential focus navigation by default.
@@ -15627,7 +15627,7 @@
       orientation: t,
       store: a
     } = nt(), r = Df(), o = Ja();
-    return ne((i) => {
+    return oe((i) => {
       if (!a.select("open"))
         return;
       let s = a.state.highlightedItem, l = a.context.virtualFocusRef?.current, c = l != null && l.selectionStart === l.selectionEnd;
@@ -15749,7 +15749,7 @@
     yi();
     v1();
     Tg();
-    c5 = R(oe(), 1), d5 = /* @__PURE__ */ pw.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    c5 = R(re(), 1), d5 = /* @__PURE__ */ pw.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         store: r,
         orientation: o,
@@ -15763,12 +15763,12 @@
         listRef: m
       } = os(), {
         subscribeMapChange: p
-      } = py(), g = uu(), y = rp(g !== ""), C = ne((I) => {
-        let k = d.current, E = Ct(I.nativeEvent), A = k != null && jt(je(k)) === k, M = !ye(I.currentTarget, E);
-        if (k == null || A || M) {
+      } = py(), g = uu(), y = rp(g !== ""), C = oe((I) => {
+        let k = d.current, A = Ct(I.nativeEvent), E = k != null && jt(je(k)) === k, M = !ye(I.currentTarget, A);
+        if (k == null || E || M) {
           if (I.which !== 229 && !I.shiftKey && !I.ctrlKey && !I.metaKey && !I.altKey && gn(I.key, o)) {
             I.stopPropagation();
-            let T = M && A ? w(E) : void 0;
+            let T = M && E ? w(A) : void 0;
             T && fw(r, T, I, {
               orientation: o,
               rtl: l === "rtl",
@@ -15782,17 +15782,17 @@
       });
       function w(I) {
         let k = I.getRootNode();
-        return m.current.find((E) => {
-          let A = E?.getAttribute("aria-controls");
-          return A != null && Xe(E) && ye(k.getElementById(A), I);
+        return m.current.find((A) => {
+          let E = A?.getAttribute("aria-controls");
+          return E != null && Xe(A) && ye(k.getElementById(E), I);
         });
       }
       n(w, "getNestedPopupTrigger");
-      let h = pw.useRef(null), x = ne(() => {
+      let h = pw.useRef(null), x = oe(() => {
         let I = [...m.current], k = h.current;
-        (k === null || k.length !== I.length || I.some((A, M) => A !== k[M])) && k !== null && c(k), h.current = I;
+        (k === null || k.length !== I.length || I.some((E, M) => E !== k[M])) && k !== null && c(k), h.current = I;
       });
-      $(() => p(x), [p, x]);
+      Q(() => p(x), [p, x]);
       let S = Nf(t, null, f ?? null), L = Zt({
         role: "menu",
         "aria-labelledby": S,
@@ -15822,7 +15822,7 @@
       items: a,
       registerItem: r
     } = aw(), o = as(e, Uie, a), i = lt(() => Symbol("filter-dropdown-group")).current, s = t?.registerItem;
-    $(() => s?.(i, !o), [s, i, o]);
+    Q(() => s?.(i, !o), [s, i, o]);
     let l = p5.useMemo(() => ({
       registerItem: r
     }), [r]);
@@ -15854,7 +15854,7 @@
     Mg();
     Gk();
     VR();
-    Og = R(oe(), 1), h5 = /* @__PURE__ */ w1.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    Og = R(re(), 1), h5 = /* @__PURE__ */ w1.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         hidden: r,
         context: o
@@ -15900,21 +15900,21 @@
     } = c ?? Wq, m = l?.registerItem, p = lt(() => Symbol("filter-dropdown-item")).current, g = wi.useRef(null), y = wi.useRef(void 0), C = as(f, rw.isItemVisible, p), [w, h] = wi.useState(C), x = Ma(r), S = Ma(o), L = wi.useRef(void 0), I = wi.useCallback(() => {
       if (t != null)
         return t;
-      let E = C1(x.current ?? Os(S.current)), A = L.current;
-      return L.current = E, g.current !== null ? g.current.textContent ?? "" : y.current !== void 0 && E === A ? y.current : E;
+      let A = C1(x.current ?? Os(S.current)), E = L.current;
+      return L.current = A, g.current !== null ? g.current.textContent ?? "" : y.current !== void 0 && A === E ? y.current : A;
     }, [t, x, S]), k = wi.useCallback(() => d(p, {
       getText() {
         return t == null && g.current && (y.current = g.current.textContent ?? ""), y.current;
       }
     }), [p, t, d]);
-    return $(() => {
-      let E = I();
-      E && (y.current = E);
-      let A = k();
-      return h(!0), A;
-    }, [k, I]), $(() => m?.(p, a), [m, p, a]), $(() => {
-      let E = I();
-      E !== y.current && (y.current = E, k());
+    return Q(() => {
+      let A = I();
+      A && (y.current = A);
+      let E = k();
+      return h(!0), E;
+    }, [k, I]), Q(() => m?.(p, a), [m, p, a]), Q(() => {
+      let A = I();
+      A !== y.current && (y.current = A, k());
     }, [k, I, r, o, t]), {
       visible: !w || C,
       ref: g
@@ -15949,7 +15949,7 @@
       context: l,
       retainGroup: o
     });
-    $(() => {
+    Q(() => {
       c || !r || t.setOpen(!1, ve(j.none));
     }, [c, r, t]);
     let f = A0((p, g) => {
@@ -15999,13 +15999,13 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/menu/filter-root/useVirtualFocusParentHandoff.mjs
   function y5(e, t, a, r) {
-    let o = t.type === "menu" ? t.store : null, i = o?.context.virtualFocusRef, s = ne((c, d) => {
+    let o = t.type === "menu" ? t.store : null, i = o?.context.virtualFocusRef, s = oe((c, d) => {
       let f = i?.current;
       r || e.select("open") || !o?.select("open") || !f || (ye(e.context.popupRef.current, jt(je(f))) && f.focus({
         preventScroll: !0
       }), (d === j.listNavigation || d === j.escapeKey) && o.state.activeIndex == null && o.highlightItem(c, j.none));
     });
-    $(() => {
+    Q(() => {
       if (!a) {
         let c = e.state.activeTriggerElement, d = e.select("lastOpenChangeReason");
         queueMicrotask(() => s(c, d));
@@ -16073,9 +16073,9 @@
       default: a,
       name: "MenuFilterProvider",
       state: "value"
-    }), y = ne((L, I) => {
+    }), y = oe((L, I) => {
       r?.(L, I), I.isCanceled || g(L);
-    }), C = ne(() => i.state.activeIndex), w = ne((L) => {
+    }), C = oe(() => i.state.activeIndex), w = oe((L) => {
       i.setActiveIndex(L, j.none);
     }), h = Yq({
       open: s,
@@ -16140,7 +16140,7 @@
     S5();
     dw();
     I5();
-    L1 = R(oe(), 1);
+    L1 = R(re(), 1);
     n(gw, "MenuFilterDropdown");
     n(Gie, "useFilterTriggerProps");
   });
@@ -16204,7 +16204,7 @@
     Cg();
     I1();
     k1();
-    R1 = R(oe(), 1);
+    R1 = R(re(), 1);
     n(R5, "MenuFilterRoot");
   });
 
@@ -16280,30 +16280,30 @@
     } = e, {
       store: f,
       orientation: m
-    } = nt(), p = Ja(), g = f.useState("mounted"), y = Pg.useRef(!1), C = ne(() => {
+    } = nt(), p = Ja(), g = f.useState("mounted"), y = Pg.useRef(!1), C = oe(() => {
       let [I] = f.context.triggerElements.elements();
       return d() ?? (Xe(I) ? I : null);
     });
-    $(() => {
+    Q(() => {
       let I = y.current;
       if (y.current = g, g || !I)
         return;
       let k = C();
       if (!k || !a.select("open"))
         return;
-      let E = je(k), A = jt(E);
-      (A === E.body || ye(f.select("popupElement"), A)) && k.focus({
+      let A = je(k), E = jt(A);
+      (E === A.body || ye(f.select("popupElement"), E)) && k.focus({
         preventScroll: !0
       });
     }, [g, f, a, C]);
     function w(I, k) {
-      let E = fw(a, I, k, {
+      let A = fw(a, I, k, {
         orientation: i,
         rtl: p === "rtl",
         loopFocus: s,
         allowEscape: o
       });
-      r || E?.focus({
+      r || A?.focus({
         preventScroll: !0
       });
     }
@@ -16312,23 +16312,23 @@
       if (!f.select("open"))
         return;
       St(I);
-      let k = f.select("activeTriggerElement"), E = ve(j.listNavigation, I.nativeEvent);
-      f.setOpen(!1, E), E.isCanceled || c(I.nativeEvent);
-      let A = d() ?? f.select("activeTriggerElement");
-      !f.select("open") && Xe(A) && jt(je(A)) !== A && A.focus(), !f.select("open") && Xe(k) && gn(I.key, i) && w(k, I);
+      let k = f.select("activeTriggerElement"), A = ve(j.listNavigation, I.nativeEvent);
+      f.setOpen(!1, A), A.isCanceled || c(I.nativeEvent);
+      let E = d() ?? f.select("activeTriggerElement");
+      !f.select("open") && Xe(E) && jt(je(E)) !== E && E.focus(), !f.select("open") && Xe(k) && gn(I.key, i) && w(k, I);
     }
     n(h, "close");
-    let x = ne((I) => {
+    let x = oe((I) => {
       if (gn(I.key, i)) {
         w(I.currentTarget, I), I.preventBaseUIHandler(), St(I);
         return;
       }
-      let k = f.select("open"), E = p === "rtl", A = Gf(I.key, m, E, !1);
-      if (k && A) {
+      let k = f.select("open"), A = p === "rtl", E = Gf(I.key, m, A, !1);
+      if (k && E) {
         h(I);
         return;
       }
-      if (gg(I.key, i, E)) {
+      if (gg(I.key, i, A)) {
         if (St(I), k) {
           l(I.currentTarget, I.nativeEvent), f.context.virtualFocusRef?.current?.focus({
             preventScroll: !0
@@ -16337,7 +16337,7 @@
         }
         f.setOpen(!0, ve(j.listNavigation, I.nativeEvent, I.currentTarget));
       }
-    }), S = ne((I) => {
+    }), S = oe((I) => {
       if (I.which === 229)
         return;
       Gf(I.key, m, p === "rtl", !1) && h(I);
@@ -16372,7 +16372,7 @@
     ot();
     v1();
     Pf();
-    Dg = R(oe(), 1);
+    Dg = R(re(), 1);
     n(A5, "MenuFilterSubmenuRoot");
     n(jie, "MenuFilterSubmenuNavigation");
   });
@@ -16411,7 +16411,7 @@
     E5();
     T5();
     z0();
-    O5 = R(oe(), 1);
+    O5 = R(re(), 1);
     n(D5, "MenuFilterProvider");
   });
 
@@ -16443,27 +16443,27 @@
       } = t, m = zt(s), p = ns(), {
         listRef: g
       } = os(), y = uu(), [C, w] = cu.useState(null), h = cu.useRef(!1), x = cu.useRef(!1), S = cu.useRef(c);
-      $(() => {
+      Q(() => {
         let k = S.current;
         S.current = c;
-        let E = x.current;
+        let A = x.current;
         x.current = !1;
-        let A = p.focusOwnerRef.current;
-        !At.engine.webkit || !E || k == null || c != null || A == null || jt(je(A)) !== A || (Cr(A.parentNode, '[role="dialog"]')?.focus({
+        let E = p.focusOwnerRef.current;
+        !At.engine.webkit || !A || k == null || c != null || E == null || jt(je(E)) !== E || (Cr(E.parentNode, '[role="dialog"]')?.focus({
           preventScroll: !0
-        }), Ks(A));
+        }), Ks(E));
       }, [c, p.focusOwnerRef]);
       function L(k) {
         if (!p.open)
           return;
-        let E = k.currentTarget.value, A = E === "" ? j.inputClear : j.inputChange;
-        p.onValueChange(E, ve(A, k.nativeEvent));
+        let A = k.currentTarget.value, E = A === "" ? j.inputClear : j.inputChange;
+        p.onValueChange(A, ve(E, k.nativeEvent));
       }
       n(L, "commitValue");
       let I = {
         highlighted: p.inputFocusVisible && (!p.keyboardModality || c == null)
       };
-      return le("input", t, {
+      return ue("input", t, {
         state: I,
         ref: [a, p.focusOwnerRef],
         props: [d, {
@@ -16508,8 +16508,8 @@
           onFocus(k) {
             if (p.setInputFocusVisible(!0), p.autoHighlight === "always" || iw())
               return;
-            let E = k.relatedTarget;
-            E !== null && g.current.includes(E) && p.setActiveIndex(null);
+            let A = k.relatedTarget;
+            A !== null && g.current.includes(A) && p.setActiveIndex(null);
           },
           onBlur() {
             p.setInputFocusVisible(!1);
@@ -16541,7 +16541,7 @@
     dw();
     Vo();
     Ba();
-    F5 = R(oe(), 1), B5 = /* @__PURE__ */ bw.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    F5 = R(re(), 1), B5 = /* @__PURE__ */ bw.forwardRef(/* @__PURE__ */ n(function(t, a) {
       If("Input");
       let {
         store: r
@@ -16579,7 +16579,7 @@
     qe();
     Gr();
     Xy();
-    q5 = R(oe(), 1), Kie = /* @__PURE__ */ Ng.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    q5 = R(re(), 1), Kie = /* @__PURE__ */ Ng.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -16590,11 +16590,11 @@
         store: c,
         orientation: d
       } = nt(), f = c.useState("activeTriggerId"), m = c.useState("activeTriggerElement"), p = c.useStateSetter("listElement"), g = zt(s), y = Ng.useRef(g);
-      $(() => {
+      Q(() => {
         y.current !== g && (y.current = g, c.notifyAll());
       }, [g, c]);
       let C = Nf(t, m, f);
-      return le("div", t, {
+      return ue("div", t, {
         ref: [a, p],
         props: [{
           id: g,
@@ -16640,7 +16640,7 @@
         disabled: m,
         native: l
       });
-      return le("button", t, {
+      return ue("button", t, {
         enabled: p,
         state: {
           disabled: m
@@ -16670,7 +16670,7 @@
     W5 = R(F(), 1);
     j5();
     Vo();
-    K5 = R(oe(), 1), X5 = /* @__PURE__ */ W5.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    K5 = R(re(), 1), X5 = /* @__PURE__ */ W5.forwardRef(/* @__PURE__ */ n(function(t, a) {
       return If("Clear"), /* @__PURE__ */ (0, K5.jsx)(G5, {
         ...t,
         ref: a
@@ -16737,11 +16737,11 @@
       } = t, {
         store: l
       } = os(), c = as(l, rw.isEmpty), [d, f] = ww.useState(!1);
-      $(() => {
+      Q(() => {
         f(!0);
       }, []);
       let m = d && c, p = op(m);
-      return le("div", t, {
+      return ue("div", t, {
         enabled: m,
         ref: [a, p],
         props: [{
@@ -16760,7 +16760,7 @@
     Z5 = R(F(), 1);
     Y5();
     Vo();
-    J5 = R(oe(), 1), eH = /* @__PURE__ */ Z5.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    J5 = R(re(), 1), eH = /* @__PURE__ */ Z5.forwardRef(/* @__PURE__ */ n(function(t, a) {
       return If("Empty"), /* @__PURE__ */ (0, J5.jsx)($5, {
         ...t,
         ref: a
@@ -17079,7 +17079,7 @@
     q1();
     Pn();
     of();
-    Un = R(oe(), 1);
+    Un = R(re(), 1);
     n(yH, "DropdownMenu");
     n(wH, "DropdownMenuTrigger");
     n(H1, "DropdownMenuContent");
@@ -17378,13 +17378,13 @@
         if (!w)
           return "";
         try {
-          let { tree: h, local: x } = i(w), { filters: S, positive: L, negative: I } = s(h), k = x.map((M) => `${M.kind}:${M.pattern}`), E = /* @__PURE__ */ n((M) => [
+          let { tree: h, local: x } = i(w), { filters: S, positive: L, negative: I } = s(h), k = x.map((M) => `${M.kind}:${M.pattern}`), A = /* @__PURE__ */ n((M) => [
             ...new Set(M.filter(Boolean).map((T) => T.trim()))
           ], "unique");
           return [
-            ...E([...S.map((M) => o(M)), ...k]),
+            ...A([...S.map((M) => o(M)), ...k]),
             ...L.map((M) => o(M, "AND")).filter(Boolean),
-            ...E(I.map((M) => o(M)))
+            ...A(I.map((M) => o(M)))
           ].join(" ").trim() || w;
         } catch {
           return w;
@@ -17442,31 +17442,31 @@
             [L, h === "exclude" ? "-#" + x : "#" + x].filter(Boolean).join(" ")
           );
         }
-        let { tree: k, local: E } = I, A = (/* @__PURE__ */ n((function D(z) {
-          return z.kind === "term" ? z.type === "hashtag" && !z.not && e(r(z)) === S : (z.children || []).some(D);
-        }), "walk"))(k), M = (/* @__PURE__ */ n((function D(z) {
-          return z.kind === "term" ? z.type === "hashtag" && z.not && e(r(z)) === S : (z.children || []).some(D);
+        let { tree: k, local: A } = I, E = (/* @__PURE__ */ n((function P(z) {
+          return z.kind === "term" ? z.type === "hashtag" && !z.not && e(r(z)) === S : (z.children || []).some(P);
+        }), "walk"))(k), M = (/* @__PURE__ */ n((function P(z) {
+          return z.kind === "term" ? z.type === "hashtag" && z.not && e(r(z)) === S : (z.children || []).some(P);
         }), "walk"))(k);
-        if (h === "add" && A && !M || h === "exclude" && M && !A)
+        if (h === "add" && E && !M || h === "exclude" && M && !E)
           return l(L);
         let T = c(k, S) || ip();
         (T.kind !== "group" || T.op !== "AND" || T.not) && (T = Xs("AND", [T]));
-        let P = np("hashtag", x);
+        let N = np("hashtag", x);
         if (h === "exclude")
-          P.not = !0, T.children.push(P);
+          N.not = !0, T.children.push(N);
         else {
-          let D = d(T) || (T.children.at(-1)?.kind === "group" && T.children.at(-1).op === "OR" && !T.children.at(-1).not ? T.children.at(-1) : null);
-          if (D)
-            D.children.push(P);
+          let P = d(T) || (T.children.at(-1)?.kind === "group" && T.children.at(-1).op === "OR" && !T.children.at(-1).not ? T.children.at(-1) : null);
+          if (P)
+            P.children.push(N);
           else {
             let z = f(T);
             z ? z.parent.children[z.index] = Xs("OR", [
               z.node,
-              P
-            ]) : T.children.push(P);
+              N
+            ]) : T.children.push(N);
           }
         }
-        let O = E.map((D) => `${D.kind}:${D.pattern}`).join(" ");
+        let O = A.map((P) => `${P.kind}:${P.pattern}`).join(" ");
         return l([o(T), O].filter(Boolean).join(" "));
       }
       n(m, "change");
@@ -17505,10 +17505,10 @@
             "Abra o editor de blocos para alterar uma query que cont\xE9m sintaxe n\xE3o reconhecida."
           );
         }
-        let k = /* @__PURE__ */ n((O) => O.kind === "term" && O.type === S.type && String(O.value).toLocaleLowerCase() === String(S.value).toLocaleLowerCase(), "same"), E = /* @__PURE__ */ n((O, D) => O.kind === "term" && k(O) && !!O.not === D, "isCurrent"), A = /* @__PURE__ */ n((O) => O.kind === "term" ? k(O) ? null : O : (O.children = (O.children || []).map(A).filter(Boolean), O.children.length ? O : null), "remove"), M = /* @__PURE__ */ n((O, D) => E(O, D) || O.kind === "group" && (O.children || []).some((z) => M(z, D)), "already");
+        let k = /* @__PURE__ */ n((O) => O.kind === "term" && O.type === S.type && String(O.value).toLocaleLowerCase() === String(S.value).toLocaleLowerCase(), "same"), A = /* @__PURE__ */ n((O, P) => O.kind === "term" && k(O) && !!O.not === P, "isCurrent"), E = /* @__PURE__ */ n((O) => O.kind === "term" ? k(O) ? null : O : (O.children = (O.children || []).map(E).filter(Boolean), O.children.length ? O : null), "remove"), M = /* @__PURE__ */ n((O, P) => A(O, P) || O.kind === "group" && (O.children || []).some((z) => M(z, P)), "already");
         if (M(I.tree, h === "exclude") && !M(I.tree, h === "add"))
           return l(L);
-        let T = A(I.tree) || ip();
+        let T = E(I.tree) || ip();
         if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = Xs("AND", [T])), h === "exclude")
           S.not = !0, T.children.push(S);
         else {
@@ -17516,15 +17516,15 @@
           if (O?.kind === "group" && O.op === "OR" && !O.not)
             O.children.push(S);
           else {
-            let D = f(T);
-            D ? D.parent.children[D.index] = Xs("OR", [
-              D.node,
+            let P = f(T);
+            P ? P.parent.children[P.index] = Xs("OR", [
+              P.node,
               S
             ]) : T.children.push(S);
           }
         }
-        let P = I.local.map((O) => `${O.kind}:${O.pattern}`).join(" ");
-        return l([o(T), P].filter(Boolean).join(" "));
+        let N = I.local.map((O) => `${O.kind}:${O.pattern}`).join(" ");
+        return l([o(T), N].filter(Boolean).join(" "));
       }
       n(g, "termChange");
       function y(C, w, h = "add") {
@@ -17691,223 +17691,244 @@
     renderQuerySuggestions: c,
     Undo2: d,
     Redo2: f,
-    InputGroup: m
+    InputGroup: m,
+    density: p = "default"
   }) {
-    let [p, g] = (0, fu.useState)(""), [y, C] = (0, fu.useState)(""), w = (0, fu.useId)(), [h, x] = (0, fu.useState)(-1);
-    function S(K) {
-      g(K), C(""), x(-1);
+    let g = p === "compact", [y, C] = (0, fu.useState)(""), [w, h] = (0, fu.useState)(""), x = (0, fu.useId)(), [S, L] = (0, fu.useState)(-1);
+    function I(D) {
+      C(D), h(""), L(-1);
     }
-    n(S, "setDraft");
-    let [L, I] = (0, fu.useState)(!1), [k, E] = (0, fu.useState)(null), {
-      past: A,
-      future: M,
-      change: T,
+    n(I, "setDraft");
+    let [k, A] = (0, fu.useState)(!1), [E, M] = (0, fu.useState)(null), {
+      past: T,
+      future: N,
+      change: O,
       undo: P,
-      redo: O
+      redo: z
     } = DH(e, t);
-    function D() {
-      E(null), S("");
+    function K() {
+      M(null), I("");
     }
-    n(D, "resetEditing");
-    function z() {
-      P() && D();
+    n(K, "resetEditing");
+    function q() {
+      P() && K();
     }
-    n(z, "undo");
-    function X() {
-      O() && D();
+    n(q, "undo");
+    function Y() {
+      z() && K();
     }
-    n(X, "redo");
-    let q = [];
+    n(Y, "redo");
+    let G = [];
     try {
-      q = ad(e);
+      G = ad(e);
     } catch {
       return /* @__PURE__ */ (0, Oa.jsx)(
         "textarea",
         {
           "aria-label": a,
           value: e,
-          onChange: (K) => T(K.target.value),
+          onChange: (D) => O(D.target.value),
           className: "field-sizing-content min-h-12 w-full rounded-xl border bg-background p-2 font-mono !text-base"
         }
       );
     }
-    function Y(K) {
-      if (!K.trim()) return;
-      if (k && k.source !== e) {
-        C("A query mudou. Cancele a edi\xE7\xE3o.");
+    function _(D) {
+      if (!D.trim()) return;
+      if (E && E.source !== e) {
+        h("A query mudou. Cancele a edi\xE7\xE3o.");
         return;
       }
-      let _ = nse(K, s);
-      if (_) {
-        C(_);
+      let ie = nse(D, s);
+      if (ie) {
+        h(ie);
         return;
       }
-      T(
-        k && k.source === e ? e.slice(0, k.start) + K.trim() + e.slice(k.end) : [e.trim(), K.trim()].filter(Boolean).join(" ")
-      ), E(null), S("");
+      O(
+        E && E.source === e ? e.slice(0, E.start) + D.trim() + e.slice(E.end) : [e.trim(), D.trim()].filter(Boolean).join(" ")
+      ), M(null), I("");
     }
-    n(Y, "append");
-    let { match: G, suggestions: B, termSuggestions: Q, options: U } = _H(
-      p,
+    n(_, "append");
+    let { match: X, suggestions: U, termSuggestions: ee, options: se } = _H(
+      y,
       e,
       r,
       o,
       i
-    ), te = BH(L, Q), se = BH(L, B);
+    ), ne = BH(k, ee), B = BH(k, U);
     return /* @__PURE__ */ (0, Oa.jsxs)(
       "div",
       {
-        className: "space-y-1",
-        onKeyDown: (K) => {
-          !(K.metaKey || K.ctrlKey) || K.altKey || !L && p || (K.key.toLowerCase() === "z" || K.key.toLowerCase() === "y") && (K.preventDefault(), K.shiftKey || K.key.toLowerCase() === "y" ? X() : z());
+        "data-query-composer": "",
+        "data-density": p,
+        className: g ? "space-y-1.5" : "space-y-1",
+        onKeyDown: (D) => {
+          !(D.metaKey || D.ctrlKey) || D.altKey || !k && y || (D.key.toLowerCase() === "z" || D.key.toLowerCase() === "y") && (D.preventDefault(), D.shiftKey || D.key.toLowerCase() === "y" ? Y() : q());
         },
         children: [
-          /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [
-            /* @__PURE__ */ (0, Oa.jsx)("span", { className: "text-xs font-medium text-muted-foreground", children: a }),
-            /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-1", children: [
-              /* @__PURE__ */ (0, Oa.jsx)(
-                "button",
-                {
-                  type: "button",
-                  "aria-pressed": L,
-                  onClick: () => I(!L),
-                  className: "rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
-                  children: L ? "Visual" : "Query"
-                }
-              ),
-              ose({ past: A, future: M, undo: z, redo: X, Undo2: d, Redo2: f })
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, Oa.jsxs)(m, { className: "!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring", children: [
-            L ? /* @__PURE__ */ (0, Oa.jsx)(
-              "textarea",
-              {
-                "aria-label": a,
-                value: e,
-                onChange: (K) => T(K.target.value),
-                className: "field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none"
-              }
-            ) : /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex min-h-12 flex-wrap items-center gap-1.5", children: [
-              l({
-                tokens: q,
-                lists: r,
-                value: e,
-                change: T,
-                onEdit: /* @__PURE__ */ n((K, _) => {
-                  E(K), S(_);
-                }, "onEdit")
-              }),
-              /* @__PURE__ */ (0, Oa.jsx)(
-                "input",
-                {
-                  "aria-label": a,
-                  value: p,
-                  "aria-invalid": !!y,
-                  "aria-describedby": y ? w : void 0,
-                  onChange: (K) => {
-                    let _ = K.target.value;
-                    S(_), !K.nativeEvent.isComposing && /\s$/.test(_) && _.trim() && !/^-?"/.test(_.trim()) && Y(_.trim());
-                  },
-                  placeholder: k ? "Editar termo\u2026" : "Adicionar termo\u2026",
-                  className: "min-w-24 flex-1 bg-transparent !text-base outline-none " + (y ? "text-destructive" : ""),
-                  onKeyDown: (K) => {
-                    if (!K.nativeEvent.isComposing) {
-                      if (K.key === "Escape") {
-                        E(null), S("");
-                        return;
-                      }
-                      if (U.length && (K.key === "ArrowDown" || K.key === "ArrowUp")) {
-                        K.preventDefault(), x(
-                          (_) => _ < 0 ? K.key === "ArrowDown" ? 0 : U.length - 1 : (_ + (K.key === "ArrowDown" ? 1 : -1) + U.length) % U.length
-                        );
-                        return;
-                      }
-                      if ((K.key === "Enter" || K.key === " " && !/^-?"/.test(p)) && p.trim()) {
-                        K.preventDefault();
-                        let _ = K.key === "Enter" ? U[h] ?? p : p;
-                        _.endsWith(":") ? S(_) : Y(_);
-                      }
+          /* @__PURE__ */ (0, Oa.jsxs)(
+            "div",
+            {
+              className: g ? "flex items-center justify-end gap-1" : "flex items-center justify-between gap-2",
+              children: [
+                !g && /* @__PURE__ */ (0, Oa.jsx)("span", { className: "text-xs font-medium text-muted-foreground", children: a }),
+                /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-1", children: [
+                  /* @__PURE__ */ (0, Oa.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      "aria-pressed": k,
+                      onClick: () => A(!k),
+                      className: "rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
+                      children: k ? "Visual" : g ? "Raw" : "Query"
                     }
-                  }
-                }
-              ),
-              p.trim() && /* @__PURE__ */ (0, Oa.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "rounded-full bg-muted px-2 py-1",
-                  onClick: (K) => {
-                    K.preventDefault(), K.stopPropagation(), Y(p);
-                  },
-                  children: k ? "Salvar" : "+"
-                }
-              ),
-              k && /* @__PURE__ */ (0, Oa.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
-                  onClick: () => {
-                    E(null), S("");
-                  },
-                  children: "Cancelar"
-                }
-              )
-            ] }),
-            y && /* @__PURE__ */ (0, Oa.jsx)(
-              "p",
-              {
-                id: w,
-                role: "alert",
-                className: "mt-1 text-xs text-destructive",
-                children: y
-              }
-            ),
-            c({
-              showTerms: te,
-              showLists: se,
-              termSuggestions: Q,
-              suggestions: B,
-              options: U,
-              active: h,
-              match: G,
-              lists: r,
-              setDraft: S,
-              append: Y
-            }),
-            /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground", children: [
-              /* @__PURE__ */ (0, Oa.jsxs)("span", { children: [
-                q.length,
-                " ",
-                q.length === 1 ? "termo" : "termos"
-              ] }),
-              /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-2", children: [
-                /* @__PURE__ */ (0, Oa.jsx)(
-                  "button",
+                  ),
+                  ose({ past: T, future: N, undo: q, redo: Y, Undo2: d, Redo2: f })
+                ] })
+              ]
+            }
+          ),
+          /* @__PURE__ */ (0, Oa.jsxs)(
+            m,
+            {
+              className: g ? "h-auto! flex-col! items-stretch! gap-1.5 rounded-none! border-0! bg-transparent! p-1 shadow-none! ring-0!" : "!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring",
+              children: [
+                k ? /* @__PURE__ */ (0, Oa.jsx)(
+                  "textarea",
                   {
-                    type: "button",
-                    disabled: !e,
-                    className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-                    onClick: () => void navigator.clipboard.writeText(e).catch(() => {
-                    }),
-                    children: "Copiar"
+                    "aria-label": a,
+                    value: e,
+                    onChange: (D) => O(D.target.value),
+                    className: "field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none"
+                  }
+                ) : /* @__PURE__ */ (0, Oa.jsxs)(
+                  "div",
+                  {
+                    className: g ? "flex min-h-8 flex-wrap items-center gap-1" : "flex min-h-12 flex-wrap items-center gap-1.5",
+                    children: [
+                      l({
+                        tokens: G,
+                        lists: r,
+                        value: e,
+                        change: O,
+                        onEdit: /* @__PURE__ */ n((D, ie) => {
+                          M(D), I(ie);
+                        }, "onEdit")
+                      }),
+                      /* @__PURE__ */ (0, Oa.jsx)(
+                        "input",
+                        {
+                          "aria-label": a,
+                          value: y,
+                          "aria-invalid": !!w,
+                          "aria-describedby": w ? x : void 0,
+                          onChange: (D) => {
+                            let ie = D.target.value;
+                            I(ie), !D.nativeEvent.isComposing && /\s$/.test(ie) && ie.trim() && !/^-?"/.test(ie.trim()) && _(ie.trim());
+                          },
+                          placeholder: E ? "Editar termo\u2026" : "Adicionar termo\u2026",
+                          className: (g ? "h-8 min-w-24 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none" : "min-w-24 flex-1 bg-transparent !text-base outline-none") + " " + (w ? "text-destructive" : ""),
+                          onKeyDown: (D) => {
+                            if (!D.nativeEvent.isComposing) {
+                              if (D.key === "Escape") {
+                                M(null), I("");
+                                return;
+                              }
+                              if (se.length && (D.key === "ArrowDown" || D.key === "ArrowUp")) {
+                                D.preventDefault(), L(
+                                  (ie) => ie < 0 ? D.key === "ArrowDown" ? 0 : se.length - 1 : (ie + (D.key === "ArrowDown" ? 1 : -1) + se.length) % se.length
+                                );
+                                return;
+                              }
+                              if ((D.key === "Enter" || D.key === " " && !/^-?"/.test(y)) && y.trim()) {
+                                D.preventDefault();
+                                let ie = D.key === "Enter" ? se[S] ?? y : y;
+                                ie.endsWith(":") ? I(ie) : _(ie);
+                              }
+                            }
+                          }
+                        }
+                      ),
+                      y.trim() && /* @__PURE__ */ (0, Oa.jsx)(
+                        "button",
+                        {
+                          type: "button",
+                          className: "rounded-full bg-muted px-2 py-1",
+                          onClick: (D) => {
+                            D.preventDefault(), D.stopPropagation(), _(y);
+                          },
+                          children: E ? "Salvar" : "+"
+                        }
+                      ),
+                      E && /* @__PURE__ */ (0, Oa.jsx)(
+                        "button",
+                        {
+                          type: "button",
+                          className: "rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted",
+                          onClick: () => {
+                            M(null), I("");
+                          },
+                          children: "Cancelar"
+                        }
+                      )
+                    ]
                   }
                 ),
-                /* @__PURE__ */ (0, Oa.jsx)(
-                  "button",
+                w && /* @__PURE__ */ (0, Oa.jsx)(
+                  "p",
                   {
-                    type: "button",
-                    disabled: !e && !p,
-                    className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
-                    onClick: () => {
-                      T(""), D();
-                    },
-                    children: "Limpar"
+                    id: x,
+                    role: "alert",
+                    className: "mt-1 text-xs text-destructive",
+                    children: w
                   }
-                )
-              ] })
-            ] })
-          ] })
+                ),
+                c({
+                  showTerms: ne,
+                  showLists: B,
+                  termSuggestions: ee,
+                  suggestions: U,
+                  options: se,
+                  active: S,
+                  match: X,
+                  lists: r,
+                  setDraft: I,
+                  append: _
+                }),
+                /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground", children: [
+                  /* @__PURE__ */ (0, Oa.jsxs)("span", { children: [
+                    G.length,
+                    " ",
+                    G.length === 1 ? "termo" : "termos"
+                  ] }),
+                  /* @__PURE__ */ (0, Oa.jsxs)("div", { className: "flex items-center gap-2", children: [
+                    /* @__PURE__ */ (0, Oa.jsx)(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: !e,
+                        className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
+                        onClick: () => void navigator.clipboard.writeText(e).catch(() => {
+                        }),
+                        children: "Copiar"
+                      }
+                    ),
+                    /* @__PURE__ */ (0, Oa.jsx)(
+                      "button",
+                      {
+                        type: "button",
+                        disabled: !e && !y,
+                        className: "rounded px-2 py-1 hover:bg-muted disabled:opacity-30",
+                        onClick: () => {
+                          O(""), K();
+                        },
+                        children: "Limpar"
+                      }
+                    )
+                  ] })
+                ] })
+              ]
+            }
+          )
         ]
       }
     );
@@ -17918,7 +17939,7 @@
     Iw();
     PH();
     FH();
-    Oa = R(oe(), 1);
+    Oa = R(re(), 1);
     n(ose, "renderHistoryToolbar");
     n(BH, "shouldShowSuggestions");
     n(nse, "validateDraft");
@@ -17926,9 +17947,9 @@
   });
 
   // ../../packages/shared-ui/src/query/token-style.ts
-  function HH(e) {
-    let t = "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
-    return e.operator ? t + "text-muted-foreground" : e.negative ? t + "border border-dashed border-red-500/30 bg-red-500/5 text-foreground/80" : e.hashtag ? t + "border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : e.mention || e.account ? t + "border border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300" : e.listMatch ? t + "border border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300" : e.filter ? t + "border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300" : t + "border border-border bg-secondary text-secondary-foreground";
+  function HH(e, t = "default") {
+    let a = t === "compact" ? "inline-flex h-7 max-w-full items-center gap-1 rounded-md px-1.5 text-[12px] " : "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
+    return e.operator ? a + "text-muted-foreground" : e.negative ? a + "border border-dashed border-red-500/30 bg-red-500/5 text-foreground/80" : e.hashtag ? a + "border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : e.mention || e.account ? a + "border border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-300" : e.listMatch ? a + "border border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-300" : e.filter ? a + "border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300" : a + "border border-border bg-secondary text-secondary-foreground";
   }
   function pu(e, t, a) {
     return e.slice(0, t.start) + a + e.slice(t.end);
@@ -18118,79 +18139,80 @@
     onEdit: o,
     ui: i,
     favorites: s,
-    toggleFavoriteTerm: l
+    toggleFavoriteTerm: l,
+    density: c = "default"
   }) {
     let {
-      DropdownMenu: c,
-      DropdownMenuTrigger: d,
-      DropdownMenuContent: f,
-      DropdownMenuItem: m,
-      Star: p
-    } = i, g = s.includes(e.value), y = sse(e, t), { account: C, negative: w, operator: h } = y;
+      DropdownMenu: d,
+      DropdownMenuTrigger: f,
+      DropdownMenuContent: m,
+      DropdownMenuItem: p,
+      Star: g
+    } = i, y = s.includes(e.value), C = sse(e, t), { account: w, negative: h, operator: x } = C;
     if (/^(AND|OR)$/i.test(e.value)) {
-      let x = e.value.toUpperCase() === "OR" ? "AND" : "OR";
+      let S = e.value.toUpperCase() === "OR" ? "AND" : "OR";
       return /* @__PURE__ */ (0, $e.jsx)(
         "button",
         {
           type: "button",
-          title: "Alternar para " + x,
-          className: "rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted",
-          onClick: () => r(pu(a, e, x)),
+          title: "Alternar para " + S,
+          className: c === "compact" ? "rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted" : "rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted",
+          onClick: () => r(pu(a, e, S)),
           children: e.value.toUpperCase()
         }
       );
     }
-    return /* @__PURE__ */ (0, $e.jsxs)("span", { className: HH(y), children: [
-      use({ meta: y, ui: i }),
-      /* @__PURE__ */ (0, $e.jsxs)(c, { children: [
+    return /* @__PURE__ */ (0, $e.jsxs)("span", { className: HH(C, c), children: [
+      use({ meta: C, ui: i }),
+      /* @__PURE__ */ (0, $e.jsxs)(d, { children: [
         /* @__PURE__ */ (0, $e.jsx)(
-          d,
+          f,
           {
             className: "flex min-w-0 items-center gap-1",
-            title: C ? C.label + " @" + C.handle : e.value,
-            children: /* @__PURE__ */ (0, $e.jsx)("span", { className: "truncate", children: dse(e, y) })
+            title: w ? w.label + " @" + w.handle : e.value,
+            children: /* @__PURE__ */ (0, $e.jsx)("span", { className: "truncate", children: dse(e, C) })
           }
         ),
-        /* @__PURE__ */ (0, $e.jsxs)(f, { className: "w-56", children: [
-          !h && /* @__PURE__ */ (0, $e.jsxs)($e.Fragment, { children: [
+        /* @__PURE__ */ (0, $e.jsxs)(m, { className: "w-56", children: [
+          !x && /* @__PURE__ */ (0, $e.jsxs)($e.Fragment, { children: [
             /* @__PURE__ */ (0, $e.jsx)("div", { className: "px-2 py-1 text-xs text-muted-foreground", children: "Condi\xE7\xE3o do termo" }),
             /* @__PURE__ */ (0, $e.jsxs)(
-              m,
+              p,
               {
                 onClick: () => {
-                  w && r(
+                  h && r(
                     pu(a, e, e.value.slice(1))
                   );
                 },
                 children: [
                   /* @__PURE__ */ (0, $e.jsx)("span", { className: "text-emerald-500", children: "+" }),
                   " Incluir nos resultados",
-                  !w && /* @__PURE__ */ (0, $e.jsx)(i.Check, { className: "ml-auto size-4 text-emerald-500" })
+                  !h && /* @__PURE__ */ (0, $e.jsx)(i.Check, { className: "ml-auto size-4 text-emerald-500" })
                 ]
               }
             ),
             /* @__PURE__ */ (0, $e.jsxs)(
-              m,
+              p,
               {
                 onClick: () => {
-                  w || r(pu(a, e, "-" + e.value));
+                  h || r(pu(a, e, "-" + e.value));
                 },
                 children: [
                   /* @__PURE__ */ (0, $e.jsx)("span", { className: "text-red-500", children: "\u2212" }),
                   " Excluir dos resultados",
-                  w && /* @__PURE__ */ (0, $e.jsx)(i.Check, { className: "ml-auto size-4 text-red-500" })
+                  h && /* @__PURE__ */ (0, $e.jsx)(i.Check, { className: "ml-auto size-4 text-red-500" })
                 ]
               }
             ),
             /* @__PURE__ */ (0, $e.jsx)("div", { className: "my-1 border-t" })
           ] }),
-          cse({ token: e, meta: y, lists: t, value: a, change: r, ui: i }),
-          !h && /* @__PURE__ */ (0, $e.jsxs)(m, { onClick: () => l(e.value), children: [
-            /* @__PURE__ */ (0, $e.jsx)(p, { className: g ? "fill-current" : "" }),
-            g ? "Remover dos favoritos" : "Adicionar aos favoritos"
+          cse({ token: e, meta: C, lists: t, value: a, change: r, ui: i }),
+          !x && /* @__PURE__ */ (0, $e.jsxs)(p, { onClick: () => l(e.value), children: [
+            /* @__PURE__ */ (0, $e.jsx)(g, { className: y ? "fill-current" : "" }),
+            y ? "Remover dos favoritos" : "Adicionar aos favoritos"
           ] }),
           /* @__PURE__ */ (0, $e.jsx)(
-            m,
+            p,
             {
               onClick: () => {
                 o({
@@ -18203,7 +18225,7 @@
             }
           ),
           /* @__PURE__ */ (0, $e.jsx)(
-            m,
+            p,
             {
               onClick: () => {
                 navigator.clipboard.writeText(e.value).catch(() => {
@@ -18213,7 +18235,7 @@
             }
           ),
           /* @__PURE__ */ (0, $e.jsx)(
-            m,
+            p,
             {
               variant: "destructive",
               onClick: () => r(qg(a, e)),
@@ -18227,9 +18249,9 @@
         {
           type: "button",
           "aria-label": "Remover " + e.value,
-          className: "grid size-6 shrink-0 place-items-center rounded hover:bg-background",
-          onClick: (x) => {
-            x.preventDefault(), x.stopPropagation(), r(qg(a, e));
+          className: c === "compact" ? "grid size-5 shrink-0 place-items-center rounded opacity-70 hover:bg-muted hover:opacity-100" : "grid size-6 shrink-0 place-items-center rounded hover:bg-background",
+          onClick: (S) => {
+            S.preventDefault(), S.stopPropagation(), r(qg(a, e));
           },
           children: "\xD7"
         }
@@ -18240,7 +18262,7 @@
     u();
     X1();
     UH();
-    $e = R(oe(), 1);
+    $e = R(re(), 1);
     n(ise, "hashtagList");
     n(sse, "parseTokenMeta");
     n(lse, "buildTokenDeepLink");
@@ -18270,7 +18292,7 @@
         "button",
         {
           type: "button",
-          className: "rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted",
+          className: "rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted",
           title: "Alternar operador l\xF3gico",
           onClick: () => {
             let d = e[c - 1], f = /^from:/i.test(d.value) && /^from:/i.test(l.value);
@@ -18284,6 +18306,7 @@
       /* @__PURE__ */ (0, Pr.jsx)(
         GH,
         {
+          density: "compact",
           ui: mse,
           favorites: i,
           toggleFavoriteTerm: s,
@@ -18347,6 +18370,7 @@
     return /* @__PURE__ */ (0, Pr.jsx)(
       zH,
       {
+        density: "compact",
         value: e,
         onChange: t,
         label: "Query",
@@ -18380,7 +18404,7 @@
     qH();
     jH();
     Iw();
-    Pr = R(oe(), 1), Q1 = /* @__PURE__ */ n(() => /* @__PURE__ */ (0, Pr.jsx)(ks, { className: "size-3" }), "ListAvatar"), fse = /* @__PURE__ */ n((e) => /* @__PURE__ */ (0, Pr.jsx)(H1, { ...e, positionerClassName: "z-[10001]!" }), "QueryMenuContent"), pse = /* @__PURE__ */ n((e) => /* @__PURE__ */ (0, Pr.jsx)(IH, { ...e, positionerClassName: "z-[10002]!" }), "QuerySubContent"), mse = {
+    Pr = R(re(), 1), Q1 = /* @__PURE__ */ n(() => /* @__PURE__ */ (0, Pr.jsx)(ks, { className: "size-3" }), "ListAvatar"), fse = /* @__PURE__ */ n((e) => /* @__PURE__ */ (0, Pr.jsx)(H1, { ...e, positionerClassName: "z-[10001]!" }), "QueryMenuContent"), pse = /* @__PURE__ */ n((e) => /* @__PURE__ */ (0, Pr.jsx)(IH, { ...e, positionerClassName: "z-[10002]!" }), "QuerySubContent"), mse = {
       DropdownMenu: yH,
       DropdownMenuTrigger: wH,
       DropdownMenuContent: fse,
@@ -18444,8 +18468,8 @@
   function $H({ enabled: e }) {
     let [t, a] = (0, Wr.useState)(V), [r, o] = (0, Wr.useState)(""), [i, s] = (0, Wr.useState)(""), [l, c] = (0, Wr.useState)(!1), [d, f] = (0, Wr.useState)(""), [m, p] = (0, Wr.useState)(null), [g, y] = (0, Wr.useState)({ left: 8, top: 8 }), C = (0, Wr.useRef)(null), w = "x3.hashtag-query.v1:" + t;
     (0, Wr.useEffect)(() => {
-      let E = setInterval(() => a(V()), 1e3);
-      return () => clearInterval(E);
+      let A = setInterval(() => a(V()), 1e3);
+      return () => clearInterval(A);
     }, []), (0, Wr.useEffect)(() => {
       c(!1), f(""), p(null);
       try {
@@ -18456,74 +18480,74 @@
       s(t);
     }, [t, w]);
     let h = e && !!t && i === t;
-    function x(E) {
+    function x(A) {
       if (!(!h || V() !== t)) {
         try {
-          E ? localStorage.setItem(w, E) : localStorage.removeItem(w);
+          A ? localStorage.setItem(w, A) : localStorage.removeItem(w);
         } catch {
         }
-        o(E);
+        o(A);
       }
     }
     if (n(x, "change"), (0, Wr.useEffect)(() => {
       if (!h) return;
-      let E = /* @__PURE__ */ n((A) => {
-        if (V() !== t || A.ctrlKey || A.metaKey || A.shiftKey || A.altKey || A.button !== 0)
+      let A = /* @__PURE__ */ n((E) => {
+        if (V() !== t || E.ctrlKey || E.metaKey || E.shiftKey || E.altKey || E.button !== 0)
           return;
-        let M = A.target instanceof Element ? A.target.closest(XH) : null, T = M && QH(M);
-        !T || !M?.closest("article") || (A.preventDefault(), A.stopPropagation(), f(T), p(M));
+        let M = E.target instanceof Element ? E.target.closest(XH) : null, T = M && QH(M);
+        !T || !M?.closest("article") || (E.preventDefault(), E.stopPropagation(), f(T), p(M));
       }, "click");
-      return document.addEventListener("click", E, !0), () => document.removeEventListener("click", E, !0);
+      return document.addEventListener("click", A, !0), () => document.removeEventListener("click", A, !0);
     }, [h, t]), (0, Wr.useEffect)(() => {
       if (!h) return;
-      let E = new Map(
-        $1(r).filter((P) => /^-?#[\p{L}\p{N}_]+$/u.test(P.value)).map((P) => [
-          P.value.replace(/^-/, "").toLowerCase(),
-          P.value.startsWith("-") ? "exclude" : "include"
+      let A = new Map(
+        $1(r).filter((N) => /^-?#[\p{L}\p{N}_]+$/u.test(N.value)).map((N) => [
+          N.value.replace(/^-/, "").toLowerCase(),
+          N.value.startsWith("-") ? "exclude" : "include"
         ])
-      ), A = /* @__PURE__ */ n(() => {
-        for (let P of document.querySelectorAll(
+      ), E = /* @__PURE__ */ n(() => {
+        for (let N of document.querySelectorAll(
           XH
         )) {
-          let O = QH(P), D = P.closest("article") && E.get(O.toLowerCase());
-          D ? P.dataset.x3QueryTag = D : delete P.dataset.x3QueryTag;
+          let O = QH(N), P = N.closest("article") && A.get(O.toLowerCase());
+          P ? N.dataset.x3QueryTag = P : delete N.dataset.x3QueryTag;
         }
-      }, "paint"), M = 0, T = new MutationObserver((P) => {
-        P.every(
+      }, "paint"), M = 0, T = new MutationObserver((N) => {
+        N.every(
           (O) => O.target instanceof Element && O.target.closest("#x3-root")
         ) || M || (M = requestAnimationFrame(() => {
-          M = 0, A();
+          M = 0, E();
         }));
       });
-      return A(), T.observe(document.body, { childList: !0, subtree: !0 }), () => {
-        T.disconnect(), cancelAnimationFrame(M), document.querySelectorAll("[data-x3-query-tag]").forEach((P) => delete P.dataset.x3QueryTag);
+      return E(), T.observe(document.body, { childList: !0, subtree: !0 }), () => {
+        T.disconnect(), cancelAnimationFrame(M), document.querySelectorAll("[data-x3-query-tag]").forEach((N) => delete N.dataset.x3QueryTag);
       };
     }, [h, r]), (0, Wr.useEffect)(() => {
       if (!h || !m) return;
-      let E = /* @__PURE__ */ n(() => {
+      let A = /* @__PURE__ */ n(() => {
         if (!m.isConnected) {
           p(null);
           return;
         }
-        let T = m.getBoundingClientRect(), P = C.current?.offsetWidth ?? 280, O = C.current?.offsetHeight ?? 240;
+        let T = m.getBoundingClientRect(), N = C.current?.offsetWidth ?? 280, O = C.current?.offsetHeight ?? 240;
         y({
-          left: Math.max(8, Math.min(T.left, innerWidth - P - 8)),
+          left: Math.max(8, Math.min(T.left, innerWidth - N - 8)),
           top: Math.max(8, Math.min(T.bottom + 6, innerHeight - O - 8))
         });
-      }, "place"), A = /* @__PURE__ */ n((T) => {
+      }, "place"), E = /* @__PURE__ */ n((T) => {
         T.target instanceof Node && !C.current?.contains(T.target) && !m.contains(T.target) && p(null);
       }, "outside"), M = /* @__PURE__ */ n((T) => {
         T.key === "Escape" && (p(null), m.focus());
       }, "escape");
-      return E(), window.addEventListener("resize", E), window.addEventListener("scroll", E, !0), document.addEventListener("pointerdown", A), document.addEventListener("keydown", M), () => {
-        window.removeEventListener("resize", E), window.removeEventListener("scroll", E, !0), document.removeEventListener("pointerdown", A), document.removeEventListener("keydown", M);
+      return A(), window.addEventListener("resize", A), window.addEventListener("scroll", A, !0), document.addEventListener("pointerdown", E), document.addEventListener("keydown", M), () => {
+        window.removeEventListener("resize", A), window.removeEventListener("scroll", A, !0), document.removeEventListener("pointerdown", E), document.removeEventListener("keydown", M);
       };
     }, [h, m]), !h) return null;
     let S = vse(r, d);
-    function L(E) {
-      let A = (E ? "-" : "") + d;
+    function L(A) {
+      let E = (A ? "-" : "") + d;
       x(
-        S ? pu(r, S, A) : [r.trim(), A].filter(Boolean).join(" ")
+        S ? pu(r, S, E) : [r.trim(), E].filter(Boolean).join(" ")
       );
     }
     n(L, "condition");
@@ -18542,7 +18566,7 @@
               "aria-expanded": l,
               className: "xthree:!flex xthree:!items-center xthree:!gap-2 xthree:!border-0 xthree:!bg-transparent xthree:!rounded-lg xthree:!px-2.5 xthree:!py-1.5 xthree:!min-h-9 xthree:!text-xs",
               onClick: () => {
-                p(null), c((E) => !E);
+                p(null), c((A) => !A);
               },
               children: [
                 /* @__PURE__ */ (0, ht.jsx)(ks, { className: k }),
@@ -18691,7 +18715,7 @@
                     "aria-label": "Query",
                     className: "w-full rounded-lg border border-current/20 bg-transparent p-2 text-base",
                     value: r,
-                    onChange: (E) => x(E.target.value)
+                    onChange: (A) => x(A.target.value)
                   }
                 ),
                 children: /* @__PURE__ */ (0, ht.jsx)(WH, { value: r, onChange: x })
@@ -18754,7 +18778,7 @@
     kw();
     Iw();
     X1();
-    ht = R(oe(), 1), XH = 'a[href*="/hashtag/"], a[href*="/search?q="]';
+    ht = R(re(), 1), XH = 'a[href*="/hashtag/"], a[href*="/search?q="]';
     n(QH, "hashtag");
     n($1, "tokens");
     n(vse, "matching");
@@ -18918,7 +18942,7 @@
     let e = {
       id: Kt.id,
       branch: Kt.branch,
-      version: "0.1.205",
+      version: "0.1.206",
       observedAt: Date.now()
     };
     try {
@@ -19000,7 +19024,7 @@
 
   // src/ChannelManager.tsx
   function Sse({ channel: e }) {
-    let t = e.branch === Kt.branch, a = sV(e.id, e.branch), r = t ? "0.1.205" : a?.version, o = r ? od(e.version, r) : !1;
+    let t = e.branch === Kt.branch, a = sV(e.id, e.branch), r = t ? "0.1.206" : a?.version, o = r ? od(e.version, r) : !1;
     return /* @__PURE__ */ (0, Sa.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, Sa.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, Sa.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -19071,7 +19095,7 @@
     n(s, "refresh");
     let l = {
       ...Kt,
-      version: "0.1.205",
+      version: "0.1.206",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === Kt.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, Sa.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -19118,7 +19142,7 @@
     cV();
     eE();
     Hg();
-    Sa = R(oe(), 1);
+    Sa = R(re(), 1);
     n(Sse, "ChannelCard");
     n(dV, "ChannelManager");
   });
@@ -19247,7 +19271,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/utils/useStoreIdSetter.mjs
   function LV(e, t) {
-    return ne((a) => {
+    return oe((a) => {
       let r = typeof a == "function" ? a(e.state[t]) : a;
       e.set(t, r);
     });
@@ -19717,34 +19741,34 @@
       filter: L,
       filterQuery: I,
       openOnInputClick: k = !0,
-      autoHighlight: E = !1,
-      keepHighlight: A = !1,
+      autoHighlight: A = !1,
+      keepHighlight: E = !1,
       highlightItemOnHover: M = !0,
       loopFocus: T = !0,
-      itemToStringLabel: P,
+      itemToStringLabel: N,
       itemToStringValue: O,
-      isItemEqualToValue: D = Yg,
+      isItemEqualToValue: P = Yg,
       virtualized: z = !1,
-      inline: X = !1,
+      inline: K = !1,
       fillInputOnItemPress: q = !0,
       modal: Y = !1,
       limit: G = -1,
-      autoComplete: B = "list",
-      formAutoComplete: Q,
+      autoComplete: _ = "list",
+      formAutoComplete: X,
       locale: U,
-      submitOnItemClick: te = !1
+      submitOnItemClick: ee = !1
     } = e, {
       clearErrors: se
     } = mo(), {
-      setDirty: K,
-      validityData: _,
-      setFilled: N,
-      name: de,
-      disabled: ue,
+      setDirty: ne,
+      validityData: B,
+      setFilled: D,
+      name: ie,
+      disabled: ce,
       setTouched: be,
       setFocused: _e,
-      validationMode: re,
-      validation: Z,
+      validationMode: ae,
+      validation: $,
       setValidityData: me
     } = Xt(), ke = Ja(), Re = ji({
       id: t
@@ -19768,27 +19792,27 @@
           return ex(at, $t, Fa);
         }
       };
-    }, [S, ze]), J = bt.useMemo(() => Le ? (we) => Le.label(we, D, (Se) => {
-      let at = W?.findItem(Se, D);
-      return at != null ? Le.itemLabel(at) : xn(Se, P);
-    }) : P, [Le, P, W, D]), ae = bt.useMemo(() => Le ? Object.assign((we) => Le.itemLabel(we), {
-      selected: /* @__PURE__ */ n((we) => xn(we, J), "selected")
-    }) : P, [Le, J, P]);
-    function ie(we) {
-      return xn(we, J);
+    }, [S, ze]), Z = bt.useMemo(() => Le ? (we) => Le.label(we, P, (Se) => {
+      let at = W?.findItem(Se, P);
+      return at != null ? Le.itemLabel(at) : xn(Se, N);
+    }) : N, [Le, N, W, P]), te = bt.useMemo(() => Le ? Object.assign((we) => Le.itemLabel(we), {
+      selected: /* @__PURE__ */ n((we) => xn(we, Z), "selected")
+    }) : N, [Le, Z, N]);
+    function le(we) {
+      return xn(we, Z);
     }
-    n(ie, "stringifyValueLabel");
+    n(le, "stringifyValueLabel");
     let [ge, Ie] = bt.useState(!1), [pe, Ee] = bt.useState(null), Ze = bt.useRef(pe), Dt = bt.useRef([]), _t = bt.useRef([]), Qt = bt.useRef(null), Fe = bt.useRef(null), yt = bt.useRef(null), br = bt.useRef(null), zr = bt.useRef(null), Qe = bt.useRef(null), Ge = bt.useRef(!1), Ft = bt.useRef(null), ka = bt.useRef(null), wa = bt.useRef(null), wt = lt(() => ({
       index: -1,
       query: null
-    })).current, Wt = bt.useRef(null), $a = bt.useRef([]), Mi = bt.useRef(null), Ga = ue || g, qr = de ?? m, Ya = f === "multiple", eo = f === "single", vr = l !== void 0 || s !== void 0, rr = Te !== void 0, ci = S !== void 0, Do = rr || ci, or;
-    E === "always" ? or = "always" : or = E ? "input-change" : !1;
+    })).current, Wt = bt.useRef(null), $a = bt.useRef([]), Mi = bt.useRef(null), Ga = ce || g, qr = ie ?? m, Ya = f === "multiple", eo = f === "single", vr = l !== void 0 || s !== void 0, rr = Te !== void 0, ci = S !== void 0, Do = rr || ci, or;
+    A === "always" ? or = "always" : or = A ? "input-change" : !1;
     let [Rt, dc] = fn({
       controlled: o,
       default: Ya ? r ?? xa : r,
       name: "Combobox",
       state: "selectedValue"
-    }), Oi = bt.useMemo(() => L === null ? () => !0 : L !== void 0 ? L : Pw(fe, ae), [L, fe, ae]), ev = lt(() => vr ? s ?? "" : eo ? ie(Rt) : "").current, [Ra, fc] = fn({
+    }), Oi = bt.useMemo(() => L === null ? () => !0 : L !== void 0 ? L : Pw(fe, te), [L, fe, te]), ev = lt(() => vr ? s ?? "" : eo ? le(Rt) : "").current, [Ra, fc] = fn({
       controlled: l,
       default: ev,
       name: "Combobox",
@@ -19797,7 +19821,7 @@
       id: Re,
       selectedValue: Rt,
       items: xe,
-      inline: X,
+      inline: K,
       selectionMode: f,
       name: qr,
       form: p,
@@ -19807,11 +19831,11 @@
       grid: h,
       virtualized: z,
       openOnInputClick: k,
-      itemToStringLabel: J,
+      itemToStringLabel: Z,
       modal: Y,
       autoHighlight: or,
-      isItemEqualToValue: D,
-      submitOnItemClick: te,
+      isItemEqualToValue: P,
+      submitOnItemClick: ee,
       hasInputValue: vr
     }, pc = lt(() => ({
       target: Qt,
@@ -19848,7 +19872,7 @@
         selectionMode: f,
         disabled: Ga,
         readOnly: y,
-        isItemEqualToValue: D
+        isItemEqualToValue: P
       },
       listElement: null,
       popupElementId: void 0,
@@ -19885,7 +19909,7 @@
       valuesRef: $a,
       pointerDownItemRef: Mi,
       selectionEventRef: wa
-    }, GV), pc), mc = ew(Te), Hr = !_a && pe !== null ? pe : String(Ra).trim(), di = eo ? ie(Rt) : "", hc = eo && !ge && Hr !== "" && mE(fe, di, Hr), gc = I ?? Hr, vo = hc ? "" : gc, Dn = rr && ci && hc && (!Le || Le.hasValue(Rt, D)), Ss = bt.useMemo(() => Te ? Jf(Te) : xa, [Te]), to = bt.useMemo(() => {
+    }, GV), pc), mc = ew(Te), Hr = !_a && pe !== null ? pe : String(Ra).trim(), di = eo ? le(Rt) : "", hc = eo && !ge && Hr !== "" && mE(fe, di, Hr), gc = I ?? Hr, vo = hc ? "" : gc, Dn = rr && ci && hc && (!Le || Le.hasValue(Rt, P)), Ss = bt.useMemo(() => Te ? Jf(Te) : xa, [Te]), to = bt.useMemo(() => {
       if (S && !Dn)
         return S;
       if (!Te)
@@ -19900,7 +19924,7 @@
             for (let yr of Fa.items) {
               if (fa.length >= Za)
                 break;
-              Oi(yr, vo, ae) && fa.push(yr);
+              Oi(yr, vo, te) && fa.push(yr);
             }
           if (fa.length > 0) {
             let yr = {
@@ -19926,25 +19950,25 @@
       for (let Se of Ss) {
         if (G > -1 && we.length >= G)
           break;
-        Oi(Se, vo, ae) && we.push(Se);
+        Oi(Se, vo, te) && we.push(Se);
       }
       return we;
-    }, [S, Dn, Te, mc, vo, G, Oi, ae, Ss]), ja = bt.useMemo(() => {
+    }, [S, Dn, Te, mc, vo, G, Oi, te, Ss]), ja = bt.useMemo(() => {
       if (W && to === S)
         return W.values;
       let we = Jf(to);
       return ze ? we.map((Se) => ze(Se)) : we;
     }, [to, S, W, ze]);
     sE(() => {
-      X && _a && rr && f !== "none" && Pe.set("selectedIndex", Zg(ja, Rt, D, Ya));
+      K && _a && rr && f !== "none" && Pe.set("selectedIndex", Zg(ja, Rt, P, Ya));
     });
-    let Ls = f === "none" ? Ra : Rt, Al = bt.useMemo(() => f === "none" ? Ls : Array.isArray(Rt) ? Rt.map((we) => ep(we, O)) : ep(Rt, O), [Ls, O, f, Rt]), Um = Pe.useState("activeIndex"), Gd = Pe.useState("selectedIndex"), Tl = Pe.useState("positionerElement"), xc = Pe.useState("listElement"), jd = Pe.useState("triggerElement"), Gm = Pe.useState("inputElement"), dI = Pe.useState("inputGroupElement"), nr = Pe.useState("inline"), Di = Pe.useState("inputInsidePopup"), ee = Pe.useState("inputOwnsFormValue"), he = eo && !vr && !Di, Ce = he && !ge, it = Do && (_a || nr) ? Ce ? di : gc : null, tt = eo && !Di && Ra === di, Ht = Ma(jd), {
+    let Ls = f === "none" ? Ra : Rt, Al = bt.useMemo(() => f === "none" ? Ls : Array.isArray(Rt) ? Rt.map((we) => ep(we, O)) : ep(Rt, O), [Ls, O, f, Rt]), Um = Pe.useState("activeIndex"), Gd = Pe.useState("selectedIndex"), Tl = Pe.useState("positionerElement"), xc = Pe.useState("listElement"), jd = Pe.useState("triggerElement"), Gm = Pe.useState("inputElement"), dI = Pe.useState("inputGroupElement"), nr = Pe.useState("inline"), Di = Pe.useState("inputInsidePopup"), J = Pe.useState("inputOwnsFormValue"), he = eo && !vr && !Di, Ce = he && !ge, it = Do && (_a || nr) ? Ce ? di : gc : null, tt = eo && !Di && Ra === di, Ht = Ma(jd), {
       openMethod: Wa,
       triggerProps: ta
-    } = T0(_a), Ye = ne(() => Al);
+    } = T0(_a), Ye = oe(() => Al);
     Wl(Di ? Ht : Fe, Re, Ls, Ye, !Ga, m);
-    let ft = ne(() => {
-      Te ? _t.current = ja.map(ie) : Pe.set("forceMounted", !0);
+    let ft = oe(() => {
+      Te ? _t.current = ja.map(le) : Pe.set("forceMounted", !0);
     });
     function Et(we, Se, at, $t) {
       if (Se === -1 && wt.index === -1)
@@ -19956,12 +19980,12 @@
       })), Za?.(we);
     }
     n(Et, "emitHighlight");
-    let ia = ne((we) => {
+    let ia = oe((we) => {
       let Se = {};
       we.activeIndex !== void 0 && (Se.activeIndex = we.activeIndex), we.selectedIndex !== void 0 && (Se.selectedIndex = we.selectedIndex), Pe.update(Se);
       let at = we.activeIndex;
       at !== void 0 && Et(at === null ? void 0 : $a.current[at], at ?? -1, we.type || j.none, we.event);
-    }), Ea = ne((we, Se) => {
+    }), Ea = oe((we, Se) => {
       if (e.onInputValueChange?.(we, Se), !Se.isCanceled) {
         if (Ge.current = Se.reason === j.inputClear, Se.reason === j.inputChange) {
           _a && pe !== null && Ee(null);
@@ -19991,23 +20015,23 @@
         });
         fc(we);
       }
-    }), ir = ne((we) => {
+    }), ir = oe((we) => {
       let Se = !we && Di && !nr && Ra !== "" && (String(Ra).trim() === pe || Ra === di);
       !we && (Se || Ra === "" || tt) && Ie(!1), Ee(null), Se && Ea("", ve(j.inputClear));
-    }), Pi = ne((we, Se) => {
+    }), Pi = oe((we, Se) => {
       if (Se.reason === j.escapeKey && rr && ja.length === 0 && !Qe.current && Se.allowPropagation(), e.onOpenChange?.(we, Se), Wt.current?.hasQuery && Se.reason === j.inputChange === Se.isCanceled && (Wt.current = null), !Se.isCanceled && (wt.openedByKey = we && Se.reason === j.listNavigation, we && pe !== null && ir(Se.reason === j.inputChange), !we && ge && (eo ? (nr || Ee(Hr), Hr === "" && Ie(!1)) : Ya && (nr || Ee(Hr), Di && ia({
         activeIndex: null
       }), (!Di || nr) && Ea("", ve(j.inputClear, Se.event, void 0, {
         isItemPress: Se.reason === j.itemPress
-      })))), !we && Di && (Se.reason === j.focusOut || Se.reason === j.outsidePress) && (be(!0), _e(!1), re === "onBlur"))) {
+      })))), !we && Di && (Se.reason === j.focusOut || Se.reason === j.outsidePress) && (be(!0), _e(!1), ae === "onBlur"))) {
         let at = f === "none" ? Ra : Rt;
-        Z.commit(at);
+        $.commit(at);
       }
-    }), yo = ne((we, Se) => {
+    }), yo = oe((we, Se) => {
       if (i?.(we, Se), Se.isCanceled)
         return;
-      dc(we), (f === "none" && Qt.current && q || eo && !Pe.state.inputInsidePopup) && Ea(ie(we), ve(Se.reason, Se.event));
-    }), Ml = ne((we, Se) => {
+      dc(we), (f === "none" && Qt.current && q || eo && !Pe.state.inputInsidePopup) && Ea(le(we), ve(Se.reason, Se.event));
+    }), Ml = oe((we, Se) => {
       let at = Ct(we), $t = wa.current ?? we;
       wa.current = null;
       let Fa = ve(j.itemPress, $t), Za = Cr(at, "a")?.getAttribute("href");
@@ -20016,7 +20040,7 @@
         return;
       }
       if (Ya) {
-        let fa = Array.isArray(Rt) ? Rt : [], yr = $g(fa, Se, D), sn = yr ? HV(fa, Se, D) : [...fa, Se];
+        let fa = Array.isArray(Rt) ? Rt : [], yr = $g(fa, Se, P), sn = yr ? HV(fa, Se, P) : [...fa, Se];
         if (yo(sn, Fa), Fa.isCanceled || !(Fe.current ? Fe.current.value.trim() !== "" : !1))
           return;
         if (Pe.state.inputInsidePopup) {
@@ -20032,17 +20056,17 @@
           return;
         Pe.setOpen(!1, Fa);
       }
-    }), jm = ne(() => {
+    }), jm = oe(() => {
       let we = yt.current?.form ?? Pe.state.inputElement?.form;
       we && typeof we.requestSubmit == "function" && we.requestSubmit();
-    }), Wm = ne(() => {
+    }), Wm = oe(() => {
       if (Ie(!1), Ee(null), ia(f === "none" ? {
         activeIndex: null,
         selectedIndex: null
       } : {
         activeIndex: null
       }), eo || Ya && !Ge.current) {
-        let we = eo && !Pe.state.inputInsidePopup ? ie(Rt) : "";
+        let we = eo && !Pe.state.inputInsidePopup ? le(Rt) : "";
         if (Fe.current && Fe.current.value !== we) {
           let Se = we === "" ? j.inputClear : j.none;
           Ea(we, ve(Se));
@@ -20051,22 +20075,22 @@
     }), fi = bt.useMemo(() => nr && Tl ? {
       current: Cr(Tl, '[role="dialog"]')
     } : Qt, [nr, Tl]);
-    $(() => {
+    Q(() => {
       pc.target = fi;
-    }, [pc, fi]), $(/* @__PURE__ */ n(function() {
+    }, [pc, fi]), Q(/* @__PURE__ */ n(function() {
       let Se = Ze.current !== null && pe === null;
       if (Ze.current = pe, _a && (!Se || !rr) || (_a || (Mi.current = null), f === "none"))
         return;
       let at = rr ? ja : $a.current;
       ia({
-        selectedIndex: Zg(at, Rt, D, Ya)
+        selectedIndex: Zg(at, Rt, P, Ya)
       });
-    }, "syncSelectedIndex"), [_a, pe, Rt, f, Ya, rr, ja, D, ia]), $(() => {
+    }, "syncSelectedIndex"), [_a, pe, Rt, f, Ya, rr, ja, P, ia]), Q(() => {
       Te && ($a.current = ja, Dt.current.length = ja.length);
-    }, [Te, ja]), $(() => {
+    }, [Te, ja]), Q(() => {
       !_a && Wt.current?.hasQuery && (Wt.current = null);
     }, [_a]);
-    let Wd = ne(() => {
+    let Wd = oe(() => {
       if ((wt.query !== it || Wt.current) && (wt.query = null), !_a && nr && fi.current) {
         wt.query = null, Wt.current = null;
         return;
@@ -20103,9 +20127,9 @@
         Et(void 0, -1, j.none);
         return;
       }
-      let $t = we[at], Fa = wt.value, Za = Uo($t, Fa, D);
+      let $t = we[at], Fa = wt.value, Za = Uo($t, Fa, P);
       if (wt.query !== null && Fa !== void 0 && wt.index === at && !Za) {
-        let fa = gu(ja, Fa, D);
+        let fa = gu(ja, Fa, P);
         if (fa !== -1) {
           Pe.set("activeIndex", fa), Et(ja[fa], fa);
           return;
@@ -20117,7 +20141,7 @@
       }
       (wt.index !== at || !Za) && Et($t, at, j.none);
     });
-    $(Wd, [
+    Q(Wd, [
       Um,
       or,
       Wd,
@@ -20132,13 +20156,13 @@
       // Reruns the effect when the query changes without affecting the deps above, such as
       // clearing the input when no items are filtered out (individually rendered items).
       Ra
-    ]), $(() => {
+    ]), Q(() => {
       if (f === "none") {
-        N(String(Ra) !== "");
+        D(String(Ra) !== "");
         return;
       }
-      N(Ya ? Array.isArray(Rt) && Rt.length > 0 : Rt != null);
-    }, [N, f, Ra, Rt, Ya]), bt.useEffect(() => {
+      D(Ya ? Array.isArray(Rt) && Rt.length > 0 : Rt != null);
+    }, [D, f, Ra, Rt, Ya]), bt.useEffect(() => {
       rr && or && ja.length === 0 && ia({
         activeIndex: null
       });
@@ -20157,7 +20181,7 @@
     }
     n(Ol, "syncInputToSelectedLabel");
     function av() {
-      f !== "none" && (se(qr), K(pE(Rt, _.initialValue, D)), Z.change(Rt), he && Ol());
+      f !== "none" && (se(qr), ne(pE(Rt, B.initialValue, P)), $.change(Rt), he && Ol());
     }
     n(av, "handleSelectedValueChanged");
     function Ni() {
@@ -20165,7 +20189,7 @@
     }
     n(Ni, "syncInputAfterItemsOrLabelChange");
     function Km() {
-      f === "none" && (se(qr), K(Ra !== _.initialValue), Z.change(Ra));
+      f === "none" && (se(qr), ne(Ra !== B.initialValue), $.change(Ra));
     }
     n(Km, "handleInputValueChanged"), Ro(Hr, tv), Ro(_a, Po), Ro(Rt, av), Ro(di, Ni), Ro(Te, Ni), Ro(Ra, Km);
     let on = h ? "grid" : "listbox", nn = _a || nr, Is = nn ? "true" : "false", Xm = nn ? xc?.id : void 0, Co = bt.useMemo(() => {
@@ -20175,13 +20199,13 @@
         autoCorrect: "off",
         autoCapitalize: "none"
       } : {};
-      return at && ($t.role = "combobox", $t["aria-expanded"] = Is, $t["aria-haspopup"] = on, $t["aria-controls"] = Xm, $t["aria-autocomplete"] = y ? "none" : B), {
+      return at && ($t.role = "combobox", $t["aria-expanded"] = Is, $t["aria-haspopup"] = on, $t["aria-controls"] = Xm, $t["aria-autocomplete"] = y ? "none" : _), {
         reference: $t,
         floating: {
           role: "presentation"
         }
       };
-    }, [Gm, nn, Is, on, Xm, B, y]), Kd = su(Pe.interactions, {
+    }, [Gm, nn, Is, on, Xm, _, y]), Kd = su(Pe.interactions, {
       enabled: !Ga && k,
       event: "mousedown-only",
       toggle: !1,
@@ -20215,7 +20239,7 @@
       allowEscape: T && !or,
       focusItemOnOpen: ge || f === "none" && !or ? !1 : "auto",
       focusItemOnHover: M,
-      resetOnPointerLeave: !A,
+      resetOnPointerLeave: !E,
       orientation: h ? "horizontal" : void 0,
       rtl: ke === "rtl",
       disabledIndices: xa,
@@ -20227,7 +20251,7 @@
         let at = wt.openedByKey;
         wt.openedByKey = !1;
         let $t = wt.selection;
-        !Se && we !== null && wt.query !== null && (Object.is($t, Rt) || (Ya ? !pE(Rt, $t, D) : Uo(Rt, $t, D))) || ia({
+        !Se && we !== null && wt.query !== null && (Object.is($t, Rt) || (Ya ? !pE(Rt, $t, P) : Uo(Rt, $t, P))) || ia({
           activeIndex: we,
           type: at && !Se ? j.keyboard : rs(Se),
           event: Se?.nativeEvent
@@ -20250,9 +20274,9 @@
         selectionMode: f,
         disabled: Ga,
         readOnly: y,
-        isItemEqualToValue: D
+        isItemEqualToValue: P
       };
-    }, [_i.item, Re, f, Ga, y, D]);
+    }, [_i.item, Re, f, Ga, y, P]);
     Pe.useContextCallback("handleUnmount", Wm), Pe.useContextCallback("setInputValue", Ea), Pe.useContextCallback("setSelectedValue", yo), Pe.useContextCallback("setIndices", ia), Pe.useContextCallback("handleSelection", Ml), Pe.useContextCallback("forceMount", ft), Pe.useContextCallback("requestSubmit", jm);
     let aa = {
       popupProps: Xd,
@@ -20269,17 +20293,17 @@
       ...aa,
       openMethod: Wa
     };
-    $(() => {
+    Q(() => {
       Pe.update({
         ..._o,
-        inputOwnsFormValue: f === "none" && (X || !Pe.state.inputInsidePopup)
+        inputOwnsFormValue: f === "none" && (K || !Pe.state.inputInsidePopup)
       });
     }, [Pe, ...Object.values(_o)]);
-    let pi = Sr(w, Z.inputRef, yt), mi = bt.useMemo(() => ({
+    let pi = Sr(w, $.inputRef, yt), mi = bt.useMemo(() => ({
       hasItems: rr,
       filteredItems: to,
       flatFilteredValues: ja
-    }), [rr, to, ja]), Qd = bt.useMemo(() => Array.isArray(Ls) ? "" : ep(Ls, O), [Ls, O]), Ym = Ya && Array.isArray(Rt) && Rt.length > 0, Fi = !Ya && !(f === "none" && ee), bc = Fi ? qr : void 0, hte = bt.useMemo(() => !Ya || !Array.isArray(Rt) || !qr ? null : Rt.map((we) => {
+    }), [rr, to, ja]), Qd = bt.useMemo(() => Array.isArray(Ls) ? "" : ep(Ls, O), [Ls, O]), Ym = Ya && Array.isArray(Rt) && Rt.length > 0, Fi = !Ya && !(f === "none" && J), bc = Fi ? qr : void 0, hte = bt.useMemo(() => !Ya || !Array.isArray(Rt) || !qr ? null : Rt.map((we) => {
       let Se = ep(we, O);
       return /* @__PURE__ */ (0, is.jsx)("input", {
         type: "hidden",
@@ -20290,7 +20314,7 @@
       }, Se);
     }), [Ya, Rt, p, qr, O, Ga]), gte = /* @__PURE__ */ (0, is.jsxs)(bt.Fragment, {
       children: [e.children, /* @__PURE__ */ (0, is.jsx)("input", {
-        ...Z.getValidationProps(Ga, {
+        ...$.getValidationProps(Ga, {
           // Move focus when the hidden input is focused.
           onFocus() {
             if (Di) {
@@ -20309,7 +20333,7 @@
               we.nativeEvent.defaultPrevented || Ga || y
             )
               return;
-            let Se = we.currentTarget.value, at = Se.toLowerCase(), $t = ve(j.none, we.nativeEvent), Fa = /* @__PURE__ */ n(() => $a.current.findIndex((fa) => ep(fa, O).toLowerCase() === at || ie(fa).toLowerCase() === at), "findSerializedMatchIndex");
+            let Se = we.currentTarget.value, at = Se.toLowerCase(), $t = ve(j.none, we.nativeEvent), Fa = /* @__PURE__ */ n(() => $a.current.findIndex((fa) => ep(fa, O).toLowerCase() === at || le(fa).toLowerCase() === at), "findSerializedMatchIndex");
             function Za() {
               if (f === "none") {
                 Ea(Se, $t);
@@ -20329,8 +20353,8 @@
         id: Re && bc == null ? `${Re}-hidden-input` : void 0,
         form: p,
         name: bc,
-        type: YV(me !== Je, qr, Q, C, w),
-        autoComplete: Q,
+        type: YV(me !== Je, qr, X, C, w),
+        autoComplete: X,
         disabled: Ga,
         required: C && !Ym,
         readOnly: y,
@@ -20406,7 +20430,7 @@
     yi();
     _w();
     gE();
-    is = R(oe(), 1);
+    is = R(re(), 1);
     n(JV, "AriaCombobox");
   });
 
@@ -20521,17 +20545,17 @@
         validation: y
       } = Xt(), {
         labelId: C
-      } = Ir(), w = Lt(), h = w.useState("selectionMode"), x = Tw(), S = w.useState("readOnly"), L = w.useState("required"), I = w.useState("positionerElement"), k = w.useState("listElement"), E = w.useState("popupElementId"), A = w.useState("triggerProps", !0), M = w.useState("inputInsidePopup"), T = w.useState("id"), P = w.useState("labelId"), O = w.useState("open"), D = w.useState("selectedValue"), z = w.useState("activeIndex"), X = w.useState("selectedIndex"), q = w.useState("hasSelectedValue"), Y = lp(), G = oa(), B = m || x || s, Q = ss(), U = fp(w), te = ax.useRef(null), se = Ki(B, te);
+      } = Ir(), w = Lt(), h = w.useState("selectionMode"), x = Tw(), S = w.useState("readOnly"), L = w.useState("required"), I = w.useState("positionerElement"), k = w.useState("listElement"), A = w.useState("popupElementId"), E = w.useState("triggerProps", !0), M = w.useState("inputInsidePopup"), T = w.useState("id"), N = w.useState("labelId"), O = w.useState("open"), P = w.useState("selectedValue"), z = w.useState("activeIndex"), K = w.useState("selectedIndex"), q = w.useState("hasSelectedValue"), Y = lp(), G = oa(), _ = m || x || s, X = ss(), U = fp(w), ee = ax.useRef(null), se = Ki(_, ee);
       ji({
         id: M ? l : void 0
       });
-      let K = M ? l ?? T : l, _ = o4(C, P), N;
-      O && M ? N = E ?? Dw(T) : O && (N = k?.id);
-      let de = ax.useRef("");
-      function ue(fe) {
-        de.current = fe.pointerType;
+      let ne = M ? l ?? T : l, B = o4(C, N), D;
+      O && M ? D = A ?? Dw(T) : O && (D = k?.id);
+      let ie = ax.useRef("");
+      function ce(fe) {
+        ie.current = fe.pointerType;
       }
-      n(ue, "trackPointerType");
+      n(ce, "trackPointerType");
       let {
         reference: be
       } = R0(w.interactions, {
@@ -20540,7 +20564,7 @@
         enabled: !O && !S && !x && h === "single",
         listRef: w.context.labelsRef,
         activeIndex: z,
-        selectedIndex: X,
+        selectedIndex: K,
         onMatch(fe) {
           let Le = w.context.valuesRef.current[fe];
           Le !== void 0 && w.context.setSelectedValue(Le, ve(j.none));
@@ -20554,56 +20578,56 @@
         // press, such as typing or an arrow key, opened it.
         stickIfOpen: !1
       }), {
-        buttonRef: re,
-        getButtonProps: Z
+        buttonRef: ae,
+        getButtonProps: $
       } = Ta({
         native: i,
-        disabled: B
+        disabled: _
       }), me = {
         ...f,
         readOnly: S,
         open: O,
-        disabled: B,
+        disabled: _,
         popupSide: U,
-        listEmpty: Q,
+        listEmpty: X,
         placeholder: h === "none" ? !1 : !q
       }, ke = w.useStateSetter("triggerElement");
-      return le("button", t, {
-        ref: [a, re, te, ke],
+      return ue("button", t, {
+        ref: [a, ae, ee, ke],
         state: me,
-        props: [A, _e, be, {
-          id: K,
+        props: [E, _e, be, {
+          id: ne,
           tabIndex: M ? 0 : -1,
           role: M ? "combobox" : void 0,
           "aria-expanded": O,
           "aria-haspopup": M ? "dialog" : "listbox",
-          "aria-controls": N,
+          "aria-controls": D,
           "aria-required": M && L || void 0,
           // Only valid alongside the `combobox` role; without it the trigger is a plain button, and
           // the `Combobox.Input` outside the popup already carries `aria-readonly`.
           "aria-readonly": M && S || void 0,
-          "aria-labelledby": _,
-          onPointerDown: ue,
-          onPointerEnter: ue,
+          "aria-labelledby": B,
+          onPointerDown: ce,
+          onPointerEnter: ce,
           onFocus() {
-            se(!0), !B && G.start(0, w.context.forceMount);
+            se(!0), !_ && G.start(0, w.context.forceMount);
           },
           onBlur(fe) {
             if (!ye(I, fe.relatedTarget) && (p(!0), se(!1), g === "onBlur")) {
-              let Le = h === "none" ? Y : D;
+              let Le = h === "none" ? Y : P;
               y.commit(Le);
             }
           },
           onMouseDown(fe) {
-            if (B || (M || w.interactions.set("anchorElement", fe.currentTarget), w.context.forceMount(), de.current !== "touch" && (w.context.inputRef.current?.focus(), M || fe.preventDefault()), O))
+            if (_ || (M || w.interactions.set("anchorElement", fe.currentTarget), w.context.forceMount(), ie.current !== "touch" && (w.context.inputRef.current?.focus(), M || fe.preventDefault()), O))
               return;
             let Le = je(fe.currentTarget);
             function Te(ze) {
               let xe = w.state.triggerElement;
               if (!xe)
                 return;
-              let W = Ct(ze), J = w.state.positionerElement, ae = w.state.listElement;
-              ye(xe, W) || ye(J, W) || ye(ae, W) || j0(ze, xe) || w.setOpen(!1, ve(j.cancelOpen, ze));
+              let W = Ct(ze), Z = w.state.positionerElement, te = w.state.listElement;
+              ye(xe, W) || ye(Z, W) || ye(te, W) || j0(ze, xe) || w.setOpen(!1, ve(j.cancelOpen, ze));
             }
             n(Te, "handleMouseUp"), M && Le.addEventListener("mouseup", Te, {
               once: !0
@@ -20612,7 +20636,7 @@
           onKeyDown(fe) {
             (fe.key === "ArrowDown" || fe.key === "ArrowUp") && (St(fe), w.setOpen(!0, ve(j.listNavigation, fe.nativeEvent)), w.context.inputRef.current?.focus());
           }
-        }, y.getValidationProps(B, d), Z],
+        }, y.getValidationProps(_, d), $],
         stateAttributesMapping: dp
       });
     }, "ComboboxTrigger"));
@@ -20655,7 +20679,7 @@
     Gt();
     ot();
     qa();
-    u4 = R(oe(), 1), Gw = /* @__PURE__ */ l4.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    u4 = R(re(), 1), Gw = /* @__PURE__ */ l4.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Lt(), {
         buttonRef: o,
         getButtonProps: i
@@ -20704,7 +20728,7 @@
     yi();
     wE();
     xu();
-    rx = R(oe(), 1), c4 = /* @__PURE__ */ Qs.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    rx = R(re(), 1), c4 = /* @__PURE__ */ Qs.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -20720,18 +20744,18 @@
         validation: g
       } = Xt(), {
         labelId: y
-      } = Ir(), C = Hw(), h = !!bu(!0), x = Lt(), S = lp(), L = Ja(), I = x.useState("required"), k = Tw(), E = x.useState("readOnly"), A = x.useState("name"), M = x.useState("form"), T = x.useState("selectionMode"), P = x.useState("autoHighlight"), O = x.useState("inputProps"), D = x.useState("triggerProps", !0), z = x.useState("open"), X = x.useState("mounted"), q = x.useState("selectedValue"), Y = x.useState("id"), G = x.useState("inline"), B = x.useState("modal"), Q = !!P, U = fp(x), te = f || k || i, se = ss(), K = Ki(te, x.context.inputRef), _ = h || G, N = !_ || B, de = zt(s ?? (_ ? void 0 : Y)), ue = h ? sk : d, [be, _e] = Qs.useState(null), re = Qs.useRef(!1), Z = Qs.useRef(null);
-      $(() => {
-        z || (Z.current = null);
+      } = Ir(), C = Hw(), h = !!bu(!0), x = Lt(), S = lp(), L = Ja(), I = x.useState("required"), k = Tw(), A = x.useState("readOnly"), E = x.useState("name"), M = x.useState("form"), T = x.useState("selectionMode"), N = x.useState("autoHighlight"), O = x.useState("inputProps"), P = x.useState("triggerProps", !0), z = x.useState("open"), K = x.useState("mounted"), q = x.useState("selectedValue"), Y = x.useState("id"), G = x.useState("inline"), _ = x.useState("modal"), X = !!N, U = fp(x), ee = f || k || i, se = ss(), ne = Ki(ee, x.context.inputRef), B = h || G, D = !B || _, ie = zt(s ?? (B ? void 0 : Y)), ce = h ? sk : d, [be, _e] = Qs.useState(null), ae = Qs.useRef(!1), $ = Qs.useRef(null);
+      Q(() => {
+        z || ($.current = null);
       }, [z]);
-      let me = T === "none" && !h, ke = ne((xe) => {
+      let me = T === "none" && !h, ke = oe((xe) => {
         let W = h || x.state.inline;
         W && !x.state.hasInputValue && x.context.setInputValue("", ve(j.none)), x.update({
           inputElement: xe,
           inputInsidePopup: W,
           inputOwnsFormValue: me
         });
-      }), Re = h ? c : g.getValidationProps(te, c);
+      }), Re = h ? c : g.getValidationProps(ee, c);
       function fe(xe) {
         x.context.setIndices({
           activeIndex: null,
@@ -20742,41 +20766,41 @@
       }
       n(fe, "clearHighlight");
       let Le = {
-        ...ue,
+        ...ce,
         open: z,
-        disabled: te,
-        readOnly: E,
+        disabled: ee,
+        readOnly: A,
         popupSide: U,
         listEmpty: se
-      }, Te = le("input", t, {
+      }, Te = ue("input", t, {
         state: Le,
         ref: [a, x.context.inputRef, ke],
-        props: [O, D, {
+        props: [O, P, {
           value: be ?? S,
-          "aria-readonly": E || void 0,
+          "aria-readonly": A || void 0,
           "aria-required": I || void 0,
           "aria-labelledby": y,
-          disabled: te,
-          readOnly: E,
+          disabled: ee,
+          readOnly: A,
           required: T === "none" ? I : void 0,
           form: M,
-          ...me && A && {
-            name: A
+          ...me && E && {
+            name: E
           },
-          id: de,
+          id: ie,
           onFocus() {
-            if (K(!0), !G)
+            if (ne(!0), !G)
               return;
-            let xe = Z.current;
-            Z.current = null, !(xe == null || // `valuesRef` can be sparse, so guard against restoring a removed slot.
+            let xe = $.current;
+            $.current = null, !(xe == null || // `valuesRef` can be sparse, so guard against restoring a removed slot.
             !Object.hasOwn(x.context.valuesRef.current, xe)) && x.context.setIndices({
               activeIndex: xe
             });
           },
           onBlur() {
-            m(!0), K(!1);
+            m(!0), ne(!1);
             let xe = x.state.activeIndex;
-            if (G && xe !== null && P !== "always" && (Z.current = xe, x.context.setIndices({
+            if (G && xe !== null && N !== "always" && ($.current = xe, x.context.setIndices({
               activeIndex: null
             })), p === "onBlur") {
               let W = T === "none" ? S : q;
@@ -20784,22 +20808,22 @@
             }
           },
           onCompositionStart(xe) {
-            At.os.android || (re.current = !0, _e(xe.currentTarget.value));
+            At.os.android || (ae.current = !0, _e(xe.currentTarget.value));
           },
           onCompositionEnd(xe) {
-            re.current = !1;
+            ae.current = !1;
             let W = xe.currentTarget.value;
             _e(null), x.context.setInputValue(W, ve(j.inputChange, xe.nativeEvent));
           },
           onChange(xe) {
-            let W = xe.nativeEvent, J = W.inputType, ae = !J || J === "insertReplacementText", ie = re.current || !ae;
+            let W = xe.nativeEvent, Z = W.inputType, te = !Z || Z === "insertReplacementText", le = ae.current || !te;
             function ge(Ze) {
-              E || te || !Ze || !ie || (x.setOpen(!0, ve(j.inputChange, W)), Q || fe(W));
+              A || ee || !Ze || !le || (x.setOpen(!0, ve(j.inputChange, W)), X || fe(W));
             }
-            if (n(ge, "maybeOpenOnInput"), re.current) {
+            if (n(ge, "maybeOpenOnInput"), ae.current) {
               let Ze = xe.currentTarget.value;
               _e(Ze), Ze === "" && !x.state.openOnInputClick && !x.state.inputInsidePopup && x.setOpen(!1, ve(j.inputClear, W));
-              let Dt = Ze.trim(), _t = Q && Dt !== "";
+              let Dt = Ze.trim(), _t = X && Dt !== "";
               ge(Dt), z && x.state.activeIndex !== null && !_t && fe(W);
               return;
             }
@@ -20807,35 +20831,35 @@
             if (x.context.setInputValue(xe.currentTarget.value, Ie), Ie.isCanceled)
               return;
             let pe = xe.currentTarget.value === "", Ee = ve(j.inputClear, W);
-            pe && !x.state.inputInsidePopup && (T === "single" && x.context.setSelectedValue(null, Ee), x.state.openOnInputClick || x.setOpen(!1, Ee)), ge(xe.currentTarget.value.trim()), z && x.state.activeIndex !== null && !Q && fe(W);
+            pe && !x.state.inputInsidePopup && (T === "single" && x.context.setSelectedValue(null, Ee), x.state.openOnInputClick || x.setOpen(!1, Ee)), ge(xe.currentTarget.value.trim()), z && x.state.activeIndex !== null && !X && fe(W);
           },
           onKeyDown(xe) {
             if (xe.ctrlKey || xe.shiftKey || xe.altKey || xe.metaKey)
               return;
-            if (te || E) {
-              E && xe.key === "Enter" && z && x.state.activeIndex !== null && St(xe);
+            if (ee || A) {
+              A && xe.key === "Enter" && z && x.state.activeIndex !== null && St(xe);
               return;
             }
-            let W = xe.currentTarget, J = W.scrollWidth - W.clientWidth, ae = L === "rtl";
+            let W = xe.currentTarget, Z = W.scrollWidth - W.clientWidth, te = L === "rtl";
             if (xe.key === "Home") {
               St(xe);
-              let ie = At.engine.gecko && ae ? W.value.length : 0;
-              W.setSelectionRange(ie, ie), W.scrollLeft = 0;
+              let le = At.engine.gecko && te ? W.value.length : 0;
+              W.setSelectionRange(le, le), W.scrollLeft = 0;
               return;
             }
             if (xe.key === "End") {
               St(xe);
-              let ie = At.engine.gecko && ae ? 0 : W.value.length;
-              W.setSelectionRange(ie, ie), W.scrollLeft = ae ? -J : J;
+              let le = At.engine.gecko && te ? 0 : W.value.length;
+              W.setSelectionRange(le, le), W.scrollLeft = te ? -Z : Z;
               return;
             }
-            if (!X && xe.key === "Escape") {
-              let ie = T === "multiple" && Array.isArray(q) ? q.length === 0 : q === null, ge = ve(j.escapeKey, xe.nativeEvent), Ie = T === "multiple" ? [] : null;
-              x.context.setInputValue("", ge), x.context.setSelectedValue(Ie, ge), !ie && !x.state.inline && !ge.isPropagationAllowed && xe.stopPropagation();
+            if (!K && xe.key === "Escape") {
+              let le = T === "multiple" && Array.isArray(q) ? q.length === 0 : q === null, ge = ve(j.escapeKey, xe.nativeEvent), Ie = T === "multiple" ? [] : null;
+              x.context.setInputValue("", ge), x.context.setSelectedValue(Ie, ge), !le && !x.state.inline && !ge.isPropagationAllowed && xe.stopPropagation();
               return;
             }
             if (C && xe.key === "Backspace" && W.value === "" && Array.isArray(q) && q.length > 0) {
-              let ie = C.current.length, ge = ie > 0 ? ie - 1 : q.length - 1, Ie = q.filter((pe, Ee) => Ee !== ge);
+              let le = C.current.length, ge = le > 0 ? le - 1 : q.length - 1, Ie = q.filter((pe, Ee) => Ee !== ge);
               fe(xe.nativeEvent), x.context.setSelectedValue(Ie, ve(j.none, xe.nativeEvent));
               return;
             }
@@ -20845,14 +20869,14 @@
                 return;
               }
               if (xe.key === "Enter" && z) {
-                let ie = x.state.activeIndex, ge = xe.nativeEvent;
-                if (ie === null) {
+                let le = x.state.activeIndex, ge = xe.nativeEvent;
+                if (le === null) {
                   if (G)
                     return;
                   x.setOpen(!1, ve(j.none, ge));
                   return;
                 }
-                St(xe), tx(x, ie, ge);
+                St(xe), tx(x, le, ge);
               }
             }
           }
@@ -20863,7 +20887,7 @@
         children: Te
       }) : Te;
       return /* @__PURE__ */ (0, rx.jsxs)(Qs.Fragment, {
-        children: [z && N && /* @__PURE__ */ (0, rx.jsx)(Gw, {
+        children: [z && D && /* @__PURE__ */ (0, rx.jsx)(Gw, {
           ref: x.context.startDismissRef
         }), ze]
       });
@@ -20916,7 +20940,7 @@
         listEmpty: w,
         placeholder: g === "none" ? !1 : !p
       }, S = c.useStateSetter("inputGroupElement");
-      return le("div", t, {
+      return ue("div", t, {
         ref: [a, S],
         props: [{
           role: "group",
@@ -20943,7 +20967,7 @@
         style: i,
         ...s
       } = t;
-      return le("span", t, {
+      return ue("span", t, {
         ref: a,
         props: [{
           "aria-hidden": !0,
@@ -20992,14 +21016,14 @@
         native: s,
         disabled: L
       }), {
-        mounted: E,
-        transitionStatus: A,
+        mounted: A,
+        transitionStatus: E,
         setMounted: M
       } = Ho(S), T = {
         disabled: L,
         visible: S,
         open: C,
-        transitionStatus: A
+        transitionStatus: E
       };
       ho({
         open: S,
@@ -21008,35 +21032,35 @@
           S || M(!1);
         }
       });
-      let P = le("button", t, {
+      let N = ue("button", t, {
         state: T,
         ref: [a, I, m.context.clearRef],
         props: [{
           tabIndex: -1,
           children: "x",
           // Avoid stealing focus from the input.
-          onMouseDown(D) {
-            D.preventDefault();
+          onMouseDown(P) {
+            P.preventDefault();
           },
-          onClick(D) {
+          onClick(P) {
             if (L || y)
               return;
-            let z = rs(D);
-            m.context.setInputValue("", ve(j.clearPress, D.nativeEvent)), p !== "none" ? (m.context.setSelectedValue(Array.isArray(w) ? [] : null, ve(j.clearPress, D.nativeEvent)), m.context.setIndices({
+            let z = rs(P);
+            m.context.setInputValue("", ve(j.clearPress, P.nativeEvent)), p !== "none" ? (m.context.setSelectedValue(Array.isArray(w) ? [] : null, ve(j.clearPress, P.nativeEvent)), m.context.setIndices({
               activeIndex: null,
               selectedIndex: null,
               type: z,
-              event: D.nativeEvent
+              event: P.nativeEvent
             })) : m.context.setIndices({
               activeIndex: null,
               type: z,
-              event: D.nativeEvent
+              event: P.nativeEvent
             }), m.context.inputRef.current?.focus();
           }
         }, d, k],
         stateAttributesMapping: zse
       });
-      return l || E ? P : null;
+      return l || A ? N : null;
     }, "ComboboxClear"));
   });
 
@@ -21064,7 +21088,7 @@
     Kw = R(F(), 1);
     qa();
     SE();
-    C4 = R(oe(), 1);
+    C4 = R(re(), 1);
     n(Xw, "ComboboxCollection");
   });
 
@@ -21080,7 +21104,7 @@
     t0();
     Dr();
     xu();
-    IE = R(oe(), 1), S4 = /* @__PURE__ */ Qw.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    IE = R(re(), 1), S4 = /* @__PURE__ */ Qw.forwardRef(/* @__PURE__ */ n(function(t, a) {
       var r;
       let {
         render: o,
@@ -21091,15 +21115,15 @@
       } = t, d = Lt(), f = !!bu(!0), {
         filteredItems: m,
         hasItems: p
-      } = jn(), g = d.useState("selectionMode"), y = d.useState("grid"), C = d.useState("readOnly"), w = d.useState("listProps"), h = d.useState("virtualized"), x = d.useState("forceMounted"), S = g === "multiple", L = m.length === 0, I = d.useStateSetter("positionerElement"), k = d.useStateSetter("listElement"), E = Qw.useMemo(() => typeof l == "function" ? r || (r = /* @__PURE__ */ (0, IE.jsx)(Xw, {
+      } = jn(), g = d.useState("selectionMode"), y = d.useState("grid"), C = d.useState("readOnly"), w = d.useState("listProps"), h = d.useState("virtualized"), x = d.useState("forceMounted"), S = g === "multiple", L = m.length === 0, I = d.useStateSetter("positionerElement"), k = d.useStateSetter("listElement"), A = Qw.useMemo(() => typeof l == "function" ? r || (r = /* @__PURE__ */ (0, IE.jsx)(Xw, {
         children: l
-      })) : l, [l]), A = {
+      })) : l, [l]), E = {
         empty: L
-      }, M = d.useState("defaultPopupId"), T = le("div", t, {
-        state: A,
+      }, M = d.useState("defaultPopupId"), T = ue("div", t, {
+        state: E,
         ref: [a, k, f ? null : I],
         props: [w, {
-          children: E,
+          children: A,
           tabIndex: -1,
           id: M,
           role: y ? "grid" : "listbox",
@@ -21109,20 +21133,20 @@
           "aria-readonly": !y && C ? !0 : void 0,
           onKeyDown(O) {
             if (!(d.state.disabled || d.state.readOnly) && O.key === "Enter") {
-              let D = d.state.activeIndex;
-              if (D == null)
+              let P = d.state.activeIndex;
+              if (P == null)
                 return;
-              St(O), tx(d, D, O.nativeEvent);
+              St(O), tx(d, P, O.nativeEvent);
             }
           }
         }, c]
       });
       if (h)
         return T;
-      let P = p && !x ? void 0 : d.context.labelsRef;
+      let N = p && !x ? void 0 : d.context.labelsRef;
       return /* @__PURE__ */ (0, IE.jsx)(Bf, {
         elementsRef: d.context.listRef,
-        labelsRef: P,
+        labelsRef: N,
         children: T
       });
     }, "ComboboxList"));
@@ -21143,7 +21167,7 @@
         children: s,
         ...l
       } = t, c = op();
-      return le("div", t, {
+      return ue("div", t, {
         ref: [a, c],
         props: [{
           children: s,
@@ -21178,7 +21202,7 @@
     Hy();
     qa();
     RE();
-    EE = R(oe(), 1), T4 = /* @__PURE__ */ A4.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    EE = R(re(), 1), T4 = /* @__PURE__ */ A4.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         keepMounted: r = !1,
         ...o
@@ -21208,7 +21232,7 @@
         style: i,
         ...s
       } = t, l = Lt(), c = l.useState("open"), d = l.useState("mounted"), f = l.useState("transitionStatus");
-      return le("div", t, {
+      return ue("div", t, {
         state: {
           open: c,
           transitionStatus: f
@@ -21242,7 +21266,7 @@
     vR();
     _R();
     BR();
-    Yw = R(oe(), 1), _4 = /* @__PURE__ */ N4.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    Yw = R(re(), 1), _4 = /* @__PURE__ */ N4.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Lt(), o = E4(), i = r.useState("modal"), s = r.useState("openMethod"), l = r.useState("positionerElement"), c = r.useState("triggerElement"), d = r.useState("inputElement"), f = r.useState("inputGroupElement"), m = r.useState("inputInsidePopup"), p = ss(), {
         element: g,
         positioning: y,
@@ -21260,7 +21284,7 @@
           empty: p
         }
       });
-      return v0(C && i, s === "touch", l, c), $(() => {
+      return v0(C && i, s === "touch", l, c), Q(() => {
         r.set("popupSide", y.side);
       }, [r, y.side]), /* @__PURE__ */ (0, Yw.jsxs)(yE.Provider, {
         value: y,
@@ -21289,7 +21313,7 @@
     wE();
     Jg();
     xu();
-    ox = R(oe(), 1), B4 = /* @__PURE__ */ Zw.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    ox = R(re(), 1), B4 = /* @__PURE__ */ Zw.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -21298,7 +21322,7 @@
         finalFocus: l,
         ...c
       } = t, d = Lt(), f = bu(), m = d.useState("mounted"), p = d.useState("open"), g = d.useState("openMethod"), y = d.useState("instantType"), C = d.useState("popupProps"), w = d.useState("transitionStatus"), h = d.useState("inputInsidePopup"), x = d.useState("inputElement"), S = d.useState("modal"), L = d.useState("id"), I = ss(), k = c.id ?? (h ? Dw(L) : void 0);
-      $(() => (d.set("popupElementId", d.context.popupRef.current?.id || k), () => {
+      Q(() => (d.set("popupElementId", d.context.popupRef.current?.id || k), () => {
         d.set("popupElementId", void 0);
       }), [d, k]), ho({
         open: p,
@@ -21307,7 +21331,7 @@
           p && d.context.onOpenChangeComplete?.(!0);
         }
       });
-      let E = {
+      let A = {
         open: p,
         side: f.side,
         align: f.align,
@@ -21315,29 +21339,29 @@
         transitionStatus: w,
         empty: I,
         instant: y
-      }, A = le("div", t, {
-        state: E,
+      }, E = ue("div", t, {
+        state: A,
         ref: [a, d.context.popupRef, d.useStateSetter("popupElement")],
         props: [C, {
           id: k,
           role: h ? "dialog" : "presentation",
-          onFocus(D) {
-            let z = Ct(D.nativeEvent);
-            g !== "touch" && (ye(d.state.listElement, z) || z === D.currentTarget) && d.context.inputRef.current?.focus();
+          onFocus(P) {
+            let z = Ct(P.nativeEvent);
+            g !== "touch" && (ye(d.state.listElement, z) || z === P.currentTarget) && d.context.inputRef.current?.focus();
           }
         }, Of(w), c],
         stateAttributesMapping: ql
-      }), T = s === void 0 ? h ? (D) => D === "touch" ? d.context.popupRef.current : x : !1 : s, P = l ?? (h ? void 0 : !1), O = !h || S;
+      }), T = s === void 0 ? h ? (P) => P === "touch" ? d.context.popupRef.current : x : !1 : s, N = l ?? (h ? void 0 : !1), O = !h || S;
       return /* @__PURE__ */ (0, ox.jsx)(Vy, {
         store: d.interactions,
         disabled: !m,
         modal: O,
         openInteractionType: g,
         initialFocus: T,
-        returnFocus: P,
+        returnFocus: N,
         getInsideElements: /* @__PURE__ */ n(() => [d.context.startDismissRef.current, d.context.endDismissRef.current], "getInsideElements"),
         children: /* @__PURE__ */ (0, ox.jsxs)(Zw.Fragment, {
-          children: [A, O && /* @__PURE__ */ (0, ox.jsx)(Gw, {
+          children: [E, O && /* @__PURE__ */ (0, ox.jsx)(Gw, {
             ref: d.context.endDismissRef
           })]
         })
@@ -21372,7 +21396,7 @@
         align: f,
         uncentered: m
       };
-      return le("div", t, {
+      return ue("div", t, {
         ref: [c, a],
         stateAttributesMapping: Tc,
         state: y,
@@ -21409,14 +21433,14 @@
     TE();
     SE();
     qa();
-    ME = R(oe(), 1), G4 = /* @__PURE__ */ eC.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    ME = R(re(), 1), G4 = /* @__PURE__ */ eC.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
         style: i,
         items: s,
         ...l
-      } = t, d = Lt().useState("grid"), [f, m] = eC.useState(), p = le("div", t, {
+      } = t, d = Lt().useState("grid"), [f, m] = eC.useState(), p = ue("div", t, {
         ref: a,
         props: [{
           // `group` is not a valid owned element of `grid`, and `row` must be owned
@@ -21451,7 +21475,7 @@
         id: s,
         ...l
       } = t, c = U4(), d = Ul(t, c);
-      return le("div", t, {
+      return ue("div", t, {
         ref: a,
         props: [{
           id: d,
@@ -21513,75 +21537,75 @@
       disabled: L,
       readOnly: I,
       isItemEqualToValue: k
-    } = y.useState("itemRoot"), E = L || f, A = S !== "none", M = d ?? o ?? g.index, T = M !== -1, P = y.useState("isActive", M), O = y.useState("isSelected", c), D = mp.useRef(null), z = x != null && T ? `${x}-${M}` : void 0, X = !!O && A;
-    $(() => {
+    } = y.useState("itemRoot"), A = L || f, E = S !== "none", M = d ?? o ?? g.index, T = M !== -1, N = y.useState("isActive", M), O = y.useState("isSelected", c), P = mp.useRef(null), z = x != null && T ? `${x}-${M}` : void 0, K = !!O && E;
+    Q(() => {
       if (!(T && (r || d != null)))
         return;
       let se = y.context.listRef.current;
-      return se[M] = D.current, () => {
+      return se[M] = P.current, () => {
         delete se[M];
       };
-    }, [T, r, M, d, y]), $(() => {
+    }, [T, r, M, d, y]), Q(() => {
       if (!T || w)
         return;
-      let te = y.context.valuesRef.current;
-      return te[M] = c, () => {
-        delete te[M];
+      let ee = y.context.valuesRef.current;
+      return ee[M] = c, () => {
+        delete ee[M];
       };
-    }, [T, w, M, c, y]), $(() => {
+    }, [T, w, M, c, y]), Q(() => {
       if (!T || w)
         return;
-      let te = y.state.selectedValue, se = y.state.selectedIndex;
-      y.state.selectionMode === "multiple" && Array.isArray(te) ? se = qV(M, c, y.context.valuesRef.current, te, k, se) : Uo(c, te, k) && (se = M), y.set("selectedIndex", se);
+      let ee = y.state.selectedValue, se = y.state.selectedIndex;
+      y.state.selectionMode === "multiple" && Array.isArray(ee) ? se = qV(M, c, y.context.valuesRef.current, ee, k, se) : Uo(c, ee, k) && (se = M), y.set("selectedIndex", se);
     }, [T, w, y, M, c, k]);
     let {
       getButtonProps: q,
       buttonRef: Y
     } = Ta({
-      disabled: E,
+      disabled: A,
       focusableWhenDisabled: !0,
       native: m,
       composite: !0
     }), G = {
-      disabled: E,
-      selected: X,
-      highlighted: P
+      disabled: A,
+      selected: K,
+      highlighted: N
     };
-    function B(te) {
+    function _(ee) {
       function se() {
-        y.context.handleSelection(te, c);
+        y.context.handleSelection(ee, c);
       }
       n(se, "selectItem"), y.state.submitOnItemClick ? (Y4.flushSync(se), y.context.requestSubmit()) : se();
     }
-    n(B, "commitSelection");
-    let Q = {
+    n(_, "commitSelection");
+    let X = {
       id: z,
       role: C ? "gridcell" : "option",
-      "aria-selected": A ? X : void 0,
+      "aria-selected": E ? K : void 0,
       // Focusable items steal focus from the input upon mouseup.
       // Warn if the user renders a natively focusable element like `<button>`,
       // as it should be a `<div>` instead.
       tabIndex: void 0,
-      onPointerDownCapture(te) {
-        te.isPrimary && (y.context.pointerDownItemRef.current = te.currentTarget), te.preventDefault();
+      onPointerDownCapture(ee) {
+        ee.isPrimary && (y.context.pointerDownItemRef.current = ee.currentTarget), ee.preventDefault();
       },
-      onMouseDown(te) {
-        te.preventDefault();
+      onMouseDown(ee) {
+        ee.preventDefault();
       },
-      onClick(te) {
-        E || I || B(te.nativeEvent);
+      onClick(ee) {
+        A || I || _(ee.nativeEvent);
       },
-      onMouseUp(te) {
-        let se = y.context.pointerDownItemRef.current === te.currentTarget;
-        y.context.pointerDownItemRef.current = null, !(E || I || te.button !== 0 || se || !P) && B(te.nativeEvent);
+      onMouseUp(ee) {
+        let se = y.context.pointerDownItemRef.current === ee.currentTarget;
+        y.context.pointerDownItemRef.current = null, !(A || I || ee.button !== 0 || se || !N) && _(ee.nativeEvent);
       }
-    }, U = le("div", t, {
-      ref: [Y, a, g.ref, D],
+    }, U = ue("div", t, {
+      ref: [Y, a, g.ref, P],
       state: G,
-      props: [h, Q, p, q]
+      props: [h, X, p, q]
     });
     return /* @__PURE__ */ (0, nx.jsx)(OE.Provider, {
-      value: X,
+      value: K,
       children: U
     });
   }
@@ -21611,7 +21635,7 @@
     $i();
     NE();
     up();
-    nx = R(oe(), 1);
+    nx = R(re(), 1);
     n(Z4, "ComboboxItemInner");
     n(qse, "ComboboxItemVirtualizedIndex");
     J4 = /* @__PURE__ */ mp.memo(/* @__PURE__ */ mp.forwardRef(/* @__PURE__ */ n(function(t, a) {
@@ -21635,13 +21659,13 @@
     tU = R(F(), 1);
     qe();
     NE();
-    aU = R(oe(), 1), rU = /* @__PURE__ */ tU.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    aU = R(re(), 1), rU = /* @__PURE__ */ tU.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
         style: i,
         ...s
-      } = t, l = le("div", t, {
+      } = t, l = ue("div", t, {
         ref: a,
         props: [{
           role: "row"
@@ -21672,7 +21696,7 @@
       } = t, {
         filteredItems: c
       } = jn(), d = Lt(), f = op(), m = c.length === 0 ? s : null;
-      return le("div", t, {
+      return ue("div", t, {
         ref: [a, d.context.emptyRef, f],
         props: [{
           children: m,
@@ -21698,7 +21722,7 @@
         style: s,
         ...l
       } = t;
-      return le("div", t, {
+      return ue("div", t, {
         state: {
           orientation: i
         },
@@ -21950,7 +21974,7 @@
     ot();
     Sf();
     _w();
-    ix = R(oe(), 1), Yse = "data-parent", FU = /* @__PURE__ */ Si.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    ix = R(re(), 1), Yse = "data-parent", FU = /* @__PURE__ */ Si.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         checked: r,
         className: o,
@@ -21973,66 +21997,66 @@
         style: I,
         ...k
       } = t, {
-        clearErrors: E
+        clearErrors: A
       } = mo(), {
-        disabled: A,
+        disabled: E,
         name: M,
         setDirty: T,
-        setFilled: P,
+        setFilled: N,
         setTouched: O,
-        state: D,
+        state: P,
         validationMode: z,
-        validityData: X,
+        validityData: K,
         validation: q
       } = Xt(), Y = vf(), {
         labelId: G,
-        registerControlId: B,
-        getDescriptionProps: Q
-      } = Ir(), U = PU(), te = U?.allValues === void 0 ? void 0 : U.parent, se = te !== void 0, K = A || Y.disabled || U?.disabled || l, _ = M ?? p, N = S ?? _, de = zt(), ue = U?.registerControlId !== B, be = ji({
+        registerControlId: _,
+        getDescriptionProps: X
+      } = Ir(), U = PU(), ee = U?.allValues === void 0 ? void 0 : U.parent, se = ee !== void 0, ne = E || Y.disabled || U?.disabled || l, B = M ?? p, D = S ?? B, ie = zt(), ce = U?.registerControlId !== _, be = ji({
         id: d || void 0,
-        enabled: ue
-      }), _e = L ? be : de, re = {};
-      se && (y ? re = te.getParentProps(f) : N !== void 0 && (re = te.getChildProps(N)));
+        enabled: ce
+      }), _e = L ? be : ie, ae = {};
+      se && (y ? ae = ee.getParentProps(f) : D !== void 0 && (ae = ee.getChildProps(D)));
       let {
-        checked: Z = r,
+        checked: $ = r,
         indeterminate: me = f,
         onCheckedChange: ke,
         ...Re
-      } = re, fe = U?.value, Le = Si.useRef(null), Te = Ki(K, Le), {
+      } = ae, fe = U?.value, Le = Si.useRef(null), Te = Ki(ne, Le), {
         getButtonProps: ze,
         buttonRef: xe
       } = Ta({
-        disabled: K,
+        disabled: ne,
         native: L
-      }), W = U?.validation ?? q, [J, ae] = fn({
-        controlled: N !== void 0 && fe !== void 0 && !y ? fe.includes(N) : Z,
+      }), W = U?.validation ?? q, [Z, te] = fn({
+        controlled: D !== void 0 && fe !== void 0 && !y ? fe.includes(D) : $,
         default: i,
         name: "Checkbox",
         state: "checked"
-      }), ie = se ? !!Z : J, ge = se && me || f;
-      Wl(Le, de, J, void 0, !U && !K, p);
-      let Ie = te?.registerChildId, pe = Si.useRef(null), Ee = W.registerInput, Ze = U ? N : void 0, Dt = Si.useCallback((Ge) => Ee(Ge, {
+      }), le = se ? !!$ : Z, ge = se && me || f;
+      Wl(Le, ie, Z, void 0, !U && !ne, p);
+      let Ie = ee?.registerChildId, pe = Si.useRef(null), Ee = W.registerInput, Ze = U ? D : void 0, Dt = Si.useCallback((Ge) => Ee(Ge, {
         controlRef: Le,
         value: Ze
       }), [Ee, Ze]), _t = Sr(m, pe, y ? void 0 : Dt), Qt = qv(s, G, pe, !L, be, oC(t));
-      $(() => {
-        pe.current && (pe.current.indeterminate = ge), U || P(J);
-      }, [J, ge, U, P]), Ro(J, () => {
-        U || (E(_), T(J !== X.initialValue), W.change(J));
+      Q(() => {
+        pe.current && (pe.current.indeterminate = ge), U || N(Z);
+      }, [Z, ge, U, N]), Ro(Z, () => {
+        U || (A(B), T(Z !== K.initialValue), W.change(Z));
       });
       let Fe = Zt(
         {
-          checked: J,
-          disabled: K,
+          checked: Z,
+          disabled: ne,
           form: c,
           // parent checkboxes unset `name` to be excluded from form submission
-          name: y ? void 0 : _,
+          name: y ? void 0 : B,
           // Set `id` to stop Chrome warning about an unassociated input.
           // When using a native button, the `id` is applied to the button instead.
           id: L ? void 0 : be,
           required: h,
           ref: _t,
-          style: _ ? $l : Mf,
+          style: B ? $l : Mf,
           onInvalid: cp,
           tabIndex: -1,
           type: "checkbox",
@@ -22045,8 +22069,8 @@
               return;
             }
             let Ft = Ge.currentTarget.checked, ka = ve(j.none, Ge.nativeEvent);
-            if (g?.(Ft, ka), !ka.isCanceled && (ke?.(Ft, ka), !ka.isCanceled && (ae(Ft), N !== void 0 && U !== void 0 && !y && !se))) {
-              let wa = Ft ? [...U.value, N] : U.value.filter((wt) => wt !== N);
+            if (g?.(Ft, ka), !ka.isCanceled && (ke?.(Ft, ka), !ka.isCanceled && (te(Ft), D !== void 0 && U !== void 0 && !y && !se))) {
+              let wa = Ft ? [...U.value, D] : U.value.filter((wt) => wt !== D);
               U.setValue(wa, ka);
             }
           },
@@ -22060,33 +22084,33 @@
         // React <19 sets an empty value if `undefined` is passed explicitly
         // To avoid this, we only set the value if it's defined
         S !== void 0 ? {
-          value: (U ? J && S : S) || ""
+          value: (U ? Z && S : S) || ""
         } : ut,
-        Q,
-        (Ge) => W.getValidationProps(K, Ge)
+        X,
+        (Ge) => W.getValidationProps(ne, Ge)
       );
       Si.useEffect(() => {
-        if (!te || N === void 0)
+        if (!ee || D === void 0)
           return;
-        let Ge = te.disabledStatesRef.current;
-        return Ge.set(N, K), () => {
-          Ge.delete(N);
+        let Ge = ee.disabledStatesRef.current;
+        return Ge.set(D, ne), () => {
+          Ge.delete(D);
         };
-      }, [te, K, N]);
+      }, [ee, ne, D]);
       let yt = Si.useMemo(() => ({
-        ...D,
-        checked: ie,
-        disabled: K,
+        ...P,
+        checked: le,
+        disabled: ne,
         readOnly: C,
         required: h,
         indeterminate: ge
-      }), [D, ie, K, C, h, ge]), br = rC(yt), zr = le("span", t, {
+      }), [P, le, ne, C, h, ge]), br = rC(yt), zr = ue("span", t, {
         state: yt,
         ref: [xe, Le, a],
         props: [{
           id: _e,
           role: "checkbox",
-          "aria-checked": ge ? "mixed" : ie,
+          "aria-checked": ge ? "mixed" : le,
           "aria-readonly": C || void 0,
           "aria-required": h || void 0,
           "aria-labelledby": Qt,
@@ -22111,26 +22135,26 @@
             });
           },
           onClick(Ge) {
-            if (C || K)
+            if (C || ne)
               return;
             Ge.preventDefault();
             let Ft = pe.current;
             Ft && _n(Ft, Ge);
           }
-        }, k, Re, ze, Q, (Ge) => W.getValidationProps(K, Ge)],
+        }, k, Re, ze, X, (Ge) => W.getValidationProps(ne, Ge)],
         stateAttributesMapping: br
       }), Qe = zr.props.id;
-      return $(() => {
-        if (!(!Ie || y || N === void 0 || Qe === void 0))
-          return Ie(N, Qe);
-      }, [Ie, y, N, Qe]), /* @__PURE__ */ (0, ix.jsxs)(jE.Provider, {
+      return Q(() => {
+        if (!(!Ie || y || D === void 0 || Qe === void 0))
+          return Ie(D, Qe);
+      }, [Ie, y, D, Qe]), /* @__PURE__ */ (0, ix.jsxs)(jE.Provider, {
         value: yt,
-        children: [zr, !J && !U && _ && !y && x !== void 0 && /* @__PURE__ */ (0, ix.jsx)("input", {
+        children: [zr, !Z && !U && B && !y && x !== void 0 && /* @__PURE__ */ (0, ix.jsx)("input", {
           type: "hidden",
           form: c,
-          name: _,
+          name: B,
           value: x,
-          disabled: K
+          disabled: ne
         }), /* @__PURE__ */ (0, ix.jsx)("input", {
           ...Fe,
           suppressHydrationWarning: !0
@@ -22178,7 +22202,7 @@
         ...rC(c),
         ...Nn
       };
-      return le("span", t, {
+      return ue("span", t, {
         enabled: s || f,
         ref: [a, g],
         state: y,
@@ -22276,7 +22300,7 @@
     "use client";
     u();
     e4();
-    QU = R(oe(), 1);
+    QU = R(re(), 1);
     n($U, "ComboboxRoot");
   });
 
@@ -22306,7 +22330,7 @@
         fallbackControlId: C,
         setLabelId: w
       });
-      return le("div", t, {
+      return ue("div", t, {
         ref: a,
         state: c.state,
         props: [h, s],
@@ -22331,7 +22355,7 @@
     e6 = R(F(), 1);
     qa();
     Jc();
-    t6 = R(oe(), 1);
+    t6 = R(re(), 1);
     n(a6, "ComboboxValue");
   });
 
@@ -22355,7 +22379,7 @@
       } = t, d = hp.useRef(null), {
         transitionStatus: f,
         setMounted: m
-      } = Ho(l), g = le("span", t, {
+      } = Ho(l), g = ue("span", t, {
         ref: [a, d],
         state: {
           selected: l,
@@ -22386,7 +22410,7 @@
     i6 = R(F(), 1);
     DE();
     n6();
-    s6 = R(oe(), 1), l6 = /* @__PURE__ */ i6.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    s6 = R(re(), 1), l6 = /* @__PURE__ */ i6.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let r = Q4();
       return t.keepMounted || r ? /* @__PURE__ */ (0, s6.jsx)(o6, {
         ...t,
@@ -22407,13 +22431,13 @@
     t0();
     qa();
     CE();
-    QE = R(oe(), 1), c6 = /* @__PURE__ */ lC.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    QE = R(re(), 1), c6 = /* @__PURE__ */ lC.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
         style: i,
         ...s
-      } = t, l = Lt(), c = l.useState("hasSelectionChips"), d = lC.useRef([]), f = le("div", t, {
+      } = t, l = Lt(), c = l.useState("hasSelectionChips"), d = lC.useRef([]), f = ue("div", t, {
         ref: [a, l.context.chipsContainerRef],
         // NVDA enters browse mode instead of staying in focus mode when navigating with
         // arrow keys inside a container unless it has a toolbar role.
@@ -22465,7 +22489,7 @@
     ot();
     yi();
     xu();
-    m6 = R(oe(), 1), h6 = /* @__PURE__ */ p6.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    m6 = R(re(), 1), h6 = /* @__PURE__ */ p6.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         render: r,
         className: o,
@@ -22483,7 +22507,7 @@
             selectedIndex: null,
             type: j.keyboard,
             event: x.nativeEvent
-          }), l.context.setSelectedValue(p.filter((k, E) => E !== y), ve(j.none, x.nativeEvent));
+          }), l.context.setSelectedValue(p.filter((k, A) => A !== y), ve(j.none, x.nativeEvent));
         })) : x.key === "Enter" || x.key === " " ? (St(x), S = void 0) : x.key === "ArrowDown" || x.key === "ArrowUp" ? (St(x), ZE.flushSync(() => {
           l.setOpen(!0, ve(j.listNavigation, x.nativeEvent));
         }), S = void 0) : (
@@ -22492,7 +22516,7 @@
         ), S;
       }
       n(C, "handleKeyDown");
-      let h = le("div", t, {
+      let h = ue("div", t, {
         ref: [a, g],
         state: {
           disabled: f,
@@ -22549,18 +22573,18 @@
         disabled: C
       };
       function S(I) {
-        let k = I.nativeEvent, E = ve(j.chipRemovePress, k), A = d.state.activeIndex;
-        if (A != null) {
+        let k = I.nativeEvent, A = ve(j.chipRemovePress, k), E = d.state.activeIndex;
+        if (E != null) {
           let M = gu(d.context.valuesRef.current, g[f], y);
-          M !== -1 && A === M && d.context.setIndices({
+          M !== -1 && E === M && d.context.setIndices({
             activeIndex: null,
             type: rs(k),
             event: k
           });
         }
-        return d.context.setSelectedValue(g.filter((M, T) => T !== f), E), d.context.inputRef.current?.focus(), E;
+        return d.context.setSelectedValue(g.filter((M, T) => T !== f), A), d.context.inputRef.current?.focus(), A;
       }
-      return n(S, "removeChip"), le("button", t, {
+      return n(S, "removeChip"), ue("button", t, {
         ref: [a, w],
         state: x,
         props: [{
@@ -23454,7 +23478,7 @@
     oA();
     gp();
     xp();
-    lx = R(oe(), 1), h8 = /* @__PURE__ */ $s.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    lx = R(re(), 1), h8 = /* @__PURE__ */ $s.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         format: r,
         getAriaValueText: o,
@@ -23474,7 +23498,7 @@
       }
       let k = $s.useMemo(() => ({
         status: h
-      }), [h]), E = {
+      }), [h]), A = {
         "aria-labelledby": y,
         "aria-valuemax": s,
         "aria-valuemin": l,
@@ -23488,7 +23512,7 @@
             children: "x"
           })]
         })
-      }, A = $s.useMemo(() => ({
+      }, E = $s.useMemo(() => ({
         clampedValue: S,
         format: r,
         locale: i,
@@ -23496,14 +23520,14 @@
         setLabelId: C,
         state: k,
         value: c
-      }), [S, r, i, x, C, k, c]), M = le("div", t, {
+      }), [S, r, i, x, C, k, c]), M = ue("div", t, {
         state: k,
         ref: a,
-        props: [E, g],
+        props: [A, g],
         stateAttributesMapping: ls
       });
       return /* @__PURE__ */ (0, lx.jsx)(nA.Provider, {
-        value: A,
+        value: E,
         children: M
       });
     }, "ProgressRoot"));
@@ -23526,7 +23550,7 @@
       } = t, {
         state: l
       } = yu();
-      return le("div", t, {
+      return ue("div", t, {
         state: l,
         ref: a,
         props: s,
@@ -23557,7 +23581,7 @@
         height: "inherit",
         width: `${l}%`
       };
-      return le("div", t, {
+      return ue("div", t, {
         state: c,
         ref: a,
         props: [{
@@ -23593,7 +23617,7 @@
         value: p,
         state: g
       } = yu(), y = fC(f), C = cC(c, m, y, d), w = g.status === "indeterminate";
-      return le("span", t, {
+      return ue("span", t, {
         state: g,
         ref: a,
         props: [{
@@ -23625,7 +23649,7 @@
         setLabelId: c,
         state: d
       } = yu(), f = Ul(t, c);
-      return le("span", t, {
+      return ue("span", t, {
         state: d,
         ref: a,
         props: [{
@@ -24014,7 +24038,7 @@
     ot();
     Sf();
     _w();
-    ux = R(oe(), 1), Ij = /* @__PURE__ */ nd.forwardRef(/* @__PURE__ */ n(function(t, a) {
+    ux = R(re(), 1), Ij = /* @__PURE__ */ nd.forwardRef(/* @__PURE__ */ n(function(t, a) {
       let {
         checked: r,
         className: o,
@@ -24038,39 +24062,39 @@
         clearErrors: I
       } = mo(), {
         state: k,
-        setTouched: E,
-        setDirty: A,
+        setTouched: A,
+        setDirty: E,
         validityData: M,
         setFilled: T,
-        validationMode: P,
+        validationMode: N,
         disabled: O,
-        name: D,
+        name: P,
         validation: z
       } = Xt(), {
-        labelId: X
-      } = Ir(), q = O || C, Y = D ?? f, G = nd.useRef(null), B = Sr(G, d, z.inputRef), Q = nd.useRef(null), U = Ki(q, Q), te = zt(), se = ji({
+        labelId: K
+      } = Ir(), q = O || C, Y = P ?? f, G = nd.useRef(null), _ = Sr(G, d, z.inputRef), X = nd.useRef(null), U = Ki(q, X), ee = zt(), se = ji({
         id: c
-      }), K = m ? void 0 : se, [_, N] = fn({
+      }), ne = m ? void 0 : se, [B, D] = fn({
         controlled: r,
         default: !!i,
         name: "Switch",
         state: "checked"
       });
-      Wl(Q, te, _, void 0, !q, f), $(() => {
-        T(_);
-      }, [_, T]), Ro(_, () => {
-        I(Y), A(_ !== M.initialValue), z.change(_);
+      Wl(X, ee, B, void 0, !q, f), Q(() => {
+        T(B);
+      }, [B, T]), Ro(B, () => {
+        I(Y), E(B !== M.initialValue), z.change(B);
       });
       let {
-        getButtonProps: de,
-        buttonRef: ue
+        getButtonProps: ie,
+        buttonRef: ce
       } = Ta({
         disabled: q,
         native: m
-      }), be = qv(s, X, G, !m, K, oC(t)), _e = {
-        id: m ? se : te,
+      }), be = qv(s, K, G, !m, ne, oC(t)), _e = {
+        id: m ? se : ee,
         role: "switch",
-        "aria-checked": _,
+        "aria-checked": B,
         "aria-readonly": g || void 0,
         "aria-required": y || void 0,
         "aria-labelledby": be,
@@ -24079,7 +24103,7 @@
         },
         onBlur() {
           let ke = G.current;
-          !ke || q || (E(!0), U(!1), P === "onBlur" && z.commit(ke.checked));
+          !ke || q || (A(!0), U(!1), N === "onBlur" && z.commit(ke.checked));
         },
         onClick(ke) {
           if (g || q)
@@ -24088,12 +24112,12 @@
           let Re = G.current;
           Re && _n(Re, ke);
         }
-      }, re = {
+      }, ae = {
         ...z.getValidationProps(q),
-        checked: _,
+        checked: B,
         disabled: q,
         form: l,
-        id: K,
+        id: ne,
         name: Y,
         required: y,
         style: Y ? $l : Mf,
@@ -24101,7 +24125,7 @@
         tabIndex: -1,
         type: "checkbox",
         "aria-hidden": !0,
-        ref: B,
+        ref: _,
         onChange(ke) {
           if (ke.nativeEvent.defaultPrevented)
             return;
@@ -24110,41 +24134,41 @@
             return;
           }
           let Re = ke.currentTarget.checked, fe = ve(j.none, ke.nativeEvent);
-          p?.(Re, fe), !fe.isCanceled && N(Re);
+          p?.(Re, fe), !fe.isCanceled && D(Re);
         },
         onClick(ke) {
           ke.stopPropagation();
         },
         onFocus() {
-          Q.current?.focus();
+          X.current?.focus();
         },
         // React <19 sets an empty value if `undefined` is passed explicitly
         // To avoid this, we only set the value if it's defined
         ...x !== void 0 ? {
           value: x
         } : ut
-      }, Z = nd.useMemo(() => ({
+      }, $ = nd.useMemo(() => ({
         ...k,
-        checked: _,
+        checked: B,
         disabled: q,
         readOnly: g,
         required: y
-      }), [k, _, q, g, y]), me = le("span", t, {
-        state: Z,
-        ref: [a, Q, ue],
-        props: [_e, L, de, (ke) => z.getValidationProps(q, ke)],
+      }), [k, B, q, g, y]), me = ue("span", t, {
+        state: $,
+        ref: [a, X, ce],
+        props: [_e, L, ie, (ke) => z.getValidationProps(q, ke)],
         stateAttributesMapping: hC
       });
       return /* @__PURE__ */ (0, ux.jsxs)(lA.Provider, {
-        value: Z,
-        children: [me, !_ && Y && h !== void 0 && /* @__PURE__ */ (0, ux.jsx)("input", {
+        value: $,
+        children: [me, !B && Y && h !== void 0 && /* @__PURE__ */ (0, ux.jsx)("input", {
           type: "hidden",
           form: l,
           name: Y,
           value: h,
           disabled: q
         }), /* @__PURE__ */ (0, ux.jsx)("input", {
-          ...re,
+          ...ae,
           suppressHydrationWarning: !0
         })]
       });
@@ -24166,7 +24190,7 @@
         style: i,
         ...s
       } = t, l = wj();
-      return le("span", t, {
+      return ue("span", t, {
         state: l,
         ref: a,
         stateAttributesMapping: hC,
@@ -24463,7 +24487,7 @@
 
   // ../../node_modules/.pnpm/@base-ui+react@1.10.0_@types+react@19.2.2_react-dom@19.2.0_react@19.2.0__react@19.2.0/node_modules/@base-ui/react/use-render/useRender.mjs
   function y9(e) {
-    return le(e.defaultTagName ?? "div", e, e);
+    return ue(e.defaultTagName ?? "div", e, e);
   }
   var w9 = v(() => {
     u();
@@ -24680,7 +24704,7 @@
     hf();
     Mk();
     of();
-    er = R(oe(), 1), S9 = bn.Root;
+    er = R(re(), 1), S9 = bn.Root;
     n(Zce, "ComboboxTrigger");
     n(Jce, "ComboboxClear");
     n(L9, "ComboboxInput");
@@ -24869,7 +24893,7 @@
     P9 = R(F(), 1);
     E9();
     gA();
-    id = R(oe(), 1);
+    id = R(re(), 1);
     n(N9, "RelayChannelCombobox");
   });
 
@@ -24944,7 +24968,7 @@
     u();
     vh();
     Pn();
-    B9 = R(oe(), 1), ade = Es(
+    B9 = R(re(), 1), ade = Es(
       "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
       {
         variants: {
@@ -25135,7 +25159,7 @@
     u();
     sA();
     Pn();
-    ld = R(oe(), 1);
+    ld = R(re(), 1);
     n(W9, "Progress");
     n(ode, "ProgressTrack");
     n(nde, "ProgressIndicator");
@@ -27316,13 +27340,13 @@
     destination: a,
     enqueue: r
   }) {
-    let o = JSON.stringify([t, a]), i = Yt(`relay:likes-import:${t}`), s = Yt("relay:likes-round:" + o), [l, c] = (0, Xo.useState)(!1), [d, f] = (0, Xo.useState)(0), [m, p] = (0, Xo.useState)(0), [g, y] = (0, Xo.useState)("100"), [C, w] = (0, Xo.useState)(0), [h, x] = (0, Xo.useState)(0), [S, L] = (0, Xo.useState)(""), [I, k] = (0, Xo.useState)(!1), [E, A] = (0, Xo.useState)(0), M = (0, Xo.useRef)(null);
+    let o = JSON.stringify([t, a]), i = Yt(`relay:likes-import:${t}`), s = Yt("relay:likes-round:" + o), [l, c] = (0, Xo.useState)(!1), [d, f] = (0, Xo.useState)(0), [m, p] = (0, Xo.useState)(0), [g, y] = (0, Xo.useState)("100"), [C, w] = (0, Xo.useState)(0), [h, x] = (0, Xo.useState)(0), [S, L] = (0, Xo.useState)(""), [I, k] = (0, Xo.useState)(!1), [A, E] = (0, Xo.useState)(0), M = (0, Xo.useRef)(null);
     (0, Xo.useEffect)(() => {
       try {
         let O = PA(o);
-        w(O.ids.length), x(O.queued), A(O.updatedAt);
-        let D = JSON.parse(localStorage.getItem(s) ?? "null"), z = Number.isSafeInteger(D?.limit) && D.limit > 0 && Number.isSafeInteger(D?.count) && D.count >= 0 && D.count <= D.limit;
-        f(z ? D.count : 0), p(z ? D.limit : 0), k(!1), L("");
+        w(O.ids.length), x(O.queued), E(O.updatedAt);
+        let P = JSON.parse(localStorage.getItem(s) ?? "null"), z = Number.isSafeInteger(P?.limit) && P.limit > 0 && Number.isSafeInteger(P?.count) && P.count >= 0 && P.count <= P.limit;
+        f(z ? P.count : 0), p(z ? P.limit : 0), k(!1), L("");
       } catch (O) {
         k(!0), L(String(O));
       }
@@ -27341,8 +27365,8 @@
         k(!0), L("Web Locks indispon\xEDvel.");
         return;
       }
-      let D = new AbortController();
-      M.current = D, p(O), c(!0), f(0), k(!1), L("Preparando importa\xE7\xE3o\u2026");
+      let P = new AbortController();
+      M.current = P, p(O), c(!0), f(0), k(!1), L("Preparando importa\xE7\xE3o\u2026");
       try {
         await navigator.locks.request(
           i,
@@ -27351,14 +27375,14 @@
             if (!z)
               throw Error("J\xE1 existe uma importa\xE7\xE3o em outra aba.");
             localStorage.setItem(s, JSON.stringify({ limit: O, count: 0 }));
-            let X = await A7({
+            let K = await A7({
               history: PA(o),
               limit: O,
-              signal: D.signal,
+              signal: P.signal,
               fetchPage: /* @__PURE__ */ n(async (Y, G) => {
                 if (t !== V()) throw Error("Conta alterada");
                 return R7(
-                  await S7(Y, G, D.signal)
+                  await S7(Y, G, P.signal)
                 );
               }, "fetchPage"),
               enqueue: r,
@@ -27370,26 +27394,26 @@
                   Y.queued,
                   Y.startedAt,
                   Y.cursor
-                ), localStorage.setItem(s, JSON.stringify({ limit: O, count: G })), !D.signal.aborted && (w(Y.ids.length), x(Y.queued), A(Y.updatedAt), f(G), L(`${G} de ${O} curtidas importadas.`));
+                ), localStorage.setItem(s, JSON.stringify({ limit: O, count: G })), !P.signal.aborted && (w(Y.ids.length), x(Y.queued), E(Y.updatedAt), f(G), L(`${G} de ${O} curtidas importadas.`));
               }, "checkpoint")
             });
-            if (D.signal.aborted) return;
-            let q = X.reason === "end" ? "Fim das curtidas. Fila preservada." : X.reason === "page-budget" ? "Limite de p\xE1ginas desta rodada. Retome para continuar." : `${X.imported} curtidas importadas. Fila preservada.`;
+            if (P.signal.aborted) return;
+            let q = K.reason === "end" ? "Fim das curtidas. Fila preservada." : K.reason === "page-budget" ? "Limite de p\xE1ginas desta rodada. Retome para continuar." : `${K.imported} curtidas importadas. Fila preservada.`;
             L(q), Ae(
               "relay-likes",
               "ok",
               "import",
-              X.reason + " \xB7 " + X.imported
+              K.reason + " \xB7 " + K.imported
             );
           }
         );
       } catch (z) {
-        let X = D.signal.aborted, q = z instanceof Error ? z.message : String(z);
-        k(!X), X || (Ae("relay-likes", "error", "import", q), L(q + " \xB7 Checkpoint e fila preservados."));
+        let K = P.signal.aborted, q = z instanceof Error ? z.message : String(z);
+        k(!K), K || (Ae("relay-likes", "error", "import", q), L(q + " \xB7 Checkpoint e fila preservados."));
       } finally {
-        D.signal.aborted && (k(!1), L("Captura pausada. Checkpoint preservado.")), M.current = null, c(!1);
+        P.signal.aborted && (k(!1), L("Captura pausada. Checkpoint preservado.")), M.current = null, c(!1);
       }
-    }, "start"), P = /* @__PURE__ */ n(async () => {
+    }, "start"), N = /* @__PURE__ */ n(async () => {
       if (!(M.current || l)) {
         if (!navigator.locks) {
           k(!0), L("Web Locks indispon\xEDvel.");
@@ -27403,7 +27427,7 @@
             async (O) => {
               if (!O)
                 throw Error("Importa\xE7\xE3o ativa em outra aba.");
-              O7(o), localStorage.removeItem(s), w(0), x(0), A(0), f(0), p(0), L("Hist\xF3rico limpo. Fila preservada.");
+              O7(o), localStorage.removeItem(s), w(0), x(0), E(0), f(0), p(0), L("Hist\xF3rico limpo. Fila preservada.");
             }
           );
         } catch (O) {
@@ -27470,9 +27494,9 @@
           children: l ? "Pausar captura" : C ? "Retomar importa\xE7\xE3o" : "Importar meus likes"
         }
       ),
-      E > 0 && C > 0 && /* @__PURE__ */ (0, Ka.jsxs)("small", { className: "xthree:opacity-60", children: [
+      A > 0 && C > 0 && /* @__PURE__ */ (0, Ka.jsxs)("small", { className: "xthree:opacity-60", children: [
         "Checkpoint: ",
-        new Date(E).toLocaleString()
+        new Date(A).toLocaleString()
       ] }),
       S && /* @__PURE__ */ (0, Ka.jsx)(
         Cu,
@@ -27493,7 +27517,7 @@
             onClick: () => {
               window.confirm(
                 "Limpar checkpoint de captura? A fila ser\xE1 preservada."
-              ) && P();
+              ) && N();
             },
             children: "Limpar hist\xF3rico de captura"
           }
@@ -27516,7 +27540,7 @@
     Bt();
     D7();
     Vr();
-    Ka = R(oe(), 1);
+    Ka = R(re(), 1);
     n(P7, "RelayLikesPanel");
   });
 
@@ -27583,7 +27607,7 @@
     u();
     fA();
     Pn();
-    _A = R(oe(), 1);
+    _A = R(re(), 1);
     n(F7, "Switch");
   });
 
@@ -27610,7 +27634,7 @@
     "use strict";
     u();
     Pn();
-    q7 = R(oe(), 1);
+    q7 = R(re(), 1);
     n(z7, "Card");
   });
 
@@ -27642,7 +27666,7 @@
     KE();
     Pn();
     of();
-    MC = R(oe(), 1);
+    MC = R(re(), 1);
     n(FA, "Checkbox");
   });
 
@@ -28135,19 +28159,19 @@
     let a = e, [r, o] = (0, Rr.useState)([]), [i, s] = (0, Rr.useState)(""), [l, c] = (0, Rr.useState)("");
     (0, Rr.useEffect)(() => {
       c(
-        (_) => e.some((N) => N.id === _) ? _ : e.some((N) => N.id === t) ? t : ""
+        (B) => e.some((D) => D.id === B) ? B : e.some((D) => D.id === t) ? t : ""
       );
     }, [t, e]);
-    let [d, f] = (0, Rr.useState)(!1), [m, p] = (0, Rr.useState)(null), [g, y] = (0, Rr.useState)(""), [C, w] = (0, Rr.useState)(""), h = V(), [x, S] = (0, Rr.useState)({}), [L, I] = (0, Rr.useState)(0), [k, E] = (0, Rr.useState)([]), [A, M] = (0, Rr.useState)([]), [T, P] = (0, Rr.useState)({}), [O, D] = (0, Rr.useState)(15), [z, X] = (0, Rr.useState)(null), [q, Y] = (0, Rr.useState)(!1), [G, B] = (0, Rr.useState)(null);
+    let [d, f] = (0, Rr.useState)(!1), [m, p] = (0, Rr.useState)(null), [g, y] = (0, Rr.useState)(""), [C, w] = (0, Rr.useState)(""), h = V(), [x, S] = (0, Rr.useState)({}), [L, I] = (0, Rr.useState)(0), [k, A] = (0, Rr.useState)([]), [E, M] = (0, Rr.useState)([]), [T, N] = (0, Rr.useState)({}), [O, P] = (0, Rr.useState)(15), [z, K] = (0, Rr.useState)(null), [q, Y] = (0, Rr.useState)(!1), [G, _] = (0, Rr.useState)(null);
     (0, Rr.useEffect)(() => {
       if (!h) return;
-      let _ = !0, N = /* @__PURE__ */ n(() => {
+      let B = !0, D = /* @__PURE__ */ n(() => {
         try {
-          let ue = Zs(h);
-          M(ue), I(
+          let ce = Zs(h);
+          M(ce), I(
             Math.max(0, Math.ceil((Go(h) - Date.now()) / 1e3))
           ), Promise.all(
-            ue.map(async (be) => {
+            ce.map(async (be) => {
               let _e = await ct("smart-list:pending:" + be.targetId, null, h);
               return [
                 be.id,
@@ -28155,46 +28179,46 @@
               ];
             })
           ).then((be) => {
-            _ && V() === h && S(Object.fromEntries(be));
+            B && V() === h && S(Object.fromEntries(be));
           }).catch(() => {
-          }), E(Rx(h)), oW(h).then((be) => {
+          }), A(Rx(h)), oW(h).then((be) => {
             let _e = {};
-            for (let re of be)
+            for (let ae of be)
               try {
-                let Z = JSON.parse(re.payload);
-                if (!Z.targetListId) continue;
-                (_e[Z.targetListId] ??= []).push(re);
+                let $ = JSON.parse(ae.payload);
+                if (!$.targetListId) continue;
+                (_e[$.targetListId] ??= []).push(ae);
               } catch {
               }
-            _ && V() === h && P(_e);
+            B && V() === h && N(_e);
           }).catch(() => {
-            _ && V() === h && P({});
+            B && V() === h && N({});
           });
-        } catch (ue) {
-          w(String(ue));
+        } catch (ce) {
+          w(String(ce));
         }
       }, "refresh");
-      N();
-      let de = setInterval(N, 2e3);
+      D();
+      let ie = setInterval(D, 2e3);
       return () => {
-        _ = !1, clearInterval(de);
+        B = !1, clearInterval(ie);
       };
     }, [h]);
-    async function Q(_, N) {
+    async function X(B, D) {
       if (h) {
         f(!0);
         try {
-          N === "resume" ? (await lW(h, _.id), B("Opera\xE7\xE3o retomada na fila do Mosaico.")) : (await uW(h, _.id), B("Opera\xE7\xE3o cancelada."));
-        } catch (de) {
-          B(
-            "N\xE3o foi poss\xEDvel " + (N === "resume" ? "retomar" : "cancelar") + " a opera\xE7\xE3o: " + String(de)
+          D === "resume" ? (await lW(h, B.id), _("Opera\xE7\xE3o retomada na fila do Mosaico.")) : (await uW(h, B.id), _("Opera\xE7\xE3o cancelada."));
+        } catch (ie) {
+          _(
+            "N\xE3o foi poss\xEDvel " + (D === "resume" ? "retomar" : "cancelar") + " a opera\xE7\xE3o: " + String(ie)
           );
         } finally {
           f(!1);
         }
       }
     }
-    n(Q, "controlRemoteOperation");
+    n(X, "controlRemoteOperation");
     async function U() {
       if (!(!h || h !== V())) {
         if (z && wn(h, z) && m !== z) {
@@ -28203,16 +28227,16 @@
         }
         f(!0);
         try {
-          let _ = await Li(AbortSignal.timeout(12e4));
+          let B = await Li(AbortSignal.timeout(12e4));
           if (h !== V()) throw Error("Conta alterada");
-          let N = new Set(_.map((de) => de.id));
+          let D = new Set(B.map((ie) => ie.id));
           if (!r.length || r.includes(l))
             throw Error("Origens inv\xE1lidas");
-          if ([l, ...r].some((de) => !N.has(de)))
+          if ([l, ...r].some((ie) => !D.has(ie)))
             throw Error("Origem ou destino n\xE3o confirmado como lista pr\xF3pria.");
           M(
-            await Qo(h, (de) => [
-              ...de.filter((ue) => ue.id !== z),
+            await Qo(h, (ie) => [
+              ...ie.filter((ce) => ce.id !== z),
               {
                 id: z ?? crypto.randomUUID(),
                 targetId: l,
@@ -28223,18 +28247,18 @@
                 allowRemovals: q
               }
             ])
-          ), z && m === z && $7(h, z), p(null), X(null), Y(!1), y("Regra salva e pausada."), w("");
-        } catch (_) {
-          w(String(_));
+          ), z && m === z && $7(h, z), p(null), K(null), Y(!1), y("Regra salva e pausada."), w("");
+        } catch (B) {
+          w(String(B));
         } finally {
           f(!1);
         }
       }
     }
     n(U, "saveRule");
-    async function te(_, N) {
+    async function ee(B, D) {
       if (!(!h || h !== V())) {
-        if (wn(h, _)) {
+        if (wn(h, B)) {
           w("Regra bloqueada: revis\xE3o remota necess\xE1ria.");
           return;
         }
@@ -28242,53 +28266,53 @@
           M(
             await Qo(
               h,
-              (de) => N === "delete" ? de.filter((ue) => ue.id !== _) : de.map(
-                (ue) => ue.id !== _ ? ue : {
-                  ...ue,
-                  enabled: N === "toggle" ? !ue.enabled : ue.enabled,
+              (ie) => D === "delete" ? ie.filter((ce) => ce.id !== B) : ie.map(
+                (ce) => ce.id !== B ? ce : {
+                  ...ce,
+                  enabled: D === "toggle" ? !ce.enabled : ce.enabled,
                   nextRunAt: Date.now()
                 }
               )
             )
           ), w("");
-        } catch (de) {
-          w(String(de));
+        } catch (ie) {
+          w(String(ie));
         }
       }
     }
-    n(te, "changeRule");
-    async function se(_) {
+    n(ee, "changeRule");
+    async function se(B) {
       if (!(!h || d)) {
         f(!0), w(""), p(null);
         try {
-          let N = await Q7(h, _), de = N.find((ue) => ue.id === _);
-          if (!de) throw Error("Regra n\xE3o encontrada");
-          M(N), c(de.targetId), o([...de.sourceIds]), D(de.intervalMs / 6e4), Y(!1), X(_), p(_), y("Vers\xE3o remota carregada. Revise antes de confirmar.");
-        } catch (N) {
-          w(String(N));
+          let D = await Q7(h, B), ie = D.find((ce) => ce.id === B);
+          if (!ie) throw Error("Regra n\xE3o encontrada");
+          M(D), c(ie.targetId), o([...ie.sourceIds]), P(ie.intervalMs / 6e4), Y(!1), K(B), p(B), y("Vers\xE3o remota carregada. Revise antes de confirmar.");
+        } catch (D) {
+          w(String(D));
         } finally {
           f(!1);
         }
       }
     }
     n(se, "reviewConflict");
-    async function K() {
+    async function ne() {
       f(!0), w(""), y("");
       try {
-        let { plan: _ } = await Ax(
+        let { plan: B } = await Ax(
           { targetId: l, sourceIds: r },
           AbortSignal.timeout(12e4)
         );
         y(
-          _.complete ? `${_.desiredCount} membros \xB7 +${_.additions.length} \xB7 \u2212${_.removals.length}` : "Snapshot incompleto. Nenhuma altera\xE7\xE3o autorizada."
+          B.complete ? `${B.desiredCount} membros \xB7 +${B.additions.length} \xB7 \u2212${B.removals.length}` : "Snapshot incompleto. Nenhuma altera\xE7\xE3o autorizada."
         );
-      } catch (_) {
-        w(String(_));
+      } catch (B) {
+        w(String(B));
       } finally {
         f(!1);
       }
     }
-    return n(K, "preview"), /* @__PURE__ */ (0, Ve.jsxs)("details", { className: "xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3", children: [
+    return n(ne, "preview"), /* @__PURE__ */ (0, Ve.jsxs)("details", { className: "xthree:rounded-xl xthree:border xthree:border-current/10 xthree:p-3", children: [
       /* @__PURE__ */ (0, Ve.jsx)("summary", { className: "xthree:cursor-pointer xthree:font-semibold", children: "Smart Lists" }),
       /* @__PURE__ */ (0, Ve.jsxs)(
         "fieldset",
@@ -28304,13 +28328,13 @@
                   "aria-label": "Lista master",
                   className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
                   value: l,
-                  onChange: (_) => {
-                    let N = _.target.value;
-                    c(N), o((de) => de.filter((ue) => ue !== N)), y("");
+                  onChange: (B) => {
+                    let D = B.target.value;
+                    c(D), o((ie) => ie.filter((ce) => ce !== D)), y("");
                   },
                   children: [
                     /* @__PURE__ */ (0, Ve.jsx)("option", { value: "", children: "Selecione o destino" }),
-                    e.map((_) => /* @__PURE__ */ (0, Ve.jsx)("option", { value: _.id, children: _.name }, _.id))
+                    e.map((B) => /* @__PURE__ */ (0, Ve.jsx)("option", { value: B.id, children: B.name }, B.id))
                   ]
                 }
               )
@@ -28329,7 +28353,7 @@
                   placeholder: "Buscar origem\u2026",
                   className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2",
                   value: i,
-                  onChange: (_) => s(_.target.value)
+                  onChange: (B) => s(B.target.value)
                 }
               )
             ] }),
@@ -28339,7 +28363,7 @@
                 type: "button",
                 onClick: () => {
                   o(
-                    a.filter((_) => _.id !== l).map((_) => _.id)
+                    a.filter((B) => B.id !== l).map((B) => B.id)
                   ), y("");
                 },
                 children: "Selecionar todas as origens"
@@ -28356,8 +28380,8 @@
               }
             ),
             /* @__PURE__ */ (0, Ve.jsx)("div", { className: "xthree:max-h-56 xthree:overflow-y-auto xthree:rounded-lg xthree:border xthree:border-current/15 xthree:p-2", children: a.filter(
-              (_) => _.id !== l && _.name.toLowerCase().includes(i.trim().toLowerCase())
-            ).map((_) => /* @__PURE__ */ (0, Ve.jsxs)(
+              (B) => B.id !== l && B.name.toLowerCase().includes(i.trim().toLowerCase())
+            ).map((B) => /* @__PURE__ */ (0, Ve.jsxs)(
               "label",
               {
                 className: "xthree:!flex xthree:!flex-row xthree:items-center xthree:gap-3 xthree:min-h-11",
@@ -28365,28 +28389,28 @@
                   /* @__PURE__ */ (0, Ve.jsx)(
                     FA,
                     {
-                      "aria-label": _.name,
+                      "aria-label": B.name,
                       disabled: d,
-                      checked: r.includes(_.id),
-                      onCheckedChange: (N) => {
+                      checked: r.includes(B.id),
+                      onCheckedChange: (D) => {
                         o(
-                          (de) => N ? [...de, _.id] : de.filter((ue) => ue !== _.id)
+                          (ie) => D ? [...ie, B.id] : ie.filter((ce) => ce !== B.id)
                         ), y("");
                       }
                     }
                   ),
-                  /* @__PURE__ */ (0, Ve.jsx)("span", { className: "xthree:min-w-0 xthree:flex-1 xthree:break-words", children: _.name })
+                  /* @__PURE__ */ (0, Ve.jsx)("span", { className: "xthree:min-w-0 xthree:flex-1 xthree:break-words", children: B.name })
                 ]
               },
-              _.id
+              B.id
             )) }),
             /* @__PURE__ */ (0, Ve.jsx)(
               ma,
               {
                 type: "button",
-                disabled: !e.some((_) => _.id === l) || !r.length,
+                disabled: !e.some((B) => B.id === l) || !r.length,
                 className: "native-action",
-                onClick: () => void K(),
+                onClick: () => void ne(),
                 children: d ? "Consultando\u2026" : "Simular sincroniza\xE7\xE3o"
               }
             ),
@@ -28400,7 +28424,7 @@
                   min: 1,
                   step: 1,
                   value: O,
-                  onChange: (_) => D(Number(_.target.value)),
+                  onChange: (B) => P(Number(B.target.value)),
                   className: "xthree:w-full xthree:rounded-lg xthree:border xthree:border-current/20 xthree:bg-transparent xthree:px-3 xthree:py-2"
                 }
               )
@@ -28412,7 +28436,7 @@
                   "aria-label": "Autorizar remo\xE7\xE3o de membros ausentes de todas as origens",
                   disabled: d,
                   checked: q,
-                  onCheckedChange: (_) => Y(_)
+                  onCheckedChange: (B) => Y(B)
                 }
               ),
               "Autorizar remo\xE7\xE3o de membros ausentes de todas as origens"
@@ -28421,7 +28445,7 @@
               ma,
               {
                 type: "button",
-                disabled: !h || !e.some((_) => _.id === l) || !r.length || !Number.isInteger(O) || O < 1,
+                disabled: !h || !e.some((B) => B.id === l) || !r.length || !Number.isInteger(O) || O < 1,
                 onClick: () => void U(),
                 className: "native-action x3-button-primary",
                 children: z ? "Salvar altera\xE7\xF5es e pausar" : "Salvar regra pausada"
@@ -28437,81 +28461,81 @@
         L % 60,
         "s"
       ] }),
-      /* @__PURE__ */ (0, Ve.jsx)("div", { className: "xthree:mt-3 xthree:grid xthree:gap-2", children: A.map((_) => /* @__PURE__ */ (0, Ve.jsxs)(z7, { className: "xthree:p-3", children: [
-        /* @__PURE__ */ (0, Ve.jsx)("strong", { children: a.find((N) => N.id === _.targetId)?.name ?? _.targetId }),
+      /* @__PURE__ */ (0, Ve.jsx)("div", { className: "xthree:mt-3 xthree:grid xthree:gap-2", children: E.map((B) => /* @__PURE__ */ (0, Ve.jsxs)(z7, { className: "xthree:p-3", children: [
+        /* @__PURE__ */ (0, Ve.jsx)("strong", { children: a.find((D) => D.id === B.targetId)?.name ?? B.targetId }),
         /* @__PURE__ */ (0, Ve.jsxs)("p", { children: [
-          _.sourceIds.length,
+          B.sourceIds.length,
           " origens \xB7 ",
-          _.intervalMs / 6e4,
+          B.intervalMs / 6e4,
           " min \xB7",
           " ",
-          h && wn(h, _.id) ? "Bloqueada: revis\xE3o remota necess\xE1ria" : _.enabled ? "Ativa" : "Pausada"
+          h && wn(h, B.id) ? "Bloqueada: revis\xE3o remota necess\xE1ria" : B.enabled ? "Ativa" : "Pausada"
         ] }),
-        h && wn(h, _.id) && /* @__PURE__ */ (0, Ve.jsxs)("div", { className: "xthree:my-2 xthree:grid xthree:gap-2", children: [
+        h && wn(h, B.id) && /* @__PURE__ */ (0, Ve.jsxs)("div", { className: "xthree:my-2 xthree:grid xthree:gap-2", children: [
           /* @__PURE__ */ (0, Ve.jsx)("p", { role: "status", children: "A configura\xE7\xE3o remota precisa ser revisada. Nenhuma sincroniza\xE7\xE3o ser\xE1 executada." }),
           /* @__PURE__ */ (0, Ve.jsx)(
             ma,
             {
               type: "button",
               disabled: d,
-              onClick: () => void se(_.id),
+              onClick: () => void se(B.id),
               className: "native-action",
               children: "Carregar vers\xE3o remota"
             }
           )
         ] }),
-        T[_.targetId]?.filter(
-          (N) => N.status === "pending" || N.status === "running" || N.status === "failed"
-        ).slice(0, 3).map((N) => /* @__PURE__ */ (0, Ve.jsxs)(
+        T[B.targetId]?.filter(
+          (D) => D.status === "pending" || D.status === "running" || D.status === "failed"
+        ).slice(0, 3).map((D) => /* @__PURE__ */ (0, Ve.jsxs)(
           "div",
           {
             className: "xthree:flex xthree:items-center xthree:justify-between xthree:gap-2 xthree:rounded-lg xthree:border xthree:border-current/10 xthree:px-2 xthree:py-2 xthree:text-xs",
             children: [
               /* @__PURE__ */ (0, Ve.jsxs)("span", { className: "xthree:min-w-0 xthree:truncate", children: [
                 "Fila \xB7 ",
-                N.status,
+                D.status,
                 " \xB7 ",
-                N.completed_count ?? 0,
+                D.completed_count ?? 0,
                 " ",
                 "conclu\xEDdos"
               ] }),
               /* @__PURE__ */ (0, Ve.jsxs)("span", { className: "xthree:flex xthree:shrink-0 xthree:gap-1", children: [
-                N.status === "failed" && /* @__PURE__ */ (0, Ve.jsx)(
+                D.status === "failed" && /* @__PURE__ */ (0, Ve.jsx)(
                   ma,
                   {
                     type: "button",
                     disabled: d,
-                    onClick: () => void Q(N, "resume"),
+                    onClick: () => void X(D, "resume"),
                     children: "Retomar"
                   }
                 ),
-                (N.status === "pending" || N.status === "running") && /* @__PURE__ */ (0, Ve.jsx)(
+                (D.status === "pending" || D.status === "running") && /* @__PURE__ */ (0, Ve.jsx)(
                   ma,
                   {
                     type: "button",
                     disabled: d,
-                    onClick: () => void Q(N, "cancel"),
+                    onClick: () => void X(D, "cancel"),
                     children: "Cancelar"
                   }
                 )
               ] })
             ]
           },
-          N.id
+          D.id
         )),
-        x[_.id] && /* @__PURE__ */ (0, Ve.jsxs)("div", { className: "xthree:grid xthree:grid-cols-3 xthree:gap-2 xthree:text-sm", children: [
+        x[B.id] && /* @__PURE__ */ (0, Ve.jsxs)("div", { className: "xthree:grid xthree:grid-cols-3 xthree:gap-2 xthree:text-sm", children: [
           /* @__PURE__ */ (0, Ve.jsxs)("span", { children: [
-            x[_.id]?.pending.length ?? 0,
+            x[B.id]?.pending.length ?? 0,
             " pendentes"
           ] }),
           /* @__PURE__ */ (0, Ve.jsxs)("span", { children: [
-            x[_.id]?.confirmed.length ?? 0,
+            x[B.id]?.confirmed.length ?? 0,
             " confirmados"
           ] }),
           /* @__PURE__ */ (0, Ve.jsxs)("span", { children: [
-            T[_.targetId]?.filter(
-              (N) => N.status === "pending" || N.status === "running"
-            ).length ?? x[_.id]?.remote?.length ?? 0,
+            T[B.targetId]?.filter(
+              (D) => D.status === "pending" || D.status === "running"
+            ).length ?? x[B.id]?.remote?.length ?? 0,
             " ",
             "na fila Mosaico"
           ] })
@@ -28522,7 +28546,7 @@
             {
               type: "button",
               onClick: () => {
-                X(_.id), c(_.targetId), o([..._.sourceIds]), D(_.intervalMs / 6e4), Y(_.allowRemovals), y("");
+                K(B.id), c(B.targetId), o([...B.sourceIds]), P(B.intervalMs / 6e4), Y(B.allowRemovals), y("");
               },
               children: "Editar"
             }
@@ -28531,8 +28555,8 @@
             ma,
             {
               type: "button",
-              disabled: _.enabled,
-              onClick: () => void te(_.id, "delete"),
+              disabled: B.enabled,
+              onClick: () => void ee(B.id, "delete"),
               children: "Excluir regra"
             }
           ),
@@ -28540,47 +28564,47 @@
             ma,
             {
               type: "button",
-              onClick: () => void te(_.id, "toggle"),
-              children: _.enabled ? "Pausar" : "Ativar"
+              onClick: () => void ee(B.id, "toggle"),
+              children: B.enabled ? "Pausar" : "Ativar"
             }
           ),
           /* @__PURE__ */ (0, Ve.jsx)(
             ma,
             {
               type: "button",
-              disabled: !_.enabled,
-              onClick: () => void te(_.id, "now"),
+              disabled: !B.enabled,
+              onClick: () => void ee(B.id, "now"),
               children: "Marcar para sincronizar"
             }
           )
         ] })
-      ] }, _.id)) }),
+      ] }, B.id)) }),
       /* @__PURE__ */ (0, Ve.jsxs)("details", { className: "xthree:mt-3 xthree:rounded-xl xthree:border xthree:border-current/15 xthree:p-3", children: [
         /* @__PURE__ */ (0, Ve.jsxs)("summary", { children: [
           "Hist\xF3rico de sincroniza\xE7\xE3o (",
           k.length,
           ")"
         ] }),
-        k.slice(0, 20).map((_, N) => /* @__PURE__ */ (0, Ve.jsxs)(
+        k.slice(0, 20).map((B, D) => /* @__PURE__ */ (0, Ve.jsxs)(
           "div",
           {
             className: "xthree:border-b xthree:border-current/10 xthree:py-2",
             children: [
               /* @__PURE__ */ (0, Ve.jsxs)("p", { children: [
-                new Date(_.at).toLocaleString(),
+                new Date(B.at).toLocaleString(),
                 " \xB7 ",
-                _.status
+                B.status
               ] }),
               /* @__PURE__ */ (0, Ve.jsxs)("p", { children: [
                 "+",
-                _.added,
+                B.added,
                 " \xB7 \u2212",
-                _.removed
+                B.removed
               ] }),
-              _.error && /* @__PURE__ */ (0, Ve.jsx)("p", { role: "alert", children: _.error })
+              B.error && /* @__PURE__ */ (0, Ve.jsx)("p", { role: "alert", children: B.error })
             ]
           },
-          _.ruleId + ":" + _.at + ":" + N
+          B.ruleId + ":" + B.at + ":" + D
         ))
       ] }),
       g && /* @__PURE__ */ (0, Ve.jsx)(Cu, { role: "status", children: g }),
@@ -28597,7 +28621,7 @@
               {
                 type: "button",
                 className: "xthree:ml-3 xthree:opacity-70",
-                onClick: () => B(null),
+                onClick: () => _(null),
                 "aria-label": "Fechar notifica\xE7\xE3o",
                 children: "\xD7"
               }
@@ -28625,7 +28649,7 @@
     Ko();
     NC();
     VA();
-    Ve = R(oe(), 1);
+    Ve = R(re(), 1);
     n(dW, "SmartListsPanel");
   });
 
@@ -28657,7 +28681,7 @@
     u();
     UA = R(F(), 1);
     kw();
-    fd = R(oe(), 1);
+    fd = R(re(), 1);
     n(Ep, "NativeLink");
   });
 
@@ -29097,7 +29121,7 @@
     u();
     kW = R(F(), 1);
     hh();
-    ba = R(oe(), 1);
+    ba = R(re(), 1);
     n(RW, "ListCard");
     n(EW, "ListSkeleton");
   });
@@ -29218,7 +29242,7 @@
     Ii = R(F(), 1);
     Bt();
     lv();
-    pr = R(oe(), 1);
+    pr = R(re(), 1);
     n(TW, "TimelinePanel");
   });
 
@@ -29253,204 +29277,204 @@
       total: 0,
       done: 0,
       skipped: 0
-    }), [L, I] = (0, La.useState)([]), [k, E] = (0, La.useState)([]), [A, M] = (0, La.useState)([]), [T, P] = (0, La.useState)(!1), [O, D] = (0, La.useState)(""), [z, X] = (0, La.useState)(""), q = V();
+    }), [L, I] = (0, La.useState)([]), [k, A] = (0, La.useState)([]), [E, M] = (0, La.useState)([]), [T, N] = (0, La.useState)(!1), [O, P] = (0, La.useState)(""), [z, K] = (0, La.useState)(""), q = V();
     (0, La.useEffect)(() => {
       let W = !0;
-      if (D(""), X(""), M([]), !!q)
+      if (P(""), K(""), M([]), !!q)
         return Promise.all([
           ct("default-list-target", "", q),
           ct("confirmed-owned-lists", [], q)
-        ]).then(([J, ae]) => {
-          !W || q !== V() || (D(/^\d+$/.test(J) ? J : ""), M(
-            ae.filter((ie) => ie.ownerId === q && ie.ownership === "owned")
-          ), X(q));
-        }).catch((J) => {
-          W && ue(String(J));
+        ]).then(([Z, te]) => {
+          !W || q !== V() || (P(/^\d+$/.test(Z) ? Z : ""), M(
+            te.filter((le) => le.ownerId === q && le.ownership === "owned")
+          ), K(q));
+        }).catch((Z) => {
+          W && ce(String(Z));
         }), () => {
           W = !1;
         };
     }, [q]);
     function Y(W) {
-      !q || z !== q || q !== V() || (D(W), st("default-list-target", W, q).catch(
-        (J) => ue(String(J))
+      !q || z !== q || q !== V() || (P(W), st("default-list-target", W, q).catch(
+        (Z) => ce(String(Z))
       ));
     }
     n(Y, "chooseTarget");
-    async function G(W, J) {
-      let ae = await Li(J);
+    async function G(W, Z) {
+      let te = await Li(Z);
       if (W !== V()) throw Error("Conta alterada");
-      await st("confirmed-owned-lists", ae, W), M(ae);
-      let ie = await ct("lists", [], W);
-      I(lf(ie, ae));
-      let ge = await L7(J).catch((pe) => (Ae("lists", "warning", "followed catalog", String(pe)), []));
+      await st("confirmed-owned-lists", te, W), M(te);
+      let le = await ct("lists", [], W);
+      I(lf(le, te));
+      let ge = await L7(Z).catch((pe) => (Ae("lists", "warning", "followed catalog", String(pe)), []));
       if (W !== V()) throw Error("Conta alterada");
-      let Ie = lf(lf(ie, ge), ae);
+      let Ie = lf(lf(le, ge), te);
       await st("lists", Ie, W), I(Ie);
     }
     n(G, "refreshCatalog");
-    let [B, Q] = (0, La.useState)([]), [U, te] = (0, La.useState)("");
+    let [_, X] = (0, La.useState)([]), [U, ee] = (0, La.useState)("");
     async function se(W) {
       if (!f.current) {
-        f.current = !0, P(!0), ue("");
+        f.current = !0, N(!0), ce("");
         try {
-          let J = AbortSignal.timeout(6e4), ae = V();
-          if (!ae) throw Error("Sess\xE3o indispon\xEDvel");
-          let ie = "sync:" + (W ?? "lists");
-          if (await st(ie + ":attempt", Date.now(), ae), W || await G(ae, J), W) {
-            let ge = await cs(W, J);
-            if (ae !== V()) throw Error("Conta alterada");
-            let pe = [...(await ct("members", [], ae)).filter((Ee) => Ee.listId !== W), ...ge];
-            if (await st("members", pe, ae), ae !== V()) throw Error("Conta alterada");
-            E(pe), d((Ee) => [.../* @__PURE__ */ new Set([...Ee, "members:" + W])]);
+          let Z = AbortSignal.timeout(6e4), te = V();
+          if (!te) throw Error("Sess\xE3o indispon\xEDvel");
+          let le = "sync:" + (W ?? "lists");
+          if (await st(le + ":attempt", Date.now(), te), W || await G(te, Z), W) {
+            let ge = await cs(W, Z);
+            if (te !== V()) throw Error("Conta alterada");
+            let pe = [...(await ct("members", [], te)).filter((Ee) => Ee.listId !== W), ...ge];
+            if (await st("members", pe, te), te !== V()) throw Error("Conta alterada");
+            A(pe), d((Ee) => [.../* @__PURE__ */ new Set([...Ee, "members:" + W])]);
           }
-          if (J.throwIfAborted(), ae !== V()) throw Error("Conta alterada");
-          await st(ie + ":success", Date.now(), ae);
-        } catch (J) {
-          Ae("lists", "error", "sync/copy", String(J)), ue(String(J));
+          if (Z.throwIfAborted(), te !== V()) throw Error("Conta alterada");
+          await st(le + ":success", Date.now(), te);
+        } catch (Z) {
+          Ae("lists", "error", "sync/copy", String(Z)), ce(String(Z));
         } finally {
-          f.current = !1, P(!1);
+          f.current = !1, N(!1);
         }
       }
     }
     n(se, "refresh");
-    async function K() {
-      if (f.current || !O || z !== V() || !B.length || U !== re || O === _ || !A.some((ge) => ge.id === O))
+    async function ne() {
+      if (f.current || !O || z !== V() || !_.length || U !== ae || O === B || !E.some((ge) => ge.id === O))
         return;
       let W = V();
       if (!W) return;
-      let J = O;
+      let Z = O;
       if (w !== Te) return;
-      h(""), f.current = !0, m.current = !1, P(!0), g(!0), ue(""), C("Confirmando destino\u2026");
-      let ae = { total: B.length, done: 0, skipped: 0 }, ie = /* @__PURE__ */ n(() => {
+      h(""), f.current = !0, m.current = !1, N(!0), g(!0), ce(""), C("Confirmando destino\u2026");
+      let te = { total: _.length, done: 0, skipped: 0 }, le = /* @__PURE__ */ n(() => {
         if (W !== V()) throw Error("Conta alterada");
       }, "guard");
       try {
         let ge = await LW({
-          sourceId: _,
-          targetId: J,
-          chosen: B,
-          sourceMembers: k.filter((Ie) => Ie.listId === _).map((Ie) => Ie.userId),
-          guard: ie,
+          sourceId: B,
+          targetId: Z,
+          chosen: _,
+          sourceMembers: k.filter((Ie) => Ie.listId === B).map((Ie) => Ie.userId),
+          guard: le,
           cancelled: /* @__PURE__ */ n(() => m.current, "cancelled"),
           loadOwned: /* @__PURE__ */ n(async () => (await Li(AbortSignal.timeout(12e4))).map((Ie) => Ie.id), "loadOwned"),
-          loadExisting: /* @__PURE__ */ n(async () => (await cs(J, AbortSignal.timeout(12e4))).map(
+          loadExisting: /* @__PURE__ */ n(async () => (await cs(Z, AbortSignal.timeout(12e4))).map(
             (Ie) => Ie.userId
           ), "loadExisting"),
-          add: /* @__PURE__ */ n((Ie) => ds(J, Ie, AbortSignal.timeout(6e4), ie), "add"),
+          add: /* @__PURE__ */ n((Ie) => ds(Z, Ie, AbortSignal.timeout(6e4), le), "add"),
           checkpoint: /* @__PURE__ */ n(async (Ie) => {
-            await st(_e, Ie, W), ie(), Q(Ie);
+            await st(_e, Ie, W), le(), X(Ie);
           }, "checkpoint"),
           report: /* @__PURE__ */ n((Ie) => {
-            ae = Ie, S(Ie);
+            te = Ie, S(Ie);
           }, "report"),
           phase: C
         });
-        ie(), ge.done && await st("recent-list", J, W), C(
+        le(), ge.done && await st("recent-list", Z, W), C(
           (ge.cancelled ? "Cancelada. " : "Conclu\xEDda. ") + ge.done + " inclus\xF5es confirmadas \xB7 " + ge.skipped + " j\xE1 presentes"
         );
       } catch (ge) {
-        Ae("lists", "error", "copy", String(ge)), ue(
-          ae.done + " inclus\xF5es confirmadas \xB7 " + ae.skipped + " j\xE1 presentes. " + String(ge) + (ae.attempted ? " A pr\xF3xima tentativa vai reconfirmar os membros do destino antes de repetir." : "") + " A sele\xE7\xE3o restante foi preservada."
+        Ae("lists", "error", "copy", String(ge)), ce(
+          te.done + " inclus\xF5es confirmadas \xB7 " + te.skipped + " j\xE1 presentes. " + String(ge) + (te.attempted ? " A pr\xF3xima tentativa vai reconfirmar os membros do destino antes de repetir." : "") + " A sele\xE7\xE3o restante foi preservada."
         ), C("C\xF3pia pausada \xB7 revise e retome");
       } finally {
-        (ae.done || ae.attempted) && d(
-          (ge) => ge.filter((Ie) => Ie !== "members:" + J)
-        ), f.current = !1, P(!1), g(!1);
+        (te.done || te.attempted) && d(
+          (ge) => ge.filter((Ie) => Ie !== "members:" + Z)
+        ), f.current = !1, N(!1), g(!1);
       }
     }
-    n(K, "copy");
-    let { listId: _ } = zC(), N = /* @__PURE__ */ n((W) => BC({ tab: "lists", listId: W }), "setSelected"), [de, ue] = (0, La.useState)(""), be = V(), _e = "member-selection:" + _, re = be + ":" + _e;
+    n(ne, "copy");
+    let { listId: B } = zC(), D = /* @__PURE__ */ n((W) => BC({ tab: "lists", listId: W }), "setSelected"), [ie, ce] = (0, La.useState)(""), be = V(), _e = "member-selection:" + B, ae = be + ":" + _e;
     (0, La.useEffect)(() => {
       let W = !0;
-      return te(""), Q([]), be && _ && ct(_e, [], be).then((J) => {
-        !W || be !== V() || (Q(J.filter((ae) => /^\d+$/.test(ae))), te(re));
-      }).catch((J) => {
-        W && ue(String(J));
+      return ee(""), X([]), be && B && ct(_e, [], be).then((Z) => {
+        !W || be !== V() || (X(Z.filter((te) => /^\d+$/.test(te))), ee(ae));
+      }).catch((Z) => {
+        W && ce(String(Z));
       }), () => {
         W = !1;
       };
-    }, [re, be, _e, _]), (0, La.useEffect)(() => {
-      p || !_ || U !== re || be !== V() || st(_e, B, be).catch(
-        (W) => ue(String(W))
+    }, [ae, be, _e, B]), (0, La.useEffect)(() => {
+      p || !B || U !== ae || be !== V() || st(_e, _, be).catch(
+        (W) => ce(String(W))
       );
-    }, [B, p, U, re, be, _e, _]), (0, La.useEffect)(() => {
+    }, [_, p, U, ae, be, _e, B]), (0, La.useEffect)(() => {
       if (!e || !r) return;
-      let W = !0, J = new AbortController(), ae = V();
-      async function ie() {
-        if (!W || f.current || document.hidden || !ae || ae !== V())
+      let W = !0, Z = new AbortController(), te = V();
+      async function le() {
+        if (!W || f.current || document.hidden || !te || te !== V())
           return;
         let Ie = location.pathname, pe = Ie.match(/\/lists\/(\d+)(?:\/members)?\/?$/)?.[1];
         if (!(!pe && !/\/lists\/?$/.test(Ie))) {
           f.current = !0;
           try {
-            let Ee = "sync:" + (pe ?? "lists"), Ze = Ee + ":attempt", Dt = await ct(Ee, 0, ae), _t = await ct(Ze, Dt, ae);
+            let Ee = "sync:" + (pe ?? "lists"), Ze = Ee + ":attempt", Dt = await ct(Ee, 0, te), _t = await ct(Ze, Dt, te);
             if (Date.now() - _t < 3e5) return;
-            await st(Ze, Date.now(), ae);
-            let Qt = AbortSignal.any([J.signal, AbortSignal.timeout(6e4)]);
-            if (pe || await G(ae, Qt), pe) {
-              let Fe = await cs(pe, Qt), yt = await ct("members", [], ae);
+            await st(Ze, Date.now(), te);
+            let Qt = AbortSignal.any([Z.signal, AbortSignal.timeout(6e4)]);
+            if (pe || await G(te, Qt), pe) {
+              let Fe = await cs(pe, Qt), yt = await ct("members", [], te);
               Qt.throwIfAborted();
               let br = [...yt.filter((zr) => zr.listId !== pe), ...Fe];
-              await st("members", br, ae), W && ae === V() && (E(br), d((zr) => [
+              await st("members", br, te), W && te === V() && (A(br), d((zr) => [
                 .../* @__PURE__ */ new Set([...zr, "members:" + pe])
               ]));
             }
-            if (Qt.throwIfAborted(), ae !== V()) throw Error("Conta alterada");
-            await st(Ee + ":success", Date.now(), ae);
+            if (Qt.throwIfAborted(), te !== V()) throw Error("Conta alterada");
+            await st(Ee + ":success", Date.now(), te);
           } catch (Ee) {
-            Ae("lists", "error", "sync/copy", String(Ee)), W && ue(String(Ee));
+            Ae("lists", "error", "sync/copy", String(Ee)), W && ce(String(Ee));
           } finally {
             f.current = !1;
           }
         }
       }
-      n(ie, "run"), ie();
-      let ge = setInterval(() => void ie(), 15e3);
+      n(le, "run"), le();
+      let ge = setInterval(() => void le(), 15e3);
       return () => {
-        W = !1, J.abort(), clearInterval(ge);
+        W = !1, Z.abort(), clearInterval(ge);
       };
     }, [e, r]), (0, La.useEffect)(() => {
-      let W = !0, J = !1, ae = V();
-      async function ie() {
-        if (!(f.current || J || !W || !ae || V() !== ae)) {
-          J = !0, f.current = !0;
+      let W = !0, Z = !1, te = V();
+      async function le() {
+        if (!(f.current || Z || !W || !te || V() !== te)) {
+          Z = !0, f.current = !0;
           try {
-            let Ie = await ct("lists", [], ae), pe = lf(Ie, CP()), Ee = await ct("members", [], ae), Ze = e ? SP().filter((Fe) => pe.some((yt) => yt.id === Fe.listId)) : [], Dt = [...new Set(Ze.map((Fe) => Fe.listId))], _t = new Set(
+            let Ie = await ct("lists", [], te), pe = lf(Ie, CP()), Ee = await ct("members", [], te), Ze = e ? SP().filter((Fe) => pe.some((yt) => yt.id === Fe.listId)) : [], Dt = [...new Set(Ze.map((Fe) => Fe.listId))], _t = new Set(
               (await Promise.all(
                 Dt.map(
-                  async (Fe) => await ct("sync:" + Fe + ":success", 0, ae) > 0 ? Fe : null
+                  async (Fe) => await ct("sync:" + Fe + ":success", 0, te) > 0 ? Fe : null
                 )
               )).filter((Fe) => Fe !== null)
             ), Qt = CW(
               Ee,
               Ze.filter((Fe) => !_t.has(Fe.listId))
             );
-            if (!W || V() !== ae) return;
-            JSON.stringify(pe) !== JSON.stringify(Ie) && await st("lists", pe, ae), JSON.stringify(Qt) !== JSON.stringify(Ee) && await st("members", Qt, ae), W && (I(pe), E(Qt));
+            if (!W || V() !== te) return;
+            JSON.stringify(pe) !== JSON.stringify(Ie) && await st("lists", pe, te), JSON.stringify(Qt) !== JSON.stringify(Ee) && await st("members", Qt, te), W && (I(pe), A(Qt));
           } catch (Ie) {
-            Ae("lists", "error", "sync/copy", String(Ie)), W && ue(String(Ie));
+            Ae("lists", "error", "sync/copy", String(Ie)), W && ce(String(Ie));
           } finally {
-            J = !1, f.current = !1;
+            Z = !1, f.current = !1;
           }
         }
       }
-      n(ie, "sync"), ie();
-      let ge = setInterval(() => void ie(), 1500);
+      n(le, "sync"), le();
+      let ge = setInterval(() => void le(), 1500);
       return () => {
         W = !1, clearInterval(ge);
       };
     }, [e]);
-    let Z = k.filter(
+    let $ = k.filter(
       (W) => /^[a-zA-Z0-9_]{1,15}$/.test(W.handle) && (!W.userId || /^\d+$/.test(W.userId))
-    ), me = z === q ? A : [], ke = [
+    ), me = z === q ? E : [], ke = [
       {
         key: "owned",
         title: "Criadas por mim",
         items: me
       }
-    ], Re = me.find((W) => W.id === _) ?? L.find((W) => W.id === _), fe = Z.filter(
-      (W) => W.listId === _ && (W.name + " @" + W.handle).toLowerCase().includes(o.toLowerCase())
-    ), Le = fe.flatMap((W) => W.userId ? [W.userId] : []), Te = JSON.stringify([re, O, B]), ze = w === Te, xe = me.find((W) => W.id === O)?.name;
+    ], Re = me.find((W) => W.id === B) ?? L.find((W) => W.id === B), fe = $.filter(
+      (W) => W.listId === B && (W.name + " @" + W.handle).toLowerCase().includes(o.toLowerCase())
+    ), Le = fe.flatMap((W) => W.userId ? [W.userId] : []), Te = JSON.stringify([ae, O, _]), ze = w === Te, xe = me.find((W) => W.id === O)?.name;
     return /* @__PURE__ */ (0, Me.jsx)("div", { className: "x3-panel", children: Re ? /* @__PURE__ */ (0, Me.jsxs)(Me.Fragment, { children: [
       /* @__PURE__ */ (0, Me.jsx)(
         "button",
@@ -29458,19 +29482,19 @@
           className: "self-start rounded-full px-3 py-2",
           disabled: T,
           onClick: () => {
-            N(""), ue("");
+            D(""), ce("");
           },
           children: "\u2190 Todas as listas"
         }
       ),
       /* @__PURE__ */ (0, Me.jsx)("h3", { children: Re.name || "Lista " + Re.id }),
       /* @__PURE__ */ (0, Me.jsxs)("small", { children: [
-        Z.filter((W) => W.listId === _).length,
+        $.filter((W) => W.listId === B).length,
         " ",
         "membros",
         " \xB7",
         " ",
-        c.includes("members:" + _) ? "Sincronizada nesta sess\xE3o" : "Cache local"
+        c.includes("members:" + B) ? "Sincronizada nesta sess\xE3o" : "Cache local"
       ] }),
       /* @__PURE__ */ (0, Me.jsxs)("div", { className: "x3-actions", children: [
         /* @__PURE__ */ (0, Me.jsx)(
@@ -29478,13 +29502,13 @@
           {
             className: "native-action x3-button-primary",
             disabled: T,
-            onClick: () => void se(_),
+            onClick: () => void se(B),
             children: T ? "Carregando" : "Buscar membros"
           }
         ),
-        /* @__PURE__ */ (0, Me.jsx)(OW, { href: "/i/lists/" + _ + "/members", children: "Abrir no X" })
+        /* @__PURE__ */ (0, Me.jsx)(OW, { href: "/i/lists/" + B + "/members", children: "Abrir no X" })
       ] }),
-      t && /* @__PURE__ */ (0, Me.jsx)(TW, { id: _ }, _),
+      t && /* @__PURE__ */ (0, Me.jsx)(TW, { id: B }, B),
       /* @__PURE__ */ (0, Me.jsx)(
         "input",
         {
@@ -29499,18 +29523,18 @@
         /* @__PURE__ */ (0, Me.jsx)(
           "button",
           {
-            disabled: T || U !== re,
-            onClick: () => Q([.../* @__PURE__ */ new Set([...B, ...Le])]),
+            disabled: T || U !== ae,
+            onClick: () => X([.../* @__PURE__ */ new Set([..._, ...Le])]),
             children: "Selecionar vis\xEDveis"
           }
         ),
-        /* @__PURE__ */ (0, Me.jsx)("button", { disabled: T, onClick: () => Q([]), children: "Limpar sele\xE7\xE3o" }),
+        /* @__PURE__ */ (0, Me.jsx)("button", { disabled: T, onClick: () => X([]), children: "Limpar sele\xE7\xE3o" }),
         /* @__PURE__ */ (0, Me.jsxs)("small", { children: [
-          B.length,
+          _.length,
           " selecionados"
         ] })
       ] }),
-      de && /* @__PURE__ */ (0, Me.jsx)("div", { role: "alert", className: "x3-warning", children: de }),
+      ie && /* @__PURE__ */ (0, Me.jsx)("div", { role: "alert", className: "x3-warning", children: ie }),
       !fe.length && /* @__PURE__ */ (0, Me.jsx)("small", { children: T ? "Consultando GraphQL\u2026" : "Nenhum resultado. Sincronize ou abra a lista no X." }),
       x.total > 0 && /* @__PURE__ */ (0, Me.jsxs)("div", { className: "x3-card", children: [
         /* @__PURE__ */ (0, Me.jsxs)("div", { className: "flex items-center justify-between", children: [
@@ -29548,17 +29572,17 @@
           }
         )
       ] }),
-      a && B.length > 0 && /* @__PURE__ */ (0, Me.jsxs)("div", { className: "x3-actions", children: [
+      a && _.length > 0 && /* @__PURE__ */ (0, Me.jsxs)("div", { className: "x3-actions", children: [
         /* @__PURE__ */ (0, Me.jsxs)(
           "select",
           {
             "aria-label": "Lista de destino",
             disabled: T,
-            value: O !== _ && me.some((W) => W.id === O) ? O : "",
+            value: O !== B && me.some((W) => W.id === O) ? O : "",
             onChange: (W) => Y(W.target.value),
             children: [
               /* @__PURE__ */ (0, Me.jsx)("option", { value: "", children: "Escolher destino" }),
-              me.filter((W) => W.id !== _).map((W) => /* @__PURE__ */ (0, Me.jsx)("option", { value: W.id, children: W.name }, W.id))
+              me.filter((W) => W.id !== B).map((W) => /* @__PURE__ */ (0, Me.jsx)("option", { value: W.id, children: W.name }, W.id))
             ]
           }
         ),
@@ -29566,23 +29590,23 @@
           "button",
           {
             className: "native-action x3-button-primary",
-            disabled: T || O === _ || !me.some((W) => W.id === O),
+            disabled: T || O === B || !me.some((W) => W.id === O),
             onClick: () => {
-              ze ? K() : h(Te);
+              ze ? ne() : h(Te);
             },
-            children: ze ? "Confirmar c\xF3pia" : `Revisar c\xF3pia de ${B.length}`
+            children: ze ? "Confirmar c\xF3pia" : `Revisar c\xF3pia de ${_.length}`
           }
         ),
         ze && /* @__PURE__ */ (0, Me.jsxs)("div", { role: "status", className: "x3-notice", children: [
           /* @__PURE__ */ (0, Me.jsxs)("strong", { children: [
-            B.length,
+            _.length,
             " selecionados \u2192 ",
             xe
           ] }),
           /* @__PURE__ */ (0, Me.jsx)("small", { children: "Quem j\xE1 estiver no destino ser\xE1 ignorado. Nenhum membro ser\xE1 removido." }),
           /* @__PURE__ */ (0, Me.jsx)("button", { type: "button", onClick: () => h(""), children: "Voltar" })
         ] }),
-        !A.length && /* @__PURE__ */ (0, Me.jsx)("button", { disabled: T, onClick: () => void se(), children: "Confirmar listas de destino" })
+        !E.length && /* @__PURE__ */ (0, Me.jsx)("button", { disabled: T, onClick: () => void se(), children: "Confirmar listas de destino" })
       ] }),
       fe.map((W) => /* @__PURE__ */ (0, Me.jsxs)(
         "div",
@@ -29595,11 +29619,11 @@
                 type: "checkbox",
                 "aria-label": "Selecionar " + W.handle,
                 disabled: T,
-                checked: B.includes(W.userId),
-                onChange: (J) => {
-                  let ae = W.userId;
-                  Q(
-                    (ie) => J.target.checked ? [.../* @__PURE__ */ new Set([...ie, ae])] : ie.filter((ge) => ge !== ae)
+                checked: _.includes(W.userId),
+                onChange: (Z) => {
+                  let te = W.userId;
+                  X(
+                    (le) => Z.target.checked ? [.../* @__PURE__ */ new Set([...le, te])] : le.filter((ge) => ge !== te)
                   );
                 }
               }
@@ -29681,7 +29705,7 @@
           onChange: (W) => l(W.target.value)
         }
       ),
-      de && /* @__PURE__ */ (0, Me.jsx)("div", { role: "alert", className: "x3-warning", children: de }),
+      ie && /* @__PURE__ */ (0, Me.jsx)("div", { role: "alert", className: "x3-warning", children: ie }),
       T && !me.length && /* @__PURE__ */ (0, Me.jsx)(
         "div",
         {
@@ -29695,27 +29719,27 @@
         (W) => W.name.toLowerCase().includes(s.trim().toLowerCase())
       ) && /* @__PURE__ */ (0, Me.jsx)("p", { role: "status", children: "Nenhuma lista pr\xF3pria corresponde \xE0 busca." }),
       ke.map((W) => {
-        let J = W.items.filter(
-          (ae) => ae.name.toLowerCase().includes(s.trim().toLowerCase())
+        let Z = W.items.filter(
+          (te) => te.name.toLowerCase().includes(s.trim().toLowerCase())
         );
-        return J.length ? /* @__PURE__ */ (0, Me.jsxs)("div", { className: "flex flex-col gap-2", children: [
+        return Z.length ? /* @__PURE__ */ (0, Me.jsxs)("div", { className: "flex flex-col gap-2", children: [
           /* @__PURE__ */ (0, Me.jsxs)("div", { className: "flex items-center justify-between py-2", children: [
             /* @__PURE__ */ (0, Me.jsx)("strong", { children: W.title }),
-            /* @__PURE__ */ (0, Me.jsx)("small", { children: J.length })
+            /* @__PURE__ */ (0, Me.jsx)("small", { children: Z.length })
           ] }),
-          J.map((ae) => /* @__PURE__ */ (0, Me.jsx)(
+          Z.map((te) => /* @__PURE__ */ (0, Me.jsx)(
             RW,
             {
-              list: ae,
-              members: k.filter((ie) => ie.listId === ae.id),
-              verified: A.some((ie) => ie.id === ae.id),
-              synced: c.includes("members:" + ae.id),
+              list: te,
+              members: k.filter((le) => le.listId === te.id),
+              verified: E.some((le) => le.id === te.id),
+              synced: c.includes("members:" + te.id),
               disabled: T,
               onOpen: () => {
-                N(ae.id), i(""), ue(""), C(""), S({ total: 0, done: 0, skipped: 0 }), e && !c.includes("members:" + ae.id) && se(ae.id);
+                D(te.id), i(""), ce(""), C(""), S({ total: 0, done: 0, skipped: 0 }), e && !c.includes("members:" + te.id) && se(te.id);
               }
             },
-            ae.id
+            te.id
           ))
         ] }, W.key) : null;
       })
@@ -29737,7 +29761,7 @@
     Ko();
     La = R(F(), 1);
     Bt();
-    Me = R(oe(), 1);
+    Me = R(re(), 1);
     n(Ha, "FeatureToggle");
     n(OW, "NativeAction");
     n(DW, "ListPanel");
@@ -30280,80 +30304,80 @@
       }
   }
   function KW() {
-    let e = qW(), [t, a] = (0, Nr.useState)(V), [r, o] = (0, Nr.useState)(Mp), [i, s] = (0, Nr.useState)(""), [l, c] = (0, Nr.useState)(""), [d, f] = (0, Nr.useState)(Px), [m, p] = (0, Nr.useState)({ likes: 0, bookmarks: 0, duplicates: 0 }), [g, y] = (0, Nr.useState)("N\xE3o verificada"), [C, w] = (0, Nr.useState)([]), [h, x] = (0, Nr.useState)(!1), [S, L] = (0, Nr.useState)(!1), [I, k] = (0, Nr.useState)("all"), [E, A] = (0, Nr.useState)(25), [M, T] = (0, Nr.useState)(null);
+    let e = qW(), [t, a] = (0, Nr.useState)(V), [r, o] = (0, Nr.useState)(Mp), [i, s] = (0, Nr.useState)(""), [l, c] = (0, Nr.useState)(""), [d, f] = (0, Nr.useState)(Px), [m, p] = (0, Nr.useState)({ likes: 0, bookmarks: 0, duplicates: 0 }), [g, y] = (0, Nr.useState)("N\xE3o verificada"), [C, w] = (0, Nr.useState)([]), [h, x] = (0, Nr.useState)(!1), [S, L] = (0, Nr.useState)(!1), [I, k] = (0, Nr.useState)("all"), [A, E] = (0, Nr.useState)(25), [M, T] = (0, Nr.useState)(null);
     (0, Nr.useEffect)(() => {
-      let B = window.setInterval(() => {
+      let _ = window.setInterval(() => {
         a(V()), c(Js.get(t) ?? ""), f(Px), p(
           $A.get(
             JSON.stringify([t, r.url, r.channel])
           ) ?? { likes: 0, bookmarks: 0, duplicates: 0 }
         );
       }, 1e3);
-      return () => window.clearInterval(B);
+      return () => window.clearInterval(_);
     }, [t, r.url, r.channel]), (0, Nr.useEffect)(() => {
-      let B = !0;
-      return x(!1), T(null), o(Mp), s(""), c(""), w([]), y("N\xE3o verificada"), ku(t).then((Q) => {
-        B && (o(Q), x(/^\d+$/.test(t)));
+      let _ = !0;
+      return x(!1), T(null), o(Mp), s(""), c(""), w([]), y("N\xE3o verificada"), ku(t).then((X) => {
+        _ && (o(X), x(/^\d+$/.test(t)));
       }).catch(() => {
-        B && s("Falha ao carregar configura\xE7\xF5es");
+        _ && s("Falha ao carregar configura\xE7\xF5es");
       }), () => {
-        B = !1;
+        _ = !1;
       };
     }, [t]);
-    let P = /* @__PURE__ */ n((B, Q) => {
-      o((U) => ({ ...U, [B]: Q })), h && t === V() && [
+    let N = /* @__PURE__ */ n((_, X) => {
+      o((U) => ({ ...U, [_]: X })), h && t === V() && [
         "enabled",
         "like",
         "retweet",
         "bookmark",
         "channel",
         "captureTimeline"
-      ].includes(B) && NW(t, { [B]: Q }).then(() => {
+      ].includes(_) && NW(t, { [_]: X }).then(() => {
         s("Prefer\xEAncia salva automaticamente"), pd(t);
       }).catch(
         () => s("Falha ao salvar prefer\xEAncia; tente novamente")
-      ), (B === "url" || B === "token") && (y("N\xE3o verificada"), w([]));
-    }, "change"), O = /* @__PURE__ */ n(async (B) => {
+      ), (_ === "url" || _ === "token") && (y("N\xE3o verificada"), w([]));
+    }, "change"), O = /* @__PURE__ */ n(async (_) => {
       if (!(S || !h)) {
         L(!0), s("");
         try {
           if (t !== V()) throw Error("Conta alterada");
-          if (!B) {
-            let Q = await hd(r, "/channels");
+          if (!_) {
+            let X = await hd(r, "/channels");
             if (t !== V()) throw Error("Conta alterada");
-            let U = Q, te = Array.isArray(Q) ? Q : Array.isArray(U.channels) ? U.channels : Array.isArray(U.data) ? U.data : [];
+            let U = X, ee = Array.isArray(X) ? X : Array.isArray(U.channels) ? U.channels : Array.isArray(U.data) ? U.data : [];
             w(
-              te.flatMap((se) => {
+              ee.flatMap((se) => {
                 if (typeof se == "string") return [{ id: se, name: se }];
                 if (!se || typeof se != "object") return [];
-                let K = se.id ?? se.channel ?? se.chat_id ?? se.key;
-                return typeof K != "string" && typeof K != "number" ? [] : [
+                let ne = se.id ?? se.channel ?? se.chat_id ?? se.key;
+                return typeof ne != "string" && typeof ne != "number" ? [] : [
                   {
-                    id: String(K),
-                    name: String(se.name ?? se.title ?? se.label ?? K)
+                    id: String(ne),
+                    name: String(se.name ?? se.title ?? se.label ?? ne)
                   }
                 ];
               })
             ), y("Conectado");
           }
-          B && (await NW(t, r), s(
+          _ && (await NW(t, r), s(
             "Configura\xE7\xF5es salvas \xB7 " + (r.enabled ? "Relay ativo" : "Relay desativado")
           ), pd(t));
-        } catch (Q) {
-          y("Falha na conex\xE3o"), s(Q instanceof Error ? Q.message : String(Q));
+        } catch (X) {
+          y("Falha na conex\xE3o"), s(X instanceof Error ? X.message : String(X));
         } finally {
           L(!1);
         }
       }
-    }, "run"), D = /* @__PURE__ */ n((B) => mA(B, r.url), "stateOf"), z = {
+    }, "run"), P = /* @__PURE__ */ n((_) => mA(_, r.url), "stateOf"), z = {
       active: e.filter(
-        (B) => ["local", "accepted", "processing", "retry"].includes(D(B))
+        (_) => ["local", "accepted", "processing", "retry"].includes(P(_))
       ),
       attention: e.filter(
-        (B) => ["blocked", "failed", "uncertain"].includes(D(B))
+        (_) => ["blocked", "failed", "uncertain"].includes(P(_))
       ),
-      sent: e.filter((B) => D(B) === "sent")
-    }, X = I === "all" ? e : z[I] ?? e, q = {
+      sent: e.filter((_) => P(_) === "sent")
+    }, K = I === "all" ? e : z[I] ?? e, q = {
       sent: "Enviada",
       blocked: "Destino exige revis\xE3o",
       uncertain: "Entrega incerta",
@@ -30384,7 +30408,7 @@
               title: "Ativar Relay",
               description: "Enviar m\xEDdias pela inten\xE7\xE3o, mesmo sem confirma\xE7\xE3o do X",
               checked: r.enabled,
-              onChange: (B) => P("enabled", B)
+              onChange: (_) => N("enabled", _)
             }
           ),
           /* @__PURE__ */ (0, De.jsxs)("section", { className: "xthree:flex xthree:flex-col xthree:gap-2 xthree:rounded-lg xthree:bg-white/5 xthree:p-2", children: [
@@ -30396,7 +30420,7 @@
                 type: "url",
                 className: Y,
                 value: r.url,
-                onChange: (B) => P("url", B.target.value),
+                onChange: (_) => N("url", _.target.value),
                 placeholder: Mp.url
               }
             ),
@@ -30408,7 +30432,7 @@
                 autoComplete: "off",
                 className: Y,
                 value: r.token,
-                onChange: (B) => P("token", B.target.value),
+                onChange: (_) => N("token", _.target.value),
                 placeholder: "Credencial privada"
               }
             ),
@@ -30427,7 +30451,7 @@
               {
                 channels: C,
                 value: r.channel,
-                onChange: (B) => P("channel", B)
+                onChange: (_) => N("channel", _)
               }
             ),
             /* @__PURE__ */ (0, De.jsx)("small", { className: "xthree:opacity-70", children: r.channel.trim() ? "Destino personalizado" : "Usando o canal padr\xE3o do Relay" })
@@ -30439,7 +30463,7 @@
               title: "Curtir",
               description: "Ao tentar curtir",
               checked: r.like,
-              onChange: (B) => P("like", B)
+              onChange: (_) => N("like", _)
             }
           ),
           /* @__PURE__ */ (0, De.jsx)(
@@ -30448,7 +30472,7 @@
               title: "Repostar",
               description: "Ao tentar repostar",
               checked: r.retweet,
-              onChange: (B) => P("retweet", B)
+              onChange: (_) => N("retweet", _)
             }
           ),
           /* @__PURE__ */ (0, De.jsx)(
@@ -30457,7 +30481,7 @@
               title: "Salvar",
               description: "Ao tentar salvar",
               checked: r.bookmark,
-              onChange: (B) => P("bookmark", B)
+              onChange: (_) => N("bookmark", _)
             }
           ),
           /* @__PURE__ */ (0, De.jsx)(
@@ -30478,7 +30502,7 @@
           title: "Capturar ao navegar",
           description: "Likes e bookmarks confirmados nas suas p\xE1ginas",
           checked: r.captureTimeline,
-          onChange: (B) => P("captureTimeline", B)
+          onChange: (_) => N("captureTimeline", _)
         }
       ),
       /* @__PURE__ */ (0, De.jsx)("small", { role: "status", children: !r.enabled || !r.captureTimeline ? "Captura autom\xE1tica desativada" : !r.like && !r.bookmark ? "Ative os gatilhos de likes ou bookmarks" : "Captura habilitada \xB7 " + d }),
@@ -30511,7 +30535,7 @@
             destination: JSON.stringify([r.url, r.channel]),
             account: t,
             enabled: h && r.enabled && !!r.token.trim() && vp(r.channel) && !S,
-            enqueue: (B) => GW(t, B, r)
+            enqueue: (_) => GW(t, _, r)
           },
           JSON.stringify([t, r.url, r.channel])
         )
@@ -30522,24 +30546,24 @@
         ["active", "Pendentes", z.active.length],
         ["attention", "Revisar", z.attention.length],
         ["sent", "Enviadas", z.sent.length]
-      ].map(([B, Q, U]) => /* @__PURE__ */ (0, De.jsxs)(
+      ].map(([_, X, U]) => /* @__PURE__ */ (0, De.jsxs)(
         ma,
         {
           type: "button",
-          "aria-pressed": I === B,
+          "aria-pressed": I === _,
           onClick: () => {
-            k(String(B)), A(25);
+            k(String(_)), E(25);
           },
-          variant: I === B ? "secondary" : "ghost",
+          variant: I === _ ? "secondary" : "ghost",
           className: "xthree:!h-auto xthree:min-h-10 xthree:!flex xthree:flex-col xthree:justify-center xthree:gap-1 xthree:whitespace-normal xthree:px-1",
           children: [
             /* @__PURE__ */ (0, De.jsx)("strong", { className: "xthree:text-base", children: U }),
-            /* @__PURE__ */ (0, De.jsx)("small", { children: Q })
+            /* @__PURE__ */ (0, De.jsx)("small", { children: X })
           ]
         },
-        B
+        _
       )) }),
-      h && e.some((B) => hA(B, r.url)) && /* @__PURE__ */ (0, De.jsx)("div", { className: "x3-actions", children: /* @__PURE__ */ (0, De.jsx)(
+      h && e.some((_) => hA(_, r.url)) && /* @__PURE__ */ (0, De.jsx)("div", { className: "x3-actions", children: /* @__PURE__ */ (0, De.jsx)(
         ma,
         {
           className: G,
@@ -30554,39 +30578,39 @@
         }
       ) }),
       i && /* @__PURE__ */ (0, De.jsx)(Cu, { role: "status", children: i }),
-      !X.length && /* @__PURE__ */ (0, De.jsx)("small", { role: "status", children: e.length ? "Nenhuma entrega neste filtro" : "Fila vazia" }),
-      [...X].reverse().slice(0, E).map((B) => {
-        let Q = D(B);
+      !K.length && /* @__PURE__ */ (0, De.jsx)("small", { role: "status", children: e.length ? "Nenhuma entrega neste filtro" : "Fila vazia" }),
+      [...K].reverse().slice(0, A).map((_) => {
+        let X = P(_);
         return /* @__PURE__ */ (0, De.jsxs)(
           "details",
           {
             className: "xthree:rounded-lg xthree:border xthree:border-white/10 xthree:p-2",
             children: [
               /* @__PURE__ */ (0, De.jsxs)("summary", { className: "xthree:cursor-pointer xthree:text-sm xthree:py-1", children: [
-                { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[B.action],
+                { like: "Curtida", retweet: "Repost", bookmark: "Salvo" }[_.action],
                 " ",
-                /* @__PURE__ */ (0, De.jsx)(xA, { variant: Q === "failed" ? "destructive" : "outline", children: q[Q] })
+                /* @__PURE__ */ (0, De.jsx)(xA, { variant: X === "failed" ? "destructive" : "outline", children: q[X] })
               ] }),
               /* @__PURE__ */ (0, De.jsx)(
                 "a",
                 {
                   className: "xthree:block xthree:truncate xthree:py-2 xthree:text-sm",
-                  href: B.url,
+                  href: _.url,
                   target: "_blank",
                   rel: "noreferrer",
-                  children: B.url.replace(/^https:\/\//, "")
+                  children: _.url.replace(/^https:\/\//, "")
                 }
               ),
               /* @__PURE__ */ (0, De.jsxs)("small", { children: [
-                B.attempts,
+                _.attempts,
                 " tentativas \xB7",
                 " ",
-                B.remoteDestination || B.channel || "Padr\xE3o do Relay"
+                _.remoteDestination || _.channel || "Padr\xE3o do Relay"
               ] }),
-              B.error && /* @__PURE__ */ (0, De.jsx)("p", { role: "status", children: B.error }),
-              Q === "blocked" && /* @__PURE__ */ (0, De.jsx)("small", { children: "Destino original indispon\xEDvel. Nenhum redirecionamento autom\xE1tico." }),
-              Q === "failed" && /* @__PURE__ */ (0, De.jsx)("small", { children: "O servidor encerrou a entrega. Reenvio autom\xE1tico desativado." }),
-              h && jW(B, r.url) && /* @__PURE__ */ (0, De.jsx)("div", { className: "xthree:flex xthree:flex-col xthree:gap-2", children: M?.id === B.id ? /* @__PURE__ */ (0, De.jsxs)(De.Fragment, { children: [
+              _.error && /* @__PURE__ */ (0, De.jsx)("p", { role: "status", children: _.error }),
+              X === "blocked" && /* @__PURE__ */ (0, De.jsx)("small", { children: "Destino original indispon\xEDvel. Nenhum redirecionamento autom\xE1tico." }),
+              X === "failed" && /* @__PURE__ */ (0, De.jsx)("small", { children: "O servidor encerrou a entrega. Reenvio autom\xE1tico desativado." }),
+              h && jW(_, r.url) && /* @__PURE__ */ (0, De.jsx)("div", { className: "xthree:flex xthree:flex-col xthree:gap-2", children: M?.id === _.id ? /* @__PURE__ */ (0, De.jsxs)(De.Fragment, { children: [
                 /* @__PURE__ */ (0, De.jsxs)("label", { className: "xthree:text-xs", children: [
                   "Link do mesmo tweet, preferencialmente com o autor",
                   /* @__PURE__ */ (0, De.jsx)(
@@ -30597,13 +30621,13 @@
                       className: Y,
                       value: M.url,
                       onChange: (U) => T({
-                        id: B.id,
+                        id: _.id,
                         url: U.target.value
                       })
                     }
                   )
                 ] }),
-                !gC(B.url, M.url) && /* @__PURE__ */ (0, De.jsx)("small", { role: "alert", children: "O link precisa corresponder ao mesmo tweet." }),
+                !gC(_.url, M.url) && /* @__PURE__ */ (0, De.jsx)("small", { role: "alert", children: "O link precisa corresponder ao mesmo tweet." }),
                 /* @__PURE__ */ (0, De.jsxs)("div", { className: "xthree:flex xthree:gap-2", children: [
                   /* @__PURE__ */ (0, De.jsx)(
                     ma,
@@ -30618,14 +30642,14 @@
                     ma,
                     {
                       className: G,
-                      disabled: S || !gC(B.url, M.url),
+                      disabled: S || !gC(_.url, M.url),
                       onClick: async () => {
                         if (!S) {
                           L(!0);
                           try {
                             await Ode(
                               t,
-                              B.id,
+                              _.id,
                               M.url
                             ), T(null), s("Reprocessamento solicitado.");
                           } catch (U) {
@@ -30645,41 +30669,41 @@
                   className: G,
                   disabled: S,
                   onClick: () => T({
-                    id: B.id,
-                    url: Mde(B.url)
+                    id: _.id,
+                    url: Mde(_.url)
                   }),
                   children: "Reprocessar entrega"
                 }
               ) }),
-              Q === "uncertain" && /* @__PURE__ */ (0, De.jsx)("small", { children: "Aguardando confirma\xE7\xE3o, sem reenviar a m\xEDdia." }),
-              hA(B, r.url) && /* @__PURE__ */ (0, De.jsxs)("small", { children: [
+              X === "uncertain" && /* @__PURE__ */ (0, De.jsx)("small", { children: "Aguardando confirma\xE7\xE3o, sem reenviar a m\xEDdia." }),
+              hA(_, r.url) && /* @__PURE__ */ (0, De.jsxs)("small", { children: [
                 "Pr\xF3xima verifica\xE7\xE3o: ",
-                new Date(B.nextAt).toLocaleString()
+                new Date(_.nextAt).toLocaleString()
               ] }),
-              !B.sentAt && B.origin === r.url && (B.remoteId && !yp(B.remoteStatus) || B.uncertain && wu(B.channel)) && /* @__PURE__ */ (0, De.jsx)(
+              !_.sentAt && _.origin === r.url && (_.remoteId && !yp(_.remoteStatus) || _.uncertain && wu(_.channel)) && /* @__PURE__ */ (0, De.jsx)(
                 ma,
                 {
                   variant: "ghost",
                   size: "sm",
-                  disabled: !h || S || B.nextAt > Date.now(),
+                  disabled: !h || S || _.nextAt > Date.now(),
                   onClick: () => {
-                    L(!0), Dde(t, B.id).then(() => s("Entrega verificada")).catch((U) => s(String(U))).finally(() => L(!1));
+                    L(!0), Dde(t, _.id).then(() => s("Entrega verificada")).catch((U) => s(String(U))).finally(() => L(!1));
                   },
                   children: "Verificar entrega"
                 }
               ),
-              B.sentAt && /* @__PURE__ */ (0, De.jsxs)("small", { children: [
+              _.sentAt && /* @__PURE__ */ (0, De.jsxs)("small", { children: [
                 "Confirmada: ",
-                new Date(B.sentAt).toLocaleString()
+                new Date(_.sentAt).toLocaleString()
               ] })
             ]
           },
-          B.id + ":" + B.createdAt
+          _.id + ":" + _.createdAt
         );
       }),
-      X.length > E && /* @__PURE__ */ (0, De.jsxs)(ma, { variant: "ghost", onClick: () => A((B) => B + 25), children: [
+      K.length > A && /* @__PURE__ */ (0, De.jsxs)(ma, { variant: "ghost", onClick: () => E((_) => _ + 25), children: [
         "Mostrar mais (",
-        X.length - E,
+        K.length - A,
         " restantes)"
       ] }),
       /* @__PURE__ */ (0, De.jsxs)("details", { className: "xthree:rounded-xl xthree:border xthree:border-white/10 xthree:p-3", children: [
@@ -30719,7 +30743,7 @@
     qC();
     Bt();
     sr();
-    De = R(oe(), 1), Mp = {
+    De = R(re(), 1), Mp = {
       enabled: !1,
       url: "https://relay.migos.club",
       token: "",
@@ -30763,7 +30787,7 @@
 
   // src/updates.tsx
   function QW() {
-    let e = typeof GM_info > "u" ? "0.1.205" : GM_info.script.version, [t, a] = (0, fs.useState)(), [r, o] = (0, fs.useState)(!1), [i, s] = (0, fs.useState)(!1), l = (0, fs.useRef)(!1), c = (0, fs.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.206" : GM_info.script.version, [t, a] = (0, fs.useState)(), [r, o] = (0, fs.useState)(!1), [i, s] = (0, fs.useState)(!1), l = (0, fs.useRef)(!1), c = (0, fs.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, o(!0), s(!1);
@@ -30831,7 +30855,7 @@
     Hg();
     Hg();
     Vr();
-    fs = R(F(), 1), Ru = R(oe(), 1), _de = Kt.downloadUrl, Fde = Kt.updateUrl, Bde = 900 * 1e3;
+    fs = R(F(), 1), Ru = R(re(), 1), _de = Kt.downloadUrl, Fde = Kt.updateUrl, Bde = 900 * 1e3;
     n(QW, "useUpdateStatus");
     n($W, "UpdatePanel");
   });
@@ -30847,7 +30871,7 @@
   var Op, tK, JA, el, e2, GC = v(() => {
     "use client";
     u();
-    Op = R(F(), 1), tK = R(oe(), 1), JA = Op.createContext(void 0), el = /* @__PURE__ */ n((e) => {
+    Op = R(F(), 1), tK = R(re(), 1), JA = Op.createContext(void 0), el = /* @__PURE__ */ n((e) => {
       let t = Op.useContext(JA);
       if (e) return e;
       if (!t) throw new Error("No QueryClient set, use QueryClientProvider to set one");
@@ -30886,7 +30910,7 @@
   var Nx, zde, Hde, aK, rK = v(() => {
     "use client";
     u();
-    Nx = R(F(), 1), zde = R(oe(), 1);
+    Nx = R(F(), 1), zde = R(re(), 1);
     n(qde, "createValue");
     Hde = Nx.createContext(qde()), aK = /* @__PURE__ */ n(() => Nx.useContext(Hde), "useQueryErrorResetBoundary");
   });
@@ -31681,12 +31705,12 @@
       }
       Promise.resolve(x).then(y).catch((L) => {
         if (c()) return;
-        let I = e.retry ?? (Fp() ? 0 : 3), k = e.retryDelay ?? Qde, E = typeof k == "function" ? k(a, L) : k, A = I === !0 || typeof I == "number" && a < I || typeof I == "function" && I(a, L);
-        if (t || !A) {
+        let I = e.retry ?? (Fp() ? 0 : 3), k = e.retryDelay ?? Qde, A = typeof k == "function" ? k(a, L) : k, E = I === !0 || typeof I == "number" && a < I || typeof I == "function" && I(a, L);
+        if (t || !E) {
           C(L);
           return;
         }
-        a++, e.onFail?.(a, L), uK(E).then(() => c() || p() ? void 0 : w(p)).then(() => {
+        a++, e.onFail?.(a, L), uK(A).then(() => c() || p() ? void 0 : w(p)).then(() => {
           t ? C(L) : h();
         });
       });
@@ -34609,11 +34633,11 @@
   function YK() {
     let e = V(), [t, a] = (0, mr.useState)(vc);
     (0, mr.useEffect)(() => {
-      let N = window.setInterval(() => a(vc()), 1e3);
-      return () => window.clearInterval(N);
+      let D = window.setInterval(() => a(vc()), 1e3);
+      return () => window.clearInterval(D);
     }, []);
-    let [r, o] = (0, mr.useState)(""), [i, s] = (0, mr.useState)("Verificando\u2026"), [l, c] = (0, mr.useState)(!1), [d, f] = (0, mr.useState)([]), [m, p] = (0, mr.useState)([]), [g, y] = (0, mr.useState)([]), [C, w] = (0, mr.useState)(""), [h, x] = (0, mr.useState)(!1), [S, L] = (0, mr.useState)(""), I = el(), k = (0, mr.useRef)(null), E = ["mosaico-sync-state", e], { data: A } = Tu({
-      queryKey: E,
+    let [r, o] = (0, mr.useState)(""), [i, s] = (0, mr.useState)("Verificando\u2026"), [l, c] = (0, mr.useState)(!1), [d, f] = (0, mr.useState)([]), [m, p] = (0, mr.useState)([]), [g, y] = (0, mr.useState)([]), [C, w] = (0, mr.useState)(""), [h, x] = (0, mr.useState)(!1), [S, L] = (0, mr.useState)(""), I = el(), k = (0, mr.useRef)(null), A = ["mosaico-sync-state", e], { data: E } = Tu({
+      queryKey: A,
       queryFn: /* @__PURE__ */ n(() => dd(e), "queryFn"),
       enabled: !!e,
       refetchInterval: 5e3
@@ -34621,85 +34645,85 @@
       queryKey: [
         "mosaico-audits",
         e,
-        d.map((N) => N.id),
-        A?.lastSuccess
+        d.map((D) => D.id),
+        E?.lastSuccess
       ],
       enabled: !!e && d.length > 0,
       queryFn: /* @__PURE__ */ n(async () => Object.fromEntries(
         await Promise.all(
           d.map(
-            async (N) => [
-              N.id,
-              await ct("mosaico:audit:" + N.id, null, e)
+            async (D) => [
+              D.id,
+              await ct("mosaico:audit:" + D.id, null, e)
             ]
           )
         )
       ), "queryFn")
-    }), [T, P] = (0, mr.useState)({
+    }), [T, N] = (0, mr.useState)({
       enabled: !1,
       intervalMinutes: 15
-    }), [O, D] = (0, mr.useState)([0, 0]), [z, X] = (0, mr.useState)(null), [q, Y] = (0, mr.useState)(null), G = /* @__PURE__ */ n(async () => {
+    }), [O, P] = (0, mr.useState)([0, 0]), [z, K] = (0, mr.useState)(null), [q, Y] = (0, mr.useState)(null), G = /* @__PURE__ */ n(async () => {
       if (c(!1), !e || !await yn(e)) {
         s("N\xE3o conectado"), p([]), y([]);
         return;
       }
       try {
         await xx(e), c(!0), s("Conectado");
-        let [N, de] = await Promise.all([
+        let [D, ie] = await Promise.all([
           Ao(e, "/lists"),
           Ao(e, "/operations")
         ]);
         if (e !== V()) throw Error("Conta alterada");
-        p(N), y(de);
-      } catch (N) {
-        c(!1), s(N instanceof Error ? N.message : "Indispon\xEDvel");
+        p(D), y(ie);
+      } catch (D) {
+        c(!1), s(D instanceof Error ? D.message : "Indispon\xEDvel");
       }
     }, "refresh");
     (0, mr.useEffect)(() => {
-      G(), Ip(AbortSignal.timeout(6e4)).then((de) => {
-        e === V() && f(de);
-      }).catch((de) => L("Cat\xE1logo: " + String(de))), vx(e).then(P);
-      let N = /* @__PURE__ */ n((de) => {
-        let ue = de.detail;
-        ue.account === e && I.setQueryData(
+      G(), Ip(AbortSignal.timeout(6e4)).then((ie) => {
+        e === V() && f(ie);
+      }).catch((ie) => L("Cat\xE1logo: " + String(ie))), vx(e).then(N);
+      let D = /* @__PURE__ */ n((ie) => {
+        let ce = ie.detail;
+        ce.account === e && I.setQueryData(
           ["mosaico-sync-state", e],
-          ue.state
+          ce.state
         );
       }, "listener");
-      return window.addEventListener(cd, N), () => {
-        window.removeEventListener(cd, N);
+      return window.addEventListener(cd, D), () => {
+        window.removeEventListener(cd, D);
       };
     }, [e]), (0, mr.useEffect)(() => {
-      if (!e || !l || !A?.lastSuccess || A.lastSuccess === k.current)
+      if (!e || !l || !E?.lastSuccess || E.lastSuccess === k.current)
         return;
-      let N = A.lastSuccess, de = !1, ue = window.setTimeout(() => {
+      let D = E.lastSuccess, ie = !1, ce = window.setTimeout(() => {
         Ao(e, "/lists").then((be) => {
-          de || e !== V() || (p(be), k.current = N);
+          ie || e !== V() || (p(be), k.current = D);
         }).catch((be) => {
-          de || L("Atualiza\xE7\xE3o do cat\xE1logo remoto: " + String(be));
+          ie || L("Atualiza\xE7\xE3o do cat\xE1logo remoto: " + String(be));
         });
       }, 500);
       return () => {
-        de = !0, window.clearTimeout(ue);
+        ie = !0, window.clearTimeout(ce);
       };
-    }, [e, l, A?.lastSuccess]);
-    let B = /* @__PURE__ */ n(async (N) => {
+    }, [e, l, E?.lastSuccess]);
+    let _ = /* @__PURE__ */ n(async (D) => {
       if (!h) {
-        x(!0), L(""), D([0, 0]);
+        x(!0), L(""), P([0, 0]);
         try {
-          await N(), L("Conclu\xEDdo");
-        } catch (de) {
-          L(de instanceof Error ? de.message : "Falha");
+          await D(), L("Conclu\xEDdo");
+        } catch (ie) {
+          L(ie instanceof Error ? ie.message : "Falha");
         } finally {
           x(!1);
         }
       }
-    }, "run"), Q = /* @__PURE__ */ n((N, de) => D([N, de]), "report"), U = /* @__PURE__ */ n((N) => B(async () => {
-      await yx(N), await G();
-    }), "sync"), te = /* @__PURE__ */ n((N) => B(async () => {
-      await MA(N), P(N);
-    }), "updatePrefs"), se = new Map(m.map((N) => [N.id, N])), K = new Set(A?.pending ?? []), _ = d.filter(
-      (N) => N.name.toLowerCase().includes(C.toLowerCase())
+    }, "run"), X = /* @__PURE__ */ n((D, ie) => P([D, ie]), "report"), U = /* @__PURE__ */ n((D) => _(async () => {
+      await yx(D), await G();
+    }), "sync"), ee = /* @__PURE__ */ n((D) => _(async () => {
+      await MA(D), N(D);
+    }), "updatePrefs"), se = new Map(m.map((D) => [D.id, D])), ne = new Set(E?.pending ?? []), B = d.filter(
+      (D) => D.name.toLowerCase().includes(C.toLowerCase())
     );
     return /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "x3-panel", children: [
       /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "x3-card", children: [
@@ -34716,7 +34740,7 @@
             type: "password",
             autoComplete: "off",
             value: r,
-            onChange: (N) => o(N.target.value),
+            onChange: (D) => o(D.target.value),
             placeholder: "Credencial privada",
             className: "x3-input"
           }
@@ -34727,7 +34751,7 @@
             {
               className: ki,
               disabled: h || !r.trim(),
-              onClick: () => void B(async () => {
+              onClick: () => void _(async () => {
                 await xx(e, r.trim()), await EA(e, r), o(""), await G();
               }),
               children: "Conectar"
@@ -34738,7 +34762,7 @@
             {
               className: ki,
               disabled: h,
-              onClick: () => void B(G),
+              onClick: () => void _(G),
               children: "Verificar"
             }
           ),
@@ -34747,7 +34771,7 @@
             {
               className: ki,
               disabled: h,
-              onClick: () => void B(async () => {
+              onClick: () => void _(async () => {
                 await EA(e, ""), o(""), await G();
               }),
               children: "Desconectar"
@@ -34761,7 +34785,7 @@
           title: "Sincroniza\xE7\xE3o autom\xE1tica",
           description: "Sincronizar listas em segundo plano",
           checked: T.enabled,
-          onChange: (N) => void te({ ...T, enabled: N })
+          onChange: (D) => void ee({ ...T, enabled: D })
         }
       ),
       /* @__PURE__ */ (0, Ne.jsxs)("label", { children: [
@@ -34772,53 +34796,53 @@
             "aria-label": "Intervalo de sincroniza\xE7\xE3o",
             value: T.intervalMinutes,
             disabled: h,
-            onChange: (N) => void te({
+            onChange: (D) => void ee({
               ...T,
-              intervalMinutes: Number(N.target.value)
+              intervalMinutes: Number(D.target.value)
             }),
-            children: [5, 15, 30, 60, 120].map((N) => /* @__PURE__ */ (0, Ne.jsxs)("option", { value: N, children: [
-              N,
+            children: [5, 15, 30, 60, 120].map((D) => /* @__PURE__ */ (0, Ne.jsxs)("option", { value: D, children: [
+              D,
               " min"
-            ] }, N))
+            ] }, D))
           }
         )
       ] }),
-      /* @__PURE__ */ (0, Ne.jsx)("p", { role: "status", children: A?.lastSuccess ? "\xDAltima sincroniza\xE7\xE3o: " + new Date(A.lastSuccess).toLocaleString() : "Nenhuma sincroniza\xE7\xE3o conclu\xEDda" }),
+      /* @__PURE__ */ (0, Ne.jsx)("p", { role: "status", children: E?.lastSuccess ? "\xDAltima sincroniza\xE7\xE3o: " + new Date(E.lastSuccess).toLocaleString() : "Nenhuma sincroniza\xE7\xE3o conclu\xEDda" }),
       /* @__PURE__ */ (0, Ne.jsxs)("section", { className: "x3-card", "aria-live": "polite", children: [
-        /* @__PURE__ */ (0, Ne.jsx)("strong", { children: A?.current ? "Sincronizando" : A?.error ? "Sincroniza\xE7\xE3o interrompida" : A?.pending.length ? "Na fila" : "Sem pend\xEAncias" }),
-        A?.current && /* @__PURE__ */ (0, Ne.jsx)("small", { children: d.find((N) => N.id === A.current)?.name ?? A.current }),
-        A && A.total > 0 && /* @__PURE__ */ (0, Ne.jsxs)(Ne.Fragment, { children: [
+        /* @__PURE__ */ (0, Ne.jsx)("strong", { children: E?.current ? "Sincronizando" : E?.error ? "Sincroniza\xE7\xE3o interrompida" : E?.pending.length ? "Na fila" : "Sem pend\xEAncias" }),
+        E?.current && /* @__PURE__ */ (0, Ne.jsx)("small", { children: d.find((D) => D.id === E.current)?.name ?? E.current }),
+        E && E.total > 0 && /* @__PURE__ */ (0, Ne.jsxs)(Ne.Fragment, { children: [
           /* @__PURE__ */ (0, Ne.jsx)(
             "progress",
             {
               className: "w-full accent-[#1d9bf0]",
-              value: A.done,
-              max: A.total
+              value: E.done,
+              max: E.total
             }
           ),
           /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
-            A.done,
+            E.done,
             "/",
-            A.total,
+            E.total,
             " membros \xB7",
             " ",
-            Math.min(100, Math.round(100 * A.done / A.total)),
+            Math.min(100, Math.round(100 * E.done / E.total)),
             "%"
           ] })
         ] }),
-        A?.current && !A.total && /* @__PURE__ */ (0, Ne.jsx)("progress", { className: "w-full" }),
+        E?.current && !E.total && /* @__PURE__ */ (0, Ne.jsx)("progress", { className: "w-full" }),
         /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
-          A?.pending.length ?? 0,
+          E?.pending.length ?? 0,
           " listas pendentes"
         ] }),
-        A?.error && /* @__PURE__ */ (0, Ne.jsx)("p", { role: "alert", className: "text-red-500", children: A.error }),
-        A?.retryAt && A.retryAt > Date.now() ? /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
+        E?.error && /* @__PURE__ */ (0, Ne.jsx)("p", { role: "alert", className: "text-red-500", children: E.error }),
+        E?.retryAt && E.retryAt > Date.now() ? /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
           "Nova tentativa autom\xE1tica ap\xF3s",
           " ",
-          new Date(A.retryAt).toLocaleTimeString(),
+          new Date(E.retryAt).toLocaleTimeString(),
           " \xB7",
           " ",
-          A.failures ?? 0,
+          E.failures ?? 0,
           " falhas"
         ] }) : null
       ] }),
@@ -34826,12 +34850,12 @@
         "button",
         {
           className: ki,
-          disabled: h || !l || !!A?.current,
+          disabled: h || !l || !!E?.current,
           onClick: () => void U(),
           children: "Sincronizar todas"
         }
       ),
-      A?.pending.length ? /* @__PURE__ */ (0, Ne.jsx)(
+      E?.pending.length ? /* @__PURE__ */ (0, Ne.jsx)(
         "button",
         {
           className: ki,
@@ -34842,12 +34866,12 @@
       ) : null,
       /* @__PURE__ */ (0, Ne.jsx)("section", { className: "x3-metrics", children: [
         ["Na nuvem", m.length],
-        ["Pendentes", K.size],
-        ["Com falhas", Object.keys(A?.listErrors ?? {}).length]
-      ].map(([N, de]) => /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "x3-metric", children: [
-        /* @__PURE__ */ (0, Ne.jsx)("strong", { className: "block text-2xl", children: de }),
-        /* @__PURE__ */ (0, Ne.jsx)("small", { children: N })
-      ] }, N)) }),
+        ["Pendentes", ne.size],
+        ["Com falhas", Object.keys(E?.listErrors ?? {}).length]
+      ].map(([D, ie]) => /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "x3-metric", children: [
+        /* @__PURE__ */ (0, Ne.jsx)("strong", { className: "block text-2xl", children: ie }),
+        /* @__PURE__ */ (0, Ne.jsx)("small", { children: D })
+      ] }, D)) }),
       /* @__PURE__ */ (0, Ne.jsx)("h3", { children: "Suas listas" }),
       /* @__PURE__ */ (0, Ne.jsx)(
         "input",
@@ -34855,12 +34879,12 @@
           "aria-label": "Buscar listas",
           placeholder: "Buscar listas",
           value: C,
-          onChange: (N) => w(N.target.value),
+          onChange: (D) => w(D.target.value),
           className: "x3-input"
         }
       ),
-      _.map((N) => {
-        let de = se.get(N.id), ue = A?.current === N.id, be = A?.listErrors?.[N.id], _e = N.image ?? de?.image_url;
+      B.map((D) => {
+        let ie = se.get(D.id), ce = E?.current === D.id, be = E?.listErrors?.[D.id], _e = D.image ?? ie?.image_url;
         return /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "list-row items-center", children: [
           _e && /* @__PURE__ */ (0, Ne.jsx)(
             "img",
@@ -34871,43 +34895,43 @@
             }
           ),
           /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "flex-1 min-w-0", children: [
-            /* @__PURE__ */ (0, Ne.jsx)("strong", { children: N.name }),
+            /* @__PURE__ */ (0, Ne.jsx)("strong", { children: D.name }),
             /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
-              N.ownerId === e && N.ownership === "owned" ? "Lista pr\xF3pria" : N.ownerHandle ? "@" + N.ownerHandle : "Propriedade n\xE3o confirmada",
+              D.ownerId === e && D.ownership === "owned" ? "Lista pr\xF3pria" : D.ownerHandle ? "@" + D.ownerHandle : "Propriedade n\xE3o confirmada",
               " ",
               "\xB7",
               " ",
-              N.memberCount === void 0 ? "X: contagem indispon\xEDvel" : "X: " + N.memberCount + " membros",
+              D.memberCount === void 0 ? "X: contagem indispon\xEDvel" : "X: " + D.memberCount + " membros",
               " ",
               "\xB7 ",
-              de ? "Nuvem: " + de.member_count : "N\xE3o sincronizada"
+              ie ? "Nuvem: " + ie.member_count : "N\xE3o sincronizada"
             ] }),
             /* @__PURE__ */ (0, Ne.jsx)(
               "small",
               {
                 role: "status",
                 className: be ? "text-red-500" : "opacity-70",
-                children: ue ? "Sincronizando" : be ? "Falha \xB7 " + be : K.has(N.id) ? "Na fila" : de ? de.refreshed_at ? "Snapshot registrado na nuvem" : "Cadastro na nuvem \xB7 snapshot n\xE3o confirmado" : "Aguardando primeira sincroniza\xE7\xE3o"
+                children: ce ? "Sincronizando" : be ? "Falha \xB7 " + be : ne.has(D.id) ? "Na fila" : ie ? ie.refreshed_at ? "Snapshot registrado na nuvem" : "Cadastro na nuvem \xB7 snapshot n\xE3o confirmado" : "Aguardando primeira sincroniza\xE7\xE3o"
               }
             ),
-            (ue || be || K.has(N.id)) && /* @__PURE__ */ (0, Ne.jsx)(ofe, { id: N.id, events: t }),
-            M?.[N.id]?.available && /* @__PURE__ */ (0, Ne.jsxs)("small", { className: "block opacity-70", children: [
+            (ce || be || ne.has(D.id)) && /* @__PURE__ */ (0, Ne.jsx)(ofe, { id: D.id, events: t }),
+            M?.[D.id]?.available && /* @__PURE__ */ (0, Ne.jsxs)("small", { className: "block opacity-70", children: [
               "\xDAltima auditoria: +",
-              M[N.id]?.added,
+              M[D.id]?.added,
               " / \u2212",
-              M[N.id]?.removed,
+              M[D.id]?.removed,
               " \xB7 ",
-              M[N.id]?.retained,
+              M[D.id]?.retained,
               " mantidos \xB7",
               " ",
-              new Date(M[N.id].at).toLocaleString()
+              new Date(M[D.id].at).toLocaleString()
             ] }),
-            ue && /* @__PURE__ */ (0, Ne.jsx)(
+            ce && /* @__PURE__ */ (0, Ne.jsx)(
               "progress",
               {
                 className: "w-full accent-[#1d9bf0]",
-                value: A.total > 0 ? A.done : void 0,
-                max: A.total || 1
+                value: E.total > 0 ? E.done : void 0,
+                max: E.total || 1
               }
             )
           ] }),
@@ -34915,51 +34939,51 @@
             "button",
             {
               className: ki,
-              disabled: h || !l || !!A?.current || N.ownerId !== e || N.ownership !== "owned",
-              onClick: () => void U([N.id]),
+              disabled: h || !l || !!E?.current || D.ownerId !== e || D.ownership !== "owned",
+              onClick: () => void U([D.id]),
               children: "Sync"
             }
           )
-        ] }, N.id);
+        ] }, D.id);
       }),
       /* @__PURE__ */ (0, Ne.jsx)("h3", { children: "Opera\xE7\xF5es" }),
-      g.map((N) => /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "list-row", children: [
+      g.map((D) => /* @__PURE__ */ (0, Ne.jsxs)("div", { className: "list-row", children: [
         /* @__PURE__ */ (0, Ne.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, Ne.jsx)("strong", { children: N.status }),
+          /* @__PURE__ */ (0, Ne.jsx)("strong", { children: D.status }),
           /* @__PURE__ */ (0, Ne.jsxs)("small", { children: [
-            N.completed_count ?? 0,
+            D.completed_count ?? 0,
             " conclu\xEDdos \xB7 ",
-            N.failed_count ?? 0,
+            D.failed_count ?? 0,
             " falhas \xB7 ",
-            N.attempts ?? 0,
+            D.attempts ?? 0,
             "/5 tentativas"
           ] }),
-          N.detail && /* @__PURE__ */ (0, Ne.jsx)("small", { children: N.detail })
+          D.detail && /* @__PURE__ */ (0, Ne.jsx)("small", { children: D.detail })
         ] }),
-        (N.status === "pending" || N.status === "running" && (N.lease_until ?? 0) <= Date.now()) && /* @__PURE__ */ (0, Ne.jsx)(
+        (D.status === "pending" || D.status === "running" && (D.lease_until ?? 0) <= Date.now()) && /* @__PURE__ */ (0, Ne.jsx)(
           "button",
           {
             className: ki,
             disabled: h || !l,
-            onClick: () => void B(async () => {
+            onClick: () => void _(async () => {
               await GK(
-                N.id,
-                Q,
+                D.id,
+                X,
                 AbortSignal.timeout(3e5)
               ), await G();
             }),
             children: "Executar / retomar"
           }
         )
-      ] }, N.id)),
+      ] }, D.id)),
       /* @__PURE__ */ (0, Ne.jsx)("h3", { children: "Backups" }),
       /* @__PURE__ */ (0, Ne.jsx)(
         "button",
         {
           className: ki,
           disabled: h || !l,
-          onClick: () => void B(async () => {
-            X(
+          onClick: () => void _(async () => {
+            K(
               new File([await WK()], "mosaico-lists.json", {
                 type: "application/json"
               })
@@ -34981,7 +35005,7 @@
           "button",
           {
             className: ki,
-            onClick: () => void B(() => QK(z)),
+            onClick: () => void _(() => QK(z)),
             children: "Compartilhar"
           }
         )
@@ -34993,13 +35017,13 @@
           type: "file",
           accept: ".json,application/json",
           disabled: h,
-          onChange: (N) => {
-            let de = N.target.files?.[0];
-            N.target.value = "", de && B(async () => {
+          onChange: (D) => {
+            let ie = D.target.files?.[0];
+            D.target.value = "", ie && _(async () => {
               Y(null);
-              let ue = JSON.parse(await de.text()), be = await KK(ue);
+              let ce = JSON.parse(await ie.text()), be = await KK(ce);
               Y({
-                raw: ue,
+                raw: ce,
                 count: be.lists.length + be.members.length
               });
             });
@@ -35011,8 +35035,8 @@
         {
           className: ki,
           disabled: h || !l,
-          onClick: () => void B(async () => {
-            await XK(q.raw, Q), Y(null), await G();
+          onClick: () => void _(async () => {
+            await XK(q.raw, X), Y(null), await G();
           }),
           children: [
             "Importar ",
@@ -35038,7 +35062,7 @@
     wx();
     qC();
     sr();
-    Ne = R(oe(), 1);
+    Ne = R(re(), 1);
     n(ofe, "ListTrace");
     ki = "native-action min-h-11 font-semibold";
     n(YK, "MosaicoPanel");
@@ -35949,7 +35973,7 @@
   }
   var rl, rX, oS = v(() => {
     u();
-    rl = R(F(), 1), rX = R(oe(), 1);
+    rl = R(F(), 1), rX = R(re(), 1);
     n(Vp, "createContextScope");
     n(sfe, "composeContextScopes");
   });
@@ -36033,7 +36057,7 @@
     u();
     _r = R(F(), 1);
     qx();
-    nS = R(oe(), 1);
+    nS = R(re(), 1);
     n(Hx, "createSlot");
     n(lfe, "createSlotClone");
     ufe = Symbol("radix.slottable");
@@ -36073,7 +36097,7 @@
         if (!x) return [];
         let S = Array.from(x.querySelectorAll(`[${m}]`));
         return Array.from(w.itemMap.values()).sort(
-          (k, E) => S.indexOf(k.ref.current) - S.indexOf(E.ref.current)
+          (k, A) => S.indexOf(k.ref.current) - S.indexOf(A.ref.current)
         );
       }, [w.collectionRef, w.itemMap]);
     }
@@ -36090,7 +36114,7 @@
     oS();
     qx();
     L2();
-    iS = R(oe(), 1), pfe = R(F(), 1), mfe = R(oe(), 1);
+    iS = R(re(), 1), pfe = R(F(), 1), mfe = R(re(), 1);
     n(iX, "createCollection");
   });
 
@@ -36122,7 +36146,7 @@
     u();
     uX = R(F(), 1), xfe = R(ro(), 1);
     L2();
-    cX = R(oe(), 1), bfe = [
+    cX = R(re(), 1), bfe = [
       "a",
       "button",
       "div",
@@ -36227,7 +36251,7 @@
   }
   var dS, Cfe, Sfe, A2 = v(() => {
     u();
-    dS = R(F(), 1), Cfe = R(oe(), 1), Sfe = dS.createContext(void 0);
+    dS = R(F(), 1), Cfe = R(re(), 1), Sfe = dS.createContext(void 0);
     n(fS, "useDirection");
   });
 
@@ -36261,7 +36285,7 @@
     fX();
     E2();
     A2();
-    Du = R(oe(), 1), T2 = "rovingFocusGroup.onEntryFocus", Lfe = { bubbles: !1, cancelable: !0 }, Vx = "RovingFocusGroup", [M2, pX, Ife] = iX(Vx), [kfe, O2] = Vp(
+    Du = R(re(), 1), T2 = "rovingFocusGroup.onEntryFocus", Lfe = { bubbles: !1, cancelable: !0 }, Vx = "RovingFocusGroup", [M2, pX, Ife] = iX(Vx), [kfe, O2] = Vp(
       Vx,
       [Ife]
     ), [Rfe, Efe] = kfe(Vx), mX = Qr.forwardRef(
@@ -36285,11 +36309,11 @@
         defaultProp: l ?? null,
         onChange: c,
         caller: Vx
-      }), [h, x] = Qr.useState(!1), S = dX(d), L = pX(a), I = Qr.useRef(!1), [k, E] = Qr.useState(0);
+      }), [h, x] = Qr.useState(!1), S = dX(d), L = pX(a), I = Qr.useRef(!1), [k, A] = Qr.useState(0);
       return Qr.useEffect(() => {
-        let A = p.current;
-        if (A)
-          return A.addEventListener(T2, S), () => A.removeEventListener(T2, S);
+        let E = p.current;
+        if (E)
+          return E.addEventListener(T2, S), () => E.removeEventListener(T2, S);
       }, [S]), /* @__PURE__ */ (0, Du.jsx)(
         Rfe,
         {
@@ -36299,16 +36323,16 @@
           loop: o,
           currentTabStopId: C,
           onItemFocus: Qr.useCallback(
-            (A) => w(A),
+            (E) => w(E),
             [w]
           ),
           onItemShiftTab: Qr.useCallback(() => x(!0), []),
           onFocusableItemAdd: Qr.useCallback(
-            () => E((A) => A + 1),
+            () => A((E) => E + 1),
             []
           ),
           onFocusableItemRemove: Qr.useCallback(
-            () => E((A) => A - 1),
+            () => A((E) => E - 1),
             []
           ),
           children: /* @__PURE__ */ (0, Du.jsx)(
@@ -36322,15 +36346,15 @@
               onMouseDown: Ri(e.onMouseDown, () => {
                 I.current = !0;
               }),
-              onFocus: Ri(e.onFocus, (A) => {
+              onFocus: Ri(e.onFocus, (E) => {
                 let M = !I.current;
-                if (A.target === A.currentTarget && M && !h) {
+                if (E.target === E.currentTarget && M && !h) {
                   let T = new CustomEvent(T2, Lfe);
-                  if (A.currentTarget.dispatchEvent(T), !T.defaultPrevented) {
-                    let P = L().filter((q) => q.focusable), O = P.find((q) => q.active), D = P.find((q) => q.id === C), X = [O, D, ...P].filter(
+                  if (E.currentTarget.dispatchEvent(T), !T.defaultPrevented) {
+                    let N = L().filter((q) => q.focusable), O = N.find((q) => q.active), P = N.find((q) => q.id === C), K = [O, P, ...N].filter(
                       Boolean
                     ).map((q) => q.ref.current);
-                    xX(X, f);
+                    xX(K, f);
                   }
                 }
                 I.current = !1;
@@ -36513,7 +36537,7 @@
     A2();
     E2();
     k2();
-    ol = R(oe(), 1), mS = "Tabs", [Bfe, eCt] = Vp(mS, [
+    ol = R(re(), 1), mS = "Tabs", [Bfe, eCt] = Vp(mS, [
       O2
     ]), CX = O2(), [zfe, N2] = Bfe(mS), SX = nl.forwardRef(
       (e, t) => {
@@ -37661,13 +37685,13 @@ await Promise.resolve(title)`,
         if (!w)
           return "";
         try {
-          let { tree: h, local: x } = i(w), { filters: S, positive: L, negative: I } = s(h), k = x.map((M) => `${M.kind}:${M.pattern}`), E = /* @__PURE__ */ n((M) => [
+          let { tree: h, local: x } = i(w), { filters: S, positive: L, negative: I } = s(h), k = x.map((M) => `${M.kind}:${M.pattern}`), A = /* @__PURE__ */ n((M) => [
             ...new Set(M.filter(Boolean).map((T) => T.trim()))
           ], "unique");
           return [
-            ...E([...S.map((M) => o(M)), ...k]),
+            ...A([...S.map((M) => o(M)), ...k]),
             ...L.map((M) => o(M, "AND")).filter(Boolean),
-            ...E(I.map((M) => o(M)))
+            ...A(I.map((M) => o(M)))
           ].join(" ").trim() || w;
         } catch {
           return w;
@@ -37725,31 +37749,31 @@ await Promise.resolve(title)`,
             [L, h === "exclude" ? "-#" + x : "#" + x].filter(Boolean).join(" ")
           );
         }
-        let { tree: k, local: E } = I, A = (/* @__PURE__ */ n((function D(z) {
-          return z.kind === "term" ? z.type === "hashtag" && !z.not && e(r(z)) === S : (z.children || []).some(D);
-        }), "walk"))(k), M = (/* @__PURE__ */ n((function D(z) {
-          return z.kind === "term" ? z.type === "hashtag" && z.not && e(r(z)) === S : (z.children || []).some(D);
+        let { tree: k, local: A } = I, E = (/* @__PURE__ */ n((function P(z) {
+          return z.kind === "term" ? z.type === "hashtag" && !z.not && e(r(z)) === S : (z.children || []).some(P);
+        }), "walk"))(k), M = (/* @__PURE__ */ n((function P(z) {
+          return z.kind === "term" ? z.type === "hashtag" && z.not && e(r(z)) === S : (z.children || []).some(P);
         }), "walk"))(k);
-        if (h === "add" && A && !M || h === "exclude" && M && !A)
+        if (h === "add" && E && !M || h === "exclude" && M && !E)
           return l(L);
         let T = c(k, S) || Kp();
         (T.kind !== "group" || T.op !== "AND" || T.not) && (T = il("AND", [T]));
-        let P = Wp("hashtag", x);
+        let N = Wp("hashtag", x);
         if (h === "exclude")
-          P.not = !0, T.children.push(P);
+          N.not = !0, T.children.push(N);
         else {
-          let D = d(T) || (T.children.at(-1)?.kind === "group" && T.children.at(-1).op === "OR" && !T.children.at(-1).not ? T.children.at(-1) : null);
-          if (D)
-            D.children.push(P);
+          let P = d(T) || (T.children.at(-1)?.kind === "group" && T.children.at(-1).op === "OR" && !T.children.at(-1).not ? T.children.at(-1) : null);
+          if (P)
+            P.children.push(N);
           else {
             let z = f(T);
             z ? z.parent.children[z.index] = il("OR", [
               z.node,
-              P
-            ]) : T.children.push(P);
+              N
+            ]) : T.children.push(N);
           }
         }
-        let O = E.map((D) => `${D.kind}:${D.pattern}`).join(" ");
+        let O = A.map((P) => `${P.kind}:${P.pattern}`).join(" ");
         return l([o(T), O].filter(Boolean).join(" "));
       }
       n(m, "change");
@@ -37788,10 +37812,10 @@ await Promise.resolve(title)`,
             "Abra o editor de blocos para alterar uma query que cont\xE9m sintaxe n\xE3o reconhecida."
           );
         }
-        let k = /* @__PURE__ */ n((O) => O.kind === "term" && O.type === S.type && String(O.value).toLocaleLowerCase() === String(S.value).toLocaleLowerCase(), "same"), E = /* @__PURE__ */ n((O, D) => O.kind === "term" && k(O) && !!O.not === D, "isCurrent"), A = /* @__PURE__ */ n((O) => O.kind === "term" ? k(O) ? null : O : (O.children = (O.children || []).map(A).filter(Boolean), O.children.length ? O : null), "remove"), M = /* @__PURE__ */ n((O, D) => E(O, D) || O.kind === "group" && (O.children || []).some((z) => M(z, D)), "already");
+        let k = /* @__PURE__ */ n((O) => O.kind === "term" && O.type === S.type && String(O.value).toLocaleLowerCase() === String(S.value).toLocaleLowerCase(), "same"), A = /* @__PURE__ */ n((O, P) => O.kind === "term" && k(O) && !!O.not === P, "isCurrent"), E = /* @__PURE__ */ n((O) => O.kind === "term" ? k(O) ? null : O : (O.children = (O.children || []).map(E).filter(Boolean), O.children.length ? O : null), "remove"), M = /* @__PURE__ */ n((O, P) => A(O, P) || O.kind === "group" && (O.children || []).some((z) => M(z, P)), "already");
         if (M(I.tree, h === "exclude") && !M(I.tree, h === "add"))
           return l(L);
-        let T = A(I.tree) || Kp();
+        let T = E(I.tree) || Kp();
         if ((T.kind !== "group" || T.op !== "AND" || T.not) && (T = il("AND", [T])), h === "exclude")
           S.not = !0, T.children.push(S);
         else {
@@ -37799,15 +37823,15 @@ await Promise.resolve(title)`,
           if (O?.kind === "group" && O.op === "OR" && !O.not)
             O.children.push(S);
           else {
-            let D = f(T);
-            D ? D.parent.children[D.index] = il("OR", [
-              D.node,
+            let P = f(T);
+            P ? P.parent.children[P.index] = il("OR", [
+              P.node,
               S
             ]) : T.children.push(S);
           }
         }
-        let P = I.local.map((O) => `${O.kind}:${O.pattern}`).join(" ");
-        return l([o(T), P].filter(Boolean).join(" "));
+        let N = I.local.map((O) => `${O.kind}:${O.pattern}`).join(" ");
+        return l([o(T), N].filter(Boolean).join(" "));
       }
       n(g, "termChange");
       function y(C, w, h = "add") {
@@ -37879,7 +37903,7 @@ await Promise.resolve(title)`,
     "use strict";
     u();
     cv();
-    To = R(oe(), 1);
+    To = R(re(), 1);
     n(dQ, "SearchLibrary");
   });
 
@@ -38050,7 +38074,7 @@ await Promise.resolve(title)`,
     fQ();
     kI();
     cv();
-    Qa = R(oe(), 1), tpe = [
+    Qa = R(re(), 1), tpe = [
       {
         title: "Palavras",
         fields: [
@@ -38351,7 +38375,7 @@ await Promise.resolve(title)`,
     LC();
     Nu = R(F(), 1);
     V2();
-    It = R(oe(), 1);
+    It = R(re(), 1);
     n(xQ, "NetworkPanel");
   });
 
@@ -38486,9 +38510,9 @@ await Promise.resolve(title)`,
       let T = setInterval(() => i(vc()), 1500);
       return () => clearInterval(T);
     }, [p, a]);
-    let L = vQ(o), I = L.filter((T) => T.severity === "error"), k = L.filter((T) => T.severity === "warning"), E = L.filter(
+    let L = vQ(o), I = L.filter((T) => T.severity === "error"), k = L.filter((T) => T.severity === "warning"), A = L.filter(
       (T) => (c === "all" || T.severity === c) && (f === "all" || T.area === f) && yQ(T, s)
-    ), A = /* @__PURE__ */ n((T) => {
+    ), E = /* @__PURE__ */ n((T) => {
       d(T), m("all"), h(25);
     }, "choose");
     async function M(T) {
@@ -38536,15 +38560,15 @@ await Promise.resolve(title)`,
           ["error", "Falhas", I.length],
           ["warning", "Aten\xE7\xE3o", k.length],
           ["all", "Tudo", L.length]
-        ].map(([T, P, O]) => /* @__PURE__ */ (0, He.jsxs)(
+        ].map(([T, N, O]) => /* @__PURE__ */ (0, He.jsxs)(
           "button",
           {
             "data-severity": T,
             "aria-pressed": c === T,
-            onClick: () => A(T),
+            onClick: () => E(T),
             children: [
               /* @__PURE__ */ (0, He.jsx)("strong", { children: O }),
-              /* @__PURE__ */ (0, He.jsx)("small", { children: P })
+              /* @__PURE__ */ (0, He.jsx)("small", { children: N })
             ]
           },
           T
@@ -38561,7 +38585,7 @@ await Promise.resolve(title)`,
                 },
                 children: [
                   /* @__PURE__ */ (0, He.jsx)("option", { value: "all", children: "Todas as \xE1reas" }),
-                  Object.entries(IS).map(([T, P]) => /* @__PURE__ */ (0, He.jsx)("option", { value: T, children: P }, T))
+                  Object.entries(IS).map(([T, N]) => /* @__PURE__ */ (0, He.jsx)("option", { value: T, children: N }, T))
                 ]
               }
             )
@@ -38588,7 +38612,7 @@ await Promise.resolve(title)`,
               onClick: () => void M({
                 schema: 1,
                 exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
-                diagnostics: E
+                diagnostics: A
               }),
               children: "Copiar relat\xF3rio"
             }
@@ -38611,26 +38635,26 @@ await Promise.resolve(title)`,
         ] }),
         y && /* @__PURE__ */ (0, He.jsx)("p", { role: "status", children: y }),
         /* @__PURE__ */ (0, He.jsxs)("small", { children: [
-          E.length,
+          A.length,
           " ",
-          E.length === 1 ? "resultado" : "resultados",
+          A.length === 1 ? "resultado" : "resultados",
           " ",
           "\xB7 mais recentes primeiro"
         ] }),
-        !E.length && /* @__PURE__ */ (0, He.jsxs)("div", { className: "x3-diagnostic-empty", children: [
+        !A.length && /* @__PURE__ */ (0, He.jsxs)("div", { className: "x3-diagnostic-empty", children: [
           /* @__PURE__ */ (0, He.jsx)("strong", { children: c === "error" && !s && f === "all" ? "Nenhuma falha registrada" : "Nenhum resultado neste filtro" }),
           /* @__PURE__ */ (0, He.jsx)("small", { children: "O hist\xF3rico da sess\xE3o \xE9 limitado; aus\xEAncia de falhas n\xE3o confirma que todos os servi\xE7os est\xE3o funcionando." })
         ] }),
-        E.slice(0, w).map((T) => /* @__PURE__ */ (0, He.jsx)(
+        A.slice(0, w).map((T) => /* @__PURE__ */ (0, He.jsx)(
           cpe,
           {
             item: T,
             onNavigate: t,
-            copy: (P) => void M(P)
+            copy: (N) => void M(N)
           },
           T.key
         )),
-        E.length > w && /* @__PURE__ */ (0, He.jsx)("button", { onClick: () => h((T) => T + 25), children: "Mostrar mais resultados" })
+        A.length > w && /* @__PURE__ */ (0, He.jsx)("button", { onClick: () => h((T) => T + 25), children: "Mostrar mais resultados" })
       ] })
     ] });
   }
@@ -38641,7 +38665,7 @@ await Promise.resolve(title)`,
     $n = R(F(), 1);
     sr();
     wQ();
-    He = R(oe(), 1), lpe = {
+    He = R(re(), 1), lpe = {
       error: "Falha",
       warning: "Aten\xE7\xE3o",
       success: "OK",
@@ -39470,25 +39494,25 @@ await Promise.resolve(title)`,
             if (this.pendingMin = null, this.lanesSettling && this.measurementsCache.length === i && (this.lanesSettling = !1), f === 1) {
               let S = i * 2, L = (o = this._singleLaneMeasurements) == null ? void 0 : o.flat;
               if (!L || L.length < S) {
-                let A = new Float64Array(S);
-                L && y > 0 && A.set(L.subarray(0, y * 2)), L = A;
+                let E = new Float64Array(S);
+                L && y > 0 && E.set(L.subarray(0, y * 2)), L = E;
               }
               let I = y === 0 ? new Array(i) : this._singleLaneMeasurements.items.slice(), k;
               if (y === 0)
                 k = s + l;
               else {
-                let A = y - 1;
-                k = L[A * 2] + L[A * 2 + 1] + p;
+                let E = y - 1;
+                k = L[E * 2] + L[E * 2 + 1] + p;
               }
-              for (let A = y; A < i; A++) {
-                let M = c(A);
-                I[A] = M;
-                let T = g.get(M), P = typeof T == "number" ? T : this.options.estimateSize(A);
-                L[A * 2] = k, L[A * 2 + 1] = P, k += P + p;
+              for (let E = y; E < i; E++) {
+                let M = c(E);
+                I[E] = M;
+                let T = g.get(M), N = typeof T == "number" ? T : this.options.estimateSize(E);
+                L[E * 2] = k, L[E * 2 + 1] = N, k += N + p;
               }
               this._singleLaneMeasurements = { flat: L, items: I };
-              let E = IQ(I, L);
-              return this.measurementsCache = E, E;
+              let A = IQ(I, L);
+              return this.measurementsCache = A, A;
             }
             let C = this.measurementsCache.slice(0, y), w = new Array(f).fill(
               void 0
@@ -39498,29 +39522,29 @@ await Promise.resolve(title)`,
               L && (w[L.lane] === void 0 && x++, w[L.lane] = S, h[L.lane] = L.end);
             }
             for (let S = y; S < i; S++) {
-              let L = c(S), I = this.laneAssignments.get(S), k, E, A = m === "estimate" || g.has(L);
+              let L = c(S), I = this.laneAssignments.get(S), k, A, E = m === "estimate" || g.has(L);
               if (I !== void 0 && this.options.lanes > 1) {
                 k = I;
-                let O = w[k], D = O !== void 0 ? C[O] : void 0;
-                E = D ? D.end + p : s + l;
+                let O = w[k], P = O !== void 0 ? C[O] : void 0;
+                A = P ? P.end + p : s + l;
               } else if (x === f) {
-                let O = 0, D = h[0], z = w[0];
-                for (let X = 1; X < f; X++) {
-                  let q = h[X];
-                  (q < D || q === D && w[X] < z) && (O = X, D = q, z = w[X]);
+                let O = 0, P = h[0], z = w[0];
+                for (let K = 1; K < f; K++) {
+                  let q = h[K];
+                  (q < P || q === P && w[K] < z) && (O = K, P = q, z = w[K]);
                 }
-                k = O, E = D + p, A && this.laneAssignments.set(S, k);
+                k = O, A = P + p, E && this.laneAssignments.set(S, k);
               } else
-                k = S % this.options.lanes, E = s + l, A && this.laneAssignments.set(S, k);
-              let M = g.get(L), T = typeof M == "number" ? M : this.options.estimateSize(S), P = E + T;
+                k = S % this.options.lanes, A = s + l, E && this.laneAssignments.set(S, k);
+              let M = g.get(L), T = typeof M == "number" ? M : this.options.estimateSize(S), N = A + T;
               C[S] = {
                 index: S,
-                start: E,
+                start: A,
                 size: T,
-                end: P,
+                end: N,
                 key: L,
                 lane: k
-              }, w[k] === void 0 && x++, w[k] = S, h[k] = P;
+              }, w[k] === void 0 && x++, w[k] = S, h[k] = N;
             }
             return this.measurementsCache = C, C;
           },
@@ -40271,106 +40295,106 @@ await Promise.resolve(title)`,
     handle: e,
     onClose: t
   }) {
-    let [a, r] = (0, hr.useState)([]), [o, i] = (0, hr.useState)([]), [s, l] = (0, hr.useState)(!1), [c, d] = (0, hr.useState)({}), [f, m] = (0, hr.useState)(0), [p, g] = (0, hr.useState)(""), [y, C] = (0, hr.useState)(""), [w, h] = (0, hr.useState)("Carregando listas\u2026"), [x, S] = (0, hr.useState)(!0), [L, I] = (0, hr.useState)(0), [k, E] = (0, hr.useState)(!1), [A, M] = (0, hr.useState)([]), [T, P] = (0, hr.useState)({ done: 0, total: 0 }), O = (0, hr.useRef)(null), D = (0, hr.useRef)(!1), z = (0, hr.useRef)("");
+    let [a, r] = (0, hr.useState)([]), [o, i] = (0, hr.useState)([]), [s, l] = (0, hr.useState)(!1), [c, d] = (0, hr.useState)({}), [f, m] = (0, hr.useState)(0), [p, g] = (0, hr.useState)(""), [y, C] = (0, hr.useState)(""), [w, h] = (0, hr.useState)("Carregando listas\u2026"), [x, S] = (0, hr.useState)(!0), [L, I] = (0, hr.useState)(0), [k, A] = (0, hr.useState)(!1), [E, M] = (0, hr.useState)([]), [T, N] = (0, hr.useState)({ done: 0, total: 0 }), O = (0, hr.useRef)(null), P = (0, hr.useRef)(!1), z = (0, hr.useRef)("");
     (0, hr.useEffect)(() => {
-      let Q = new AbortController();
-      O.current = Q;
+      let X = new AbortController();
+      O.current = X;
       let U = V();
-      return z.current = U, r([]), i([]), E(!1), l(!1), M([]), g(""), d({}), m(Date.now()), C(""), P({ done: 0, total: 0 }), S(!0), h("Confirmando suas listas\u2026"), (async () => {
+      return z.current = U, r([]), i([]), A(!1), l(!1), M([]), g(""), d({}), m(Date.now()), C(""), N({ done: 0, total: 0 }), S(!0), h("Confirmando suas listas\u2026"), (async () => {
         try {
           if (!U) throw Error("Sess\xE3o indispon\xEDvel");
-          let te = AbortSignal.any([Q.signal, AbortSignal.timeout(6e4)]), se = await ct(
+          let ee = AbortSignal.any([X.signal, AbortSignal.timeout(6e4)]), se = await ct(
             "confirmed-owned-lists",
             [],
             U
           ).catch(() => []);
-          if (Q.signal.aborted || U !== V()) return;
+          if (X.signal.aborted || U !== V()) return;
           r(se);
-          let { lists: K, memberships: _ } = await AC(
+          let { lists: ne, memberships: B } = await AC(
             e,
-            te
+            ee
           );
-          if (!K.length && se.length)
+          if (!ne.length && se.length)
             throw Error("Consulta retornou zero listas; cache preservado");
-          if (Q.signal.aborted || U !== V()) return;
-          i(_.map((ue) => ue.id)), await st("confirmed-owned-lists", K, U).catch(() => {
+          if (X.signal.aborted || U !== V()) return;
+          i(B.map((ce) => ce.id)), await st("confirmed-owned-lists", ne, U).catch(() => {
           });
-          let N = await ct("recent-list", "", U), de = await lT(U);
-          if (Q.signal.aborted || U !== V()) return;
-          l(!0), r(K), d(de), g(K.some((ue) => ue.id === N) ? N : ""), h(K.length ? "" : "Nenhuma lista pr\xF3pria confirmada");
-        } catch (te) {
-          Q.signal.aborted || (E(!0), h("N\xE3o foi poss\xEDvel atualizar suas listas: " + String(te)));
+          let D = await ct("recent-list", "", U), ie = await lT(U);
+          if (X.signal.aborted || U !== V()) return;
+          l(!0), r(ne), d(ie), g(ne.some((ce) => ce.id === D) ? D : ""), h(ne.length ? "" : "Nenhuma lista pr\xF3pria confirmada");
+        } catch (ee) {
+          X.signal.aborted || (A(!0), h("N\xE3o foi poss\xEDvel atualizar suas listas: " + String(ee)));
         } finally {
-          Q.signal.aborted || S(!1);
+          X.signal.aborted || S(!1);
         }
-      })(), () => Q.abort();
+      })(), () => X.abort();
     }, [e, L]);
-    async function X(Q, U = !1) {
-      if (x || k || D.current || !Q.length)
+    async function K(X, U = !1) {
+      if (x || k || P.current || !X.length)
         return;
-      let te = V(), se = O.current;
-      if (!te || te !== z.current || !se || se.signal.aborted) {
+      let ee = V(), se = O.current;
+      if (!ee || ee !== z.current || !se || se.signal.aborted) {
         h("Conta alterada. Reabra o painel.");
         return;
       }
-      let K = [...new Set(Q)].filter(
-        (N) => U ? o.includes(N) : !o.includes(N) && !A.includes(N)
+      let ne = [...new Set(X)].filter(
+        (D) => U ? o.includes(D) : !o.includes(D) && !E.includes(D)
       );
-      if (!K.length) return;
-      D.current = !0, S(!0), P({ done: 0, total: K.length });
-      let _ = 0;
+      if (!ne.length) return;
+      P.current = !0, S(!0), N({ done: 0, total: ne.length });
+      let B = 0;
       try {
-        let N = AbortSignal.any([se.signal, AbortSignal.timeout(6e4)]);
+        let D = AbortSignal.any([se.signal, AbortSignal.timeout(6e4)]);
         h("Verificando destinos\u2026");
-        let { lists: de, memberships: ue } = await AC(
+        let { lists: ie, memberships: ce } = await AC(
           e,
-          N
-        ), be = new Set(ue.map((re) => re.id));
-        if (K.some((re) => U ? !be.has(re) : be.has(re)))
+          D
+        ), be = new Set(ce.map((ae) => ae.id));
+        if (ne.some((ae) => U ? !be.has(ae) : be.has(ae)))
           throw Error(
             "Pertencimento alterado. Atualize o painel antes de repetir."
           );
-        if (K.some((re) => !de.some((Z) => Z.id === re)))
+        if (ne.some((ae) => !ie.some(($) => $.id === ae)))
           throw Error("Destino n\xE3o confirmado");
-        let _e = await Lu(e, N);
-        for (let re of K) {
-          if (N.throwIfAborted(), te !== V()) throw Error("Conta alterada");
+        let _e = await Lu(e, D);
+        for (let ae of ne) {
+          if (D.throwIfAborted(), ee !== V()) throw Error("Conta alterada");
           if (h(
-            (U ? "Removendo" : "Adicionando") + " \xB7 aguardando fila e confirma\xE7\xE3o do X \xB7 " + (_ + 1) + "/" + K.length
-          ), U ? await EC(re, _e, N) : await ds(re, _e, N), _++, document.dispatchEvent(new Event("x3:membership-changed")), se.signal.aborted || te !== V()) break;
+            (U ? "Removendo" : "Adicionando") + " \xB7 aguardando fila e confirma\xE7\xE3o do X \xB7 " + (B + 1) + "/" + ne.length
+          ), U ? await EC(ae, _e, D) : await ds(ae, _e, D), B++, document.dispatchEvent(new Event("x3:membership-changed")), se.signal.aborted || ee !== V()) break;
           if (i(
-            (Z) => U ? Z.filter((me) => me !== re) : [.../* @__PURE__ */ new Set([...Z, re])]
-          ), se.signal.aborted || te !== V())
+            ($) => U ? $.filter((me) => me !== ae) : [.../* @__PURE__ */ new Set([...$, ae])]
+          ), se.signal.aborted || ee !== V())
             throw Error("Sess\xE3o alterada ap\xF3s inclus\xE3o");
           M(
-            (Z) => U ? Z.filter((me) => me !== re) : [.../* @__PURE__ */ new Set([...Z, re])]
-          ), P({ done: _, total: K.length }), U || (await Promise.allSettled([
-            MS(re, te),
-            TS(te, e, _e, re)
-          ]), !se.signal.aborted && te === V() && g(re));
+            ($) => U ? $.filter((me) => me !== ae) : [.../* @__PURE__ */ new Set([...$, ae])]
+          ), N({ done: B, total: ne.length }), U || (await Promise.allSettled([
+            MS(ae, ee),
+            TS(ee, e, _e, ae)
+          ]), !se.signal.aborted && ee === V() && g(ae));
         }
         h(
-          _ + (U ? " remo\xE7\xF5es confirmadas" : " inclus\xF5es confirmadas")
+          B + (U ? " remo\xE7\xF5es confirmadas" : " inclus\xF5es confirmadas")
         );
-      } catch (N) {
-        se.signal.aborted || h(_ + " opera\xE7\xF5es confirmadas. " + String(N));
+      } catch (D) {
+        se.signal.aborted || h(B + " opera\xE7\xF5es confirmadas. " + String(D));
       } finally {
-        D.current = !1, se.signal.aborted || S(!1);
+        P.current = !1, se.signal.aborted || S(!1);
       }
     }
-    n(X, "submit");
+    n(K, "submit");
     let q = a.filter(
-      (Q) => Q.name.toLowerCase().includes(y.trim().toLowerCase()) || Q.id.includes(y.trim())
-    ).sort((Q, U) => nT(c[U.id], f) - nT(c[Q.id], f) || (c[U.id]?.lastUsed ?? 0) - (c[Q.id]?.lastUsed ?? 0) || Q.name.localeCompare(U.name, "pt-BR", {
+      (X) => X.name.toLowerCase().includes(y.trim().toLowerCase()) || X.id.includes(y.trim())
+    ).sort((X, U) => nT(c[U.id], f) - nT(c[X.id], f) || (c[U.id]?.lastUsed ?? 0) - (c[X.id]?.lastUsed ?? 0) || X.name.localeCompare(U.name, "pt-BR", {
       sensitivity: "base",
       numeric: !0
-    }) || Q.id.localeCompare(U.id)), Y = (0, hr.useRef)(null), G = AS({
+    }) || X.id.localeCompare(U.id)), Y = (0, hr.useRef)(null), G = AS({
       count: q.length,
       getScrollElement: /* @__PURE__ */ n(() => Y.current, "getScrollElement"),
       estimateSize: /* @__PURE__ */ n(() => 72, "estimateSize"),
       overscan: 6,
-      getItemKey: /* @__PURE__ */ n((Q) => q[Q].id, "getItemKey")
-    }), B = a.find((Q) => Q.id === p);
+      getItemKey: /* @__PURE__ */ n((X) => q[X].id, "getItemKey")
+    }), _ = a.find((X) => X.id === p);
     return /* @__PURE__ */ (0, Tt.jsxs)("div", { className: "flex flex-col gap-3", children: [
       /* @__PURE__ */ (0, Tt.jsxs)("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ (0, Tt.jsxs)("div", { children: [
@@ -40382,15 +40406,15 @@ await Promise.resolve(title)`,
         ] }),
         /* @__PURE__ */ (0, Tt.jsx)("button", { onClick: t, "aria-label": "Voltar", children: "\xD7" })
       ] }),
-      B && !o.includes(B.id) && !A.includes(B.id) && /* @__PURE__ */ (0, Tt.jsxs)(
+      _ && !o.includes(_.id) && !E.includes(_.id) && /* @__PURE__ */ (0, Tt.jsxs)(
         "button",
         {
           disabled: x || k,
-          onClick: () => void X([B.id]),
+          onClick: () => void K([_.id]),
           className: "flex flex-col gap-1 rounded-2xl border border-[#1d9bf0]/30 bg-[#1d9bf0]/10 p-4 text-left disabled:opacity-50",
           children: [
             /* @__PURE__ */ (0, Tt.jsx)("small", { children: "\u26A1 \xDAltima lista utilizada" }),
-            /* @__PURE__ */ (0, Tt.jsx)("strong", { children: B.name }),
+            /* @__PURE__ */ (0, Tt.jsx)("strong", { children: _.name }),
             /* @__PURE__ */ (0, Tt.jsx)("small", { children: "Adicionar em um toque \u2192" })
           ]
         }
@@ -40402,7 +40426,7 @@ await Promise.resolve(title)`,
           "aria-label": "Buscar listas",
           placeholder: "Buscar suas listas\u2026",
           value: y,
-          onChange: (Q) => C(Q.target.value),
+          onChange: (X) => C(X.target.value),
           className: "w-full rounded-full border border-current/20 bg-transparent px-4 py-3"
         }
       ),
@@ -40431,19 +40455,19 @@ await Promise.resolve(title)`,
           " confirmadas pelo X"
         ] })
       ] }),
-      /* @__PURE__ */ (0, Tt.jsx)("div", { ref: Y, className: "max-h-[45vh] overflow-y-auto", children: /* @__PURE__ */ (0, Tt.jsx)("div", { style: { height: G.getTotalSize(), position: "relative" }, children: G.getVirtualItems().map((Q) => {
-        let U = q[Q.index], te = o.includes(U.id);
+      /* @__PURE__ */ (0, Tt.jsx)("div", { ref: Y, className: "max-h-[45vh] overflow-y-auto", children: /* @__PURE__ */ (0, Tt.jsx)("div", { style: { height: G.getTotalSize(), position: "relative" }, children: G.getVirtualItems().map((X) => {
+        let U = q[X.index], ee = o.includes(U.id);
         return /* @__PURE__ */ (0, Tt.jsxs)(
           "label",
           {
             ref: G.measureElement,
-            "data-index": Q.index,
+            "data-index": X.index,
             style: {
               position: "absolute",
               top: 0,
               left: 0,
               width: "100%",
-              transform: `translateY(${Q.start}px)`
+              transform: `translateY(${X.start}px)`
             },
             className: "x3-row-card",
             children: [
@@ -40466,7 +40490,7 @@ await Promise.resolve(title)`,
                 ),
                 /* @__PURE__ */ (0, Tt.jsxs)("span", { children: [
                   /* @__PURE__ */ (0, Tt.jsx)("strong", { children: U.name }),
-                  te ? /* @__PURE__ */ (0, Tt.jsx)("small", { children: "\u2713 J\xE1 est\xE1 nesta lista" }) : U.id === p ? /* @__PURE__ */ (0, Tt.jsx)("small", { children: "Usada recentemente" }) : (c[U.id]?.count ?? 0) > 1 ? /* @__PURE__ */ (0, Tt.jsxs)("small", { children: [
+                  ee ? /* @__PURE__ */ (0, Tt.jsx)("small", { children: "\u2713 J\xE1 est\xE1 nesta lista" }) : U.id === p ? /* @__PURE__ */ (0, Tt.jsx)("small", { children: "Usada recentemente" }) : (c[U.id]?.count ?? 0) > 1 ? /* @__PURE__ */ (0, Tt.jsxs)("small", { children: [
                     "Usada ",
                     c[U.id].count,
                     " vezes"
@@ -40478,8 +40502,8 @@ await Promise.resolve(title)`,
                 {
                   type: "checkbox",
                   disabled: x || k || !s,
-                  checked: te,
-                  onChange: (se) => void X([U.id], !se.target.checked)
+                  checked: ee,
+                  onChange: (se) => void K([U.id], !se.target.checked)
                 }
               )
             ]
@@ -40487,7 +40511,7 @@ await Promise.resolve(title)`,
           U.id
         );
       }) }) }),
-      k && !x && /* @__PURE__ */ (0, Tt.jsx)("button", { onClick: () => I((Q) => Q + 1), children: "Tentar novamente" }),
+      k && !x && /* @__PURE__ */ (0, Tt.jsx)("button", { onClick: () => I((X) => X + 1), children: "Tentar novamente" }),
       !x && !k && !q.length && /* @__PURE__ */ (0, Tt.jsx)("small", { children: "Nenhuma lista encontrada." }),
       /* @__PURE__ */ (0, Tt.jsx)("small", { children: "Marque para adicionar. Desmarque para remover. Altera\xE7\xF5es confirmadas automaticamente." })
     ] });
@@ -40502,7 +40526,7 @@ await Promise.resolve(title)`,
     sT();
     uT();
     Ko();
-    Tt = R(oe(), 1);
+    Tt = R(re(), 1);
     n(WQ, "QuickAddPanel");
   });
 
@@ -40788,7 +40812,7 @@ await Promise.resolve(title)`,
     qp();
     Bt();
     YQ();
-    $r = R(oe(), 1);
+    $r = R(re(), 1);
     n(Spe, "SearchControls");
     n(ZQ, "NativeSearch");
   });
@@ -40900,7 +40924,7 @@ await Promise.resolve(title)`,
     Ko();
     cT();
     lv();
-    _u = R(oe(), 1);
+    _u = R(re(), 1);
     n(t$, "ProfileLists");
   });
 
@@ -41178,7 +41202,7 @@ await Promise.resolve(title)`,
     Ko();
     uT();
     sT();
-    Cn = R(oe(), 1);
+    Cn = R(re(), 1);
     n(Ipe, "Actions");
     n(l$, "QuickAddPortals");
   });
@@ -41382,7 +41406,7 @@ await Promise.resolve(title)`,
     v$ = `/*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
 @layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-border-style:solid;--tw-font-weight:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer ui-sdk{:where([data-slot][hidden]:not([hidden=until-found])){display:none!important}:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}:where([data-slot=slider-thumb]:dir(rtl)){--slider-thumb-sign:1}:where(:is(input,textarea)[data-slot][aria-hidden=true][tabindex="-1"]){clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none;border:0;width:1px;height:1px;margin:0;padding:0;position:absolute;inset:0;overflow:hidden}:where([data-slot=slider-thumb]){position:relative}:where([data-slot=slider-thumb-input]){opacity:0;clip-path:inset(50%);white-space:nowrap;border:0;width:100%;height:100%;margin:0;padding:0;position:absolute;inset:0;overflow:hidden}:where([data-slot=otp-input]){position:relative}:where([data-slot=otp-input-control]){height:100%;box-shadow:none;appearance:none;color:#0000;-webkit-text-fill-color:transparent;caret-color:#0000;letter-spacing:-.5em;background:0 0;border:0;outline:none;width:100%;margin:0;padding:0;font-family:monospace;font-size:16px;position:absolute;inset:0}}@layer theme{:root,:host{--xthree-font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--xthree-color-red-400:oklch(70.4% .191 22.216);--xthree-color-red-500:oklch(63.7% .237 25.331);--xthree-color-red-600:oklch(57.7% .245 27.325);--xthree-color-orange-500:oklch(70.5% .213 47.604);--xthree-color-amber-300:oklch(87.9% .169 91.605);--xthree-color-amber-500:oklch(76.9% .188 70.08);--xthree-color-amber-700:oklch(55.5% .163 48.998);--xthree-color-green-500:oklch(72.3% .219 149.579);--xthree-color-emerald-300:oklch(84.5% .143 164.978);--xthree-color-emerald-400:oklch(76.5% .177 163.223);--xthree-color-emerald-500:oklch(69.6% .17 162.48);--xthree-color-emerald-700:oklch(50.8% .118 165.612);--xthree-color-sky-300:oklch(82.8% .111 230.318);--xthree-color-sky-500:oklch(68.5% .169 237.323);--xthree-color-sky-700:oklch(50% .134 242.749);--xthree-color-blue-400:oklch(70.7% .165 254.624);--xthree-color-blue-500:oklch(62.3% .214 259.815);--xthree-color-violet-300:oklch(81.1% .111 293.571);--xthree-color-violet-500:oklch(60.6% .25 292.717);--xthree-color-violet-700:oklch(49.1% .27 292.581);--xthree-color-rose-400:oklch(71.2% .194 13.428);--xthree-color-zinc-50:oklch(98.5% 0 0);--xthree-color-zinc-100:oklch(96.7% .001 286.375);--xthree-color-zinc-500:oklch(55.2% .016 285.938);--xthree-color-zinc-700:oklch(37% .013 285.805);--xthree-color-zinc-800:oklch(27.4% .006 286.033);--xthree-color-zinc-900:oklch(21% .006 285.885);--xthree-color-zinc-950:oklch(14.1% .005 285.823);--xthree-color-neutral-900:oklch(20.5% 0 0);--xthree-color-black:#000;--xthree-color-white:#fff;--xthree-spacing:.25rem;--xthree-container-xs:20rem;--xthree-container-sm:24rem;--xthree-text-xs:.75rem;--xthree-text-xs--line-height:calc(1/.75);--xthree-text-sm:.875rem;--xthree-text-sm--line-height:calc(1.25/.875);--xthree-text-base:1rem;--xthree-text-base--line-height:calc(1.5/1);--xthree-text-lg:1.125rem;--xthree-text-lg--line-height:calc(1.75/1.125);--xthree-text-xl:1.25rem;--xthree-text-xl--line-height:calc(1.75/1.25);--xthree-text-2xl:1.5rem;--xthree-text-2xl--line-height:calc(2/1.5);--xthree-font-weight-normal:400;--xthree-font-weight-medium:500;--xthree-font-weight-semibold:600;--xthree-font-weight-bold:700;--xthree-tracking-tight:-.025em;--xthree-tracking-widest:.1em;--xthree-leading-snug:1.375;--xthree-leading-normal:1.5;--xthree-radius-sm:.25rem;--xthree-radius-md:.375rem;--xthree-radius-lg:.5rem;--xthree-radius-xl:.75rem;--xthree-radius-2xl:1rem;--xthree-radius-4xl:2rem;--xthree-animate-spin:spin 1s linear infinite;--xthree-animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--xthree-blur-xs:4px;--xthree-default-transition-duration:.15s;--xthree-default-transition-timing-function:cubic-bezier(.4,0,.2,1)}}@layer utilities{.xthree\\:fixed{position:fixed}.xthree\\:bottom-4{bottom:calc(var(--xthree-spacing)*4)}.xthree\\:bottom-20{bottom:calc(var(--xthree-spacing)*20)}.xthree\\:left-1\\/2{left:50%}.xthree\\:z-50{z-index:50}.xthree\\:z-\\[2147483647\\]{z-index:2147483647}.xthree\\:my-2{margin-block:calc(var(--xthree-spacing)*2)}.xthree\\:mt-2{margin-top:calc(var(--xthree-spacing)*2)}.xthree\\:mt-3{margin-top:calc(var(--xthree-spacing)*3)}.xthree\\:ml-3{margin-left:calc(var(--xthree-spacing)*3)}.xthree\\:\\!flex{display:flex!important}.xthree\\:block{display:block}.xthree\\:flex{display:flex}.xthree\\:grid{display:grid}.xthree\\:size-4{width:calc(var(--xthree-spacing)*4);height:calc(var(--xthree-spacing)*4)}.xthree\\:\\!h-auto{height:auto!important}.xthree\\:max-h-56{max-height:calc(var(--xthree-spacing)*56)}.xthree\\:\\!min-h-0{min-height:calc(var(--xthree-spacing)*0)!important}.xthree\\:\\!min-h-9{min-height:calc(var(--xthree-spacing)*9)!important}.xthree\\:min-h-10{min-height:calc(var(--xthree-spacing)*10)}.xthree\\:min-h-11{min-height:calc(var(--xthree-spacing)*11)}.xthree\\:\\!w-full{width:100%!important}.xthree\\:w-full{width:100%}.xthree\\:w-max{width:max-content}.xthree\\:max-w-\\[90vw\\]{max-width:90vw}.xthree\\:min-w-0{min-width:calc(var(--xthree-spacing)*0)}.xthree\\:flex-1{flex:1}.xthree\\:shrink-0{flex-shrink:0}.xthree\\:-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.xthree\\:cursor-pointer{cursor:pointer}.xthree\\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.xthree\\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.xthree\\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.xthree\\:\\!flex-row{flex-direction:row!important}.xthree\\:flex-col{flex-direction:column}.xthree\\:flex-wrap{flex-wrap:wrap}.xthree\\:\\!items-center{align-items:center!important}.xthree\\:items-center{align-items:center}.xthree\\:\\!justify-start{justify-content:flex-start!important}.xthree\\:justify-between{justify-content:space-between}.xthree\\:justify-center{justify-content:center}.xthree\\:\\!gap-2{gap:calc(var(--xthree-spacing)*2)!important}.xthree\\:gap-0\\.5{gap:calc(var(--xthree-spacing)*.5)}.xthree\\:gap-1{gap:calc(var(--xthree-spacing)*1)}.xthree\\:gap-2{gap:calc(var(--xthree-spacing)*2)}.xthree\\:gap-3{gap:calc(var(--xthree-spacing)*3)}.xthree\\:truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.xthree\\:overflow-y-auto{overflow-y:auto}.xthree\\:\\!rounded-lg{border-radius:var(--xthree-radius-lg)!important}.xthree\\:rounded-full{border-radius:3.40282e38px}.xthree\\:rounded-lg{border-radius:var(--xthree-radius-lg)}.xthree\\:rounded-xl{border-radius:var(--xthree-radius-xl)}.xthree\\:\\!border-0{border-style:var(--tw-border-style)!important;border-width:0!important}.xthree\\:border{border-style:var(--tw-border-style);border-width:1px}.xthree\\:border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.xthree\\:border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.xthree\\:border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.xthree\\:border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.xthree\\:border-white\\/10{border-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:border-white\\/10{border-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}.xthree\\:\\!bg-transparent{background-color:#0000!important}.xthree\\:bg-black{background-color:var(--xthree-color-black)}.xthree\\:bg-neutral-900{background-color:var(--xthree-color-neutral-900)}.xthree\\:bg-transparent{background-color:#0000}.xthree\\:bg-white\\/5{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:bg-white\\/5{background-color:color-mix(in oklab,var(--xthree-color-white)5%,transparent)}}.xthree\\:bg-white\\/10{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:bg-white\\/10{background-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}.xthree\\:\\!p-1{padding:calc(var(--xthree-spacing)*1)!important}.xthree\\:\\!p-2{padding:calc(var(--xthree-spacing)*2)!important}.xthree\\:p-1{padding:calc(var(--xthree-spacing)*1)}.xthree\\:p-2{padding:calc(var(--xthree-spacing)*2)}.xthree\\:p-3{padding:calc(var(--xthree-spacing)*3)}.xthree\\:\\!px-2{padding-inline:calc(var(--xthree-spacing)*2)!important}.xthree\\:\\!px-2\\.5{padding-inline:calc(var(--xthree-spacing)*2.5)!important}.xthree\\:px-1{padding-inline:calc(var(--xthree-spacing)*1)}.xthree\\:px-1\\.5{padding-inline:calc(var(--xthree-spacing)*1.5)}.xthree\\:px-2{padding-inline:calc(var(--xthree-spacing)*2)}.xthree\\:px-3{padding-inline:calc(var(--xthree-spacing)*3)}.xthree\\:px-4{padding-inline:calc(var(--xthree-spacing)*4)}.xthree\\:\\!py-1\\.5{padding-block:calc(var(--xthree-spacing)*1.5)!important}.xthree\\:py-1{padding-block:calc(var(--xthree-spacing)*1)}.xthree\\:py-2{padding-block:calc(var(--xthree-spacing)*2)}.xthree\\:py-3{padding-block:calc(var(--xthree-spacing)*3)}.xthree\\:pt-3{padding-top:calc(var(--xthree-spacing)*3)}.xthree\\:\\!text-sm{font-size:var(--xthree-text-sm)!important;line-height:var(--tw-leading,var(--xthree-text-sm--line-height))!important}.xthree\\:\\!text-xs{font-size:var(--xthree-text-xs)!important;line-height:var(--tw-leading,var(--xthree-text-xs--line-height))!important}.xthree\\:text-base{font-size:var(--xthree-text-base);line-height:var(--tw-leading,var(--xthree-text-base--line-height))}.xthree\\:text-lg{font-size:var(--xthree-text-lg);line-height:var(--tw-leading,var(--xthree-text-lg--line-height))}.xthree\\:text-sm{font-size:var(--xthree-text-sm);line-height:var(--tw-leading,var(--xthree-text-sm--line-height))}.xthree\\:text-xs{font-size:var(--xthree-text-xs);line-height:var(--tw-leading,var(--xthree-text-xs--line-height))}.xthree\\:\\!font-normal{--tw-font-weight:var(--xthree-font-weight-normal)!important;font-weight:var(--xthree-font-weight-normal)!important}.xthree\\:font-medium{--tw-font-weight:var(--xthree-font-weight-medium);font-weight:var(--xthree-font-weight-medium)}.xthree\\:font-semibold{--tw-font-weight:var(--xthree-font-weight-semibold);font-weight:var(--xthree-font-weight-semibold)}.xthree\\:break-words{overflow-wrap:break-word}.xthree\\:whitespace-normal{white-space:normal}.xthree\\:\\!text-red-400{color:var(--xthree-color-red-400)!important}.xthree\\:text-white{color:var(--xthree-color-white)}.xthree\\:tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.xthree\\:opacity-60{opacity:.6}.xthree\\:opacity-70{opacity:.7}.xthree\\:shadow-2xl{--tw-shadow:0 25px 50px -12px var(--tw-shadow-color,#00000040);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.xthree\\:shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}@media (hover:hover){.xthree\\:hover\\:bg-white\\/10:hover{background-color:var(--xthree-color-white)}@supports (color:color-mix(in lab, red, red)){.xthree\\:hover\\:bg-white\\/10:hover{background-color:color-mix(in oklab,var(--xthree-color-white)10%,transparent)}}}.xthree\\:disabled\\:opacity-30:disabled{opacity:.3}}@layer components{@layer ui-sdk{:where(:root,:host){--lightningcss-light:initial;--lightningcss-dark: ;color-scheme:light dark;--ui-background:light-dark(oklch(100% 0 0),oklch(14.5% 0 0));--ui-foreground:light-dark(oklch(14.5% 0 0),oklch(98.5% 0 0));--ui-muted:light-dark(oklch(96.7% 0 0),oklch(22.6% 0 0));--ui-muted-foreground:light-dark(oklch(52.8% 0 0),oklch(70.6% 0 0));--ui-border:light-dark(oklch(91.9% 0 0),oklch(28.5% 0 0));--ui-input:light-dark(oklch(64% 0 0),oklch(52% 0 0));--ui-primary:var(--ui-foreground);--ui-primary-foreground:var(--ui-background);--ui-destructive:light-dark(oklch(55.2% .224 25.5),oklch(71.2% .181 22.8));--ui-ring:light-dark(oklch(55% 0 0),oklch(62% 0 0));--ui-ring-border:light-dark(oklch(55% 0 0),oklch(62% 0 0));--ui-overlay:light-dark(oklch(100% 0 0/.7),oklch(0% 0 0/.7));--ui-shadow:0 1px 2px light-dark(oklch(0% 0 0/.06),oklch(0% 0 0/.4)),0 8px 24px -8px light-dark(oklch(0% 0 0/.16),oklch(0% 0 0/.6));--ui-radius:0;--ui-spacing:.25rem;--ui-font-size:.8125rem;--ui-line-height:1.5;--ui-font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ui-font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--ui-icon-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");--ui-icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");--ui-icon-minus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");--ui-icon-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E");--ui-icon-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");--ui-icon-eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");--ui-icon-eye-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E");--ui-icon-calendar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3Crect x='3' y='4' width='18' height='18'/%3E%3C/svg%3E");--ui-icon-pipette:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='m2 22 1-1h3l9-9'/%3E%3Cpath d='M3 21v-3l9-9'/%3E%3Cpath d='m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z'/%3E%3C/svg%3E");--ui-icon-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 7.2 7.9.7-6 5.2 1.8 7.7L12 18.2l-6.8 4.1 1.8-7.7-6-5.2 7.9-.7z'/%3E%3C/svg%3E")}[data-slot][hidden]:not([hidden=until-found]){display:none}[data-slot]{box-sizing:border-box}[data-slot][hidden=until-found]{padding:0}:is([data-slot=field-description],[data-slot=field-error],[data-slot=accordion-panel],[data-slot=collapsible-panel],[data-slot=tabs-panel],[data-slot=popover-content],[data-slot=hover-card-content],[data-slot=tooltip-content],[data-slot=dialog-content],[data-slot=alert-dialog-content]){line-height:var(--ui-line-height)}a{color:var(--ui-foreground);text-decoration:underline;-webkit-text-decoration-color:var(--ui-input);-webkit-text-decoration-color:var(--ui-input);text-decoration-color:var(--ui-input);text-underline-offset:.1875rem}a:hover{text-decoration-color:currentColor}:where(a,button,input,select,textarea,label,summary,[data-slot]){touch-action:manipulation;-webkit-tap-highlight-color:transparent}:is(a,summary):focus-visible{outline:4px solid var(--ui-ring);outline-offset:0}hr{height:1px;margin:calc(var(--ui-spacing)*4)0;background:var(--ui-border);border:0;align-self:stretch}code{padding:1px calc(var(--ui-spacing)*1);border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);font-family:var(--ui-font-mono);font-size:.9em}kbd{padding:1px calc(var(--ui-spacing)*1.25);border-radius:calc(var(--ui-radius)/2);border:1px solid var(--ui-input);font-family:inherit;font-size:.85em}:where([data-slot]):focus-visible{outline:4px solid var(--ui-ring);outline-offset:0}[data-slot]>svg{flex-shrink:0;width:1rem;height:1rem}[data-slot=visually-hidden]{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;margin:0;position:absolute;inset:0;overflow:hidden}:is([data-slot=select-item-icon],[data-slot=select-value-icon],[data-slot=combobox-item-icon],[data-slot=combobox-value-icon],[data-slot=autocomplete-item-icon],[data-slot=listbox-item-icon],[data-slot=command-item-icon],[data-slot=menu-item-icon],[data-slot=trigger-menu-item-icon],[data-slot=tabs-tab-icon],[data-slot=navigation-menu-link-icon],[data-slot=toggle-icon]){flex-shrink:0;justify-content:center;align-items:center;display:inline-flex}[data-slot=select-trigger]:not(:has(>svg)):after,[data-slot=combobox-trigger]:not(:has(>svg)):after,[data-slot=navigation-menu-trigger]:not(:has(>svg)):after,[data-slot=accordion-trigger]:not(:has(>svg)):after,[data-slot=collapsible-trigger]:not(:has(>svg)):after,[data-slot=checkbox-indicator]:not(:has(svg)):before,[data-slot=select-item-indicator]:not(:has(svg)):before,[data-slot=combobox-item-indicator]:not(:has(svg)):before,[data-slot=listbox-item-indicator]:not(:has(svg)):before,[data-slot=menu-item-indicator]:not(:has(svg)):before,[data-slot=number-input-decrement]:not(:has(svg)):before,[data-slot=number-input-increment]:not(:has(svg)):before{content:"";width:var(--ui-icon-size,1rem);height:var(--ui-icon-size,1rem);-webkit-mask:var(--ui-icon)center/contain no-repeat;-webkit-mask:var(--ui-icon)center/contain no-repeat;mask:var(--ui-icon)center/contain no-repeat;background:currentColor;flex-shrink:0}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]){--ui-icon:var(--ui-icon-chevron)}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]):after{color:var(--ui-muted-foreground)}:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger])[data-open]:after{rotate:180deg}:is([data-slot=checkbox-indicator],[data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator],[data-slot=menu-item-indicator]){--ui-icon:var(--ui-icon-check)}[data-slot=checkbox-indicator][data-indeterminate],[data-slot=number-input-decrement]{--ui-icon:var(--ui-icon-minus)}[data-slot=number-input-increment]{--ui-icon:var(--ui-icon-plus)}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])){align-items:flex-start;gap:calc(var(--ui-spacing)*1.5);font-size:var(--ui-font-size);line-height:var(--ui-line-height);display:inline-flex}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch]))>:is([data-slot=checkbox],[data-slot=radio]){margin-block-start:calc(.5lh - .5rem)}:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch]))>[data-slot=switch]{margin-block-start:calc(.5lh - .5625rem)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger]){justify-content:center;align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;font-weight:500;display:inline-flex}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]{border-color:var(--ui-primary);background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]:hover:not([data-disabled]){background:var(--ui-primary)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=solid]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-primary)85%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{border-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{border-color:color-mix(in oklab,var(--ui-destructive)30%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{background:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{background:color-mix(in oklab,var(--ui-destructive)8%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]{color:var(--ui-destructive)}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]:hover:not([data-disabled]){background:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-variant=destructive]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-destructive)14%,var(--ui-background))}}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=button],[data-slot=toggle],[data-slot=dialog-trigger],[data-slot=dialog-close],[data-slot=alert-dialog-trigger],[data-slot=alert-dialog-close],[data-slot=drawer-trigger],[data-slot=drawer-close],[data-slot=combobox-trigger],[data-slot=tooltip-trigger],[data-slot=popover-trigger],[data-slot=popover-close],[data-slot=menu-trigger])[aria-label]:has(>svg:only-child,>[data-slot$=-icon]:only-child){width:calc(var(--ui-spacing)*8);padding:0}:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger){display:flex}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>:is([data-slot=combobox-input],ui-combobox-input){flex:1;min-width:0}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-input],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-input]{padding-inline-end:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-trigger],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-trigger]{width:calc(var(--ui-spacing)*8);background:0 0;border-color:#0000;margin-inline-start:calc(var(--ui-spacing)*-8);padding:0;position:relative}:is(:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>[data-slot=combobox-trigger],:is(:not([data-slot=field]):has(>[data-slot=combobox-input]+[data-slot=combobox-trigger]),:not([data-slot=field]):has(>ui-combobox-input+ui-combobox-trigger))>*>[data-slot=combobox-trigger]):hover:not([data-disabled]){background:0 0}[data-slot=menubar]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);gap:2px;padding:2px;display:inline-flex}[data-slot=menubar] [data-slot=menu-trigger]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border-radius:max(0px,calc(var(--ui-radius) - 3px));border-color:#0000}[data-slot=menubar] [data-slot=menu-trigger][data-open]{background:var(--ui-muted)}[data-slot=toggle][data-pressed]{border-color:var(--ui-foreground);background:var(--ui-muted)}:is([data-slot=toggle-group]>[data-slot=toggle]:first-child,[data-slot=toggle-group]>:first-child>[data-slot=toggle]){border-start-start-radius:var(--ui-radius);border-end-start-radius:var(--ui-radius)}:is([data-slot=toggle-group]>[data-slot=toggle]:last-child,[data-slot=toggle-group]>:last-child>[data-slot=toggle]){border-start-end-radius:var(--ui-radius);border-end-end-radius:var(--ui-radius)}[data-slot=toggle-group]{padding-inline-start:1px;display:inline-flex}[data-slot=toggle-group] [data-slot=toggle]{border-radius:0;margin-inline-start:-1px;position:relative}[data-slot=toggle-group] [data-slot=toggle]:is([data-pressed],:focus-visible){z-index:1}[data-slot=field]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;min-width:0;display:flex}[data-slot=field-set]{gap:calc(var(--ui-spacing)*1.5);border:0;flex-direction:column;min-width:0;margin:0;padding:0;display:flex}[data-slot=field-legend]{margin-bottom:calc(var(--ui-spacing)*1.5);color:var(--ui-foreground);font-size:var(--ui-font-size);padding:0;font-weight:600}[data-slot=field-group]{gap:calc(var(--ui-spacing)*4);margin-top:calc(var(--ui-spacing)*3.5);flex-direction:column;display:flex}:is([data-slot=field-label],[data-slot=select-label]){color:var(--ui-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500;display:block}[data-slot=field-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}[data-slot=field-error]{color:var(--ui-destructive);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input]){width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])::placeholder{color:var(--ui-muted-foreground)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input]):focus-visible{border-color:var(--ui-ring-border)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])[data-invalid]{border-color:var(--ui-destructive)}:is([data-slot=input],[data-slot=textarea],[data-slot=combobox-input],[data-slot=autocomplete-input],[data-slot=trigger-menu-input])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=combobox-label],[data-slot=autocomplete-label]){font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500;display:block}:is([data-slot=textarea],[data-slot=trigger-menu-input]){height:auto;min-height:calc(var(--ui-spacing)*20);padding-block:calc(var(--ui-spacing)*2);resize:vertical}[data-slot=number-input]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;display:flex}[data-slot=number-input-group]{display:inline-flex}[data-slot=number-input-scrub-area]{align-self:flex-start;align-items:center;gap:calc(var(--ui-spacing)*2);cursor:ew-resize;display:inline-flex}[data-slot=number-input-scrub-area][data-orientation=vertical]{cursor:ns-resize}[data-slot=number-input-scrub-area] [data-slot=field-label]{cursor:inherit}[data-slot=number-input-scrub-area-cursor]{color:var(--ui-foreground);margin:-.625rem 0 0 -.625rem}[data-slot=number-input-scrub-area-cursor]>svg{width:1.25rem;height:1.25rem}:is([data-slot=number-input-decrement],[data-slot=number-input-increment]){width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);cursor:pointer;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=number-input-decrement],[data-slot=number-input-increment]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=number-input-decrement],[data-slot=number-input-increment])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=number-input-decrement]{border-start-end-radius:0;border-end-end-radius:0}[data-slot=number-input-increment]{border-start-start-radius:0;border-end-start-radius:0}[data-slot=number-input-control]{width:4rem;height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;text-align:center;border-radius:0;margin-inline:-1px;position:relative}[data-slot=number-input-control]:focus-visible{z-index:1;border-color:var(--ui-ring-border)}[data-slot=number-input-group]:not(:has([data-slot=number-input-decrement],[data-slot=number-input-increment])) [data-slot=number-input-control]{border-radius:var(--ui-radius);text-align:start;flex:1;min-width:0;margin-inline:0}:is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-input],[data-slot=autocomplete-input])[data-invalid]:focus-visible{border-color:var(--ui-destructive);outline-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=input],[data-slot=textarea],[data-slot=select-trigger],[data-slot=combobox-input],[data-slot=autocomplete-input])[data-invalid]:focus-visible{outline-color:color-mix(in oklab,var(--ui-destructive)20%,transparent)}}:is([data-slot=checkbox],[data-slot=radio]){border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)/2);background:var(--ui-background);width:1rem;height:1rem;color:var(--ui-primary-foreground);font:inherit;cursor:pointer;contain:layout;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=checkbox],[data-slot=radio])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=checkbox]:is([data-checked],[data-indeterminate]){border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=checkbox-indicator]{--ui-icon-size:.75rem;display:flex}[data-slot=radio-group]{gap:calc(var(--ui-spacing)*2);flex-direction:column;display:flex}[data-slot=radio]{border-radius:50%}[data-slot=radio][data-checked]{border-color:var(--ui-primary)}[data-slot=radio-indicator]{background:var(--ui-primary);border-radius:50%;width:.5rem;height:.5rem}[data-slot=switch]{border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*999);background:var(--ui-muted);width:2rem;height:1.125rem;font:inherit;cursor:pointer;flex-shrink:0;align-items:center;padding:2px;display:inline-flex}[data-slot=switch][data-checked]{border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=switch][data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])[data-invalid],[data-slot=radio-group][data-invalid] [data-slot=radio]{border-color:var(--ui-destructive)}[data-slot=switch-thumb]{border-radius:calc(var(--ui-radius)*999);background:var(--ui-muted-foreground);width:.75rem;height:.75rem}[data-slot=switch-thumb][data-checked]{background:var(--ui-primary-foreground);margin-inline-start:auto}[data-slot=slider]{gap:calc(var(--ui-spacing)*2);flex-direction:column;width:100%;min-width:12rem;display:flex}:is([data-slot=slider-value],[data-slot=progress-value],[data-slot=meter-value]){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=slider-control]{touch-action:none;align-items:center;width:100%;height:1.25rem;display:flex}[data-slot=slider-control][data-orientation=vertical]{justify-content:center;width:1.25rem;height:10rem}[data-slot=slider-track]{border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);width:100%;height:.25rem}[data-slot=slider-track][data-orientation=vertical]{width:.25rem;height:100%}[data-slot=slider-indicator]{border-radius:inherit;background:var(--ui-primary)}[data-slot=slider-thumb]{border:1px solid var(--ui-primary);border-radius:calc(var(--ui-radius)*999);background:var(--ui-background);width:1rem;height:1rem}[data-slot=slider-thumb]:has(:focus-visible){outline:4px solid var(--ui-ring)}[data-slot=slider-thumb][data-disabled]{opacity:.5}:is([data-slot=progress],[data-slot=meter]){gap:calc(var(--ui-spacing)*1.5);grid-template-columns:1fr auto;width:100%;min-width:12rem;display:grid}:is([data-slot=progress-label],[data-slot=meter-label]){font-size:calc(var(--ui-font-size) - .0625rem);font-weight:500}:is([data-slot=progress-track],[data-slot=meter-track]){border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);grid-column:1/-1;height:.5rem;position:relative;overflow:hidden}:is([data-slot=progress-indicator],[data-slot=meter-indicator]){background:var(--ui-primary);position:absolute;inset-block:0}[data-slot=progress-indicator][data-indeterminate]{background:repeating-linear-gradient(-45deg,var(--ui-primary)0 .25rem,transparent .25rem .5rem);inset-inline:0}@supports (color:color-mix(in lab, red, red)){[data-slot=progress-indicator][data-indeterminate]{background:repeating-linear-gradient(-45deg,color-mix(in oklab,var(--ui-primary)35%,transparent)0 .25rem,transparent .25rem .5rem)}}[data-slot=accordion]{border-top:1px solid var(--ui-border);width:100%;max-width:28rem}[data-slot=accordion-item]{border-bottom:1px solid var(--ui-border)}[data-slot=accordion-header]{font:inherit;margin:0}:is([data-slot=accordion-trigger],[data-slot=collapsible-trigger]){justify-content:space-between;align-items:center;gap:calc(var(--ui-spacing)*2);width:100%;min-height:calc(var(--ui-spacing)*10);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);text-align:start;cursor:pointer;background:0 0;border:0;padding:0;font-weight:500;display:flex}:is([data-slot=accordion-trigger],[data-slot=collapsible-trigger])[data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=collapsible-trigger]{width:auto;min-height:calc(var(--ui-spacing)*8);justify-content:flex-start;display:inline-flex}:is([data-slot=accordion-panel],[data-slot=collapsible-panel]){color:var(--ui-muted-foreground);font-size:var(--ui-font-size)}[data-slot=accordion-panel]{padding-bottom:calc(var(--ui-spacing)*4)}[data-slot=avatar]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border-radius:var(--ui-radius);background:var(--ui-muted);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem);-webkit-user-select:none;user-select:none;flex-shrink:0;justify-content:center;align-items:center;font-weight:500;display:inline-flex;position:relative;overflow:hidden}[data-slot=avatar-image]{object-fit:cover;width:100%;height:100%}[data-slot=separator]{background:var(--ui-border);align-self:center;width:100%;height:1px}[data-slot=separator][data-orientation=vertical]{width:1px;height:auto;min-height:calc(var(--ui-spacing)*4);flex-shrink:0;align-self:stretch}[data-slot=select-trigger]{justify-content:space-between;align-items:center;gap:calc(var(--ui-spacing)*2);min-width:12rem;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);text-align:start;cursor:pointer;display:inline-flex}[data-slot=select-trigger]:is(:focus-visible,[data-open]){border-color:var(--ui-ring-border)}[data-slot=select-trigger][data-invalid]{border-color:var(--ui-destructive)}[data-slot=select-trigger][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=field] [data-slot=select-trigger]{width:100%;min-width:0}[data-slot=select-value][data-placeholder]{color:var(--ui-muted-foreground)}:is([data-slot=menu-content],[data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content],[data-slot=trigger-menu-content],[data-slot=popover-content],[data-slot=hover-card-content],[data-slot=navigation-menu-viewport],:where([data-slot=navigation-menu-content][popover])){min-width:10rem;max-height:var(--available-height);padding:calc(var(--ui-spacing)*1);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;margin:0;overflow-y:auto}:is([data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content]){min-width:var(--anchor-width)}:is([data-slot=combobox-empty],[data-slot=autocomplete-empty],[data-slot=command-empty],[data-slot=trigger-menu-empty]):not(:empty){padding:calc(var(--ui-spacing)*2);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem)}:is([data-slot=popover-content],[data-slot=hover-card-content]){gap:calc(var(--ui-spacing)*2);max-width:20rem;padding:calc(var(--ui-spacing)*4);flex-direction:column;display:flex}[data-slot=tooltip-content]{padding:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*2);border-radius:var(--ui-radius);background:var(--ui-foreground);color:var(--ui-background);font-size:calc(var(--ui-font-size) - .125rem);border:0;margin:0;overflow:visible}[data-slot=popover-title]{font-size:var(--ui-font-size);margin:0;font-weight:600}[data-slot=popover-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);margin:0}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]){align-items:center;gap:calc(var(--ui-spacing)*2);min-height:calc(var(--ui-spacing)*7.5);padding-inline:calc(var(--ui-spacing)*2);border-radius:max(0px,calc(var(--ui-radius)*1.5 - var(--ui-spacing)));cursor:default;-webkit-user-select:none;user-select:none;outline:none;display:flex}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-highlighted]{background:var(--ui-muted)}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]):focus-visible:not([data-modality=pointer] *),[data-modality=keyboard] :is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-highlighted]:not([data-open],:focus){outline:2px solid var(--ui-ring);outline-offset:-2px}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-disabled]{opacity:.5}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger])[data-destructive]{color:var(--ui-destructive)}:where([data-slot=menu-content]) [data-slot=menu-trigger]{width:100%;height:auto;font-weight:inherit;background:0 0;border:0;justify-content:flex-start}:where([data-slot=menu-content]) [data-slot=menu-trigger][data-open]{background:var(--ui-muted)}:where([data-slot=menu-content]) [data-slot=menu-trigger]:not(:has(>svg)):after{width:1rem;height:1rem;color:var(--ui-muted-foreground);content:"";-webkit-mask:var(--ui-icon-chevron)center/contain no-repeat;-webkit-mask:var(--ui-icon-chevron)center/contain no-repeat;mask:var(--ui-icon-chevron)center/contain no-repeat;background:currentColor;margin-inline-start:auto;rotate:-90deg}:where([data-slot=menu-content]) [data-slot=menu-trigger]:is([dir=rtl] *):after{rotate:90deg}:is([data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator]){margin-inline-start:auto;display:flex}:is([data-slot=menu-checkbox-item],[data-slot=menu-radio-item]){padding-inline-start:calc(var(--ui-spacing)*4 + 1rem);position:relative}[data-slot=menu-item-indicator]{display:flex;position:absolute;inset-inline-start:calc(var(--ui-spacing)*2)}:is([data-slot=checkbox-indicator],[data-slot=radio-indicator],[data-slot=menu-item-indicator],[data-slot=select-item-indicator],[data-slot=combobox-item-indicator],[data-slot=listbox-item-indicator])[data-unchecked]{visibility:hidden}:is([data-slot=command-shortcut],[data-slot=menu-shortcut]){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem);margin-inline-start:auto}:is([data-slot=menu-group-label],[data-slot=command-group-label]){padding:calc(var(--ui-spacing)*1.5)calc(var(--ui-spacing)*2)calc(var(--ui-spacing)*1);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .125rem)}:is([data-slot=menu-separator],[data-slot=command-separator]){height:1px;margin:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*-1);background:var(--ui-border)}[data-slot=command]{border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);width:22rem;max-width:100%;color:var(--ui-foreground);font-size:var(--ui-font-size);flex-direction:column;display:flex;overflow:hidden}[data-slot=command] :has(>svg):has([data-slot=command-input]){align-items:center;gap:calc(var(--ui-spacing)*2);padding-inline:calc(var(--ui-spacing)*3);border-bottom:1px solid var(--ui-border);color:var(--ui-muted-foreground);display:flex}[data-slot=command] :has(>svg):has([data-slot=command-input])>svg{flex-shrink:0;width:1rem;height:1rem}[data-slot=command] :has(>svg):has([data-slot=command-input]) [data-slot=command-input]{color:var(--ui-foreground);border-bottom:0;padding-inline:0}[data-slot=command-input]{width:100%;height:calc(var(--ui-spacing)*10);padding-inline:calc(var(--ui-spacing)*3);border:0;border-bottom:1px solid var(--ui-border);color:inherit;font:inherit;background:0 0;border-radius:0;outline:none}[data-slot=command-input]::placeholder{color:var(--ui-muted-foreground)}[data-slot=command-list]{max-height:18rem;padding:var(--ui-spacing);overscroll-behavior:contain;overflow-y:auto}[data-slot=listbox]{width:16rem;max-width:100%;padding:var(--ui-spacing);border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);font-size:var(--ui-font-size);flex-direction:column;display:flex}[data-slot=navigation-menu]{position:relative}[data-slot=navigation-menu-list]{flex-wrap:wrap;align-items:center;gap:2px;margin:0;padding:0;list-style:none;display:flex}[data-slot=navigation-menu-list][data-orientation=vertical]{flex-direction:column;align-items:stretch}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *)){align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border-radius:var(--ui-radius);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;background:0 0;border:0;font-weight:500;text-decoration:none;display:inline-flex}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *)):is(:hover,[data-open],[data-current]){background:var(--ui-muted)}:is([data-slot=navigation-menu-trigger],[data-slot=navigation-menu-link]:not([data-slot=navigation-menu-content] *))[data-current]{box-shadow:inset 0 -2px var(--ui-ring)}[data-slot=navigation-menu-viewport]{width:var(--viewport-width);height:var(--viewport-height);padding:0;overflow:hidden}[data-slot=navigation-menu-viewport] [data-slot=navigation-menu-content]:not([popover]){position:absolute;inset-block-start:0;inset-inline-start:0}[data-slot=navigation-menu-content]{width:max-content;max-width:calc(100vw - 3rem);padding:var(--ui-spacing);outline:none}[data-slot=navigation-menu-content] ul{flex-direction:column;width:16rem;margin:0;padding:0;list-style:none;display:flex}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]{padding:calc(var(--ui-spacing)*2);border-radius:max(0px,calc(var(--ui-radius)*1.5 - var(--ui-spacing)));color:var(--ui-foreground);font-size:var(--ui-font-size);outline-offset:-4px;flex-direction:column;gap:2px;font-weight:500;text-decoration:none;display:flex}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]:is(:hover,[data-highlighted]){background:var(--ui-muted)}[data-slot=navigation-menu-content] [data-slot=navigation-menu-link]>:not(:first-child){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:400;line-height:var(--ui-line-height)}[data-slot=tabs]{flex-direction:column;display:flex}[data-slot=tabs][data-orientation=vertical]{flex-direction:row}[data-slot=tabs-list]{border-bottom:1px solid var(--ui-border);display:flex}[data-slot=tabs-list][data-orientation=vertical]{border-bottom:0;border-inline-end:1px solid var(--ui-border);flex-direction:column}[data-slot=tabs-tab]{align-items:center;gap:calc(var(--ui-spacing)*1.5);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);color:var(--ui-muted-foreground);font:inherit;font-size:var(--ui-font-size);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;border-radius:0;margin-bottom:-1px;font-weight:500;display:inline-flex}[data-slot=tabs-tab]:hover:not([data-disabled]){color:var(--ui-foreground)}[data-slot=tabs-tab][data-selected]{border-color:var(--ui-foreground);color:var(--ui-foreground)}[data-slot=tabs-tab][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=tabs-tab][data-orientation=vertical]{border-bottom:0;margin-bottom:0;border-inline-end:2px solid #0000;margin-inline-end:-1px}[data-slot=tabs-tab][data-orientation=vertical][data-selected]{border-color:var(--ui-foreground)}[data-slot=tabs-panel]{font-size:var(--ui-font-size)}[data-slot=tabs-panel]:not([hidden]){padding-block-start:calc(var(--ui-spacing)*3)}[data-slot=tabs-panel][data-orientation=vertical]:not([hidden]){padding-block-start:0;padding-inline-start:calc(var(--ui-spacing)*3)}[data-slot=drawer-backdrop][data-hidden]{display:none}:is([data-slot=dialog-backdrop],[data-slot=alert-dialog-backdrop],[data-slot=drawer-backdrop]){z-index:50;background:var(--ui-overlay);border:0;width:auto;height:auto;margin:0;padding:0;position:fixed;inset:0}[data-slot=drawer-viewport]{z-index:50;pointer-events:none;flex-direction:column;justify-content:flex-end;display:flex;position:fixed;inset:0}[data-slot=drawer-viewport][data-side=top]{justify-content:flex-start}[data-slot=drawer-viewport]:is([data-side=left],[data-side=right]){flex-direction:row}[data-slot=drawer-viewport][data-side=left]>*{margin-right:auto}[data-slot=drawer-viewport][data-side=right]>*{margin-left:auto}[data-slot=drawer-viewport]>*{pointer-events:auto}:is([data-slot=dialog-content],[data-slot=alert-dialog-content]){z-index:50;gap:calc(var(--ui-spacing)*4);width:min(28rem,100% - 2rem);height:fit-content;max-height:calc(100dvh - 2rem);padding:calc(var(--ui-spacing)*6);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;flex-direction:column;margin:auto;display:flex;position:fixed;inset:0;overflow-y:auto}:is([data-slot=dialog-content],[data-slot=alert-dialog-content])[data-presentation=sheet]{border-end-end-radius:0;border-end-start-radius:0;margin-block:0;inset:auto}[data-slot=dialog-viewport][data-presentation=dialog]{z-index:50;overscroll-behavior:contain;background:0 0;border:0;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:1rem;display:flex;position:fixed;inset:0;overflow-y:auto}[data-slot=dialog-viewport][data-presentation=dialog] [data-slot=dialog-content][data-viewport]{flex:none;max-height:none;position:static;overflow-y:visible}[data-slot=drawer-content]{gap:calc(var(--ui-spacing)*4);width:100%;max-height:85dvh;padding:calc(var(--ui-spacing)*6);border:1px solid var(--ui-border);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);line-height:var(--ui-line-height);outline:none;flex-direction:column;display:flex;position:relative}[data-slot=drawer-content]:after{background:inherit;content:"";position:absolute}[data-slot=drawer-content]:is([data-side=bottom],[data-side=top]){max-width:32rem;height:fit-content;margin-inline:auto}[data-slot=drawer-content]:is([data-side=bottom],[data-side=top]):after{height:6rem;inset-inline:-1px}[data-slot=drawer-content][data-side=bottom]{border-bottom:0;border-start-start-radius:calc(var(--ui-radius)*1.5);border-start-end-radius:calc(var(--ui-radius)*1.5)}[data-slot=drawer-content][data-side=bottom]:after{top:100%}[data-slot=drawer-content][data-side=top]{border-top:0;border-end-end-radius:calc(var(--ui-radius)*1.5);border-end-start-radius:calc(var(--ui-radius)*1.5)}[data-slot=drawer-content][data-side=top]:after{bottom:100%}[data-slot=drawer-content]:is([data-side=left],[data-side=right]){width:20rem;max-width:85vw;height:100%;max-height:none}[data-slot=drawer-content]:is([data-side=left],[data-side=right]):after{width:6rem;inset-block:0}[data-slot=drawer-content][data-side=left]:after{right:100%}[data-slot=drawer-content][data-side=right]:after{left:100%}:is([data-slot=menu-content],[data-slot=select-content],[data-slot=combobox-content],[data-slot=autocomplete-content],[data-slot=popover-content],[data-slot=date-picker-content],[data-slot=dialog-content],[data-slot=alert-dialog-content])[data-presentation=sheet]:not([data-nested]){box-shadow:0 1.5rem 0 var(--ui-background),0 3rem 0 var(--ui-background),0 4.5rem 0 var(--ui-background),0 6rem 0 var(--ui-background),var(--ui-shadow);border-bottom:0}:is([data-slot=dialog-title],[data-slot=alert-dialog-title],[data-slot=drawer-title]){font-size:calc(var(--ui-font-size) + .125rem);margin:0;font-weight:600}:is([data-slot=dialog-description],[data-slot=alert-dialog-description],[data-slot=drawer-description]){margin:calc(var(--ui-spacing)*-2)0 0;color:var(--ui-muted-foreground)}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=tree-indicator],[data-slot=password-input-toggle],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=color-picker-eye-dropper],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=otp-input-separator]):not(:has(svg)):before{content:"";width:var(--ui-icon-size,1rem);height:var(--ui-icon-size,1rem);-webkit-mask:var(--ui-icon)center/contain no-repeat;-webkit-mask:var(--ui-icon)center/contain no-repeat;mask:var(--ui-icon)center/contain no-repeat;background:currentColor;flex-shrink:0}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=tree-indicator]){--ui-icon:var(--ui-icon-chevron)}:is([data-slot=calendar-previous],[data-slot=carousel-previous],[data-slot=pagination-previous]):before{rotate:90deg}:is([data-slot=calendar-next],[data-slot=carousel-next],[data-slot=pagination-next]):before,:is([data-slot=calendar-previous],[data-slot=carousel-previous],[data-slot=pagination-previous]):is([dir=rtl] *):before{rotate:-90deg}:is([data-slot=calendar-next],[data-slot=carousel-next],[data-slot=pagination-next]):is([dir=rtl] *):before{rotate:90deg}[data-slot=carousel][data-orientation=vertical] [data-slot=carousel-previous]:before{rotate:180deg}[data-slot=carousel][data-orientation=vertical] [data-slot=carousel-next]:before{rotate:none}[data-slot=password-input-toggle]{--ui-icon:var(--ui-icon-eye)}[data-slot=password-input-toggle][data-visible]{--ui-icon:var(--ui-icon-eye-off)}[data-slot=date-picker-trigger]{--ui-icon:var(--ui-icon-calendar)}[data-slot=color-picker-eye-dropper]{--ui-icon:var(--ui-icon-pipette)}:is([data-slot=date-picker-clear],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close]){--ui-icon:var(--ui-icon-x)}[data-slot=otp-input-separator]{--ui-icon:var(--ui-icon-minus)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link]){justify-content:center;align-items:center;gap:calc(var(--ui-spacing)*1.5);min-width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*3);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;flex-shrink:0;font-weight:500;text-decoration:none;display:inline-flex}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link]):hover:not([data-disabled]){background:var(--ui-muted)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]{border-color:var(--ui-primary);background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]:hover:not([data-disabled]){background:var(--ui-primary)}@supports (color:color-mix(in lab, red, red)){:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=pagination-link],[data-slot=color-picker-eye-dropper],[data-slot=file-input-trigger],[data-slot=toast-action],[data-slot=toolbar-button],[data-slot=toolbar-link])[data-variant=solid]:hover:not([data-disabled]){background:color-mix(in oklab,var(--ui-primary)85%,var(--ui-background))}}:is([data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=pagination-previous],[data-slot=pagination-next],[data-slot=color-picker-eye-dropper]):not(:has(:not(svg,[data-slot=visually-hidden]))){width:calc(var(--ui-spacing)*8);padding:0}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close]){width:calc(var(--ui-spacing)*7);height:calc(var(--ui-spacing)*7);border-radius:max(0px,calc(var(--ui-radius) - 2px));color:var(--ui-muted-foreground);font:inherit;cursor:pointer;background:0 0;border:0;flex-shrink:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close]):hover:not([data-disabled]){background:var(--ui-muted);color:var(--ui-foreground)}:is([data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear],[data-slot=file-input-item-remove],[data-slot=toast-close])[data-disabled]{opacity:.5;cursor:not-allowed}:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear],[data-slot=password-input-toggle],[data-slot=input-clear]){width:calc(var(--ui-spacing)*6);height:calc(var(--ui-spacing)*6)}[data-slot=date-picker-clear][data-empty],[data-slot=input-clear]:not([data-filled]){visibility:hidden}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]){align-items:center;gap:calc(var(--ui-spacing)*1);min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);display:inline-flex}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):has(:focus-visible){border-color:var(--ui-ring-border);outline:4px solid var(--ui-ring)}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):is([data-invalid],:has([aria-invalid=true])){border-color:var(--ui-destructive)}:is([data-slot=date-input],[data-slot=time-input],[data-slot=password-input],[data-slot=input-group]):is([data-disabled],:has(input:disabled)){opacity:.5;cursor:not-allowed}:is([data-slot=date-input],[data-slot=time-input]){font-variant-numeric:tabular-nums;align-self:flex-start;gap:0}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=literal]{color:var(--ui-muted-foreground);white-space:pre;padding-inline:1px}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]){width:calc(2ch + 4px);height:calc(var(--ui-spacing)*5.5);border-radius:calc(var(--ui-radius)/2);color:inherit;font:inherit;text-align:center;caret-color:#0000;background:0 0;border:0;outline:none;padding:0 2px}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal])::placeholder{color:var(--ui-muted-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal])::selection{background:0 0}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus{background:var(--ui-primary);color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus::placeholder{color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment]):not([data-type=literal]):focus::selection{color:var(--ui-primary-foreground)}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=year]{width:calc(4ch + 4px)}:is([data-slot=date-input-segment],[data-slot=time-input-segment])[data-type=dayPeriod]{width:calc(2.6ch + 4px)}[data-slot=password-input]{padding-inline-end:calc(var(--ui-spacing)*1);display:flex}[data-slot=input-group]{color:var(--ui-muted-foreground);display:flex}[data-slot=input-group]:has([data-slot=input-clear]){padding-inline-end:calc(var(--ui-spacing)*1)}[data-slot=input-group] [data-slot=input]{height:100%;color:var(--ui-foreground);background:0 0;border:0;outline:none;flex:1;padding:0}[data-slot=input-group] :is([data-slot=input],[data-slot=textarea]){opacity:1}[data-slot=password-input-control]{min-width:0;height:100%;color:inherit;font:inherit;background:0 0;border:0;outline:none;flex:1;padding:0}[data-slot=password-input-control]::placeholder{color:var(--ui-muted-foreground)}[data-slot=date-picker]{gap:calc(var(--ui-spacing)*1.5);flex-direction:column;width:14rem;max-width:100%;display:inline-flex}[data-slot=date-picker-input]{width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size);font-variant-numeric:tabular-nums}[data-slot=date-picker-input]::placeholder{color:var(--ui-muted-foreground)}[data-slot=date-picker-input]:focus-visible{border-color:var(--ui-ring-border)}[data-slot=date-picker-input][aria-invalid=true]{border-color:var(--ui-destructive)}[data-slot=date-picker-input][data-disabled]{opacity:.5;cursor:not-allowed}:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)){align-items:center;display:flex}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>*>[data-slot=date-picker-input]{flex:1;padding-inline-end:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range]){flex-flow:wrap;column-gap:0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>*>[data-slot=date-picker-input]{flex-basis:calc(var(--ui-spacing)*8)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))[data-slot=date-picker]:not([data-mode=range])>[data-slot=date-picker-hint]{flex-basis:100%}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear)))>*>[data-slot=date-picker-trigger]{margin-inline:calc(var(--ui-spacing)*-7)var(--ui-spacing);position:relative}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-input],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-input]{padding-inline-end:calc(var(--ui-spacing)*14)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-clear]{margin-inline-start:calc(var(--ui-spacing)*-13);position:relative}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear])>*>[data-slot=date-picker-trigger]{margin-inline-start:0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):not(:has([data-slot=date-picker-trigger]))>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):not(:has([data-slot=date-picker-trigger]))>*>[data-slot=date-picker-clear]{margin-inline:calc(var(--ui-spacing)*-7)var(--ui-spacing)}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>[data-slot=date-picker-trigger],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>*>[data-slot=date-picker-trigger]{margin-inline:calc(var(--ui-spacing)*-13)0}:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>[data-slot=date-picker-clear],:is(:not([data-slot=field]):has(>[data-slot=date-picker-input]+:is([data-slot=date-picker-trigger],[data-slot=date-picker-clear])),:not([data-slot=field]):has(>ui-date-picker-input+:is(ui-date-picker-trigger,ui-date-picker-clear))):has([data-slot=date-picker-clear]):has(>:is([data-slot=date-picker-trigger],ui-date-picker-trigger)~:is([data-slot=date-picker-clear],ui-date-picker-clear))>*>[data-slot=date-picker-clear]{margin-inline:0 var(--ui-spacing)}[data-slot=date-picker-hint]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=otp-input]{align-items:center;gap:calc(var(--ui-spacing)*2);display:inline-flex}[data-slot=otp-input-group]{display:flex}[data-slot=otp-input-slot]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border:1px solid var(--ui-input);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);font-variant-numeric:tabular-nums;place-items:center;display:grid;position:relative}[data-slot=otp-input-slot]+[data-slot=otp-input-slot]{margin-inline-start:-1px}[data-slot=otp-input-slot]:first-child{border-start-start-radius:var(--ui-radius);border-end-start-radius:var(--ui-radius)}[data-slot=otp-input-slot]:last-child{border-start-end-radius:var(--ui-radius);border-end-end-radius:var(--ui-radius)}[data-slot=otp-input-slot][data-active]{z-index:1;border-color:var(--ui-ring-border);outline:4px solid var(--ui-ring)}[data-slot=otp-input-slot][data-fake-caret]:empty:after{content:"";background:currentColor;width:1px;height:1em}[data-slot=otp-input-slot][data-disabled]{opacity:.5}[data-slot=otp-input]:has([aria-invalid=true]) [data-slot=otp-input-slot]{border-color:var(--ui-destructive)}[data-slot=otp-input-separator]{color:var(--ui-muted-foreground);display:flex}[data-slot=token-input-editor]{width:100%;min-height:calc(var(--ui-spacing)*20);padding:calc(var(--ui-spacing)*2)calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);line-height:calc(var(--ui-spacing)*6);display:block;position:relative}[data-slot=token-input-editor]:focus-visible{border-color:var(--ui-ring-border)}[data-slot=token-input-editor][data-empty]:before{color:var(--ui-muted-foreground);content:attr(aria-placeholder);pointer-events:none;position:absolute}[data-slot=token-input-editor][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=token-input-host]{white-space:normal}[data-slot=token-input-token]{align-items:center;gap:calc(var(--ui-spacing)*1);height:calc(var(--ui-spacing)*5.5);padding-inline:calc(var(--ui-spacing)*1.5);border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)/2);background:var(--ui-muted);font-size:calc(var(--ui-font-size) - .0625rem);white-space:nowrap;vertical-align:1px;line-height:1;display:inline-flex}[data-slot=token-input-token]:has([data-slot=token-input-token-remove]:not([data-disabled],[data-readonly])){padding-inline-end:2px}[data-slot=token-input-token][data-selected]{border-color:var(--ui-foreground)}[data-slot=token-input-token]:is([data-pending],[data-unresolved]){color:var(--ui-muted-foreground)}[data-slot=token-input-token-remove]{--ui-icon-size:.75rem;width:1rem;height:1rem;color:var(--ui-muted-foreground);cursor:pointer;justify-content:center;align-items:center;display:inline-flex}[data-slot=token-input-token-remove]:hover{color:var(--ui-foreground)}[data-slot=token-input-token-remove]:is([data-disabled],[data-readonly]){display:none}[data-slot=file-input]{gap:calc(var(--ui-spacing)*3);flex-direction:column;width:100%;max-width:24rem;display:flex}[data-slot=file-input-dropzone]{align-items:center;gap:calc(var(--ui-spacing)*1);padding:calc(var(--ui-spacing)*8)calc(var(--ui-spacing)*6);border:1px dashed var(--ui-input);border-radius:var(--ui-radius);color:var(--ui-muted-foreground);font-size:var(--ui-font-size);text-align:center;flex-direction:column;display:flex}[data-slot=file-input-dropzone]>p{margin:0}[data-slot=file-input-dropzone]>p:first-of-type{color:var(--ui-foreground);font-weight:500}[data-slot=file-input-dropzone]>svg{width:1.5rem;height:1.5rem;margin-bottom:calc(var(--ui-spacing)*2)}[data-slot=file-input-dropzone]>:has(>[data-slot=file-input-trigger]),[data-slot=file-input-dropzone]>[data-slot=file-input-trigger],[data-slot=file-input-dropzone]>ui-file-input-trigger>[data-slot=file-input-trigger]{margin-top:calc(var(--ui-spacing)*3)}[data-slot=file-input-dropzone][data-dragging]{border-style:solid;border-color:var(--ui-foreground);background:var(--ui-muted)}[data-slot=file-input-dropzone][data-drag-reject]{border-color:var(--ui-destructive);color:var(--ui-destructive)}[data-slot=file-input-dropzone][data-disabled]{opacity:.5}[data-slot=file-input-list]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);font-size:var(--ui-font-size);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}[data-slot=file-input-list]:not(:has([data-slot=file-input-item])){display:none}[data-slot=file-input-item]{align-items:center;gap:calc(var(--ui-spacing)*2);min-height:calc(var(--ui-spacing)*9);padding-inline:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*1);display:flex}[data-slot=file-input-item]+[data-slot=file-input-item]{border-top:1px solid var(--ui-border)}[data-slot=file-input-item]>:first-of-type:not(svg,[data-slot]){text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;overflow:hidden}[data-slot=file-input-item]>:not(:first-of-type):not([data-slot],svg){color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-variant-numeric:tabular-nums}[data-slot=file-input-item]>svg{color:var(--ui-muted-foreground)}[data-slot=calendar]{align-items:center;gap:calc(var(--ui-spacing)*2)0;padding:calc(var(--ui-spacing)*3);border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);color:var(--ui-foreground);font-size:var(--ui-font-size);grid-template-columns:auto 1fr auto;display:inline-grid}[data-slot=calendar]>:not(:has(>:is([data-slot=calendar-previous],[data-slot=calendar-next]))):not([data-slot=calendar-heading],[data-slot=calendar-previous],[data-slot=calendar-next]){grid-column:1/-1}[data-slot=calendar]>:has(>:is([data-slot=calendar-previous],ui-calendar-previous)):has(>:is([data-slot=calendar-next],ui-calendar-next)){display:contents}[data-slot=calendar][data-disabled]{opacity:.5}[data-slot=calendar-heading]{font-size:var(--ui-font-size);text-align:center;margin:0;font-weight:600}[data-slot=calendar-grid]{border-collapse:collapse}[data-slot=calendar-grid]:not(table){flex-direction:column;display:flex}[data-slot=calendar-grid] :is(th,td){padding:0}:is([data-slot=calendar-weekdays],[data-slot=calendar-week]):not(tr){display:flex}:is([data-slot=calendar-weekday],[data-slot=calendar-day]){width:calc(var(--ui-spacing)*8.5);height:calc(var(--ui-spacing)*8.5);font-size:var(--ui-font-size);text-align:center;border:0;justify-content:center;align-items:center;padding:0;display:inline-flex}:is(th,td):is([data-slot=calendar-weekday],[data-slot=calendar-day]){vertical-align:middle;display:table-cell}[data-slot=calendar-weekday]{height:calc(var(--ui-spacing)*7);color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);font-weight:400}[data-slot=calendar-weekday] abbr{text-decoration:none}[data-slot=calendar-day]{border-radius:var(--ui-radius);font-variant-numeric:tabular-nums;cursor:pointer;-webkit-user-select:none;user-select:none}[data-slot=calendar-day]:hover:not([data-outside],[data-disabled],[data-unavailable],[data-selected]){background:var(--ui-muted)}[data-slot=calendar-day][data-today]{text-underline-offset:.25em;font-weight:600;text-decoration:underline}[data-slot=calendar-day]:is([data-outside],[data-disabled]){color:var(--ui-muted-foreground);cursor:default}[data-slot=calendar-day][data-disabled]{opacity:.5}[data-slot=calendar-day][data-unavailable]{color:var(--ui-muted-foreground);cursor:not-allowed;text-decoration:line-through}[data-slot=calendar-day][data-range-middle]{background:var(--ui-muted);box-shadow:inset 0 2px var(--ui-ring),inset 0 -2px var(--ui-ring);border-radius:0}[data-slot=calendar-day]:is([data-selected]:not([data-range-middle]),[data-range-start],[data-range-end]){background:var(--ui-primary);color:var(--ui-primary-foreground)}[data-slot=calendar-day][data-range-start]:not([data-range-end]){border-start-end-radius:0;border-end-end-radius:0}[data-slot=calendar-day][data-range-end]:not([data-range-start]){border-start-start-radius:0;border-end-start-radius:0}[data-slot=calendar-day]:focus-visible{z-index:1;position:relative}[data-slot=date-picker-content]{align-items:center;gap:calc(var(--ui-spacing)*2)0;max-width:var(--available-width);max-height:var(--available-height);padding:calc(var(--ui-spacing)*3);overscroll-behavior:contain;border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);outline:none;grid-template-columns:auto 1fr auto;margin:0;display:grid;overflow-y:auto}[data-slot=date-picker-content]>:not(:has(>:is([data-slot=calendar-previous],[data-slot=calendar-next]))):not([data-slot=calendar-heading],[data-slot=calendar-previous],[data-slot=calendar-next]){grid-column:1/-1}[data-slot=date-picker-content]>:has(>:is([data-slot=calendar-previous],ui-calendar-previous)):has(>:is([data-slot=calendar-next],ui-calendar-next)){display:contents}[data-slot=date-picker-content] [data-slot=calendar]{border:0;padding:0}[data-slot=date-picker-preset]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:inherit;font:inherit;cursor:pointer}[data-slot=date-picker-preset]:hover,[data-slot=date-picker-preset][data-selected]{background:var(--ui-muted)}[data-slot=date-picker-preset][data-selected]{border-color:var(--ui-foreground)}[data-slot=color-picker]{--ui-checker:repeating-conic-gradient(var(--ui-muted)0 25%,var(--ui-background)0 50%)0 0/8px 8px;gap:calc(var(--ui-spacing)*3);flex-direction:column;width:16rem;max-width:100%;display:flex}[data-slot=color-picker]>div:not([data-slot]){align-items:center;gap:calc(var(--ui-spacing)*2);display:flex}[data-slot=color-picker]>div:not([data-slot])>div:not([data-slot]){gap:calc(var(--ui-spacing)*3);flex-direction:column;flex:1;min-width:0;display:flex}[data-slot=color-picker-area]{border-radius:var(--ui-radius);background:var(--color-area-background,var(--ui-checker));height:10rem;box-shadow:inset 0 0 0 1px var(--ui-border);cursor:crosshair;touch-action:none;position:relative}[data-slot=color-picker-area][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=color-picker-slider]{border-radius:calc(var(--ui-radius)*999);background:var(--color-slider-background);height:.75rem;box-shadow:inset 0 0 0 1px var(--ui-border);touch-action:none;position:relative}[data-slot=color-picker-slider][data-channel=alpha]{background:var(--color-slider-background),var(--ui-checker)}[data-slot=color-picker-slider][data-orientation=vertical]{width:.75rem;height:10rem}[data-slot=color-picker-slider][data-disabled]{opacity:.5}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb]){border-radius:calc(var(--ui-radius)*999);background:var(--color-picker-color);border:2px solid oklch(100% 0 0);width:1rem;height:1rem;translate:-50% -50%;box-shadow:0 0 0 1px oklch(0% 0 0/.4)}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb]):is([dir=rtl] *){translate:50% -50%}:is([data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb])[data-out-of-gamut]{border-style:dashed}[data-slot=color-picker-slider-thumb][data-orientation=horizontal]{translate:calc(var(--color-slider-thumb-position)*-1)-50%;top:50%}[data-slot=color-picker-slider-thumb][data-orientation=horizontal]:is([dir=rtl] *){translate:var(--color-slider-thumb-position)-50%}[data-slot=color-picker-slider-thumb][data-orientation=vertical]{translate:-50% var(--color-slider-thumb-position);left:50%}:is([data-slot=color-picker-swatch],[data-slot=color-picker-swatch-item]){width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);border-radius:var(--ui-radius);background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),var(--ui-checker);border:0;flex-shrink:0;padding:0;box-shadow:inset 0 0 0 1px oklch(0% 0 0/.1)}[data-slot=color-picker-swatches]{gap:calc(var(--ui-spacing)*2);grid-template-columns:repeat(8,1fr);display:grid}[data-slot=color-picker-swatch-item]{aspect-ratio:1;cursor:pointer;width:auto;height:auto}[data-slot=color-picker-swatch-item][data-selected]{outline:2px solid var(--ui-foreground);outline-offset:2px}[data-slot=color-picker-swatch-item]:focus-visible{outline:4px solid var(--ui-ring);outline-offset:2px}:is([data-slot=color-picker-input],[data-slot=color-picker-channel-input]){width:100%;min-width:0;height:calc(var(--ui-spacing)*8);padding-inline:calc(var(--ui-spacing)*2.5);border:1px solid var(--ui-input);border-radius:var(--ui-radius);background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-family:var(--ui-font-mono);font-size:var(--ui-font-size)}:is([data-slot=color-picker-input],[data-slot=color-picker-channel-input]):focus-visible{border-color:var(--ui-ring-border)}[data-slot=color-picker-channel-input]{font-variant-numeric:tabular-nums;font-family:inherit}[data-slot=image-cropper]{gap:calc(var(--ui-spacing)*3);flex-direction:column;width:100%;max-width:28rem;display:flex}[data-slot=image-cropper-viewport]{aspect-ratio:var(--image-cropper-aspect-ratio,32/21);border-radius:var(--ui-radius);background:var(--ui-muted);touch-action:none;position:relative;overflow:hidden}[data-slot=image-cropper-viewport][data-mode=frame]{aspect-ratio:1;padding:calc(var(--ui-spacing)*6);background:oklch(14.5% 0 0)}[data-slot=image-cropper-viewport][data-disabled]{opacity:.5}[data-slot=image-cropper-image]{object-fit:contain;width:100%;height:100%;display:block}[data-slot=image-cropper-selection]{outline:1px solid oklch(100% 0 0);box-shadow:0 0 0 100vmax oklch(0% 0 0/.5)}[data-slot=image-cropper-selection][data-shape=circle]{border-radius:50%}[data-slot=image-cropper-selection]:focus-visible{outline:2px solid oklch(100% 0 0)}[data-slot=image-cropper-grid]{--ui-grid-line:oklch(100% 0 0/.6);border-radius:inherit;background:linear-gradient(to right,transparent calc(100%/3 - .5px),var(--ui-grid-line)0 calc(100%/3 + .5px),transparent 0 calc(200%/3 - .5px),var(--ui-grid-line)0 calc(200%/3 + .5px),transparent 0),linear-gradient(to bottom,transparent calc(100%/3 - .5px),var(--ui-grid-line)0 calc(100%/3 + .5px),transparent 0 calc(200%/3 - .5px),var(--ui-grid-line)0 calc(200%/3 + .5px),transparent 0);pointer-events:none;visibility:hidden;position:absolute;inset:0}[data-slot=image-cropper-grid][data-dragging]{visibility:visible}[data-slot=image-cropper-handle]{width:1.5rem;height:1.5rem;translate:-50% -50%}[data-slot=image-cropper-handle]:after{content:"";background:oklch(100% 0 0);position:absolute;inset:calc(50% - .3125rem);box-shadow:0 0 0 1px oklch(0% 0 0/.4)}[data-slot=image-cropper-handle]:focus-visible{outline:none}[data-slot=image-cropper-handle]:focus-visible:after{outline:4px solid var(--ui-ring)}[data-slot=carousel]{align-items:center;gap:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*2);grid-template-columns:auto minmax(0,1fr) auto;width:100%;max-width:28rem;display:grid}[data-slot=carousel]>:is([data-slot=carousel-viewport],ui-carousel-viewport){grid-area:1/2}[data-slot=carousel]>:is([data-slot=carousel-previous],ui-carousel-previous>*){grid-area:1/1}[data-slot=carousel]>:is([data-slot=carousel-next],ui-carousel-next>*){grid-area:1/3}[data-slot=carousel]>[data-slot=carousel-indicator-group]{grid-column:2}[data-slot=carousel-viewport]{scrollbar-width:none;overflow:hidden}[data-slot=carousel-content]{gap:calc(var(--ui-spacing)*4);display:flex}[data-slot=carousel-content][data-orientation=vertical]{flex-direction:column}[data-slot=carousel-item]{flex:0 0 100%;min-width:0}[data-slot=carousel-indicator-group]{justify-content:center;gap:calc(var(--ui-spacing)*2);display:flex}[data-slot=carousel-indicator]{border:1px solid var(--ui-input);border-radius:calc(var(--ui-radius)*999);background:var(--ui-background);cursor:pointer;width:.5rem;height:.5rem;padding:0}[data-slot=carousel-indicator][data-selected]{border-color:var(--ui-primary);background:var(--ui-primary)}[data-slot=pagination-list]{flex-wrap:wrap;align-items:center;margin:0;padding:0;list-style:none;display:flex}:is([data-slot=pagination-link],[data-slot=pagination-previous],[data-slot=pagination-next]){padding-inline:calc(var(--ui-spacing)*2);background:0 0;border-color:#0000}:is([data-slot=pagination-link],[data-slot=pagination-previous],[data-slot=pagination-next]):is([aria-current=page],[data-current]){border-color:var(--ui-input);background:var(--ui-background)}[data-slot=pagination-ellipsis]{width:calc(var(--ui-spacing)*8);height:calc(var(--ui-spacing)*8);color:var(--ui-muted-foreground);justify-content:center;align-items:center;display:inline-flex}[data-slot=pagination-ellipsis]:empty:before{content:"\u2026"}[data-slot=rating]{gap:2px;display:inline-flex}[data-slot=rating][data-disabled]{opacity:.5}[data-slot=rating-item]{--ui-rating-direction:to right;--ui-rating-color:var(--ui-primary);width:1.25rem;height:1.25rem;display:inline-flex;position:relative}[data-slot=rating-item]:is([dir=rtl] *){--ui-rating-direction:to left}[data-slot=rating-item][data-highlighted]{--ui-rating-color:var(--ui-muted-foreground)}[data-slot=rating-item]:before{background:linear-gradient(var(--ui-rating-direction),var(--ui-rating-color)calc(var(--rating-fill,0)*100%),var(--ui-input)0);content:"";-webkit-mask:var(--ui-icon-star)center/contain no-repeat;-webkit-mask:var(--ui-icon-star)center/contain no-repeat;mask:var(--ui-icon-star)center/contain no-repeat;pointer-events:none;position:absolute;inset:0}[data-slot=rating-item]>svg{visibility:hidden;width:100%;height:100%}[data-slot=rating-radio]{border-radius:var(--ui-radius);cursor:pointer;position:absolute;inset:0}[data-slot=rating]:is([data-disabled],[data-readonly]) [data-slot=rating-radio]{cursor:default}[data-slot=resizable]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);width:100%;min-height:12rem;font-size:var(--ui-font-size);overflow:hidden}[data-slot=resizable] [data-slot=resizable]{border:0;border-radius:0;min-height:0}[data-slot=resizable-panel]{overflow:hidden}[data-slot=resizable-panel]:not(:has(>[data-slot=resizable])){padding:calc(var(--ui-spacing)*4)}[data-slot=resizable-handle]{z-index:1;background:var(--ui-border);cursor:col-resize;touch-action:none;outline:none;flex-shrink:0;width:1px;position:relative}[data-slot=resizable-handle]:before{content:"";position:absolute;inset:0 -.375rem}[data-slot=resizable-handle][aria-orientation=horizontal]{cursor:row-resize;width:auto;height:1px}[data-slot=resizable-handle][aria-orientation=horizontal]:before{inset:-.375rem 0}[data-slot=resizable-handle]:is(:hover,[data-hovering],[data-dragging],:focus-visible){background:var(--ui-foreground)}[data-slot=resizable-handle]:focus-visible{box-shadow:0 0 0 3px var(--ui-ring)}[data-slot=resizable-handle][data-disabled]{background:var(--ui-border);cursor:default}[data-slot=scroll-area]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);font-size:var(--ui-font-size);position:relative;overflow:hidden}[data-slot=scroll-area-viewport]{border-radius:inherit;outline-offset:-4px;width:100%;height:100%}[data-slot=scroll-area-content]{padding:calc(var(--ui-spacing)*3)calc(var(--ui-spacing)*4)}[data-slot=scroll-area-scrollbar]{visibility:hidden;padding:2px;display:flex}[data-slot=scroll-area-scrollbar][data-orientation=vertical]{flex-direction:column;width:.625rem}[data-slot=scroll-area-scrollbar][data-orientation=horizontal]{height:.625rem}[data-slot=scroll-area-scrollbar]:is([data-visible],[data-hovering],[data-scrolling]){visibility:visible}[data-slot=scroll-area-thumb]{border-radius:calc(var(--ui-radius)*999);background:var(--ui-input);position:relative}[data-slot=scroll-area-thumb][data-dragging]{background:var(--ui-muted-foreground)}[data-slot=segmented-control]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-muted);isolation:isolate;gap:2px;padding:2px;display:inline-flex;position:relative}[data-slot=segmented-control][data-orientation=vertical]{flex-direction:column}[data-slot=segmented-control][data-disabled]{opacity:.5}[data-slot=segmented-control-item]{z-index:1;height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*3);border-radius:max(0px,calc(var(--ui-radius) - 3px));color:var(--ui-muted-foreground);font:inherit;font-size:var(--ui-font-size);white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;background:0 0;border:0;flex:1;justify-content:center;align-items:center;font-weight:500;display:inline-flex;position:relative}[data-slot=segmented-control-item]:is(:hover,[data-checked]){color:var(--ui-foreground)}[data-slot=segmented-control-item][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=segmented-control-indicator]{top:var(--segmented-control-indicator-top);left:var(--segmented-control-indicator-left);width:var(--segmented-control-indicator-width);height:var(--segmented-control-indicator-height);border:1px solid var(--ui-input);border-radius:max(0px,calc(var(--ui-radius) - 3px));background:var(--ui-background);position:absolute}[data-slot=toolbar]{border:1px solid var(--ui-border);border-radius:var(--ui-radius);background:var(--ui-background);flex-wrap:wrap;align-items:center;gap:2px;max-width:100%;padding:2px;display:inline-flex}[data-slot=toolbar][data-orientation=vertical]{flex-direction:column}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle]){min-width:calc(var(--ui-spacing)*7);height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5);border-radius:max(0px,calc(var(--ui-radius) - 3px));border-color:#0000}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle])[data-pressed]{border-color:var(--ui-foreground)}[data-slot=toolbar] :is([data-slot=toolbar-button],[data-slot=toolbar-link],[data-slot=toggle])[aria-label]:has(>svg:only-child,>[data-slot$=-icon]:only-child){width:calc(var(--ui-spacing)*7);padding:0}[data-slot=toolbar] [data-slot=toolbar-link]{text-decoration:underline;-webkit-text-decoration-color:var(--ui-input);-webkit-text-decoration-color:var(--ui-input);text-decoration-color:var(--ui-input);text-underline-offset:.1875rem;font-weight:400}[data-slot=toolbar] [data-slot=toolbar-input]{width:9rem;height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2);border:1px solid var(--ui-input);border-radius:max(0px,calc(var(--ui-radius) - 3px));background:var(--ui-background);color:var(--ui-foreground);font:inherit;font-size:var(--ui-font-size)}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group]){align-items:center;gap:2px;padding:0;display:flex}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group])[data-orientation=vertical]{flex-direction:column}:is([data-slot=toolbar-group],[data-slot=toolbar] [data-slot=toggle-group]) [data-slot=toggle]{margin:0}[data-slot=toolbar-separator]{width:1px;margin:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*1);background:var(--ui-border);flex-shrink:0;align-self:stretch}[data-slot=toolbar-separator][data-orientation=horizontal]{width:auto;height:1px}[data-slot=tree]{width:100%;max-width:18rem;color:var(--ui-foreground);font-size:var(--ui-font-size);flex-direction:column;gap:1px;display:flex}[data-slot=tree-item]{outline:none}[data-slot=tree-item]:focus-visible>[data-slot=tree-label],[data-slot=tree-item]:focus-visible>:not([data-slot])>[data-slot=tree-label]{outline:4px solid var(--ui-ring)}[data-slot=tree-group]{flex-direction:column;gap:1px;margin-top:1px;display:flex}[data-slot=tree-label]{--ui-tree-indent:calc((var(--tree-level,1) - 1)*var(--ui-spacing)*4);align-items:center;gap:calc(var(--ui-spacing)*2);min-width:0;height:calc(var(--ui-spacing)*7.5);padding-inline:calc(var(--ui-spacing)*2 + var(--ui-tree-indent))calc(var(--ui-spacing)*2);border-radius:var(--ui-radius);color:inherit;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;text-decoration:none;display:flex}[data-slot=tree-label]:not([data-branch]){padding-inline-start:calc(var(--ui-spacing)*4 + 1rem + var(--ui-tree-indent))}[data-slot=tree-label]:hover:not([data-disabled]){background:var(--ui-muted)}[data-slot=tree-label]:is([data-selected],[data-current]){background:var(--ui-muted);font-weight:500}[data-slot=tree-label][data-disabled]{opacity:.5;cursor:not-allowed}[data-slot=tree-label]>svg{color:var(--ui-muted-foreground)}[data-slot=tree-label]>span:not([data-slot]){text-overflow:ellipsis;overflow:hidden}[data-slot=tree-indicator]{color:var(--ui-muted-foreground);flex-shrink:0;display:inline-flex;rotate:-90deg}[data-slot=tree-indicator]:is([dir=rtl] *){rotate:90deg}[data-slot=tree-indicator][data-expanded]{rotate:none}[data-slot=toast-region]{z-index:60;background:0 0;border:0;width:22rem;max-width:calc(100vw - 2rem);margin:1rem;padding:0;position:fixed;inset:auto;overflow:visible}[data-slot=toast-region][data-side=bottom]{bottom:0}[data-slot=toast-region][data-side=top]{top:0}[data-slot=toast-region][data-align=end]{inset-inline-end:0}[data-slot=toast-region][data-align=start]{inset-inline-start:0}[data-slot=toast-region][data-align=center]{margin-inline:0;left:50%;translate:-50%}[data-slot=toast-list]{gap:calc(var(--ui-spacing)*2);flex-direction:column;margin:0;padding:0;list-style:none;display:flex}[data-side=bottom]>[data-slot=toast-list]{flex-direction:column-reverse}[data-slot=toast]{align-items:center;gap:calc(var(--ui-spacing)*1)calc(var(--ui-spacing)*3);padding:calc(var(--ui-spacing)*4);border:1px solid var(--ui-border);border-radius:calc(var(--ui-radius)*1.5);background:var(--ui-background);box-shadow:var(--ui-shadow);color:var(--ui-foreground);font-size:var(--ui-font-size);flex-wrap:wrap;display:flex;position:relative}[data-slot=toast][data-type=error]{border-color:var(--ui-destructive)}@supports (color:color-mix(in lab, red, red)){[data-slot=toast][data-type=error]{border-color:color-mix(in oklab,var(--ui-destructive)30%,var(--ui-background))}}[data-slot=toast-title]{font-size:var(--ui-font-size);flex:60%;margin:0;font-weight:600}[data-slot=toast-description]{color:var(--ui-muted-foreground);font-size:calc(var(--ui-font-size) - .0625rem);flex:100%;order:1;margin:0}[data-slot=toast-action]{height:calc(var(--ui-spacing)*7);padding-inline:calc(var(--ui-spacing)*2.5)}[data-slot=toast-progress]{background:var(--ui-muted-foreground);width:100%;height:2px;animation:ui-toast-progress var(--toast-duration)linear forwards;position:absolute;inset-block-end:0;inset-inline-start:0}[data-slot=toast-progress][data-paused]{animation-play-state:paused}@keyframes ui-toast-progress{to{width:0}}[data-slot][data-pending]{filter:opacity(.6);cursor:progress;transition:filter 0s linear .15s}@media (pointer:coarse){:is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select,[contenteditable=true]):is([data-slot],[data-slot] *){font-size:max(1rem,var(--ui-font-size))}:is([data-slot=menu-item],[data-slot=menu-checkbox-item],[data-slot=menu-radio-item],[data-slot=select-item],[data-slot=select-select-all],[data-slot=combobox-item],[data-slot=combobox-select-all],[data-slot=combobox-create],[data-slot=autocomplete-item],[data-slot=command-item],[data-slot=listbox-item],[data-slot=trigger-menu-item],:where([data-slot=menu-content]) [data-slot=menu-trigger]){min-height:2.75rem}[data-slot=tree-label]{height:2.75rem}[data-slot=rating-item]{width:1.5rem;height:1.5rem}[data-slot=carousel-indicator-group]{gap:1rem}[data-slot=image-cropper-handle]{width:2.75rem;height:2.75rem}:where(button[data-slot],[data-slot=navigation-menu-link],[data-slot=segmented-control-item],:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])),:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])){position:relative}:is(button[data-slot],[data-slot=navigation-menu-link],[data-slot=segmented-control-item],[data-slot=rating-radio]):not([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger],[data-slot=menu-content] [data-slot=menu-trigger],[data-slot=carousel-indicator],[data-slot=color-picker-eye-dropper],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=password-input-toggle],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=slider-thumb],[data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb],:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after,:is(label,[data-slot=label]):has(>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after,:is([data-slot=select-trigger],[data-slot=combobox-trigger],[data-slot=navigation-menu-trigger],[data-slot=accordion-trigger],[data-slot=collapsible-trigger]):before{content:"";position:absolute;inset-block:min(0px,50% - 1.375rem);inset-inline:0}[data-slot=carousel-indicator]:after{content:"";position:absolute;inset:min(0px,50% - 1.375rem) -.5rem}:is([data-slot=color-picker-eye-dropper],[data-slot=carousel-previous],[data-slot=carousel-next],[data-slot=calendar-previous],[data-slot=calendar-next],[data-slot=password-input-toggle],[data-slot=file-input-item-remove],[data-slot=token-input-token-remove],[data-slot=toast-close],[data-slot=slider-thumb],[data-slot=color-picker-area-thumb],[data-slot=color-picker-slider-thumb],:not(label,[data-slot=label])>:is([data-slot=checkbox],[data-slot=radio],[data-slot=switch])):after{content:"";position:absolute;inset:min(0px,50% - 1.375rem)}}}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}
 /*! tailwindcss v4.1.17 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-space-x-reverse:0;--tw-border-style:solid;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-duration:initial;--tw-content:"";--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial}}}@layer theme{:root,:host{--font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--color-red-500:oklch(63.7% .237 25.331);--color-orange-500:oklch(70.5% .213 47.604);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-500:oklch(76.9% .188 70.08);--color-amber-700:oklch(55.5% .163 48.998);--color-emerald-300:oklch(84.5% .143 164.978);--color-emerald-400:oklch(76.5% .177 163.223);--color-emerald-500:oklch(69.6% .17 162.48);--color-emerald-700:oklch(50.8% .118 165.612);--color-sky-300:oklch(82.8% .111 230.318);--color-sky-500:oklch(68.5% .169 237.323);--color-sky-700:oklch(50% .134 242.749);--color-blue-400:oklch(70.7% .165 254.624);--color-blue-500:oklch(62.3% .214 259.815);--color-violet-300:oklch(81.1% .111 293.571);--color-violet-500:oklch(60.6% .25 292.717);--color-violet-700:oklch(49.1% .27 292.581);--color-rose-400:oklch(71.2% .194 13.428);--color-gray-50:oklch(98.5% .002 247.839);--color-gray-100:oklch(96.7% .003 264.542);--color-gray-200:oklch(92.8% .006 264.531);--color-zinc-50:oklch(98.5% 0 0);--color-zinc-100:oklch(96.7% .001 286.375);--color-zinc-500:oklch(55.2% .016 285.938);--color-zinc-700:oklch(37% .013 285.805);--color-zinc-800:oklch(27.4% .006 286.033);--color-zinc-900:oklch(21% .006 285.885);--color-zinc-950:oklch(14.1% .005 285.823);--color-neutral-100:oklch(97% 0 0);--color-neutral-300:oklch(87% 0 0);--color-neutral-400:oklch(70.8% 0 0);--color-neutral-500:oklch(55.6% 0 0);--color-neutral-700:oklch(37.1% 0 0);--color-neutral-800:oklch(26.9% 0 0);--color-neutral-900:oklch(20.5% 0 0);--color-black:#000;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-sm:24rem;--container-md:28rem;--text-xs:.75rem;--text-xs--line-height:calc(1/.75);--text-sm:.875rem;--text-sm--line-height:calc(1.25/.875);--text-base:1rem;--text-base--line-height:calc(1.5/1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75/1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75/1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2/1.5);--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--tracking-widest:.1em;--leading-snug:1.375;--leading-normal:1.5;--leading-loose:2;--radius-sm:.25rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius-2xl:1rem;--radius-4xl:2rem;--animate-spin:spin 1s linear infinite;--animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--blur-xs:4px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4,0,.2,1);--color-secondary:var(--x3-query-muted);--color-popover:var(--x3-bg)}}@scope(#x3-root){:scope{--x3-query-muted:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted:color-mix(in srgb,var(--x3-fg)10%,var(--x3-bg))}}:scope{--x3-query-muted-fg:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted-fg:color-mix(in srgb,var(--x3-fg)65%,var(--x3-bg))}}:scope{--x3-query-border:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-border:color-mix(in srgb,var(--x3-fg)20%,var(--x3-bg))}}.\\@container\\/card-header{container:card-header/inline-size}.\\@container\\/field-group{container:field-group/inline-size}.\\@container{container-type:inline-size}.pointer-events-none{pointer-events:none}.collapse{visibility:collapse}.invisible{visibility:hidden}.visible{visibility:visible}.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.not-sr-only{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.static{position:static}.sticky{position:sticky}.inset-0{inset:calc(var(--spacing)*0)}.inset-x-0{inset-inline:calc(var(--spacing)*0)}.-top-8{top:calc(var(--spacing)*-8)}.top-0{top:calc(var(--spacing)*0)}.top-1{top:calc(var(--spacing)*1)}.top-1\\/2{top:50%}.top-1\\/3{top:33.3333%}.top-2{top:calc(var(--spacing)*2)}.right-1{right:calc(var(--spacing)*1)}.right-2{right:calc(var(--spacing)*2)}.bottom-0{bottom:calc(var(--spacing)*0)}.bottom-8{bottom:calc(var(--spacing)*8)}.bottom-20{bottom:calc(var(--spacing)*20)}.bottom-full{bottom:100%}.left-0{left:calc(var(--spacing)*0)}.left-1{left:calc(var(--spacing)*1)}.left-1\\/2{left:50%}.left-3{left:calc(var(--spacing)*3)}.isolate{isolation:isolate}.z-10{z-index:10}.z-50{z-index:50}.z-\\[9999\\]{z-index:9999}.z-\\[10000\\]{z-index:10000}.z-\\[10001\\]\\!{z-index:10001!important}.z-\\[10002\\]\\!{z-index:10002!important}.order-first{order:-9999}.order-last{order:9999}.col-start-2{grid-column-start:2}.row-span-2{grid-row:span 2/span 2}.row-start-1{grid-row-start:1}.container{width:100%}@media (min-width:40rem){.container{max-width:40rem}}@media (min-width:48rem){.container{max-width:48rem}}@media (min-width:64rem){.container{max-width:64rem}}@media (min-width:80rem){.container{max-width:80rem}}@media (min-width:96rem){.container{max-width:96rem}}.-mx-1{margin-inline:calc(var(--spacing)*-1)}.-mx-4{margin-inline:calc(var(--spacing)*-4)}.mx-auto{margin-inline:auto}.-my-2{margin-block:calc(var(--spacing)*-2)}.my-1{margin-block:calc(var(--spacing)*1)}.my-2{margin-block:calc(var(--spacing)*2)}.my-3{margin-block:calc(var(--spacing)*3)}.mt-1{margin-top:calc(var(--spacing)*1)}.mt-2{margin-top:calc(var(--spacing)*2)}.mt-3{margin-top:calc(var(--spacing)*3)}.-mb-4{margin-bottom:calc(var(--spacing)*-4)}.mb-1{margin-bottom:calc(var(--spacing)*1)}.mb-1\\.5{margin-bottom:calc(var(--spacing)*1.5)}.mb-2{margin-bottom:calc(var(--spacing)*2)}.-ml-1{margin-left:calc(var(--spacing)*-1)}.ml-1{margin-left:calc(var(--spacing)*1)}.ml-2{margin-left:calc(var(--spacing)*2)}.ml-4{margin-left:calc(var(--spacing)*4)}.ml-auto{margin-left:auto}.line-clamp-1{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.line-clamp-2{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.block{display:block}.contents{display:contents}.flex{display:flex}.flow-root{display:flow-root}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.inline-grid{display:inline-grid}.table{display:table}.table-caption{display:table-caption}.table-cell{display:table-cell}.table-column{display:table-column}.table-column-group{display:table-column-group}.table-footer-group{display:table-footer-group}.table-header-group{display:table-header-group}.table-row{display:table-row}.field-sizing-content{field-sizing:content}.aspect-square{aspect-ratio:1}.size-2{width:calc(var(--spacing)*2);height:calc(var(--spacing)*2)}.size-2\\.5{width:calc(var(--spacing)*2.5);height:calc(var(--spacing)*2.5)}.size-3{width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.size-3\\.5{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.size-4{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.size-5{width:calc(var(--spacing)*5);height:calc(var(--spacing)*5)}.size-6{width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.size-7{width:calc(var(--spacing)*7);height:calc(var(--spacing)*7)}.size-8{width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.size-9{width:calc(var(--spacing)*9);height:calc(var(--spacing)*9)}.size-10{width:calc(var(--spacing)*10);height:calc(var(--spacing)*10)}.size-11{width:calc(var(--spacing)*11);height:calc(var(--spacing)*11)}.size-12{width:calc(var(--spacing)*12);height:calc(var(--spacing)*12)}.size-full{width:100%;height:100%}.\\!h-auto{height:auto!important}.h-\\(--accordion-panel-height\\){height:var(--accordion-panel-height)}.h-0{height:calc(var(--spacing)*0)}.h-1{height:calc(var(--spacing)*1)}.h-1\\.5{height:calc(var(--spacing)*1.5)}.h-2{height:calc(var(--spacing)*2)}.h-3{height:calc(var(--spacing)*3)}.h-4{height:calc(var(--spacing)*4)}.h-5{height:calc(var(--spacing)*5)}.h-6{height:calc(var(--spacing)*6)}.h-7{height:calc(var(--spacing)*7)}.h-8{height:calc(var(--spacing)*8)}.h-8\\!{height:calc(var(--spacing)*8)!important}.h-9{height:calc(var(--spacing)*9)}.h-10{height:calc(var(--spacing)*10)}.h-16{height:calc(var(--spacing)*16)}.h-56{height:calc(var(--spacing)*56)}.h-\\[35rem\\]{height:35rem}.h-\\[calc\\(--spacing\\(5\\.25\\)\\)\\]{height:calc(calc(var(--spacing)*5.25))}.h-\\[calc\\(100\\%-1px\\)\\]{height:calc(100% - 1px)}.h-auto{height:auto}.h-full{height:100%}.h-px{height:1px}.max-h-\\(--available-height\\){max-height:var(--available-height)}.max-h-64{max-height:calc(var(--spacing)*64)}.max-h-72{max-height:calc(var(--spacing)*72)}.max-h-\\[45vh\\]{max-height:45vh}.max-h-\\[65dvh\\]{max-height:65dvh}.max-h-\\[70dvh\\]{max-height:70dvh}.max-h-\\[min\\(calc\\(--spacing\\(72\\)---spacing\\(9\\)\\)\\,calc\\(var\\(--available-height\\)---spacing\\(9\\)\\)\\)\\]{max-height:min(calc(calc(var(--spacing)*72) - calc(var(--spacing)*9)),calc(var(--available-height) - calc(var(--spacing)*9)))}.min-h-4{min-height:calc(var(--spacing)*4)}.min-h-8{min-height:calc(var(--spacing)*8)}.min-h-10{min-height:calc(var(--spacing)*10)}.min-h-11{min-height:calc(var(--spacing)*11)}.min-h-12{min-height:calc(var(--spacing)*12)}.min-h-16{min-height:calc(var(--spacing)*16)}.min-h-svh{min-height:100svh}.w-\\(--anchor-width\\){width:var(--anchor-width)}.w-0{width:calc(var(--spacing)*0)}.w-1{width:calc(var(--spacing)*1)}.w-1\\/3{width:33.3333%}.w-2{width:calc(var(--spacing)*2)}.w-2\\/3{width:66.6667%}.w-4{width:calc(var(--spacing)*4)}.w-5{width:calc(var(--spacing)*5)}.w-8{width:calc(var(--spacing)*8)}.w-9{width:calc(var(--spacing)*9)}.w-10{width:calc(var(--spacing)*10)}.w-16{width:calc(var(--spacing)*16)}.w-20{width:calc(var(--spacing)*20)}.w-56{width:calc(var(--spacing)*56)}.w-72{width:calc(var(--spacing)*72)}.w-80{width:calc(var(--spacing)*80)}.w-95{width:calc(var(--spacing)*95)}.w-auto{width:auto}.w-fit{width:fit-content}.w-full{width:100%}.max-w-\\(--available-width\\){max-width:var(--available-width)}.max-w-\\[calc\\(100\\%-2rem\\)\\]{max-width:calc(100% - 2rem)}.max-w-\\[calc\\(100\\%-8px\\)\\]{max-width:calc(100% - 8px)}.max-w-\\[calc\\(100vw-1\\.5rem\\)\\]{max-width:calc(100vw - 1.5rem)}.max-w-\\[calc\\(100vw-16px\\)\\]{max-width:calc(100vw - 16px)}.max-w-full{max-width:100%}.max-w-md{max-width:var(--container-md)}.max-w-xs{max-width:var(--container-xs)}.min-w-0{min-width:calc(var(--spacing)*0)}.min-w-4{min-width:calc(var(--spacing)*4)}.min-w-7{min-width:calc(var(--spacing)*7)}.min-w-8{min-width:calc(var(--spacing)*8)}.min-w-9{min-width:calc(var(--spacing)*9)}.min-w-16{min-width:calc(var(--spacing)*16)}.min-w-24{min-width:calc(var(--spacing)*24)}.min-w-32{min-width:calc(var(--spacing)*32)}.min-w-36{min-width:calc(var(--spacing)*36)}.min-w-\\[96px\\]{min-width:96px}.min-w-\\[calc\\(var\\(--anchor-width\\)\\+--spacing\\(7\\)\\)\\]{min-width:calc(var(--anchor-width) + calc(var(--spacing)*7))}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.basis-full{flex-basis:100%}.origin-\\(--transform-origin\\){transform-origin:var(--transform-origin)}.-translate-x-1{--tw-translate-x:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1{--tw-translate-y:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1\\/2{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-0{--tw-translate-y:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-20{--tw-translate-y:calc(var(--spacing)*20);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-\\[calc\\(-50\\%-2px\\)\\]{--tw-translate-y:calc(-50% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.scale-100{--tw-scale-x:100%;--tw-scale-y:100%;--tw-scale-z:100%;scale:var(--tw-scale-x)var(--tw-scale-y)}.rotate-45{rotate:45deg}.transform{transform:var(--tw-rotate-x,)var(--tw-rotate-y,)var(--tw-rotate-z,)var(--tw-skew-x,)var(--tw-skew-y,)}.animate-pulse{animation:var(--animate-pulse)}.animate-spin{animation:var(--animate-spin)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.touch-none{touch-action:none}.resize{resize:both}.resize-none{resize:none}.scroll-my-1{scroll-margin-block:calc(var(--spacing)*1)}.scroll-py-1{scroll-padding-block:calc(var(--spacing)*1)}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.auto-rows-min{grid-auto-rows:min-content}.\\!flex-col{flex-direction:column!important}.flex-col{flex-direction:column}.flex-col-reverse{flex-direction:column-reverse}.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}.place-content-center{place-content:center}.place-items-center{place-items:center}.\\!items-stretch{align-items:stretch!important}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.items-stretch{align-items:stretch}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.gap-\\(--card-spacing\\){gap:var(--card-spacing)}.gap-0{gap:calc(var(--spacing)*0)}.gap-0\\.5{gap:calc(var(--spacing)*.5)}.gap-1{gap:calc(var(--spacing)*1)}.gap-1\\.5{gap:calc(var(--spacing)*1.5)}.gap-2{gap:calc(var(--spacing)*2)}.gap-2\\.5{gap:calc(var(--spacing)*2.5)}.gap-3{gap:calc(var(--spacing)*3)}.gap-4{gap:calc(var(--spacing)*4)}.gap-5{gap:calc(var(--spacing)*5)}.gap-\\[--spacing\\(var\\(--gap\\)\\)\\]{gap:calc(var(--spacing)*var(--gap))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*2)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*4)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*4)*calc(1 - var(--tw-space-y-reverse)))}:where(.-space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*-2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*-2)*calc(1 - var(--tw-space-x-reverse)))}:where(.space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-x-reverse)))}.self-start{align-self:flex-start}.self-stretch{align-self:stretch}.justify-self-end{justify-self:flex-end}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.x3-surface{border-style:solid;border-width:1px;border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.x3-surface{border-color:color-mix(in srgb,var(--x3-fg)24%,transparent)}}.x3-surface{box-shadow:0 0 32px var(--x3-fg),0 8px 32px #0000003d;border-radius:10px}@supports (color:color-mix(in lab, red, red)){.x3-surface{box-shadow:0 0 32px color-mix(in srgb,var(--x3-fg)8%,transparent),0 8px 32px #0000003d}}.x3-surface:where([data-theme=dark] *){box-shadow:0 0 32px #ffffff3d,0 8px 32px #00000052}.\\!rounded-xl{border-radius:var(--radius-xl)!important}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:var(--radius-2xl)}.rounded-4xl{border-radius:var(--radius-4xl)}.rounded-\\[2px\\]{border-radius:2px}.rounded-\\[4px\\]{border-radius:4px}.rounded-\\[calc\\(var\\(--radius\\)-3px\\)\\]{border-radius:calc(var(--radius) - 3px)}.rounded-\\[inherit\\]{border-radius:inherit}.rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\]{border-radius:min(var(--radius-md),10px)}.rounded-\\[min\\(var\\(--radius-md\\)\\,12px\\)\\]{border-radius:min(var(--radius-md),12px)}.rounded-full{border-radius:3.40282e38px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-lg\\!{border-radius:var(--radius-lg)!important}.rounded-md{border-radius:var(--radius-md)}.rounded-none{border-radius:0}.rounded-sm{border-radius:var(--radius-sm)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xl\\!{border-radius:var(--radius-xl)!important}.rounded-t-xl{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}.rounded-b-xl{border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.border-dashed{--tw-border-style:dashed;border-style:dashed}.\\!border-border{border-color:var(--x3-query-border)!important}.border-\\[\\#1d9bf0\\]\\/30{border-color:oklab(66.7053% -.0668511 -.146963/.3)}.border-\\[\\#1d9bf0\\]\\/40{border-color:oklab(66.7053% -.0668511 -.146963/.4)}.border-\\[\\#536471\\]{border-color:#536471}.border-amber-500{border-color:var(--color-amber-500)}.border-amber-500\\/20{border-color:#f99c0033}@supports (color:color-mix(in lab, red, red)){.border-amber-500\\/20{border-color:color-mix(in oklab,var(--color-amber-500)20%,transparent)}}.border-border{border-color:var(--x3-query-border)}.border-current,.border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.border-emerald-500{border-color:var(--color-emerald-500)}.border-emerald-500\\/20{border-color:#00bb7f33}@supports (color:color-mix(in lab, red, red)){.border-emerald-500\\/20{border-color:color-mix(in oklab,var(--color-emerald-500)20%,transparent)}}.border-gray-200{border-color:var(--color-gray-200)}.border-input,.border-input\\/30{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.border-input\\/30{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.border-red-500{border-color:var(--color-red-500)}.border-red-500\\/30{border-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.border-red-500\\/30{border-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.border-ring{border-color:var(--x3-query-border)}.border-sky-500{border-color:var(--color-sky-500)}.border-sky-500\\/20{border-color:#00a5ef33}@supports (color:color-mix(in lab, red, red)){.border-sky-500\\/20{border-color:color-mix(in oklab,var(--color-sky-500)20%,transparent)}}.border-transparent{border-color:#0000}.border-violet-500{border-color:var(--color-violet-500)}.border-violet-500\\/20{border-color:#8d54ff33}@supports (color:color-mix(in lab, red, red)){.border-violet-500\\/20{border-color:color-mix(in oklab,var(--color-violet-500)20%,transparent)}}.border-zinc-950{border-color:var(--color-zinc-950)}.border-zinc-950\\/10{border-color:#09090b1a}@supports (color:color-mix(in lab, red, red)){.border-zinc-950\\/10{border-color:color-mix(in oklab,var(--color-zinc-950)10%,transparent)}}.bg-\\[\\#1d9bf0\\]{background-color:#1d9bf0}.bg-\\[\\#1d9bf0\\]\\/10{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.bg-\\[\\#f4212e\\]{background-color:#f4212e}.bg-accent{background-color:var(--x3-query-muted)}.bg-amber-500{background-color:var(--color-amber-500)}.bg-amber-500\\/10{background-color:#f99c001a}@supports (color:color-mix(in lab, red, red)){.bg-amber-500\\/10{background-color:color-mix(in oklab,var(--color-amber-500)10%,transparent)}}.bg-background{background-color:var(--x3-bg)}.bg-black{background-color:var(--color-black)}.bg-black\\/10{background-color:#0000001a}@supports (color:color-mix(in lab, red, red)){.bg-black\\/10{background-color:color-mix(in oklab,var(--color-black)10%,transparent)}}.bg-border{background-color:var(--x3-query-border)}.bg-card{background-color:var(--x3-bg)}.bg-current,.bg-current\\/5{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/5{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.bg-current\\/10{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/10{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.bg-destructive{background-color:var(--color-red-500)}.bg-destructive\\/10{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.bg-destructive\\/10{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.bg-emerald-500{background-color:var(--color-emerald-500)}.bg-emerald-500\\/10{background-color:#00bb7f1a}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\\/10{background-color:color-mix(in oklab,var(--color-emerald-500)10%,transparent)}}.bg-foreground{background-color:var(--x3-fg)}.bg-gray-50{background-color:var(--color-gray-50)}.bg-gray-100{background-color:var(--color-gray-100)}.bg-gray-200{background-color:var(--color-gray-200)}.bg-input,.bg-input\\/30{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.bg-input\\/30{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.bg-muted,.bg-muted\\/50{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.bg-muted\\/50{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.bg-popover{background-color:var(--x3-bg)}.bg-primary{background-color:var(--x3-fg)}.bg-primary-foreground{background-color:var(--x3-bg)}.bg-red-500{background-color:var(--color-red-500)}.bg-red-500\\/5{background-color:#fb2c360d}@supports (color:color-mix(in lab, red, red)){.bg-red-500\\/5{background-color:color-mix(in oklab,var(--color-red-500)5%,transparent)}}.bg-secondary{background-color:var(--x3-query-muted)}.bg-sky-500{background-color:var(--color-sky-500)}.bg-sky-500\\/10{background-color:#00a5ef1a}@supports (color:color-mix(in lab, red, red)){.bg-sky-500\\/10{background-color:color-mix(in oklab,var(--color-sky-500)10%,transparent)}}.bg-transparent{background-color:#0000}.bg-violet-500{background-color:var(--color-violet-500)}.bg-violet-500\\/10{background-color:#8d54ff1a}@supports (color:color-mix(in lab, red, red)){.bg-violet-500\\/10{background-color:color-mix(in oklab,var(--color-violet-500)10%,transparent)}}.bg-white{background-color:var(--color-white)}.bg-zinc-100{background-color:var(--color-zinc-100)}.bg-linear-to-br{--tw-gradient-position:to bottom right}@supports (background-image:linear-gradient(in lab, red, red)){.bg-linear-to-br{--tw-gradient-position:to bottom right in oklab}}.bg-linear-to-br{background-image:linear-gradient(var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:var(--color-blue-500);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.to-blue-400{--tw-gradient-to:var(--color-blue-400);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.bg-clip-padding{background-clip:padding-box}.fill-current{fill:currentColor}.fill-foreground{fill:var(--x3-fg)}.object-cover{object-fit:cover}.p-\\(--card-spacing\\){padding:var(--card-spacing)}.p-0{padding:calc(var(--spacing)*0)}.p-1{padding:calc(var(--spacing)*1)}.p-1\\.5{padding:calc(var(--spacing)*1.5)}.p-2{padding:calc(var(--spacing)*2)}.p-2\\.5{padding:calc(var(--spacing)*2.5)}.p-3{padding:calc(var(--spacing)*3)}.p-4{padding:calc(var(--spacing)*4)}.p-6{padding:calc(var(--spacing)*6)}.p-\\[3px\\]{padding:3px}.p-px{padding:1px}.px-\\(--card-spacing\\){padding-inline:var(--card-spacing)}.px-1{padding-inline:calc(var(--spacing)*1)}.px-1\\.5{padding-inline:calc(var(--spacing)*1.5)}.px-2{padding-inline:calc(var(--spacing)*2)}.px-2\\.5{padding-inline:calc(var(--spacing)*2.5)}.px-3{padding-inline:calc(var(--spacing)*3)}.px-4{padding-inline:calc(var(--spacing)*4)}.py-\\(--card-spacing\\){padding-block:var(--card-spacing)}.py-0{padding-block:calc(var(--spacing)*0)}.py-0\\.5{padding-block:calc(var(--spacing)*.5)}.py-1{padding-block:calc(var(--spacing)*1)}.py-1\\.5{padding-block:calc(var(--spacing)*1.5)}.py-2{padding-block:calc(var(--spacing)*2)}.py-2\\.5{padding-block:calc(var(--spacing)*2.5)}.py-3{padding-block:calc(var(--spacing)*3)}.py-6{padding-block:calc(var(--spacing)*6)}.pt-0{padding-top:calc(var(--spacing)*0)}.pt-1{padding-top:calc(var(--spacing)*1)}.pt-2{padding-top:calc(var(--spacing)*2)}.pr-1{padding-right:calc(var(--spacing)*1)}.pr-1\\.5\\!{padding-right:calc(var(--spacing)*1.5)!important}.pr-2{padding-right:calc(var(--spacing)*2)}.pr-8{padding-right:calc(var(--spacing)*8)}.pb-0{padding-bottom:calc(var(--spacing)*0)}.pb-2{padding-bottom:calc(var(--spacing)*2)}.pb-2\\.5{padding-bottom:calc(var(--spacing)*2.5)}.pb-3{padding-bottom:calc(var(--spacing)*3)}.pl-1{padding-left:calc(var(--spacing)*1)}.pl-1\\.5{padding-left:calc(var(--spacing)*1.5)}.pl-1\\.5\\!{padding-left:calc(var(--spacing)*1.5)!important}.pl-2{padding-left:calc(var(--spacing)*2)}.pl-2\\.5{padding-left:calc(var(--spacing)*2.5)}.pl-3{padding-left:calc(var(--spacing)*3)}.text-center{text-align:center}.text-left{text-align:left}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.\\!text-base{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[0\\.8rem\\]{font-size:.8rem}.text-\\[10px\\]{font-size:10px}.text-\\[11px\\]{font-size:11px}.text-\\[13px\\]{font-size:13px}.leading-loose{--tw-leading:var(--leading-loose);line-height:var(--leading-loose)}.leading-none{--tw-leading:1;line-height:1}.leading-normal{--tw-leading:var(--leading-normal);line-height:var(--leading-normal)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.tracking-widest{--tw-tracking:var(--tracking-widest);letter-spacing:var(--tracking-widest)}.text-balance{text-wrap:balance}.wrap-break-word{overflow-wrap:break-word}.break-all{word-break:break-all}.whitespace-nowrap{white-space:nowrap}.whitespace-pre{white-space:pre}.whitespace-pre-wrap{white-space:pre-wrap}.text-\\[\\#1d9bf0\\]{color:#1d9bf0}.text-amber-700{color:var(--color-amber-700)}.text-background{color:var(--x3-bg)}.text-card-foreground{color:var(--x3-fg)}.text-current{color:currentColor}.text-destructive{color:var(--color-red-500)}.text-emerald-400{color:var(--color-emerald-400)}.text-emerald-500{color:var(--color-emerald-500)}.text-emerald-700{color:var(--color-emerald-700)}.text-foreground,.text-foreground\\/60{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/60{color:color-mix(in oklab,var(--x3-fg)60%,transparent)}}.text-foreground\\/80{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/80{color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.text-inherit{color:inherit}.text-muted-foreground{color:var(--x3-query-muted-fg)}.text-neutral-500{color:var(--color-neutral-500)}.text-neutral-700{color:var(--color-neutral-700)}.text-orange-500{color:var(--color-orange-500)}.text-popover-foreground,.text-primary{color:var(--x3-fg)}.text-primary-foreground{color:var(--x3-bg)}.text-red-500{color:var(--color-red-500)}.text-rose-400{color:var(--color-rose-400)}.text-secondary-foreground{color:var(--x3-fg)}.text-sky-700{color:var(--color-sky-700)}.text-violet-700{color:var(--color-violet-700)}.text-white{color:var(--color-white)}.text-zinc-500{color:var(--color-zinc-500)}.text-zinc-700{color:var(--color-zinc-700)}.text-zinc-800{color:var(--color-zinc-800)}.text-zinc-900{color:var(--color-zinc-900)}.text-zinc-950{color:var(--color-zinc-950)}.capitalize{text-transform:capitalize}.lowercase{text-transform:lowercase}.normal-case{text-transform:none}.italic{font-style:italic}.diagonal-fractions{--tw-numeric-fraction:diagonal-fractions;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.lining-nums{--tw-numeric-figure:lining-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.proportional-nums{--tw-numeric-spacing:proportional-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.no-underline{text-decoration-line:none}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::placeholder{color:var(--color-zinc-500)}.accent-\\[\\#1d9bf0\\]{accent-color:#1d9bf0}.opacity-0{opacity:0}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a),0 4px 6px -4px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a),0 2px 4px -2px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none\\!{--tw-shadow:0 0 #0000!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-1{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-border,.ring-border\\/60{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-border\\/60{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)60%,transparent)}}.ring-foreground,.ring-foreground\\/10{--tw-ring-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.ring-foreground\\/10{--tw-ring-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.ring-ring,.ring-ring\\/50{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-ring\\/50{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.ring-offset-background{--tw-ring-offset-color:var(--x3-bg)}.outline-hidden{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.outline-hidden{outline-offset:2px;outline:2px solid #0000}}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.blur{--tw-blur:blur(8px);filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.filter{filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-\\[color\\,box-shadow\\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-none{transition-property:none}.duration-100{--tw-duration:.1s;transition-duration:.1s}.outline-none{--tw-outline-style:none;outline-style:none}.select-all{-webkit-user-select:all;user-select:all}.select-none{-webkit-user-select:none;user-select:none}.\\[--card-spacing\\:--spacing\\(4\\)\\]{--card-spacing:calc(var(--spacing)*4)}:is(.\\*\\:w-full>*){width:100%}.not-last\\:border-b:not(:last-child){border-bottom-style:var(--tw-border-style);border-bottom-width:1px}@media (hover:hover){.group-hover\\:translate-x-1:is(:where(.group):hover *){--tw-translate-x:calc(var(--spacing)*1);translate:var(--tw-translate-x)var(--tw-translate-y)}}.group-focus\\/context-menu-item\\:text-accent-foreground:is(:where(.group\\/context-menu-item):focus *),.group-focus\\/dropdown-menu-item\\:text-accent-foreground:is(:where(.group\\/dropdown-menu-item):focus *){color:var(--x3-fg)}.group-has-disabled\\/field\\:opacity-50:is(:where(.group\\/field):has(:disabled) *){opacity:.5}.group-has-data-horizontal\\/field\\:text-balance:is(:where(.group\\/field):has([data-horizontal]) *){text-wrap:balance}.group-has-data-\\[slot\\=combobox-clear\\]\\/input-group\\:hidden:is(:where(.group\\/input-group):has([data-slot=combobox-clear]) *),.group-has-data-\\[slot\\=command-shortcut\\]\\/command-item\\:hidden:is(:where(.group\\/command-item):has([data-slot=command-shortcut]) *){display:none}.group-has-data-\\[slot\\=item-description\\]\\/item\\:translate-y-0\\.5:is(:where(.group\\/item):has([data-slot=item-description]) *){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}.group-has-data-\\[slot\\=item-description\\]\\/item\\:self-start:is(:where(.group\\/item):has([data-slot=item-description]) *){align-self:flex-start}.group-has-\\[\\:focus-visible\\]\\/field-label\\:border-transparent:is(:where(.group\\/field-label):has(:focus-visible) *){border-color:#0000}.group-has-\\[\\:focus-visible\\]\\/field-label\\:ring-0:is(:where(.group\\/field-label):has(:focus-visible) *){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:not-data-checked\\:border-input:is(:where(.group\\/field-label):has(:focus-visible) *):not([data-checked]){border-color:var(--x3-query-border)}.group-has-\\[\\>input\\]\\/input-group\\:pt-2:is(:where(.group\\/input-group):has(>input) *){padding-top:calc(var(--spacing)*2)}.group-has-\\[\\>input\\]\\/input-group\\:pb-2:is(:where(.group\\/input-group):has(>input) *){padding-bottom:calc(var(--spacing)*2)}.group-has-\\[\\>svg\\]\\/alert\\:col-start-2:is(:where(.group\\/alert):has(>svg) *){grid-column-start:2}.group-aria-expanded\\/accordion-trigger\\:hidden:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:none}.group-aria-expanded\\/accordion-trigger\\:inline:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:inline}.group-data-empty\\/combobox-content\\:flex:is(:where(.group\\/combobox-content)[data-empty] *){display:flex}.group-data-horizontal\\/tabs\\:h-8:is(:where(.group\\/tabs)[data-horizontal] *){height:calc(var(--spacing)*8)}.group-data-selected\\/command-item\\:text-foreground:is(:where(.group\\/command-item)[data-selected] *){color:var(--x3-fg)}.group-data-vertical\\/tabs\\:h-fit:is(:where(.group\\/tabs)[data-vertical] *){height:fit-content}.group-data-vertical\\/tabs\\:w-full:is(:where(.group\\/tabs)[data-vertical] *){width:100%}.group-data-vertical\\/tabs\\:flex-col:is(:where(.group\\/tabs)[data-vertical] *){flex-direction:column}.group-data-vertical\\/tabs\\:justify-start:is(:where(.group\\/tabs)[data-vertical] *){justify-content:flex-start}.group-data-\\[checked\\=true\\]\\/command-item\\:opacity-100:is(:where(.group\\/command-item)[data-checked=true] *){opacity:1}.group-data-\\[disabled\\=true\\]\\:pointer-events-none:is(:where(.group)[data-disabled=true] *){pointer-events:none}.group-data-\\[disabled\\=true\\]\\:opacity-50:is(:where(.group)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/field\\:opacity-50:is(:where(.group\\/field)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/input-group\\:opacity-50:is(:where(.group\\/input-group)[data-disabled=true] *){opacity:.5}.group-data-\\[size\\=default\\]\\/switch\\:size-4:is(:where(.group\\/switch)[data-size=default] *){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.group-data-\\[size\\=sm\\]\\/card\\:text-sm:is(:where(.group\\/card)[data-size=sm] *){font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.group-data-\\[size\\=sm\\]\\/item\\:size-8:is(:where(.group\\/item)[data-size=sm] *){width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.group-data-\\[size\\=sm\\]\\/switch\\:size-3:is(:where(.group\\/switch)[data-size=sm] *){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.group-data-\\[size\\=xs\\]\\/item\\:size-6:is(:where(.group\\/item)[data-size=xs] *){width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.group-data-\\[size\\=xs\\]\\/item\\:gap-0:is(:where(.group\\/item)[data-size=xs] *){gap:calc(var(--spacing)*0)}.group-data-\\[size\\=xs\\]\\/item\\:text-xs:is(:where(.group\\/item)[data-size=xs] *){font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:rounded-none:is(:where(.group\\/toggle-group)[data-spacing="0"] *){border-radius:0}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:px-2:is(:where(.group\\/toggle-group)[data-spacing="0"] *){padding-inline:calc(var(--spacing)*2)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *){background-color:#0000}.group-data-\\[variant\\=outline\\]\\/field-group\\:-mb-2:is(:where(.group\\/field-group)[data-variant=outline] *){margin-bottom:calc(var(--spacing)*-2)}.group-data-\\[variant\\=separator\\]\\/marker\\:flex-none:is(:where(.group\\/marker)[data-variant=separator] *){flex:none}.group-data-\\[variant\\=separator\\]\\/marker\\:text-center:is(:where(.group\\/marker)[data-variant=separator] *){text-align:center}.peer-disabled\\:cursor-not-allowed:is(:where(.peer):disabled~*){cursor:not-allowed}.peer-disabled\\:opacity-50:is(:where(.peer):disabled~*){opacity:.5}.peer-disabled\\:opacity-70:is(:where(.peer):disabled~*){opacity:.7}.file\\:inline-flex::file-selector-button{display:inline-flex}.file\\:h-6::file-selector-button{height:calc(var(--spacing)*6)}.file\\:border-0::file-selector-button{border-style:var(--tw-border-style);border-width:0}.file\\:bg-transparent::file-selector-button{background-color:#0000}.file\\:text-sm::file-selector-button{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.file\\:font-medium::file-selector-button{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.file\\:text-foreground::file-selector-button{color:var(--x3-fg)}.placeholder\\:text-background\\/50::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/50::placeholder{color:color-mix(in oklab,var(--x3-bg)50%,transparent)}}.placeholder\\:text-background\\/80::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/80::placeholder{color:color-mix(in oklab,var(--x3-bg)80%,transparent)}}.placeholder\\:text-muted-foreground::placeholder{color:var(--x3-query-muted-fg)}.before\\:mr-1:before{content:var(--tw-content);margin-right:calc(var(--spacing)*1)}.before\\:h-px:before{content:var(--tw-content);height:1px}.before\\:min-w-0:before{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.before\\:flex-1:before{content:var(--tw-content);flex:1}.before\\:bg-border:before{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:absolute:after{content:var(--tw-content);position:absolute}.after\\:-inset-2:after{content:var(--tw-content);inset:calc(var(--spacing)*-2)}.after\\:-inset-x-3:after{content:var(--tw-content);inset-inline:calc(var(--spacing)*-3)}.after\\:-inset-y-2:after{content:var(--tw-content);inset-block:calc(var(--spacing)*-2)}.after\\:ml-1:after{content:var(--tw-content);margin-left:calc(var(--spacing)*1)}.after\\:h-px:after{content:var(--tw-content);height:1px}.after\\:min-w-0:after{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.after\\:flex-1:after{content:var(--tw-content);flex:1}.after\\:bg-border:after{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:bg-foreground:after{content:var(--tw-content);background-color:var(--x3-fg)}.after\\:opacity-0:after{content:var(--tw-content);opacity:0}.after\\:transition-opacity:after{content:var(--tw-content);transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.group-data-horizontal\\/tabs\\:after\\:inset-x-0:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);inset-inline:calc(var(--spacing)*0)}.group-data-horizontal\\/tabs\\:after\\:bottom-\\[-5px\\]:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);bottom:-5px}.group-data-horizontal\\/tabs\\:after\\:h-0\\.5:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);height:calc(var(--spacing)*.5)}.group-data-vertical\\/tabs\\:after\\:inset-y-0:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);inset-block:calc(var(--spacing)*0)}.group-data-vertical\\/tabs\\:after\\:-right-1:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);right:calc(var(--spacing)*-1)}.group-data-vertical\\/tabs\\:after\\:w-0\\.5:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);width:calc(var(--spacing)*.5)}.last\\:mt-0:last-child{margin-top:calc(var(--spacing)*0)}.focus-within\\:border-ring:focus-within{border-color:var(--x3-query-border)}.focus-within\\:ring-1:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-3:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-ring:focus-within,.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}@media (hover:hover){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:var(--secondary)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:color-mix(in oklch,var(--secondary),var(--foreground)5%)}}.hover\\:bg-accent:hover{background-color:var(--x3-query-muted)}.hover\\:bg-background:hover{background-color:var(--x3-bg)}.hover\\:bg-current\\/5:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/5:hover{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.hover\\:bg-current\\/10:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/10:hover{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.hover\\:bg-destructive\\/20:hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-destructive\\/20:hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.hover\\:bg-muted:hover{background-color:var(--x3-query-muted)}.hover\\:bg-primary\\/80:hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-primary\\/80:hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.hover\\:bg-zinc-100:hover{background-color:var(--color-zinc-100)}.hover\\:text-foreground:hover{color:var(--x3-fg)}.hover\\:text-muted-foreground:hover{color:var(--x3-query-muted-fg)}.hover\\:text-zinc-800:hover{color:var(--color-zinc-800)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:opacity-100:hover{opacity:1}.hover\\:ring-3:hover{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}}.focus\\:z-10:focus{z-index:10}.focus\\:bg-accent:focus{background-color:var(--x3-query-muted)}.focus\\:text-accent-foreground:focus{color:var(--x3-fg)}.focus\\:outline-hidden:focus{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus\\:outline-hidden:focus{outline-offset:2px;outline:2px solid #0000}}:is(.focus\\:\\*\\*\\:text-accent-foreground:focus *),:is(.not-data-\\[variant\\=destructive\\]\\:focus\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive]):focus *){color:var(--x3-fg)}.focus-visible\\:z-10:focus-visible{z-index:10}.focus-visible\\:border-destructive\\/40:focus-visible{border-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:border-destructive\\/40:focus-visible{border-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.focus-visible\\:border-ring:focus-visible{border-color:var(--x3-query-border)}.focus-visible\\:ring-0:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-2:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(2px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-3:focus-visible,.focus-visible\\:ring-\\[3px\\]:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.focus-visible\\:ring-ring:focus-visible,.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.focus-visible\\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px;--tw-ring-offset-shadow:var(--tw-ring-inset,)0 0 0 var(--tw-ring-offset-width)var(--tw-ring-offset-color)}.focus-visible\\:ring-offset-background:focus-visible{--tw-ring-offset-color:var(--x3-bg)}.focus-visible\\:outline-hidden:focus-visible{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus-visible\\:outline-hidden:focus-visible{outline-offset:2px;outline:2px solid #0000}}.focus-visible\\:outline-1:focus-visible{outline-style:var(--tw-outline-style);outline-width:1px}.focus-visible\\:outline-ring:focus-visible{outline-color:var(--x3-query-border)}:is(.\\*\\:focus-visible\\:relative>*):focus-visible{position:relative}:is(.\\*\\:focus-visible\\:z-10>*):focus-visible{z-index:10}.focus-visible\\:after\\:border-ring:focus-visible:after{content:var(--tw-content);border-color:var(--x3-query-border)}.active\\:scale-\\[0\\.98\\]:active{scale:.98}.active\\:ring-3:active{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.active\\:not-aria-\\[haspopup\\]\\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px;translate:var(--tw-translate-x)var(--tw-translate-y)}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:bg-input\\/50:disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.disabled\\:bg-input\\/50:disabled{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.disabled\\:bg-transparent:disabled{background-color:#0000}.disabled\\:opacity-15:disabled{opacity:.15}.disabled\\:opacity-30:disabled{opacity:.3}.disabled\\:opacity-50:disabled{opacity:.5}:where([data-slot=button-group]) .in-data-\\[slot\\=button-group\\]\\:rounded-lg{border-radius:var(--radius-lg)}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:border-inherit:focus-within{border-color:inherit}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:ring-0:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:where([data-slot=dialog-content]) .in-data-\\[slot\\=dialog-content\\]\\:rounded-lg\\!{border-radius:var(--radius-lg)!important}:where([data-slot=dropdown-menu-content]) .in-data-\\[slot\\=dropdown-menu-content\\]\\:p-0,:where([data-slot=menu-content]) .in-data-\\[slot\\=menu-content\\]\\:p-0{padding:calc(var(--spacing)*0)}.has-disabled\\:pointer-events-none:has(:disabled){pointer-events:none}.has-disabled\\:cursor-not-allowed:has(:disabled){cursor:not-allowed}.has-disabled\\:opacity-50:has(:disabled){opacity:.5}.has-aria-invalid\\:border-destructive:has([aria-invalid=true]){border-color:var(--color-red-500)}.has-aria-invalid\\:ring-3:has([aria-invalid=true]){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)30%,transparent)}}.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)5%,transparent)}}.has-data-\\[icon\\=inline-end\\]\\:pr-1:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-end\\]\\:pr-2:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-1:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-2:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[size\\=sm\\]\\:gap-2\\.5:has([data-size=sm]){gap:calc(var(--spacing)*2.5)}.has-data-\\[size\\=xs\\]\\:gap-2:has([data-size=xs]){gap:calc(var(--spacing)*2)}.has-data-\\[slot\\=alert-action\\]\\:relative:has([data-slot=alert-action]){position:relative}.has-data-\\[slot\\=alert-action\\]\\:pr-18:has([data-slot=alert-action]){padding-right:calc(var(--spacing)*18)}.has-data-\\[slot\\=card-action\\]\\:grid-cols-\\[1fr_auto\\]:has([data-slot=card-action]){grid-template-columns:1fr auto}.has-data-\\[slot\\=card-description\\]\\:grid-rows-\\[auto_auto\\]:has([data-slot=card-description]){grid-template-rows:auto auto}.has-data-\\[slot\\=card-footer\\]\\:pb-0:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}.has-data-\\[slot\\=combobox-chip\\]\\:px-1:has([data-slot=combobox-chip]){padding-inline:calc(var(--spacing)*1)}.has-data-\\[slot\\=combobox-chip-remove\\]\\:pr-0:has([data-slot=combobox-chip-remove]){padding-right:calc(var(--spacing)*0)}.has-data-\\[slot\\=kbd\\]\\:pr-1\\.5:has([data-slot=kbd]){padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:h-auto:has(>[data-align=block-end]){height:auto}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:flex-col:has(>[data-align=block-end]){flex-direction:column}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:h-auto:has(>[data-align=block-start]){height:auto}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:flex-col:has(>[data-align=block-start]){flex-direction:column}.has-\\[\\>\\[data-slot\\=button-group\\]\\]\\:gap-2:has(>[data-slot=button-group]){gap:calc(var(--spacing)*2)}.has-\\[\\>\\[data-slot\\=checkbox-group\\]\\]\\:gap-3:has(>[data-slot=checkbox-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:w-full:has(>[data-slot=field]){width:100%}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:flex-col:has(>[data-slot=field]){flex-direction:column}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:rounded-lg:has(>[data-slot=field]){border-radius:var(--radius-lg)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:border:has(>[data-slot=field]){border-style:var(--tw-border-style);border-width:1px}@media (hover:hover){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:border-ring:has(>[data-slot=field]):has(:focus-visible){border-color:var(--x3-query-border)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-3:has(>[data-slot=field]):has(:focus-visible){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\>\\[data-slot\\=radio-group\\]\\]\\:gap-3:has(>[data-slot=radio-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>button\\]\\:mr-\\[-0\\.3rem\\]:has(>button){margin-right:-.3rem}.has-\\[\\>button\\]\\:ml-\\[-0\\.3rem\\]:has(>button){margin-left:-.3rem}.has-\\[\\>img\\:first-child\\]\\:pt-0:has(>img:first-child){padding-top:calc(var(--spacing)*0)}.has-\\[\\>kbd\\]\\:mr-\\[-0\\.15rem\\]:has(>kbd){margin-right:-.15rem}.has-\\[\\>kbd\\]\\:ml-\\[-0\\.15rem\\]:has(>kbd){margin-left:-.15rem}.has-\\[\\>svg\\]\\:grid-cols-\\[auto_1fr\\]:has(>svg){grid-template-columns:auto 1fr}.has-\\[\\>svg\\]\\:gap-x-2:has(>svg){column-gap:calc(var(--spacing)*2)}.has-\\[\\>svg\\]\\:p-0:has(>svg){padding:calc(var(--spacing)*0)}.has-\\[\\>textarea\\]\\:h-auto:has(>textarea){height:auto}.aria-disabled\\:pointer-events-none[aria-disabled=true]{pointer-events:none}.aria-disabled\\:opacity-50[aria-disabled=true]{opacity:.5}.aria-expanded\\:bg-muted[aria-expanded=true],.aria-expanded\\:bg-secondary[aria-expanded=true]{background-color:var(--x3-query-muted)}.aria-expanded\\:text-foreground[aria-expanded=true],.aria-expanded\\:text-secondary-foreground[aria-expanded=true]{color:var(--x3-fg)}.aria-invalid\\:border-destructive[aria-invalid=true]{border-color:var(--color-red-500)}.aria-invalid\\:ring-0[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.aria-invalid\\:aria-checked\\:border-primary[aria-invalid=true][aria-checked=true]{border-color:var(--x3-fg)}.aria-pressed\\:border-\\[\\#1d9bf0\\][aria-pressed=true]{border-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\][aria-pressed=true]{background-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\]\\/10[aria-pressed=true]{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.aria-pressed\\:bg-muted[aria-pressed=true]{background-color:var(--x3-query-muted)}.aria-pressed\\:text-white[aria-pressed=true]{color:var(--color-white)}.data-active\\:bg-background[data-active]{background-color:var(--x3-bg)}.data-active\\:text-foreground[data-active]{color:var(--x3-fg)}.group-data-\\[variant\\=default\\]\\/tabs-list\\:data-active\\:shadow-sm:is(:where(.group\\/tabs-list)[data-variant=default] *)[data-active]{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:shadow-none:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:after\\:opacity-100:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]:after{content:var(--tw-content);opacity:1}.data-checked\\:border-primary[data-checked]{border-color:var(--x3-fg)}.data-checked\\:bg-primary[data-checked]{background-color:var(--x3-fg)}.data-checked\\:text-primary-foreground[data-checked]{color:var(--x3-bg)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:data-checked\\:border-primary:is(:where(.group\\/field-label):has(:focus-visible) *)[data-checked]{border-color:var(--x3-fg)}.group-data-\\[size\\=default\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=default] *)[data-checked],.group-data-\\[size\\=sm\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=sm] *)[data-checked]{--tw-translate-x:calc(100% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-closed\\:overflow-hidden[data-closed]{overflow:hidden}.data-disabled\\:pointer-events-none[data-disabled]{pointer-events:none}.data-disabled\\:cursor-not-allowed[data-disabled]{cursor:not-allowed}.data-disabled\\:opacity-50[data-disabled]{opacity:.5}.data-editable\\:select-none[data-editable]{-webkit-user-select:none;user-select:none}.data-editing\\:bg-transparent[data-editing]{background-color:#0000}.data-editing\\:ring-1[data-editing]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.data-editing\\:ring-ring[data-editing]{--tw-ring-color:var(--x3-query-border)}.data-empty\\:p-0[data-empty]{padding:calc(var(--spacing)*0)}.data-ending-style\\:h-0[data-ending-style]{height:calc(var(--spacing)*0)}.data-highlighted\\:bg-accent[data-highlighted]{background-color:var(--x3-query-muted)}.data-highlighted\\:text-accent-foreground[data-highlighted],:is(.not-data-\\[variant\\=destructive\\]\\:data-highlighted\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive])[data-highlighted] *){color:var(--x3-fg)}.data-horizontal\\:mx-px[data-horizontal]{margin-inline:1px}.data-horizontal\\:h-1[data-horizontal]{height:calc(var(--spacing)*1)}.data-horizontal\\:h-2\\.5[data-horizontal]{height:calc(var(--spacing)*2.5)}.data-horizontal\\:h-full[data-horizontal]{height:100%}.data-horizontal\\:h-px[data-horizontal]{height:1px}.data-horizontal\\:w-auto[data-horizontal]{width:auto}.data-horizontal\\:w-full[data-horizontal]{width:100%}.data-horizontal\\:flex-col[data-horizontal]{flex-direction:column}.data-horizontal\\:border-t[data-horizontal]{border-top-style:var(--tw-border-style);border-top-width:1px}.data-horizontal\\:border-t-transparent[data-horizontal]{border-top-color:#0000}.data-inset\\:pl-7[data-inset]{padding-left:calc(var(--spacing)*7)}.data-open\\:bg-accent[data-open]{background-color:var(--x3-query-muted)}.data-open\\:text-accent-foreground[data-open]{color:var(--x3-fg)}.data-placeholder\\:text-muted-foreground[data-placeholder]{color:var(--x3-query-muted-fg)}.data-popup-open\\:bg-accent[data-popup-open]{background-color:var(--x3-query-muted)}.data-popup-open\\:text-accent-foreground[data-popup-open]{color:var(--x3-fg)}.data-pressed\\:bg-neutral-100[data-pressed]{background-color:var(--color-neutral-100)}.data-pressed\\:bg-transparent[data-pressed]{background-color:#0000}.data-selected\\:bg-muted[data-selected]{background-color:var(--x3-query-muted)}.data-selected\\:text-foreground[data-selected]{color:var(--x3-fg)}:is(.\\*\\:data-slot\\:rounded-r-none>*)[data-slot]{border-top-right-radius:0;border-bottom-right-radius:0}:is(.\\*\\:data-slot\\:rounded-b-none>*)[data-slot]{border-bottom-right-radius:0;border-bottom-left-radius:0}.data-starting-style\\:h-0[data-starting-style]{height:calc(var(--spacing)*0)}.data-unchecked\\:bg-input[data-unchecked]{background-color:var(--x3-query-border)}.group-data-\\[size\\=default\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=default] *)[data-unchecked],.group-data-\\[size\\=sm\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=sm] *)[data-unchecked]{--tw-translate-x:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-vertical\\:my-px[data-vertical]{margin-block:1px}.data-vertical\\:h-auto[data-vertical]{height:auto}.data-vertical\\:h-full[data-vertical]{height:100%}.data-vertical\\:min-h-40[data-vertical]{min-height:calc(var(--spacing)*40)}.data-vertical\\:w-1[data-vertical]{width:calc(var(--spacing)*1)}.data-vertical\\:w-2\\.5[data-vertical]{width:calc(var(--spacing)*2.5)}.data-vertical\\:w-auto[data-vertical]{width:auto}.data-vertical\\:w-full[data-vertical]{width:100%}.data-vertical\\:w-px[data-vertical]{width:1px}.data-vertical\\:flex-col[data-vertical]{flex-direction:column}.data-vertical\\:items-stretch[data-vertical]{align-items:stretch}.data-vertical\\:self-stretch[data-vertical]{align-self:stretch}.data-vertical\\:border-l[data-vertical]{border-left-style:var(--tw-border-style);border-left-width:1px}.data-vertical\\:border-l-transparent[data-vertical]{border-left-color:#0000}.data-\\[align-trigger\\=true\\]\\:animate-none[data-align-trigger=true]{animation:none}.data-\\[chips\\=true\\]\\:min-w-\\(--anchor-width\\)[data-chips=true]{min-width:var(--anchor-width)}.data-\\[disabled\\=true\\]\\:pointer-events-none[data-disabled=true]{pointer-events:none}.data-\\[disabled\\=true\\]\\:opacity-50[data-disabled=true]{opacity:.5}.data-\\[invalid\\=true\\]\\:text-destructive[data-invalid=true]{color:var(--color-red-500)}.data-\\[side\\=bottom\\]\\:top-1[data-side=bottom]{top:calc(var(--spacing)*1)}.data-\\[side\\=inline-end\\]\\:top-1\\/2\\![data-side=inline-end]{top:50%!important}.data-\\[side\\=inline-end\\]\\:-left-1[data-side=inline-end]{left:calc(var(--spacing)*-1)}.data-\\[side\\=inline-end\\]\\:-translate-y-1\\/2[data-side=inline-end]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=inline-start\\]\\:top-1\\/2\\![data-side=inline-start]{top:50%!important}.data-\\[side\\=inline-start\\]\\:-right-1[data-side=inline-start]{right:calc(var(--spacing)*-1)}.data-\\[side\\=inline-start\\]\\:-translate-y-1\\/2[data-side=inline-start]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=left\\]\\:top-1\\/2\\![data-side=left]{top:50%!important}.data-\\[side\\=left\\]\\:-right-1[data-side=left]{right:calc(var(--spacing)*-1)}.data-\\[side\\=left\\]\\:-translate-y-1\\/2[data-side=left]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=right\\]\\:top-1\\/2\\![data-side=right]{top:50%!important}.data-\\[side\\=right\\]\\:-left-1[data-side=right]{left:calc(var(--spacing)*-1)}.data-\\[side\\=right\\]\\:-translate-y-1\\/2[data-side=right]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=top\\]\\:-bottom-2\\.5[data-side=top]{bottom:calc(var(--spacing)*-2.5)}.data-\\[size\\=default\\]\\:h-8[data-size=default]{height:calc(var(--spacing)*8)}.data-\\[size\\=default\\]\\:h-\\[18\\.4px\\][data-size=default]{height:18.4px}.data-\\[size\\=default\\]\\:w-\\[32px\\][data-size=default]{width:32px}.data-\\[size\\=sm\\]\\:h-7[data-size=sm]{height:calc(var(--spacing)*7)}.data-\\[size\\=sm\\]\\:h-\\[14px\\][data-size=sm]{height:14px}.data-\\[size\\=sm\\]\\:w-\\[24px\\][data-size=sm]{width:24px}.data-\\[size\\=sm\\]\\:rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\][data-size=sm]{border-radius:min(var(--radius-md),10px)}.data-\\[size\\=sm\\]\\:\\[--card-spacing\\:--spacing\\(3\\)\\][data-size=sm]{--card-spacing:calc(var(--spacing)*3)}.data-\\[size\\=sm\\]\\:has-data-\\[slot\\=card-footer\\]\\:pb-0[data-size=sm]:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:ml-auto *)[data-slot=accordion-trigger-icon]{margin-left:auto}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:size-4 *)[data-slot=accordion-trigger-icon]{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:text-muted-foreground *)[data-slot=accordion-trigger-icon]{color:var(--x3-query-muted-fg)}:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:#fb2c36e6}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:color-mix(in oklab,var(--color-red-500)90%,transparent)}}.data-\\[slot\\=checkbox-group\\]\\:gap-3[data-slot=checkbox-group]{gap:calc(var(--spacing)*3)}:is(.\\*\\:data-\\[slot\\=field\\]\\:p-2\\.5>*)[data-slot=field]{padding:calc(var(--spacing)*2.5)}:is(.\\*\\:data-\\[slot\\=field-group\\]\\:gap-4>*)[data-slot=field-group]{gap:calc(var(--spacing)*4)}:is(.\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:m-1>*)[data-slot=input-group]{margin:calc(var(--spacing)*1)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:mb-0>*)[data-slot=input-group]{margin-bottom:calc(var(--spacing)*0)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:h-8>*)[data-slot=input-group]{height:calc(var(--spacing)*8)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:shadow-none>*)[data-slot=input-group]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:is(.\\*\\:data-\\[slot\\=input-group-addon\\]\\:pl-2\\!>*)[data-slot=input-group-addon]{padding-left:calc(var(--spacing)*2)!important}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:relative *)[data-slot=kbd]{position:relative}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:isolate *)[data-slot=kbd]{isolation:isolate}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:z-50 *)[data-slot=kbd]{z-index:50}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:rounded-sm *)[data-slot=kbd]{border-radius:var(--radius-sm)}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:line-clamp-1>*)[data-slot=select-value]{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:flex>*)[data-slot=select-value]{display:flex}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:items-center>*)[data-slot=select-value]{align-items:center}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:gap-1\\.5>*)[data-slot=select-value]{gap:calc(var(--spacing)*1.5)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-l-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-t-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-r-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:last-child{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-b-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:last-child{border-bottom-right-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.data-\\[state\\=on\\]\\:bg-muted[data-state=on]{background-color:var(--x3-query-muted)}.data-\\[variant\\=destructive\\]\\:text-destructive[data-variant=destructive]{color:var(--color-red-500)}.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.data-\\[variant\\=destructive\\]\\:focus\\:text-destructive[data-variant=destructive]:focus{color:var(--color-red-500)}.data-\\[variant\\=label\\]\\:text-sm[data-variant=label]{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.data-\\[variant\\=legend\\]\\:text-base[data-variant=legend]{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.data-\\[variant\\=line\\]\\:rounded-none[data-variant=line]{border-radius:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-l-0:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]{border-left-style:var(--tw-border-style);border-left-width:0}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-t-0:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]{border-top-style:var(--tw-border-style);border-top-width:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-l:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]:first-child{border-left-style:var(--tw-border-style);border-left-width:1px}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-t:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]:first-child{border-top-style:var(--tw-border-style);border-top-width:1px}.nth-last-2\\:-mt-1:nth-last-child(2){margin-top:calc(var(--spacing)*-1)}@supports ((-webkit-backdrop-filter:var(--tw)) or (backdrop-filter:var(--tw))){.supports-backdrop-filter\\:backdrop-blur-xs{--tw-backdrop-blur:blur(var(--blur-xs));-webkit-backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,)}}@media (prefers-reduced-motion:reduce){.motion-reduce\\:animate-none{animation:none}}@media (min-width:40rem){.sm\\:block{display:block}.sm\\:max-w-sm{max-width:var(--container-sm)}.sm\\:flex-row{flex-direction:row}.sm\\:justify-end{justify-content:flex-end}}@media (min-width:48rem){.md\\:flex{display:flex}.md\\:hidden{display:none}.md\\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.md\\:text-pretty{text-wrap:pretty}}@container field-group (min-width:28rem){.\\@md\\/field-group\\:flex-row{flex-direction:row}.\\@md\\/field-group\\:items-center{align-items:center}:is(.\\@md\\/field-group\\:\\*\\:w-auto>*){width:auto}.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}:is(.\\@md\\/field-group\\:\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}}.dark\\:border-input:where([data-theme=dark],[data-theme=dark] *){border-color:var(--x3-query-border)}.dark\\:border-neutral-900:where([data-theme=dark],[data-theme=dark] *){border-color:var(--color-neutral-900)}.dark\\:border-zinc-50\\/10:where([data-theme=dark],[data-theme=dark] *){border-color:#fafafa1a}@supports (color:color-mix(in lab, red, red)){.dark\\:border-zinc-50\\/10:where([data-theme=dark],[data-theme=dark] *){border-color:color-mix(in oklab,var(--color-zinc-50)10%,transparent)}}.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:bg-neutral-800:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-800)}.dark\\:bg-neutral-900:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-900)}.dark\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *){background-color:#0000}.dark\\:bg-zinc-700:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-zinc-700)}.dark\\:text-amber-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-amber-300)}.dark\\:text-emerald-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-emerald-300)}.dark\\:text-muted-foreground:where([data-theme=dark],[data-theme=dark] *){color:var(--x3-query-muted-fg)}.dark\\:text-neutral-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-300)}.dark\\:text-neutral-400:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-400)}.dark\\:text-sky-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-sky-300)}.dark\\:text-violet-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-violet-300)}.dark\\:text-white:where([data-theme=dark],[data-theme=dark] *){color:var(--color-white)}.dark\\:text-zinc-50:where([data-theme=dark],[data-theme=dark] *){color:var(--color-zinc-50)}.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)45%,transparent)}}.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)70%,transparent)}}@media (hover:hover){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.dark\\:hover\\:text-foreground:where([data-theme=dark],[data-theme=dark] *):hover{color:var(--x3-fg)}}.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:disabled\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:#0000}.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)20%,transparent)}}.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:data-active\\:border-input:where([data-theme=dark],[data-theme=dark] *)[data-active]{border-color:var(--x3-query-border)}.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:data-active\\:text-foreground:where([data-theme=dark],[data-theme=dark] *)[data-active]{color:var(--x3-fg)}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:border-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{border-color:#0000}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.dark\\:data-checked\\:bg-primary:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-fg)}.dark\\:data-checked\\:bg-primary-foreground:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-bg)}.dark\\:data-unchecked\\:bg-foreground:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-fg)}.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[\\&_a\\]\\:underline a{text-decoration-line:underline}.\\[\\&_a\\]\\:underline-offset-3 a{text-underline-offset:3px}@media (hover:hover){.\\[\\&_a\\]\\:hover\\:text-foreground a:hover{color:var(--x3-fg)}}.\\[\\&_img\\]\\:size-full img{width:100%;height:100%}.\\[\\&_img\\]\\:object-cover img{object-fit:cover}.\\[\\&_p\\:not\\(\\:last-child\\)\\]\\:mb-4 p:not(:last-child){margin-bottom:calc(var(--spacing)*4)}.\\[\\&_svg\\]\\:pointer-events-none svg{pointer-events:none}.\\[\\&_svg\\]\\:shrink-0 svg{flex-shrink:0}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3 svg:not([class*=size-]){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5 svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4 svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\+\\[data-slot\\=item-content\\]\\]\\:flex-none+[data-slot=item-content]{flex:none}.\\[\\.border-b\\]\\:pb-\\(--card-spacing\\).border-b{padding-bottom:var(--card-spacing)}.\\[\\.border-b\\]\\:pb-2.border-b{padding-bottom:calc(var(--spacing)*2)}.\\[\\.border-t\\]\\:pt-2.border-t{padding-top:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:px-2 *)[cmdk-group-heading]{padding-inline:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:py-1\\.5 *)[cmdk-group-heading]{padding-block:calc(var(--spacing)*1.5)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-xs *)[cmdk-group-heading]{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:font-medium *)[cmdk-group-heading]{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-muted-foreground *)[cmdk-group-heading]{color:var(--x3-query-muted-fg)}.\\[a\\]\\:underline:is(a){text-decoration-line:underline}.\\[a\\]\\:underline-offset-3:is(a){text-underline-offset:3px}.\\[a\\]\\:transition-colors:is(a){transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(.\\*\\:\\[a\\]\\:underline>*):is(a){text-decoration-line:underline}:is(.\\*\\:\\[a\\]\\:underline-offset-3>*):is(a){text-underline-offset:3px}@media (hover:hover){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[a\\]\\:hover\\:bg-muted:is(a):hover{background-color:var(--x3-query-muted)}.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-query-muted)80%,transparent)}}.\\[a\\]\\:hover\\:text-foreground:is(a):hover{color:var(--x3-fg)}.\\[a\\]\\:hover\\:text-muted-foreground:is(a):hover{color:var(--x3-query-muted-fg)}:is(.\\*\\:\\[a\\]\\:hover\\:text-foreground>*):is(a):hover{color:var(--x3-fg)}}:is(.\\*\\:\\[img\\:first-child\\]\\:rounded-t-xl>*):is(img:first-child){border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}:is(.\\*\\:\\[img\\:last-child\\]\\:rounded-b-xl>*):is(img:last-child){border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}:is(.\\*\\:\\[span\\]\\:last\\:flex>*):is(span):last-child{display:flex}:is(.\\*\\:\\[span\\]\\:last\\:items-center>*):is(span):last-child{align-items:center}:is(.\\*\\:\\[span\\]\\:last\\:gap-2>*):is(span):last-child{gap:calc(var(--spacing)*2)}:is(.\\*\\:\\[svg\\]\\:row-span-2>*):is(svg){grid-row:span 2/span 2}:is(.\\*\\:\\[svg\\]\\:translate-y-0\\.5>*):is(svg){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}:is(.\\*\\:\\[svg\\]\\:text-current>*):is(svg){color:currentColor}:is(.focus\\:\\*\\:\\[svg\\]\\:text-accent-foreground:focus>*):is(svg),:is(.data-selected\\:\\*\\:\\[svg\\]\\:text-foreground[data-selected]>*):is(svg){color:var(--x3-fg)}:is(.data-\\[variant\\=destructive\\]\\:\\*\\:\\[svg\\]\\:text-destructive[data-variant=destructive]>*):is(svg){color:var(--color-red-500)}:is(.\\*\\:\\[svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>*):is(svg:not([class*=size-])){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:opacity-50:has(:disabled):not(:has([popover] :disabled)){opacity:.5}.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:border-ring:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){border-color:var(--x3-query-border)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-3:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:border-destructive:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){border-color:var(--color-red-500)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-3:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.\\[\\&\\:not\\(\\[data-editing\\]\\)\\]\\:pr-1\\.5:not([data-editing]){padding-right:calc(var(--spacing)*1.5)}.\\[\\&\\>\\.sr-only\\]\\:w-auto>.sr-only{width:auto}.has-\\[select\\[aria-hidden\\=true\\]\\:last-child\\]\\:\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:last-of-type\\]\\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child))>[data-slot=select-trigger]:last-of-type{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:not\\(\\[class\\*\\=\\'w-\\'\\]\\)\\]\\:w-fit>[data-slot=select-trigger]:not([class*=w-]){width:fit-content}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-r-lg\\!>[data-slot]:not(:has(~[data-slot])){border-top-right-radius:var(--radius-lg)!important;border-bottom-right-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-b-lg\\!>[data-slot]:not(:has(~[data-slot])){border-bottom-right-radius:var(--radius-lg)!important;border-bottom-left-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-t-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-top-right-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-l-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-bottom-left-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-t-0>[data-slot]~[data-slot]{border-top-style:var(--tw-border-style);border-top-width:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-l-0>[data-slot]~[data-slot]{border-left-style:var(--tw-border-style);border-left-width:0}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}@container field-group (min-width:28rem){.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}}.\\[\\&\\>a\\]\\:underline>a{text-decoration-line:underline}.\\[\\&\\>a\\]\\:underline-offset-4>a{text-underline-offset:4px}.\\[\\&\\>a\\:hover\\]\\:text-primary>a:hover{color:var(--x3-fg)}.\\[\\&\\>input\\]\\:flex-1>input{flex:1}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:\\[\\&\\>input\\]\\:pt-3:has(>[data-align=block-end])>input{padding-top:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:\\[\\&\\>input\\]\\:pb-3:has(>[data-align=block-start])>input{padding-bottom:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=inline-end\\]\\]\\:\\[\\&\\>input\\]\\:pr-1\\.5:has(>[data-align=inline-end])>input{padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=inline-start\\]\\]\\:\\[\\&\\>input\\]\\:pl-1\\.5:has(>[data-align=inline-start])>input{padding-left:calc(var(--spacing)*1.5)}.\\[\\&\\>kbd\\]\\:rounded-\\[calc\\(var\\(--radius\\)-5px\\)\\]>kbd{border-radius:calc(var(--radius) - 5px)}.\\[\\&\\>svg\\]\\:pointer-events-none>svg{pointer-events:none}.\\[\\&\\>svg\\]\\:size-3\\!>svg{width:calc(var(--spacing)*3)!important;height:calc(var(--spacing)*3)!important}.\\[\\&\\>svg\\]\\:size-3\\.5>svg{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\]\\:size-4>svg{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5>svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:bg-accent[data-highlighted]:not([data-editing]){background-color:var(--x3-query-muted)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:text-accent-foreground[data-highlighted]:not([data-editing]){color:var(--x3-fg)}[data-variant=legend]+.\\[\\[data-variant\\=legend\\]\\+\\&\\]\\:-mt-1\\.5{margin-top:calc(var(--spacing)*-1.5)}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}`;
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-scale-x:1;--tw-scale-y:1;--tw-scale-z:1;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-y-reverse:0;--tw-space-x-reverse:0;--tw-border-style:solid;--tw-gradient-position:initial;--tw-gradient-from:#0000;--tw-gradient-via:#0000;--tw-gradient-to:#0000;--tw-gradient-stops:initial;--tw-gradient-via-stops:initial;--tw-gradient-from-position:0%;--tw-gradient-via-position:50%;--tw-gradient-to-position:100%;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-outline-style:solid;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-duration:initial;--tw-content:"";--tw-backdrop-blur:initial;--tw-backdrop-brightness:initial;--tw-backdrop-contrast:initial;--tw-backdrop-grayscale:initial;--tw-backdrop-hue-rotate:initial;--tw-backdrop-invert:initial;--tw-backdrop-opacity:initial;--tw-backdrop-saturate:initial;--tw-backdrop-sepia:initial}}}@layer theme{:root,:host{--font-sans:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";--font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;--color-red-500:oklch(63.7% .237 25.331);--color-orange-500:oklch(70.5% .213 47.604);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-500:oklch(76.9% .188 70.08);--color-amber-700:oklch(55.5% .163 48.998);--color-emerald-300:oklch(84.5% .143 164.978);--color-emerald-400:oklch(76.5% .177 163.223);--color-emerald-500:oklch(69.6% .17 162.48);--color-emerald-700:oklch(50.8% .118 165.612);--color-sky-300:oklch(82.8% .111 230.318);--color-sky-500:oklch(68.5% .169 237.323);--color-sky-700:oklch(50% .134 242.749);--color-blue-400:oklch(70.7% .165 254.624);--color-blue-500:oklch(62.3% .214 259.815);--color-violet-300:oklch(81.1% .111 293.571);--color-violet-500:oklch(60.6% .25 292.717);--color-violet-700:oklch(49.1% .27 292.581);--color-rose-400:oklch(71.2% .194 13.428);--color-gray-50:oklch(98.5% .002 247.839);--color-gray-100:oklch(96.7% .003 264.542);--color-gray-200:oklch(92.8% .006 264.531);--color-zinc-50:oklch(98.5% 0 0);--color-zinc-100:oklch(96.7% .001 286.375);--color-zinc-500:oklch(55.2% .016 285.938);--color-zinc-700:oklch(37% .013 285.805);--color-zinc-800:oklch(27.4% .006 286.033);--color-zinc-900:oklch(21% .006 285.885);--color-zinc-950:oklch(14.1% .005 285.823);--color-neutral-100:oklch(97% 0 0);--color-neutral-300:oklch(87% 0 0);--color-neutral-400:oklch(70.8% 0 0);--color-neutral-500:oklch(55.6% 0 0);--color-neutral-700:oklch(37.1% 0 0);--color-neutral-800:oklch(26.9% 0 0);--color-neutral-900:oklch(20.5% 0 0);--color-black:#000;--color-white:#fff;--spacing:.25rem;--container-xs:20rem;--container-sm:24rem;--container-md:28rem;--text-xs:.75rem;--text-xs--line-height:calc(1/.75);--text-sm:.875rem;--text-sm--line-height:calc(1.25/.875);--text-base:1rem;--text-base--line-height:calc(1.5/1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75/1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75/1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2/1.5);--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--tracking-widest:.1em;--leading-snug:1.375;--leading-normal:1.5;--leading-loose:2;--radius-sm:.25rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius-2xl:1rem;--radius-4xl:2rem;--animate-spin:spin 1s linear infinite;--animate-pulse:pulse 2s cubic-bezier(.4,0,.6,1)infinite;--blur-xs:4px;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4,0,.2,1);--color-secondary:var(--x3-query-muted);--color-popover:var(--x3-bg)}}@scope(#x3-root){:scope{--x3-query-muted:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted:color-mix(in srgb,var(--x3-fg)10%,var(--x3-bg))}}:scope{--x3-query-muted-fg:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-muted-fg:color-mix(in srgb,var(--x3-fg)65%,var(--x3-bg))}}:scope{--x3-query-border:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){:scope{--x3-query-border:color-mix(in srgb,var(--x3-fg)20%,var(--x3-bg))}}[data-query-composer][data-density=compact] button{height:auto;box-shadow:none;background-color:#0000;border-color:#0000;padding-block:0;line-height:1.25;min-width:0!important;min-height:0!important}[data-query-composer][data-density=compact] button:focus-visible{outline:2px solid var(--x3-query-border);outline-offset:2px}[data-query-composer][data-density=compact] input{min-height:32px;font-size:16px!important}.\\@container\\/card-header{container:card-header/inline-size}.\\@container\\/field-group{container:field-group/inline-size}.\\@container{container-type:inline-size}.pointer-events-none{pointer-events:none}.collapse{visibility:collapse}.invisible{visibility:hidden}.visible{visibility:visible}.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}.not-sr-only{clip-path:none;white-space:normal;width:auto;height:auto;margin:0;padding:0;position:static;overflow:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.static{position:static}.sticky{position:sticky}.inset-0{inset:calc(var(--spacing)*0)}.inset-x-0{inset-inline:calc(var(--spacing)*0)}.-top-8{top:calc(var(--spacing)*-8)}.top-0{top:calc(var(--spacing)*0)}.top-1{top:calc(var(--spacing)*1)}.top-1\\/2{top:50%}.top-1\\/3{top:33.3333%}.top-2{top:calc(var(--spacing)*2)}.right-1{right:calc(var(--spacing)*1)}.right-2{right:calc(var(--spacing)*2)}.bottom-0{bottom:calc(var(--spacing)*0)}.bottom-8{bottom:calc(var(--spacing)*8)}.bottom-20{bottom:calc(var(--spacing)*20)}.bottom-full{bottom:100%}.left-0{left:calc(var(--spacing)*0)}.left-1{left:calc(var(--spacing)*1)}.left-1\\/2{left:50%}.left-3{left:calc(var(--spacing)*3)}.isolate{isolation:isolate}.z-10{z-index:10}.z-50{z-index:50}.z-\\[9999\\]{z-index:9999}.z-\\[10000\\]{z-index:10000}.z-\\[10001\\]\\!{z-index:10001!important}.z-\\[10002\\]\\!{z-index:10002!important}.order-first{order:-9999}.order-last{order:9999}.col-start-2{grid-column-start:2}.row-span-2{grid-row:span 2/span 2}.row-start-1{grid-row-start:1}.container{width:100%}@media (min-width:40rem){.container{max-width:40rem}}@media (min-width:48rem){.container{max-width:48rem}}@media (min-width:64rem){.container{max-width:64rem}}@media (min-width:80rem){.container{max-width:80rem}}@media (min-width:96rem){.container{max-width:96rem}}.-mx-1{margin-inline:calc(var(--spacing)*-1)}.-mx-4{margin-inline:calc(var(--spacing)*-4)}.mx-auto{margin-inline:auto}.-my-2{margin-block:calc(var(--spacing)*-2)}.my-1{margin-block:calc(var(--spacing)*1)}.my-2{margin-block:calc(var(--spacing)*2)}.my-3{margin-block:calc(var(--spacing)*3)}.mt-1{margin-top:calc(var(--spacing)*1)}.mt-2{margin-top:calc(var(--spacing)*2)}.mt-3{margin-top:calc(var(--spacing)*3)}.-mb-4{margin-bottom:calc(var(--spacing)*-4)}.mb-1{margin-bottom:calc(var(--spacing)*1)}.mb-1\\.5{margin-bottom:calc(var(--spacing)*1.5)}.mb-2{margin-bottom:calc(var(--spacing)*2)}.-ml-1{margin-left:calc(var(--spacing)*-1)}.ml-1{margin-left:calc(var(--spacing)*1)}.ml-2{margin-left:calc(var(--spacing)*2)}.ml-4{margin-left:calc(var(--spacing)*4)}.ml-auto{margin-left:auto}.line-clamp-1{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.line-clamp-2{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.block{display:block}.contents{display:contents}.flex{display:flex}.flow-root{display:flow-root}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.inline-grid{display:inline-grid}.table{display:table}.table-caption{display:table-caption}.table-cell{display:table-cell}.table-column{display:table-column}.table-column-group{display:table-column-group}.table-footer-group{display:table-footer-group}.table-header-group{display:table-header-group}.table-row{display:table-row}.field-sizing-content{field-sizing:content}.aspect-square{aspect-ratio:1}.size-2{width:calc(var(--spacing)*2);height:calc(var(--spacing)*2)}.size-2\\.5{width:calc(var(--spacing)*2.5);height:calc(var(--spacing)*2.5)}.size-3{width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.size-3\\.5{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.size-4{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.size-5{width:calc(var(--spacing)*5);height:calc(var(--spacing)*5)}.size-6{width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.size-7{width:calc(var(--spacing)*7);height:calc(var(--spacing)*7)}.size-8{width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.size-9{width:calc(var(--spacing)*9);height:calc(var(--spacing)*9)}.size-10{width:calc(var(--spacing)*10);height:calc(var(--spacing)*10)}.size-11{width:calc(var(--spacing)*11);height:calc(var(--spacing)*11)}.size-12{width:calc(var(--spacing)*12);height:calc(var(--spacing)*12)}.size-full{width:100%;height:100%}.\\!h-auto{height:auto!important}.h-\\(--accordion-panel-height\\){height:var(--accordion-panel-height)}.h-0{height:calc(var(--spacing)*0)}.h-1{height:calc(var(--spacing)*1)}.h-1\\.5{height:calc(var(--spacing)*1.5)}.h-2{height:calc(var(--spacing)*2)}.h-3{height:calc(var(--spacing)*3)}.h-4{height:calc(var(--spacing)*4)}.h-5{height:calc(var(--spacing)*5)}.h-6{height:calc(var(--spacing)*6)}.h-7{height:calc(var(--spacing)*7)}.h-8{height:calc(var(--spacing)*8)}.h-8\\!{height:calc(var(--spacing)*8)!important}.h-9{height:calc(var(--spacing)*9)}.h-10{height:calc(var(--spacing)*10)}.h-16{height:calc(var(--spacing)*16)}.h-56{height:calc(var(--spacing)*56)}.h-\\[35rem\\]{height:35rem}.h-\\[calc\\(--spacing\\(5\\.25\\)\\)\\]{height:calc(calc(var(--spacing)*5.25))}.h-\\[calc\\(100\\%-1px\\)\\]{height:calc(100% - 1px)}.h-auto{height:auto}.h-auto\\!{height:auto!important}.h-full{height:100%}.h-px{height:1px}.max-h-\\(--available-height\\){max-height:var(--available-height)}.max-h-64{max-height:calc(var(--spacing)*64)}.max-h-72{max-height:calc(var(--spacing)*72)}.max-h-\\[45vh\\]{max-height:45vh}.max-h-\\[65dvh\\]{max-height:65dvh}.max-h-\\[70dvh\\]{max-height:70dvh}.max-h-\\[min\\(calc\\(--spacing\\(72\\)---spacing\\(9\\)\\)\\,calc\\(var\\(--available-height\\)---spacing\\(9\\)\\)\\)\\]{max-height:min(calc(calc(var(--spacing)*72) - calc(var(--spacing)*9)),calc(var(--available-height) - calc(var(--spacing)*9)))}.min-h-4{min-height:calc(var(--spacing)*4)}.min-h-8{min-height:calc(var(--spacing)*8)}.min-h-10{min-height:calc(var(--spacing)*10)}.min-h-11{min-height:calc(var(--spacing)*11)}.min-h-12{min-height:calc(var(--spacing)*12)}.min-h-16{min-height:calc(var(--spacing)*16)}.min-h-svh{min-height:100svh}.w-\\(--anchor-width\\){width:var(--anchor-width)}.w-0{width:calc(var(--spacing)*0)}.w-1{width:calc(var(--spacing)*1)}.w-1\\/3{width:33.3333%}.w-2{width:calc(var(--spacing)*2)}.w-2\\/3{width:66.6667%}.w-4{width:calc(var(--spacing)*4)}.w-5{width:calc(var(--spacing)*5)}.w-8{width:calc(var(--spacing)*8)}.w-9{width:calc(var(--spacing)*9)}.w-10{width:calc(var(--spacing)*10)}.w-16{width:calc(var(--spacing)*16)}.w-20{width:calc(var(--spacing)*20)}.w-56{width:calc(var(--spacing)*56)}.w-72{width:calc(var(--spacing)*72)}.w-80{width:calc(var(--spacing)*80)}.w-95{width:calc(var(--spacing)*95)}.w-auto{width:auto}.w-fit{width:fit-content}.w-full{width:100%}.max-w-\\(--available-width\\){max-width:var(--available-width)}.max-w-\\[calc\\(100\\%-2rem\\)\\]{max-width:calc(100% - 2rem)}.max-w-\\[calc\\(100\\%-8px\\)\\]{max-width:calc(100% - 8px)}.max-w-\\[calc\\(100vw-1\\.5rem\\)\\]{max-width:calc(100vw - 1.5rem)}.max-w-\\[calc\\(100vw-16px\\)\\]{max-width:calc(100vw - 16px)}.max-w-full{max-width:100%}.max-w-md{max-width:var(--container-md)}.max-w-xs{max-width:var(--container-xs)}.min-w-0{min-width:calc(var(--spacing)*0)}.min-w-4{min-width:calc(var(--spacing)*4)}.min-w-7{min-width:calc(var(--spacing)*7)}.min-w-8{min-width:calc(var(--spacing)*8)}.min-w-9{min-width:calc(var(--spacing)*9)}.min-w-16{min-width:calc(var(--spacing)*16)}.min-w-24{min-width:calc(var(--spacing)*24)}.min-w-32{min-width:calc(var(--spacing)*32)}.min-w-36{min-width:calc(var(--spacing)*36)}.min-w-\\[96px\\]{min-width:96px}.min-w-\\[calc\\(var\\(--anchor-width\\)\\+--spacing\\(7\\)\\)\\]{min-width:calc(var(--anchor-width) + calc(var(--spacing)*7))}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow{flex-grow:1}.basis-full{flex-basis:100%}.origin-\\(--transform-origin\\){transform-origin:var(--transform-origin)}.-translate-x-1{--tw-translate-x:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-x-1\\/2{--tw-translate-x:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1{--tw-translate-y:calc(var(--spacing)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.-translate-y-1\\/2{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-0{--tw-translate-y:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-20{--tw-translate-y:calc(var(--spacing)*20);translate:var(--tw-translate-x)var(--tw-translate-y)}.translate-y-\\[calc\\(-50\\%-2px\\)\\]{--tw-translate-y:calc(-50% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.scale-100{--tw-scale-x:100%;--tw-scale-y:100%;--tw-scale-z:100%;scale:var(--tw-scale-x)var(--tw-scale-y)}.rotate-45{rotate:45deg}.transform{transform:var(--tw-rotate-x,)var(--tw-rotate-y,)var(--tw-rotate-z,)var(--tw-skew-x,)var(--tw-skew-y,)}.animate-pulse{animation:var(--animate-pulse)}.animate-spin{animation:var(--animate-spin)}.cursor-default{cursor:default}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.touch-none{touch-action:none}.resize{resize:both}.resize-none{resize:none}.scroll-my-1{scroll-margin-block:calc(var(--spacing)*1)}.scroll-py-1{scroll-padding-block:calc(var(--spacing)*1)}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.auto-rows-min{grid-auto-rows:min-content}.\\!flex-col{flex-direction:column!important}.flex-col{flex-direction:column}.flex-col\\!{flex-direction:column!important}.flex-col-reverse{flex-direction:column-reverse}.flex-row{flex-direction:row}.flex-wrap{flex-wrap:wrap}.place-content-center{place-content:center}.place-items-center{place-items:center}.\\!items-stretch{align-items:stretch!important}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.items-stretch{align-items:stretch}.items-stretch\\!{align-items:stretch!important}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.gap-\\(--card-spacing\\){gap:var(--card-spacing)}.gap-0{gap:calc(var(--spacing)*0)}.gap-0\\.5{gap:calc(var(--spacing)*.5)}.gap-1{gap:calc(var(--spacing)*1)}.gap-1\\.5{gap:calc(var(--spacing)*1.5)}.gap-2{gap:calc(var(--spacing)*2)}.gap-2\\.5{gap:calc(var(--spacing)*2.5)}.gap-3{gap:calc(var(--spacing)*3)}.gap-4{gap:calc(var(--spacing)*4)}.gap-5{gap:calc(var(--spacing)*5)}.gap-\\[--spacing\\(var\\(--gap\\)\\)\\]{gap:calc(var(--spacing)*var(--gap))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1\\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*1.5)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*1.5)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*2)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-4>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing)*4)*var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing)*4)*calc(1 - var(--tw-space-y-reverse)))}:where(.-space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*-2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*-2)*calc(1 - var(--tw-space-x-reverse)))}:where(.space-x-2>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing)*2)*var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing)*2)*calc(1 - var(--tw-space-x-reverse)))}.self-start{align-self:flex-start}.self-stretch{align-self:stretch}.justify-self-end{justify-self:flex-end}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-hidden{overflow-x:hidden}.overflow-y-auto{overflow-y:auto}.overscroll-contain{overscroll-behavior:contain}.x3-surface{border-style:solid;border-width:1px;border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.x3-surface{border-color:color-mix(in srgb,var(--x3-fg)24%,transparent)}}.x3-surface{box-shadow:0 0 32px var(--x3-fg),0 8px 32px #0000003d;border-radius:10px}@supports (color:color-mix(in lab, red, red)){.x3-surface{box-shadow:0 0 32px color-mix(in srgb,var(--x3-fg)8%,transparent),0 8px 32px #0000003d}}.x3-surface:where([data-theme=dark] *){box-shadow:0 0 32px #ffffff3d,0 8px 32px #00000052}.\\!rounded-xl{border-radius:var(--radius-xl)!important}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:var(--radius-2xl)}.rounded-4xl{border-radius:var(--radius-4xl)}.rounded-\\[2px\\]{border-radius:2px}.rounded-\\[4px\\]{border-radius:4px}.rounded-\\[calc\\(var\\(--radius\\)-3px\\)\\]{border-radius:calc(var(--radius) - 3px)}.rounded-\\[inherit\\]{border-radius:inherit}.rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\]{border-radius:min(var(--radius-md),10px)}.rounded-\\[min\\(var\\(--radius-md\\)\\,12px\\)\\]{border-radius:min(var(--radius-md),12px)}.rounded-full{border-radius:3.40282e38px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-lg\\!{border-radius:var(--radius-lg)!important}.rounded-md{border-radius:var(--radius-md)}.rounded-none{border-radius:0}.rounded-none\\!{border-radius:0!important}.rounded-sm{border-radius:var(--radius-sm)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xl\\!{border-radius:var(--radius-xl)!important}.rounded-t-xl{border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}.rounded-b-xl{border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-0\\!{border-style:var(--tw-border-style)!important;border-width:0!important}.border-2{border-style:var(--tw-border-style);border-width:2px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.border-dashed{--tw-border-style:dashed;border-style:dashed}.\\!border-border{border-color:var(--x3-query-border)!important}.border-\\[\\#1d9bf0\\]\\/30{border-color:oklab(66.7053% -.0668511 -.146963/.3)}.border-\\[\\#1d9bf0\\]\\/40{border-color:oklab(66.7053% -.0668511 -.146963/.4)}.border-\\[\\#536471\\]{border-color:#536471}.border-amber-500{border-color:var(--color-amber-500)}.border-amber-500\\/20{border-color:#f99c0033}@supports (color:color-mix(in lab, red, red)){.border-amber-500\\/20{border-color:color-mix(in oklab,var(--color-amber-500)20%,transparent)}}.border-border{border-color:var(--x3-query-border)}.border-current,.border-current\\/10{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/10{border-color:color-mix(in oklab,currentcolor 10%,transparent)}}.border-current\\/15{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/15{border-color:color-mix(in oklab,currentcolor 15%,transparent)}}.border-current\\/20{border-color:currentColor}@supports (color:color-mix(in lab, red, red)){.border-current\\/20{border-color:color-mix(in oklab,currentcolor 20%,transparent)}}.border-emerald-500{border-color:var(--color-emerald-500)}.border-emerald-500\\/20{border-color:#00bb7f33}@supports (color:color-mix(in lab, red, red)){.border-emerald-500\\/20{border-color:color-mix(in oklab,var(--color-emerald-500)20%,transparent)}}.border-gray-200{border-color:var(--color-gray-200)}.border-input,.border-input\\/30{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.border-input\\/30{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.border-red-500{border-color:var(--color-red-500)}.border-red-500\\/30{border-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.border-red-500\\/30{border-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.border-ring{border-color:var(--x3-query-border)}.border-sky-500{border-color:var(--color-sky-500)}.border-sky-500\\/20{border-color:#00a5ef33}@supports (color:color-mix(in lab, red, red)){.border-sky-500\\/20{border-color:color-mix(in oklab,var(--color-sky-500)20%,transparent)}}.border-transparent{border-color:#0000}.border-violet-500{border-color:var(--color-violet-500)}.border-violet-500\\/20{border-color:#8d54ff33}@supports (color:color-mix(in lab, red, red)){.border-violet-500\\/20{border-color:color-mix(in oklab,var(--color-violet-500)20%,transparent)}}.border-zinc-950{border-color:var(--color-zinc-950)}.border-zinc-950\\/10{border-color:#09090b1a}@supports (color:color-mix(in lab, red, red)){.border-zinc-950\\/10{border-color:color-mix(in oklab,var(--color-zinc-950)10%,transparent)}}.bg-\\[\\#1d9bf0\\]{background-color:#1d9bf0}.bg-\\[\\#1d9bf0\\]\\/10{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.bg-\\[\\#f4212e\\]{background-color:#f4212e}.bg-accent{background-color:var(--x3-query-muted)}.bg-amber-500{background-color:var(--color-amber-500)}.bg-amber-500\\/10{background-color:#f99c001a}@supports (color:color-mix(in lab, red, red)){.bg-amber-500\\/10{background-color:color-mix(in oklab,var(--color-amber-500)10%,transparent)}}.bg-background{background-color:var(--x3-bg)}.bg-black{background-color:var(--color-black)}.bg-black\\/10{background-color:#0000001a}@supports (color:color-mix(in lab, red, red)){.bg-black\\/10{background-color:color-mix(in oklab,var(--color-black)10%,transparent)}}.bg-border{background-color:var(--x3-query-border)}.bg-card{background-color:var(--x3-bg)}.bg-current,.bg-current\\/5{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/5{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.bg-current\\/10{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.bg-current\\/10{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.bg-destructive{background-color:var(--color-red-500)}.bg-destructive\\/10{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.bg-destructive\\/10{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.bg-emerald-500{background-color:var(--color-emerald-500)}.bg-emerald-500\\/10{background-color:#00bb7f1a}@supports (color:color-mix(in lab, red, red)){.bg-emerald-500\\/10{background-color:color-mix(in oklab,var(--color-emerald-500)10%,transparent)}}.bg-foreground{background-color:var(--x3-fg)}.bg-gray-50{background-color:var(--color-gray-50)}.bg-gray-100{background-color:var(--color-gray-100)}.bg-gray-200{background-color:var(--color-gray-200)}.bg-input,.bg-input\\/30{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.bg-input\\/30{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.bg-muted,.bg-muted\\/50{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.bg-muted\\/50{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.bg-popover{background-color:var(--x3-bg)}.bg-primary{background-color:var(--x3-fg)}.bg-primary-foreground{background-color:var(--x3-bg)}.bg-red-500{background-color:var(--color-red-500)}.bg-red-500\\/5{background-color:#fb2c360d}@supports (color:color-mix(in lab, red, red)){.bg-red-500\\/5{background-color:color-mix(in oklab,var(--color-red-500)5%,transparent)}}.bg-secondary{background-color:var(--x3-query-muted)}.bg-sky-500{background-color:var(--color-sky-500)}.bg-sky-500\\/10{background-color:#00a5ef1a}@supports (color:color-mix(in lab, red, red)){.bg-sky-500\\/10{background-color:color-mix(in oklab,var(--color-sky-500)10%,transparent)}}.bg-transparent{background-color:#0000}.bg-transparent\\!{background-color:#0000!important}.bg-violet-500{background-color:var(--color-violet-500)}.bg-violet-500\\/10{background-color:#8d54ff1a}@supports (color:color-mix(in lab, red, red)){.bg-violet-500\\/10{background-color:color-mix(in oklab,var(--color-violet-500)10%,transparent)}}.bg-white{background-color:var(--color-white)}.bg-zinc-100{background-color:var(--color-zinc-100)}.bg-linear-to-br{--tw-gradient-position:to bottom right}@supports (background-image:linear-gradient(in lab, red, red)){.bg-linear-to-br{--tw-gradient-position:to bottom right in oklab}}.bg-linear-to-br{background-image:linear-gradient(var(--tw-gradient-stops))}.from-blue-500{--tw-gradient-from:var(--color-blue-500);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.to-blue-400{--tw-gradient-to:var(--color-blue-400);--tw-gradient-stops:var(--tw-gradient-via-stops,var(--tw-gradient-position),var(--tw-gradient-from)var(--tw-gradient-from-position),var(--tw-gradient-to)var(--tw-gradient-to-position))}.bg-clip-padding{background-clip:padding-box}.fill-current{fill:currentColor}.fill-foreground{fill:var(--x3-fg)}.object-cover{object-fit:cover}.p-\\(--card-spacing\\){padding:var(--card-spacing)}.p-0{padding:calc(var(--spacing)*0)}.p-1{padding:calc(var(--spacing)*1)}.p-1\\.5{padding:calc(var(--spacing)*1.5)}.p-2{padding:calc(var(--spacing)*2)}.p-2\\.5{padding:calc(var(--spacing)*2.5)}.p-3{padding:calc(var(--spacing)*3)}.p-4{padding:calc(var(--spacing)*4)}.p-6{padding:calc(var(--spacing)*6)}.p-\\[3px\\]{padding:3px}.p-px{padding:1px}.px-\\(--card-spacing\\){padding-inline:var(--card-spacing)}.px-1{padding-inline:calc(var(--spacing)*1)}.px-1\\.5{padding-inline:calc(var(--spacing)*1.5)}.px-2{padding-inline:calc(var(--spacing)*2)}.px-2\\.5{padding-inline:calc(var(--spacing)*2.5)}.px-3{padding-inline:calc(var(--spacing)*3)}.px-4{padding-inline:calc(var(--spacing)*4)}.py-\\(--card-spacing\\){padding-block:var(--card-spacing)}.py-0{padding-block:calc(var(--spacing)*0)}.py-0\\.5{padding-block:calc(var(--spacing)*.5)}.py-1{padding-block:calc(var(--spacing)*1)}.py-1\\.5{padding-block:calc(var(--spacing)*1.5)}.py-2{padding-block:calc(var(--spacing)*2)}.py-2\\.5{padding-block:calc(var(--spacing)*2.5)}.py-3{padding-block:calc(var(--spacing)*3)}.py-6{padding-block:calc(var(--spacing)*6)}.pt-0{padding-top:calc(var(--spacing)*0)}.pt-1{padding-top:calc(var(--spacing)*1)}.pt-2{padding-top:calc(var(--spacing)*2)}.pr-1{padding-right:calc(var(--spacing)*1)}.pr-1\\.5\\!{padding-right:calc(var(--spacing)*1.5)!important}.pr-2{padding-right:calc(var(--spacing)*2)}.pr-8{padding-right:calc(var(--spacing)*8)}.pb-0{padding-bottom:calc(var(--spacing)*0)}.pb-2{padding-bottom:calc(var(--spacing)*2)}.pb-2\\.5{padding-bottom:calc(var(--spacing)*2.5)}.pb-3{padding-bottom:calc(var(--spacing)*3)}.pl-1{padding-left:calc(var(--spacing)*1)}.pl-1\\.5{padding-left:calc(var(--spacing)*1.5)}.pl-1\\.5\\!{padding-left:calc(var(--spacing)*1.5)!important}.pl-2{padding-left:calc(var(--spacing)*2)}.pl-2\\.5{padding-left:calc(var(--spacing)*2.5)}.pl-3{padding-left:calc(var(--spacing)*3)}.text-center{text-align:center}.text-left{text-align:left}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.\\!text-base{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-base\\!{font-size:var(--text-base)!important;line-height:var(--tw-leading,var(--text-base--line-height))!important}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[0\\.8rem\\]{font-size:.8rem}.text-\\[10px\\]{font-size:10px}.text-\\[11px\\]{font-size:11px}.text-\\[12px\\]{font-size:12px}.text-\\[13px\\]{font-size:13px}.leading-loose{--tw-leading:var(--leading-loose);line-height:var(--leading-loose)}.leading-none{--tw-leading:1;line-height:1}.leading-normal{--tw-leading:var(--leading-normal);line-height:var(--leading-normal)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.tracking-widest{--tw-tracking:var(--tracking-widest);letter-spacing:var(--tracking-widest)}.text-balance{text-wrap:balance}.wrap-break-word{overflow-wrap:break-word}.break-all{word-break:break-all}.whitespace-nowrap{white-space:nowrap}.whitespace-pre{white-space:pre}.whitespace-pre-wrap{white-space:pre-wrap}.text-\\[\\#1d9bf0\\]{color:#1d9bf0}.text-amber-700{color:var(--color-amber-700)}.text-background{color:var(--x3-bg)}.text-card-foreground{color:var(--x3-fg)}.text-current{color:currentColor}.text-destructive{color:var(--color-red-500)}.text-emerald-400{color:var(--color-emerald-400)}.text-emerald-500{color:var(--color-emerald-500)}.text-emerald-700{color:var(--color-emerald-700)}.text-foreground,.text-foreground\\/60{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/60{color:color-mix(in oklab,var(--x3-fg)60%,transparent)}}.text-foreground\\/80{color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.text-foreground\\/80{color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.text-inherit{color:inherit}.text-muted-foreground{color:var(--x3-query-muted-fg)}.text-neutral-500{color:var(--color-neutral-500)}.text-neutral-700{color:var(--color-neutral-700)}.text-orange-500{color:var(--color-orange-500)}.text-popover-foreground,.text-primary{color:var(--x3-fg)}.text-primary-foreground{color:var(--x3-bg)}.text-red-500{color:var(--color-red-500)}.text-rose-400{color:var(--color-rose-400)}.text-secondary-foreground{color:var(--x3-fg)}.text-sky-700{color:var(--color-sky-700)}.text-violet-700{color:var(--color-violet-700)}.text-white{color:var(--color-white)}.text-zinc-500{color:var(--color-zinc-500)}.text-zinc-700{color:var(--color-zinc-700)}.text-zinc-800{color:var(--color-zinc-800)}.text-zinc-900{color:var(--color-zinc-900)}.text-zinc-950{color:var(--color-zinc-950)}.capitalize{text-transform:capitalize}.lowercase{text-transform:lowercase}.normal-case{text-transform:none}.italic{font-style:italic}.diagonal-fractions{--tw-numeric-fraction:diagonal-fractions;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.lining-nums{--tw-numeric-figure:lining-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.proportional-nums{--tw-numeric-spacing:proportional-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal,)var(--tw-slashed-zero,)var(--tw-numeric-figure,)var(--tw-numeric-spacing,)var(--tw-numeric-fraction,)}.no-underline{text-decoration-line:none}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-zinc-500::placeholder{color:var(--color-zinc-500)}.accent-\\[\\#1d9bf0\\]{accent-color:#1d9bf0}.opacity-0{opacity:0}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px var(--tw-shadow-color,#0000001a),0 4px 6px -4px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px var(--tw-shadow-color,#0000001a),0 2px 4px -2px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-none\\!{--tw-shadow:0 0 #0000!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a),0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-0\\!{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor)!important;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)!important}.ring-1{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-border,.ring-border\\/60{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-border\\/60{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)60%,transparent)}}.ring-foreground,.ring-foreground\\/10{--tw-ring-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.ring-foreground\\/10{--tw-ring-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.ring-ring,.ring-ring\\/50{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.ring-ring\\/50{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.ring-offset-background{--tw-ring-offset-color:var(--x3-bg)}.outline-hidden{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.outline-hidden{outline-offset:2px;outline:2px solid #0000}}.outline{outline-style:var(--tw-outline-style);outline-width:1px}.blur{--tw-blur:blur(8px);filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.filter{filter:var(--tw-blur,)var(--tw-brightness,)var(--tw-contrast,)var(--tw-grayscale,)var(--tw-hue-rotate,)var(--tw-invert,)var(--tw-saturate,)var(--tw-sepia,)var(--tw-drop-shadow,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-\\[color\\,box-shadow\\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-none{transition-property:none}.duration-100{--tw-duration:.1s;transition-duration:.1s}.outline-none{--tw-outline-style:none;outline-style:none}.select-all{-webkit-user-select:all;user-select:all}.select-none{-webkit-user-select:none;user-select:none}.\\[--card-spacing\\:--spacing\\(4\\)\\]{--card-spacing:calc(var(--spacing)*4)}:is(.\\*\\:w-full>*){width:100%}.not-last\\:border-b:not(:last-child){border-bottom-style:var(--tw-border-style);border-bottom-width:1px}@media (hover:hover){.group-hover\\:translate-x-1:is(:where(.group):hover *){--tw-translate-x:calc(var(--spacing)*1);translate:var(--tw-translate-x)var(--tw-translate-y)}}.group-focus\\/context-menu-item\\:text-accent-foreground:is(:where(.group\\/context-menu-item):focus *),.group-focus\\/dropdown-menu-item\\:text-accent-foreground:is(:where(.group\\/dropdown-menu-item):focus *){color:var(--x3-fg)}.group-has-disabled\\/field\\:opacity-50:is(:where(.group\\/field):has(:disabled) *){opacity:.5}.group-has-data-horizontal\\/field\\:text-balance:is(:where(.group\\/field):has([data-horizontal]) *){text-wrap:balance}.group-has-data-\\[slot\\=combobox-clear\\]\\/input-group\\:hidden:is(:where(.group\\/input-group):has([data-slot=combobox-clear]) *),.group-has-data-\\[slot\\=command-shortcut\\]\\/command-item\\:hidden:is(:where(.group\\/command-item):has([data-slot=command-shortcut]) *){display:none}.group-has-data-\\[slot\\=item-description\\]\\/item\\:translate-y-0\\.5:is(:where(.group\\/item):has([data-slot=item-description]) *){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}.group-has-data-\\[slot\\=item-description\\]\\/item\\:self-start:is(:where(.group\\/item):has([data-slot=item-description]) *){align-self:flex-start}.group-has-\\[\\:focus-visible\\]\\/field-label\\:border-transparent:is(:where(.group\\/field-label):has(:focus-visible) *){border-color:#0000}.group-has-\\[\\:focus-visible\\]\\/field-label\\:ring-0:is(:where(.group\\/field-label):has(:focus-visible) *){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:not-data-checked\\:border-input:is(:where(.group\\/field-label):has(:focus-visible) *):not([data-checked]){border-color:var(--x3-query-border)}.group-has-\\[\\>input\\]\\/input-group\\:pt-2:is(:where(.group\\/input-group):has(>input) *){padding-top:calc(var(--spacing)*2)}.group-has-\\[\\>input\\]\\/input-group\\:pb-2:is(:where(.group\\/input-group):has(>input) *){padding-bottom:calc(var(--spacing)*2)}.group-has-\\[\\>svg\\]\\/alert\\:col-start-2:is(:where(.group\\/alert):has(>svg) *){grid-column-start:2}.group-aria-expanded\\/accordion-trigger\\:hidden:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:none}.group-aria-expanded\\/accordion-trigger\\:inline:is(:where(.group\\/accordion-trigger)[aria-expanded=true] *){display:inline}.group-data-empty\\/combobox-content\\:flex:is(:where(.group\\/combobox-content)[data-empty] *){display:flex}.group-data-horizontal\\/tabs\\:h-8:is(:where(.group\\/tabs)[data-horizontal] *){height:calc(var(--spacing)*8)}.group-data-selected\\/command-item\\:text-foreground:is(:where(.group\\/command-item)[data-selected] *){color:var(--x3-fg)}.group-data-vertical\\/tabs\\:h-fit:is(:where(.group\\/tabs)[data-vertical] *){height:fit-content}.group-data-vertical\\/tabs\\:w-full:is(:where(.group\\/tabs)[data-vertical] *){width:100%}.group-data-vertical\\/tabs\\:flex-col:is(:where(.group\\/tabs)[data-vertical] *){flex-direction:column}.group-data-vertical\\/tabs\\:justify-start:is(:where(.group\\/tabs)[data-vertical] *){justify-content:flex-start}.group-data-\\[checked\\=true\\]\\/command-item\\:opacity-100:is(:where(.group\\/command-item)[data-checked=true] *){opacity:1}.group-data-\\[disabled\\=true\\]\\:pointer-events-none:is(:where(.group)[data-disabled=true] *){pointer-events:none}.group-data-\\[disabled\\=true\\]\\:opacity-50:is(:where(.group)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/field\\:opacity-50:is(:where(.group\\/field)[data-disabled=true] *),.group-data-\\[disabled\\=true\\]\\/input-group\\:opacity-50:is(:where(.group\\/input-group)[data-disabled=true] *){opacity:.5}.group-data-\\[size\\=default\\]\\/switch\\:size-4:is(:where(.group\\/switch)[data-size=default] *){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.group-data-\\[size\\=sm\\]\\/card\\:text-sm:is(:where(.group\\/card)[data-size=sm] *){font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.group-data-\\[size\\=sm\\]\\/item\\:size-8:is(:where(.group\\/item)[data-size=sm] *){width:calc(var(--spacing)*8);height:calc(var(--spacing)*8)}.group-data-\\[size\\=sm\\]\\/switch\\:size-3:is(:where(.group\\/switch)[data-size=sm] *){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.group-data-\\[size\\=xs\\]\\/item\\:size-6:is(:where(.group\\/item)[data-size=xs] *){width:calc(var(--spacing)*6);height:calc(var(--spacing)*6)}.group-data-\\[size\\=xs\\]\\/item\\:gap-0:is(:where(.group\\/item)[data-size=xs] *){gap:calc(var(--spacing)*0)}.group-data-\\[size\\=xs\\]\\/item\\:text-xs:is(:where(.group\\/item)[data-size=xs] *){font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:rounded-none:is(:where(.group\\/toggle-group)[data-spacing="0"] *){border-radius:0}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:px-2:is(:where(.group\\/toggle-group)[data-spacing="0"] *){padding-inline:calc(var(--spacing)*2)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *){background-color:#0000}.group-data-\\[variant\\=outline\\]\\/field-group\\:-mb-2:is(:where(.group\\/field-group)[data-variant=outline] *){margin-bottom:calc(var(--spacing)*-2)}.group-data-\\[variant\\=separator\\]\\/marker\\:flex-none:is(:where(.group\\/marker)[data-variant=separator] *){flex:none}.group-data-\\[variant\\=separator\\]\\/marker\\:text-center:is(:where(.group\\/marker)[data-variant=separator] *){text-align:center}.peer-disabled\\:cursor-not-allowed:is(:where(.peer):disabled~*){cursor:not-allowed}.peer-disabled\\:opacity-50:is(:where(.peer):disabled~*){opacity:.5}.peer-disabled\\:opacity-70:is(:where(.peer):disabled~*){opacity:.7}.file\\:inline-flex::file-selector-button{display:inline-flex}.file\\:h-6::file-selector-button{height:calc(var(--spacing)*6)}.file\\:border-0::file-selector-button{border-style:var(--tw-border-style);border-width:0}.file\\:bg-transparent::file-selector-button{background-color:#0000}.file\\:text-sm::file-selector-button{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.file\\:font-medium::file-selector-button{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.file\\:text-foreground::file-selector-button{color:var(--x3-fg)}.placeholder\\:text-background\\/50::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/50::placeholder{color:color-mix(in oklab,var(--x3-bg)50%,transparent)}}.placeholder\\:text-background\\/80::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.placeholder\\:text-background\\/80::placeholder{color:color-mix(in oklab,var(--x3-bg)80%,transparent)}}.placeholder\\:text-muted-foreground::placeholder{color:var(--x3-query-muted-fg)}.before\\:mr-1:before{content:var(--tw-content);margin-right:calc(var(--spacing)*1)}.before\\:h-px:before{content:var(--tw-content);height:1px}.before\\:min-w-0:before{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.before\\:flex-1:before{content:var(--tw-content);flex:1}.before\\:bg-border:before{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:absolute:after{content:var(--tw-content);position:absolute}.after\\:-inset-2:after{content:var(--tw-content);inset:calc(var(--spacing)*-2)}.after\\:-inset-x-3:after{content:var(--tw-content);inset-inline:calc(var(--spacing)*-3)}.after\\:-inset-y-2:after{content:var(--tw-content);inset-block:calc(var(--spacing)*-2)}.after\\:ml-1:after{content:var(--tw-content);margin-left:calc(var(--spacing)*1)}.after\\:h-px:after{content:var(--tw-content);height:1px}.after\\:min-w-0:after{content:var(--tw-content);min-width:calc(var(--spacing)*0)}.after\\:flex-1:after{content:var(--tw-content);flex:1}.after\\:bg-border:after{content:var(--tw-content);background-color:var(--x3-query-border)}.after\\:bg-foreground:after{content:var(--tw-content);background-color:var(--x3-fg)}.after\\:opacity-0:after{content:var(--tw-content);opacity:0}.after\\:transition-opacity:after{content:var(--tw-content);transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.group-data-horizontal\\/tabs\\:after\\:inset-x-0:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);inset-inline:calc(var(--spacing)*0)}.group-data-horizontal\\/tabs\\:after\\:bottom-\\[-5px\\]:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);bottom:-5px}.group-data-horizontal\\/tabs\\:after\\:h-0\\.5:is(:where(.group\\/tabs)[data-horizontal] *):after{content:var(--tw-content);height:calc(var(--spacing)*.5)}.group-data-vertical\\/tabs\\:after\\:inset-y-0:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);inset-block:calc(var(--spacing)*0)}.group-data-vertical\\/tabs\\:after\\:-right-1:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);right:calc(var(--spacing)*-1)}.group-data-vertical\\/tabs\\:after\\:w-0\\.5:is(:where(.group\\/tabs)[data-vertical] *):after{content:var(--tw-content);width:calc(var(--spacing)*.5)}.last\\:mt-0:last-child{margin-top:calc(var(--spacing)*0)}.focus-within\\:border-ring:focus-within{border-color:var(--x3-query-border)}.focus-within\\:ring-1:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-3:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-within\\:ring-ring:focus-within,.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-within\\:ring-ring\\/50:focus-within{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}@media (hover:hover){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:var(--secondary)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-\\[color-mix\\(in_oklch\\,var\\(--secondary\\)\\,var\\(--foreground\\)_5\\%\\)\\]:hover{background-color:color-mix(in oklch,var(--secondary),var(--foreground)5%)}}.hover\\:bg-accent:hover{background-color:var(--x3-query-muted)}.hover\\:bg-background:hover{background-color:var(--x3-bg)}.hover\\:bg-current\\/5:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/5:hover{background-color:color-mix(in oklab,currentcolor 5%,transparent)}}.hover\\:bg-current\\/10:hover{background-color:currentColor}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-current\\/10:hover{background-color:color-mix(in oklab,currentcolor 10%,transparent)}}.hover\\:bg-destructive\\/20:hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-destructive\\/20:hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.hover\\:bg-muted:hover{background-color:var(--x3-query-muted)}.hover\\:bg-primary\\/80:hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.hover\\:bg-primary\\/80:hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.hover\\:bg-zinc-100:hover{background-color:var(--color-zinc-100)}.hover\\:text-foreground:hover{color:var(--x3-fg)}.hover\\:text-muted-foreground:hover{color:var(--x3-query-muted-fg)}.hover\\:text-zinc-800:hover{color:var(--color-zinc-800)}.hover\\:underline:hover{text-decoration-line:underline}.hover\\:opacity-100:hover{opacity:1}.hover\\:ring-3:hover{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}}.focus\\:z-10:focus{z-index:10}.focus\\:bg-accent:focus{background-color:var(--x3-query-muted)}.focus\\:text-accent-foreground:focus{color:var(--x3-fg)}.focus\\:outline-hidden:focus{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus\\:outline-hidden:focus{outline-offset:2px;outline:2px solid #0000}}:is(.focus\\:\\*\\*\\:text-accent-foreground:focus *),:is(.not-data-\\[variant\\=destructive\\]\\:focus\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive]):focus *){color:var(--x3-fg)}.focus-visible\\:z-10:focus-visible{z-index:10}.focus-visible\\:border-destructive\\/40:focus-visible{border-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:border-destructive\\/40:focus-visible{border-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.focus-visible\\:border-ring:focus-visible{border-color:var(--x3-query-border)}.focus-visible\\:ring-0:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-2:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(2px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-3:focus-visible,.focus-visible\\:ring-\\[3px\\]:focus-visible{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-destructive\\/20:focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.focus-visible\\:ring-ring:focus-visible,.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.focus-visible\\:ring-ring\\/50:focus-visible{--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.focus-visible\\:ring-offset-2:focus-visible{--tw-ring-offset-width:2px;--tw-ring-offset-shadow:var(--tw-ring-inset,)0 0 0 var(--tw-ring-offset-width)var(--tw-ring-offset-color)}.focus-visible\\:ring-offset-background:focus-visible{--tw-ring-offset-color:var(--x3-bg)}.focus-visible\\:outline-hidden:focus-visible{--tw-outline-style:none;outline-style:none}@media (forced-colors:active){.focus-visible\\:outline-hidden:focus-visible{outline-offset:2px;outline:2px solid #0000}}.focus-visible\\:outline-1:focus-visible{outline-style:var(--tw-outline-style);outline-width:1px}.focus-visible\\:outline-ring:focus-visible{outline-color:var(--x3-query-border)}:is(.\\*\\:focus-visible\\:relative>*):focus-visible{position:relative}:is(.\\*\\:focus-visible\\:z-10>*):focus-visible{z-index:10}.focus-visible\\:after\\:border-ring:focus-visible:after{content:var(--tw-content);border-color:var(--x3-query-border)}.active\\:scale-\\[0\\.98\\]:active{scale:.98}.active\\:ring-3:active{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.active\\:not-aria-\\[haspopup\\]\\:translate-y-px:active:not([aria-haspopup]){--tw-translate-y:1px;translate:var(--tw-translate-x)var(--tw-translate-y)}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:bg-input\\/50:disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.disabled\\:bg-input\\/50:disabled{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.disabled\\:bg-transparent:disabled{background-color:#0000}.disabled\\:opacity-15:disabled{opacity:.15}.disabled\\:opacity-30:disabled{opacity:.3}.disabled\\:opacity-50:disabled{opacity:.5}:where([data-slot=button-group]) .in-data-\\[slot\\=button-group\\]\\:rounded-lg{border-radius:var(--radius-lg)}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:border-inherit:focus-within{border-color:inherit}:where([data-slot=combobox-content]) .in-data-\\[slot\\=combobox-content\\]\\:focus-within\\:ring-0:focus-within{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:where([data-slot=dialog-content]) .in-data-\\[slot\\=dialog-content\\]\\:rounded-lg\\!{border-radius:var(--radius-lg)!important}:where([data-slot=dropdown-menu-content]) .in-data-\\[slot\\=dropdown-menu-content\\]\\:p-0,:where([data-slot=menu-content]) .in-data-\\[slot\\=menu-content\\]\\:p-0{padding:calc(var(--spacing)*0)}.has-disabled\\:pointer-events-none:has(:disabled){pointer-events:none}.has-disabled\\:cursor-not-allowed:has(:disabled){cursor:not-allowed}.has-disabled\\:opacity-50:has(:disabled){opacity:.5}.has-aria-invalid\\:border-destructive:has([aria-invalid=true]){border-color:var(--color-red-500)}.has-aria-invalid\\:ring-3:has([aria-invalid=true]){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-aria-invalid\\:ring-destructive\\/20:has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:border-primary\\/30:has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)30%,transparent)}}.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.has-data-checked\\:bg-primary\\/5:has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)5%,transparent)}}.has-data-\\[icon\\=inline-end\\]\\:pr-1:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-end\\]\\:pr-2:has([data-icon=inline-end]){padding-right:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-end\\]\\:pr-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-end]){padding-right:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-1:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1)}.has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[icon\\=inline-start\\]\\:pl-2:has([data-icon=inline-start]){padding-left:calc(var(--spacing)*2)}.group-data-\\[spacing\\=0\\]\\/toggle-group\\:has-data-\\[icon\\=inline-start\\]\\:pl-1\\.5:is(:where(.group\\/toggle-group)[data-spacing="0"] *):has([data-icon=inline-start]){padding-left:calc(var(--spacing)*1.5)}.has-data-\\[size\\=sm\\]\\:gap-2\\.5:has([data-size=sm]){gap:calc(var(--spacing)*2.5)}.has-data-\\[size\\=xs\\]\\:gap-2:has([data-size=xs]){gap:calc(var(--spacing)*2)}.has-data-\\[slot\\=alert-action\\]\\:relative:has([data-slot=alert-action]){position:relative}.has-data-\\[slot\\=alert-action\\]\\:pr-18:has([data-slot=alert-action]){padding-right:calc(var(--spacing)*18)}.has-data-\\[slot\\=card-action\\]\\:grid-cols-\\[1fr_auto\\]:has([data-slot=card-action]){grid-template-columns:1fr auto}.has-data-\\[slot\\=card-description\\]\\:grid-rows-\\[auto_auto\\]:has([data-slot=card-description]){grid-template-rows:auto auto}.has-data-\\[slot\\=card-footer\\]\\:pb-0:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}.has-data-\\[slot\\=combobox-chip\\]\\:px-1:has([data-slot=combobox-chip]){padding-inline:calc(var(--spacing)*1)}.has-data-\\[slot\\=combobox-chip-remove\\]\\:pr-0:has([data-slot=combobox-chip-remove]){padding-right:calc(var(--spacing)*0)}.has-data-\\[slot\\=kbd\\]\\:pr-1\\.5:has([data-slot=kbd]){padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:h-auto:has(>[data-align=block-end]){height:auto}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:flex-col:has(>[data-align=block-end]){flex-direction:column}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:h-auto:has(>[data-align=block-start]){height:auto}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:flex-col:has(>[data-align=block-start]){flex-direction:column}.has-\\[\\>\\[data-slot\\=button-group\\]\\]\\:gap-2:has(>[data-slot=button-group]){gap:calc(var(--spacing)*2)}.has-\\[\\>\\[data-slot\\=checkbox-group\\]\\]\\:gap-3:has(>[data-slot=checkbox-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:w-full:has(>[data-slot=field]){width:100%}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:flex-col:has(>[data-slot=field]){flex-direction:column}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:rounded-lg:has(>[data-slot=field]){border-radius:var(--radius-lg)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:border:has(>[data-slot=field]){border-style:var(--tw-border-style);border-width:1px}@media (hover:hover){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:not-has-\\[\\:disabled\\,\\[data-disabled\\]\\]\\:hover\\:bg-muted\\/50:has(>[data-slot=field]):not(:has(:is(:disabled,[data-disabled]))):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:border-ring:has(>[data-slot=field]):has(:focus-visible){border-color:var(--x3-query-border)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-3:has(>[data-slot=field]):has(:focus-visible){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\>\\[data-slot\\=field\\]\\]\\:has-\\[\\:focus-visible\\]\\:ring-ring\\/50:has(>[data-slot=field]):has(:focus-visible){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\>\\[data-slot\\=radio-group\\]\\]\\:gap-3:has(>[data-slot=radio-group]){gap:calc(var(--spacing)*3)}.has-\\[\\>button\\]\\:mr-\\[-0\\.3rem\\]:has(>button){margin-right:-.3rem}.has-\\[\\>button\\]\\:ml-\\[-0\\.3rem\\]:has(>button){margin-left:-.3rem}.has-\\[\\>img\\:first-child\\]\\:pt-0:has(>img:first-child){padding-top:calc(var(--spacing)*0)}.has-\\[\\>kbd\\]\\:mr-\\[-0\\.15rem\\]:has(>kbd){margin-right:-.15rem}.has-\\[\\>kbd\\]\\:ml-\\[-0\\.15rem\\]:has(>kbd){margin-left:-.15rem}.has-\\[\\>svg\\]\\:grid-cols-\\[auto_1fr\\]:has(>svg){grid-template-columns:auto 1fr}.has-\\[\\>svg\\]\\:gap-x-2:has(>svg){column-gap:calc(var(--spacing)*2)}.has-\\[\\>svg\\]\\:p-0:has(>svg){padding:calc(var(--spacing)*0)}.has-\\[\\>textarea\\]\\:h-auto:has(>textarea){height:auto}.aria-disabled\\:pointer-events-none[aria-disabled=true]{pointer-events:none}.aria-disabled\\:opacity-50[aria-disabled=true]{opacity:.5}.aria-expanded\\:bg-muted[aria-expanded=true],.aria-expanded\\:bg-secondary[aria-expanded=true]{background-color:var(--x3-query-muted)}.aria-expanded\\:text-foreground[aria-expanded=true],.aria-expanded\\:text-secondary-foreground[aria-expanded=true]{color:var(--x3-fg)}.aria-invalid\\:border-destructive[aria-invalid=true]{border-color:var(--color-red-500)}.aria-invalid\\:ring-0[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(0px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-3[aria-invalid=true]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.aria-invalid\\:ring-destructive\\/20[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.aria-invalid\\:aria-checked\\:border-primary[aria-invalid=true][aria-checked=true]{border-color:var(--x3-fg)}.aria-pressed\\:border-\\[\\#1d9bf0\\][aria-pressed=true]{border-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\][aria-pressed=true]{background-color:#1d9bf0}.aria-pressed\\:bg-\\[\\#1d9bf0\\]\\/10[aria-pressed=true]{background-color:oklab(66.7053% -.0668511 -.146963/.1)}.aria-pressed\\:bg-muted[aria-pressed=true]{background-color:var(--x3-query-muted)}.aria-pressed\\:text-white[aria-pressed=true]{color:var(--color-white)}.data-active\\:bg-background[data-active]{background-color:var(--x3-bg)}.data-active\\:text-foreground[data-active]{color:var(--x3-fg)}.group-data-\\[variant\\=default\\]\\/tabs-list\\:data-active\\:shadow-sm:is(:where(.group\\/tabs-list)[data-variant=default] *)[data-active]{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a),0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:shadow-none:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:after\\:opacity-100:is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]:after{content:var(--tw-content);opacity:1}.data-checked\\:border-primary[data-checked]{border-color:var(--x3-fg)}.data-checked\\:bg-primary[data-checked]{background-color:var(--x3-fg)}.data-checked\\:text-primary-foreground[data-checked]{color:var(--x3-bg)}.group-has-\\[\\:focus-visible\\]\\/field-label\\:data-checked\\:border-primary:is(:where(.group\\/field-label):has(:focus-visible) *)[data-checked]{border-color:var(--x3-fg)}.group-data-\\[size\\=default\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=default] *)[data-checked],.group-data-\\[size\\=sm\\]\\/switch\\:data-checked\\:translate-x-\\[calc\\(100\\%-2px\\)\\]:is(:where(.group\\/switch)[data-size=sm] *)[data-checked]{--tw-translate-x:calc(100% - 2px);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-closed\\:overflow-hidden[data-closed]{overflow:hidden}.data-disabled\\:pointer-events-none[data-disabled]{pointer-events:none}.data-disabled\\:cursor-not-allowed[data-disabled]{cursor:not-allowed}.data-disabled\\:opacity-50[data-disabled]{opacity:.5}.data-editable\\:select-none[data-editable]{-webkit-user-select:none;user-select:none}.data-editing\\:bg-transparent[data-editing]{background-color:#0000}.data-editing\\:ring-1[data-editing]{--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(1px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.data-editing\\:ring-ring[data-editing]{--tw-ring-color:var(--x3-query-border)}.data-empty\\:p-0[data-empty]{padding:calc(var(--spacing)*0)}.data-ending-style\\:h-0[data-ending-style]{height:calc(var(--spacing)*0)}.data-highlighted\\:bg-accent[data-highlighted]{background-color:var(--x3-query-muted)}.data-highlighted\\:text-accent-foreground[data-highlighted],:is(.not-data-\\[variant\\=destructive\\]\\:data-highlighted\\:\\*\\*\\:text-accent-foreground:not([data-variant=destructive])[data-highlighted] *){color:var(--x3-fg)}.data-horizontal\\:mx-px[data-horizontal]{margin-inline:1px}.data-horizontal\\:h-1[data-horizontal]{height:calc(var(--spacing)*1)}.data-horizontal\\:h-2\\.5[data-horizontal]{height:calc(var(--spacing)*2.5)}.data-horizontal\\:h-full[data-horizontal]{height:100%}.data-horizontal\\:h-px[data-horizontal]{height:1px}.data-horizontal\\:w-auto[data-horizontal]{width:auto}.data-horizontal\\:w-full[data-horizontal]{width:100%}.data-horizontal\\:flex-col[data-horizontal]{flex-direction:column}.data-horizontal\\:border-t[data-horizontal]{border-top-style:var(--tw-border-style);border-top-width:1px}.data-horizontal\\:border-t-transparent[data-horizontal]{border-top-color:#0000}.data-inset\\:pl-7[data-inset]{padding-left:calc(var(--spacing)*7)}.data-open\\:bg-accent[data-open]{background-color:var(--x3-query-muted)}.data-open\\:text-accent-foreground[data-open]{color:var(--x3-fg)}.data-placeholder\\:text-muted-foreground[data-placeholder]{color:var(--x3-query-muted-fg)}.data-popup-open\\:bg-accent[data-popup-open]{background-color:var(--x3-query-muted)}.data-popup-open\\:text-accent-foreground[data-popup-open]{color:var(--x3-fg)}.data-pressed\\:bg-neutral-100[data-pressed]{background-color:var(--color-neutral-100)}.data-pressed\\:bg-transparent[data-pressed]{background-color:#0000}.data-selected\\:bg-muted[data-selected]{background-color:var(--x3-query-muted)}.data-selected\\:text-foreground[data-selected]{color:var(--x3-fg)}:is(.\\*\\:data-slot\\:rounded-r-none>*)[data-slot]{border-top-right-radius:0;border-bottom-right-radius:0}:is(.\\*\\:data-slot\\:rounded-b-none>*)[data-slot]{border-bottom-right-radius:0;border-bottom-left-radius:0}.data-starting-style\\:h-0[data-starting-style]{height:calc(var(--spacing)*0)}.data-unchecked\\:bg-input[data-unchecked]{background-color:var(--x3-query-border)}.group-data-\\[size\\=default\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=default] *)[data-unchecked],.group-data-\\[size\\=sm\\]\\/switch\\:data-unchecked\\:translate-x-0:is(:where(.group\\/switch)[data-size=sm] *)[data-unchecked]{--tw-translate-x:calc(var(--spacing)*0);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-vertical\\:my-px[data-vertical]{margin-block:1px}.data-vertical\\:h-auto[data-vertical]{height:auto}.data-vertical\\:h-full[data-vertical]{height:100%}.data-vertical\\:min-h-40[data-vertical]{min-height:calc(var(--spacing)*40)}.data-vertical\\:w-1[data-vertical]{width:calc(var(--spacing)*1)}.data-vertical\\:w-2\\.5[data-vertical]{width:calc(var(--spacing)*2.5)}.data-vertical\\:w-auto[data-vertical]{width:auto}.data-vertical\\:w-full[data-vertical]{width:100%}.data-vertical\\:w-px[data-vertical]{width:1px}.data-vertical\\:flex-col[data-vertical]{flex-direction:column}.data-vertical\\:items-stretch[data-vertical]{align-items:stretch}.data-vertical\\:self-stretch[data-vertical]{align-self:stretch}.data-vertical\\:border-l[data-vertical]{border-left-style:var(--tw-border-style);border-left-width:1px}.data-vertical\\:border-l-transparent[data-vertical]{border-left-color:#0000}.data-\\[align-trigger\\=true\\]\\:animate-none[data-align-trigger=true]{animation:none}.data-\\[chips\\=true\\]\\:min-w-\\(--anchor-width\\)[data-chips=true]{min-width:var(--anchor-width)}.data-\\[disabled\\=true\\]\\:pointer-events-none[data-disabled=true]{pointer-events:none}.data-\\[disabled\\=true\\]\\:opacity-50[data-disabled=true]{opacity:.5}.data-\\[invalid\\=true\\]\\:text-destructive[data-invalid=true]{color:var(--color-red-500)}.data-\\[side\\=bottom\\]\\:top-1[data-side=bottom]{top:calc(var(--spacing)*1)}.data-\\[side\\=inline-end\\]\\:top-1\\/2\\![data-side=inline-end]{top:50%!important}.data-\\[side\\=inline-end\\]\\:-left-1[data-side=inline-end]{left:calc(var(--spacing)*-1)}.data-\\[side\\=inline-end\\]\\:-translate-y-1\\/2[data-side=inline-end]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=inline-start\\]\\:top-1\\/2\\![data-side=inline-start]{top:50%!important}.data-\\[side\\=inline-start\\]\\:-right-1[data-side=inline-start]{right:calc(var(--spacing)*-1)}.data-\\[side\\=inline-start\\]\\:-translate-y-1\\/2[data-side=inline-start]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=left\\]\\:top-1\\/2\\![data-side=left]{top:50%!important}.data-\\[side\\=left\\]\\:-right-1[data-side=left]{right:calc(var(--spacing)*-1)}.data-\\[side\\=left\\]\\:-translate-y-1\\/2[data-side=left]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=right\\]\\:top-1\\/2\\![data-side=right]{top:50%!important}.data-\\[side\\=right\\]\\:-left-1[data-side=right]{left:calc(var(--spacing)*-1)}.data-\\[side\\=right\\]\\:-translate-y-1\\/2[data-side=right]{--tw-translate-y:calc(calc(1/2*100%)*-1);translate:var(--tw-translate-x)var(--tw-translate-y)}.data-\\[side\\=top\\]\\:-bottom-2\\.5[data-side=top]{bottom:calc(var(--spacing)*-2.5)}.data-\\[size\\=default\\]\\:h-8[data-size=default]{height:calc(var(--spacing)*8)}.data-\\[size\\=default\\]\\:h-\\[18\\.4px\\][data-size=default]{height:18.4px}.data-\\[size\\=default\\]\\:w-\\[32px\\][data-size=default]{width:32px}.data-\\[size\\=sm\\]\\:h-7[data-size=sm]{height:calc(var(--spacing)*7)}.data-\\[size\\=sm\\]\\:h-\\[14px\\][data-size=sm]{height:14px}.data-\\[size\\=sm\\]\\:w-\\[24px\\][data-size=sm]{width:24px}.data-\\[size\\=sm\\]\\:rounded-\\[min\\(var\\(--radius-md\\)\\,10px\\)\\][data-size=sm]{border-radius:min(var(--radius-md),10px)}.data-\\[size\\=sm\\]\\:\\[--card-spacing\\:--spacing\\(3\\)\\][data-size=sm]{--card-spacing:calc(var(--spacing)*3)}.data-\\[size\\=sm\\]\\:has-data-\\[slot\\=card-footer\\]\\:pb-0[data-size=sm]:has([data-slot=card-footer]){padding-bottom:calc(var(--spacing)*0)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:ml-auto *)[data-slot=accordion-trigger-icon]{margin-left:auto}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:size-4 *)[data-slot=accordion-trigger-icon]{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}:is(.\\*\\*\\:data-\\[slot\\=accordion-trigger-icon\\]\\:text-muted-foreground *)[data-slot=accordion-trigger-icon]{color:var(--x3-query-muted-fg)}:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:#fb2c36e6}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=alert-description\\]\\:text-destructive\\/90>*)[data-slot=alert-description]{color:color-mix(in oklab,var(--color-red-500)90%,transparent)}}.data-\\[slot\\=checkbox-group\\]\\:gap-3[data-slot=checkbox-group]{gap:calc(var(--spacing)*3)}:is(.\\*\\:data-\\[slot\\=field\\]\\:p-2\\.5>*)[data-slot=field]{padding:calc(var(--spacing)*2.5)}:is(.\\*\\:data-\\[slot\\=field-group\\]\\:gap-4>*)[data-slot=field-group]{gap:calc(var(--spacing)*4)}:is(.\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:m-1>*)[data-slot=input-group]{margin:calc(var(--spacing)*1)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:mb-0>*)[data-slot=input-group]{margin-bottom:calc(var(--spacing)*0)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:h-8>*)[data-slot=input-group]{height:calc(var(--spacing)*8)}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:border-input\\/30>*)[data-slot=input-group]{border-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){:is(.\\*\\:data-\\[slot\\=input-group\\]\\:bg-input\\/30>*)[data-slot=input-group]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}:is(.\\*\\:data-\\[slot\\=input-group\\]\\:shadow-none>*)[data-slot=input-group]{--tw-shadow:0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}:is(.\\*\\:data-\\[slot\\=input-group-addon\\]\\:pl-2\\!>*)[data-slot=input-group-addon]{padding-left:calc(var(--spacing)*2)!important}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:relative *)[data-slot=kbd]{position:relative}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:isolate *)[data-slot=kbd]{isolation:isolate}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:z-50 *)[data-slot=kbd]{z-index:50}:is(.\\*\\*\\:data-\\[slot\\=kbd\\]\\:rounded-sm *)[data-slot=kbd]{border-radius:var(--radius-sm)}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:line-clamp-1>*)[data-slot=select-value]{-webkit-line-clamp:1;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:flex>*)[data-slot=select-value]{display:flex}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:items-center>*)[data-slot=select-value]{align-items:center}:is(.\\*\\:data-\\[slot\\=select-value\\]\\:gap-1\\.5>*)[data-slot=select-value]{gap:calc(var(--spacing)*1.5)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-l-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:first\\:rounded-t-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:first-child{border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg)}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-r-lg:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"]:last-child{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:last\\:rounded-b-lg:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"]:last-child{border-bottom-right-radius:var(--radius-lg);border-bottom-left-radius:var(--radius-lg)}.data-\\[state\\=on\\]\\:bg-muted[data-state=on]{background-color:var(--x3-query-muted)}.data-\\[variant\\=destructive\\]\\:text-destructive[data-variant=destructive]{color:var(--color-red-500)}.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:#fb2c361a}@supports (color:color-mix(in lab, red, red)){.data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/10[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)10%,transparent)}}.data-\\[variant\\=destructive\\]\\:focus\\:text-destructive[data-variant=destructive]:focus{color:var(--color-red-500)}.data-\\[variant\\=label\\]\\:text-sm[data-variant=label]{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.data-\\[variant\\=legend\\]\\:text-base[data-variant=legend]{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.data-\\[variant\\=line\\]\\:rounded-none[data-variant=line]{border-radius:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-l-0:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]{border-left-style:var(--tw-border-style);border-left-width:0}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:border-t-0:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]{border-top-style:var(--tw-border-style);border-top-width:0}.group-data-horizontal\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-l:is(:where(.group\\/toggle-group)[data-horizontal] *)[data-spacing="0"][data-variant=outline]:first-child{border-left-style:var(--tw-border-style);border-left-width:1px}.group-data-vertical\\/toggle-group\\:data-\\[spacing\\=0\\]\\:data-\\[variant\\=outline\\]\\:first\\:border-t:is(:where(.group\\/toggle-group)[data-vertical] *)[data-spacing="0"][data-variant=outline]:first-child{border-top-style:var(--tw-border-style);border-top-width:1px}.nth-last-2\\:-mt-1:nth-last-child(2){margin-top:calc(var(--spacing)*-1)}@supports ((-webkit-backdrop-filter:var(--tw)) or (backdrop-filter:var(--tw))){.supports-backdrop-filter\\:backdrop-blur-xs{--tw-backdrop-blur:blur(var(--blur-xs));-webkit-backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,);backdrop-filter:var(--tw-backdrop-blur,)var(--tw-backdrop-brightness,)var(--tw-backdrop-contrast,)var(--tw-backdrop-grayscale,)var(--tw-backdrop-hue-rotate,)var(--tw-backdrop-invert,)var(--tw-backdrop-opacity,)var(--tw-backdrop-saturate,)var(--tw-backdrop-sepia,)}}@media (prefers-reduced-motion:reduce){.motion-reduce\\:animate-none{animation:none}}@media (min-width:40rem){.sm\\:block{display:block}.sm\\:max-w-sm{max-width:var(--container-sm)}.sm\\:flex-row{flex-direction:row}.sm\\:justify-end{justify-content:flex-end}}@media (min-width:48rem){.md\\:flex{display:flex}.md\\:hidden{display:none}.md\\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.md\\:text-pretty{text-wrap:pretty}}@container field-group (min-width:28rem){.\\@md\\/field-group\\:flex-row{flex-direction:row}.\\@md\\/field-group\\:items-center{align-items:center}:is(.\\@md\\/field-group\\:\\*\\:w-auto>*){width:auto}.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:items-start:has(>[data-slot=field-content]){align-items:flex-start}:is(.\\@md\\/field-group\\:\\*\\:data-\\[slot\\=field-label\\]\\:flex-auto>*)[data-slot=field-label]{flex:auto}}.dark\\:border-input:where([data-theme=dark],[data-theme=dark] *){border-color:var(--x3-query-border)}.dark\\:border-neutral-900:where([data-theme=dark],[data-theme=dark] *){border-color:var(--color-neutral-900)}.dark\\:border-zinc-50\\/10:where([data-theme=dark],[data-theme=dark] *){border-color:#fafafa1a}@supports (color:color-mix(in lab, red, red)){.dark\\:border-zinc-50\\/10:where([data-theme=dark],[data-theme=dark] *){border-color:color-mix(in oklab,var(--color-zinc-50)10%,transparent)}}.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *){background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:bg-neutral-800:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-800)}.dark\\:bg-neutral-900:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-neutral-900)}.dark\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *){background-color:#0000}.dark\\:bg-zinc-700:where([data-theme=dark],[data-theme=dark] *){background-color:var(--color-zinc-700)}.dark\\:text-amber-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-amber-300)}.dark\\:text-emerald-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-emerald-300)}.dark\\:text-muted-foreground:where([data-theme=dark],[data-theme=dark] *){color:var(--x3-query-muted-fg)}.dark\\:text-neutral-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-300)}.dark\\:text-neutral-400:where([data-theme=dark],[data-theme=dark] *){color:var(--color-neutral-400)}.dark\\:text-sky-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-sky-300)}.dark\\:text-violet-300:where([data-theme=dark],[data-theme=dark] *){color:var(--color-violet-300)}.dark\\:text-white:where([data-theme=dark],[data-theme=dark] *){color:var(--color-white)}.dark\\:text-zinc-50:where([data-theme=dark],[data-theme=dark] *){color:var(--color-zinc-50)}.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/45:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)45%,transparent)}}.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:var(--x3-bg)}@supports (color:color-mix(in lab, red, red)){.dark\\:placeholder\\:text-background\\/70:where([data-theme=dark],[data-theme=dark] *)::placeholder{color:color-mix(in oklab,var(--x3-bg)70%,transparent)}}@media (hover:hover){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:#fb2c364d}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-destructive\\/30:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--color-red-500)30%,transparent)}}.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-input\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.dark\\:hover\\:bg-muted\\/50:where([data-theme=dark],[data-theme=dark] *):hover{background-color:color-mix(in oklab,var(--x3-query-muted)50%,transparent)}}.dark\\:hover\\:text-foreground:where([data-theme=dark],[data-theme=dark] *):hover{color:var(--x3-fg)}}.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:focus-visible\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):focus-visible{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:disabled\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:disabled\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):disabled{background-color:#0000}.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([aria-invalid=true]){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:border-primary\\/20:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){border-color:color-mix(in oklab,var(--x3-fg)20%,transparent)}}.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-data-checked\\:bg-primary\\/10:where([data-theme=dark],[data-theme=dark] *):has([data-checked]){background-color:color-mix(in oklab,var(--x3-fg)10%,transparent)}}.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:#fb2c3680}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:border-destructive\\/50:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{border-color:color-mix(in oklab,var(--color-red-500)50%,transparent)}}.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:aria-invalid\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *)[aria-invalid=true]{--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.dark\\:data-active\\:border-input:where([data-theme=dark],[data-theme=dark] *)[data-active]{border-color:var(--x3-query-border)}.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-active\\:bg-input\\/30:where([data-theme=dark],[data-theme=dark] *)[data-active]{background-color:color-mix(in oklab,var(--x3-query-border)30%,transparent)}}.dark\\:data-active\\:text-foreground:where([data-theme=dark],[data-theme=dark] *)[data-active]{color:var(--x3-fg)}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:border-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{border-color:#0000}.dark\\:group-data-\\[variant\\=line\\]\\/tabs-list\\:data-active\\:bg-transparent:where([data-theme=dark],[data-theme=dark] *):is(:where(.group\\/tabs-list)[data-variant=line] *)[data-active]{background-color:#0000}.dark\\:data-checked\\:bg-primary:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-fg)}.dark\\:data-checked\\:bg-primary-foreground:where([data-theme=dark],[data-theme=dark] *)[data-checked]{background-color:var(--x3-bg)}.dark\\:data-unchecked\\:bg-foreground:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-fg)}.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:data-unchecked\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *)[data-unchecked]{background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.dark\\:data-\\[variant\\=destructive\\]\\:focus\\:bg-destructive\\/20:where([data-theme=dark],[data-theme=dark] *)[data-variant=destructive]:focus{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[\\&_a\\]\\:underline a{text-decoration-line:underline}.\\[\\&_a\\]\\:underline-offset-3 a{text-underline-offset:3px}@media (hover:hover){.\\[\\&_a\\]\\:hover\\:text-foreground a:hover{color:var(--x3-fg)}}.\\[\\&_img\\]\\:size-full img{width:100%;height:100%}.\\[\\&_img\\]\\:object-cover img{object-fit:cover}.\\[\\&_p\\:not\\(\\:last-child\\)\\]\\:mb-4 p:not(:last-child){margin-bottom:calc(var(--spacing)*4)}.\\[\\&_svg\\]\\:pointer-events-none svg{pointer-events:none}.\\[\\&_svg\\]\\:shrink-0 svg{flex-shrink:0}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3 svg:not([class*=size-]){width:calc(var(--spacing)*3);height:calc(var(--spacing)*3)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5 svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4 svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\+\\[data-slot\\=item-content\\]\\]\\:flex-none+[data-slot=item-content]{flex:none}.\\[\\.border-b\\]\\:pb-\\(--card-spacing\\).border-b{padding-bottom:var(--card-spacing)}.\\[\\.border-b\\]\\:pb-2.border-b{padding-bottom:calc(var(--spacing)*2)}.\\[\\.border-t\\]\\:pt-2.border-t{padding-top:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:px-2 *)[cmdk-group-heading]{padding-inline:calc(var(--spacing)*2)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:py-1\\.5 *)[cmdk-group-heading]{padding-block:calc(var(--spacing)*1.5)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-xs *)[cmdk-group-heading]{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:font-medium *)[cmdk-group-heading]{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}:is(.\\*\\*\\:\\[\\[cmdk-group-heading\\]\\]\\:text-muted-foreground *)[cmdk-group-heading]{color:var(--x3-query-muted-fg)}.\\[a\\]\\:underline:is(a){text-decoration-line:underline}.\\[a\\]\\:underline-offset-3:is(a){text-underline-offset:3px}.\\[a\\]\\:transition-colors:is(a){transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}:is(.\\*\\:\\[a\\]\\:underline>*):is(a){text-decoration-line:underline}:is(.\\*\\:\\[a\\]\\:underline-offset-3>*):is(a){text-underline-offset:3px}@media (hover:hover){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-destructive\\/20:is(a):hover{background-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.\\[a\\]\\:hover\\:bg-muted:is(a):hover{background-color:var(--x3-query-muted)}.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:var(--x3-fg)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-primary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-fg)80%,transparent)}}.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:var(--x3-query-muted)}@supports (color:color-mix(in lab, red, red)){.\\[a\\]\\:hover\\:bg-secondary\\/80:is(a):hover{background-color:color-mix(in oklab,var(--x3-query-muted)80%,transparent)}}.\\[a\\]\\:hover\\:text-foreground:is(a):hover{color:var(--x3-fg)}.\\[a\\]\\:hover\\:text-muted-foreground:is(a):hover{color:var(--x3-query-muted-fg)}:is(.\\*\\:\\[a\\]\\:hover\\:text-foreground>*):is(a):hover{color:var(--x3-fg)}}:is(.\\*\\:\\[img\\:first-child\\]\\:rounded-t-xl>*):is(img:first-child){border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl)}:is(.\\*\\:\\[img\\:last-child\\]\\:rounded-b-xl>*):is(img:last-child){border-bottom-right-radius:var(--radius-xl);border-bottom-left-radius:var(--radius-xl)}:is(.\\*\\:\\[span\\]\\:last\\:flex>*):is(span):last-child{display:flex}:is(.\\*\\:\\[span\\]\\:last\\:items-center>*):is(span):last-child{align-items:center}:is(.\\*\\:\\[span\\]\\:last\\:gap-2>*):is(span):last-child{gap:calc(var(--spacing)*2)}:is(.\\*\\:\\[svg\\]\\:row-span-2>*):is(svg){grid-row:span 2/span 2}:is(.\\*\\:\\[svg\\]\\:translate-y-0\\.5>*):is(svg){--tw-translate-y:calc(var(--spacing)*.5);translate:var(--tw-translate-x)var(--tw-translate-y)}:is(.\\*\\:\\[svg\\]\\:text-current>*):is(svg){color:currentColor}:is(.focus\\:\\*\\:\\[svg\\]\\:text-accent-foreground:focus>*):is(svg),:is(.data-selected\\:\\*\\:\\[svg\\]\\:text-foreground[data-selected]>*):is(svg){color:var(--x3-fg)}:is(.data-\\[variant\\=destructive\\]\\:\\*\\:\\[svg\\]\\:text-destructive[data-variant=destructive]>*):is(svg){color:var(--color-red-500)}:is(.\\*\\:\\[svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>*):is(svg:not([class*=size-])){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/50:has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:opacity-50:has(:disabled):not(:has([popover] :disabled)){opacity:.5}.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.dark\\:has-disabled\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\:disabled\\)\\)\\]\\:bg-input\\/80:where([data-theme=dark],[data-theme=dark] *):has(:disabled):not(:has([popover] :disabled)){background-color:color-mix(in oklab,var(--x3-query-border)80%,transparent)}}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:border-ring:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){border-color:var(--x3-query-border)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-3:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:var(--x3-query-border)}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\=input-group-control\\]\\:focus-visible\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\=input-group-control\\]\\:focus-visible\\)\\)\\]\\:ring-ring\\/50:has([data-slot=input-group-control]:focus-visible):not(:has([popover] [data-slot=input-group-control]:focus-visible)){--tw-ring-color:color-mix(in oklab,var(--x3-query-border)50%,transparent)}}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:border-destructive:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){border-color:var(--color-red-500)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-3:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-shadow:var(--tw-ring-inset,)0 0 0 calc(3px + var(--tw-ring-offset-width))var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3633}@supports (color:color-mix(in lab, red, red)){.has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/20:has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)20%,transparent)}}.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:#fb2c3666}@supports (color:color-mix(in lab, red, red)){.dark\\:has-\\[\\[data-slot\\]\\[aria-invalid\\=true\\]\\]\\:\\[\\&\\:not\\(\\:has\\(\\[popover\\]_\\[data-slot\\]\\[aria-invalid\\=true\\]\\)\\)\\]\\:ring-destructive\\/40:where([data-theme=dark],[data-theme=dark] *):has([data-slot][aria-invalid=true]):not(:has([popover] [data-slot][aria-invalid=true])){--tw-ring-color:color-mix(in oklab,var(--color-red-500)40%,transparent)}}.\\[\\&\\:not\\(\\[data-editing\\]\\)\\]\\:pr-1\\.5:not([data-editing]){padding-right:calc(var(--spacing)*1.5)}.\\[\\&\\>\\.sr-only\\]\\:w-auto>.sr-only{width:auto}.has-\\[select\\[aria-hidden\\=true\\]\\:last-child\\]\\:\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:last-of-type\\]\\:rounded-r-lg:has(:is(select[aria-hidden=true]:last-child))>[data-slot=select-trigger]:last-of-type{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.\\[\\&\\>\\[data-slot\\=select-trigger\\]\\:not\\(\\[class\\*\\=\\'w-\\'\\]\\)\\]\\:w-fit>[data-slot=select-trigger]:not([class*=w-]){width:fit-content}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-r-lg\\!>[data-slot]:not(:has(~[data-slot])){border-top-right-radius:var(--radius-lg)!important;border-bottom-right-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\:not\\(\\:has\\(\\~\\[data-slot\\]\\)\\)\\]\\:rounded-b-lg\\!>[data-slot]:not(:has(~[data-slot])){border-bottom-right-radius:var(--radius-lg)!important;border-bottom-left-radius:var(--radius-lg)!important}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-t-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-top-right-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:rounded-l-none>[data-slot]~[data-slot]{border-top-left-radius:0;border-bottom-left-radius:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-t-0>[data-slot]~[data-slot]{border-top-style:var(--tw-border-style);border-top-width:0}.\\[\\&\\>\\[data-slot\\]\\~\\[data-slot\\]\\]\\:border-l-0>[data-slot]~[data-slot]{border-left-style:var(--tw-border-style);border-left-width:0}.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}@container field-group (min-width:28rem){.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content])>[role=checkbox],.\\@md\\/field-group\\:has-\\[\\>\\[data-slot\\=field-content\\]\\]\\:\\[\\&\\>\\[role\\=checkbox\\]\\,\\[role\\=radio\\]\\]\\:mt-px:has(>[data-slot=field-content]) [role=radio]{margin-top:1px}}.\\[\\&\\>a\\]\\:underline>a{text-decoration-line:underline}.\\[\\&\\>a\\]\\:underline-offset-4>a{text-underline-offset:4px}.\\[\\&\\>a\\:hover\\]\\:text-primary>a:hover{color:var(--x3-fg)}.\\[\\&\\>input\\]\\:flex-1>input{flex:1}.has-\\[\\>\\[data-align\\=block-end\\]\\]\\:\\[\\&\\>input\\]\\:pt-3:has(>[data-align=block-end])>input{padding-top:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=block-start\\]\\]\\:\\[\\&\\>input\\]\\:pb-3:has(>[data-align=block-start])>input{padding-bottom:calc(var(--spacing)*3)}.has-\\[\\>\\[data-align\\=inline-end\\]\\]\\:\\[\\&\\>input\\]\\:pr-1\\.5:has(>[data-align=inline-end])>input{padding-right:calc(var(--spacing)*1.5)}.has-\\[\\>\\[data-align\\=inline-start\\]\\]\\:\\[\\&\\>input\\]\\:pl-1\\.5:has(>[data-align=inline-start])>input{padding-left:calc(var(--spacing)*1.5)}.\\[\\&\\>kbd\\]\\:rounded-\\[calc\\(var\\(--radius\\)-5px\\)\\]>kbd{border-radius:calc(var(--radius) - 5px)}.\\[\\&\\>svg\\]\\:pointer-events-none>svg{pointer-events:none}.\\[\\&\\>svg\\]\\:size-3\\!>svg{width:calc(var(--spacing)*3)!important;height:calc(var(--spacing)*3)!important}.\\[\\&\\>svg\\]\\:size-3\\.5>svg{width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\]\\:size-4>svg{width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-3\\.5>svg:not([class*=size-]){width:calc(var(--spacing)*3.5);height:calc(var(--spacing)*3.5)}.\\[\\&\\>svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4>svg:not([class*=size-]){width:calc(var(--spacing)*4);height:calc(var(--spacing)*4)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:bg-accent[data-highlighted]:not([data-editing]){background-color:var(--x3-query-muted)}.\\[\\&\\[data-highlighted\\]\\:not\\(\\[data-editing\\]\\)\\]\\:text-accent-foreground[data-highlighted]:not([data-editing]){color:var(--x3-fg)}[data-variant=legend]+.\\[\\[data-variant\\=legend\\]\\+\\&\\]\\:-mt-1\\.5{margin-top:calc(var(--spacing)*-1.5)}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-scale-x{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-y{syntax:"*";inherits:false;initial-value:1}@property --tw-scale-z{syntax:"*";inherits:false;initial-value:1}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-gradient-position{syntax:"*";inherits:false}@property --tw-gradient-from{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-via{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-to{syntax:"<color>";inherits:false;initial-value:#0000}@property --tw-gradient-stops{syntax:"*";inherits:false}@property --tw-gradient-via-stops{syntax:"*";inherits:false}@property --tw-gradient-from-position{syntax:"<length-percentage>";inherits:false;initial-value:0%}@property --tw-gradient-via-position{syntax:"<length-percentage>";inherits:false;initial-value:50%}@property --tw-gradient-to-position{syntax:"<length-percentage>";inherits:false;initial-value:100%}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@property --tw-backdrop-blur{syntax:"*";inherits:false}@property --tw-backdrop-brightness{syntax:"*";inherits:false}@property --tw-backdrop-contrast{syntax:"*";inherits:false}@property --tw-backdrop-grayscale{syntax:"*";inherits:false}@property --tw-backdrop-hue-rotate{syntax:"*";inherits:false}@property --tw-backdrop-invert{syntax:"*";inherits:false}@property --tw-backdrop-opacity{syntax:"*";inherits:false}@property --tw-backdrop-saturate{syntax:"*";inherits:false}@property --tw-backdrop-sepia{syntax:"*";inherits:false}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.5}}`;
   });
 
   // src/smart-list-lease.ts
@@ -41541,47 +41565,47 @@ await Promise.resolve(title)`,
             if (t.throwIfAborted(), r(), s || f() || i !== V())
               throw Error("Snapshot invalidado antes do envio");
           }, "guard"), w = "smart-list:pending:" + e.targetId, h = await ct(w, null, i), x = JSON.stringify([...e.sourceIds].sort()), S = h?.sources === x ? h.remote ?? [] : [], L = new Set(
-            g === "mosaico" && h?.sources === x ? h.confirmed.filter((P) => p.additions.includes(P)) : []
+            g === "mosaico" && h?.sources === x ? h.confirmed.filter((N) => p.additions.includes(N)) : []
           );
-          for (let P of S)
-            for (let O of P.userIds)
+          for (let N of S)
+            for (let O of N.userIds)
               p.additions.includes(O) || L.add(O);
-          let I = p.additions.filter((P) => !L.has(P)), k = h?.sources === x ? h.inFlight : void 0, E = g === "mosaico" && h?.sources === x ? await Promise.all(
+          let I = p.additions.filter((N) => !L.has(N)), k = h?.sources === x ? h.inFlight : void 0, A = g === "mosaico" && h?.sources === x ? await Promise.all(
             S.map(
-              (P) => iW(i, P)
+              (N) => iW(i, N)
             )
-          ) : [], A = /* @__PURE__ */ n(() => st(
+          ) : [], E = /* @__PURE__ */ n(() => st(
             w,
             {
               sources: x,
               pending: I,
               confirmed: [...L],
               inFlight: k,
-              remote: E
+              remote: A
             },
             i
           ), "persist");
-          if (C(), await A(), g === "mosaico" && I.length) {
-            let P = /* @__PURE__ */ new Map();
+          if (C(), await E(), g === "mosaico" && I.length) {
+            let N = /* @__PURE__ */ new Map();
             for (let O of I) {
-              let D = y?.filter((X) => X.listId !== e.targetId).find((X) => X.userIds.includes(O))?.listId;
-              if (!D) continue;
-              let z = P.get(D) ?? [];
-              z.push(O), P.set(D, z);
+              let P = y?.filter((K) => K.listId !== e.targetId).find((K) => K.userIds.includes(O))?.listId;
+              if (!P) continue;
+              let z = N.get(P) ?? [];
+              z.push(O), N.set(P, z);
             }
-            for (let [O, D] of P)
-              if (!E.some(
-                (z) => z.sourceListId === O && D.every((X) => z.userIds.includes(X))
+            for (let [O, P] of N)
+              if (!A.some(
+                (z) => z.sourceListId === O && P.every((K) => z.userIds.includes(K))
               ))
                 try {
-                  E.push(
+                  A.push(
                     await nW(
                       i,
                       O,
                       e.targetId,
-                      D.slice(0, 80)
+                      P.slice(0, 80)
                     )
-                  ), await A();
+                  ), await E();
                 } catch {
                 }
           }
@@ -41590,18 +41614,18 @@ await Promise.resolve(title)`,
               "X temporariamente limitado. Aguarde " + Math.ceil((Go(i) - Date.now()) / 1e3) + " segundos"
             );
           let M = [];
-          for (let P of [...I].sort((O, D) => +(D === k) - +(O === k)).slice(0, 10)) {
+          for (let N of [...I].sort((O, P) => +(P === k) - +(O === k)).slice(0, 10)) {
             if (t.throwIfAborted(), i !== V() || s) break;
-            l = P;
-            let O = k === P;
-            k = P, await A(), C(), (!O || !await kp(e.targetId, P, t)) && (C(), await ds(e.targetId, P, t, C)), k = void 0, l = void 0, d.set(e.targetId, wC(i, e.targetId)), M.push(P), L.add(P), I = I.filter((D) => D !== P);
-            for (let D of E)
-              D.userIds.includes(P) && await sW(i, D, P);
-            await A(), o("add");
+            l = N;
+            let O = k === N;
+            k = N, await E(), C(), (!O || !await kp(e.targetId, N, t)) && (C(), await ds(e.targetId, N, t, C)), k = void 0, l = void 0, d.set(e.targetId, wC(i, e.targetId)), M.push(N), L.add(N), I = I.filter((P) => P !== N);
+            for (let P of A)
+              P.userIds.includes(N) && await sW(i, P, N);
+            await E(), o("add");
           }
-          for (let P of [...E])
-            P.userIds.every((O) => L.has(O)) && await cW(i, P, !0) && (E = E.filter((O) => O.id !== P.id));
-          if (await A(), M.length)
+          for (let N of [...A])
+            N.userIds.every((O) => L.has(O)) && await cW(i, N, !0) && (A = A.filter((O) => O.id !== N.id));
+          if (await E(), M.length)
             return {
               status: "added",
               userIds: M,
@@ -41613,10 +41637,10 @@ await Promise.resolve(title)`,
             if (Go(i) > Date.now())
               throw Error("X temporariamente limitado");
             C();
-            let P = await Ax(e, t, !0);
-            if (C(), !P.plan.complete || P.plan.additions.length)
-              return { status: "stale", plan: P.plan };
-            T = P.plan.removals[0];
+            let N = await Ax(e, t, !0);
+            if (C(), !N.plan.complete || N.plan.additions.length)
+              return { status: "stale", plan: N.plan };
+            T = N.plan.removals[0];
           }
           return T && a ? (await EC(e.targetId, T, t, C), o("remove"), {
             status: "removed",
@@ -42066,7 +42090,7 @@ await Promise.resolve(title)`,
      * LICENSE file in the root directory of this source tree.
      */
     var Br = z$(), dZ = F(), Tpe = ro();
-    function ce(e) {
+    function de(e) {
       var t = "https://react.dev/errors/" + e;
       if (1 < arguments.length) {
         t += "?args[]=" + encodeURIComponent(arguments[1]);
@@ -42075,7 +42099,7 @@ await Promise.resolve(title)`,
       }
       return "Minified React error #" + e + "; visit " + t + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
     }
-    n(ce, "formatProdErrorMessage");
+    n(de, "formatProdErrorMessage");
     function fZ(e) {
       return !(!e || e.nodeType !== 1 && e.nodeType !== 9 && e.nodeType !== 11);
     }
@@ -42110,13 +42134,13 @@ await Promise.resolve(title)`,
     n(mZ, "getActivityInstanceFromFiber");
     function q$(e) {
       if (Vb(e) !== e)
-        throw Error(ce(188));
+        throw Error(de(188));
     }
     n(q$, "assertIsMounted");
     function Mpe(e) {
       var t = e.alternate;
       if (!t) {
-        if (t = Vb(e), t === null) throw Error(ce(188));
+        if (t = Vb(e), t === null) throw Error(de(188));
         return t !== e ? null : e;
       }
       for (var a = e, r = t; ; ) {
@@ -42136,7 +42160,7 @@ await Promise.resolve(title)`,
             if (i === r) return q$(o), t;
             i = i.sibling;
           }
-          throw Error(ce(188));
+          throw Error(de(188));
         }
         if (a.return !== r.return) a = o, r = i;
         else {
@@ -42163,12 +42187,12 @@ await Promise.resolve(title)`,
               }
               l = l.sibling;
             }
-            if (!s) throw Error(ce(189));
+            if (!s) throw Error(de(189));
           }
         }
-        if (a.alternate !== r) throw Error(ce(190));
+        if (a.alternate !== r) throw Error(de(190));
       }
-      if (a.tag !== 3) throw Error(ce(188));
+      if (a.tag !== 3) throw Error(de(188));
       return a.stateNode.current === a ? e : t;
     }
     n(Mpe, "findCurrentFiberUsingSlowPath");
@@ -42709,7 +42733,7 @@ Error generating stack: ` + r.message + `
     function fb(e) {
       var t = e.tag;
       if (t === 5 || t === 26 || t === 27 || t === 6) return e.stateNode;
-      throw Error(ce(33));
+      throw Error(de(33));
     }
     n(fb, "getNodeFromInstance");
     function gm(e) {
@@ -42927,9 +42951,9 @@ Error generating stack: ` + r.message + `
     function OZ(e, t, a, r) {
       if (t == null) {
         if (r != null) {
-          if (a != null) throw Error(ce(92));
+          if (a != null) throw Error(de(92));
           if (db(r)) {
-            if (1 < r.length) throw Error(ce(93));
+            if (1 < r.length) throw Error(de(93));
             r = r[0];
           }
           a = r;
@@ -42962,7 +42986,7 @@ Error generating stack: ` + r.message + `
     n(X$, "setValueForStyle");
     function DZ(e, t, a) {
       if (t != null && typeof t != "object")
-        throw Error(ce(62));
+        throw Error(de(62));
       if (e = e.style, a != null) {
         for (var r in a)
           !a.hasOwnProperty(r) || t != null && t.hasOwnProperty(r) || (r.indexOf("--") === 0 ? e.setProperty(r, "") : r === "float" ? e.cssFloat = "" : e[r] = "");
@@ -43108,7 +43132,7 @@ Error generating stack: ` + r.message + `
                 var r = a[t];
                 if (r !== e && r.form === e.form) {
                   var o = r[an] || null;
-                  if (!o) throw Error(ce(90));
+                  if (!o) throw Error(de(90));
                   fM(
                     r,
                     o.value,
@@ -43173,7 +43197,7 @@ Error generating stack: ` + r.message + `
       if (e) return null;
       if (a && typeof a != "function")
         throw Error(
-          ce(231, t, typeof a)
+          de(231, t, typeof a)
         );
       return a;
     }
@@ -43717,7 +43741,7 @@ Error generating stack: ` + r.message + `
     n($Z, "markUpdateLaneFromFiberToRoot");
     function LL(e) {
       if (50 < kb)
-        throw kb = 0, zM = null, Error(ce(185));
+        throw kb = 0, zM = null, Error(de(185));
       for (var t = e.return; t !== null; )
         e = t, t = e.return;
       return e.tag === 3 ? e.stateNode : null;
@@ -43799,7 +43823,7 @@ Error generating stack: ` + r.message + `
                   break e;
               }
             s = 29, a = Error(
-              ce(130, e === null ? "null" : typeof e, "")
+              de(130, e === null ? "null" : typeof e, "")
             ), r = null;
         }
       return t = In(s, a, t, o), t.elementType = e, t.type = r, t.lanes = i, t;
@@ -43882,10 +43906,10 @@ Error generating stack: ` + r.message + `
       ti[ai++] = xs, ti[ai++] = bs, ti[ai++] = nc, xs = t.id, bs = t.overflow, nc = e;
     }
     n(eJ, "restoreSuspendedTreeContext");
-    var co = null, Pa = null, qt = !1, Yu = null, ni = !1, vM = Error(ce(519));
+    var co = null, Pa = null, qt = !1, Yu = null, ni = !1, vM = Error(de(519));
     function ic(e) {
       var t = Error(
-        ce(
+        de(
           418,
           1 < arguments.length && arguments[1] !== void 0 && arguments[1] ? "text" : "HTML",
           ""
@@ -43964,10 +43988,10 @@ Error generating stack: ` + r.message + `
       if (!qt) return cY(e), qt = !0, !1;
       var t = e.tag, a;
       if ((a = t !== 3 && t !== 27) && ((a = t === 5) && (a = e.type, a = !(a !== "form" && a !== "button") || GM(e.type, e.memoizedProps)), a = !a), a && Pa && ic(e), cY(e), t === 13) {
-        if (e = e.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(ce(317));
+        if (e = e.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(de(317));
         Pa = ZY(e);
       } else if (t === 31) {
-        if (e = e.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(ce(317));
+        if (e = e.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(de(317));
         Pa = ZY(e);
       } else
         t === 27 ? (t = Pa, cc(e.type) ? (e = XM, XM = null, Pa = e) : Pa = t) : Pa = co ? si(e.stateNode.nextSibling) : null;
@@ -44029,7 +44053,7 @@ Error generating stack: ` + r.message + `
             i = l.next;
           }
         } else if (o.tag === 18) {
-          if (s = o.return, s === null) throw Error(ce(341));
+          if (s = o.return, s === null) throw Error(de(341));
           s.lanes |= a, i = s.alternate, i !== null && (i.lanes |= a), wM(s, a, e), s = null;
         } else s = o.child;
         if (s !== null) s.return = o;
@@ -44058,13 +44082,13 @@ Error generating stack: ` + r.message + `
         }
         if (o.tag === 10) {
           var s = o.alternate;
-          if (s === null) throw Error(ce(387));
+          if (s === null) throw Error(de(387));
           if (s = s.memoizedProps, s !== null) {
             var l = o.type;
             Mn(o.pendingProps.value, s.value) || (e !== null ? e.push(l) : e = [l]);
           }
         } else if (o === bL.current) {
-          if (s = o.alternate, s === null) throw Error(ce(387));
+          if (s = o.alternate, s === null) throw Error(de(387));
           s.memoizedState.memoizedState !== o.memoizedState.memoizedState && (e !== null ? e.push(zb) : e = [zb]);
         }
         o = o.return;
@@ -44104,7 +44128,7 @@ Error generating stack: ` + r.message + `
     function tJ(e, t) {
       var a = t._currentValue;
       if (t = { context: t, memoizedValue: a, next: null }, bl === null) {
-        if (e === null) throw Error(ce(308));
+        if (e === null) throw Error(de(308));
         bl = t, e.dependencies = { lanes: 0, firstContext: t }, e.flags |= 524288;
       } else bl = bl.next = t;
       return a;
@@ -44208,7 +44232,7 @@ Error generating stack: ` + r.message + `
       return e === null ? null : { parent: Tr._currentValue, pool: e };
     }
     n(aJ, "getSuspendedCache");
-    var Fm = Error(ce(460)), gO = Error(ce(474)), JL = Error(ce(542)), RL = { then: /* @__PURE__ */ n(function() {
+    var Fm = Error(de(460)), gO = Error(de(474)), JL = Error(de(542)), RL = { then: /* @__PURE__ */ n(function() {
     }, "then") };
     function pY(e) {
       return e = e.status, e === "fulfilled" || e === "rejected";
@@ -44224,7 +44248,7 @@ Error generating stack: ` + r.message + `
           if (typeof t.status == "string") t.then(xl, xl);
           else {
             if (e = ya, e !== null && 100 < e.shellSuspendCounter)
-              throw Error(ce(482));
+              throw Error(de(482));
             e = t, e.status = "pending", e.then(
               function(r) {
                 if (t.status === "pending") {
@@ -44261,14 +44285,14 @@ Error generating stack: ` + r.message + `
     n(Rd, "resolveLazy");
     var Od = null;
     function mY() {
-      if (Od === null) throw Error(ce(459));
+      if (Od === null) throw Error(de(459));
       var e = Od;
       return Od = null, e;
     }
     n(mY, "getSuspendedThenable");
     function hY(e) {
       if (e === Fm || e === JL)
-        throw Error(ce(483));
+        throw Error(de(483));
     }
     n(hY, "checkIfUseWrappedInAsyncCatch");
     var ym = null, Pb = 0;
@@ -44282,8 +44306,8 @@ Error generating stack: ` + r.message + `
     }
     n(nb, "coerceRef");
     function QS(e, t) {
-      throw t.$$typeof === Ope ? Error(ce(525)) : (e = Object.prototype.toString.call(t), Error(
-        ce(
+      throw t.$$typeof === Ope ? Error(de(525)) : (e = Object.prototype.toString.call(t), Error(
+        de(
           31,
           e === "[object Object]" ? "object with keys {" + Object.keys(t).join(", ") + "}" : e
         )
@@ -44485,73 +44509,73 @@ Error generating stack: ` + r.message + `
       }
       n(g, "updateFromMap");
       function y(h, x, S, L) {
-        for (var I = null, k = null, E = x, A = x = 0, M = null; E !== null && A < S.length; A++) {
-          E.index > A ? (M = E, E = null) : M = E.sibling;
+        for (var I = null, k = null, A = x, E = x = 0, M = null; A !== null && E < S.length; E++) {
+          A.index > E ? (M = A, A = null) : M = A.sibling;
           var T = p(
             h,
-            E,
-            S[A],
+            A,
+            S[E],
             L
           );
           if (T === null) {
-            E === null && (E = M);
+            A === null && (A = M);
             break;
           }
-          e && E && T.alternate === null && t(h, E), x = i(T, x, A), k === null ? I = T : k.sibling = T, k = T, E = M;
+          e && A && T.alternate === null && t(h, A), x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T, A = M;
         }
-        if (A === S.length)
-          return a(h, E), qt && ml(h, A), I;
-        if (E === null) {
-          for (; A < S.length; A++)
-            E = m(h, S[A], L), E !== null && (x = i(
-              E,
+        if (E === S.length)
+          return a(h, A), qt && ml(h, E), I;
+        if (A === null) {
+          for (; E < S.length; E++)
+            A = m(h, S[E], L), A !== null && (x = i(
+              A,
               x,
-              A
-            ), k === null ? I = E : k.sibling = E, k = E);
-          return qt && ml(h, A), I;
+              E
+            ), k === null ? I = A : k.sibling = A, k = A);
+          return qt && ml(h, E), I;
         }
-        for (E = r(E); A < S.length; A++)
+        for (A = r(A); E < S.length; E++)
           M = g(
-            E,
-            h,
             A,
-            S[A],
+            h,
+            E,
+            S[E],
             L
-          ), M !== null && (e && M.alternate !== null && E.delete(
-            M.key === null ? A : M.key
+          ), M !== null && (e && M.alternate !== null && A.delete(
+            M.key === null ? E : M.key
           ), x = i(
             M,
             x,
-            A
+            E
           ), k === null ? I = M : k.sibling = M, k = M);
-        return e && E.forEach(function(P) {
-          return t(h, P);
-        }), qt && ml(h, A), I;
+        return e && A.forEach(function(N) {
+          return t(h, N);
+        }), qt && ml(h, E), I;
       }
       n(y, "reconcileChildrenArray");
       function C(h, x, S, L) {
-        if (S == null) throw Error(ce(151));
-        for (var I = null, k = null, E = x, A = x = 0, M = null, T = S.next(); E !== null && !T.done; A++, T = S.next()) {
-          E.index > A ? (M = E, E = null) : M = E.sibling;
-          var P = p(h, E, T.value, L);
-          if (P === null) {
-            E === null && (E = M);
+        if (S == null) throw Error(de(151));
+        for (var I = null, k = null, A = x, E = x = 0, M = null, T = S.next(); A !== null && !T.done; E++, T = S.next()) {
+          A.index > E ? (M = A, A = null) : M = A.sibling;
+          var N = p(h, A, T.value, L);
+          if (N === null) {
+            A === null && (A = M);
             break;
           }
-          e && E && P.alternate === null && t(h, E), x = i(P, x, A), k === null ? I = P : k.sibling = P, k = P, E = M;
+          e && A && N.alternate === null && t(h, A), x = i(N, x, E), k === null ? I = N : k.sibling = N, k = N, A = M;
         }
         if (T.done)
-          return a(h, E), qt && ml(h, A), I;
-        if (E === null) {
-          for (; !T.done; A++, T = S.next())
-            T = m(h, T.value, L), T !== null && (x = i(T, x, A), k === null ? I = T : k.sibling = T, k = T);
-          return qt && ml(h, A), I;
+          return a(h, A), qt && ml(h, E), I;
+        if (A === null) {
+          for (; !T.done; E++, T = S.next())
+            T = m(h, T.value, L), T !== null && (x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T);
+          return qt && ml(h, E), I;
         }
-        for (E = r(E); !T.done; A++, T = S.next())
-          T = g(E, h, A, T.value, L), T !== null && (e && T.alternate !== null && E.delete(T.key === null ? A : T.key), x = i(T, x, A), k === null ? I = T : k.sibling = T, k = T);
-        return e && E.forEach(function(O) {
+        for (A = r(A); !T.done; E++, T = S.next())
+          T = g(A, h, E, T.value, L), T !== null && (e && T.alternate !== null && A.delete(T.key === null ? E : T.key), x = i(T, x, E), k === null ? I = T : k.sibling = T, k = T);
+        return e && A.forEach(function(O) {
           return t(h, O);
-        }), qt && ml(h, A), I;
+        }), qt && ml(h, E), I;
       }
       n(C, "reconcileChildrenIterator");
       function w(h, x, S, L) {
@@ -44635,7 +44659,7 @@ Error generating stack: ` + r.message + `
               L
             );
           if (rb(S)) {
-            if (I = rb(S), typeof I != "function") throw Error(ce(150));
+            if (I = rb(S), typeof I != "function") throw Error(de(150));
             return S = I.call(S), C(
               h,
               x,
@@ -44671,9 +44695,9 @@ Error generating stack: ` + r.message + `
             L
           );
           return ym = null, I;
-        } catch (E) {
-          if (E === Fm || E === JL) throw E;
-          var k = In(29, E, null, h.mode);
+        } catch (A) {
+          if (A === Fm || A === JL) throw A;
+          var k = In(29, A, null, h.mode);
           return k.lanes = L, k.return = h, k;
         } finally {
         }
@@ -44827,7 +44851,7 @@ Error generating stack: ` + r.message + `
     n(wb, "processUpdateQueue");
     function iJ(e, t) {
       if (typeof e != "function")
-        throw Error(ce(191, e));
+        throw Error(de(191, e));
       e.call(t);
     }
     n(iJ, "callCallback");
@@ -44898,7 +44922,7 @@ Error generating stack: ` + r.message + `
     n(AL, "findFirstSuspended");
     var Sl = 0, vt = null, ga = null, Er = null, TL = !1, wm = !1, Fd = !1, ML = 0, Nb = 0, Cm = null, Kme = 0;
     function tr() {
-      throw Error(ce(321));
+      throw Error(de(321));
     }
     n(tr, "throwInvalidHookError");
     function vO(e, t) {
@@ -44920,7 +44944,7 @@ Error generating stack: ` + r.message + `
     function uJ(e) {
       et.H = _b;
       var t = ga !== null && ga.next !== null;
-      if (Sl = 0, Er = ga = vt = null, TL = !1, Nb = 0, Cm = null, t) throw Error(ce(300));
+      if (Sl = 0, Er = ga = vt = null, TL = !1, Nb = 0, Cm = null, t) throw Error(de(300));
       e === null || Mr || (e = e.dependencies, e !== null && kL(e) && (Mr = !0));
     }
     n(uJ, "finishRenderingHooks");
@@ -44928,7 +44952,7 @@ Error generating stack: ` + r.message + `
       vt = e;
       var o = 0;
       do {
-        if (wm && (Cm = null), Nb = 0, wm = !1, 25 <= o) throw Error(ce(301));
+        if (wm && (Cm = null), Nb = 0, wm = !1, 25 <= o) throw Error(de(301));
         if (o += 1, Er = ga = null, e.updateQueue != null) {
           var i = e.updateQueue;
           i.lastEffect = null, i.events = null, i.stores = null, i.memoCache != null && (i.memoCache.index = 0);
@@ -44984,7 +45008,7 @@ Error generating stack: ` + r.message + `
         Er = t, ga = e;
       else {
         if (e === null)
-          throw vt.alternate === null ? Error(ce(467)) : Error(ce(310));
+          throw vt.alternate === null ? Error(de(467)) : Error(de(310));
         ga = e, e = {
           memoizedState: ga.memoizedState,
           baseState: ga.baseState,
@@ -45010,7 +45034,7 @@ Error generating stack: ` + r.message + `
         if (typeof e.then == "function") return Qb(e);
         if (e.$$typeof === gl) return fo(e);
       }
-      throw Error(ce(438, String(e)));
+      throw Error(de(438, String(e)));
     }
     n(tI, "use");
     function LO(e) {
@@ -45041,7 +45065,7 @@ Error generating stack: ` + r.message + `
     n(uL, "updateReducer");
     function IO(e, t, a) {
       var r = e.queue;
-      if (r === null) throw Error(ce(311));
+      if (r === null) throw Error(de(311));
       r.lastRenderedReducer = a;
       var o = e.baseQueue, i = r.pending;
       if (i !== null) {
@@ -45104,7 +45128,7 @@ Error generating stack: ` + r.message + `
     n(IO, "updateReducerImpl");
     function BT(e) {
       var t = xr(), a = t.queue;
-      if (a === null) throw Error(ce(311));
+      if (a === null) throw Error(de(311));
       a.lastRenderedReducer = e;
       var r = a.dispatch, o = a.pending, i = t.memoizedState;
       if (o !== null) {
@@ -45121,7 +45145,7 @@ Error generating stack: ` + r.message + `
     function dJ(e, t, a) {
       var r = vt, o = xr(), i = qt;
       if (i) {
-        if (a === void 0) throw Error(ce(407));
+        if (a === void 0) throw Error(de(407));
         a = a();
       } else a = t();
       var s = !Mn(
@@ -45142,7 +45166,7 @@ Error generating stack: ` + r.message + `
             t
           ),
           null
-        ), ya === null) throw Error(ce(349));
+        ), ya === null) throw Error(de(349));
         i || (Sl & 127) !== 0 || fJ(r, t, a);
       }
       return a;
@@ -45209,7 +45233,7 @@ Error generating stack: ` + r.message + `
     }
     n(xJ, "updateOptimisticImpl");
     function Qme(e, t, a, r, o) {
-      if (rI(e)) throw Error(ce(485));
+      if (rI(e)) throw Error(de(485));
       if (e = t.action, e !== null) {
         var i = {
           payload: o,
@@ -45442,7 +45466,7 @@ Error generating stack: ` + r.message + `
     function SJ(e) {
       var t = xr().memoizedState;
       return Yme({ ref: t, nextImpl: e }), function() {
-        if ((Jt & 2) !== 0) throw Error(ce(440));
+        if ((Jt & 2) !== 0) throw Error(de(440));
         return t.impl.apply(void 0, arguments);
       };
     }
@@ -45550,7 +45574,7 @@ Error generating stack: ` + r.message + `
     }
     n(Zme, "noop");
     function TM(e, t, a, r) {
-      if (e.tag !== 5) throw Error(ce(476));
+      if (e.tag !== 5) throw Error(de(476));
       var o = OJ(e).queue;
       MJ(
         e,
@@ -45687,7 +45711,7 @@ Error generating stack: ` + r.message + `
         eagerState: null,
         next: null
       }, rI(e)) {
-        if (t) throw Error(ce(479));
+        if (t) throw Error(de(479));
       } else
         t = cO(
           e,
@@ -45833,11 +45857,11 @@ Error generating stack: ` + r.message + `
         var r = vt, o = Oo();
         if (qt) {
           if (a === void 0)
-            throw Error(ce(407));
+            throw Error(de(407));
           a = a();
         } else {
           if (a = t(), ya === null)
-            throw Error(ce(349));
+            throw Error(de(349));
           (Nt & 127) !== 0 || fJ(r, t, a);
         }
         o.memoizedState = a;
@@ -45897,7 +45921,7 @@ Error generating stack: ` + r.message + `
         var t = Oo(), a = { impl: e };
         return t.memoizedState = a, function() {
           if ((Jt & 2) !== 0)
-            throw Error(ce(440));
+            throw Error(de(440));
           return a.impl.apply(void 0, arguments);
         };
       }, "useEffectEvent")
@@ -46121,12 +46145,12 @@ Error generating stack: ` + r.message + `
                 retryQueue: /* @__PURE__ */ new Set([r])
               }, a.updateQueue = t) : (a = t.retryQueue, a === null ? t.retryQueue = /* @__PURE__ */ new Set([r]) : a.add(r)), $T(e, r, o)), !1;
           }
-          throw Error(ce(435, a.tag));
+          throw Error(de(435, a.tag));
         }
         return $T(e, r, o), FL(), !1;
       }
       if (qt)
-        return t = On.current, t !== null ? ((t.flags & 65536) === 0 && (t.flags |= 256), t.flags |= 65536, t.lanes = o, r !== vM && (e = Error(ce(422), { cause: r }), Db(oi(e, a)))) : (r !== vM && (t = Error(ce(423), {
+        return t = On.current, t !== null ? ((t.flags & 65536) === 0 && (t.flags |= 256), t.flags |= 65536, t.lanes = o, r !== vM && (e = Error(de(422), { cause: r }), Db(oi(e, a)))) : (r !== vM && (t = Error(de(423), {
           cause: r
         }), Db(
           oi(t, a)
@@ -46135,7 +46159,7 @@ Error generating stack: ` + r.message + `
           r,
           o
         ), FT(e, o), ar !== 4 && (ar = 2)), !1;
-      var i = Error(ce(520), { cause: r });
+      var i = Error(de(520), { cause: r });
       if (i = oi(i, a), Ib === null ? Ib = [i] : Ib.push(i), ar !== 4 && (ar = 2), t === null) return !0;
       r = oi(r, a), a = t;
       do {
@@ -46156,7 +46180,7 @@ Error generating stack: ` + r.message + `
       return !1;
     }
     n(the, "throwException");
-    var OO = Error(ce(461)), Mr = !1;
+    var OO = Error(de(461)), Mr = !1;
     function lo(e, t, a, r) {
       t.child = e === null ? nJ(t, null, a, r) : _d(
         t,
@@ -46327,7 +46351,7 @@ Error generating stack: ` + r.message + `
             );
           else if (t.memoizedState !== null)
             t.child = e.child, t.flags |= 128, t = null;
-          else throw Error(ce(558));
+          else throw Error(de(558));
         else if (Mr || _m(e, t, a, !1), o = (a & e.childLanes) !== 0, Mr || o) {
           if (r = ya, r !== null && (s = LZ(r, a), s !== 0 && s !== i.retryLane))
             throw i.retryLane = s, Vd(e, s), tn(r, e, s), OO;
@@ -46352,7 +46376,7 @@ Error generating stack: ` + r.message + `
         e !== null && e.ref !== null && (t.flags |= 4194816);
       else {
         if (typeof a != "function" && typeof a != "object")
-          throw Error(ce(284));
+          throw Error(de(284));
         (e === null || e.ref !== a) && (t.flags |= 4194816);
       }
     }
@@ -46533,7 +46557,7 @@ Error generating stack: ` + r.message + `
           ), t.memoizedState = qT, t = pb(null, r));
         else if (Vu(t), KM(l)) {
           if (s = l.nextSibling && l.nextSibling.dataset, s) var d = s.dgst;
-          s = d, r = Error(ce(419)), r.stack = "", r.digest = s, Db({ value: r, source: null, stack: null }), t = UT(
+          s = d, r = Error(de(419)), r.stack = "", r.digest = s, Db({ value: r, source: null, stack: null }), t = UT(
             e,
             t,
             a
@@ -46697,7 +46721,7 @@ Error generating stack: ` + r.message + `
             return null;
         } else return null;
       if (e !== null && t.child !== e.child)
-        throw Error(ce(153));
+        throw Error(de(153));
       if (t.child !== null) {
         for (e = t.child, a = vl(e, e.pendingProps), t.child = a, a.return = t; e.sibling !== null; )
           e = e.sibling, a = a.sibling = vl(e, e.pendingProps), a.return = t;
@@ -46830,7 +46854,7 @@ Error generating stack: ` + r.message + `
                   break e;
                 }
               }
-              throw t = iM(e) || e, Error(ce(306, t, ""));
+              throw t = iM(e) || e, Error(de(306, t, ""));
             }
           }
           return t;
@@ -46858,7 +46882,7 @@ Error generating stack: ` + r.message + `
             if (vL(
               t,
               t.stateNode.containerInfo
-            ), e === null) throw Error(ce(387));
+            ), e === null) throw Error(de(387));
             r = t.pendingProps;
             var i = t.memoizedState;
             o = i.element, LM(e, t), wb(t, r, null, a);
@@ -46883,7 +46907,7 @@ Error generating stack: ` + r.message + `
                 break e;
               } else if (r !== o) {
                 o = oi(
-                  Error(ce(424)),
+                  Error(de(424)),
                   t
                 ), Db(o), t = OY(
                   e,
@@ -47054,7 +47078,7 @@ Error generating stack: ` + r.message + `
         case 29:
           throw t.pendingProps;
       }
-      throw Error(ce(156, t.tag));
+      throw Error(de(156, t.tag));
     }
     n($J, "beginWork");
     function cl(e) {
@@ -47150,7 +47174,7 @@ Error generating stack: ` + r.message + `
           else {
             if (!r) {
               if (t.stateNode === null)
-                throw Error(ce(166));
+                throw Error(de(166));
               return Da(t), null;
             }
             e = ys.current, em(t) ? uY(t, e) : (e = qee(o, r, a), t.stateNode = e, cl(t));
@@ -47162,7 +47186,7 @@ Error generating stack: ` + r.message + `
           else {
             if (!r) {
               if (t.stateNode === null)
-                throw Error(ce(166));
+                throw Error(de(166));
               return Da(t), null;
             }
             if (i = ys.current, em(t))
@@ -47257,7 +47281,7 @@ Error generating stack: ` + r.message + `
             e.memoizedProps !== r && cl(t);
           else {
             if (typeof r != "string" && t.stateNode === null)
-              throw Error(ce(166));
+              throw Error(de(166));
             if (e = $u.current, em(t)) {
               if (e = t.stateNode, a = t.memoizedProps, r = null, o = co, o !== null)
                 switch (o.tag) {
@@ -47276,8 +47300,8 @@ Error generating stack: ` + r.message + `
           if (a = t.memoizedState, e === null || e.memoizedState !== null) {
             if (r = em(t), a !== null) {
               if (e === null) {
-                if (!r) throw Error(ce(318));
-                if (e = t.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(ce(557));
+                if (!r) throw Error(de(318));
+                if (e = t.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(de(557));
                 e[uo] = t;
               } else
                 Pd(), (t.flags & 128) === 0 && (t.memoizedState = null), t.flags |= 4;
@@ -47287,15 +47311,15 @@ Error generating stack: ` + r.message + `
             if (!e)
               return t.flags & 256 ? (Ln(t), t) : (Ln(t), null);
             if ((t.flags & 128) !== 0)
-              throw Error(ce(558));
+              throw Error(de(558));
           }
           return Da(t), null;
         case 13:
           if (r = t.memoizedState, e === null || e.memoizedState !== null && e.memoizedState.dehydrated !== null) {
             if (o = em(t), r !== null && r.dehydrated !== null) {
               if (e === null) {
-                if (!o) throw Error(ce(318));
-                if (o = t.memoizedState, o = o !== null ? o.dehydrated : null, !o) throw Error(ce(317));
+                if (!o) throw Error(de(318));
+                if (o = t.memoizedState, o = o !== null ? o.dehydrated : null, !o) throw Error(de(317));
                 o[uo] = t;
               } else
                 Pd(), (t.flags & 128) === 0 && (t.memoizedState = null), t.flags |= 4;
@@ -47352,7 +47376,7 @@ Error generating stack: ` + r.message + `
         case 30:
           return null;
       }
-      throw Error(ce(156, t.tag));
+      throw Error(de(156, t.tag));
     }
     n(ohe, "completeWork");
     function nhe(e, t) {
@@ -47368,14 +47392,14 @@ Error generating stack: ` + r.message + `
         case 31:
           if (t.memoizedState !== null) {
             if (Ln(t), t.alternate === null)
-              throw Error(ce(340));
+              throw Error(de(340));
             Pd();
           }
           return e = t.flags, e & 65536 ? (t.flags = e & -65537 | 128, t) : null;
         case 13:
           if (Ln(t), e = t.memoizedState, e !== null && e.dehydrated !== null) {
             if (t.alternate === null)
-              throw Error(ce(340));
+              throw Error(de(340));
             Pd();
           }
           return e = t.flags, e & 65536 ? (t.flags = e & -65537 | 128, t) : null;
@@ -47720,7 +47744,7 @@ Error generating stack: ` + r.message + `
               case 17:
                 break;
               default:
-                if ((e & 1024) !== 0) throw Error(ce(163));
+                if ((e & 1024) !== 0) throw Error(de(163));
             }
             if (e = t.sibling, e !== null) {
               e.return = t.return, Yr = e;
@@ -47972,7 +47996,7 @@ Error generating stack: ` + r.message + `
         case 22:
           return e = e.stateNode, t = e._retryCache, t === null && (t = e._retryCache = new NY()), t;
         default:
-          throw Error(ce(435, e.tag));
+          throw Error(de(435, e.tag));
       }
     }
     n(she, "getRetryCache");
@@ -48010,7 +48034,7 @@ Error generating stack: ` + r.message + `
             }
             l = l.return;
           }
-          if (Ua === null) throw Error(ce(160));
+          if (Ua === null) throw Error(de(160));
           nee(i, s, o), Ua = null, Jo = !1, i = o.alternate, i !== null && (i.return = null), o.return = null;
         }
       if (t.subtreeFlags & 13886)
@@ -48077,7 +48101,7 @@ Error generating stack: ` + r.message + `
                         i = o.createElement(r), po(i, r, a), o.head.appendChild(i);
                         break;
                       default:
-                        throw Error(ce(468, r));
+                        throw Error(de(468, r));
                     }
                     i[uo] = e, Zr(i), r = i;
                   }
@@ -48135,7 +48159,7 @@ Error generating stack: ` + r.message + `
         case 6:
           if (Yo(t, e), Zo(e), r & 4) {
             if (e.stateNode === null)
-              throw Error(ce(162));
+              throw Error(de(162));
             r = e.memoizedProps, a = e.stateNode;
             try {
               a.nodeValue = r;
@@ -48242,7 +48266,7 @@ Error generating stack: ` + r.message + `
             }
             r = r.return;
           }
-          if (a == null) throw Error(ce(160));
+          if (a == null) throw Error(de(160));
           switch (a.tag) {
             case 27:
               var o = a.stateNode, i = KT(e);
@@ -48264,7 +48288,7 @@ Error generating stack: ` + r.message + `
               );
               break;
             default:
-              throw Error(ce(161));
+              throw Error(de(161));
           }
         } catch (f) {
           da(e, e.return, f);
@@ -48842,7 +48866,7 @@ Error generating stack: ` + r.message + `
     }
     n(tn, "scheduleUpdateOnFiber");
     function bee(e, t, a) {
-      if ((Jt & 6) !== 0) throw Error(ce(327));
+      if ((Jt & 6) !== 0) throw Error(de(327));
       var r = !a && (t & 127) === 0 && (t & e.expiredLanes) === 0 || Gb(e, t), o = r ? fhe(e, t) : QT(e, t, !0), i = r;
       do {
         if (o === 0) {
@@ -48891,7 +48915,7 @@ Error generating stack: ` + r.message + `
             switch (r = e, i = o, i) {
               case 0:
               case 1:
-                throw Error(ce(345));
+                throw Error(de(345));
               case 4:
                 if ((t & 4194048) !== t) break;
               case 6:
@@ -48909,7 +48933,7 @@ Error generating stack: ` + r.message + `
               case 5:
                 break;
               default:
-                throw Error(ce(329));
+                throw Error(de(329));
             }
             if ((t & 62914560) === t && (o = oI + 300 - Rn(), 10 < o)) {
               if (Xu(
@@ -49220,7 +49244,7 @@ Error generating stack: ` + r.message + `
                 BO(), ar = 6;
                 break e;
               default:
-                throw Error(ce(462));
+                throw Error(de(462));
             }
           }
           phe();
@@ -49352,9 +49376,9 @@ Error generating stack: ` + r.message + `
       do
         sI();
       while (Fr !== 0);
-      if ((Jt & 6) !== 0) throw Error(ce(327));
+      if ((Jt & 6) !== 0) throw Error(de(327));
       if (t !== null) {
-        if (t === e.current) throw Error(ce(177));
+        if (t === e.current) throw Error(de(177));
         if (i = t.lanes | t.childLanes, i |= uO, Wpe(
           e,
           a,
@@ -49508,7 +49532,7 @@ Error generating stack: ` + r.message + `
       try {
         ea.p = 32 > a ? 32 : a, et.T = null, a = BM, BM = null;
         var i = tc, s = wl;
-        if (Fr = 0, Tm = tc = null, wl = 0, (Jt & 6) !== 0) throw Error(ce(331));
+        if (Fr = 0, Tm = tc = null, wl = 0, (Jt & 6) !== 0) throw Error(de(331));
         var l = Jt;
         if (Jt |= 4, pee(i.current), cee(
           i,
@@ -49598,7 +49622,7 @@ Error generating stack: ` + r.message + `
           r = e.stateNode._retryCache;
           break;
         default:
-          throw Error(ce(314));
+          throw Error(de(314));
       }
       r !== null && r.delete(t), Tee(e, a);
     }
@@ -50117,7 +50141,7 @@ Error generating stack: ` + r.message + `
                 k = Nme;
               else {
                 k = Dme;
-                var E = Ome;
+                var A = Ome;
               }
             else
               g = p.nodeName, !g || g.toLowerCase() !== "input" || p.type !== "checkbox" && p.type !== "radio" ? d && rO(d.elementType) && (k = rY) : k = Pme;
@@ -50130,11 +50154,11 @@ Error generating stack: ` + r.message + `
               );
               break e;
             }
-            E && E(e, p, d), e === "focusout" && d && p.type === "number" && d.memoizedProps.value != null && pM(p, "number", p.value);
+            A && A(e, p, d), e === "focusout" && d && p.type === "number" && d.memoizedProps.value != null && pM(p, "number", p.value);
           }
-          switch (E = d ? fb(d) : window, e) {
+          switch (A = d ? fb(d) : window, e) {
             case "focusin":
-              (aY(E) || E.contentEditable === "true") && (um = E, gM = d, xb = null);
+              (aY(A) || A.contentEditable === "true") && (um = A, gM = d, xb = null);
               break;
             case "focusout":
               xb = gM = um = null;
@@ -50153,7 +50177,7 @@ Error generating stack: ` + r.message + `
             case "keyup":
               sY(m, a, f);
           }
-          var A;
+          var E;
           if (sO)
             e: {
               switch (e) {
@@ -50171,22 +50195,22 @@ Error generating stack: ` + r.message + `
             }
           else
             lm ? FZ(e, a) && (M = "onCompositionEnd") : e === "keydown" && a.keyCode === 229 && (M = "onCompositionStart");
-          M && (_Z && a.locale !== "ko" && (lm || M !== "onCompositionStart" ? M === "onCompositionEnd" && lm && (A = NZ()) : (Wu = f, nO = "value" in Wu ? Wu.value : Wu.textContent, lm = !0)), E = qL(d, M), 0 < E.length && (M = new Z$(
+          M && (_Z && a.locale !== "ko" && (lm || M !== "onCompositionStart" ? M === "onCompositionEnd" && lm && (E = NZ()) : (Wu = f, nO = "value" in Wu ? Wu.value : Wu.textContent, lm = !0)), A = qL(d, M), 0 < A.length && (M = new Z$(
             M,
             e,
             null,
             a,
             f
-          ), m.push({ event: M, listeners: E }), A ? M.data = A : (A = BZ(a), A !== null && (M.data = A)))), (A = Rme ? Eme(e, a) : Ame(e, a)) && (M = qL(d, "onBeforeInput"), 0 < M.length && (E = new Z$(
+          ), m.push({ event: M, listeners: A }), E ? M.data = E : (E = BZ(a), E !== null && (M.data = E)))), (E = Rme ? Eme(e, a) : Ame(e, a)) && (M = qL(d, "onBeforeInput"), 0 < M.length && (A = new Z$(
             "onBeforeInput",
             "beforeinput",
             null,
             a,
             f
           ), m.push({
-            event: E,
+            event: A,
             listeners: M
-          }), E.data = A)), yhe(
+          }), A.data = E)), yhe(
             m,
             e,
             d,
@@ -50337,9 +50361,9 @@ Error generating stack: ` + r.message + `
         case "dangerouslySetInnerHTML":
           if (r != null) {
             if (typeof r != "object" || !("__html" in r))
-              throw Error(ce(61));
+              throw Error(de(61));
             if (a = r.__html, a != null) {
-              if (o.children != null) throw Error(ce(60));
+              if (o.children != null) throw Error(de(60));
               e.innerHTML = a;
             }
           }
@@ -50513,9 +50537,9 @@ Error generating stack: ` + r.message + `
         case "dangerouslySetInnerHTML":
           if (r != null) {
             if (typeof r != "object" || !("__html" in r))
-              throw Error(ce(61));
+              throw Error(de(61));
             if (a = r.__html, a != null) {
-              if (o.children != null) throw Error(ce(60));
+              if (o.children != null) throw Error(de(60));
               e.innerHTML = a;
             }
           }
@@ -50579,7 +50603,7 @@ Error generating stack: ` + r.message + `
                     break;
                   case "children":
                   case "dangerouslySetInnerHTML":
-                    throw Error(ce(137, t));
+                    throw Error(de(137, t));
                   default:
                     ha(e, t, i, s, a, null);
                 }
@@ -50615,7 +50639,7 @@ Error generating stack: ` + r.message + `
                   case "children":
                   case "dangerouslySetInnerHTML":
                     if (f != null)
-                      throw Error(ce(137, t));
+                      throw Error(de(137, t));
                     break;
                   default:
                     ha(e, t, r, f, a, null);
@@ -50665,7 +50689,7 @@ Error generating stack: ` + r.message + `
                   i = l;
                   break;
                 case "dangerouslySetInnerHTML":
-                  if (l != null) throw Error(ce(91));
+                  if (l != null) throw Error(de(91));
                   break;
                 default:
                   ha(e, t, s, l, a, null);
@@ -50721,7 +50745,7 @@ Error generating stack: ` + r.message + `
               switch (d) {
                 case "children":
                 case "dangerouslySetInnerHTML":
-                  throw Error(ce(137, t));
+                  throw Error(de(137, t));
                 default:
                   ha(e, t, d, r, a, null);
               }
@@ -50796,7 +50820,7 @@ Error generating stack: ` + r.message + `
                 case "children":
                 case "dangerouslySetInnerHTML":
                   if (g != null)
-                    throw Error(ce(137, t));
+                    throw Error(de(137, t));
                   break;
                 default:
                   g !== m && ha(
@@ -50886,7 +50910,7 @@ Error generating stack: ` + r.message + `
                 case "children":
                   break;
                 case "dangerouslySetInnerHTML":
-                  if (o != null) throw Error(ce(91));
+                  if (o != null) throw Error(de(91));
                   break;
                 default:
                   o !== i && ha(e, t, s, o, r, i);
@@ -50950,7 +50974,7 @@ Error generating stack: ` + r.message + `
                 case "children":
                 case "dangerouslySetInnerHTML":
                   if (p != null)
-                    throw Error(ce(137, t));
+                    throw Error(de(137, t));
                   break;
                 default:
                   ha(
@@ -51262,16 +51286,16 @@ Error generating stack: ` + r.message + `
     function qee(e, t, a) {
       switch (t = HL(a), e) {
         case "html":
-          if (e = t.documentElement, !e) throw Error(ce(452));
+          if (e = t.documentElement, !e) throw Error(de(452));
           return e;
         case "head":
-          if (e = t.head, !e) throw Error(ce(453));
+          if (e = t.head, !e) throw Error(de(453));
           return e;
         case "body":
-          if (e = t.body, !e) throw Error(ce(454));
+          if (e = t.body, !e) throw Error(de(454));
           return e;
         default:
-          throw Error(ce(451));
+          throw Error(de(451));
       }
     }
     n(qee, "resolveSingletonInstance");
@@ -51451,7 +51475,7 @@ Error generating stack: ` + r.message + `
     n(Vhe, "preinitModuleScript");
     function tZ(e, t, a, r) {
       var o = (o = $u.current) ? VL(o) : null;
-      if (!o) throw Error(ce(446));
+      if (!o) throw Error(de(446));
       switch (e) {
         case "meta":
         case "title":
@@ -51493,11 +51517,11 @@ Error generating stack: ` + r.message + `
               a,
               s.state
             ))), t && r === null)
-              throw Error(ce(528, ""));
+              throw Error(de(528, ""));
             return s;
           }
           if (t && r !== null)
-            throw Error(ce(529, ""));
+            throw Error(de(529, ""));
           return null;
         case "script":
           return t = a.async, a = a.src, typeof a == "string" && t && typeof t != "function" && typeof t != "symbol" ? (t = qm(a), a = gm(
@@ -51509,7 +51533,7 @@ Error generating stack: ` + r.message + `
             state: null
           }, a.set(t, r)), r) : { type: "void", instance: null, count: 0, state: null };
         default:
-          throw Error(ce(444, e));
+          throw Error(de(444, e));
       }
     }
     n(tZ, "getResource");
@@ -51581,7 +51605,7 @@ Error generating stack: ` + r.message + `
           case "void":
             return null;
           default:
-            throw Error(ce(443, t.type));
+            throw Error(de(443, t.type));
         }
       else
         t.type === "stylesheet" && (t.state.loading & 4) === 0 && (r = t.instance, t.state.loading |= 4, mL(r, a.precedence, e));
@@ -52268,7 +52292,7 @@ Error generating stack: ` + r.message + `
     n(WO, "ReactDOMRoot");
     lI.prototype.render = WO.prototype.render = function(e) {
       var t = this._internalRoot;
-      if (t === null) throw Error(ce(409));
+      if (t === null) throw Error(de(409));
       var a = t.current, r = Tn();
       Wee(a, r, e, t, null, null);
     };
@@ -52295,7 +52319,7 @@ Error generating stack: ` + r.message + `
     var cZ = dZ.version;
     if (cZ !== "19.2.0")
       throw Error(
-        ce(
+        de(
           527,
           cZ,
           "19.2.0"
@@ -52304,7 +52328,7 @@ Error generating stack: ` + r.message + `
     ea.findDOMNode = function(e) {
       var t = e._reactInternals;
       if (t === void 0)
-        throw typeof e.render == "function" ? Error(ce(188)) : (e = Object.keys(e).join(","), Error(ce(268, e)));
+        throw typeof e.render == "function" ? Error(de(188)) : (e = Object.keys(e).join(","), Error(de(268, e)));
       return e = Mpe(t), e = e !== null ? hZ(e) : null, e = e === null ? null : e.stateNode, e;
     };
     var ege = {
@@ -52323,7 +52347,7 @@ Error generating stack: ` + r.message + `
       }
     var ub;
     uI.createRoot = function(e, t) {
-      if (!fZ(e)) throw Error(ce(299));
+      if (!fZ(e)) throw Error(de(299));
       var a = !1, r = "", o = HJ, i = VJ, s = UJ;
       return t != null && (t.unstable_strictMode === !0 && (a = !0), t.identifierPrefix !== void 0 && (r = t.identifierPrefix), t.onUncaughtError !== void 0 && (o = t.onUncaughtError), t.onCaughtError !== void 0 && (i = t.onCaughtError), t.onRecoverableError !== void 0 && (s = t.onRecoverableError)), t = Gee(
         e,
@@ -52341,7 +52365,7 @@ Error generating stack: ` + r.message + `
       ), e[Pm] = t.current, qO(e), new WO(t);
     };
     uI.hydrateRoot = function(e, t, a) {
-      if (!fZ(e)) throw Error(ce(299));
+      if (!fZ(e)) throw Error(de(299));
       var r = !1, o = "", i = HJ, s = VJ, l = UJ, c = null;
       return a != null && (a.unstable_strictMode === !0 && (r = !0), a.identifierPrefix !== void 0 && (o = a.identifierPrefix), a.onUncaughtError !== void 0 && (i = a.onUncaughtError), a.onCaughtError !== void 0 && (s = a.onCaughtError), a.onRecoverableError !== void 0 && (l = a.onRecoverableError), a.formState !== void 0 && (c = a.formState)), t = Gee(
         e,
@@ -52523,7 +52547,7 @@ Error generating stack: ` + r.message + `
     u();
     Vr();
     Qg();
-    Hm = R(F(), 1), ui = R(oe(), 1), tge = `
+    Hm = R(F(), 1), ui = R(re(), 1), tge = `
 article :is(.text-body.whitespace-pre-wrap,[data-testid="tweetText"]) {
   font-size: var(--x3-post-size,15px)!important;
   line-height: var(--x3-post-leading,1.4)!important;
@@ -52652,11 +52676,11 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
     let [t, a] = (0, bo.useState)(XO), [r, o] = (0, bo.useState)(!1);
     (0, bo.useEffect)(() => {
       if (!t) return kC();
-      let Z, me = window.setTimeout(() => {
-        Z = kC();
+      let $, me = window.setTimeout(() => {
+        $ = kC();
       }, 1200);
       return () => {
-        clearTimeout(me), Z?.();
+        clearTimeout(me), $?.();
       };
     }, [t]), (0, bo.useEffect)(() => {
       performance.mark("x3:react-ready"), iV(), document.getElementById("x3-root")?.setAttribute("data-x3-ready", "true");
@@ -52669,12 +52693,12 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
     (0, bo.useEffect)(() => (document.documentElement.toggleAttribute("data-x3-hide-spaces", w), () => {
       document.documentElement.removeAttribute("data-x3-hide-spaces");
     }), [w]);
-    let [S, L] = s("lists"), [I, k] = s("discovery"), [E, A] = s("manager"), [M, T] = s("auto-sync");
+    let [S, L] = s("lists"), [I, k] = s("discovery"), [A, E] = s("manager"), [M, T] = s("auto-sync");
     (0, bo.useEffect)(() => {
       if (!M) return;
-      let Z, me, ke = /* @__PURE__ */ n(() => {
+      let $, me, ke = /* @__PURE__ */ n(() => {
         let fe = V() || void 0;
-        fe !== Z && (me?.(), me = void 0, Z = fe, fe && (me = k$(
+        fe !== $ && (me?.(), me = void 0, $ = fe, fe && (me = k$(
           fe,
           (Le) => Ae("smart-lists", "error", "scheduler", String(Le))
         )));
@@ -52685,62 +52709,62 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
         clearInterval(Re), me?.();
       };
     }, [M]);
-    let [P, O] = s("capture"), [D, z] = s("timeline"), [X, q] = s("copy"), { tab: Y } = zC();
+    let [N, O] = s("capture"), [P, z] = s("timeline"), [K, q] = s("copy"), { tab: Y } = zC();
     (0, bo.useEffect)(() => {
       Ox();
-      let Z = window.setInterval(Ox, 2e3);
-      return () => clearInterval(Z);
+      let $ = window.setInterval(Ox, 2e3);
+      return () => clearInterval($);
     }, []);
-    let G = /* @__PURE__ */ n((Z) => BC({ tab: Z }), "setTab"), [B, Q] = s("quick-add"), [U, te] = s("recent-add"), [se, K] = s("profile-lists"), [_, N] = s("profile-list-native"), [de, ue] = (0, bo.useState)(""), be = (0, bo.useRef)(null), _e = (0, bo.useRef)(!1), re = Y === "lists" && !E || Y === "search" && !f ? "settings" : Y;
+    let G = /* @__PURE__ */ n(($) => BC({ tab: $ }), "setTab"), [_, X] = s("quick-add"), [U, ee] = s("recent-add"), [se, ne] = s("profile-lists"), [B, D] = s("profile-list-native"), [ie, ce] = (0, bo.useState)(""), be = (0, bo.useRef)(null), _e = (0, bo.useRef)(!1), ae = Y === "lists" && !A || Y === "search" && !f ? "settings" : Y;
     return (0, bo.useEffect)(() => {
-      let Z = be.current;
-      if (!Z) return;
+      let $ = be.current;
+      if (!$) return;
       let me = "x3:drawer-open";
       try {
-        sessionStorage.getItem(Yt(me)) === "1" && !Z.open && Z.showModal();
+        sessionStorage.getItem(Yt(me)) === "1" && !$.open && $.showModal();
       } catch {
       }
-      o(Z.open);
+      o($.open);
       let ke = new MutationObserver(() => {
-        o(Z.open);
+        o($.open);
         try {
-          sessionStorage.setItem(Yt(me), Z.open ? "1" : "0");
+          sessionStorage.setItem(Yt(me), $.open ? "1" : "0");
         } catch {
         }
       });
-      return ke.observe(Z, {
+      return ke.observe($, {
         attributes: !0,
         attributeFilter: ["open"]
       }), () => ke.disconnect();
     }, []), (0, bo.useEffect)(() => {
-      let Z = /* @__PURE__ */ n(() => {
+      let $ = /* @__PURE__ */ n(() => {
         th("ads", () => ute(p)), th("grok", () => ste(y)), th(
           "navigation",
           () => lte(S, () => {
-            ue(""), G("lists"), be.current?.open || be.current?.showModal();
+            ce(""), G("lists"), be.current?.open || be.current?.showModal();
           })
         ), th("discovery", () => LP(I));
-      }, "run"), me = hu(Z);
-      return Z(), me;
+      }, "run"), me = hu($);
+      return $(), me;
     }, [
       p,
       y,
       S,
       I,
-      E,
+      A,
+      N,
       P,
-      D,
-      X,
-      B,
+      K,
+      _,
       U
     ]), /* @__PURE__ */ (0, Oe.jsxs)(Oe.Fragment, { children: [
       /* @__PURE__ */ (0, Oe.jsx)(
         l$,
         {
-          enabled: B,
+          enabled: _,
           recent: U,
-          open: (Z) => {
-            ue(Z), be.current?.open || be.current?.showModal();
+          open: ($) => {
+            ce($), be.current?.open || be.current?.showModal();
           }
         }
       ),
@@ -52750,9 +52774,9 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
         t$,
         {
           enabled: se,
-          native: _,
-          open: (Z) => {
-            ue(Z), be.current?.open || be.current?.showModal();
+          native: B,
+          open: ($) => {
+            ce($), be.current?.open || be.current?.showModal();
           }
         }
       ),
@@ -52763,7 +52787,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
           "aria-label": i.latest ? "X3 settings \xB7 atualiza\xE7\xE3o dispon\xEDvel" : "X3 settings",
           "data-testid": "x3-launch",
           onClick: () => {
-            ue(""), Ox(), re !== Y && G("settings"), be.current?.open || be.current?.showModal();
+            ce(""), Ox(), ae !== Y && G("settings"), be.current?.open || be.current?.showModal();
           },
           children: [
             "\u2699",
@@ -52776,19 +52800,19 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
         {
           "data-testid": "x3-dialog",
           ref: be,
-          onPointerDown: (Z) => {
-            _e.current = Z.target === Z.currentTarget;
+          onPointerDown: ($) => {
+            _e.current = $.target === $.currentTarget;
           },
           onPointerCancel: () => {
             _e.current = !1;
           },
-          onClick: (Z) => {
+          onClick: ($) => {
             let me = _e.current;
-            if (_e.current = !1, !me || Z.target !== Z.currentTarget) return;
-            let ke = Z.currentTarget.getBoundingClientRect();
-            (Z.clientX < ke.left || Z.clientX > ke.right || Z.clientY < ke.top || Z.clientY > ke.bottom) && Z.currentTarget.close();
+            if (_e.current = !1, !me || $.target !== $.currentTarget) return;
+            let ke = $.currentTarget.getBoundingClientRect();
+            ($.clientX < ke.left || $.clientX > ke.right || $.clientY < ke.top || $.clientY > ke.bottom) && $.currentTarget.close();
           },
-          onClose: () => ue(""),
+          onClose: () => ce(""),
           children: /* @__PURE__ */ (0, Oe.jsxs)("section", { children: [
             /* @__PURE__ */ (0, Oe.jsx)("div", { className: "handle" }),
             l && /* @__PURE__ */ (0, Oe.jsxs)("small", { role: "alert", children: [
@@ -52806,7 +52830,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       Kt.stable ? "Stable" : Kt.branch,
                       " \xB7 ",
-                      "0.1.205"
+                      "0.1.206"
                     ]
                   }
                 )
@@ -52821,19 +52845,19 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                 }
               )
             ] }),
-            (!t || r) && (de && B ? /* @__PURE__ */ (0, Oe.jsx)("div", { className: "x3-quick-body", children: /* @__PURE__ */ (0, Oe.jsx)(
+            (!t || r) && (ie && _ ? /* @__PURE__ */ (0, Oe.jsx)("div", { className: "x3-quick-body", children: /* @__PURE__ */ (0, Oe.jsx)(
               WQ,
               {
-                handle: de,
-                onClose: () => ue("")
+                handle: ie,
+                onClose: () => ce("")
               },
-              de
+              ie
             ) }) : /* @__PURE__ */ (0, Oe.jsx)(Oe.Fragment, { children: /* @__PURE__ */ (0, Oe.jsxs)(
               OX,
               {
                 className: "x3-panel-tabs",
-                value: re,
-                onValueChange: (Z) => G(Z),
+                value: ae,
+                onValueChange: ($) => G($),
                 children: [
                   /* @__PURE__ */ (0, Oe.jsxs)(DX, { className: "x3-tabs", "aria-label": "X3", children: [
                     /* @__PURE__ */ (0, Oe.jsx)(
@@ -52845,7 +52869,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                       }
                     ),
                     f && /* @__PURE__ */ (0, Oe.jsx)(yd, { "data-testid": "x3-tab-search", value: "search", children: "Busca" }),
-                    E && /* @__PURE__ */ (0, Oe.jsx)(yd, { "data-testid": "x3-tab-lists", value: "lists", children: "Listas" }),
+                    A && /* @__PURE__ */ (0, Oe.jsx)(yd, { "data-testid": "x3-tab-lists", value: "lists", children: "Listas" }),
                     /* @__PURE__ */ (0, Oe.jsx)(yd, { value: "mosaico", children: "Mosaico" }),
                     /* @__PURE__ */ (0, Oe.jsxs)(yd, { value: "relay", children: [
                       "Relay ",
@@ -52858,7 +52882,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     {
                       value: "search",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "search",
+                      hidden: ae !== "search",
                       children: /* @__PURE__ */ (0, Oe.jsx)(pQ, {})
                     }
                   ),
@@ -52867,7 +52891,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     {
                       value: "relay",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "relay",
+                      hidden: ae !== "relay",
                       children: /* @__PURE__ */ (0, Oe.jsx)(KW, {})
                     }
                   ),
@@ -52876,7 +52900,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     {
                       value: "mosaico",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "mosaico",
+                      hidden: ae !== "mosaico",
                       children: /* @__PURE__ */ (0, Oe.jsx)(YK, {})
                     }
                   ),
@@ -52885,12 +52909,12 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     {
                       value: "debug",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "debug",
+                      hidden: ae !== "debug",
                       children: /* @__PURE__ */ (0, Oe.jsx)(
                         CQ,
                         {
-                          onNavigate: (Z) => G(
-                            Z === "lists" && !E ? "settings" : Z
+                          onNavigate: ($) => G(
+                            $ === "lists" && !A ? "settings" : $
                           ),
                           onInspect: () => {
                             be.current?.close(), hQ(() => {
@@ -52907,7 +52931,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                       value: "settings",
                       className: "x3-panel",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "settings",
+                      hidden: ae !== "settings",
                       children: [
                         /* @__PURE__ */ (0, Oe.jsx)($W, { status: i }),
                         /* @__PURE__ */ (0, Oe.jsx)(dV, {}),
@@ -52917,12 +52941,12 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                             title: "Montagem turbo",
                             description: "Pain\xE9is sob demanda e servi\xE7os em segundo plano",
                             checked: t,
-                            onChange: (Z) => {
-                              a(Z);
+                            onChange: ($) => {
+                              a($);
                               try {
                                 localStorage.setItem(
                                   Yt("x3:turbo-mount"),
-                                  Z ? "1" : "0"
+                                  $ ? "1" : "0"
                                 );
                               } catch {
                               }
@@ -52949,7 +52973,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                               type: "checkbox",
                               role: "switch",
                               checked: y,
-                              onChange: (Z) => C(Z.target.checked)
+                              onChange: ($) => C($.target.checked)
                             }
                           )
                         ] }),
@@ -52974,7 +52998,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                               type: "checkbox",
                               role: "switch",
                               checked: S,
-                              onChange: (Z) => L(Z.target.checked)
+                              onChange: ($) => L($.target.checked)
                             }
                           )
                         ] }),
@@ -53001,8 +53025,8 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Gerenciador",
                             description: "Mostrar listas detectadas",
-                            checked: E,
-                            onChange: A
+                            checked: A,
+                            onChange: E
                           }
                         ),
                         /* @__PURE__ */ (0, Oe.jsx)(
@@ -53010,7 +53034,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Capturar membros",
                             description: "Guardar membros vis\xEDveis localmente",
-                            checked: P,
+                            checked: N,
                             onChange: O
                           }
                         ),
@@ -53028,7 +53052,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Timeline de v\xEDdeos",
                             description: "Busca de v\xEDdeos por lista",
-                            checked: D,
+                            checked: P,
                             onChange: z
                           }
                         ),
@@ -53046,8 +53070,8 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Adi\xE7\xE3o r\xE1pida",
                             description: "Adicionar perfis a listas",
-                            checked: B,
-                            onChange: Q
+                            checked: _,
+                            onChange: X
                           }
                         ),
                         /* @__PURE__ */ (0, Oe.jsx)(
@@ -53056,7 +53080,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                             title: "Listas no perfil",
                             description: "Mostrar listas conhecidas no cache local",
                             checked: se,
-                            onChange: K
+                            onChange: ne
                           }
                         ),
                         /* @__PURE__ */ (0, Oe.jsx)(
@@ -53064,8 +53088,8 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Abrir lista nativa",
                             description: "Desativado: abrir timeline de pesquisa",
-                            checked: _,
-                            onChange: N
+                            checked: B,
+                            onChange: D
                           }
                         ),
                         /* @__PURE__ */ (0, Oe.jsx)(
@@ -53074,7 +53098,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                             title: "\xDAltima lista",
                             description: "Atalho de inclus\xE3o com um clique",
                             checked: U,
-                            onChange: te
+                            onChange: ee
                           }
                         ),
                         /* @__PURE__ */ (0, Oe.jsx)(
@@ -53082,26 +53106,26 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                           {
                             title: "Copiar membros",
                             description: "Adicionar membros a outra lista",
-                            checked: X,
+                            checked: K,
                             onChange: q
                           }
                         )
                       ]
                     }
                   ),
-                  E && /* @__PURE__ */ (0, Oe.jsx)(
+                  A && /* @__PURE__ */ (0, Oe.jsx)(
                     wd,
                     {
                       value: "lists",
                       forceMount: t ? void 0 : !0,
-                      hidden: re !== "lists",
+                      hidden: ae !== "lists",
                       children: /* @__PURE__ */ (0, Oe.jsx)(
                         DW,
                         {
                           autoSync: M,
-                          capture: P,
-                          timeline: D,
-                          copyEnabled: X
+                          capture: N,
+                          timeline: P,
+                          copyEnabled: K
                         }
                       )
                     }
@@ -53138,7 +53162,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let a = document.createElement("div");
-      a.id = "x3-root", a.dataset.version = "0.1.205", a.dataset.x3Version = "0.1.205", a.dataset.x3Channel = Kt.branch, a.dataset.x3ChannelId = Kt.id, document.body.append(a);
+      a.id = "x3-root", a.dataset.version = "0.1.206", a.dataset.x3Version = "0.1.206", a.dataset.x3Channel = Kt.branch, a.dataset.x3ChannelId = Kt.id, document.body.append(a);
       let r = document.createElement("style");
       r.textContent = `@layer x3-base, theme, components, utilities;
 ` + v$ + `
@@ -53236,7 +53260,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
     dte = R(ete(), 1);
     nte();
     cte();
-    Oe = R(oe(), 1), oge = new x2({
+    Oe = R(re(), 1), oge = new x2({
       defaultOptions: {
         queries: { retry: !1, refetchOnWindowFocus: !1 },
         mutations: { retry: !1 }
