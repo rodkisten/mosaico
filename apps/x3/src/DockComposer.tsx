@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useSearch } from "./use-search";
+import { toggleFavorite } from "./search-history";
 import { Undo2, Redo2, Star, Hash, AtSign, UserRound, Reply, Check, Filter } from "lucide-react";
 import { InputGroup } from "../components/ui/input-group";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent } from "../components/ui/dropdown-menu";
@@ -146,6 +147,7 @@ function renderQuerySuggestions({
 }
 
 export function DockComposer({value,onChange}: {value:string;onChange:(value:string)=>void}) {
-  const [favorites,setFavorites] = useState<string[]>([]);
-  return <QueryComposer<List> value={value} onChange={onChange} label="Query" favorites={favorites} hashtagHistory={[]} parse={parseQueryBlocks} Undo2={Undo2} Redo2={Redo2} InputGroup={InputGroup} renderQuerySuggestions={renderQuerySuggestions} renderQueryTokens={props=>renderQueryTokens({...props,favorites,toggleFavoriteTerm:term=>setFavorites(old=>old.includes(term)?old.filter(t=>t!==term):[...old,term])})}/>;
+  const { state, change, ready } = useSearch();
+  const favorites = state.favorites;
+  return <QueryComposer<List> value={value} onChange={onChange} label="Query" favorites={favorites} hashtagHistory={state.history.flatMap(entry => entry.query.match(/#[\p{L}\p{N}_]+/gu) ?? [])} parse={parseQueryBlocks} Undo2={Undo2} Redo2={Redo2} InputGroup={InputGroup} renderQuerySuggestions={renderQuerySuggestions} renderQueryTokens={props=>renderQueryTokens({...props,favorites,toggleFavoriteTerm:term=>{ if (ready) void change(old=>toggleFavorite(old,term)); }})}/>;
 }
