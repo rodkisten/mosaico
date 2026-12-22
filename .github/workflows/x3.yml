@@ -9,6 +9,8 @@ on:
       - "!x3-releases"
     paths:
       - "apps/x3/**"
+      - "packages/shared-ui/**"
+      - "packages/x-query/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "package-lock.json"

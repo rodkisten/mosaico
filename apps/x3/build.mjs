@@ -52,6 +52,7 @@ const tailwindPrefixPlugin = {
         return {
           contents: transformTailwindPrefixes(code, args.path),
           loader,
+          resolveDir: path.dirname(args.path),
         };
       },
     );

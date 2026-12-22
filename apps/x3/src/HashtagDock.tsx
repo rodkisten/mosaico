@@ -1,5 +1,6 @@
+import { Hash, ChevronUp, ChevronDown, Plus, Minus, X, Search, ExternalLink, Trash2, Pencil, Check } from "lucide-react";
 import { DockComposer } from "./DockComposer";
-import { useEffect, useState, useRef } from "react";
+import { Component, type ReactNode, useEffect, useState, useRef } from "react";
 import { accountId } from "./list-cache";
 import { navigateNative } from "./native-navigation";
 import { tokenize } from "../../../packages/x-query/src/index.js";
@@ -15,6 +16,12 @@ function tokens(value: string) {
 }
 function matching(value: string, tag: string) {
   return tokens(value).find(t => t.value.replace(/^-/, "").toLowerCase() === tag.toLowerCase());
+}
+
+class ComposerBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
 export function HashtagDock({ enabled }: { enabled: boolean }) {
@@ -113,22 +120,26 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
     const next = (negative ? "-" : "") + tag;
     change(selected ? replaceTokenRange(query, selected, next) : [query.trim(), next].filter(Boolean).join(" "));
   }
+  const actionClass = "xthree:!flex xthree:!w-full xthree:!items-center xthree:!justify-start xthree:!gap-2 xthree:!min-h-9 xthree:!h-auto xthree:!rounded-lg xthree:!border-0 xthree:!bg-transparent xthree:!px-2 xthree:!py-1.5 xthree:!text-sm xthree:!font-normal xthree:hover:bg-white/10 xthree:disabled:opacity-30";
+  const iconClass = "xthree:size-4 xthree:shrink-0";
   return (
-    <aside className="fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-current/20 p-2 shadow-xl" style={{background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
+    <aside className="fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] rounded-xl border border-current/15 p-1 shadow-xl" style={{background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
       <style>{'[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}'}</style>
-      <button type="button" aria-expanded={open} className="px-3 py-2" onClick={() => setOpen(!open)}># Query · {tokens(query).length} {open ? "▾" : "▴"}</button>
-        {anchor && <div ref={menu} role="dialog" aria-label={"Opções de " + tag} className="fixed z-[10000] grid w-72 max-w-[calc(100vw-16px)] gap-2 rounded-xl border border-current/20 p-3 shadow-xl max-h-[80dvh] overflow-y-auto" style={{...position,background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
-          <div className="flex items-center justify-between gap-2"><strong>{tag}</strong><button aria-label="Fechar" onClick={() => setAnchor(null)}>×</button></div>
-          <button aria-pressed={!!selected && !selected.value.startsWith("-")} onClick={() => condition(false)}>{selected && !selected.value.startsWith("-") ? "✓ " : "+ "}Incluir</button>
-          <button aria-pressed={!!selected?.value.startsWith("-")} onClick={() => condition(true)}>{selected?.value.startsWith("-") ? "✓ " : "− "}Excluir dos resultados</button>
-          <button disabled={!selected} onClick={() => selected && change(removeTokenRange(query, selected))}>Remover da query</button>
-          <button disabled={!query.trim()} onClick={() => { setAnchor(null); void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"})); }}>Pesquisar query</button>
-          <button disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
-          <button onClick={() => { change(""); setAnchor(null); }}>Limpar storage e query</button>
-          <button onClick={() => { setAnchor(null); setOpen(true); }}>Editar query completa</button>
-        </div>}
+      <button type="button" aria-expanded={open} className="xthree:!flex xthree:!items-center xthree:!gap-2 xthree:!border-0 xthree:!bg-transparent xthree:!rounded-lg xthree:!px-2.5 xthree:!py-1.5 xthree:!min-h-9 xthree:!text-xs" onClick={() => { setAnchor(null); setOpen(v => !v); }}><Hash className={iconClass} /> Query <span className="xthree:rounded-full xthree:bg-white/10 xthree:px-1.5">{tokens(query).length}</span>{open ? <ChevronDown className={iconClass}/> : <ChevronUp className={iconClass}/>}</button>
+      {anchor && <div ref={menu} role="dialog" aria-label={"Opções de " + tag} className="fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-current/15 p-1.5 shadow-xl max-h-[70dvh] overflow-y-auto" style={{...position,background:"var(--x3-bg)",color:"var(--x3-fg)"}}>
+        <div className="flex items-center justify-between gap-2 px-2 py-1"><strong className="truncate text-sm">{tag}</strong><button type="button" aria-label="Fechar" className="xthree:!border-0 xthree:!bg-transparent xthree:!p-1 xthree:!min-h-0" onClick={() => setAnchor(null)}><X className={iconClass}/></button></div>
+        <button className={actionClass} aria-pressed={!!selected && !selected.value.startsWith("-")} onClick={() => condition(false)}><Plus className={iconClass}/>Incluir {selected && !selected.value.startsWith("-") && <Check className={iconClass}/>}</button>
+        <button className={actionClass} aria-pressed={!!selected?.value.startsWith("-")} onClick={() => condition(true)}><Minus className={iconClass}/>Excluir {selected?.value.startsWith("-") && <Check className={iconClass}/>}</button>
+        <button className={actionClass} disabled={!selected} onClick={() => selected && change(removeTokenRange(query, selected))}><X className={iconClass}/>Remover termo</button>
+        <div className="my-1 border-t border-current/10"/>
+        <button className={actionClass} disabled={!query.trim()} onClick={() => { setAnchor(null); void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"})); }}><Search className={iconClass}/>Pesquisar</button>
+        <button className={actionClass} disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}><ExternalLink className={iconClass}/>Abrir no app</button>
+        <button className={actionClass} onClick={() => { setAnchor(null); setOpen(true); }}><Pencil className={iconClass}/>Editar query</button>
+        <div className="my-1 border-t border-current/10"/>
+        <button className={actionClass} disabled={!query} onClick={() => { change(""); setAnchor(null); }}><Trash2 className={iconClass}/>Limpar query</button>
+      </div>}
       {open && <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
-        <DockComposer value={query} onChange={change} />
+        <ComposerBoundary fallback={<textarea aria-label="Query" className="w-full rounded-lg border border-current/20 bg-transparent p-2 text-base" value={query} onChange={e => change(e.target.value)} />}><DockComposer value={query} onChange={change} /></ComposerBoundary>
         <div className="flex flex-wrap gap-2">
           <button disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}>Pesquisar</button>
           <button disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
