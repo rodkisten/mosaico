@@ -383,6 +383,10 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.13
+        version: 19.2.13
 
   packages/x-query: {}
 
