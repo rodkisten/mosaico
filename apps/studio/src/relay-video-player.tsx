@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import "video.js/dist/video-js.css";
+import { useRef, useState } from "react";
+import { ExternalLink } from "lucide-react";
 
 export function RelayVideoPlayer({
   src,
@@ -10,45 +10,45 @@ export function RelayVideoPlayer({
   src: string;
   poster?: string;
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let cancelled = false;
-    let dispose: (() => void) | undefined;
-    void import("video.js").then(({ default: videojs }) => {
-      if (cancelled || !host.current) return;
-      const element = document.createElement("video");
-      element.classList.add("video-js", "vjs-big-play-centered");
-      host.current.append(element);
-      const player = videojs(element, {
-        controls: true,
-        autoplay: false,
-        preload: "none",
-        playsinline: true,
-        fluid: true,
-        poster,
-        sources: [
-          {
-            src,
-            type: new URL(src).pathname.endsWith(".m3u8")
-              ? "application/x-mpegURL"
-              : "video/mp4",
-          },
-        ],
-      }) as unknown as {
-        on(event: "play", callback: () => void): void;
-        dispose(): void;
-      };
-      player.on("play", () => {
-        for (const other of document.querySelectorAll("video")) {
-          if (other !== element) other.pause();
-        }
-      });
-      dispose = () => player.dispose();
-    });
-    return () => {
-      cancelled = true;
-      dispose?.();
-    };
-  }, [src, poster]);
-  return <div data-vjs-player ref={host} />;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="space-y-2">
+      <video
+        ref={videoRef}
+        src={src}
+        poster={poster}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-video w-full rounded-xl bg-black object-contain"
+        onPlay={() => {
+          document.querySelectorAll("video").forEach((other) => {
+            if (other !== videoRef.current) other.pause();
+          });
+        }}
+        onError={() => setFailed(true)}
+        onLoadedMetadata={() => setFailed(false)}
+      >
+        Seu navegador não oferece suporte a este vídeo.
+      </video>
+      {failed && (
+        <div role="alert" className="space-y-1 text-xs text-muted-foreground">
+          <p>
+            Não foi possível reproduzir esta mídia. A URL pode ter expirado ou o
+            formato pode não ser compatível.
+          </p>
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 underline underline-offset-2"
+          >
+            <ExternalLink className="size-3" /> Abrir arquivo de vídeo
+          </a>
+        </div>
+      )}
+    </div>
+  );
 }

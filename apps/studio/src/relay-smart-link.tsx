@@ -1,0 +1,123 @@
+"use client";
+
+import { ExternalLink, Smartphone } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type Platform = "x" | "instagram";
+
+function safeHttp(value: string) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) &&
+      !url.username &&
+      !url.password
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function destination(value: string, platform: Platform) {
+  const raw = value.replace(/[.,!?;:]+$/, "");
+  if (raw.startsWith("@")) {
+    const name = raw.slice(1);
+    return platform === "instagram"
+      ? {
+          web: `https://www.instagram.com/${name}/`,
+          app: `instagram://user?username=${encodeURIComponent(name)}`,
+        }
+      : {
+          web: `https://x.com/${name}`,
+          app: `twitter://user?screen_name=${encodeURIComponent(name)}`,
+        };
+  }
+  if (raw.startsWith("#")) {
+    const name = raw.slice(1);
+    return platform === "instagram"
+      ? {
+          web: `https://www.instagram.com/explore/tags/${encodeURIComponent(name)}/`,
+          app: `instagram://tag?name=${encodeURIComponent(name)}`,
+        }
+      : {
+          web: `https://x.com/search?q=${encodeURIComponent(raw)}`,
+          app: `twitter://search?query=${encodeURIComponent(raw)}`,
+        };
+  }
+  const web = safeHttp(raw);
+  if (!web) return null;
+  const url = new URL(web);
+  if (
+    ["x.com", "www.x.com", "twitter.com", "www.twitter.com"].includes(
+      url.hostname,
+    )
+  ) {
+    const statusId = url.pathname.match(/\/status\/(\d+)/)?.[1];
+    const profile = url.pathname.match(/^\/([A-Za-z0-9_]{1,30})\/?$/)?.[1];
+    return {
+      web,
+      app: statusId
+        ? `twitter://status?id=${statusId}`
+        : profile
+          ? `twitter://user?screen_name=${profile}`
+          : null,
+    };
+  }
+  if (["instagram.com", "www.instagram.com"].includes(url.hostname)) {
+    const profile = url.pathname.match(/^\/([A-Za-z0-9_.]+)\/?$/)?.[1];
+    return {
+      web,
+      app: profile
+        ? `instagram://user?username=${encodeURIComponent(profile)}`
+        : null,
+    };
+  }
+  return { web, app: null };
+}
+
+export function RelaySmartLink({
+  value,
+  platform = "x",
+  label,
+}: {
+  value: string;
+  platform?: Platform;
+  label?: string;
+}) {
+  const target = destination(value, platform);
+  if (!target) return <span>{label ?? value}</span>;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        type="button"
+        aria-label={`Opções para ${label ?? value}`}
+        className="inline max-w-full cursor-pointer break-all text-sky-400 underline decoration-sky-400/40 underline-offset-2 hover:text-sky-300"
+      >
+        {label ?? value}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-44">
+        <DropdownMenuItem
+          onClick={() =>
+            window.open(target.web, "_blank", "noopener,noreferrer")
+          }
+        >
+          <ExternalLink className="size-4" /> Abrir na web
+        </DropdownMenuItem>
+        {target.app && (
+          <DropdownMenuItem
+            onClick={() => {
+              window.location.href = target.app!;
+            }}
+          >
+            <Smartphone className="size-4" /> Abrir no app
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

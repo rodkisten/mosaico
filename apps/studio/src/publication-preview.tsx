@@ -1,6 +1,8 @@
 "use client";
 
-import { CirclePlay, ExternalLink, Film } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { RelayRichText } from "./relay-rich-text";
+import { RelaySmartLink } from "./relay-smart-link";
 import useEmblaCarousel from "embla-carousel-react";
 import "photoswipe/style.css";
 import { useEffect, useRef, useState } from "react";
@@ -77,6 +79,36 @@ function publicationAvatar(item: Record<string, unknown>) {
   );
 }
 
+function publicationIdentity(item: Record<string, unknown>) {
+  const metadata = item.metadata as Record<string, unknown> | null | undefined;
+  const platform: "instagram" | "x" =
+    item.provider === "instagram" || metadata?.socialPlatform === "instagram"
+      ? ("instagram" as const)
+      : ("x" as const);
+  const username = firstText(
+    metadata?.socialAuthorUsername,
+    metadata?.socialAuthor,
+  );
+  const authorHandle =
+    typeof username === "string" && /^@?[A-Za-z0-9_]{1,30}$/.test(username)
+      ? "@" + username.replace(/^@/, "")
+      : undefined;
+  return { platform, authorHandle };
+}
+
+function publicationMedia(item: Record<string, unknown>) {
+  const media = records(item.media ?? item.attachments).flatMap((entry) => {
+    const src = https(entry.video_url ?? entry.media_url ?? entry.url);
+    if (!src) return [];
+    const video =
+      entry.type === "video" ||
+      entry.media_type === "video" ||
+      /\.(mp4|m3u8)(\?|$)/i.test(src);
+    return [{ src, video, poster: https(entry.thumbnail_url ?? entry.poster) }];
+  });
+  return media;
+}
+
 export function PublicationPreview({
   item,
 }: {
@@ -102,24 +134,15 @@ export function PublicationPreview({
   const [ref, api] = useEmblaCarousel({ loop: false });
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const { author, text } = publicationText(item);
   const original = https(item.canonical_url ?? item.url);
   const avatar = publicationAvatar(item);
-  const media = records(item.media ?? item.attachments).flatMap((entry) => {
-    const src = https(entry.video_url ?? entry.media_url ?? entry.url);
-    if (!src) return [];
-    const video =
-      entry.type === "video" ||
-      entry.media_type === "video" ||
-      /\.(mp4|m3u8)(\?|$)/i.test(src);
-    return [{ src, video, poster: https(entry.thumbnail_url ?? entry.poster) }];
-  });
+  const { platform, authorHandle } = publicationIdentity(item);
+  const media = publicationMedia(item);
   useEffect(() => {
     if (!api) return;
     const select = () => {
       setIndex(api.selectedScrollSnap());
-      setPlaying(false);
     };
     api.on("select", select);
     return () => {
@@ -131,7 +154,17 @@ export function PublicationPreview({
       {author && (
         <div className="flex items-center gap-2">
           <AuthorAvatar avatar={avatar} />
-          <span className="truncate text-sm font-medium">{author}</span>
+          <span className="min-w-0 truncate text-sm font-medium">
+            {authorHandle ? (
+              <RelaySmartLink
+                value={authorHandle}
+                label={author}
+                platform={platform}
+              />
+            ) : (
+              author
+            )}
+          </span>
         </div>
       )}
       {typeof text === "string" && text && (
@@ -143,7 +176,7 @@ export function PublicationPreview({
                 : "line-clamp-3 whitespace-pre-wrap text-sm"
             }
           >
-            {text}
+            <RelayRichText text={text} platform={platform} />
           </p>
           {text.length > 120 && (
             <button
@@ -163,34 +196,7 @@ export function PublicationPreview({
               {media.map((entry, i) => (
                 <div key={entry.src + i} className="min-w-0 flex-[0_0_100%]">
                   {entry.video ? (
-                    i === index && playing ? (
-                      <RelayVideoPlayer src={entry.src} poster={entry.poster} />
-                    ) : (
-                      <button
-                        type="button"
-                        className={`relative flex w-full items-center justify-center gap-3 rounded-xl bg-zinc-800/60 ${entry.poster ? "aspect-video" : "min-h-16 px-3 py-3"}`}
-                        onClick={() => setPlaying(true)}
-                      >
-                        {entry.poster && (
-                          <img
-                            src={entry.poster}
-                            alt=""
-                            loading="lazy"
-                            className="absolute inset-0 size-full object-contain"
-                          />
-                        )}
-                        <span className="relative flex items-center gap-2 text-sm font-medium text-white">
-                          {entry.poster ? (
-                            <CirclePlay className="size-10 drop-shadow-lg" />
-                          ) : (
-                            <>
-                              <Film className="size-5 text-zinc-400" /> Vídeo{" "}
-                              <CirclePlay className="size-6" />
-                            </>
-                          )}
-                        </span>
-                      </button>
-                    )
+                    <RelayVideoPlayer src={entry.src} poster={entry.poster} />
                   ) : (
                     <button
                       type="button"
@@ -237,14 +243,14 @@ export function PublicationPreview({
         </div>
       )}
       {original && (
-        <a
-          href={original}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
-        >
-          <ExternalLink className="size-3.5" /> Abrir original
-        </a>
+        <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ExternalLink className="size-3.5" />
+          <RelaySmartLink
+            value={original}
+            label="Abrir original"
+            platform={platform}
+          />
+        </div>
       )}
     </div>
   );
