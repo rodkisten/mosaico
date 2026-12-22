@@ -22,13 +22,24 @@ async function prepareTailwindSource() {
     const transformed = transformTailwindPrefixes(code, srcPath);
     await writeFile(path.join(TW_SOURCE_DIR, entry.name), transformed, "utf8");
   }
+  for (const dir of ["../../packages/shared-ui/src/query", "src"]) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (!entry.isFile() || !/^(query-.*|token-style|HashtagDock|DockComposer)\.(tsx?|jsx?)$/.test(entry.name)) continue;
+      const srcPath = path.join(dir, entry.name);
+      await writeFile(path.join(TW_SOURCE_DIR, "shared-" + entry.name), transformTailwindPrefixes(await readFile(srcPath,"utf8"),srcPath));
+    }
+  }
 }
 
 const tailwindPrefixPlugin = {
   name: "tailwind-prefix-ast",
   setup(esbuild) {
+    esbuild.onResolve({filter:/^react(?:\/.*)?$/}, args => {
+      if (!args.importer.includes("packages/shared-ui")) return;
+      return esbuild.resolve(args.path,{resolveDir:process.cwd(),kind:args.kind});
+    });
     esbuild.onLoad(
-      { filter: /components[\\/]ui[\\/].*\.(tsx?|jsx?)$/ },
+      { filter: /(?:components[\\/]ui[\\/].*|shared-ui[\\/]src[\\/]query[\\/].*|(?:HashtagDock|DockComposer))\.(tsx?|jsx?)$/ },
       async (args) => {
         const code = await readFile(args.path, "utf8");
         const loader = args.path.endsWith(".tsx")

@@ -1,8 +1,9 @@
+import { DockComposer } from "./DockComposer";
 import { useEffect, useState } from "react";
 import { accountId } from "./list-cache";
 import { navigateNative } from "./native-navigation";
 import { tokenize } from "../../../packages/x-query/src/index.js";
-import { queryTokenColor, replaceTokenRange, removeTokenRange } from "../../../packages/shared-ui/src/query/token-style";
+import { replaceTokenRange, removeTokenRange } from "../../../packages/shared-ui/src/query/token-style";
 
 const selector = 'a[href*="/hashtag/"], a[href*="/search?q="]';
 function hashtag(anchor: HTMLAnchorElement) {
@@ -90,8 +91,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
           <button aria-pressed={!!selected?.value.startsWith("-")} onClick={() => condition(true)}>− Excluir dos resultados</button>
           <button disabled={!selected} onClick={() => selected && change(removeTokenRange(query, selected))}>Remover da query</button>
         </div>}
-        <div className="flex flex-wrap gap-1">{tokens(query).map(t => <button key={t.start} className={"rounded border border-current/20 px-2 py-1 " + queryTokenColor(t.value)} onClick={() => { const term = t.value.replace(/^-/, ""); if (term.startsWith("#")) setTag(term); }}>{t.value}</button>)}</div>
-        <textarea aria-label="Query" className="w-full rounded border border-current/20 bg-transparent p-2 text-base" value={query} onChange={e => change(e.target.value)} />
+        <DockComposer value={query} onChange={change} />
         <div className="flex flex-wrap gap-2">
           <button disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}>Pesquisar</button>
           <button disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
