@@ -147,8 +147,17 @@ export async function ingestCapturePage(
     );
   }
 
+  statements.push(
+    db
+      .prepare(
+        "UPDATE capture_sources SET lease_token = NULL, lease_until = NULL " +
+          "WHERE account_id = ? AND source_id = ? AND lease_token = ?",
+      )
+      .bind(input.accountId, input.sourceId, input.leaseToken),
+  );
+
   const results = await db.batch(statements);
-  if (results[0]?.meta.changes !== 1) {
+  if (results[0]?.meta.changes !== 1 || results.at(-1)?.meta.changes !== 1) {
     throw new Error("CAPTURE_LEASE_LOST");
   }
 
