@@ -5,4 +5,4 @@
 
 @custom-variant dark (&:is(.dark *));
 @source "./";
-@source "../.x3-tw-source";
+@source "../components/ui";

@@ -1,5 +1,6 @@
 "use client";
 
+import { getX3PortalContainer } from "../../src/lib/portal-container";
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { cn } from "cn";
@@ -10,7 +11,13 @@ function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
 }
 
 function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
-  return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
+  return (
+    <MenuPrimitive.Portal
+      container={getX3PortalContainer()}
+      data-slot="dropdown-menu-portal"
+      {...props}
+    />
+  );
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
@@ -24,17 +31,19 @@ function DropdownMenuContent({
   sideOffset = 4,
   className,
   container,
+  positionerClassName,
   ...props
 }: MenuPrimitive.Popup.Props & {
   container?: MenuPrimitive.Portal.Props["container"];
+  positionerClassName?: string;
 } & Pick<
     MenuPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
   return (
-    <MenuPrimitive.Portal container={container}>
+    <MenuPrimitive.Portal container={container ?? getX3PortalContainer()}>
       <MenuPrimitive.Positioner
-        className="isolate z-50 outline-none"
+        className={cn("isolate z-50 outline-none", positionerClassName)}
         align={align}
         alignOffset={alignOffset}
         side={side}

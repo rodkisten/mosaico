@@ -134,6 +134,9 @@ jobs:
           X3_LOCAL_PREVIEW: "1"
         run: node e2e/smoke.mjs
 
+      - name: Query Composer regression
+        working-directory: apps/x3
+        run: node e2e/query-composer.mjs
       - name: Check publication eligibility
         id: eligibility
         env:

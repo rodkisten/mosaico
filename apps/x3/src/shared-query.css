@@ -1,6 +1,11 @@
 @import "tailwindcss/theme.css" layer(theme);
+
 @source "../../../packages/shared-ui/src/query";
+@source "../components/ui";
 @source "./DockComposer.tsx";
+@source "./HashtagDock.tsx";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--x3-bg);
@@ -8,16 +13,29 @@
   --color-muted: var(--x3-query-muted);
   --color-muted-foreground: var(--x3-query-muted-fg);
   --color-border: var(--x3-query-border);
+  --color-input: var(--x3-query-border);
   --color-ring: var(--x3-query-border);
   --color-accent: var(--x3-query-muted);
+  --color-accent-foreground: var(--x3-fg);
+  --color-secondary: var(--x3-query-muted);
+  --color-secondary-foreground: var(--x3-fg);
+  --color-popover: var(--x3-bg);
+  --color-popover-foreground: var(--x3-fg);
+  --color-card: var(--x3-bg);
+  --color-card-foreground: var(--x3-fg);
+  --color-primary: var(--x3-fg);
+  --color-primary-foreground: var(--x3-bg);
   --color-destructive: var(--color-red-500);
 }
 
 @scope (#x3-root) {
   :scope {
     --x3-query-muted: color-mix(in srgb, var(--x3-fg) 10%, var(--x3-bg));
+
     --x3-query-muted-fg: color-mix(in srgb, var(--x3-fg) 65%, var(--x3-bg));
+
     --x3-query-border: color-mix(in srgb, var(--x3-fg) 20%, var(--x3-bg));
   }
+
   @tailwind utilities;
 }

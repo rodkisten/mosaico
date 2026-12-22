@@ -1,3 +1,4 @@
+import { getX3PortalContainer } from "../../src/lib/portal-container";
 import * as React from "react";
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu";
 import { cn } from "cn";
@@ -9,7 +10,11 @@ function ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {
 
 function ContextMenuPortal({ ...props }: ContextMenuPrimitive.Portal.Props) {
   return (
-    <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+    <ContextMenuPrimitive.Portal
+      container={getX3PortalContainer()}
+      data-slot="context-menu-portal"
+      {...props}
+    />
   );
 }
 
@@ -39,7 +44,7 @@ function ContextMenuContent({
     "align" | "alignOffset" | "side" | "sideOffset"
   >) {
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={getX3PortalContainer()}>
       <ContextMenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}

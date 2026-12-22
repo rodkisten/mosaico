@@ -29,20 +29,10 @@ type List = { id: string; name: string };
 const ListAvatar = () => <Hash className="size-3" />;
 const QueryMenuContent = (
   props: ComponentProps<typeof DropdownMenuContent>,
-) => (
-  <DropdownMenuContent
-    {...props}
-    container={document.getElementById("x3-root")}
-  />
-);
+) => <DropdownMenuContent {...props} positionerClassName="z-[10001]!" />;
 const QuerySubContent = (
   props: ComponentProps<typeof DropdownMenuSubContent>,
-) => (
-  <DropdownMenuSubContent
-    {...props}
-    container={document.getElementById("x3-root")}
-  />
-);
+) => <DropdownMenuSubContent {...props} positionerClassName="z-[10002]!" />;
 const ui = {
   DropdownMenu,
   DropdownMenuTrigger,
