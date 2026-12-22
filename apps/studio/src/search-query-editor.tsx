@@ -1,3 +1,4 @@
+import { InputGroup } from "@/components/ui/input-group";
 import { useFavoriteTerms } from "./search-favorite-terms";
 import { renderQueryTokens } from "./search-query-tokens";
 import { parse } from "./search-compiler";
@@ -25,6 +26,7 @@ export function QueryEditor(props: {
       renderQuerySuggestions={renderQuerySuggestions}
       Undo2={Undo2}
       Redo2={Redo2}
+      InputGroup={InputGroup}
     />
   );
 }

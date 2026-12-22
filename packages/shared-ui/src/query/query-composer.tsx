@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode, type ComponentType } from "react";
+import { useId, useState, type ReactNode, type ComponentType, type ComponentProps } from "react";
 import { tokenize } from "../../../x-query/src/index.js";
 import { useQueryHistory } from "./use-query-history";
 import { querySuggestions, type QueryListOption } from "./query-suggestions";
@@ -92,7 +92,9 @@ export function QueryComposer<L extends QueryListOption>({
   renderQuerySuggestions,
   Undo2,
   Redo2,
+  InputGroup,
 }: {
+  InputGroup: ComponentType<ComponentProps<"div">>;
   favorites: readonly string[];
   hashtagHistory: string[];
   parse: (term: string) => unknown;
@@ -185,8 +187,17 @@ export function QueryComposer<L extends QueryListOption>({
         }
       }}
     >
-      {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2 })}
-      <div className="rounded-xl border bg-background p-2 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <div className="flex items-center gap-1">
+          <button type="button" aria-pressed={raw} onClick={() => setRaw(!raw)}
+            className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
+            {raw ? "Visual" : "Query"}
+          </button>
+          {renderHistoryToolbar({ past, future, undo, redo, Undo2, Redo2 })}
+        </div>
+      </div>
+      <InputGroup className="!h-auto !flex-col !items-stretch gap-2 !rounded-xl !border-border p-3 focus-within:border-ring">
         {raw ? (
           <textarea
             aria-label={label}
@@ -195,7 +206,7 @@ export function QueryComposer<L extends QueryListOption>({
             className="field-sizing-content min-h-12 w-full resize-none bg-transparent font-mono !text-base outline-none"
           />
         ) : (
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex min-h-12 flex-wrap items-center gap-1.5">
             {renderQueryTokens({
               tokens,
               lists,
@@ -312,14 +323,14 @@ export function QueryComposer<L extends QueryListOption>({
           setDraft,
           append,
         })}
-      </div>
-      <button
-        type="button"
-        className="text-xs text-muted-foreground"
-        onClick={() => setRaw(!raw)}
-      >
-        {raw ? "Editor visual" : "Editar query original"}
-      </button>
+        <div className="flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
+          <span>{tokens.length} {tokens.length === 1 ? "termo" : "termos"}</span>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={!value} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => void navigator.clipboard.writeText(value).catch(() => {})}>Copiar</button>
+            <button type="button" disabled={!value && !draft} className="rounded px-2 py-1 hover:bg-muted disabled:opacity-30" onClick={() => { change(""); resetEditing(); }}>Limpar</button>
+          </div>
+        </div>
+      </InputGroup>
     </div>
   );
 }
