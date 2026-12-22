@@ -365,7 +365,13 @@ export function QueryComposer<L extends QueryListOption>({
           setDraft,
           append,
         })}
-        <div className="flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
+        <div
+          className={
+            compact
+              ? "flex items-center justify-between gap-2 pt-1 text-xs text-muted-foreground"
+              : "flex items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground"
+          }
+        >
           <span>
             {tokens.length} {tokens.length === 1 ? "termo" : "termos"}
           </span>

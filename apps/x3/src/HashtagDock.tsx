@@ -253,7 +253,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
           ref={menu}
           role="dialog"
           aria-label={"Opções de " + tag}
-          className="fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 rounded-xl border border-current/15 p-1.5 shadow-xl max-h-[70dvh] overflow-y-auto"
+          className="x3-surface fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 p-1.5 max-h-[70dvh] overflow-y-auto"
           style={{
             ...position,
             background: "var(--x3-bg)",
@@ -365,25 +365,29 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
           >
             <DockComposer value={query} onChange={change} />
           </ComposerBoundary>
-          <div className="flex items-center justify-between gap-1 border-t border-current/10 pt-1">
+          <div className="flex items-center gap-2 border-t border-current/10 pt-2">
             <button
+              type="button"
+              data-slot="query-search-action"
               aria-label="Pesquisar"
-              title="Pesquisar"
-              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9"
               disabled={!query.trim()}
+              className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-foreground px-3 text-sm font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-30"
               onClick={() =>
                 void navigateNative(
                   "/search?" + new URLSearchParams({ q: query, f: "live" }),
                 )
               }
             >
-              <Search className={iconClass} />
+              <Search className="size-4" />
+              Pesquisar
             </button>
             <button
+              type="button"
+              data-slot="query-native-action"
               aria-label="Abrir no app"
               title="Abrir no app"
-              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9"
               disabled={!query.trim()}
+              className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground hover:bg-muted disabled:opacity-30"
               onClick={() =>
                 location.assign(
                   "twitter://search?" +
@@ -391,19 +395,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
                 )
               }
             >
-              <ExternalLink className={iconClass} />
-            </button>
-            <button
-              aria-label="Limpar query"
-              title="Limpar query"
-              className="xthree:!border-0 xthree:!bg-transparent xthree:!p-2 xthree:!min-h-9 xthree:!text-red-400"
-              disabled={!query}
-              onClick={() => {
-                change("");
-                setTag("");
-              }}
-            >
-              <Trash2 className={iconClass} />
+              <ExternalLink className="size-4" />
             </button>
           </div>
         </div>
