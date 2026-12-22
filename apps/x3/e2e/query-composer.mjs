@@ -24,7 +24,10 @@ const result = await build({
 assertReactSingleton(result.metafile);
 
 const bundle = result.outputFiles[0].text;
-const css = await readFile("src/generated.css", "utf8");
+const css = [
+  await readFile("src/generated.css", "utf8"),
+  await readFile("src/ui.css", "utf8"),
+].join("\n");
 
 const browser = await chromium.launch({
   headless: true,
@@ -170,6 +173,30 @@ try {
 
       assert.equal(style.fontSize, "16px");
       assert.ok(style.width > 0);
+
+      const pill = page.locator('#fixture button[title="#typescript"]').first();
+
+      // The current query may have changed during previous checks.
+      if (await pill.count()) {
+        const metrics = await pill.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+
+          return {
+            width: rect.width,
+            height: rect.height,
+            fontSize: style.fontSize,
+            background: style.backgroundColor,
+            border: style.borderColor,
+          };
+        });
+
+        console.log("[REAL PILL METRICS]", JSON.stringify(metrics));
+
+        assert.ok(metrics.height > 0);
+        assert.ok(metrics.height < 44);
+        assert.ok(metrics.width > 0);
+      }
 
       const nativeAfter = await page.locator("#native").evaluate((element) => ({
         display: getComputedStyle(element).display,

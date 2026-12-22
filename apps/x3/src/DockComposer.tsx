@@ -25,8 +25,10 @@ import type { ComponentProps } from "react";
 import { QueryComposer } from "../../../packages/shared-ui/src/query/query-composer";
 import { QueryTokenPill } from "../../../packages/shared-ui/src/query/query-token-pill";
 import { parseQueryBlocks } from "../../../packages/x-query/src/index.js";
-type List = { id: string; name: string };
-const ListAvatar = () => <Hash className="size-3" />;
+import type { List } from "./list-cache";
+import { useQueryLists } from "./use-query-lists";
+import { QueryListAvatar as ListAvatar } from "./QueryListAvatar";
+
 const QueryMenuContent = (
   props: ComponentProps<typeof DropdownMenuContent>,
 ) => <DropdownMenuContent {...props} positionerClassName="z-[10001]!" />;
@@ -161,7 +163,7 @@ function renderQuerySuggestions({
             >
               {/^-?#/.test(term) &&
                 (hashtagList(term, lists) ? (
-                  <ListAvatar />
+                  <ListAvatar list={hashtagList(term, lists)} />
                 ) : (
                   <Hash className="inline size-3" />
                 ))}{" "}
@@ -184,7 +186,7 @@ function renderQuerySuggestions({
               }
               onClick={() => append((match?.[1] ?? "") + "list:" + list.id)}
             >
-              <ListAvatar />
+              <ListAvatar list={list} />
               {list.name}
             </button>
           ))}
@@ -202,9 +204,11 @@ export function DockComposer({
   onChange: (value: string) => void;
 }) {
   const { state, change, ready } = useSearch();
+  const { lists } = useQueryLists();
   const favorites = Array.isArray(state.favorites) ? state.favorites : [];
   return (
     <QueryComposer<List>
+      lists={lists}
       density="compact"
       value={value}
       onChange={onChange}
