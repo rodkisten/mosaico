@@ -84,15 +84,22 @@ describe("Relay migration ordering", () => {
   });
 });
 
-describe("Relay CI package authentication", () => {
+describe("Relay shared CI bootstrap", () => {
+  const sharedAction =
+    "rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d";
+
   for (const [name, workflow] of [
     ["validation", ciWorkflow],
     ["production", releaseWorkflow],
   ] as const) {
-    it(`authenticates GitHub Packages in ${name}`, () => {
+    it(`uses the shared authenticated bootstrap in ${name}`, () => {
       assert.match(workflow, /packages:\s*read/);
-      assert.match(workflow, /NODE_AUTH_TOKEN:\s*\$\{\{ github\.token \}\}/);
-      assert.match(workflow, /pnpm install --frozen-lockfile/);
+      assert.ok(workflow.includes(sharedAction));
+      assert.ok(workflow.includes('install: "true"'));
+      assert.ok(workflow.includes('node-version: "24"'));
+      assert.ok(workflow.includes("package-manager: pnpm"));
+      assert.ok(workflow.includes('package-manager-version: "12.0.0"'));
+      assert.doesNotMatch(workflow, /pnpm\/action-setup@/);
     });
   }
 });

@@ -41,17 +41,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v6
+      - name: Install workspace
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
         with:
           node-version: "24"
-          cache: pnpm
-
-      - name: Install workspace
-        env:
-          NODE_AUTH_TOKEN: ${{ github.token }}
-        run: pnpm install --frozen-lockfile
+          package-manager: pnpm
+          package-manager-version: "12.0.0"
+          install: "true"
+          script: |
+            set -Eeuo pipefail
+            node --version
+            pnpm --version
 
       - name: Typecheck
         working-directory: apps/relay
