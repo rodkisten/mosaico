@@ -7,7 +7,8 @@ import re
 import subprocess
 import tempfile
 
-BASE = "http://127.0.0.1:18081"
+PORT = int(os.environ.get("RELAY_BOT_PORT", "18082"))
+BASE = f"http://127.0.0.1:{PORT}"
 
 
 def call(token, method, args=()):
@@ -72,4 +73,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

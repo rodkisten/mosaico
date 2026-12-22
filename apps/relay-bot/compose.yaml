@@ -7,7 +7,7 @@ services:
       TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:?Required}
       TELEGRAM_LOCAL: "1"
     ports:
-      - "127.0.0.1:18081:8081"
+      - "127.0.0.1:${RELAY_BOT_PORT:-18082}:8081"
     volumes:
       - telegram-data:/var/lib/telegram-bot-api
     security_opt:
