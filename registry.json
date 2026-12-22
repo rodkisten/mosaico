@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.1.204",
+  "version": "0.1.205",
   "reservations": {
     "commit-3da33648849ca2bae156443d6339005be9fb5e3c1c86f5a22060bc855545dc48": {
       "branch": "main",
@@ -551,6 +551,11 @@
       "branch": "main",
       "commit": "9261262d3fe92d501906786f5aa404ee46701f7f",
       "version": "0.1.204"
+    },
+    "commit-488b27fa3f67a1aa8831a3d1adddf0a3830d67f9b968d1c60907e01bf98b1304": {
+      "branch": "main",
+      "commit": "492c78567ef25ad5236039fc689432fd6054c7f9",
+      "version": "0.1.205"
     }
   },
   "channels": {
