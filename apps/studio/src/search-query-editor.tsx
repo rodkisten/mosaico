@@ -2,83 +2,13 @@ import { useFavoriteTerms } from "./search-favorite-terms";
 import { renderQueryTokens } from "./search-query-tokens";
 import { parse } from "./search-compiler";
 import { useId, useState } from "react";
-import { hashtags, useHashtags } from "./search-hashtags";
+import { useQueryHistory } from "../../../packages/shared-ui/src/query/use-query-history";
+import { querySuggestions } from "../../../packages/shared-ui/src/query/query-suggestions";
+import { useHashtags } from "./search-hashtags";
 import { Undo2, Redo2 } from "lucide-react";
 import { renderQuerySuggestions } from "./search-query-suggestions";
 import type { List } from "./search-list-catalog";
 import { tokenize } from "../../../packages/x-query/src/index.js";
-
-function suggestNativeTerms(
-  draft: string,
-  match: RegExpExecArray | null,
-  nativeTerms: string[],
-) {
-  return !match && draft.trim()
-    ? nativeTerms
-        .filter(
-          (term) =>
-            term.toLowerCase().startsWith(draft.toLowerCase()) &&
-            term !== draft,
-        )
-        .slice(0, 6)
-    : [];
-}
-
-function querySuggestions(
-  draft: string,
-  value: string,
-  lists: List[],
-  favorites: readonly string[],
-  history: string[],
-) {
-  const match = /^(-?)list:(.*)$/i.exec(draft);
-  const nativeTerms = [
-    "filter:native_video",
-    "-filter:replies",
-    "-filter:retweets",
-    "from:",
-    "-from:",
-    "list:",
-    "-list:",
-    "min_faves:",
-    "min_retweets:",
-    "min_replies:",
-    "since:",
-    "until:",
-    "OR",
-    "AND",
-  ];
-  const hashtagMatch = /^(-?)#(.*)$/u.exec(draft);
-  const existing = new Set(hashtags(value));
-  const candidates = [...new Set([...history, ...favorites.flatMap(hashtags)])];
-  const termSuggestions = hashtagMatch
-    ? candidates
-        .filter(
-          (term) =>
-            !existing.has(term) &&
-            term.startsWith("#" + hashtagMatch[2].toLowerCase()),
-        )
-        .slice(0, 8)
-        .map((term) => hashtagMatch[1] + term)
-    : suggestNativeTerms(draft, match, [
-        ...new Set([...favorites, ...nativeTerms]),
-      ]);
-
-  const suggestions = match
-    ? lists
-        .filter((list) =>
-          (list.name + " " + list.id)
-            .toLowerCase()
-            .includes(match[2].toLowerCase()),
-        )
-        .slice(0, 8)
-    : [];
-
-  const options = match
-    ? suggestions.map((list) => match[1] + "list:" + list.id)
-    : termSuggestions;
-  return { match, suggestions, termSuggestions, options };
-}
 
 function renderHistoryToolbar({
   past,
@@ -155,34 +85,22 @@ export function QueryEditor({
     setActive(-1);
   }
   const [raw, setRaw] = useState(false);
-  const [past, setPast] = useState<string[]>([]);
-  const [future, setFuture] = useState<string[]>([]);
   const [edit, setEdit] = useState<{
     start: number;
     end: number;
     source: string;
   } | null>(null);
-  function change(next: string) {
-    if (next === value) return;
-    setPast([...past.slice(-99), value]);
-    setFuture([]);
-    onChange(next);
+  const { past, future, change, undo: undoHistory, redo: redoHistory } =
+    useQueryHistory(value, onChange);
+  function resetEditing() {
+    setEdit(null);
+    setDraft("");
   }
   function undo() {
-    if (!past.length) return;
-    setFuture([value, ...future]);
-    onChange(past[past.length - 1]);
-    setPast(past.slice(0, -1));
-    setEdit(null);
-    setDraft("");
+    if (undoHistory()) resetEditing();
   }
   function redo() {
-    if (!future.length) return;
-    setPast([...past.slice(-99), value]);
-    onChange(future[0]);
-    setFuture(future.slice(1));
-    setEdit(null);
-    setDraft("");
+    if (redoHistory()) resetEditing();
   }
   let tokens: ReturnType<typeof tokenize> = [];
   try {
