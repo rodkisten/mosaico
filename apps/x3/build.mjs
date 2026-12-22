@@ -1,6 +1,8 @@
 import { execSync } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 import { build } from "esbuild";
 import { transformTailwindPrefixes } from "./prefix-tailwind-ast.mjs";
 import { resolveBuildIdentity } from "./release/build-context.mjs";
@@ -34,10 +36,7 @@ async function prepareTailwindSource() {
 const tailwindPrefixPlugin = {
   name: "tailwind-prefix-ast",
   setup(esbuild) {
-    esbuild.onResolve({filter:/^react(?:\/.*)?$/}, args => {
-      if (!args.importer.includes("packages/shared-ui")) return;
-      return esbuild.resolve(args.path,{resolveDir:process.cwd(),kind:args.kind});
-    });
+
     esbuild.onLoad(
       { filter: /(?:components[\\/]ui[\\/].*|shared-ui[\\/]src[\\/]query[\\/].*|(?:HashtagDock|DockComposer))\.(tsx?|jsx?)$/ },
       async (args) => {
@@ -110,6 +109,10 @@ execSync("npx tailwindcss -i src/tailwind.css -o src/generated.css --minify", {
 const result = await build({
   entryPoints: ["src/bootstrap.ts"],
   bundle: true,
+  alias: {
+    react: path.dirname(require.resolve("react/package.json")),
+    "react-dom": path.dirname(require.resolve("react-dom/package.json")),
+  },
   loader: { ".css": "text" },
   plugins: [tailwindPrefixPlugin],
   write: false,

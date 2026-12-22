@@ -1,3 +1,4 @@
+import { debug } from "./debug";
 import { Hash, ChevronUp, ChevronDown, Plus, Minus, X, Search, ExternalLink, Trash2, Pencil, Check } from "lucide-react";
 import { DockComposer } from "./DockComposer";
 import { Component, type ReactNode, useEffect, useState, useRef } from "react";
@@ -21,6 +22,7 @@ function matching(value: string, tag: string) {
 class ComposerBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error) { debug("search", "error", "query-composer", error.message); }
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
@@ -140,10 +142,10 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
       </div>}
       {open && <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
         <ComposerBoundary fallback={<textarea aria-label="Query" className="w-full rounded-lg border border-current/20 bg-transparent p-2 text-base" value={query} onChange={e => change(e.target.value)} />}><DockComposer value={query} onChange={change} /></ComposerBoundary>
-        <div className="flex flex-wrap gap-2">
-          <button disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}>Pesquisar</button>
-          <button disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
-          <button onClick={() => { change(""); setTag(""); }}>Limpar storage</button>
+        <div className="flex flex-wrap gap-1">
+          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" disabled={!query.trim()} onClick={() => void navigateNative("/search?" + new URLSearchParams({q:query,f:"live"}))}>Pesquisar</button>
+          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" disabled={!query.trim()} onClick={() => location.assign("twitter://search?" + new URLSearchParams({query,f:"live"}))}>Abrir no app</button>
+          <button className="xthree:!min-h-9 xthree:!px-2 xthree:!py-1 xthree:!text-xs xthree:!border-0 xthree:!bg-transparent" onClick={() => { change(""); setTag(""); }}>Limpar storage</button>
         </div>
       </div>}
     </aside>
