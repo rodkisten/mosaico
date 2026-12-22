@@ -1,0 +1,71 @@
+name: Relay Validate
+
+on:
+  push:
+    branches:
+      - main
+      - migration/relay
+    paths:
+      - "apps/relay/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/rodx-ci.yml"
+      - ".github/workflows/relay-deploy.yml"
+  pull_request:
+    paths:
+      - "apps/relay/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/rodx-ci.yml"
+      - ".github/workflows/relay-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: relay-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install workspace
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
+        with:
+          node-version: "24"
+          package-manager: pnpm
+          package-manager-version: "12.0.0"
+          install: "true"
+          script: |
+            set -Eeuo pipefail
+            node --version
+            pnpm --version
+
+      - name: Typecheck
+        working-directory: apps/relay
+        run: pnpm run typecheck
+
+      - name: Unit and integration tests
+        working-directory: apps/relay
+        timeout-minutes: 3
+        run: pnpm run test
+
+      - name: Apply local D1 migrations
+        working-directory: apps/relay
+        run: pnpm run db:migrate:local
+
+      - name: Build Worker
+        working-directory: apps/relay
+        run: pnpm run build

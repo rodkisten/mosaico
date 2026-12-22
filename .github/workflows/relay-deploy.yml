@@ -1,0 +1,124 @@
+name: Relay Production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/relay/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/relay-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: relay-d1-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.RELAY_PRODUCTION_ENABLED == 'true' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        vars.RELAY_AUTO_DEPLOY == 'true'
+      )
+
+    runs-on: ubuntu-24.04
+    environment: relay-production
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install workspace
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
+        with:
+          node-version: "24"
+          package-manager: pnpm
+          package-manager-version: "12.0.0"
+          install: "true"
+          script: |
+            set -Eeuo pipefail
+            node --version
+            pnpm --version
+
+      - name: Typecheck
+        working-directory: apps/relay
+        run: pnpm run typecheck
+
+      - name: Unit and integration tests
+        working-directory: apps/relay
+        run: pnpm run test
+
+      - name: Verify Cloudflare credentials and secrets
+        working-directory: apps/relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+
+          test -n "$CLOUDFLARE_API_TOKEN"
+          [[ "$CLOUDFLARE_ACCOUNT_ID" =~ ^[A-Fa-f0-9]{32}$ ]]
+
+          REPORT="$(mktemp)"
+          trap 'rm -f "$REPORT"' EXIT
+
+          pnpm exec wrangler secret list \
+            --config wrangler.toml > "$REPORT"
+
+          node --input-type=module - "$REPORT" <<'NODE'
+          import fs from "node:fs";
+
+          const data = JSON.parse(
+            fs.readFileSync(process.argv[2], "utf8"),
+          );
+
+          const names = new Set(
+            data.map((item) => item.name),
+          );
+
+          const required = [
+            "RELAY_TOKEN",
+            "TELEGRAM_BOT_TOKEN",
+            "GITHUB_WEBHOOK_SECRET",
+            "NOTIFICATION_API_TOKEN",
+          ];
+
+          for (const name of required) {
+            if (!names.has(name)) {
+              throw new Error(
+                `Missing runtime secret: ${name}`,
+              );
+            }
+
+            console.log(`PASS: ${name}`);
+          }
+          NODE
+
+      - name: Apply remote D1 migrations
+        working-directory: apps/relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm run db:migrate:remote
+
+      - name: Build Worker
+        working-directory: apps/relay
+        run: pnpm run build
+
+      - name: Deploy existing Relay Worker
+        working-directory: apps/relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy --keep-vars
