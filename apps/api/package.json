@@ -11,6 +11,8 @@
     "prisma:check": "node --experimental-transform-types scripts/prisma-executor.mjs --check",
     "test:migrations": "python3 tests/migration-regression.py && python3 tests/smart-list-lease-regression.py && python3 tests/rate-limit-regression.py && python3 tests/smart-capture-regression.py && python3 tests/capture-release-regression.py",
     "capture:check": "bash scripts/prisma-capture.sh --check",
+    "capture:inspect": "bash scripts/prisma-capture.sh --inspect",
+    "capture:recover": "bash scripts/prisma-capture.sh --apply",
     "capture:once": "bash scripts/prisma-capture.sh --once",
     "capture:watch": "bash scripts/prisma-capture.sh --watch"
   },

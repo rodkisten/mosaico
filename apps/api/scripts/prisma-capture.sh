@@ -6,7 +6,7 @@ umask 077
 MODE="${1:-}"
 
 case "$MODE" in
-  --check|--once|--watch) ;;
+  --check|--once|--watch|--inspect|--apply) ;;
   *)
     echo '{"code":"EXPLICIT_MODE_REQUIRED"}'
     exit 64
@@ -51,7 +51,14 @@ SCRIPT_FILE="$(
 
 SCRIPT_DIR="${SCRIPT_FILE%/*}"
 
-ENTRY="$SCRIPT_DIR/prisma-capture.mjs"
+case "$MODE" in
+  --inspect|--apply)
+    ENTRY="$SCRIPT_DIR/prisma-capture-recovery.mjs"
+    ;;
+  *)
+    ENTRY="$SCRIPT_DIR/prisma-capture.mjs"
+    ;;
+esac
 
 if [[ "$ENTRY" != /* || ! -f "$ENTRY" ]]; then
   echo '{"code":"INVALID_ENTRYPOINT"}'
