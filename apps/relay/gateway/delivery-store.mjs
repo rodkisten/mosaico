@@ -1,3 +1,4 @@
+import { normalizePresentation } from "./presentation.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 
@@ -34,6 +35,15 @@ export function createDeliveryStore(spool) {
     );
   `);
 
+  if (
+    !db
+      .prepare("PRAGMA table_info(deliveries)")
+      .all()
+      .some((column) => column.name === "presentation_json")
+  ) {
+    db.exec("ALTER TABLE deliveries ADD COLUMN presentation_json TEXT");
+  }
+
   const get = db.prepare(`
     SELECT * FROM deliveries WHERE id = ?
   `);
@@ -46,9 +56,9 @@ export function createDeliveryStore(spool) {
   const insert = db.prepare(`
     INSERT INTO deliveries (
       id, job_id, destination,
-      state, created_at, updated_at
+      state, created_at, updated_at, presentation_json
     )
-    SELECT ?, id, ?, 'pending', ?, ?
+    SELECT ?, id, ?, 'pending', ?, ?, ?
     FROM jobs
     WHERE id = ? AND state = 'ready'
     ON CONFLICT(job_id, destination) DO NOTHING
@@ -69,18 +79,23 @@ export function createDeliveryStore(spool) {
     RETURNING *
   `);
 
-  function enqueue({ id, jobId, destination }) {
+  function enqueue({ id, jobId, destination, presentation = null }) {
     if (!ID.test(id) || !ID.test(jobId) || !DESTINATION.test(destination)) {
       throw new Error("DELIVERY_INVALID");
     }
 
     const now = Date.now();
 
-    insert.run(id, destination, now, now, jobId);
+    const encoded =
+      presentation === null
+        ? null
+        : JSON.stringify(normalizePresentation(presentation));
+
+    insert.run(id, destination, now, now, encoded, jobId);
 
     const result = find.get(jobId, destination);
 
-    if (!result || result.id !== id) {
+    if (!result || result.id !== id || result.presentation_json !== encoded) {
       throw new Error("DELIVERY_CONFLICT");
     }
 

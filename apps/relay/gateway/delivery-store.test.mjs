@@ -181,3 +181,36 @@ test("topics remain independent", async (t) => {
   assert.equal(store.claim(ID).state, "sending");
   assert.equal(store.claim(second.id).state, "sending");
 });
+
+test("presentation is persisted and immutable", async (t) => {
+  const { store, input } = await fixture(t);
+
+  const presentation = {
+    mediaType: "video",
+    caption: "Original #tag",
+    parseMode: "HTML",
+    width: 1080,
+    height: 1920,
+  };
+
+  const job = store.enqueue({
+    ...input,
+    presentation,
+  });
+
+  assert.equal(JSON.parse(job.presentation_json).caption, presentation.caption);
+
+  assert.equal(store.enqueue({ ...input, presentation }).id, input.id);
+
+  assert.throws(
+    () =>
+      store.enqueue({
+        ...input,
+        presentation: {
+          ...presentation,
+          caption: "Changed",
+        },
+      }),
+    /DELIVERY_CONFLICT/,
+  );
+});
