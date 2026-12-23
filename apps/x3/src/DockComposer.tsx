@@ -13,6 +13,14 @@ import {
   Reply,
   Check,
   Filter,
+  CirclePlus,
+  CircleMinus,
+  Smartphone,
+  Globe,
+  ListFilter,
+  Pencil,
+  Copy,
+  Trash2,
 } from "lucide-react";
 import { InputGroup } from "../components/ui/input-group";
 import {
@@ -53,6 +61,14 @@ const ui = {
   Reply,
   Check,
   Filter,
+  CirclePlus,
+  CircleMinus,
+  Smartphone,
+  Globe,
+  ListFilter,
+  Pencil,
+  Copy,
+  Trash2,
   ListAvatar,
 };
 

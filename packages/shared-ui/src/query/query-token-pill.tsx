@@ -32,6 +32,14 @@ export type TokenUI<L extends QueryListOption> = {
   Reply: ComponentType<IconProps>;
   Check: ComponentType<IconProps>;
   Filter: ComponentType<IconProps>;
+  CirclePlus: ComponentType<IconProps>;
+  CircleMinus: ComponentType<IconProps>;
+  Smartphone: ComponentType<IconProps>;
+  Globe: ComponentType<IconProps>;
+  ListFilter: ComponentType<IconProps>;
+  Pencil: ComponentType<IconProps>;
+  Copy: ComponentType<IconProps>;
+  Trash2: ComponentType<IconProps>;
   ListAvatar: ComponentType<{ list?: L }>;
 };
 
@@ -202,6 +210,13 @@ function renderTokenNavigation<L extends QueryListOption>({
                 )
               }
             >
+              {role === "from:" ? (
+                <ui.UserRound className="size-4" />
+              ) : role === "@" ? (
+                <ui.AtSign className="size-4" />
+              ) : (
+                <ui.Reply className="size-4" />
+              )}
               {label}
               {account.role === role && <Check className="ml-auto size-4" />}
             </DropdownMenuItem>
@@ -210,7 +225,8 @@ function renderTokenNavigation<L extends QueryListOption>({
       )}
       {deepLink && (
         <DropdownMenuItem onClick={() => location.assign(deepLink)}>
-          Abrir no app do X ↗
+          <ui.Smartphone className="size-4" />
+          Abrir no app do X
         </DropdownMenuItem>
       )}
       {(hashtag || mention || account) && (
@@ -227,6 +243,7 @@ function renderTokenNavigation<L extends QueryListOption>({
             )
           }
         >
+          <ui.Globe className="size-4" />
           {hashtag
             ? "Explorar hashtag no navegador"
             : "Abrir perfil no navegador"}
@@ -234,7 +251,10 @@ function renderTokenNavigation<L extends QueryListOption>({
       )}
       {listMatch && lists.length > 0 && (
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>Trocar lista</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            <ui.ListFilter className="size-4" />
+            Trocar lista
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="max-h-64 w-56 overflow-y-auto">
             {lists.map((candidate) => (
               <DropdownMenuItem
@@ -369,8 +389,8 @@ export function QueryTokenPill<L extends QueryListOption>({
                     );
                 }}
               >
-                <span className="text-emerald-500">+</span> Incluir nos
-                resultados
+                <ui.CirclePlus className="size-4 text-emerald-500" /> Incluir
+                nos resultados
                 {!negative && (
                   <ui.Check className="ml-auto size-4 text-emerald-500" />
                 )}
@@ -381,7 +401,8 @@ export function QueryTokenPill<L extends QueryListOption>({
                     change(replaceTokenRange(value, token, "-" + token.value));
                 }}
               >
-                <span className="text-red-500">−</span> Excluir dos resultados
+                <ui.CircleMinus className="size-4 text-red-500" /> Excluir dos
+                resultados
                 {negative && (
                   <ui.Check className="ml-auto size-4 text-red-500" />
                 )}
@@ -392,7 +413,7 @@ export function QueryTokenPill<L extends QueryListOption>({
           {renderTokenNavigation({ token, meta, lists, value, change, ui })}
           {!operator && (
             <DropdownMenuItem onClick={() => toggleFavoriteTerm(token.value)}>
-              <Star className={favorite ? "fill-current" : ""} />
+              <Star className={favorite ? "size-4 fill-current" : "size-4"} />
               {favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             </DropdownMenuItem>
           )}
@@ -405,6 +426,7 @@ export function QueryTokenPill<L extends QueryListOption>({
               });
             }}
           >
+            <ui.Pencil className="size-4" />
             Editar termo
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -412,9 +434,11 @@ export function QueryTokenPill<L extends QueryListOption>({
               void navigator.clipboard.writeText(token.value).catch(() => {});
             }}
           >
+            <ui.Copy className="size-4" />
             Copiar termo
           </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={remove}>
+            <ui.Trash2 className="size-4" />
             Remover da query
           </DropdownMenuItem>
         </DropdownMenuContent>

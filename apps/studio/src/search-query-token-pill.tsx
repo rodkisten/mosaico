@@ -8,6 +8,14 @@ import {
   Reply,
   Check,
   Filter,
+  CirclePlus,
+  CircleMinus,
+  Smartphone,
+  Globe,
+  ListFilter,
+  Pencil,
+  Copy,
+  Trash2,
 } from "lucide-react";
 import { toggleFavoriteTerm, useFavoriteTerms } from "./search-favorite-terms";
 import {
@@ -37,6 +45,14 @@ const ui = {
   Reply,
   Check,
   Filter,
+  CirclePlus,
+  CircleMinus,
+  Smartphone,
+  Globe,
+  ListFilter,
+  Pencil,
+  Copy,
+  Trash2,
   ListAvatar,
 };
 
