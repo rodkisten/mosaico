@@ -13,6 +13,7 @@ export type DomainRequest = (
     | "mosaico.list.inspect"
     | "mosaico.list.add"
     | "mosaico.capture.run"
+    | "health"
     | "session.create"
     | "session.status"
     | "session.close",

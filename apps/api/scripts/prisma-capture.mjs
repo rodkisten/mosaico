@@ -14,6 +14,8 @@ import { createPrismaUnixRequest } from "../src/prisma-unix-client.ts";
 
 import { createCaptureRuntime } from "../src/prisma-capture-runtime.ts";
 
+import { createCaptureFence } from "../src/prisma-capture-fence.ts";
+
 const controller = new AbortController();
 
 const signal = controller.signal;
@@ -72,6 +74,17 @@ async function main() {
     throw new Error("PRISMA_UNAVAILABLE");
   }
 
+  const request = createPrismaUnixRequest(config.socket);
+
+  const fence = createCaptureFence(request, config.environment);
+
+  const daemon = await fence.check(signal);
+
+  log("daemon-ready", {
+    environment: daemon.environment,
+    captureDomain: true,
+  });
+
   const pending = await discovery.discover(signal);
 
   log("discovery-ready", {
@@ -91,9 +104,7 @@ async function main() {
     return;
   }
 
-  const request = createPrismaUnixRequest(config.socket);
-
-  const executor = createOwnedCaptureExecutor(request);
+  const executor = createOwnedCaptureExecutor(fence.request);
 
   const runtime = await createCaptureRuntime({
     directory,
@@ -113,6 +124,8 @@ async function main() {
     // Revalidate the configured API environment
     // before selecting another source.
     await discovery.check(signal);
+
+    await fence.check(signal);
 
     const result = await runtime.tick(signal);
 
@@ -156,6 +169,8 @@ const safeReasons = new Set([
   "API_UNAVAILABLE",
   "AUTHORIZATION_FAILED",
   "PRISMA_UNAVAILABLE",
+  "DAEMON_UNAVAILABLE",
+  "DAEMON_NOT_READY",
   "SESSION_CLEANUP_UNCERTAIN",
   "UNSAFE_STATE_DIRECTORY",
   "UNSAFE_STATE_FILE",
