@@ -169,6 +169,89 @@ function registerCaptureExecutor(
   );
 
   app.post(
+    "/captures/:account/sources/:source/release",
+    authenticate,
+    async (c) => {
+      const keys = validParams(c);
+      const body = z
+        .object({
+          leaseToken: z.string().uuid(),
+          reason: z.enum([
+            "ABORTED",
+            "RATE_LIMITED",
+            "TIME_LIMIT",
+            "TRANSPORT_UNAVAILABLE",
+            "ACCOUNT_UNCONFIRMED",
+            "ROUTE_UNCONFIRMED",
+            "UPSTREAM_BLOCKED",
+            "INVALID_SETTINGS",
+            "INVALID_RESPONSE",
+            "INVALID_PROVIDER_RESULT",
+            "PROVIDER_UNAVAILABLE",
+            "CONTRACT_UNAVAILABLE",
+            "CONTRACT_DRIFT",
+          ]),
+          until: z.number().int().positive().safe().optional(),
+        })
+        .strict()
+        .safeParse(await c.req.json().catch(() => null));
+
+      if (!keys || !body.success) {
+        return c.json({ error: "INVALID_CAPTURE_RELEASE" }, 400);
+      }
+
+      const now = Date.now();
+      const delays = {
+        ABORTED: 30_000,
+        RATE_LIMITED: 900_000,
+        TIME_LIMIT: 120_000,
+        TRANSPORT_UNAVAILABLE: 60_000,
+        ACCOUNT_UNCONFIRMED: 900_000,
+        ROUTE_UNCONFIRMED: 900_000,
+        UPSTREAM_BLOCKED: 900_000,
+        INVALID_SETTINGS: 900_000,
+        INVALID_RESPONSE: 120_000,
+        INVALID_PROVIDER_RESULT: 120_000,
+        PROVIDER_UNAVAILABLE: 120_000,
+        CONTRACT_UNAVAILABLE: 900_000,
+        CONTRACT_DRIFT: 900_000,
+      } as const;
+
+      const nextRunAt = Math.max(
+        now + delays[body.data.reason],
+        body.data.reason === "RATE_LIMITED" ? (body.data.until ?? 0) : 0,
+      );
+
+      const released = await c.env.DB.prepare(
+        "UPDATE capture_sources SET " +
+          "lease_token = NULL, lease_until = NULL, " +
+          "next_run_at = ?, updated_at = ? " +
+          "WHERE account_id = ? AND source_id = ? " +
+          "AND enabled = 1 AND lease_token = ? " +
+          "AND lease_until > ? RETURNING next_run_at",
+      )
+        .bind(
+          nextRunAt,
+          now,
+          keys.account,
+          keys.source,
+          body.data.leaseToken,
+          now,
+        )
+        .first();
+
+      if (!released) {
+        return c.json({ error: "CAPTURE_LEASE_LOST" }, 409);
+      }
+
+      return c.json({
+        released: true,
+        nextRunAt,
+      });
+    },
+  );
+
+  app.post(
     "/captures/:account/sources/:source/pages",
     authenticate,
     async (c) => {
