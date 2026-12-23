@@ -123,7 +123,26 @@ describe("relay circuit dispatcher integration", () => {
     expect(relay.submit).toHaveBeenCalledTimes(1);
   });
 
-  it("checks circuit before each claim", async () => {
+  it("checks circuit before each claim and remote operation", async () => {
+    const { store, relay, guard } = fixture();
+
+    guard.beforeClaim
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(true)
+      .mockResolvedValue(false);
+
+    const result = await createCaptureRelayDispatcher(store, relay, guard).run(
+      5,
+    );
+
+    expect(result.claimed).toBe(1);
+    expect(store.claim).toHaveBeenCalledTimes(1);
+    expect(guard.beforeClaim).toHaveBeenCalledTimes(3);
+    expect(relay.submit).toHaveBeenCalledTimes(1);
+    expect(guard.onSuccess).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks remote operations when the circuit closes admission after claim", async () => {
     const { store, relay, guard } = fixture();
 
     guard.beforeClaim.mockResolvedValueOnce(true).mockResolvedValue(false);
@@ -133,8 +152,17 @@ describe("relay circuit dispatcher integration", () => {
     );
 
     expect(result.claimed).toBe(1);
+    expect(result.submitted).toBe(0);
+    expect(result.reconciled).toBe(0);
+    expect(store.claim).toHaveBeenCalledTimes(1);
     expect(guard.beforeClaim).toHaveBeenCalledTimes(2);
-    expect(guard.onSuccess).toHaveBeenCalledTimes(1);
+    expect(relay.submit).not.toHaveBeenCalled();
+    expect(relay.status).not.toHaveBeenCalled();
+    expect(store.finish).not.toHaveBeenCalled();
+    expect(store.persistFailure).not.toHaveBeenCalled();
+    expect(store.defer).not.toHaveBeenCalled();
+    expect(guard.onSuccess).not.toHaveBeenCalled();
+    expect(guard.onFailure).not.toHaveBeenCalled();
   });
 
   it("stops when successful persistence loses its lease", async () => {

@@ -188,6 +188,9 @@ export function createCaptureRelayDispatcher(
           if (!job) break;
 
           result.claimed++;
+          if (guard && !(await guard.beforeClaim())) {
+            break;
+          }
 
           const stop = await processJob(job, result);
 
