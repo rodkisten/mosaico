@@ -260,10 +260,7 @@ function renderTokenNavigation<L extends QueryListOption>({
   );
 }
 
-function tokenLabel<L extends QueryListOption>(
-  token: Token,
-  meta: ReturnType<typeof parseTokenMeta>,
-) {
+function tokenLabel(token: Token, meta: ReturnType<typeof parseTokenMeta>) {
   const { listMatch, list, hashtag, account, negative } = meta;
 
   return (
