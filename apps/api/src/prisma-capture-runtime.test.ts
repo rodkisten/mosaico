@@ -145,7 +145,9 @@ describe("Prisma capture runtime", () => {
 
     expect(f.execute).toHaveBeenLastCalledWith(likes, undefined);
   });
+});
 
+describe("Prisma capture runtime", () => {
   it("surfaces cleanup uncertainty", async () => {
     const f = await fixture({
       code: "SESSION_CLEANUP_UNCERTAIN",
