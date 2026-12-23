@@ -1,0 +1,149 @@
+import {
+  claimCaptureDelivery,
+  finishCaptureDelivery,
+  deferCaptureDelivery,
+  type CaptureRelayJob,
+  type RelayStatus,
+} from "./capture-relay-repository";
+
+import type { CaptureRelayClient, RelayResult } from "./capture-relay-client";
+
+export interface CaptureRelayStore {
+  claim(): Promise<CaptureRelayJob | null>;
+
+  finish(
+    job: CaptureRelayJob,
+    id: string,
+    status: RelayStatus,
+  ): Promise<boolean>;
+
+  defer(job: CaptureRelayJob): Promise<boolean>;
+}
+
+export interface CaptureRelayDispatchResult {
+  claimed: number;
+  submitted: number;
+  reconciled: number;
+  sent: number;
+  failed: number;
+  uncertain: number;
+  deferred: number;
+  leaseLost: number;
+}
+
+export function createCaptureRelayStore(db: D1Database): CaptureRelayStore {
+  return {
+    claim: () => claimCaptureDelivery(db),
+
+    finish: (job, id, status) => finishCaptureDelivery(db, job, id, status),
+
+    defer: (job) => deferCaptureDelivery(db, job),
+  };
+}
+
+export function createCaptureRelayDispatcher(
+  store: CaptureRelayStore,
+  relay: CaptureRelayClient,
+) {
+  let running = false;
+
+  async function processJob(
+    job: CaptureRelayJob,
+    result: CaptureRelayDispatchResult,
+  ) {
+    const input = {
+      tweetId: job.tweet_id,
+      destination: job.destination_id,
+    };
+
+    let remote: RelayResult;
+
+    try {
+      if (job.relay_job_id) {
+        remote = await relay.status(input, job.relay_job_id);
+
+        if (remote.id !== job.relay_job_id) {
+          throw Error("RELAY_JOB_MISMATCH");
+        }
+
+        result.reconciled++;
+      } else {
+        remote = await relay.submit(input);
+        result.submitted++;
+      }
+    } catch {
+      if (await store.defer(job)) {
+        result.deferred++;
+      } else {
+        result.leaseLost++;
+      }
+
+      return;
+    }
+
+    // A persistence failure is not a reason to
+    // invoke the remote service again immediately.
+    const saved = await store.finish(job, remote.id, remote.status);
+
+    if (!saved) {
+      result.leaseLost++;
+      return;
+    }
+
+    switch (remote.status) {
+      case "sent":
+        result.sent++;
+        break;
+
+      case "failed":
+      case "cancelled":
+        result.failed++;
+        break;
+
+      case "uncertain":
+        result.uncertain++;
+        break;
+    }
+  }
+
+  return {
+    async run(limit = 10): Promise<CaptureRelayDispatchResult> {
+      if (!Number.isInteger(limit) || limit < 1 || limit > 20) {
+        throw Error("INVALID_DISPATCH_LIMIT");
+      }
+
+      if (running) {
+        throw Error("DISPATCH_BUSY");
+      }
+
+      running = true;
+
+      const result: CaptureRelayDispatchResult = {
+        claimed: 0,
+        submitted: 0,
+        reconciled: 0,
+        sent: 0,
+        failed: 0,
+        uncertain: 0,
+        deferred: 0,
+        leaseLost: 0,
+      };
+
+      try {
+        for (let index = 0; index < limit; index++) {
+          const job = await store.claim();
+
+          if (!job) break;
+
+          result.claimed++;
+
+          await processJob(job, result);
+        }
+
+        return result;
+      } finally {
+        running = false;
+      }
+    },
+  };
+}
