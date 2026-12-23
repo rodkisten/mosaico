@@ -71,10 +71,7 @@ function initialState(): State {
   };
 }
 
-export async function createPersistentCaptureGuard(dependencies: Dependencies) {
-  const directory = dependencies.directory;
-  const now = dependencies.now ?? Date.now;
-
+async function createStateStorage(directory: string) {
   if (!directory.startsWith("/")) {
     throw new Error("INVALID_STATE_DIRECTORY");
   }
@@ -156,31 +153,138 @@ export async function createPersistentCaptureGuard(dependencies: Dependencies) {
     return stateSchema.parse(JSON.parse(await readFile(path, "utf8")));
   }
 
-  let state = await load();
+  return { save, load };
+}
+
+type StateStorage = Awaited<ReturnType<typeof createStateStorage>>;
+
+function pruneAccounts(state: State, time: number) {
+  for (const [account, until] of Object.entries(state.accounts)) {
+    if (until <= time) {
+      delete state.accounts[account];
+    }
+  }
+}
+
+function upstreamReset(result: CaptureOutcome, time: number) {
+  return result.code === "RATE_LIMITED" &&
+    typeof result.until === "number" &&
+    Number.isSafeInteger(result.until) &&
+    result.until > time
+    ? result.until
+    : 0;
+}
+
+function applyAccountCooldown(
+  state: State,
+  source: CaptureSource,
+  result: CaptureOutcome,
+  now: () => number,
+) {
+  if (!Object.hasOwn(accountDelays, result.code)) {
+    return;
+  }
+
+  const time = now();
+  const account = source.account_id;
+
+  state.accounts[account] = Math.max(
+    state.accounts[account] ?? 0,
+    time + accountDelays[result.code],
+    upstreamReset(result, time),
+  );
+}
+
+function uncertain(): CaptureOutcome {
+  return { code: "SESSION_CLEANUP_UNCERTAIN" };
+}
+
+function isUncertain(result: CaptureOutcome) {
+  return (
+    typeof result?.code !== "string" ||
+    result.code === "SESSION_CLEANUP_UNCERTAIN"
+  );
+}
+
+async function quarantine(
+  state: State,
+  storage: StateStorage,
+): Promise<CaptureOutcome> {
+  state.quarantined = true;
+
+  await storage.save(state);
+
+  return uncertain();
+}
+
+async function invokeCapture(
+  dependencies: Dependencies,
+  source: CaptureSource,
+  signal?: AbortSignal,
+): Promise<CaptureOutcome> {
+  try {
+    return signal?.aborted
+      ? { code: "ABORTED" }
+      : await dependencies.execute(source, signal);
+  } catch {
+    return uncertain();
+  }
+}
+
+async function executeDurably(
+  dependencies: Dependencies,
+  storage: StateStorage,
+  state: State,
+  source: CaptureSource,
+  now: () => number,
+  signal?: AbortSignal,
+): Promise<CaptureOutcome> {
+  pruneAccounts(state, now());
+
+  state.active = {
+    id: randomUUID(),
+    source,
+    startedAt: now(),
+  };
+
+  // Persist intent before any remote operation.
+  await storage.save(state);
+
+  const result = await invokeCapture(dependencies, source, signal);
+
+  if (isUncertain(result)) {
+    return quarantine(state, storage);
+  }
+
+  applyAccountCooldown(state, source, result, now);
+
+  state.active = null;
+
+  await storage.save(state);
+
+  return result;
+}
+
+export async function createPersistentCaptureGuard(dependencies: Dependencies) {
+  const now = dependencies.now ?? Date.now;
+  const storage = await createStateStorage(dependencies.directory);
+
+  const state = await storage.load();
+
   let running = false;
   let storageFailed = false;
 
   if (state.active) {
     state.quarantined = true;
-    await save(state);
+    await storage.save(state);
   }
 
-  function prune() {
-    const time = now();
-
-    for (const [account, until] of Object.entries(state.accounts)) {
-      if (until <= time) {
-        delete state.accounts[account];
-      }
-    }
+  function unsafe() {
+    return Boolean(state.quarantined || storageFailed || state.active);
   }
 
   function blocked(source: CaptureSource) {
-    if (state.quarantined || storageFailed || state.active) {
-      return true;
-    }
-
-    return (state.accounts[source.account_id] ?? 0) > now();
+    return unsafe() || (state.accounts[source.account_id] ?? 0) > now();
   }
 
   async function execute(
@@ -191,10 +295,8 @@ export async function createPersistentCaptureGuard(dependencies: Dependencies) {
       return { code: "CAPTURE_BUSY" };
     }
 
-    if (state.quarantined || storageFailed || state.active) {
-      return {
-        code: "SESSION_CLEANUP_UNCERTAIN",
-      };
+    if (unsafe()) {
+      return uncertain();
     }
 
     if (signal?.aborted) {
@@ -214,78 +316,19 @@ export async function createPersistentCaptureGuard(dependencies: Dependencies) {
     running = true;
 
     try {
-      prune();
-
-      state.active = {
-        id: randomUUID(),
-        source: parsed.data,
-        startedAt: now(),
-      };
-
-      // Durable intent before any remote operation.
-      await save(state);
-
-      let result: CaptureOutcome;
-
-      try {
-        result = signal?.aborted
-          ? { code: "ABORTED" }
-          : await dependencies.execute(parsed.data, signal);
-      } catch {
-        state.quarantined = true;
-
-        await save(state);
-
-        return {
-          code: "SESSION_CLEANUP_UNCERTAIN",
-        };
-      }
-
-      if (
-        typeof result?.code !== "string" ||
-        result.code === "SESSION_CLEANUP_UNCERTAIN"
-      ) {
-        state.quarantined = true;
-
-        await save(state);
-
-        return {
-          code: "SESSION_CLEANUP_UNCERTAIN",
-        };
-      }
-
-      if (Object.hasOwn(accountDelays, result.code)) {
-        const time = now();
-
-        const upstreamUntil =
-          result.code === "RATE_LIMITED" &&
-          typeof result.until === "number" &&
-          Number.isSafeInteger(result.until) &&
-          result.until > time
-            ? result.until
-            : 0;
-
-        const account = parsed.data.account_id;
-
-        state.accounts[account] = Math.max(
-          state.accounts[account] ?? 0,
-          time + accountDelays[result.code],
-          upstreamUntil,
-        );
-      }
-
-      state.active = null;
-
-      await save(state);
-
-      return result;
+      return await executeDurably(
+        dependencies,
+        storage,
+        state,
+        parsed.data,
+        now,
+        signal,
+      );
     } catch {
       storageFailed = true;
       state.quarantined = true;
 
-      return {
-        code: "SESSION_CLEANUP_UNCERTAIN",
-      };
+      return uncertain();
     } finally {
       running = false;
     }
@@ -299,7 +342,7 @@ export async function createPersistentCaptureGuard(dependencies: Dependencies) {
     },
 
     status() {
-      prune();
+      pruneAccounts(state, now());
 
       return {
         running,

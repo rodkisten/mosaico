@@ -61,6 +61,118 @@ const knownCodes = new Set([
   "INVALID_PROVIDER_RESULT",
 ]);
 
+type ExecutionState = {
+  sessionId?: string;
+  captureStarted: boolean;
+};
+
+function normalizeOutcome(result: unknown): CaptureOutcome {
+  const parsed = outcomeSchema.safeParse(result);
+
+  if (!parsed.success || !knownCodes.has(parsed.data.code)) {
+    return { code: "PERSISTENCE_UNCERTAIN" };
+  }
+
+  const { code, until } = parsed.data;
+
+  if (code === "RATE_LIMITED" && until !== undefined) {
+    return { code, until };
+  }
+
+  return { code };
+}
+
+async function captureOwnedSession(
+  request: DomainRequest,
+  source: CaptureSource,
+  state: ExecutionState,
+  signal?: AbortSignal,
+): Promise<CaptureOutcome> {
+  // Creation deliberately ignores cancellation:
+  // the returned identity is required for cleanup.
+  const created = await request("session.create", {});
+
+  const identity = identitySchema.safeParse(created);
+
+  if (!identity.success) {
+    throw new Error("INVALID_SESSION");
+  }
+
+  const sessionId = identity.data.id;
+
+  state.sessionId = sessionId;
+
+  const owned = ownedSessionSchema.safeParse(created);
+
+  if (!owned.success) {
+    throw new Error("INVALID_OWNERSHIP");
+  }
+
+  if (signal?.aborted) {
+    return { code: "ABORTED" };
+  }
+
+  const current = await request("session.status", { sessionId }, signal);
+
+  const status = ownedSessionSchema.safeParse(current);
+
+  if (!status.success || status.data.id !== sessionId) {
+    throw new Error("INVALID_OWNERSHIP");
+  }
+
+  if (signal?.aborted) {
+    return { code: "ABORTED" };
+  }
+
+  state.captureStarted = true;
+
+  const result = await request(
+    "mosaico.capture.run",
+    {
+      sessionId,
+      accountId: source.account_id,
+      sourceId: source.source_id,
+    },
+    signal,
+  );
+
+  return normalizeOutcome(result);
+}
+
+function executionFailure(
+  state: ExecutionState,
+  signal?: AbortSignal,
+): CaptureOutcome {
+  if (state.captureStarted) {
+    return { code: "PERSISTENCE_UNCERTAIN" };
+  }
+
+  return {
+    code: signal?.aborted ? "ABORTED" : "TRANSPORT_UNAVAILABLE",
+  };
+}
+
+async function confirmCleanup(
+  request: DomainRequest,
+  state: ExecutionState,
+): Promise<boolean> {
+  if (!state.sessionId) {
+    // Creation was attempted but its identity is unknown.
+    return false;
+  }
+
+  try {
+    // Cleanup must not inherit the cancelled caller signal.
+    const closed = await request("session.close", {
+      sessionId: state.sessionId,
+    });
+
+    return closeSchema.safeParse(closed).success;
+  } catch {
+    return false;
+  }
+}
+
 export function createOwnedCaptureExecutor(request: DomainRequest) {
   let running = false;
   let quarantined = false;
@@ -89,116 +201,26 @@ export function createOwnedCaptureExecutor(request: DomainRequest) {
 
     running = true;
 
-    let sessionId: string | undefined;
-    let captureStarted = false;
-    let creationStarted = false;
-    let creationConfirmed = false;
-
-    let outcome: CaptureOutcome = {
-      code: "TRANSPORT_UNAVAILABLE",
+    const state: ExecutionState = {
+      captureStarted: false,
     };
 
+    let outcome: CaptureOutcome;
+
     try {
-      creationStarted = true;
-
-      // Do not abort creation midway: retain the
-      // returned session ID so it can be closed.
-      const created = await request("session.create", {});
-
-      const identity = identitySchema.safeParse(created);
-
-      if (!identity.success) {
-        throw new Error("INVALID_SESSION");
-      }
-
-      sessionId = identity.data.id;
-      creationConfirmed = true;
-
-      const owned = ownedSessionSchema.safeParse(created);
-
-      if (!owned.success) {
-        throw new Error("INVALID_OWNERSHIP");
-      }
-
-      if (signal?.aborted) {
-        outcome = { code: "ABORTED" };
-      } else {
-        const current = await request("session.status", { sessionId }, signal);
-
-        const status = ownedSessionSchema.safeParse(current);
-
-        if (!status.success || status.data.id !== sessionId) {
-          throw new Error("INVALID_OWNERSHIP");
-        }
-
-        if (signal?.aborted) {
-          outcome = { code: "ABORTED" };
-        } else {
-          captureStarted = true;
-
-          const result = await request(
-            "mosaico.capture.run",
-            {
-              sessionId,
-              accountId: input.data.account_id,
-              sourceId: input.data.source_id,
-            },
-            signal,
-          );
-
-          const parsed = outcomeSchema.safeParse(result);
-
-          if (!parsed.success) {
-            outcome = {
-              code: "PERSISTENCE_UNCERTAIN",
-            };
-          } else if (knownCodes.has(parsed.data.code)) {
-            outcome = {
-              code: parsed.data.code,
-              ...(parsed.data.code === "RATE_LIMITED" &&
-              parsed.data.until !== undefined
-                ? { until: parsed.data.until }
-                : {}),
-            };
-          } else {
-            outcome = {
-              code: "PERSISTENCE_UNCERTAIN",
-            };
-          }
-        }
-      }
+      outcome = await captureOwnedSession(request, input.data, state, signal);
     } catch {
-      outcome = {
-        code: captureStarted
-          ? "PERSISTENCE_UNCERTAIN"
-          : signal?.aborted
-            ? "ABORTED"
-            : "TRANSPORT_UNAVAILABLE",
-      };
+      outcome = executionFailure(state, signal);
     } finally {
       try {
-        if (sessionId) {
-          // Cleanup deliberately ignores the
-          // caller's cancelled signal.
-          const closed = await request("session.close", { sessionId });
-
-          if (!closeSchema.safeParse(closed).success) {
-            throw new Error("CLEANUP_UNCONFIRMED");
-          }
-        } else if (creationStarted && !creationConfirmed) {
-          quarantined = true;
-        }
-      } catch {
-        quarantined = true;
+        quarantined = !(await confirmCleanup(request, state));
       } finally {
         running = false;
       }
     }
 
     if (quarantined) {
-      return {
-        code: "SESSION_CLEANUP_UNCERTAIN",
-      };
+      return { code: "SESSION_CLEANUP_UNCERTAIN" };
     }
 
     return outcome;
