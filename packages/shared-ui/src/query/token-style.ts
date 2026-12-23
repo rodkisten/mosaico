@@ -17,7 +17,7 @@ export function tokenPillClass(
   const base =
     density === "compact"
       ? "inline-flex h-7 max-w-full items-center gap-1 rounded-md px-1.5 text-[12px] "
-      : "inline-flex max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] ";
+      : "inline-flex h-7 max-w-full items-center gap-1 rounded-md px-1.5 text-xs ";
 
   if (meta.operator) {
     return base + "text-muted-foreground";
@@ -53,10 +53,7 @@ export function tokenPillClass(
   }
 
   if (meta.filter) {
-    return (
-      base +
-      "border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300"
-    );
+    return base + "border border-border bg-muted text-muted-foreground";
   }
 
   // Texto livre mantém a cor normal

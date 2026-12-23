@@ -1,3 +1,5 @@
+import { SolidQuerySubContent } from "./solid-query-sub-content";
+import { SolidQueryMenuContent } from "./solid-query-menu-content";
 import {
   Star,
   Hash,
@@ -11,11 +13,9 @@ import { toggleFavoriteTerm, useFavoriteTerms } from "./search-favorite-terms";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import { ListAvatar } from "./search-list-avatar";
 import type { List } from "./search-list-catalog";
@@ -25,11 +25,11 @@ import type { ComponentProps } from "react";
 const ui = {
   DropdownMenu,
   DropdownMenuTrigger,
-  DropdownMenuContent,
+  DropdownMenuContent: SolidQueryMenuContent,
   DropdownMenuItem,
   DropdownMenuSub,
   DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
+  DropdownMenuSubContent: SolidQuerySubContent,
   Star,
   Hash,
   AtSign,
