@@ -1,7 +1,15 @@
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 import { accountId, save, type List } from "../src/list-cache";
-import { normalizeQueryLists, useQueryLists } from "../src/use-query-lists";
+import {
+  normalizeQueryLists,
+  useQueryLists,
+  queryListOptions,
+} from "../src/use-query-lists";
 import { queryListKey } from "../src/query-list-key";
 
 const client = new QueryClient({
@@ -15,13 +23,13 @@ const client = new QueryClient({
 
 const fixtures: Record<string, List[]> = {
   "10001": [
-    { id: "501", name: "TypeScript" },
-    { id: "502", name: "React" },
-    { id: "502", name: "React" },
+    { id: "501", name: "TypeScript", ownership: "owned" },
+    { id: "502", name: "React", ownership: "external" },
+    { id: "502", name: "React", ownership: "external" },
   ],
   "10002": [
-    { id: "601", name: "Design" },
-    { id: "602", name: "Backend" },
+    { id: "601", name: "Design", ownership: "owned" },
+    { id: "602", name: "Backend", ownership: "external" },
   ],
 };
 
@@ -44,6 +52,10 @@ async function seed() {
 function Catalog() {
   const { lists, loading, error } = useQueryLists();
 
+  const { data: shared = [] } = useQuery(queryListOptions(accountId()));
+
+  const owned = shared.filter((list) => list.ownership === "owned");
+
   return (
     <main>
       <output data-testid="account">{accountId()}</output>
@@ -51,6 +63,10 @@ function Catalog() {
       <output data-testid="loading">{String(loading)}</output>
 
       <output data-testid="error">{error ? String(error) : ""}</output>
+
+      <output data-testid="shared-lists">{JSON.stringify(shared)}</output>
+
+      <output data-testid="owned-lists">{JSON.stringify(owned)}</output>
 
       <output data-testid="lists">{JSON.stringify(lists)}</output>
 

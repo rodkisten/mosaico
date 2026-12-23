@@ -1,8 +1,9 @@
+import { queryListOptions } from "./use-query-lists";
 import { useState, useRef, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { NativePortal, useNativeLocation } from "./native-portal";
 import { useQuery } from "@tanstack/react-query";
-import { accountId, read, type List } from "./list-cache";
+import { accountId } from "./list-cache";
 import {
   listSelection,
   replaceList,
@@ -25,11 +26,7 @@ function SearchControls({
   const trigger = useRef<HTMLButtonElement>(null);
   const selection = listSelection(query);
   const issues = diagnostics(query);
-  const { data = [] } = useQuery({
-    queryKey: ["native-search-lists", account],
-    queryFn: () => read<List[]>("lists", [], account),
-    enabled: Boolean(account),
-  });
+  const { data = [] } = useQuery(queryListOptions(account));
   const lists = data.filter(
     (l) => l.ownership === "owned" && /^\d+$/.test(l.id),
   );

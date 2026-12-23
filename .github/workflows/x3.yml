@@ -139,6 +139,7 @@ jobs:
         run: |
           node e2e/query-composer.mjs
           node e2e/query-list-catalog.mjs
+          node e2e/query-avatar.mjs
       - name: Check publication eligibility
         id: eligibility
         env:

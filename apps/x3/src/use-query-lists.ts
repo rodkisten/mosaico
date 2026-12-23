@@ -1,6 +1,6 @@
 import { queryListKey } from "./query-list-key";
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { accountId, read, type List } from "./list-cache";
 
 export function normalizeQueryLists(lists: readonly List[]): List[] {
@@ -27,18 +27,8 @@ export function normalizeQueryLists(lists: readonly List[]): List[] {
   );
 }
 
-export function useQueryLists() {
-  const [account, setAccount] = useState(accountId);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setAccount(accountId());
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const query = useQuery({
+export function queryListOptions(account: string) {
+  return queryOptions({
     queryKey: queryListKey(account),
     enabled: Boolean(account),
     retry: false,
@@ -57,6 +47,20 @@ export function useQueryLists() {
       return normalizeQueryLists(Array.isArray(lists) ? lists : []);
     },
   });
+}
+
+export function useQueryLists() {
+  const [account, setAccount] = useState(accountId);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setAccount(accountId());
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const query = useQuery(queryListOptions(account));
 
   return {
     lists: account && account === accountId() ? (query.data ?? []) : [],

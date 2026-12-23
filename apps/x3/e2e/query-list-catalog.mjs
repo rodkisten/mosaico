@@ -99,6 +99,23 @@ try {
     await expectLists(["React", "TypeScript"]);
 
     console.log("PASS: real IndexedDB seed");
+
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[data-testid="owned-lists"]');
+
+      if (!output) return false;
+
+      const lists = JSON.parse(output.textContent);
+
+      return (
+        lists.length === 1 &&
+        lists[0].name === "TypeScript" &&
+        lists[0].ownership === "owned"
+      );
+    });
+
+    console.log("PASS: owned consumer filter");
+
     console.log("PASS: deduplication and sorting");
 
     await select("Conta B", ["Backend", "Design"]);
@@ -119,6 +136,18 @@ try {
     await expectLists(["Atualizada"]);
 
     console.log("PASS: account scoped invalidation");
+
+    await page.waitForFunction(() => {
+      const catalog = document.querySelector('[data-testid="shared-lists"]');
+
+      if (!catalog) return false;
+
+      const lists = JSON.parse(catalog.textContent);
+
+      return lists.length === 1 && lists[0].name === "Atualizada";
+    });
+
+    console.log("PASS: shared consumer invalidation");
 
     await select("Conta B", ["Backend", "Design"]);
 
