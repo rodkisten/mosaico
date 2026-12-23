@@ -339,7 +339,7 @@ export function QueryComposer<L extends QueryListOption>({
                   !edit ||
                   token.start !== edit.start ||
                   token.end !== edit.end ||
-                  value.slice(token.start, token.end) !== edit.source
+                  value !== edit.source
                 ) {
                   return undefined;
                 }

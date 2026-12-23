@@ -20,9 +20,17 @@ export function QueryInlineEditor({ children }: { children: ReactNode }) {
 
     focus();
 
-    const frame = requestAnimationFrame(focus);
+    let secondFrame = 0;
 
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(() => {
+      focus();
+      secondFrame = requestAnimationFrame(focus);
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(secondFrame);
+    };
   }, []);
 
   return (

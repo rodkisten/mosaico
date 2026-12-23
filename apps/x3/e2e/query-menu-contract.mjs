@@ -56,12 +56,16 @@ export async function validateQueryMenus(page, output) {
   async function clear() {
     await closeMenus();
 
-    await root
-      .getByRole("button", {
-        name: "Limpar",
-        exact: true,
-      })
-      .click();
+    // QUERY_CLEAR_IDEMPOTENT
+    const clearButton = root.getByRole("button", {
+      name: "Limpar",
+      exact: true,
+    });
+    if (await clearButton.isDisabled()) {
+      await expectQuery("");
+      return;
+    }
+    await clearButton.click();
 
     await expectQuery("");
   }
@@ -472,6 +476,114 @@ export async function validateQueryMenus(page, output) {
   console.log("PASS: NOT removal");
 
   await clear();
+
+  async function validateInlineEditing() {
+    await clear();
+
+    await append("#typescript");
+    await append("OR");
+    await append("#react");
+
+    const original = "#typescript OR #react";
+    const changed = "#frontend OR #react";
+
+    await expectQuery(original);
+
+    async function editFirstToken() {
+      await openToken("#typescript");
+      await (await menuItem("Editar termo")).click();
+
+      await page.waitForFunction(() => {
+        const element = document.activeElement;
+
+        return (
+          element instanceof HTMLInputElement && element.value === "#typescript"
+        );
+      });
+
+      return page.locator("input:focus");
+    }
+
+    const editor = await editFirstToken();
+
+    const position = await editor.evaluate((element) => {
+      const next = document.querySelector('#x3-root button[title="#react"]');
+
+      return {
+        originalPillRemoved: !document.querySelector(
+          '#x3-root button[title="#typescript"]',
+        ),
+        beforeNextToken: Boolean(
+          next &&
+          element.compareDocumentPosition(next) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      };
+    });
+
+    assert.equal(position.originalPillRemoved, true);
+    assert.equal(position.beforeNextToken, true);
+
+    console.log("PASS: editor replaces selected pill in place");
+
+    await editor.fill("#frontend");
+
+    await expectQuery(original);
+
+    console.log("PASS: draft does not mutate committed query");
+
+    await editor.press("Enter");
+
+    await expectQuery(changed);
+
+    console.log("PASS: exact inline replacement");
+
+    await root
+      .getByRole("button", {
+        name: "Desfazer",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(original);
+
+    await root
+      .getByRole("button", {
+        name: "Refazer",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(changed);
+
+    await root
+      .getByRole("button", {
+        name: "Desfazer",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(original);
+
+    console.log("PASS: inline undo and redo");
+
+    const cancelled = await editFirstToken();
+
+    await cancelled.fill("#cancelled");
+    await cancelled.press("Escape");
+
+    await expectQuery(original);
+
+    await root
+      .locator('button[title="#typescript"]')
+      .waitFor({ state: "visible" });
+
+    console.log("PASS: inline cancellation preserves query");
+
+    await clear();
+  }
+
+  await validateInlineEditing();
 
   console.log("PASS: production menu contract");
 }
