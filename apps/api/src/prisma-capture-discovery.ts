@@ -91,7 +91,7 @@ async function readBoundedJson(
   }
 }
 
-export function createCaptureDiscovery(config: DiscoveryConfig) {
+function validateDiscoveryConfig(config: DiscoveryConfig) {
   if (
     !Object.hasOwn(origins, config.environment) ||
     origins[config.environment] !== config.origin
@@ -118,6 +118,11 @@ export function createCaptureDiscovery(config: DiscoveryConfig) {
     throw new Error("INVALID_TIMEOUT");
   }
 
+  return timeoutMs;
+}
+
+export function createCaptureDiscovery(config: DiscoveryConfig) {
+  const timeoutMs = validateDiscoveryConfig(config);
   const fetchImpl = config.fetchImpl ?? fetch;
   const origin = config.origin;
   const token = config.token;

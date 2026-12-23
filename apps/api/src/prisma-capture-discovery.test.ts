@@ -39,7 +39,7 @@ function fixture(items: unknown[] = [likes]) {
   return { fetchImpl, discovery };
 }
 
-describe("Prisma capture discovery", () => {
+describe("Prisma capture discovery · 1", () => {
   it("returns validated scheduler sources", async () => {
     const f = fixture([likes, list]);
 
@@ -114,7 +114,9 @@ describe("Prisma capture discovery", () => {
       }),
     ).toThrow("ENVIRONMENT_MISMATCH");
   });
+});
 
+describe("Prisma capture discovery · 2", () => {
   it("rejects an arbitrary origin", () => {
     expect(() =>
       createCaptureDiscovery({
@@ -189,7 +191,9 @@ describe("Prisma capture discovery", () => {
 
     await expect(f.discovery.discover()).rejects.toThrow("API_UNAVAILABLE");
   });
+});
 
+describe("Prisma capture discovery · 3", () => {
   it("rejects malformed account identifiers", async () => {
     const f = fixture([{ ...likes, account_id: 100 }]);
 
@@ -251,7 +255,9 @@ describe("Prisma capture discovery", () => {
 
     expect(f.fetchImpl).not.toHaveBeenCalled();
   });
+});
 
+describe("Prisma capture discovery · 4", () => {
   it("keeps the scheduler idle on an empty queue", async () => {
     const f = fixture([]);
 

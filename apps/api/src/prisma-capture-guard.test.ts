@@ -71,7 +71,7 @@ async function fixture(outcome: CaptureOutcome = { code: "OK" }) {
   };
 }
 
-describe("persistent Prisma capture guard", () => {
+describe("persistent Prisma capture guard · 1", () => {
   it("starts without cooldowns", async () => {
     const f = await fixture();
 
@@ -134,7 +134,9 @@ describe("persistent Prisma capture guard", () => {
 
     expect(restarted.filter([likes])).toEqual([likes]);
   });
+});
 
+describe("persistent Prisma capture guard · 2", () => {
   it("does not execute a cooling account", async () => {
     const f = await fixture({
       code: "RATE_LIMITED",
@@ -208,7 +210,9 @@ describe("persistent Prisma capture guard", () => {
 
     expect(f.execute).not.toHaveBeenCalled();
   });
+});
 
+describe("persistent Prisma capture guard · 3", () => {
   it("quarantines unexpected execution errors", async () => {
     const f = await fixture();
 
@@ -271,7 +275,9 @@ describe("persistent Prisma capture guard", () => {
 
     expect(f.execute).not.toHaveBeenCalled();
   });
+});
 
+describe("persistent Prisma capture guard · 4", () => {
   it("does not execute if intent cannot be saved", async () => {
     const f = await fixture();
 

@@ -47,7 +47,7 @@ function fixture(
   };
 }
 
-describe("Prisma capture scheduler", () => {
+describe("Prisma capture scheduler · 1", () => {
   it("stays idle without pending sources", async () => {
     const f = fixture([]);
 
@@ -115,7 +115,9 @@ describe("Prisma capture scheduler", () => {
 
     expect(f.execute.mock.calls[1]?.[0]).toEqual(bookmarks);
   });
+});
 
+describe("Prisma capture scheduler · 2", () => {
   it("rate limit pauses the entire account", async () => {
     const f = fixture([likes, bookmarks], { code: "RATE_LIMITED" });
 
@@ -183,7 +185,9 @@ describe("Prisma capture scheduler", () => {
 
     expect(f.execute).not.toHaveBeenCalled();
   });
+});
 
+describe("Prisma capture scheduler · 3", () => {
   it("rejects duplicate discovery", async () => {
     const f = fixture([likes, likes]);
 
@@ -253,7 +257,9 @@ describe("Prisma capture scheduler", () => {
       executed: 1,
     });
   });
+});
 
+describe("Prisma capture scheduler · 4", () => {
   it("does not expose unknown provider codes", async () => {
     const f = fixture([likes], { code: "private detail" });
 

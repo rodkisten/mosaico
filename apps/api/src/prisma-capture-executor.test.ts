@@ -43,7 +43,7 @@ function fixture(result: unknown = { code: "OK" }) {
   return { request, executor };
 }
 
-describe("owned Prisma capture executor", () => {
+describe("owned Prisma capture executor · 1", () => {
   it("creates, verifies, captures and closes", async () => {
     const f = fixture();
 
@@ -117,7 +117,9 @@ describe("owned Prisma capture executor", () => {
       "session.close",
     ]);
   });
+});
 
+describe("owned Prisma capture executor · 2", () => {
   it("closes after cancellation during status", async () => {
     const f = fixture();
     const controller = new AbortController();
@@ -179,7 +181,9 @@ describe("owned Prisma capture executor", () => {
       "session.close",
     ]);
   });
+});
 
+describe("owned Prisma capture executor · 3", () => {
   it("rejects changed session identity", async () => {
     const f = fixture();
 
@@ -250,7 +254,9 @@ describe("owned Prisma capture executor", () => {
 
     expect(f.request).toHaveBeenCalledTimes(1);
   });
+});
 
+describe("owned Prisma capture executor · 4", () => {
   it("quarantines a failed close", async () => {
     const f = fixture();
 
