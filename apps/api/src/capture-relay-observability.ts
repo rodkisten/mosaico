@@ -85,3 +85,69 @@ export async function readCaptureRelayMetrics(
     overdueMs: oldestDueAt === null ? 0 : Math.max(0, now - oldestDueAt),
   };
 }
+
+interface CircuitRow {
+  state: "closed" | "open" | "half-open";
+  consecutive_failures: number;
+  open_until: number;
+  last_error: string | null;
+  lease_until: number | null;
+  updated_at: number;
+}
+
+export async function readCaptureRelayCircuit(
+  db: D1Database,
+  now = Date.now(),
+) {
+  const row = await db
+    .prepare(`
+      SELECT
+        state,
+        consecutive_failures,
+        open_until,
+        last_error,
+        lease_until,
+        updated_at
+      FROM capture_relay_circuit
+      WHERE id = 1
+    `)
+    .first<CircuitRow>();
+
+  if (!row) {
+    return {
+      available: false,
+      observedAt: now,
+    } as const;
+  }
+
+  const errorCodes = new Set([
+    "RELAY_AUTH_FAILED",
+    "RELAY_RATE_LIMITED",
+    "RELAY_UNAVAILABLE",
+    "RELAY_INPUT_INVALID",
+    "RELAY_JOB_MISSING",
+    "RELAY_CONTRACT_INVALID",
+    "RELAY_RETRY_EXHAUSTED",
+  ]);
+
+  return {
+    available: true,
+    observedAt: now,
+    state: row.state,
+    consecutiveFailures: row.consecutive_failures,
+    openUntil: row.open_until,
+    cooldownMs: Math.max(0, row.open_until - now),
+    probeEligible:
+      row.state !== "closed" &&
+      row.open_until <= now &&
+      (row.lease_until === null || row.lease_until <= now),
+    leaseActive: row.lease_until !== null && row.lease_until > now,
+    lastError:
+      row.last_error === null
+        ? null
+        : errorCodes.has(row.last_error)
+          ? row.last_error
+          : "UNKNOWN",
+    updatedAt: row.updated_at,
+  } as const;
+}

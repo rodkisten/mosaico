@@ -1,3 +1,7 @@
+import {
+  readCaptureRelayMetrics,
+  readCaptureRelayCircuit,
+} from "./capture-relay-observability";
 import type { Hono, MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { ingestCapturePage } from "./smart-capture-repository";
@@ -342,6 +346,38 @@ function registerCaptureDeliveries(
   });
 }
 
+function registerCaptureDiagnostics(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
+  app.get("/captures/:account/diagnostics", authenticate, async (c) => {
+    c.header("Cache-Control", "no-store");
+
+    const account = accountId.safeParse(c.req.param("account"));
+
+    if (!account.success) {
+      return c.json({ error: "INVALID_ACCOUNT" }, 400);
+    }
+
+    const now = Date.now();
+
+    const [queue, circuit] = await Promise.all([
+      readCaptureRelayMetrics(c.env.DB, account.data, now),
+      readCaptureRelayCircuit(c.env.DB, now),
+    ]);
+
+    return c.json({
+      observedAt: now,
+      accountId: account.data,
+      queue,
+      circuit: {
+        scope: "environment",
+        ...circuit,
+      },
+    });
+  });
+}
+
 export function registerSmartCapture(
   app: Hono<{ Bindings: Bindings }>,
   authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
@@ -350,4 +386,5 @@ export function registerSmartCapture(
   registerCaptureConfig(app, authenticate);
   registerCaptureExecutor(app, authenticate);
   registerCaptureDeliveries(app, authenticate);
+  registerCaptureDiagnostics(app, authenticate);
 }
