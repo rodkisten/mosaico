@@ -39,6 +39,7 @@ const browser = await chromium.launch({
 
 try {
   for (const viewport of [
+    { width: 320, height: 568 },
     { width: 390, height: 844 },
     { width: 1440, height: 900 },
   ]) {

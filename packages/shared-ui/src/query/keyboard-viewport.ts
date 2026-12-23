@@ -39,11 +39,12 @@ export function resolveKeyboardViewport({
     return closed;
   }
 
-  const inset = Math.max(0, layoutHeight - visualHeight - visualOffsetTop);
+  const reduction = Math.max(0, layoutHeight - visualHeight);
+  const inset = Math.max(0, reduction - Math.max(0, visualOffsetTop));
 
   const threshold = Math.max(100, layoutHeight * 0.15);
 
-  if (inset < threshold) {
+  if (reduction < threshold) {
     return closed;
   }
 

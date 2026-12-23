@@ -68,7 +68,7 @@ export function QueryInlineEditor({
             initialFocus={false}
             finalFocus={false}
             positionerClassName="z-[10003]!"
-            className="w-72 max-w-[calc(100vw-16px)] max-h-(--available-height) gap-0 overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 shadow-lg"
+            className="w-72 max-w-[min(calc(100vw-16px),var(--available-width))] max-h-(--available-height) gap-0 overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 shadow-lg"
           >
             <div
               data-query-inline-suggestions=""

@@ -1,3 +1,4 @@
+import { validateFloatingGeometry } from "./query-floating-geometry.mjs";
 import assert from "node:assert/strict";
 
 export async function validateQueryMenus(page, output) {
@@ -616,6 +617,8 @@ export async function validateQueryMenus(page, output) {
 
     console.log("PASS: accessible hashtag without duplicate glyph");
     console.log("PASS: adaptive suggestion touch target");
+
+    await validateFloatingGeometry(page);
 
     await contextual.press("ArrowDown");
     await contextual.press("Enter");

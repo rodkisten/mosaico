@@ -118,3 +118,48 @@ test("rejects invalid viewport measurements", () => {
     );
   }
 });
+
+import { test as viewportRegression } from "node:test";
+import { deepStrictEqual as expectViewport } from "node:assert";
+
+viewportRegression("keeps keyboard open when visual viewport pans", () => {
+  expectViewport(
+    resolveKeyboardViewport({
+      layoutHeight: 844,
+      visualHeight: 500,
+      visualOffsetTop: 250,
+      scale: 1,
+      editableFocused: true,
+      coarsePointer: true,
+    }),
+    { open: true, inset: 94 },
+  );
+});
+
+viewportRegression("keeps keyboard open when pan absorbs bottom inset", () => {
+  expectViewport(
+    resolveKeyboardViewport({
+      layoutHeight: 844,
+      visualHeight: 500,
+      visualOffsetTop: 344,
+      scale: 1,
+      editableFocused: true,
+      coarsePointer: true,
+    }),
+    { open: true, inset: 0 },
+  );
+});
+
+viewportRegression("restores closed state when viewport recovers", () => {
+  expectViewport(
+    resolveKeyboardViewport({
+      layoutHeight: 844,
+      visualHeight: 844,
+      visualOffsetTop: 0,
+      scale: 1,
+      editableFocused: true,
+      coarsePointer: true,
+    }),
+    { open: false, inset: 0 },
+  );
+});
