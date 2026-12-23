@@ -4,6 +4,7 @@
 @import "@fontsource-variable/geist";
 
 @source "./";
+@source "../../../packages/shared-ui/src/query";
 @source "../components";
 @source "../search-public";
 

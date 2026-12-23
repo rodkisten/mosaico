@@ -3,7 +3,6 @@
 @source "../../../packages/shared-ui/src/query";
 @source "../components/ui";
 @source "./DockComposer.tsx";
-@source "./QueryListAvatar.tsx";
 @source "./HashtagDock.tsx";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
