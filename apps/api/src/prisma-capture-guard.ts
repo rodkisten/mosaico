@@ -353,3 +353,158 @@ export async function createPersistentCaptureGuard(dependencies: Dependencies) {
     },
   };
 }
+
+type RecoveryDependencies = {
+  directory: string;
+
+  reconcile: (source: CaptureSource) => Promise<{
+    daemonIdle: boolean;
+    environmentVerified: boolean;
+    sourceVerified: boolean;
+    leaseUntil: number | null;
+  }>;
+
+  now?: () => number;
+};
+
+const recoveryDelayMs = 900_000;
+
+const recoveryEvidenceSchema = z.object({
+  daemonIdle: z.literal(true),
+  environmentVerified: z.literal(true),
+  sourceVerified: z.literal(true),
+  leaseUntil: timestamp.nullable(),
+});
+
+export async function recoverPersistentCapture(
+  dependencies: RecoveryDependencies,
+  mode: "inspect" | "apply",
+) {
+  if (mode !== "inspect" && mode !== "apply") {
+    throw new Error("INVALID_RECOVERY_MODE");
+  }
+
+  const now = dependencies.now ?? Date.now;
+
+  const storage = await createStateStorage(dependencies.directory);
+
+  const state = await storage.load();
+
+  if (!state.active && !state.quarantined) {
+    return {
+      code: "RECOVERY_NOT_REQUIRED",
+      changed: false,
+    };
+  }
+
+  // An unexplained quarantine cannot be reconciled
+  // against a specific account and source.
+  if (!state.active) {
+    return {
+      code: "RECOVERY_CONTEXT_MISSING",
+      changed: false,
+    };
+  }
+
+  const active = state.active;
+  const time = now();
+
+  if (!Number.isSafeInteger(time) || time < active.startedAt) {
+    return {
+      code: "RECOVERY_CLOCK_UNCERTAIN",
+      changed: false,
+    };
+  }
+
+  // Allow the original capture and its lease to settle.
+  if (time - active.startedAt < 180_000) {
+    return {
+      code: "RECOVERY_SETTLING",
+      changed: false,
+    };
+  }
+
+  let evidence: unknown;
+
+  try {
+    evidence = await dependencies.reconcile(active.source);
+  } catch {
+    return {
+      code: "RECOVERY_UNAVAILABLE",
+      changed: false,
+    };
+  }
+
+  const parsed = recoveryEvidenceSchema.safeParse(evidence);
+
+  if (!parsed.success) {
+    return {
+      code: "RECOVERY_UNCONFIRMED",
+      changed: false,
+    };
+  }
+
+  const verifiedAt = now();
+
+  if (
+    !Number.isSafeInteger(verifiedAt) ||
+    verifiedAt < time ||
+    verifiedAt > Number.MAX_SAFE_INTEGER - recoveryDelayMs
+  ) {
+    return {
+      code: "RECOVERY_CLOCK_UNCERTAIN",
+      changed: false,
+    };
+  }
+
+  if (parsed.data.leaseUntil !== null && parsed.data.leaseUntil > verifiedAt) {
+    return {
+      code: "RECOVERY_LEASE_ACTIVE",
+      changed: false,
+    };
+  }
+
+  // Refuse to overwrite a changed persistent state.
+  const current = await storage.load();
+
+  if (JSON.stringify(current) !== JSON.stringify(state)) {
+    return {
+      code: "RECOVERY_STATE_CHANGED",
+      changed: false,
+    };
+  }
+
+  const account = active.source.account_id;
+
+  const cooldownUntil = Math.max(
+    state.accounts[account] ?? 0,
+    verifiedAt + recoveryDelayMs,
+  );
+
+  if (mode === "inspect") {
+    return {
+      code: "RECOVERY_READY",
+      changed: false,
+      cooldownUntil,
+    };
+  }
+
+  // Preserve all existing account cooldowns.
+  const recovered: State = {
+    ...state,
+    active: null,
+    quarantined: false,
+    accounts: {
+      ...state.accounts,
+      [account]: cooldownUntil,
+    },
+  };
+
+  await storage.save(recovered);
+
+  return {
+    code: "RECOVERY_APPLIED",
+    changed: true,
+    cooldownUntil,
+  };
+}
