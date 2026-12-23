@@ -15,6 +15,12 @@ import {
 
 import type { CaptureRelayClient, RelayResult } from "./capture-relay-client";
 
+export interface CaptureRelayDispatchGuard {
+  beforeClaim(): Promise<boolean>;
+  onFailure(policy: RelayFailurePolicy): Promise<boolean>;
+  onSuccess(): Promise<boolean>;
+}
+
 export interface CaptureRelayStore {
   claim(): Promise<CaptureRelayJob | null>;
 
@@ -57,6 +63,7 @@ export function createCaptureRelayStore(db: D1Database): CaptureRelayStore {
 export function createCaptureRelayDispatcher(
   store: CaptureRelayStore,
   relay: CaptureRelayClient,
+  guard?: CaptureRelayDispatchGuard,
 ) {
   let running = false;
 
@@ -87,6 +94,8 @@ export function createCaptureRelayDispatcher(
     } catch (error) {
       const policy = classifyRelayFailure(error);
 
+      const circuitAllowsMore = guard ? await guard.onFailure(policy) : true;
+
       if (!store.persistFailure) {
         // Legacy injected stores cannot persist
         // classified transitions.
@@ -96,7 +105,7 @@ export function createCaptureRelayDispatcher(
           result.leaseLost++;
         }
 
-        return policy.stopTick;
+        return policy.stopTick || !circuitAllowsMore;
       }
 
       const transition = resolveFailureTransition(job, policy);
@@ -113,16 +122,18 @@ export function createCaptureRelayDispatcher(
         result.deferred++;
       }
 
-      return policy.stopTick;
+      return policy.stopTick || !circuitAllowsMore;
     }
 
     // A persistence failure is not a reason to
     // invoke the remote service again immediately.
     const saved = await store.finish(job, remote.id, remote.status);
 
+    const circuitAllowsMore = guard ? await guard.onSuccess() : true;
+
     if (!saved) {
       result.leaseLost++;
-      return;
+      return true;
     }
 
     switch (remote.status) {
@@ -139,6 +150,8 @@ export function createCaptureRelayDispatcher(
         result.uncertain++;
         break;
     }
+
+    return !circuitAllowsMore;
   }
 
   return {
@@ -166,6 +179,10 @@ export function createCaptureRelayDispatcher(
 
       try {
         for (let index = 0; index < limit; index++) {
+          if (guard && !(await guard.beforeClaim())) {
+            break;
+          }
+
           const job = await store.claim();
 
           if (!job) break;

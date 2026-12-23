@@ -1,3 +1,11 @@
+import {
+  acquireRelayCircuit,
+  checkRelayCircuit,
+  recordCircuitFailure,
+  recordCircuitSuccess,
+  releaseRelayCircuit,
+} from "./capture-relay-circuit";
+
 import { createCaptureRelayClient } from "./capture-relay-client";
 
 import {
@@ -96,11 +104,39 @@ async function dispatch(
   env: CaptureRelayEnvironment,
   limit: number,
 ): Promise<CaptureRelayDispatchResult> {
-  const store = createCaptureRelayStore(env.DB!);
+  const db = env.DB!;
+  const lease = await acquireRelayCircuit(db);
 
-  const client = createCaptureRelayClient(env.RELAY!, env.RELAY_TOKEN!);
+  if (!lease) {
+    return {
+      claimed: 0,
+      submitted: 0,
+      reconciled: 0,
+      sent: 0,
+      failed: 0,
+      uncertain: 0,
+      deferred: 0,
+      leaseLost: 0,
+    };
+  }
 
-  return createCaptureRelayDispatcher(store, client).run(limit);
+  const deadline = Math.min(Date.now() + 45_000, lease.lease_until - 20_000);
+
+  try {
+    const store = createCaptureRelayStore(db);
+    const client = createCaptureRelayClient(env.RELAY!, env.RELAY_TOKEN!);
+
+    const dispatcher = createCaptureRelayDispatcher(store, client, {
+      beforeClaim: async () =>
+        Date.now() < deadline && (await checkRelayCircuit(db, lease)),
+      onFailure: (policy) => recordCircuitFailure(db, lease, policy),
+      onSuccess: () => recordCircuitSuccess(db, lease),
+    });
+
+    return await dispatcher.run(lease.state === "half-open" ? 1 : limit);
+  } finally {
+    await releaseRelayCircuit(db, lease);
+  }
 }
 
 export async function runCaptureRelayTick(
