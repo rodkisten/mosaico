@@ -580,6 +580,96 @@ export async function validateQueryMenus(page, output) {
 
     console.log("PASS: inline cancellation preserves query");
 
+    const contextual = await editFirstToken();
+
+    await contextual.fill("#type");
+
+    const panel = root.locator("[data-query-inline-suggestions]");
+
+    await panel.waitFor({ state: "visible" });
+
+    assert.equal(
+      await panel
+        .getByRole("button", {
+          name: "#typescript",
+          exact: true,
+        })
+        .count(),
+      1,
+    );
+
+    await expectQuery(original);
+
+    await contextual.press("ArrowDown");
+    await contextual.press("Enter");
+
+    await expectQuery(original);
+
+    console.log("PASS: contextual keyboard autocomplete");
+
+    const listEditor = await editFirstToken();
+
+    await listEditor.fill("list:Frontend");
+
+    await panel
+      .getByRole("button", {
+        name: "Frontend",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery("list:1003 OR #react");
+
+    console.log("PASS: contextual list selection");
+
+    await root
+      .getByRole("button", {
+        name: "Desfazer",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(original);
+
+    const saveEditor = await editFirstToken();
+
+    await saveEditor.fill("#frontend");
+
+    await root
+      .getByRole("button", {
+        name: "Salvar termo",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(changed);
+
+    console.log("PASS: contextual save action");
+
+    await root
+      .getByRole("button", {
+        name: "Desfazer",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(original);
+
+    const cancelEditor = await editFirstToken();
+
+    await cancelEditor.fill("#cancelled");
+
+    await root
+      .getByRole("button", {
+        name: "Cancelar edição",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery(original);
+
+    console.log("PASS: contextual cancel action");
+
     await clear();
   }
 

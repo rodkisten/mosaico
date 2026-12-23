@@ -39,7 +39,7 @@ export function QuerySuggestions<L extends QueryListOption>({
   return (
     <>
       {showTerms && (
-        <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
+        <span className="mt-2 flex flex-wrap gap-1 border-t pt-2">
           {termSuggestions.map((term) => {
             const isHashtag = /^-?#/.test(term);
             const list = isHashtag ? hashtagList(term, lists) : undefined;
@@ -68,11 +68,11 @@ export function QuerySuggestions<L extends QueryListOption>({
               </button>
             );
           })}
-        </div>
+        </span>
       )}
 
       {showLists && (
-        <div className="mt-2 grid gap-1 border-t pt-2">
+        <span className="mt-2 grid gap-1 border-t pt-2">
           {suggestions.map((list) => {
             const term = prefix + "list:" + list.id;
 
@@ -91,7 +91,7 @@ export function QuerySuggestions<L extends QueryListOption>({
               </button>
             );
           })}
-        </div>
+        </span>
       )}
     </>
   );

@@ -185,13 +185,27 @@ export function QueryComposer<L extends QueryListOption>({
   }
   const { match, suggestions, termSuggestions, options } = querySuggestions(
     draft,
-    value,
+    edit && edit.source === value
+      ? value.slice(0, edit.start) + " " + value.slice(edit.end)
+      : value,
     lists,
     favorites,
     hashtagHistory,
   );
   const showTerms = shouldShowSuggestions(raw, termSuggestions);
   const showLists = shouldShowSuggestions(raw, suggestions);
+  const suggestionView = renderQuerySuggestions({
+    showTerms,
+    showLists,
+    termSuggestions,
+    suggestions,
+    options,
+    active,
+    match,
+    lists,
+    setDraft,
+    append,
+  });
   const draftInput = (
     <input
       autoComplete="off"
@@ -344,7 +358,38 @@ export function QueryComposer<L extends QueryListOption>({
                   return undefined;
                 }
 
-                return <QueryInlineEditor>{draftInput}</QueryInlineEditor>;
+                return (
+                  <QueryInlineEditor
+                    suggestions={
+                      showTerms || showLists ? suggestionView : undefined
+                    }
+                    actions={
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Salvar termo"
+                          title="Salvar termo"
+                          disabled={!draft.trim()}
+                          className="grid size-7 shrink-0 place-items-center rounded text-sm text-foreground hover:bg-muted disabled:opacity-30"
+                          onClick={() => append(draft)}
+                        >
+                          ✓
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Cancelar edição"
+                          title="Cancelar edição"
+                          className="grid size-7 shrink-0 place-items-center rounded text-sm text-muted-foreground hover:bg-muted"
+                          onClick={resetEditing}
+                        >
+                          ×
+                        </button>
+                      </>
+                    }
+                  >
+                    {draftInput}
+                  </QueryInlineEditor>
+                );
               },
               tokens,
               lists,
@@ -356,7 +401,7 @@ export function QueryComposer<L extends QueryListOption>({
               },
             })}
             {!edit && draftInput}
-            {draft.trim() && (
+            {!edit && draft.trim() && (
               <button
                 type="button"
                 className="rounded-full bg-muted px-2 py-1"
@@ -366,10 +411,10 @@ export function QueryComposer<L extends QueryListOption>({
                   append(draft);
                 }}
               >
-                {edit ? "Salvar" : "+"}
+                +
               </button>
             )}
-            {edit && (
+            {edit && edit.source !== value && (
               <button
                 type="button"
                 className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted"
@@ -392,18 +437,7 @@ export function QueryComposer<L extends QueryListOption>({
             {fieldError}
           </p>
         )}
-        {renderQuerySuggestions({
-          showTerms,
-          showLists,
-          termSuggestions,
-          suggestions,
-          options,
-          active,
-          match,
-          lists,
-          setDraft,
-          append,
-        })}
+        {!edit && suggestionView}
         <div
           className={
             compact
