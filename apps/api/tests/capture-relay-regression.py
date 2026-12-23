@@ -445,5 +445,123 @@ class CaptureRelayTests(unittest.TestCase):
         )
 
 
+
+class CaptureRelayFailureTests(CaptureRelayTests):
+    def setUp(self):
+        super().setUp()
+
+        source = (
+            ROOT / "src/capture-relay-failures.ts"
+        ).read_text()
+
+        self.failure_sql = re.search(
+            r"\.prepare\(\s*`([^`]+)`\s*\)",
+            source,
+            re.S,
+        ).group(1)
+
+    def fail(
+        self,
+        job,
+        state="uncertain",
+        error="RELAY_JOB_MISSING",
+        now=NOW + 1,
+        delay=0,
+    ):
+        return self.db.execute(
+            self.failure_sql,
+            (
+                state,
+                now + delay,
+                now,
+                error,
+                job["account_id"],
+                job["tweet_id"],
+                job["destination_id"],
+                job["lease_token"],
+                job["relay_job_id"],
+            ),
+        ).rowcount
+
+    def test_failure_cooldown(self):
+        self.assertEqual(
+            self.fail(
+                self.claim(),
+                state="sending",
+                error="RELAY_RATE_LIMITED",
+                delay=120_000,
+            ),
+            1,
+        )
+
+        self.assertEqual(
+            self.row()["last_error"],
+            "RELAY_RATE_LIMITED",
+        )
+
+        self.assertIsNone(self.claim(NOW + 120_000))
+        self.assertIsNotNone(self.claim(NOW + 120_001))
+
+    def test_failure_quarantine_is_terminal(self):
+        self.assertEqual(self.fail(self.claim()), 1)
+        self.assertEqual(self.row()["state"], "uncertain")
+        self.assertIsNone(self.claim(NOW + 900_000))
+
+    def test_failure_preserves_remote_identity(self):
+        self.finish(
+            self.claim(),
+            state="sending",
+            status="queued",
+        )
+
+        job = self.claim(NOW + 30_001)
+
+        self.assertEqual(
+            self.fail(job, now=NOW + 30_002),
+            1,
+        )
+
+        self.assertEqual(
+            self.row()["relay_job_id"],
+            self.relay_id,
+        )
+
+    def test_failure_rejects_expired_lease(self):
+        self.assertEqual(
+            self.fail(
+                self.claim(),
+                now=NOW + 60_000,
+            ),
+            0,
+        )
+
+    def test_failure_rejects_stale_worker(self):
+        first = self.claim()
+        second = self.claim(NOW + 60_000)
+
+        self.assertEqual(
+            self.fail(first, now=NOW + 60_001),
+            0,
+        )
+
+        self.assertEqual(
+            self.row()["lease_token"],
+            second["lease_token"],
+        )
+
+    def test_failure_rejects_wrong_remote_identity(self):
+        job = dict(self.claim())
+        job["relay_job_id"] = str(uuid.uuid4())
+
+        self.assertEqual(self.fail(job), 0)
+
+    def test_failure_cannot_overwrite_sent(self):
+        job = self.claim()
+
+        self.assertEqual(self.finish(job), 1)
+        self.assertEqual(self.fail(job), 0)
+        self.assertEqual(self.row()["state"], "sent")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

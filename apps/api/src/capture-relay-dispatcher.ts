@@ -1,3 +1,8 @@
+import {
+  persistCaptureRelayFailure,
+  resolveFailureTransition,
+} from "./capture-relay-failures";
+import type { RelayFailurePolicy } from "./capture-relay-errors";
 import { classifyRelayFailure } from "./capture-relay-errors";
 import {
   claimCaptureDelivery,
@@ -19,6 +24,10 @@ export interface CaptureRelayStore {
   ): Promise<boolean>;
 
   defer(job: CaptureRelayJob): Promise<boolean>;
+  persistFailure?(
+    job: CaptureRelayJob,
+    policy: RelayFailurePolicy,
+  ): Promise<boolean>;
 }
 
 export interface CaptureRelayDispatchResult {
@@ -39,6 +48,8 @@ export function createCaptureRelayStore(db: D1Database): CaptureRelayStore {
     finish: (job, id, status) => finishCaptureDelivery(db, job, id, status),
 
     defer: (job) => deferCaptureDelivery(db, job),
+    persistFailure: (job, policy) =>
+      persistCaptureRelayFailure(db, job, policy),
   };
 }
 
@@ -75,10 +86,30 @@ export function createCaptureRelayDispatcher(
     } catch (error) {
       const policy = classifyRelayFailure(error);
 
-      if (await store.defer(job)) {
-        result.deferred++;
-      } else {
+      if (!store.persistFailure) {
+        // Legacy injected stores cannot persist
+        // classified transitions.
+        if (await store.defer(job)) {
+          result.deferred++;
+        } else {
+          result.leaseLost++;
+        }
+
+        return policy.stopTick;
+      }
+
+      const transition = resolveFailureTransition(job, policy);
+
+      const saved = await store.persistFailure(job, policy);
+
+      if (!saved) {
         result.leaseLost++;
+      } else if (transition.state === "failed") {
+        result.failed++;
+      } else if (transition.state === "uncertain") {
+        result.uncertain++;
+      } else {
+        result.deferred++;
       }
 
       return policy.stopTick;
