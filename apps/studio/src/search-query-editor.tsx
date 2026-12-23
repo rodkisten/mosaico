@@ -1,3 +1,4 @@
+import { Popover, PopoverContent } from "@/components/ui/popover";
 import { InputGroup } from "@/components/ui/input-group";
 import { useFavoriteTerms } from "./search-favorite-terms";
 import { renderQueryTokens } from "./search-query-tokens";
@@ -27,6 +28,7 @@ export function QueryEditor(props: {
       Undo2={Undo2}
       Redo2={Redo2}
       InputGroup={InputGroup}
+      popover={{ Root: Popover, Content: PopoverContent }}
     />
   );
 }

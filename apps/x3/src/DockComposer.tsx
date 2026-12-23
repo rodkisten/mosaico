@@ -1,3 +1,4 @@
+import { Popover, PopoverContent } from "../components/ui/popover";
 import type { QueryInlineRenderer } from "../../../packages/shared-ui/src/query/query-inline-editor";
 import { QueryTokens } from "../../../packages/shared-ui/src/query/query-tokens";
 import { QuerySuggestions } from "../../../packages/shared-ui/src/query/query-suggestions-view";
@@ -191,6 +192,7 @@ export function DockComposer({
       Undo2={Undo2}
       Redo2={Redo2}
       InputGroup={InputGroup}
+      popover={{ Root: Popover, Content: PopoverContent }}
       renderQuerySuggestions={renderQuerySuggestions}
       renderQueryTokens={(props) =>
         renderQueryTokens({

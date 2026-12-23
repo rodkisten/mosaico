@@ -1,3 +1,4 @@
+import { Popover, PopoverContent } from "../components/ui/popover";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Undo2, Redo2 } from "lucide-react";
@@ -49,6 +50,7 @@ function Fixture() {
         Undo2={Undo2}
         Redo2={Redo2}
         InputGroup={InputGroup}
+        popover={{ Root: Popover, Content: PopoverContent }}
         renderQuerySuggestions={renderQuerySuggestions}
         renderQueryTokens={(props) =>
           renderQueryTokens({

@@ -1,3 +1,4 @@
+import type { QueryPopoverUI } from "./query-popover-contract";
 import {
   QueryInlineEditor,
   type QueryInlineRenderer,
@@ -102,6 +103,7 @@ export function QueryComposer<L extends QueryListOption>({
   Undo2,
   Redo2,
   InputGroup,
+  popover,
   density = "default",
 }: {
   InputGroup: ComponentType<{ className?: string; children?: ReactNode }>;
@@ -112,6 +114,7 @@ export function QueryComposer<L extends QueryListOption>({
   renderQuerySuggestions: (props: SuggestionProps<L>) => ReactNode;
   Undo2: Icon;
   Redo2: Icon;
+  popover: QueryPopoverUI;
   value: string;
   onChange: (value: string) => void;
   label: string;
@@ -362,6 +365,7 @@ export function QueryComposer<L extends QueryListOption>({
 
                 return (
                   <QueryInlineEditor
+                    popover={popover}
                     suggestions={
                       showTerms || showLists ? suggestionView : undefined
                     }
