@@ -79,3 +79,16 @@ export function querySuggestions<T extends QueryListOption>(
     : termSuggestions;
   return { match, suggestions, termSuggestions, options };
 }
+
+export function hashtagList<L extends QueryListOption>(
+  term: string,
+  lists: readonly L[],
+): L | undefined {
+  const name = term.trim().replace(/^-?#/, "").toLowerCase();
+
+  if (!name) return undefined;
+
+  return lists.find(
+    (list) => list.name.trim().replace(/^#/, "").toLowerCase() === name,
+  );
+}

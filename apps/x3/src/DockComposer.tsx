@@ -1,3 +1,4 @@
+import { QuerySuggestions } from "../../../packages/shared-ui/src/query/query-suggestions-view";
 import { useSearch } from "./use-search";
 import { toggleFavorite } from "./search-history";
 import {
@@ -52,11 +53,7 @@ const ui = {
   Filter,
   ListAvatar,
 };
-function hashtagList(term: string, lists: List[]) {
-  return lists.find(
-    (l) => l.name.toLowerCase() === term.replace(/^-?#/, "").toLowerCase(),
-  );
-}
+
 import type { tokenize } from "../../../packages/x-query/src/index.js";
 
 export function renderQueryTokens({
@@ -144,55 +141,20 @@ export function renderQuerySuggestions({
   append: (term: string) => void;
 }) {
   return (
-    <>
-      {showTerms && (
-        <div className="mt-2 flex flex-wrap gap-1 border-t pt-2">
-          {termSuggestions.map((term) => (
-            <button
-              type="button"
-              key={term}
-              className={
-                "rounded-md border px-2 py-1 font-mono text-xs hover:bg-accent " +
-                (options[active] === term
-                  ? "bg-accent ring-1 ring-ring"
-                  : "bg-muted")
-              }
-              onClick={() =>
-                term.endsWith(":") ? setDraft(term) : append(term)
-              }
-            >
-              {/^-?#/.test(term) &&
-                (hashtagList(term, lists) ? (
-                  <ListAvatar list={hashtagList(term, lists)} />
-                ) : (
-                  <Hash className="inline size-3" />
-                ))}{" "}
-              {term}
-            </button>
-          ))}
-        </div>
-      )}
-      {showLists && (
-        <div className="mt-2 grid gap-1 border-t pt-2">
-          {suggestions.map((list) => (
-            <button
-              type="button"
-              key={list.id}
-              className={
-                "flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted " +
-                (options[active] === (match?.[1] ?? "") + "list:" + list.id
-                  ? "bg-accent ring-1 ring-ring"
-                  : "")
-              }
-              onClick={() => append((match?.[1] ?? "") + "list:" + list.id)}
-            >
-              <ListAvatar list={list} />
-              {list.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
+    <QuerySuggestions
+      showTerms={showTerms}
+      showLists={showLists}
+      termSuggestions={termSuggestions}
+      suggestions={suggestions}
+      options={options}
+      active={active}
+      match={match}
+      lists={lists}
+      setDraft={setDraft}
+      append={append}
+      Hash={Hash}
+      ListAvatar={ListAvatar}
+    />
   );
 }
 
