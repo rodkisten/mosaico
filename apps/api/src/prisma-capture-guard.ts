@@ -376,6 +376,57 @@ const recoveryEvidenceSchema = z.object({
   leaseUntil: timestamp.nullable(),
 });
 
+async function verifyRecoveryEvidence(
+  reconcile: RecoveryDependencies["reconcile"],
+  source: CaptureSource,
+  now: () => number,
+  time: number,
+) {
+  let evidence: unknown;
+
+  try {
+    evidence = await reconcile(source);
+  } catch {
+    return {
+      code: "RECOVERY_UNAVAILABLE",
+      changed: false,
+    };
+  }
+
+  const parsed = recoveryEvidenceSchema.safeParse(evidence);
+
+  if (!parsed.success) {
+    return {
+      code: "RECOVERY_UNCONFIRMED",
+      changed: false,
+    };
+  }
+
+  const verifiedAt = now();
+
+  if (
+    !Number.isSafeInteger(verifiedAt) ||
+    verifiedAt < time ||
+    verifiedAt > Number.MAX_SAFE_INTEGER - recoveryDelayMs
+  ) {
+    return {
+      code: "RECOVERY_CLOCK_UNCERTAIN",
+      changed: false,
+    };
+  }
+
+  if (parsed.data.leaseUntil !== null && parsed.data.leaseUntil > verifiedAt) {
+    return {
+      code: "RECOVERY_LEASE_ACTIVE",
+      changed: false,
+    };
+  }
+
+  return {
+    verifiedAt,
+  };
+}
+
 export async function recoverPersistentCapture(
   dependencies: RecoveryDependencies,
   mode: "inspect" | "apply",
@@ -424,45 +475,18 @@ export async function recoverPersistentCapture(
     };
   }
 
-  let evidence: unknown;
+  const evidence = await verifyRecoveryEvidence(
+    (source) => dependencies.reconcile(source),
+    active.source,
+    now,
+    time,
+  );
 
-  try {
-    evidence = await dependencies.reconcile(active.source);
-  } catch {
-    return {
-      code: "RECOVERY_UNAVAILABLE",
-      changed: false,
-    };
+  if (!("verifiedAt" in evidence) || evidence.verifiedAt === undefined) {
+    return evidence;
   }
 
-  const parsed = recoveryEvidenceSchema.safeParse(evidence);
-
-  if (!parsed.success) {
-    return {
-      code: "RECOVERY_UNCONFIRMED",
-      changed: false,
-    };
-  }
-
-  const verifiedAt = now();
-
-  if (
-    !Number.isSafeInteger(verifiedAt) ||
-    verifiedAt < time ||
-    verifiedAt > Number.MAX_SAFE_INTEGER - recoveryDelayMs
-  ) {
-    return {
-      code: "RECOVERY_CLOCK_UNCERTAIN",
-      changed: false,
-    };
-  }
-
-  if (parsed.data.leaseUntil !== null && parsed.data.leaseUntil > verifiedAt) {
-    return {
-      code: "RECOVERY_LEASE_ACTIVE",
-      changed: false,
-    };
-  }
+  const verifiedAt = evidence.verifiedAt;
 
   // Refuse to overwrite a changed persistent state.
   const current = await storage.load();

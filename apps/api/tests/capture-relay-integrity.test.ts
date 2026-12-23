@@ -43,7 +43,7 @@ function setup(payload: unknown, status = 200, raw = false) {
   return { client, fetch };
 }
 
-describe("capture relay remote integrity", () => {
+describe("capture relay remote integrity / 1", () => {
   it("recognizes an explicitly missing remote job", async () => {
     const { client, fetch } = setup({
       ok: true,
@@ -111,7 +111,9 @@ describe("capture relay remote integrity", () => {
 
     expect(fetch).not.toHaveBeenCalled();
   });
+});
 
+describe("capture relay remote integrity / 2", () => {
   it("preserves transport retry semantics", async () => {
     const fetch = vi.fn(async () => {
       throw new DOMException("fixture timeout", "TimeoutError");

@@ -45,12 +45,11 @@ function statusResponse(status: RemoteStatus) {
   });
 }
 
-async function setup() {
-  vi.spyOn(Date, "now").mockReturnValue(NOW);
-
-  const { sqlite, database } = createDatabase();
-
-  async function ingest(
+function createIngestFixture(
+  sqlite: ReturnType<typeof createDatabase>["sqlite"],
+  database: ReturnType<typeof createDatabase>["database"],
+) {
+  return async function ingest(
     sourceId: string,
     kind: "likes" | "bookmarks" | "list",
   ) {
@@ -106,7 +105,15 @@ async function setup() {
       now,
       nextRunAt: now + 300_000,
     });
-  }
+  };
+}
+
+async function setup() {
+  vi.spyOn(Date, "now").mockReturnValue(NOW);
+
+  const { sqlite, database } = createDatabase();
+
+  const ingest = createIngestFixture(sqlite, database);
 
   try {
     expect(await ingest("likes", "likes")).toEqual({
@@ -174,7 +181,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("durable capture relay lifecycle", () => {
+describe("durable capture relay lifecycle / 1", () => {
   it("submits once, polls and confirms delivery", async () => {
     const f = await setup();
 
@@ -270,7 +277,9 @@ describe("durable capture relay lifecycle", () => {
       f.sqlite.close();
     }
   });
+});
 
+describe("durable capture relay lifecycle / 2", () => {
   it("persists transport failure and resets budget after recovery", async () => {
     const f = await setup();
 
@@ -313,7 +322,9 @@ describe("durable capture relay lifecycle", () => {
       f.sqlite.close();
     }
   });
+});
 
+describe("durable capture relay lifecycle / 3", () => {
   it("preserves remote identity when polling fails", async () => {
     const f = await setup();
 
@@ -392,7 +403,9 @@ describe("durable capture relay lifecycle", () => {
       f.sqlite.close();
     }
   });
+});
 
+describe("durable capture relay lifecycle / 4", () => {
   it("blocks delivery when the consumer is disabled", async () => {
     const f = await setup();
 

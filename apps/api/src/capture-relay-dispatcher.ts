@@ -60,6 +60,46 @@ export function createCaptureRelayStore(db: D1Database): CaptureRelayStore {
   };
 }
 
+async function persistDispatchFailure(
+  store: CaptureRelayStore,
+  guard: CaptureRelayDispatchGuard | undefined,
+  job: CaptureRelayJob,
+  result: CaptureRelayDispatchResult,
+  error: unknown,
+) {
+  const policy = classifyRelayFailure(error);
+
+  const circuitAllowsMore = guard ? await guard.onFailure(policy) : true;
+
+  if (!store.persistFailure) {
+    // Legacy injected stores cannot persist
+    // classified transitions.
+    if (await store.defer(job)) {
+      result.deferred++;
+    } else {
+      result.leaseLost++;
+    }
+
+    return policy.stopTick || !circuitAllowsMore;
+  }
+
+  const transition = resolveFailureTransition(job, policy);
+
+  const saved = await store.persistFailure(job, policy);
+
+  if (!saved) {
+    result.leaseLost++;
+  } else if (transition.state === "failed") {
+    result.failed++;
+  } else if (transition.state === "uncertain") {
+    result.uncertain++;
+  } else {
+    result.deferred++;
+  }
+
+  return policy.stopTick || !circuitAllowsMore;
+}
+
 export function createCaptureRelayDispatcher(
   store: CaptureRelayStore,
   relay: CaptureRelayClient,
@@ -92,37 +132,7 @@ export function createCaptureRelayDispatcher(
         result.submitted++;
       }
     } catch (error) {
-      const policy = classifyRelayFailure(error);
-
-      const circuitAllowsMore = guard ? await guard.onFailure(policy) : true;
-
-      if (!store.persistFailure) {
-        // Legacy injected stores cannot persist
-        // classified transitions.
-        if (await store.defer(job)) {
-          result.deferred++;
-        } else {
-          result.leaseLost++;
-        }
-
-        return policy.stopTick || !circuitAllowsMore;
-      }
-
-      const transition = resolveFailureTransition(job, policy);
-
-      const saved = await store.persistFailure(job, policy);
-
-      if (!saved) {
-        result.leaseLost++;
-      } else if (transition.state === "failed") {
-        result.failed++;
-      } else if (transition.state === "uncertain") {
-        result.uncertain++;
-      } else {
-        result.deferred++;
-      }
-
-      return policy.stopTick || !circuitAllowsMore;
+      return persistDispatchFailure(store, guard, job, result, error);
     }
 
     // A persistence failure is not a reason to

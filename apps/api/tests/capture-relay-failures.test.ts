@@ -38,7 +38,7 @@ function policy(
   return classifyRelayFailure(new CaptureRelayError(code, delay));
 }
 
-describe("durable relay failure transitions", () => {
+describe("durable relay failure transitions / 1", () => {
   it("persists rate limit cooldown", () => {
     expect(
       resolveFailureTransition(
@@ -94,7 +94,9 @@ describe("durable relay failure transitions", () => {
       );
     },
   );
+});
 
+describe("durable relay failure transitions / 2", () => {
   it("binds durable failure and identity fence", async () => {
     const run = vi.fn(async () => ({
       meta: { changes: 1 },
@@ -149,7 +151,9 @@ describe("durable relay failure transitions", () => {
       ),
     ).toBe(false);
   });
+});
 
+describe("durable relay failure transitions / 3", () => {
   it("stops tick after durable rate limit", async () => {
     const claim = vi.fn(async () => job());
 

@@ -45,7 +45,7 @@ function accepted(value: unknown = job) {
   };
 }
 
-describe("capture relay client", () => {
+describe("capture relay client / 1", () => {
   it("submits without claiming delivery", async () => {
     const { client, fetch } = setup(accepted());
 
@@ -117,7 +117,9 @@ describe("capture relay client", () => {
 
     expect((await client.submit(input)).status).toBe("sent");
   });
+});
 
+describe("capture relay client / 2", () => {
   it("rejects missing jobs", async () => {
     const { client } = setup(
       {
