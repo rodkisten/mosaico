@@ -1,0 +1,312 @@
+import { mkdir, open, readFile, rename, unlink, lstat } from "node:fs/promises";
+
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+
+import type {
+  CaptureOutcome,
+  CaptureSource,
+} from "./prisma-capture-scheduler.ts";
+
+const numericId = z.string().regex(/^\d{1,30}$/);
+
+const timestamp = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+
+const sourceSchema = z.object({
+  account_id: numericId,
+  source_id: z.string().regex(/^(likes|bookmarks|list:\d{1,30})$/),
+});
+
+const stateSchema = z
+  .object({
+    version: z.literal(1),
+
+    active: z
+      .object({
+        id: z.uuid(),
+        source: sourceSchema,
+        startedAt: timestamp,
+      })
+      .nullable(),
+
+    quarantined: z.boolean(),
+
+    accounts: z.record(numericId, timestamp),
+  })
+  .strict();
+
+type State = z.infer<typeof stateSchema>;
+
+type Dependencies = {
+  directory: string;
+
+  execute: (
+    source: CaptureSource,
+    signal?: AbortSignal,
+  ) => Promise<CaptureOutcome>;
+
+  now?: () => number;
+};
+
+const accountDelays: Record<string, number> = {
+  RATE_LIMITED: 900_000,
+  UPSTREAM_BLOCKED: 900_000,
+  ACCOUNT_UNCONFIRMED: 900_000,
+  ACCOUNT_MISMATCH: 900_000,
+  AUTHORIZATION_FAILED: 900_000,
+  FORBIDDEN: 900_000,
+  TRANSPORT_UNAVAILABLE: 60_000,
+  PERSISTENCE_UNCERTAIN: 120_000,
+};
+
+const maxStateBytes = 1024 * 1024;
+
+function initialState(): State {
+  return {
+    version: 1,
+    active: null,
+    quarantined: false,
+    accounts: {},
+  };
+}
+
+export async function createPersistentCaptureGuard(dependencies: Dependencies) {
+  const directory = dependencies.directory;
+  const now = dependencies.now ?? Date.now;
+
+  if (!directory.startsWith("/")) {
+    throw new Error("INVALID_STATE_DIRECTORY");
+  }
+
+  await mkdir(directory, {
+    recursive: true,
+    mode: 0o700,
+  });
+
+  const directoryInfo = await lstat(directory);
+
+  if (
+    !directoryInfo.isDirectory() ||
+    (directoryInfo.mode & 0o077) !== 0 ||
+    (process.getuid && directoryInfo.uid !== process.getuid())
+  ) {
+    throw new Error("UNSAFE_STATE_DIRECTORY");
+  }
+
+  const path = join(directory, "capture-state.json");
+
+  async function save(value: State) {
+    const validated = stateSchema.parse(value);
+
+    const content = JSON.stringify(validated) + "\n";
+
+    if (Buffer.byteLength(content) > maxStateBytes) {
+      throw new Error("STATE_TOO_LARGE");
+    }
+
+    const temporary = join(directory, ".capture-state-" + randomUUID());
+
+    try {
+      const file = await open(temporary, "wx", 0o600);
+
+      try {
+        await file.writeFile(content, "utf8");
+        await file.sync();
+      } finally {
+        await file.close();
+      }
+
+      await rename(temporary, path);
+
+      const parent = await open(directory, "r");
+
+      try {
+        await parent.sync();
+      } finally {
+        await parent.close();
+      }
+    } finally {
+      await unlink(temporary).catch(() => {});
+    }
+  }
+
+  async function load(): Promise<State> {
+    let info;
+
+    try {
+      info = await lstat(path);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        return initialState();
+      }
+
+      throw error;
+    }
+
+    if (
+      !info.isFile() ||
+      info.size > maxStateBytes ||
+      (info.mode & 0o077) !== 0 ||
+      (process.getuid && info.uid !== process.getuid())
+    ) {
+      throw new Error("UNSAFE_STATE_FILE");
+    }
+
+    return stateSchema.parse(JSON.parse(await readFile(path, "utf8")));
+  }
+
+  let state = await load();
+  let running = false;
+  let storageFailed = false;
+
+  if (state.active) {
+    state.quarantined = true;
+    await save(state);
+  }
+
+  function prune() {
+    const time = now();
+
+    for (const [account, until] of Object.entries(state.accounts)) {
+      if (until <= time) {
+        delete state.accounts[account];
+      }
+    }
+  }
+
+  function blocked(source: CaptureSource) {
+    if (state.quarantined || storageFailed || state.active) {
+      return true;
+    }
+
+    return (state.accounts[source.account_id] ?? 0) > now();
+  }
+
+  async function execute(
+    source: CaptureSource,
+    signal?: AbortSignal,
+  ): Promise<CaptureOutcome> {
+    if (running) {
+      return { code: "CAPTURE_BUSY" };
+    }
+
+    if (state.quarantined || storageFailed || state.active) {
+      return {
+        code: "SESSION_CLEANUP_UNCERTAIN",
+      };
+    }
+
+    if (signal?.aborted) {
+      return { code: "ABORTED" };
+    }
+
+    const parsed = sourceSchema.safeParse(source);
+
+    if (!parsed.success) {
+      return { code: "INVALID_SOURCE" };
+    }
+
+    if (blocked(parsed.data)) {
+      return { code: "NOT_DUE" };
+    }
+
+    running = true;
+
+    try {
+      prune();
+
+      state.active = {
+        id: randomUUID(),
+        source: parsed.data,
+        startedAt: now(),
+      };
+
+      // Durable intent before any remote operation.
+      await save(state);
+
+      let result: CaptureOutcome;
+
+      try {
+        result = signal?.aborted
+          ? { code: "ABORTED" }
+          : await dependencies.execute(parsed.data, signal);
+      } catch {
+        state.quarantined = true;
+
+        await save(state);
+
+        return {
+          code: "SESSION_CLEANUP_UNCERTAIN",
+        };
+      }
+
+      if (
+        typeof result?.code !== "string" ||
+        result.code === "SESSION_CLEANUP_UNCERTAIN"
+      ) {
+        state.quarantined = true;
+
+        await save(state);
+
+        return {
+          code: "SESSION_CLEANUP_UNCERTAIN",
+        };
+      }
+
+      if (Object.hasOwn(accountDelays, result.code)) {
+        const time = now();
+
+        const upstreamUntil =
+          result.code === "RATE_LIMITED" &&
+          typeof result.until === "number" &&
+          Number.isSafeInteger(result.until) &&
+          result.until > time
+            ? result.until
+            : 0;
+
+        const account = parsed.data.account_id;
+
+        state.accounts[account] = Math.max(
+          state.accounts[account] ?? 0,
+          time + accountDelays[result.code],
+          upstreamUntil,
+        );
+      }
+
+      state.active = null;
+
+      await save(state);
+
+      return result;
+    } catch {
+      storageFailed = true;
+      state.quarantined = true;
+
+      return {
+        code: "SESSION_CLEANUP_UNCERTAIN",
+      };
+    } finally {
+      running = false;
+    }
+  }
+
+  return {
+    execute,
+
+    filter(sources: CaptureSource[]) {
+      return sources.filter((source) => !blocked(source));
+    },
+
+    status() {
+      prune();
+
+      return {
+        running,
+        quarantined: state.quarantined || storageFailed,
+        interrupted: state.active !== null,
+        coolingAccounts: Object.keys(state.accounts).length,
+      };
+    },
+  };
+}
