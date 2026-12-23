@@ -1,3 +1,4 @@
+import { useKeyboardViewport } from "../../../packages/shared-ui/src/query/use-keyboard-viewport";
 import { useState } from "react";
 import { openXNative } from "./x-native-link";
 import { recordSearch } from "./search-memory-client";
@@ -29,6 +30,8 @@ export function SearchResultCard({
     "https://x.com/search?q=" + encoded + (sort === "live" ? "&f=live" : "");
   const native = "twitter://search?query=" + encoded;
 
+  const keyboard = useKeyboardViewport();
+
   return (
     <Card>
       <CardHeader>
@@ -51,7 +54,15 @@ export function SearchResultCard({
           </pre>
         )}
       </CardContent>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div
+        data-search-action-bar=""
+        hidden={keyboard.open}
+        className={
+          keyboard.open
+            ? "hidden!"
+            : "pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+        }
+      >
         <div className="pointer-events-auto mx-auto max-w-xl space-y-0.5 rounded-2xl border border-white/10 bg-background/80 p-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-2xl backdrop-saturate-150">
           {error && (
             <p role="status" className="truncate px-2 text-xs text-red-400">
