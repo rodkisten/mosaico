@@ -1,0 +1,371 @@
+import assert from "node:assert/strict";
+
+export async function validateQueryMenus(page, output) {
+  const root = page.locator("#x3-root");
+
+  const menus = root.locator('[role="menu"]:visible');
+
+  const input = page.getByRole("textbox", {
+    name: "Query",
+    exact: true,
+  });
+
+  async function expectQuery(expected) {
+    await page.waitForFunction(
+      (value) =>
+        document.querySelector('[data-testid="query-value"]')?.textContent ===
+        value,
+      expected,
+    );
+
+    assert.equal(await output.textContent(), expected);
+  }
+
+  async function openToken(token) {
+    const trigger = root.locator(`button[title="${token}"]`);
+
+    await trigger.click();
+
+    await menus.first().waitFor({
+      state: "visible",
+    });
+
+    return trigger;
+  }
+
+  async function menuItem(name) {
+    return root.getByRole("menuitem", {
+      name,
+      exact: false,
+    });
+  }
+
+  async function closeMenus() {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if ((await menus.count()) === 0) break;
+
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(150);
+    }
+
+    await menus.first().waitFor({
+      state: "hidden",
+    });
+  }
+
+  async function clear() {
+    await closeMenus();
+
+    await root
+      .getByRole("button", {
+        name: "Limpar",
+        exact: true,
+      })
+      .click();
+
+    await expectQuery("");
+  }
+
+  async function append(term) {
+    await input.fill(term);
+    await input.press("Enter");
+  }
+
+  async function openListSubmenu() {
+    const trigger = await menuItem("Trocar lista");
+
+    await trigger.click();
+
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll('#x3-root [role="menu"]')].filter(
+          (element) => element.getClientRects().length > 0,
+        ).length >= 2,
+    );
+
+    return trigger;
+  }
+
+  await clear();
+
+  await append("list:1001");
+  await expectQuery("list:1001");
+
+  await openToken("list:1001");
+  await openListSubmenu();
+
+  const current = await menuItem("TypeScript");
+
+  assert.equal(
+    await current.getAttribute("aria-disabled"),
+    "true",
+    "Current list must not be selectable",
+  );
+
+  console.log("PASS: current list disabled");
+
+  const ancestors = await menus.evaluateAll((elements) =>
+    elements.map((element) => {
+      const chain = [];
+      let node = element;
+
+      while (node && node.id !== "x3-root") {
+        const style = getComputedStyle(node);
+
+        chain.push({
+          tag: node.tagName,
+          slot: node.getAttribute("data-slot"),
+          role: node.getAttribute("role"),
+          className: node.getAttribute("class"),
+          position: style.position,
+          zIndex: style.zIndex,
+          isolation: style.isolation,
+          transform: style.transform,
+          pointerEvents: style.pointerEvents,
+        });
+
+        node = node.parentElement;
+      }
+
+      return chain;
+    }),
+  );
+
+  console.log("[MENU ANCESTOR TRACE]", JSON.stringify(ancestors));
+
+  const geometry = await menus.evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+
+      const positioner = element.closest('[role="presentation"]');
+
+      if (!positioner || !positioner.closest("#x3-root")) {
+        throw new Error("Menu positioner missing from X3 portal");
+      }
+
+      const positionerStyle = getComputedStyle(positioner);
+
+      if (
+        positionerStyle.position !== "absolute" &&
+        positionerStyle.position !== "fixed"
+      ) {
+        throw new Error("Menu positioner is not positioned");
+      }
+
+      const zIndex = Number(positionerStyle.zIndex);
+
+      return {
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        zIndex,
+      };
+    }),
+  );
+
+  console.log("[NESTED MENU GEOMETRY]", JSON.stringify(geometry));
+
+  assert.ok(geometry.every((menu) => menu.width > 0 && menu.height > 0));
+
+  const levels = geometry
+    .map((menu) => menu.zIndex)
+    .filter((value) => Number.isFinite(value));
+
+  assert.ok(levels.includes(10001), "Parent menu stacking level missing");
+
+  assert.ok(levels.includes(10002), "Submenu stacking level missing");
+
+  console.log("PASS: nested portal stacking");
+
+  const parentMenu = root.locator(
+    '[data-slot="dropdown-menu-content"]:visible',
+  );
+
+  const childMenu = root.locator(
+    '[data-slot="dropdown-menu-sub-content"]:visible',
+  );
+
+  async function positionerLevel(menu) {
+    return menu.evaluate((element) => {
+      const positioner = element.closest('[role="presentation"]');
+
+      if (!positioner) {
+        throw new Error("Missing positioner");
+      }
+
+      return Number(getComputedStyle(positioner).zIndex);
+    });
+  }
+
+  assert.equal(await positionerLevel(parentMenu), 10001);
+
+  assert.equal(await positionerLevel(childMenu), 10002);
+
+  console.log("PASS: exact parent and child stacking");
+
+  const candidate = childMenu.getByRole("menuitem", {
+    name: "React",
+    exact: true,
+  });
+
+  await candidate.scrollIntoViewIfNeeded();
+
+  await page.waitForFunction(() => {
+    const submenu = document.querySelector(
+      '#x3-root [data-slot="dropdown-menu-sub-content"]',
+    );
+
+    const item = [
+      ...(submenu?.querySelectorAll('[role="menuitem"]') ?? []),
+    ].find((element) => element.textContent.trim() === "React");
+
+    if (!item) return false;
+
+    const rect = item.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) {
+      return false;
+    }
+
+    const hit = document.elementFromPoint(
+      rect.x + rect.width / 2,
+      rect.y + rect.height / 2,
+    );
+
+    return Boolean(hit && item.contains(hit));
+  });
+
+  console.log("PASS: submenu hit testing");
+
+  await (await menuItem("React")).click();
+
+  await expectQuery("list:1002");
+  await closeMenus();
+
+  console.log("PASS: list replacement");
+
+  await openToken("list:1002");
+
+  await (await menuItem("Excluir dos resultados")).click();
+
+  await expectQuery("-list:1002");
+  await closeMenus();
+
+  console.log("PASS: exclusion action");
+
+  await openToken("-list:1002");
+  await openListSubmenu();
+
+  await (await menuItem("Frontend")).click();
+
+  await expectQuery("-list:1003");
+  await closeMenus();
+
+  console.log("PASS: negative list replacement");
+
+  await openToken("-list:1003");
+
+  await (await menuItem("Incluir nos resultados")).click();
+
+  await expectQuery("list:1003");
+  await closeMenus();
+
+  console.log("PASS: inclusion action");
+
+  await openToken("list:1003");
+
+  await (await menuItem("Adicionar aos favoritos")).click();
+
+  await closeMenus();
+  await openToken("list:1003");
+
+  await (
+    await menuItem("Remover dos favoritos")
+  ).waitFor({
+    state: "visible",
+  });
+
+  console.log("PASS: favorite state updated");
+
+  await (await menuItem("Remover dos favoritos")).click();
+
+  await closeMenus();
+  await openToken("list:1003");
+
+  await (
+    await menuItem("Adicionar aos favoritos")
+  ).waitFor({
+    state: "visible",
+  });
+
+  await closeMenus();
+
+  console.log("PASS: favorite removal");
+
+  const trigger = root.locator('button[title="list:1003"]');
+
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+
+  await menus.first().waitFor({
+    state: "visible",
+  });
+
+  await page.keyboard.press("ArrowDown");
+
+  const focus = await page.evaluate(() => ({
+    role: document.activeElement?.getAttribute("role"),
+    insideMenu: Boolean(document.activeElement?.closest('[role="menu"]')),
+  }));
+
+  assert.ok(focus.insideMenu, "Keyboard focus must remain inside menu");
+
+  await closeMenus();
+
+  console.log("PASS: keyboard menu navigation");
+
+  const restored = await trigger.evaluate(
+    (element) => document.activeElement === element,
+  );
+
+  assert.equal(restored, true, "Escape must restore trigger focus");
+
+  console.log("PASS: Escape restores focus");
+
+  await openToken("list:1003");
+
+  await (await menuItem("Remover da query")).click();
+
+  await expectQuery("");
+  await closeMenus();
+
+  console.log("PASS: remove from token menu");
+
+  await append("#typescript");
+  await append("#react");
+
+  const implicit = root.getByRole("button", {
+    name: "AND",
+    exact: true,
+  });
+
+  await implicit.click();
+
+  await expectQuery("#typescript OR #react");
+
+  const explicit = root.getByRole("button", {
+    name: "OR",
+    exact: true,
+  });
+
+  await explicit.click();
+
+  await expectQuery("#typescript AND #react");
+
+  console.log("PASS: implicit and explicit operators");
+
+  await clear();
+
+  console.log("PASS: production menu contract");
+}

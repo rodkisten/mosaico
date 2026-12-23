@@ -1,3 +1,4 @@
+import { validateQueryMenus } from "./query-menu-contract.mjs";
 import {
   reactBuildOptions,
   assertReactSingleton,
@@ -294,6 +295,7 @@ try {
 
       console.log("PASS: external negative list token");
 
+      await validateQueryMenus(page, output);
       assert.deepEqual(errors, []);
 
       console.log(
