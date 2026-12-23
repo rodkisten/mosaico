@@ -1,3 +1,4 @@
+import { QueryTokens } from "../../../packages/shared-ui/src/query/query-tokens";
 import { QuerySuggestions } from "../../../packages/shared-ui/src/query/query-suggestions-view";
 import { useSearch } from "./use-search";
 import { toggleFavorite } from "./search-history";
@@ -76,46 +77,28 @@ export function renderQueryTokens({
     term: string,
   ) => void;
 }) {
-  return tokens.map((token, index) => (
-    <div key={token.start} className="contents">
-      {index > 0 &&
-        !/^(AND|OR|NOT|\))$/i.test(token.value) &&
-        !/^(AND|OR|NOT|\()$/i.test(tokens[index - 1].value) && (
-          <button
-            type="button"
-            className="rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
-            title="Alternar operador lógico"
-            onClick={() => {
-              const previous = tokens[index - 1];
-              const authors =
-                /^from:/i.test(previous.value) && /^from:/i.test(token.value);
-              change(
-                value.slice(0, previous.end) +
-                  (authors ? " AND " : " OR ") +
-                  value.slice(token.start),
-              );
-            }}
-          >
-            {/^from:/i.test(tokens[index - 1].value) &&
-            /^from:/i.test(token.value)
-              ? "OR"
-              : "AND"}
-          </button>
-        )}
-      <QueryTokenPill
-        density="compact"
-        ui={ui}
-        favorites={favorites}
-        toggleFavoriteTerm={toggleFavoriteTerm}
-        key={token.start}
-        token={token}
-        lists={lists}
-        value={value}
-        change={change}
-        onEdit={(next) => onEdit(next, token.value)}
-      />
-    </div>
-  ));
+  return (
+    <QueryTokens
+      tokens={tokens}
+      value={value}
+      change={change}
+      density="compact"
+      renderToken={(token) => (
+        <QueryTokenPill
+          density="compact"
+          ui={ui}
+          favorites={favorites}
+          toggleFavoriteTerm={toggleFavoriteTerm}
+          key={token.start}
+          token={token}
+          lists={lists}
+          value={value}
+          change={change}
+          onEdit={(next) => onEdit(next, token.value)}
+        />
+      )}
+    />
+  );
 }
 export function renderQuerySuggestions({
   showTerms,

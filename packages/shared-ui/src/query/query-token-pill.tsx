@@ -1,3 +1,4 @@
+import { hashtagList } from "./query-suggestions";
 import type { ComponentType, ReactNode } from "react";
 import type { tokenize } from "../../../x-query/src/index.js";
 import type { QueryListOption } from "./query-suggestions";
@@ -32,13 +33,6 @@ export type TokenUI<L extends QueryListOption> = {
   Filter: ComponentType<IconProps>;
   ListAvatar: ComponentType<{ list?: L }>;
 };
-
-function hashtagList<L extends QueryListOption>(term: string, lists: L[]) {
-  const name = term.replace(/^-?#/, "").toLowerCase();
-  return lists.find(
-    (list) => list.name.trim().replace(/^#/, "").toLowerCase() === name,
-  );
-}
 
 type Token = ReturnType<typeof tokenize>[number];
 

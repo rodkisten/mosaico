@@ -8,3 +8,5 @@ export {
   QuerySuggestions,
   type QuerySuggestionProps,
 } from "./query-suggestions-view";
+
+export { QueryTokens, type QueryTokensProps } from "./query-tokens";

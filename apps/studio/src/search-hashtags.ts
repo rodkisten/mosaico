@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { List } from "./search-list-catalog";
 
 const key = "mosaico.search.hashtags.v1";
 const event = "mosaico:hashtags";
@@ -44,12 +43,7 @@ export function recordHashtags(query: string) {
   }
 }
 
-export function hashtagList(term: string, lists: List[]) {
-  const name = term.replace(/^-?#/, "").toLowerCase();
-  return lists.find(
-    (list) => list.name.trim().replace(/^#/, "").toLowerCase() === name,
-  );
-}
+export { hashtagList } from "../../../packages/shared-ui/src/query/query-suggestions";
 
 export function useHashtags() {
   const [local, setLocal] = useState<Entry[]>([]);
