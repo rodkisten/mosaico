@@ -142,6 +142,18 @@ export function createDeliveryStore(spool) {
   }
 
   return {
+    nextPending() {
+      return (
+        db
+          .prepare(`
+        SELECT id FROM deliveries
+        WHERE state = 'pending'
+        ORDER BY created_at, id
+        LIMIT 1
+      `)
+          .get()?.id || null
+      );
+    },
     enqueue,
     claim(id) {
       if (!ID.test(id)) {

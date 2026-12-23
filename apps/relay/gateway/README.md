@@ -58,3 +58,21 @@ Recovery must never run alongside an active uploader.
 No Telegram delivery is performed by ingestion.
 The gateway must not be activated before deployment
 locking, delivery fencing and retention are configured.
+
+## Asynchronous delivery
+
+- POST /v1/deliveries accepts jobId, destination and presentation.
+- GET /v1/deliveries/:id returns the durable delivery status.
+- HTTP 202 means accepted, not sent.
+- Identity is derived from the media job and destination.
+- Presentation is immutable after submission.
+- Interrupted sends become uncertain and are never replayed.
+- The pump processes one delivery at a time.
+
+The runtime remains disabled by default.
+
+Do not enable RELAY_BOT_RUNTIME_ENABLED before installing
+exclusive process locking, validating the local bot identity,
+configuring storage retention and checking available disk.
+
+The production Worker does not yet submit delivery jobs.
