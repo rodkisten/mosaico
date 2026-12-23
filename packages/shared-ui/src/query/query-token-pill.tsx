@@ -8,6 +8,7 @@ import {
   removeTokenRange,
 } from "./token-style";
 import { accountTerm } from "./account-term";
+import { QueryTokenRemove } from "./query-token-remove";
 
 type MenuProps = { children?: ReactNode; className?: string };
 type MenuItemProps = MenuProps & {
@@ -310,21 +311,36 @@ export function QueryTokenPill<L extends QueryListOption>({
   const meta = parseTokenMeta(token, lists);
   const { account, negative, operator } = meta;
 
-  if (/^(AND|OR)$/i.test(token.value)) {
+  const remove = () => change(removeTokenRange(value, token));
+
+  if (operator) {
+    const binary = /^(AND|OR)$/i.test(token.value);
     const next = token.value.toUpperCase() === "OR" ? "AND" : "OR";
+
     return (
-      <button
-        type="button"
-        title={"Alternar para " + next}
-        className={
-          density === "compact"
-            ? "rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
-            : "rounded-md border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
-        }
-        onClick={() => change(replaceTokenRange(value, token, next))}
-      >
-        {token.value.toUpperCase()}
-      </button>
+      <span className={tokenPillClass(meta, density)}>
+        {binary ? (
+          <button
+            type="button"
+            title={"Alternar para " + next}
+            className={
+              density === "compact"
+                ? "rounded px-1 text-[10px] font-medium hover:bg-muted"
+                : "rounded-md px-2 py-1 text-xs font-semibold hover:bg-muted"
+            }
+            onClick={() => change(replaceTokenRange(value, token, next))}
+          >
+            {token.value.toUpperCase()}
+          </button>
+        ) : (
+          <span className="px-1 font-medium">{token.value.toUpperCase()}</span>
+        )}
+        <QueryTokenRemove
+          label={token.value}
+          density={density}
+          onRemove={remove}
+        />
+      </span>
     );
   }
 
@@ -398,30 +414,16 @@ export function QueryTokenPill<L extends QueryListOption>({
           >
             Copiar termo
           </DropdownMenuItem>
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => change(removeTokenRange(value, token))}
-          >
+          <DropdownMenuItem variant="destructive" onClick={remove}>
             Remover da query
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <button
-        type="button"
-        aria-label={"Remover " + token.value}
-        className={
-          density === "compact"
-            ? "grid size-5 shrink-0 place-items-center rounded opacity-70 hover:bg-muted hover:opacity-100"
-            : "grid size-6 shrink-0 place-items-center rounded hover:bg-background"
-        }
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          change(removeTokenRange(value, token));
-        }}
-      >
-        ×
-      </button>
+      <QueryTokenRemove
+        label={token.value}
+        density={density}
+        onRemove={remove}
+      />
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode, type ComponentType } from "react";
 import { tokenize } from "../../../x-query/src/index.js";
 import { useQueryHistory } from "./use-query-history";
+import { removeTokenRange } from "./token-style";
 import { querySuggestions, type QueryListOption } from "./query-suggestions";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -281,6 +282,26 @@ export function QueryComposer<L extends QueryListOption>({
                 (fieldError ? "text-destructive" : "")
               }
               onKeyDown={(e) => {
+                if (
+                  e.key === "Backspace" &&
+                  !draft &&
+                  !edit &&
+                  !e.nativeEvent.isComposing &&
+                  !e.ctrlKey &&
+                  !e.metaKey &&
+                  !e.altKey
+                ) {
+                  const previous = tokens.at(-1);
+
+                  if (previous) {
+                    e.preventDefault();
+
+                    change(removeTokenRange(value, previous));
+                  }
+
+                  return;
+                }
+
                 if (e.nativeEvent.isComposing) return;
                 if (e.key === "Escape") {
                   setEdit(null);

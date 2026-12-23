@@ -71,10 +71,31 @@ export function replaceTokenRange(
   return value.slice(0, token.start) + replacement + value.slice(token.end);
 }
 
-export function removeTokenRange(value: string, token: Token) {
-  return (value.slice(0, token.start) + value.slice(token.end))
-    .replace(/\s{2,}/g, " ")
-    .trim();
+export function removeTokenRange(
+  value: string,
+  token: Pick<Token, "start" | "end">,
+) {
+  const { start, end } = token;
+
+  if (
+    !Number.isSafeInteger(start) ||
+    !Number.isSafeInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > value.length
+  ) {
+    return value;
+  }
+
+  const before = value.slice(0, start);
+  const after = value.slice(end);
+
+  if (!before.trim()) return after.trimStart();
+  if (!after.trim()) return before.trimEnd();
+
+  // Normalize only the deletion boundary.
+  // Never rewrite whitespace inside other terms.
+  return before.trimEnd() + " " + after.trimStart();
 }
 
 export function queryTokenColor(value: string) {
