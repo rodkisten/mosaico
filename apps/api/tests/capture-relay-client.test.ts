@@ -101,7 +101,9 @@ describe("capture relay client", () => {
   ])("rejects inconsistent jobs", async (value) => {
     const { client } = setup(accepted(value));
 
-    await expect(client.submit(input)).rejects.toThrow();
+    await expect(client.submit(input)).rejects.toMatchObject({
+      code: "RELAY_CONTRACT_INVALID",
+    });
   });
 
   it("accepts explicit sent confirmation", async () => {
@@ -126,7 +128,9 @@ describe("capture relay client", () => {
       200,
     );
 
-    await expect(client.status(input, id)).rejects.toThrow();
+    await expect(client.status(input, id)).rejects.toMatchObject({
+      code: "RELAY_JOB_MISSING",
+    });
   });
 
   it.each([301, 401, 403, 429, 500, 503])("rejects HTTP %s", async (status) => {
@@ -159,7 +163,9 @@ describe("capture relay client", () => {
       padding: "x".repeat(140000),
     });
 
-    await expect(client.submit(input)).rejects.toThrow();
+    await expect(client.submit(input)).rejects.toMatchObject({
+      code: "RELAY_CONTRACT_INVALID",
+    });
   });
 
   it("rejects unresolved destinations", async () => {

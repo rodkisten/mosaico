@@ -1,4 +1,4 @@
-import { relayHttpError } from "./capture-relay-errors";
+import { CaptureRelayError, relayHttpError } from "./capture-relay-errors";
 import { z } from "zod";
 import type { RelayStatus } from "./capture-relay-repository";
 
@@ -43,6 +43,26 @@ export interface CaptureRelayClient {
   status(input: RelayInput, id: string): Promise<RelayResult>;
 }
 
+function parseInput(value: unknown): RelayInput {
+  const result = inputSchema.safeParse(value);
+
+  if (!result.success) {
+    throw new CaptureRelayError("RELAY_INPUT_INVALID");
+  }
+
+  return result.data;
+}
+
+function parseContract<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+
+  if (!result.success) {
+    throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
+  }
+
+  return result.data;
+}
+
 function identity(value: string): string | null {
   try {
     const url = new URL(value);
@@ -77,7 +97,7 @@ async function readJson(response: Response) {
     Number(response.headers.get("Content-Length")) > limit ||
     !response.body
   ) {
-    throw Error("INVALID_RELAY_RESPONSE");
+    throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
   }
 
   const reader = response.body.getReader();
@@ -95,7 +115,7 @@ async function readJson(response: Response) {
       bytes += chunk.value.byteLength;
 
       if (bytes > limit) {
-        throw Error("RELAY_RESPONSE_TOO_LARGE");
+        throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
       }
 
       text += decoder.decode(chunk.value, {
@@ -105,7 +125,11 @@ async function readJson(response: Response) {
 
     text += decoder.decode();
 
-    return JSON.parse(text) as unknown;
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
+    }
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
@@ -117,7 +141,7 @@ function validateJob(
   input: RelayInput,
   expectedId?: string,
 ): RelayResult {
-  const job = jobSchema.parse(value);
+  const job = parseContract(jobSchema, value);
 
   if (
     identity(job.url) !== input.tweetId ||
@@ -125,7 +149,7 @@ function validateJob(
     (expectedId && expectedId !== job.id) ||
     (job.status === "sent" && job.sentAt === null)
   ) {
-    throw Error("RELAY_JOB_MISMATCH");
+    throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
   }
 
   return {
@@ -182,7 +206,7 @@ export function createCaptureRelayClient(
 
   return {
     async submit(value) {
-      const input = inputSchema.parse(value);
+      const input = parseInput(value);
 
       const payload = await request(
         "/relay/queue",
@@ -198,35 +222,49 @@ export function createCaptureRelayClient(
         202,
       );
 
-      const result = z
-        .object({
+      const result = parseContract(
+        z.object({
           ok: z.literal(true),
           accepted: z.literal(true),
           destination: destinationSchema,
           jobs: z.array(jobSchema).length(1),
-        })
-        .parse(payload);
+        }),
+        payload,
+      );
 
       if (result.destination !== input.destination) {
-        throw Error("RELAY_DESTINATION_MISMATCH");
+        throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
       }
 
       return validateJob(result.jobs[0], input);
     },
 
     async status(value, jobId) {
-      const input = inputSchema.parse(value);
-      const id = z.uuid().parse(jobId);
+      const input = parseInput(value);
+      const id = parseContract(z.uuid(), jobId);
 
       const payload = await request("/relay/queue/status", { ids: [id] }, 200);
 
-      const result = z
-        .object({
+      const result = parseContract(
+        z.object({
           ok: z.literal(true),
-          jobs: z.array(jobSchema).length(1),
-          missing: z.array(z.string()).length(0),
-        })
-        .parse(payload);
+          jobs: z.array(jobSchema).max(1),
+          missing: z.array(z.uuid()).max(1),
+        }),
+        payload,
+      );
+
+      if (
+        result.jobs.length === 0 &&
+        result.missing.length === 1 &&
+        result.missing[0] === id
+      ) {
+        throw new CaptureRelayError("RELAY_JOB_MISSING");
+      }
+
+      if (result.jobs.length !== 1 || result.missing.length !== 0) {
+        throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
+      }
 
       return validateJob(result.jobs[0], input, id);
     },

@@ -1,3 +1,4 @@
+import { CaptureRelayError } from "./capture-relay-errors";
 import {
   persistCaptureRelayFailure,
   resolveFailureTransition,
@@ -75,7 +76,7 @@ export function createCaptureRelayDispatcher(
         remote = await relay.status(input, job.relay_job_id);
 
         if (remote.id !== job.relay_job_id) {
-          throw Error("RELAY_JOB_MISMATCH");
+          throw new CaptureRelayError("RELAY_CONTRACT_INVALID");
         }
 
         result.reconciled++;
