@@ -1,3 +1,4 @@
+import { validateTouchMenus } from "./query-touch-contract.mjs";
 import { validateQueryMenus } from "./query-menu-contract.mjs";
 import {
   reactBuildOptions,
@@ -43,6 +44,7 @@ try {
   ]) {
     const context = await browser.newContext({
       viewport,
+      hasTouch: viewport.width <= 430,
       reducedMotion: "reduce",
     });
 
@@ -296,6 +298,7 @@ try {
       console.log("PASS: external negative list token");
 
       await validateQueryMenus(page, output);
+      await validateTouchMenus(page);
       assert.deepEqual(errors, []);
 
       console.log(
