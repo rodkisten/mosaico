@@ -1,5 +1,12 @@
 import type { RelayQueueMessage } from "./services/relay-queue/contract";
 export interface Env {
+  /** Explicit opt-in for large-media delivery. */
+  RELAY_BOT_ENABLED?: string;
+  RELAY_BOT_ORIGIN?: string;
+  /** Independent gateway authentication secret. */
+  RELAY_BOT_TOKEN?: string;
+  RELAY_BOT_ACCESS_CLIENT_ID?: string;
+  RELAY_BOT_ACCESS_CLIENT_SECRET?: string;
   NOTIFY_DEVICE_ID?: string;
   NOTIFY_TOKEN?: string;
   GITHUB_API_TOKEN?: string;
