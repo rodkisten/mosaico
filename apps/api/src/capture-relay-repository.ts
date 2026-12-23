@@ -6,6 +6,7 @@ export interface CaptureRelayJob {
   relay_status: string | null;
   lease_token: string;
   attempts: number;
+  transport_failures?: number;
 }
 
 export type RelayStatus =
@@ -88,7 +89,8 @@ export async function finishCaptureDelivery(
           updated_at = ?5,
           lease_token = NULL,
           lease_until = NULL,
-          last_error = NULL
+          last_error = NULL,
+          transport_failures = 0
       WHERE account_id = ?6
         AND tweet_id = ?7
         AND destination_id = ?8

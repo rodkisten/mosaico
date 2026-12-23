@@ -3,6 +3,7 @@ import re
 import sqlite3
 import unittest
 import uuid
+from pathlib import Path
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -69,6 +70,13 @@ class CaptureRelayTests(unittest.TestCase):
         self.relay_id = str(uuid.uuid4())
 
         self.insert()
+
+        self.db.executescript(
+            (
+                Path(__file__).resolve().parents[1]
+                / "migrations/0014_capture_relay_retry_budget.sql"
+            ).read_text()
+        )
 
     def tearDown(self):
         self.db.close()

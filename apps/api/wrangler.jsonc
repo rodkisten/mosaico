@@ -3,6 +3,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-15",
   "workers_dev": false,
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
@@ -29,11 +32,15 @@
   "services": [{ "binding": "RELAY", "service": "xtelegram-cf" }],
   "vars": {
     "ENVIRONMENT": "production",
+    "CAPTURE_RELAY_CONSUMER": "disabled",
   },
   "env": {
     "dev": {
       "name": "mosaico-dev",
       "workers_dev": false,
+      "triggers": {
+        "crons": [],
+      },
       "observability": {
         "enabled": true,
         "head_sampling_rate": 1,
@@ -60,6 +67,7 @@
       "services": [{ "binding": "RELAY", "service": "xtelegram-cf" }],
       "vars": {
         "ENVIRONMENT": "development",
+        "CAPTURE_RELAY_CONSUMER": "disabled",
       },
     },
   },

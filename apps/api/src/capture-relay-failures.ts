@@ -2,6 +2,8 @@ import type { CaptureRelayJob } from "./capture-relay-repository";
 
 import type { RelayFailurePolicy } from "./capture-relay-errors";
 
+export const MAX_RELAY_TRANSPORT_FAILURES = 12;
+
 export function resolveFailureTransition(
   job: CaptureRelayJob,
   policy: RelayFailurePolicy,
@@ -9,8 +11,12 @@ export function resolveFailureTransition(
 ) {
   const backoff = Math.min(900_000, 15_000 * 2 ** Math.min(job.attempts, 6));
 
+  const exhausted =
+    policy.code === "RELAY_UNAVAILABLE" &&
+    (job.transport_failures ?? 0) + 1 >= MAX_RELAY_TRANSPORT_FAILURES;
+
   const state =
-    policy.disposition === "retry"
+    policy.disposition === "retry" && !exhausted
       ? "sending"
       : policy.disposition === "failed" && !job.relay_job_id
         ? "failed"
@@ -22,7 +28,7 @@ export function resolveFailureTransition(
   return {
     state,
     nextAttemptAt,
-    error: policy.code,
+    error: exhausted ? "RELAY_RETRY_EXHAUSTED" : policy.code,
   } as const;
 }
 
@@ -41,6 +47,13 @@ export async function persistCaptureRelayFailure(
           next_attempt_at = ?2,
           updated_at = ?3,
           last_error = ?4,
+          transport_failures = transport_failures + CASE
+            WHEN ?4 IN (
+              'RELAY_UNAVAILABLE',
+              'RELAY_RETRY_EXHAUSTED'
+            ) THEN 1
+            ELSE 0
+          END,
           lease_token = NULL,
           lease_until = NULL
       WHERE account_id = ?5
