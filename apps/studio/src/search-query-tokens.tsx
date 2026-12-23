@@ -1,3 +1,4 @@
+import type { QueryInlineRenderer } from "../../../packages/shared-ui/src/query/query-inline-editor";
 import { QueryTokens } from "../../../packages/shared-ui/src/query/query-tokens";
 import { QueryTokenPill } from "./search-query-token-pill";
 import type { List } from "./search-list-catalog";
@@ -9,11 +10,13 @@ export function renderQueryTokens({
   value,
   change,
   onEdit,
+  renderInlineEditor,
 }: {
   tokens: ReturnType<typeof tokenize>;
   lists: List[];
   value: string;
   change: (value: string) => void;
+  renderInlineEditor?: QueryInlineRenderer;
   onEdit: (
     next: { start: number; end: number; source: string },
     term: string,
@@ -25,6 +28,7 @@ export function renderQueryTokens({
       value={value}
       change={change}
       density="default"
+      renderInlineEditor={renderInlineEditor}
       renderToken={(token) => (
         <QueryTokenPill
           key={token.start}

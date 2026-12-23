@@ -1,3 +1,7 @@
+import {
+  QueryInlineEditor,
+  type QueryInlineRenderer,
+} from "./query-inline-editor";
 import { useId, useState, type ReactNode, type ComponentType } from "react";
 import { tokenize } from "../../../x-query/src/index.js";
 import { useQueryHistory } from "./use-query-history";
@@ -6,6 +10,7 @@ import { querySuggestions, type QueryListOption } from "./query-suggestions";
 
 type Icon = ComponentType<{ className?: string }>;
 type TokenProps<L> = {
+  renderInlineEditor?: QueryInlineRenderer;
   tokens: ReturnType<typeof tokenize>;
   lists: L[];
   value: string;
@@ -187,6 +192,87 @@ export function QueryComposer<L extends QueryListOption>({
   );
   const showTerms = shouldShowSuggestions(raw, termSuggestions);
   const showLists = shouldShowSuggestions(raw, suggestions);
+  const draftInput = (
+    <input
+      autoComplete="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      aria-label={label}
+      value={draft}
+      aria-invalid={!!fieldError}
+      aria-describedby={fieldError ? errorId : undefined}
+      onChange={(e) => {
+        const next = e.target.value;
+        setDraft(next);
+        if (
+          !(e.nativeEvent as InputEvent).isComposing &&
+          /\s$/.test(next) &&
+          next.trim() &&
+          !/^-?"/.test(next.trim())
+        )
+          append(next.trim());
+      }}
+      placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
+      className={
+        (compact
+          ? "h-8 min-w-24 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none"
+          : "min-w-24 flex-1 bg-transparent !text-base outline-none") +
+        " " +
+        (fieldError ? "text-destructive" : "")
+      }
+      onKeyDown={(e) => {
+        if (
+          e.key === "Backspace" &&
+          !draft &&
+          !edit &&
+          !e.nativeEvent.isComposing &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey
+        ) {
+          const previous = tokens.at(-1);
+
+          if (previous) {
+            e.preventDefault();
+
+            change(removeTokenRange(value, previous));
+          }
+
+          return;
+        }
+
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === "Escape") {
+          setEdit(null);
+          setDraft("");
+          return;
+        }
+        if (options.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault();
+          setActive((index) =>
+            index < 0
+              ? e.key === "ArrowDown"
+                ? 0
+                : options.length - 1
+              : (index + (e.key === "ArrowDown" ? 1 : -1) + options.length) %
+                options.length,
+          );
+          return;
+        }
+        if (
+          (e.key === "Enter" || (e.key === " " && !/^-?"/.test(draft))) &&
+          draft.trim()
+        ) {
+          e.preventDefault();
+          const selected =
+            e.key === "Enter" ? (options[active] ?? draft) : draft;
+          if (selected.endsWith(":")) setDraft(selected);
+          else append(selected);
+        }
+      }}
+    />
+  );
+
   return (
     <div
       data-query-composer=""
@@ -248,6 +334,18 @@ export function QueryComposer<L extends QueryListOption>({
             }
           >
             {renderQueryTokens({
+              renderInlineEditor: (token) => {
+                if (
+                  !edit ||
+                  token.start !== edit.start ||
+                  token.end !== edit.end ||
+                  value.slice(token.start, token.end) !== edit.source
+                ) {
+                  return undefined;
+                }
+
+                return <QueryInlineEditor>{draftInput}</QueryInlineEditor>;
+              },
               tokens,
               lists,
               value,
@@ -257,87 +355,7 @@ export function QueryComposer<L extends QueryListOption>({
                 setDraft(term);
               },
             })}
-            <input
-              aria-label={label}
-              value={draft}
-              aria-invalid={!!fieldError}
-              aria-describedby={fieldError ? errorId : undefined}
-              onChange={(e) => {
-                const next = e.target.value;
-                setDraft(next);
-                if (
-                  !(e.nativeEvent as InputEvent).isComposing &&
-                  /\s$/.test(next) &&
-                  next.trim() &&
-                  !/^-?"/.test(next.trim())
-                )
-                  append(next.trim());
-              }}
-              placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
-              className={
-                (compact
-                  ? "h-8 min-w-24 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none"
-                  : "min-w-24 flex-1 bg-transparent !text-base outline-none") +
-                " " +
-                (fieldError ? "text-destructive" : "")
-              }
-              onKeyDown={(e) => {
-                if (
-                  e.key === "Backspace" &&
-                  !draft &&
-                  !edit &&
-                  !e.nativeEvent.isComposing &&
-                  !e.ctrlKey &&
-                  !e.metaKey &&
-                  !e.altKey
-                ) {
-                  const previous = tokens.at(-1);
-
-                  if (previous) {
-                    e.preventDefault();
-
-                    change(removeTokenRange(value, previous));
-                  }
-
-                  return;
-                }
-
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === "Escape") {
-                  setEdit(null);
-                  setDraft("");
-                  return;
-                }
-                if (
-                  options.length &&
-                  (e.key === "ArrowDown" || e.key === "ArrowUp")
-                ) {
-                  e.preventDefault();
-                  setActive((index) =>
-                    index < 0
-                      ? e.key === "ArrowDown"
-                        ? 0
-                        : options.length - 1
-                      : (index +
-                          (e.key === "ArrowDown" ? 1 : -1) +
-                          options.length) %
-                        options.length,
-                  );
-                  return;
-                }
-                if (
-                  (e.key === "Enter" ||
-                    (e.key === " " && !/^-?"/.test(draft))) &&
-                  draft.trim()
-                ) {
-                  e.preventDefault();
-                  const selected =
-                    e.key === "Enter" ? (options[active] ?? draft) : draft;
-                  if (selected.endsWith(":")) setDraft(selected);
-                  else append(selected);
-                }
-              }}
-            />
+            {!edit && draftInput}
             {draft.trim() && (
               <button
                 type="button"

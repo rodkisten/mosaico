@@ -1,3 +1,4 @@
+import type { QueryInlineRenderer } from "../../../packages/shared-ui/src/query/query-inline-editor";
 import { QueryTokens } from "../../../packages/shared-ui/src/query/query-tokens";
 import { QuerySuggestions } from "../../../packages/shared-ui/src/query/query-suggestions-view";
 import { useSearch } from "./use-search";
@@ -63,6 +64,7 @@ export function renderQueryTokens({
   value,
   change,
   onEdit,
+  renderInlineEditor,
   favorites,
   toggleFavoriteTerm,
 }: {
@@ -72,6 +74,7 @@ export function renderQueryTokens({
   lists: List[];
   value: string;
   change: (value: string) => void;
+  renderInlineEditor?: QueryInlineRenderer;
   onEdit: (
     next: { start: number; end: number; source: string },
     term: string,
@@ -83,6 +86,7 @@ export function renderQueryTokens({
       value={value}
       change={change}
       density="compact"
+      renderInlineEditor={renderInlineEditor}
       renderToken={(token) => (
         <QueryTokenPill
           density="compact"

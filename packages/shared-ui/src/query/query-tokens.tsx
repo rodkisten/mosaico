@@ -1,3 +1,4 @@
+import type { QueryInlineRenderer } from "./query-inline-editor";
 import type { ReactNode } from "react";
 import type { tokenize } from "../../../x-query/src/index.js";
 import { implicitOperator } from "./implicit-operator";
@@ -10,6 +11,7 @@ export type QueryTokensProps = {
   change: (value: string) => void;
   density?: "default" | "compact";
   renderToken: (token: Token) => ReactNode;
+  renderInlineEditor?: QueryInlineRenderer;
 };
 
 export function QueryTokens({
@@ -18,6 +20,7 @@ export function QueryTokens({
   change,
   density = "default",
   renderToken,
+  renderInlineEditor,
 }: QueryTokensProps) {
   return tokens.map((token, index) => {
     const previous = tokens[index - 1];
@@ -51,7 +54,7 @@ export function QueryTokens({
             {operator}
           </button>
         )}
-        {renderToken(token)}
+        {renderInlineEditor?.(token) ?? renderToken(token)}
       </div>
     );
   });
