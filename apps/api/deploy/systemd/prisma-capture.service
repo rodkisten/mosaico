@@ -1,0 +1,44 @@
+[Unit]
+Description=Prisma Autonomous Capture Scheduler
+Documentation=https://github.com/rodkisten/mosaico
+After=network.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=exec
+
+WorkingDirectory=%h/code/mosaico/apps/api
+
+Environment=NODE_ENV=production
+Environment=PATH=%h/.local/share/mise/installs/node/24/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+
+ExecStartPre=/usr/bin/bash %h/code/mosaico/apps/api/scripts/prisma-capture.sh --check
+
+ExecStart=/usr/bin/bash %h/code/mosaico/apps/api/scripts/prisma-capture.sh --watch
+
+Restart=on-failure
+RestartSec=60s
+RestartPreventExitStatus=64 75 78
+
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStartSec=45s
+TimeoutStopSec=180s
+SendSIGKILL=yes
+
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+MemoryHigh=384M
+MemoryMax=512M
+TasksMax=64
+LimitNOFILE=4096
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=prisma-capture
+
+[Install]
+WantedBy=default.target
