@@ -1,3 +1,4 @@
+import { relayHttpError } from "./capture-relay-errors";
 import { z } from "zod";
 import type { RelayStatus } from "./capture-relay-repository";
 
@@ -166,7 +167,10 @@ export function createCaptureRelayClient(
 
     if (response.status !== expectedStatus) {
       await response.body?.cancel().catch(() => {});
-      throw Error("RELAY_HTTP_" + response.status);
+      throw relayHttpError(
+        response.status,
+        response.headers.get("Retry-After"),
+      );
     }
 
     const result = await readJson(response);

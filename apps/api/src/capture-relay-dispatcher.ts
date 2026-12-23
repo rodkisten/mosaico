@@ -1,3 +1,4 @@
+import { classifyRelayFailure } from "./capture-relay-errors";
 import {
   claimCaptureDelivery,
   finishCaptureDelivery,
@@ -71,14 +72,16 @@ export function createCaptureRelayDispatcher(
         remote = await relay.submit(input);
         result.submitted++;
       }
-    } catch {
+    } catch (error) {
+      const policy = classifyRelayFailure(error);
+
       if (await store.defer(job)) {
         result.deferred++;
       } else {
         result.leaseLost++;
       }
 
-      return;
+      return policy.stopTick;
     }
 
     // A persistence failure is not a reason to
@@ -137,7 +140,9 @@ export function createCaptureRelayDispatcher(
 
           result.claimed++;
 
-          await processJob(job, result);
+          const stop = await processJob(job, result);
+
+          if (stop) break;
         }
 
         return result;

@@ -1,3 +1,4 @@
+import { CaptureRelayError } from "../src/capture-relay-errors";
 import { describe, expect, it, vi } from "vitest";
 import { createCaptureRelayClient } from "../src/capture-relay-client";
 
@@ -131,7 +132,25 @@ describe("capture relay client", () => {
   it.each([301, 401, 403, 429, 500, 503])("rejects HTTP %s", async (status) => {
     const { client } = setup({}, status);
 
-    await expect(client.submit(input)).rejects.toThrow("RELAY_HTTP_" + status);
+    const expectedCodes: Record<number, string> = {
+      301: "RELAY_CONTRACT_INVALID",
+      401: "RELAY_AUTH_FAILED",
+      403: "RELAY_AUTH_FAILED",
+      429: "RELAY_RATE_LIMITED",
+      500: "RELAY_UNAVAILABLE",
+      503: "RELAY_UNAVAILABLE",
+    };
+
+    expect(expectedCodes[status]).toBeDefined();
+
+    const submission = client.submit(input);
+
+    await expect(submission).rejects.toBeInstanceOf(CaptureRelayError);
+
+    await expect(submission).rejects.toMatchObject({
+      code: expectedCodes[status],
+      message: expectedCodes[status],
+    });
   });
 
   it("rejects oversized responses", async () => {
