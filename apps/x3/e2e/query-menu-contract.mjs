@@ -365,6 +365,112 @@ export async function validateQueryMenus(page, output) {
 
   console.log("PASS: implicit and explicit operators");
 
+  await root
+    .getByRole("button", {
+      name: "Remover AND",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("#typescript #react");
+
+  assert.equal(await root.locator("[data-implicit-operator]").count(), 1);
+
+  console.log("PASS: explicit AND removal");
+
+  await input.press("Backspace");
+  await expectQuery("#typescript");
+
+  await input.press("Backspace");
+  await expectQuery("");
+
+  console.log("PASS: repeated empty-input Backspace");
+
+  await root
+    .getByRole("button", {
+      name: "Desfazer",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("#typescript");
+
+  await root
+    .getByRole("button", {
+      name: "Refazer",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("");
+
+  console.log("PASS: Backspace undo and redo");
+
+  await append("#typescript");
+
+  await input.fill("react");
+  await input.press("Backspace");
+
+  assert.equal(await input.inputValue(), "reac");
+  await expectQuery("#typescript");
+
+  console.log("PASS: native text deletion preserved");
+
+  await clear();
+
+  await append("(");
+  await append("#typescript");
+  await append("OR");
+  await append("#react");
+  await append(")");
+
+  await expectQuery("( #typescript OR #react )");
+
+  await root
+    .getByRole("button", {
+      name: "Remover OR",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("( #typescript #react )");
+
+  await root
+    .getByRole("button", {
+      name: "Remover (",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("#typescript #react )");
+
+  await root
+    .getByRole("button", {
+      name: "Remover )",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("#typescript #react");
+
+  console.log("PASS: OR and parentheses removal");
+
+  await clear();
+
+  await append("NOT");
+  await append("#typescript");
+
+  await root
+    .getByRole("button", {
+      name: "Remover NOT",
+      exact: true,
+    })
+    .click();
+
+  await expectQuery("#typescript");
+
+  console.log("PASS: NOT removal");
+
   await clear();
 
   console.log("PASS: production menu contract");

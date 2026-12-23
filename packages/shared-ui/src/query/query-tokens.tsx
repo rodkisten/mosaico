@@ -33,10 +33,11 @@ export function QueryTokens({
             type="button"
             className={
               density === "compact"
-                ? "rounded px-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
-                : "rounded-md px-1.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+                ? "rounded px-1 text-[10px] font-medium text-muted-foreground/60 hover:bg-muted hover:text-foreground"
+                : "rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground/60 hover:bg-muted hover:text-foreground"
             }
-            title="Alternar operador lógico"
+            data-implicit-operator=""
+            title="Operador implícito: alternar operador lógico"
             onClick={() => {
               const next = operator === "OR" ? "AND" : "OR";
 
