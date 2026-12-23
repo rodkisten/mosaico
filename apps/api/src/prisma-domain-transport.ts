@@ -12,8 +12,12 @@ export type DomainRequest = (
     | "mosaico.list.identity"
     | "mosaico.list.inspect"
     | "mosaico.list.add"
-    | "mosaico.capture.run",
+    | "mosaico.capture.run"
+    | "session.create"
+    | "session.status"
+    | "session.close",
   params: Record<string, string>,
+  signal?: AbortSignal,
 ) => Promise<unknown>;
 
 type ClaimScope = {
