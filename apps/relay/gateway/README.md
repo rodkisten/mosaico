@@ -38,3 +38,23 @@ Runtime activation is intentionally deferred until
 durable media ingestion and delivery fencing are ready.
 
 The health endpoint does not send Telegram messages.
+
+## Durable ingestion
+
+- PUT /v1/jobs/:id/media
+- GET /v1/jobs/:id
+- Job IDs are lowercase 64-character hexadecimal values.
+- Uploads require Content-Length, application/octet-stream
+  and X-Media-SHA256.
+- Only media above 50 MiB is accepted.
+- Verified media is persisted before the ready state.
+- Repeated identities never create another job.
+- Interrupted receiving jobs are recovered at startup.
+- Interrupted sending jobs become uncertain.
+
+Run only one gateway process per spool directory.
+Recovery must never run alongside an active uploader.
+
+No Telegram delivery is performed by ingestion.
+The gateway must not be activated before deployment
+locking, delivery fencing and retention are configured.

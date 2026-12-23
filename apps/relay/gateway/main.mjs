@@ -1,8 +1,25 @@
+import { createJobStore, createJobHandler } from "./jobs.mjs";
+import { recoverUploads } from "./recover.mjs";
 import { createGateway, readConfig } from "./server.mjs";
 
 try {
   const config = readConfig();
-  const server = createGateway(config);
+  const store = createJobStore(config.spool);
+
+  const recovery = await recoverUploads(config.spool);
+
+  console.log(
+    JSON.stringify({
+      component: "relay-bot-gateway",
+      ...recovery,
+    }),
+  );
+
+  const server = createGateway(config, {
+    handleJob: createJobHandler(store),
+  });
+
+  server.once("close", () => store.close());
 
   server.on("error", () => {
     console.error("GATEWAY_LISTENER_FAILED");

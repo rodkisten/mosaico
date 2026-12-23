@@ -12,7 +12,7 @@
     "db:migrate:local": "wrangler d1 migrations apply RELAY_DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply RELAY_DB --remote",
     "db:migrations:list": "wrangler d1 migrations list RELAY_DB",
-    "test": "node --import ./tests/register-loader.mjs --experimental-transform-types --test tests/*.test.ts",
+    "test": "node --import ./tests/register-loader.mjs --experimental-transform-types --test tests/*.test.ts && node --test gateway/*.test.mjs",
     "build:release": "pnpm run db:migrate:remote && pnpm run build",
     "db:migrate:check:local": "wrangler d1 migrations list RELAY_DB --local",
     "db:migrate:check:remote": "wrangler d1 migrations list RELAY_DB --remote"

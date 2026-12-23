@@ -234,7 +234,7 @@ export function createGateway(config, dependencies = {}) {
   const server = createServer(
     {
       maxHeaderSize: 8192,
-      requestTimeout: 10000,
+      requestTimeout: 310000,
       headersTimeout: 5000,
     },
     async (request, response) => {
@@ -244,6 +244,13 @@ export function createGateway(config, dependencies = {}) {
             ok: false,
             error: "UNAUTHORIZED",
           });
+          return;
+        }
+
+        if (
+          dependencies.handleJob &&
+          (await dependencies.handleJob(request, response, json))
+        ) {
           return;
         }
 
