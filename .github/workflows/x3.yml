@@ -136,7 +136,9 @@ jobs:
 
       - name: Query Composer regression
         working-directory: apps/x3
-        run: node e2e/query-composer.mjs
+        run: |
+          node e2e/query-composer.mjs
+          node e2e/query-list-catalog.mjs
       - name: Check publication eligibility
         id: eligibility
         env:

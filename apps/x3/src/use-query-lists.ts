@@ -1,3 +1,4 @@
+import { queryListKey } from "./query-list-key";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { accountId, read, type List } from "./list-cache";
@@ -38,14 +39,20 @@ export function useQueryLists() {
   }, []);
 
   const query = useQuery({
-    queryKey: ["query-list-catalog", account],
+    queryKey: queryListKey(account),
     enabled: Boolean(account),
+    retry: false,
+    refetchOnWindowFocus: true,
+    placeholderData: undefined,
     staleTime: 15_000,
     refetchInterval: 30_000,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
+      if (signal.aborted || account !== accountId()) {
+        return [];
+      }
       const lists = await read<List[]>("lists", [], account);
 
-      if (account !== accountId()) return [];
+      if (signal.aborted || account !== accountId()) return [];
 
       return normalizeQueryLists(Array.isArray(lists) ? lists : []);
     },
