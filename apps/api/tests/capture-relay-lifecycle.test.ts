@@ -1,3 +1,4 @@
+import { ingestCapturePage } from "../src/smart-capture-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDatabase } from "./sqlite-d1";
 import {
@@ -44,28 +45,78 @@ function statusResponse(status: RemoteStatus) {
   });
 }
 
-function setup() {
+async function setup() {
   vi.spyOn(Date, "now").mockReturnValue(NOW);
 
   const { sqlite, database } = createDatabase();
 
-  sqlite.exec(`
-    INSERT INTO captured_tweets
-      (account_id, tweet_id, first_seen_at, last_seen_at)
-    VALUES ('900', '1001', ${NOW}, ${NOW});
+  async function ingest(
+    sourceId: string,
+    kind: "likes" | "bookmarks" | "list",
+  ) {
+    const now = Date.now();
+    const token = crypto.randomUUID();
 
-    INSERT INTO capture_delivery_outbox
-      (
-        account_id,
-        tweet_id,
-        destination_id,
-        state,
-        next_attempt_at,
-        updated_at
+    const columns = sqlite.prepare("PRAGMA table_info(capture_sources)").all();
+
+    const values: Record<string, string | number | null> = {
+      account_id: ACCOUNT,
+      source_id: sourceId,
+      kind,
+      list_id: kind === "list" ? "123" : null,
+      enabled: 1,
+      interval_seconds: 300,
+      filters_json: "{}",
+      cursor: null,
+      next_run_at: now,
+      lease_token: token,
+      lease_until: now + 120_000,
+      created_at: now,
+      updated_at: now,
+    };
+
+    const fields = columns
+      .map((column) => String(column.name))
+      .filter((name) => name in values);
+
+    const placeholders = fields.map(() => "?").join(", ");
+
+    sqlite
+      .prepare(
+        `INSERT INTO capture_sources
+        (${fields.join(", ")})
+       VALUES (${placeholders})
+       ON CONFLICT(account_id, source_id)
+       DO UPDATE SET
+         lease_token = excluded.lease_token,
+         lease_until = excluded.lease_until,
+         next_run_at = excluded.next_run_at`,
       )
-    VALUES
-      ('900', '1001', '-1001', 'pending', ${NOW}, ${NOW});
-  `);
+      .run(...fields.map((name) => values[name]));
+
+    return ingestCapturePage(database, {
+      accountId: ACCOUNT,
+      sourceId,
+      leaseToken: token,
+      cursor: null,
+      tweets: [
+        { tweetId: TWEET, destinationId: DESTINATION },
+        { tweetId: TWEET, destinationId: DESTINATION },
+      ],
+      now,
+      nextRunAt: now + 300_000,
+    });
+  }
+
+  try {
+    expect(await ingest("likes", "likes")).toEqual({
+      recorded: 1,
+      newDeliveries: 1,
+    });
+  } catch (error) {
+    sqlite.close();
+    throw error;
+  }
 
   const transport = vi.fn(async (_request: Request): Promise<Response> => {
     throw new Error("UNEXPECTED_REMOTE_REQUEST");
@@ -115,6 +166,7 @@ function setup() {
     row,
     tick,
     advanceToDue,
+    ingest,
   };
 }
 
@@ -124,7 +176,7 @@ afterEach(() => {
 
 describe("durable capture relay lifecycle", () => {
   it("submits once, polls and confirms delivery", async () => {
-    const f = setup();
+    const f = await setup();
 
     try {
       f.transport.mockImplementationOnce(async (request) => {
@@ -220,7 +272,7 @@ describe("durable capture relay lifecycle", () => {
   });
 
   it("persists transport failure and resets budget after recovery", async () => {
-    const f = setup();
+    const f = await setup();
 
     try {
       f.transport.mockRejectedValueOnce(new Error("SIMULATED_NETWORK_FAILURE"));
@@ -263,7 +315,7 @@ describe("durable capture relay lifecycle", () => {
   });
 
   it("preserves remote identity when polling fails", async () => {
-    const f = setup();
+    const f = await setup();
 
     try {
       f.transport.mockResolvedValueOnce(accepted());
@@ -307,7 +359,7 @@ describe("durable capture relay lifecycle", () => {
   });
 
   it("quarantines an exhausted retry budget", async () => {
-    const f = setup();
+    const f = await setup();
 
     try {
       f.sqlite.exec(`
@@ -342,7 +394,7 @@ describe("durable capture relay lifecycle", () => {
   });
 
   it("blocks delivery when the consumer is disabled", async () => {
-    const f = setup();
+    const f = await setup();
 
     try {
       f.env.CAPTURE_RELAY_CONSUMER = "disabled";
@@ -359,6 +411,91 @@ describe("durable capture relay lifecycle", () => {
         attempts: 0,
         transport_failures: 0,
       });
+    } finally {
+      f.sqlite.close();
+    }
+  });
+});
+
+describe("capture ingestion and delivery integration", () => {
+  it("deduplicates across sources before and after delivery", async () => {
+    const f = await setup();
+
+    try {
+      expect(await f.ingest("bookmarks", "bookmarks")).toMatchObject({
+        recorded: 1,
+        newDeliveries: 0,
+      });
+
+      expect(await f.ingest("list:123", "list")).toMatchObject({
+        recorded: 1,
+        newDeliveries: 0,
+      });
+
+      const count = (table: string) =>
+        Number(
+          f.sqlite.prepare(`SELECT COUNT(*) AS total FROM ${table}`).get()
+            ?.total,
+        );
+
+      expect(count("captured_tweets")).toBe(1);
+      expect(count("captured_tweet_origins")).toBe(3);
+      expect(count("capture_delivery_outbox")).toBe(1);
+
+      f.transport.mockResolvedValueOnce(accepted());
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 1,
+        sent: 0,
+      });
+
+      f.advanceToDue();
+
+      f.transport.mockResolvedValueOnce(statusResponse("sent"));
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 0,
+        reconciled: 1,
+        sent: 1,
+      });
+
+      expect(await f.ingest("likes", "likes")).toMatchObject({
+        recorded: 1,
+        newDeliveries: 0,
+      });
+
+      expect(await f.ingest("bookmarks", "bookmarks")).toMatchObject({
+        recorded: 1,
+        newDeliveries: 0,
+      });
+
+      expect(await f.ingest("list:123", "list")).toMatchObject({
+        recorded: 1,
+        newDeliveries: 0,
+      });
+
+      expect(count("captured_tweets")).toBe(1);
+      expect(count("captured_tweet_origins")).toBe(3);
+      expect(count("capture_delivery_outbox")).toBe(1);
+
+      expect(f.row()).toMatchObject({
+        state: "sent",
+        relay_job_id: JOB,
+      });
+
+      vi.mocked(Date.now).mockReturnValue(Date.now() + 86_400_000);
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 0,
+      });
+
+      expect(f.transport).toHaveBeenCalledTimes(2);
+
+      const integrity = f.sqlite.prepare("PRAGMA integrity_check").get();
+
+      expect(integrity?.integrity_check).toBe("ok");
+
+      expect(f.sqlite.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally {
       f.sqlite.close();
     }
