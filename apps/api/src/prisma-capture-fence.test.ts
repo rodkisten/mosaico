@@ -107,7 +107,9 @@ describe("Prisma capture environment fence", () => {
 
     await expect(f.fence.check()).rejects.toThrow("DAEMON_UNAVAILABLE");
   });
+});
 
+describe("Prisma capture dispatch fence", () => {
   it("checks before session creation", async () => {
     const f = fixture();
 
@@ -174,7 +176,9 @@ describe("Prisma capture environment fence", () => {
       undefined,
     );
   });
+});
 
+describe("Prisma capture cancellation fence", () => {
   it("honors cancellation", async () => {
     const f = fixture();
 
