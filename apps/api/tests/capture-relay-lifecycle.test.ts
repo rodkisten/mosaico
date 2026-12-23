@@ -1,0 +1,366 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createDatabase } from "./sqlite-d1";
+import {
+  runCaptureRelayTick,
+  type CaptureRelayEnvironment,
+} from "../src/capture-relay-runtime";
+import { readCaptureRelayMetrics } from "../src/capture-relay-observability";
+
+const ACCOUNT = "900";
+const TWEET = "1001";
+const DESTINATION = "-1001";
+const JOB = "a12d3e45-6789-4abc-8def-123456789abc";
+const NOW = 1_800_000_000_000;
+
+type RemoteStatus = "queued" | "processing" | "sent" | "uncertain" | "failed";
+
+function remoteJob(status: RemoteStatus) {
+  return {
+    id: JOB,
+    url: `https://x.com/i/status/${TWEET}`,
+    destination: DESTINATION,
+    status,
+    sentAt: status === "sent" ? Date.now() : null,
+  };
+}
+
+function accepted() {
+  return Response.json(
+    {
+      ok: true,
+      accepted: true,
+      destination: DESTINATION,
+      jobs: [remoteJob("queued")],
+    },
+    { status: 202 },
+  );
+}
+
+function statusResponse(status: RemoteStatus) {
+  return Response.json({
+    ok: true,
+    jobs: [remoteJob(status)],
+    missing: [],
+  });
+}
+
+function setup() {
+  vi.spyOn(Date, "now").mockReturnValue(NOW);
+
+  const { sqlite, database } = createDatabase();
+
+  sqlite.exec(`
+    INSERT INTO captured_tweets
+      (account_id, tweet_id, first_seen_at, last_seen_at)
+    VALUES ('900', '1001', ${NOW}, ${NOW});
+
+    INSERT INTO capture_delivery_outbox
+      (
+        account_id,
+        tweet_id,
+        destination_id,
+        state,
+        next_attempt_at,
+        updated_at
+      )
+    VALUES
+      ('900', '1001', '-1001', 'pending', ${NOW}, ${NOW});
+  `);
+
+  const transport = vi.fn(async (_request: Request): Promise<Response> => {
+    throw new Error("UNEXPECTED_REMOTE_REQUEST");
+  });
+
+  const env: CaptureRelayEnvironment = {
+    ENVIRONMENT: "production",
+    CAPTURE_RELAY_CONSUMER: "enabled",
+    RELAY_TOKEN: "local-fixture-token",
+    RELAY: { fetch: transport } as unknown as Fetcher,
+    DB: database,
+  };
+
+  function row() {
+    return sqlite
+      .prepare(`
+      SELECT *
+      FROM capture_delivery_outbox
+      WHERE account_id = '900'
+        AND tweet_id = '1001'
+        AND destination_id = '-1001'
+    `)
+      .get()!;
+  }
+
+  function advanceToDue() {
+    vi.mocked(Date.now).mockReturnValue(Number(row().next_attempt_at));
+  }
+
+  async function tick() {
+    const result = await runCaptureRelayTick(env);
+
+    expect(result.code).toBe("OK");
+
+    if (result.code !== "OK") {
+      throw new Error("TICK_FAILED");
+    }
+
+    return result.dispatch;
+  }
+
+  return {
+    sqlite,
+    database,
+    transport,
+    env,
+    row,
+    tick,
+    advanceToDue,
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("durable capture relay lifecycle", () => {
+  it("submits once, polls and confirms delivery", async () => {
+    const f = setup();
+
+    try {
+      f.transport.mockImplementationOnce(async (request) => {
+        expect(new URL(request.url).pathname).toBe("/relay/queue");
+
+        expect(await request.json()).toMatchObject({
+          destination: DESTINATION,
+          items: [
+            {
+              url: `https://x.com/i/status/${TWEET}`,
+            },
+          ],
+        });
+
+        return accepted();
+      });
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 1,
+        submitted: 1,
+        sent: 0,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "sending",
+        relay_job_id: JOB,
+        relay_status: "queued",
+        lease_token: null,
+      });
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 0,
+      });
+
+      expect(f.transport).toHaveBeenCalledTimes(1);
+
+      f.advanceToDue();
+
+      f.transport.mockImplementationOnce(async (request) => {
+        expect(new URL(request.url).pathname).toBe("/relay/queue/status");
+
+        expect(await request.json()).toEqual({
+          ids: [JOB],
+        });
+
+        return statusResponse("processing");
+      });
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 0,
+        reconciled: 1,
+        sent: 0,
+      });
+
+      f.advanceToDue();
+
+      f.transport.mockResolvedValueOnce(statusResponse("sent"));
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 0,
+        reconciled: 1,
+        sent: 1,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "sent",
+        relay_job_id: JOB,
+        relay_status: "sent",
+        lease_token: null,
+        transport_failures: 0,
+      });
+
+      vi.mocked(Date.now).mockReturnValue(Date.now() + 86_400_000);
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 0,
+      });
+
+      expect(f.transport).toHaveBeenCalledTimes(3);
+
+      expect(await readCaptureRelayMetrics(f.database, ACCOUNT)).toMatchObject({
+        total: 1,
+        due: 0,
+        counts: {
+          sent: 1,
+          pending: 0,
+          sending: 0,
+        },
+      });
+    } finally {
+      f.sqlite.close();
+    }
+  });
+
+  it("persists transport failure and resets budget after recovery", async () => {
+    const f = setup();
+
+    try {
+      f.transport.mockRejectedValueOnce(new Error("SIMULATED_NETWORK_FAILURE"));
+
+      expect(await f.tick()).toMatchObject({
+        deferred: 1,
+        sent: 0,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "sending",
+        transport_failures: 1,
+        relay_job_id: null,
+        last_error: "RELAY_UNAVAILABLE",
+        lease_token: null,
+      });
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 0,
+      });
+
+      f.advanceToDue();
+
+      f.transport.mockResolvedValueOnce(accepted());
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 1,
+        sent: 0,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "sending",
+        transport_failures: 0,
+        relay_job_id: JOB,
+        last_error: null,
+      });
+    } finally {
+      f.sqlite.close();
+    }
+  });
+
+  it("preserves remote identity when polling fails", async () => {
+    const f = setup();
+
+    try {
+      f.transport.mockResolvedValueOnce(accepted());
+
+      await f.tick();
+      f.advanceToDue();
+
+      f.transport.mockRejectedValueOnce(new Error("SIMULATED_POLL_FAILURE"));
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 0,
+        deferred: 1,
+      });
+
+      expect(f.row()).toMatchObject({
+        relay_job_id: JOB,
+        transport_failures: 1,
+      });
+
+      f.advanceToDue();
+
+      f.transport.mockImplementationOnce(async (request) => {
+        expect(new URL(request.url).pathname).toBe("/relay/queue/status");
+
+        return statusResponse("sent");
+      });
+
+      expect(await f.tick()).toMatchObject({
+        submitted: 0,
+        reconciled: 1,
+        sent: 1,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "sent",
+        transport_failures: 0,
+      });
+    } finally {
+      f.sqlite.close();
+    }
+  });
+
+  it("quarantines an exhausted retry budget", async () => {
+    const f = setup();
+
+    try {
+      f.sqlite.exec(`
+        UPDATE capture_delivery_outbox
+        SET transport_failures = 11
+      `);
+
+      f.transport.mockRejectedValueOnce(new Error("SIMULATED_FINAL_FAILURE"));
+
+      expect(await f.tick()).toMatchObject({
+        uncertain: 1,
+        sent: 0,
+      });
+
+      expect(f.row()).toMatchObject({
+        state: "uncertain",
+        transport_failures: 12,
+        last_error: "RELAY_RETRY_EXHAUSTED",
+        lease_token: null,
+      });
+
+      vi.mocked(Date.now).mockReturnValue(NOW + 86_400_000);
+
+      expect(await f.tick()).toMatchObject({
+        claimed: 0,
+      });
+
+      expect(f.transport).toHaveBeenCalledTimes(1);
+    } finally {
+      f.sqlite.close();
+    }
+  });
+
+  it("blocks delivery when the consumer is disabled", async () => {
+    const f = setup();
+
+    try {
+      f.env.CAPTURE_RELAY_CONSUMER = "disabled";
+
+      expect(await runCaptureRelayTick(f.env)).toEqual({
+        code: "SKIPPED",
+        reason: "CONSUMER_DISABLED",
+      });
+
+      expect(f.transport).not.toHaveBeenCalled();
+
+      expect(f.row()).toMatchObject({
+        state: "pending",
+        attempts: 0,
+        transport_failures: 0,
+      });
+    } finally {
+      f.sqlite.close();
+    }
+  });
+});
