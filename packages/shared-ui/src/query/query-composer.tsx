@@ -227,10 +227,12 @@ export function QueryComposer<L extends QueryListOption>({
           append(next.trim());
       }}
       placeholder={edit ? "Editar termo…" : "Adicionar termo…"}
+      inputMode="text"
+      enterKeyHint={edit ? "done" : "next"}
       className={
         (compact
-          ? "h-8 min-w-24 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none"
-          : "min-w-24 flex-1 bg-transparent !text-base outline-none") +
+          ? "h-8 min-w-0 flex-1 border-0! bg-transparent! px-1 shadow-none! text-base! outline-none"
+          : "min-w-0 flex-1 bg-transparent !text-base outline-none") +
         " " +
         (fieldError ? "text-destructive" : "")
       }
@@ -370,7 +372,7 @@ export function QueryComposer<L extends QueryListOption>({
                           aria-label="Salvar termo"
                           title="Salvar termo"
                           disabled={!draft.trim()}
-                          className="grid size-7 shrink-0 place-items-center rounded text-sm text-foreground hover:bg-muted disabled:opacity-30"
+                          className="grid size-7 shrink-0 place-items-center rounded-md text-sm text-foreground hover:bg-muted disabled:opacity-30 pointer-coarse:size-11"
                           onClick={() => append(draft)}
                         >
                           ✓
@@ -379,7 +381,7 @@ export function QueryComposer<L extends QueryListOption>({
                           type="button"
                           aria-label="Cancelar edição"
                           title="Cancelar edição"
-                          className="grid size-7 shrink-0 place-items-center rounded text-sm text-muted-foreground hover:bg-muted"
+                          className="grid size-7 shrink-0 place-items-center rounded-md text-sm text-muted-foreground hover:bg-muted pointer-coarse:size-11"
                           onClick={resetEditing}
                         >
                           ×

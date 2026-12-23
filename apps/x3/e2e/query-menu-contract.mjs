@@ -600,6 +600,23 @@ export async function validateQueryMenus(page, output) {
 
     await expectQuery(original);
 
+    const suggestion = panel.getByRole("button", {
+      name: "#typescript",
+      exact: true,
+    });
+
+    assert.equal((await suggestion.innerText()).trim(), "typescript");
+
+    const suggestionMetrics = await suggestion.evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      coarse: matchMedia("(pointer: coarse)").matches,
+    }));
+
+    assert.ok(suggestionMetrics.height >= (suggestionMetrics.coarse ? 44 : 28));
+
+    console.log("PASS: accessible hashtag without duplicate glyph");
+    console.log("PASS: adaptive suggestion touch target");
+
     await contextual.press("ArrowDown");
     await contextual.press("Enter");
 

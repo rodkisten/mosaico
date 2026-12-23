@@ -39,7 +39,7 @@ export function QuerySuggestions<L extends QueryListOption>({
   return (
     <>
       {showTerms && (
-        <span className="mt-2 flex flex-wrap gap-1 border-t pt-2">
+        <span className="flex min-w-0 flex-wrap gap-1">
           {termSuggestions.map((term) => {
             const isHashtag = /^-?#/.test(term);
             const list = isHashtag ? hashtagList(term, lists) : undefined;
@@ -48,8 +48,10 @@ export function QuerySuggestions<L extends QueryListOption>({
               <button
                 type="button"
                 key={term}
+                aria-label={term}
+                data-query-suggestion={term}
                 className={
-                  "rounded-md border px-2 py-1 font-mono text-xs hover:bg-accent " +
+                  "inline-flex min-h-7 min-w-0 items-center gap-1 rounded-md px-2 py-1 text-left text-xs hover:bg-accent pointer-coarse:min-h-11 " +
                   (activeOption === term
                     ? "bg-accent ring-1 ring-ring"
                     : "bg-muted")
@@ -64,7 +66,9 @@ export function QuerySuggestions<L extends QueryListOption>({
                   ) : (
                     <Hash className="inline size-3" />
                   ))}{" "}
-                {term}
+                <span className="min-w-0 truncate">
+                  {isHashtag ? term.replace(/^(-?)#/, "$1") : term}
+                </span>
               </button>
             );
           })}
@@ -72,7 +76,7 @@ export function QuerySuggestions<L extends QueryListOption>({
       )}
 
       {showLists && (
-        <span className="mt-2 grid gap-1 border-t pt-2">
+        <span className="grid min-w-0 gap-0.5">
           {suggestions.map((list) => {
             const term = prefix + "list:" + list.id;
 
@@ -81,13 +85,13 @@ export function QuerySuggestions<L extends QueryListOption>({
                 type="button"
                 key={list.id}
                 className={
-                  "flex items-center gap-2 rounded-lg p-2 text-left hover:bg-muted " +
+                  "flex min-h-8 min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted pointer-coarse:min-h-11 " +
                   (activeOption === term ? "bg-accent ring-1 ring-ring" : "")
                 }
                 onClick={() => append(term)}
               >
                 <ListAvatar list={list} />
-                {list.name}
+                <span className="min-w-0 truncate">{list.name}</span>
               </button>
             );
           })}
