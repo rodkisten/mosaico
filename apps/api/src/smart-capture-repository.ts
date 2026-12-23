@@ -48,6 +48,95 @@ function validate(input: CapturePageInput): void {
   }
 }
 
+function buildTweetStatements(
+  db: D1Database,
+  input: CapturePageInput,
+  tweet: CaptureTweetInput,
+): D1PreparedStatement[] {
+  return [
+    db
+      .prepare(
+        `INSERT INTO captured_tweets
+             (account_id, tweet_id, first_seen_at, last_seen_at)
+           SELECT ?, ?, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
+           ON CONFLICT(account_id, tweet_id)
+           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+      )
+      .bind(
+        input.accountId,
+        tweet.tweetId,
+        input.now,
+        input.now,
+        input.accountId,
+        input.sourceId,
+        input.leaseToken,
+        input.now,
+      ),
+    db
+      .prepare(
+        `INSERT INTO captured_tweet_origins
+             (account_id, tweet_id, source_id, first_seen_at, last_seen_at)
+           SELECT ?, ?, ?, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
+           ON CONFLICT(account_id, tweet_id, source_id)
+           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+      )
+      .bind(
+        input.accountId,
+        tweet.tweetId,
+        input.sourceId,
+        input.now,
+        input.now,
+        input.accountId,
+        input.sourceId,
+        input.leaseToken,
+        input.now,
+      ),
+    db
+      .prepare(
+        `INSERT INTO capture_delivery_outbox
+             (account_id, tweet_id, destination_id, state,
+              attempts, next_attempt_at, updated_at)
+           SELECT ?, ?, ?, 'pending', 0, ?, ?
+           WHERE EXISTS (
+             SELECT 1 FROM capture_sources
+             WHERE account_id = ?
+               AND source_id = ?
+               AND lease_token = ?
+               AND enabled = 1
+               AND lease_until > ?
+           )
+           ON CONFLICT(account_id, tweet_id, destination_id) DO NOTHING`,
+      )
+      .bind(
+        input.accountId,
+        tweet.tweetId,
+        tweet.destinationId,
+        input.now,
+        input.now,
+        input.accountId,
+        input.sourceId,
+        input.leaseToken,
+        input.now,
+      ),
+  ];
+}
+
 function buildCaptureStatements(
   db: D1Database,
   input: CapturePageInput,
@@ -75,88 +164,7 @@ function buildCaptureStatements(
   ];
 
   for (const tweet of unique.values()) {
-    statements.push(
-      db
-        .prepare(
-          `INSERT INTO captured_tweets
-             (account_id, tweet_id, first_seen_at, last_seen_at)
-           SELECT ?, ?, ?, ?
-           WHERE EXISTS (
-             SELECT 1 FROM capture_sources
-             WHERE account_id = ?
-               AND source_id = ?
-               AND lease_token = ?
-               AND enabled = 1
-               AND lease_until > ?
-           )
-           ON CONFLICT(account_id, tweet_id)
-           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
-        )
-        .bind(
-          input.accountId,
-          tweet.tweetId,
-          input.now,
-          input.now,
-          input.accountId,
-          input.sourceId,
-          input.leaseToken,
-          input.now,
-        ),
-      db
-        .prepare(
-          `INSERT INTO captured_tweet_origins
-             (account_id, tweet_id, source_id, first_seen_at, last_seen_at)
-           SELECT ?, ?, ?, ?, ?
-           WHERE EXISTS (
-             SELECT 1 FROM capture_sources
-             WHERE account_id = ?
-               AND source_id = ?
-               AND lease_token = ?
-               AND enabled = 1
-               AND lease_until > ?
-           )
-           ON CONFLICT(account_id, tweet_id, source_id)
-           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
-        )
-        .bind(
-          input.accountId,
-          tweet.tweetId,
-          input.sourceId,
-          input.now,
-          input.now,
-          input.accountId,
-          input.sourceId,
-          input.leaseToken,
-          input.now,
-        ),
-      db
-        .prepare(
-          `INSERT INTO capture_delivery_outbox
-             (account_id, tweet_id, destination_id, state,
-              attempts, next_attempt_at, updated_at)
-           SELECT ?, ?, ?, 'pending', 0, ?, ?
-           WHERE EXISTS (
-             SELECT 1 FROM capture_sources
-             WHERE account_id = ?
-               AND source_id = ?
-               AND lease_token = ?
-               AND enabled = 1
-               AND lease_until > ?
-           )
-           ON CONFLICT(account_id, tweet_id, destination_id) DO NOTHING`,
-        )
-        .bind(
-          input.accountId,
-          tweet.tweetId,
-          tweet.destinationId,
-          input.now,
-          input.now,
-          input.accountId,
-          input.sourceId,
-          input.leaseToken,
-          input.now,
-        ),
-    );
+    statements.push(...buildTweetStatements(db, input, tweet));
   }
 
   statements.push(

@@ -142,7 +142,7 @@ function registerCaptureConfig(
   });
 }
 
-function registerCaptureExecutor(
+function registerCaptureClaim(
   app: Hono<{ Bindings: Bindings }>,
   authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
 ): void {
@@ -167,7 +167,12 @@ function registerCaptureExecutor(
       return c.json({ ...lease, leaseToken: token });
     },
   );
+}
 
+function registerCaptureRelease(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
   app.post(
     "/captures/:account/sources/:source/release",
     authenticate,
@@ -250,7 +255,12 @@ function registerCaptureExecutor(
       });
     },
   );
+}
 
+function registerCapturePages(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
   app.post(
     "/captures/:account/sources/:source/pages",
     authenticate,
@@ -299,6 +309,15 @@ function registerCaptureExecutor(
       }
     },
   );
+}
+
+function registerCaptureExecutor(
+  app: Hono<{ Bindings: Bindings }>,
+  authenticate: MiddlewareHandler<{ Bindings: Bindings }>,
+): void {
+  registerCaptureClaim(app, authenticate);
+  registerCaptureRelease(app, authenticate);
+  registerCapturePages(app, authenticate);
 }
 
 function registerCaptureDeliveries(
