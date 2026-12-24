@@ -108,6 +108,9 @@ export function ProfileLists({
   useEffect(() => {
     const update = () => {
       void client.invalidateQueries({
+        queryKey: ["profile-memberships-cache", account],
+      });
+      void client.invalidateQueries({
         queryKey: ["profile-memberships", account],
       });
     };

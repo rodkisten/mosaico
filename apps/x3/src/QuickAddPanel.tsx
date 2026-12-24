@@ -55,6 +55,7 @@ export function QuickAddPanel({
 
     const account = accountId();
     owner.current = account;
+    const membershipKey = "profile-memberships:" + handle.toLowerCase();
 
     setLists([]);
     setExisting([]);
@@ -75,13 +76,24 @@ export function QuickAddPanel({
 
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
 
-        const cached = await read<List[]>(
-          "confirmed-owned-lists",
-          [],
-          account,
-        ).catch(() => []);
+        const [cached, cachedMemberships, last, history] = await Promise.all([
+          read<List[]>("confirmed-owned-lists", [], account).catch(() => []),
+          read<List[] | null>(membershipKey, null, account).catch(() => null),
+          read("recent-list", "", account).catch(() => ""),
+          readUsage(account).catch(() => ({})),
+        ]);
+
         if (c.signal.aborted || account !== accountId()) return;
+
         setLists(cached);
+        setUsage(history);
+        setRecent(cached.some((l) => l.id === last) ? last : "");
+
+        if (Array.isArray(cachedMemberships)) {
+          setExisting(cachedMemberships.map((list) => list.id));
+          setStatus("Dados locais · Atualizando suas listas…");
+        }
+
         const { lists: own, memberships } = await profileListSlots(
           handle,
           signal,
@@ -90,9 +102,10 @@ export function QuickAddPanel({
           throw Error("Consulta retornou zero listas; cache preservado");
         if (c.signal.aborted || account !== accountId()) return;
         setExisting(memberships.map((list) => list.id));
-        await save("confirmed-owned-lists", own, account).catch(() => {});
-        const last = await read("recent-list", "", account);
-        const history = await readUsage(account);
+        await Promise.allSettled([
+          save("confirmed-owned-lists", own, account),
+          save(membershipKey, memberships, account),
+        ]);
 
         if (c.signal.aborted || account !== accountId()) return;
 
@@ -104,7 +117,10 @@ export function QuickAddPanel({
       } catch (error) {
         if (!c.signal.aborted) {
           setLoadFailed(true);
-          setStatus("Não foi possível atualizar suas listas: " + String(error));
+          setStatus(
+            "Atualização indisponível · Últimos dados locais preservados: " +
+              String(error),
+          );
         }
       } finally {
         if (!c.signal.aborted) setBusy(false);
@@ -156,6 +172,8 @@ export function QuickAddPanel({
         signal,
       );
       const current = new Set(memberships.map((list) => list.id));
+      const membershipKey = "profile-memberships:" + handle.toLowerCase();
+      let confirmedMemberships = [...memberships];
       if (targets.some((id) => (removing ? !current.has(id) : current.has(id))))
         throw Error(
           "Pertencimento alterado. Atualize o painel antes de repetir.",
@@ -181,7 +199,25 @@ export function QuickAddPanel({
         if (removing) await removeMember(id, user, signal);
         else await addMember(id, user, signal);
         done++;
+
+        if (account !== accountId()) break;
+
+        const destination = own.find((list) => list.id === id);
+
+        confirmedMemberships = confirmedMemberships.filter(
+          (list) => list.id !== id,
+        );
+
+        if (!removing && destination) {
+          confirmedMemberships.push(destination);
+        }
+
+        await save(membershipKey, confirmedMemberships, account).catch(
+          () => {},
+        );
+
         document.dispatchEvent(new Event("x3:membership-changed"));
+
         if (c.signal.aborted || account !== accountId()) break;
         setExisting((old) =>
           removing
