@@ -95,6 +95,59 @@ export async function save<T>(key: string, value: T, account = accountId()) {
   }
 }
 
+export async function updateCachedValue<T>(
+  key: string,
+  fallback: T,
+  update: (value: T) => T,
+  account = accountId(),
+): Promise<T> {
+  if (!account || account !== accountId()) {
+    throw Error("Conta indisponível ou alterada");
+  }
+
+  const db = await database();
+
+  try {
+    if (account !== accountId()) {
+      throw Error("Conta alterada");
+    }
+
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction("cache", "readwrite");
+      const store = tx.objectStore("cache");
+      const storageKey = account + ":" + key;
+      const request = store.get(storageKey);
+
+      let result: T;
+      let failure: unknown;
+
+      request.onsuccess = () => {
+        try {
+          if (account !== accountId()) {
+            throw Error("Conta alterada");
+          }
+
+          result = update(request.result ?? fallback);
+
+          store.put(result, storageKey);
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+
+      tx.oncomplete = () => resolve(result);
+
+      tx.onabort = () =>
+        reject(failure ?? tx.error ?? Error("Transação cancelada"));
+
+      tx.onerror = () => reject(failure ?? tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
 export function mergeLists(previous: List[], incoming: List[]): List[] {
   const result = new Map(previous.map((list) => [list.id, list]));
 
