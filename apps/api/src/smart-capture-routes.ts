@@ -34,9 +34,24 @@ const pageSchema = z
   .object({
     leaseToken: z.string().uuid(),
     cursor: z.string().max(4096).nullable(),
-    tweetIds: z.array(accountId).max(200),
+    tweetIds: z.array(accountId).max(200).optional(),
+    tweets: z
+      .array(
+        z
+          .object({
+            tweetId: accountId,
+            authorId: accountId.optional(),
+          })
+          .strict(),
+      )
+      .max(200)
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (page) => (page.tweetIds === undefined) !== (page.tweets === undefined),
+    { message: "Provide exactly one capture format" },
+  );
 
 function validParams(c: { req: { param(name: string): string } }) {
   const account = accountId.safeParse(c.req.param("account"));
@@ -294,8 +309,13 @@ function registerCapturePages(
           sourceId: keys.source,
           leaseToken: page.data.leaseToken,
           cursor: page.data.cursor,
-          tweets: [...new Set(page.data.tweetIds)].map((tweetId) => ({
-            tweetId,
+          tweets: (
+            page.data.tweets ??
+            (page.data.tweetIds ?? []).map((tweetId) => ({
+              tweetId,
+            }))
+          ).map((tweet) => ({
+            ...tweet,
             destinationId: settings.data.destinationId,
           })),
           now,

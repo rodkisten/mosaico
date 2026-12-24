@@ -1,6 +1,7 @@
 export interface CaptureTweetInput {
   tweetId: string;
   destinationId: string;
+  authorId?: string;
 }
 
 export interface CapturePageInput {
@@ -22,6 +23,20 @@ const snowflake = /^\d{1,30}$/;
 const sourceName = /^[A-Za-z0-9_:.-]{1,160}$/;
 const destinationName = /^[A-Za-z0-9_:@./-]{1,160}$/;
 
+function validCaptureAuthor(authorId: string | undefined): boolean {
+  return authorId === undefined || snowflake.test(authorId);
+}
+
+function validateCaptureTweet(tweet: CaptureTweetInput): void {
+  if (
+    !snowflake.test(tweet.tweetId) ||
+    !validCaptureAuthor(tweet.authorId) ||
+    !destinationName.test(tweet.destinationId)
+  ) {
+    throw new Error("INVALID_CAPTURE_TWEET");
+  }
+}
+
 function validate(input: CapturePageInput): void {
   if (
     !snowflake.test(input.accountId) ||
@@ -39,12 +54,7 @@ function validate(input: CapturePageInput): void {
   }
 
   for (const tweet of input.tweets) {
-    if (
-      !snowflake.test(tweet.tweetId) ||
-      !destinationName.test(tweet.destinationId)
-    ) {
-      throw new Error("INVALID_CAPTURE_TWEET");
-    }
+    validateCaptureTweet(tweet);
   }
 }
 
@@ -57,8 +67,9 @@ function buildTweetStatements(
     db
       .prepare(
         `INSERT INTO captured_tweets
-             (account_id, tweet_id, first_seen_at, last_seen_at)
-           SELECT ?, ?, ?, ?
+             (account_id, tweet_id, first_seen_at,
+              last_seen_at, author_id)
+           SELECT ?, ?, ?, ?, ?
            WHERE EXISTS (
              SELECT 1 FROM capture_sources
              WHERE account_id = ?
@@ -68,13 +79,22 @@ function buildTweetStatements(
                AND lease_until > ?
            )
            ON CONFLICT(account_id, tweet_id)
-           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+           DO UPDATE SET
+             last_seen_at = MAX(
+               captured_tweets.last_seen_at,
+               excluded.last_seen_at
+             ),
+             author_id = COALESCE(
+               captured_tweets.author_id,
+               excluded.author_id
+             )`,
       )
       .bind(
         input.accountId,
         tweet.tweetId,
         input.now,
         input.now,
+        tweet.authorId ?? null,
         input.accountId,
         input.sourceId,
         input.leaseToken,
@@ -215,7 +235,12 @@ export async function ingestCapturePage(
 
   const unique = new Map<string, CaptureTweetInput>();
   for (const tweet of input.tweets) {
-    unique.set(`${tweet.tweetId}:\0${tweet.destinationId}`, tweet);
+    const key = `${tweet.tweetId}:\0${tweet.destinationId}`;
+    const previous = unique.get(key);
+    unique.set(key, {
+      ...tweet,
+      authorId: previous?.authorId ?? tweet.authorId,
+    });
   }
 
   const statements = buildCaptureStatements(db, input, unique);

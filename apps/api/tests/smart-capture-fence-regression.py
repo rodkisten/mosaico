@@ -64,6 +64,15 @@ class CaptureFenceTests(unittest.TestCase):
         self.db.executescript(
             (ROOT / "migrations/0011_capture_fence.sql").read_text()
         )
+        self.db.executescript(
+            (
+                __import__("pathlib").Path(__file__)
+                .resolve()
+                .parents[1]
+                / "migrations"
+                / "0015_capture_author_identity.sql"
+            ).read_text()
+        )
 
         self.add_source(SOURCE_ID)
 
@@ -134,7 +143,7 @@ class CaptureFenceTests(unittest.TestCase):
                 changes.append(
                     self.db.execute(
                         TWEET,
-                        (ACCOUNT, tweet, now, now, *fence),
+                        (ACCOUNT, tweet, now, now, None, *fence),
                     ).rowcount
                 )
 
