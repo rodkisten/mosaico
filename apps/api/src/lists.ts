@@ -1,11 +1,18 @@
 import { registerSmartLists } from "./smart-lists";
+import {
+  resolveCaptureDestination,
+  type CaptureDestinationBindings,
+} from "./capture-destination";
 import { registerSmartCapture } from "./smart-capture-routes";
 import { registerOperations } from "./list-operations";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 
-type Bindings = { DB: D1Database; LISTS_API_TOKEN?: string };
+type Bindings = CaptureDestinationBindings & {
+  DB: D1Database;
+  LISTS_API_TOKEN?: string;
+};
 const lists = new Hono<{ Bindings: Bindings }>();
 const id = z.string().regex(/^\d{1,30}$/);
 const metadata = z.object({
@@ -446,6 +453,21 @@ lists.post("/backup/import", authenticate, async (c) => {
 });
 registerOperations(lists, authenticate);
 registerSmartLists(lists, authenticate);
+lists.get("/captures/destination/default", authenticate, async (c) => {
+  try {
+    const destinationId = await resolveCaptureDestination(c.env);
+
+    return c.json({ ok: true, destinationId });
+  } catch {
+    return c.json(
+      {
+        error: "DEFAULT_DESTINATION_UNAVAILABLE",
+      },
+      503,
+    );
+  }
+});
+
 registerSmartCapture(lists, authenticate);
 
 export default lists;
