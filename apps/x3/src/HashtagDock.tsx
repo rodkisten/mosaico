@@ -15,6 +15,7 @@ import {
 import { DockComposer } from "./DockComposer";
 import { Component, type ReactNode, useEffect, useState, useRef } from "react";
 import { accountId } from "./list-cache";
+import { readQueryDraft, writeQueryDraft } from "./query-draft-storage";
 import { navigateNative } from "./native-navigation";
 import { tokenize } from "../../../packages/x-query/src/index.js";
 import {
@@ -65,7 +66,6 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
   const [anchor, setAnchor] = useState<HTMLAnchorElement | null>(null);
   const [position, setPosition] = useState({ left: 8, top: 8 });
   const menu = useRef<HTMLDivElement>(null);
-  const key = "x3.hashtag-query.v1:" + account;
   useEffect(() => {
     const timer = setInterval(() => setAccount(accountId()), 1000);
     return () => clearInterval(timer);
@@ -74,22 +74,13 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
     setOpen(false);
     setTag("");
     setAnchor(null);
-    try {
-      setQuery(account ? (localStorage.getItem(key) ?? "") : "");
-    } catch {
-      setQuery("");
-    }
+    setQuery(readQueryDraft(account));
     setLoaded(account);
-  }, [account, key]);
+  }, [account]);
   const ready = enabled && !!account && loaded === account;
   function change(next: string) {
     if (!ready || accountId() !== account) return;
-    try {
-      if (next) localStorage.setItem(key, next);
-      else localStorage.removeItem(key);
-    } catch {
-      /* Keep current session usable. */
-    }
+    writeQueryDraft(account, next);
     setQuery(next);
   }
   useEffect(() => {
