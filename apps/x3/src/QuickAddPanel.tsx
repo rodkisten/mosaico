@@ -2,6 +2,13 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useState, useRef } from "react";
 import { accountId, read, save, type List } from "./list-cache";
 import { frecency } from "./frecency";
+import {
+  belongsToSession,
+  enqueueMembershipIntent,
+  optimisticMembership,
+  settleMembershipIntent,
+  type MembershipIntent,
+} from "./membership-intents";
 import { rememberMembership } from "./profile-lists";
 import { confirmListUsage, readUsage, type UsageMap } from "./frecency-store";
 import {
@@ -43,6 +50,8 @@ export function QuickAddPanel({
 
   const controller = useRef<AbortController | null>(null);
   const submitting = useRef(false);
+  const processingIntent = useRef<MembershipIntent | null>(null);
+  const [pending, setPending] = useState<MembershipIntent[]>([]);
   const revision = useRef(0);
   const owner = useRef("");
 
@@ -64,6 +73,7 @@ export function QuickAddPanel({
 
     const account = accountId();
     owner.current = account;
+    setPending([]);
     const membershipKey = "profile-memberships:" + handle.toLowerCase();
 
     setLists([]);
@@ -279,6 +289,56 @@ export function QuickAddPanel({
   // 🚨 AGENT: EXTRAIR `filtered` (ORDENAÇÃO POR FRECENCY) PARA `./frecency.ts` 🚨
   // Motivo: Função pura que pode ser testada unitariamente e memorizada.
   // ==========================================================================
+  function queueSelection(id: string, selected: boolean) {
+    const account = accountId();
+
+    if (
+      !selectionReady ||
+      !account ||
+      account !== owner.current ||
+      !controller.current ||
+      controller.current.signal.aborted ||
+      !lists.some((list) => list.id === id)
+    ) {
+      return;
+    }
+
+    setPending((old) =>
+      enqueueMembershipIntent(old, {
+        id,
+        account,
+        handle,
+        selected,
+      }),
+    );
+  }
+
+  useEffect(() => {
+    if (
+      busy ||
+      !selectionReady ||
+      submitting.current ||
+      processingIntent.current ||
+      !pending.length
+    ) {
+      return;
+    }
+
+    const intent = pending[0];
+
+    if (!belongsToSession(intent, accountId(), handle)) {
+      setPending((old) => settleMembershipIntent(old, intent));
+      return;
+    }
+
+    processingIntent.current = intent;
+
+    void submit([intent.id], !intent.selected).finally(() => {
+      processingIntent.current = null;
+      setPending((old) => settleMembershipIntent(old, intent));
+    });
+  }, [pending, busy, selectionReady, handle, existing, completed]);
+
   const filtered = lists
     .filter(
       (l) =>
@@ -321,8 +381,10 @@ export function QuickAddPanel({
 
       {last && !existing.includes(last.id) && !completed.includes(last.id) && (
         <button
-          disabled={busy || !selectionReady}
-          onClick={() => void submit([last.id])}
+          disabled={
+            !selectionReady || pending.some((intent) => intent.id === last.id)
+          }
+          onClick={() => queueSelection(last.id, true)}
           className="flex flex-col gap-1 rounded-2xl border border-[#1d9bf0]/30 bg-[#1d9bf0]/10 p-4 text-left disabled:opacity-50"
         >
           <small>⚡ Última lista utilizada</small>
@@ -352,6 +414,12 @@ export function QuickAddPanel({
               : "Salvamento automático"}
         </small>
       </div>
+
+      {pending.length > 0 && (
+        <small role="status" aria-live="polite">
+          {pending.length} operações pendentes
+        </small>
+      )}
 
       {status && (
         <small role="status" aria-live="polite">
@@ -386,7 +454,8 @@ export function QuickAddPanel({
         <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
           {virtual.getVirtualItems().map((item) => {
             const l = filtered[item.index];
-            const done = existing.includes(l.id);
+            const done = optimisticMembership(existing, pending, l.id);
+            const queued = pending.some((intent) => intent.id === l.id);
 
             return (
               <label
@@ -420,7 +489,11 @@ export function QuickAddPanel({
                   )}
                   <span>
                     <strong>{l.name}</strong>
-                    {done ? (
+                    {queued ? (
+                      <small role="status">
+                        {done ? "Inclusão pendente" : "Remoção pendente"}
+                      </small>
+                    ) : done ? (
                       <small>✓ Já está nesta lista</small>
                     ) : l.id === recent ? (
                       <small>Usada recentemente</small>
@@ -432,9 +505,10 @@ export function QuickAddPanel({
 
                 <input
                   type="checkbox"
-                  disabled={busy || !selectionReady}
+                  disabled={!selectionReady || queued}
+                  aria-busy={queued}
                   checked={done}
-                  onChange={(e) => void submit([l.id], !e.target.checked)}
+                  onChange={(e) => queueSelection(l.id, e.target.checked)}
                 />
               </label>
             );
@@ -442,7 +516,7 @@ export function QuickAddPanel({
         </div>
       </div>
 
-      {loadFailed && !busy && !refreshing && (
+      {loadFailed && !busy && !refreshing && !pending.length && (
         <button onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button>
       )}
       {!busy && !refreshing && !loadFailed && !filtered.length && (

@@ -23,7 +23,7 @@ test("cached memberships enable selection", () => {
 });
 
 test("refresh does not disable available selections", () => {
-  assert.match(source, /disabled=\{busy \|\| !selectionReady\}/);
+  assert.match(source, /disabled=\{!selectionReady \|\| queued\}/);
   assert.doesNotMatch(source, /disabled=\{[^}]*refreshing/);
 });
 
@@ -63,4 +63,16 @@ test("failed refresh retains cached selection", () => {
 
 test("retry cannot interrupt active mutation", () => {
   assert.match(source, /loadFailed && !busy && !refreshing/);
+});
+
+test("pending lists use independent optimistic state", () => {
+  assert.match(source, /optimisticMembership\(/);
+  assert.match(source, /aria-busy=\{queued\}/);
+  assert.match(source, /queueSelection\(l\.id,/);
+});
+
+test("interface queue delegates to existing submission flow", () => {
+  assert.match(source, /submit\(\[intent\.id\], !intent\.selected\)/);
+  assert.match(source, /belongsToSession\(intent,/);
+  assert.match(source, /processingIntent\.current/);
 });
