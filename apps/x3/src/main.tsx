@@ -28,6 +28,7 @@ import { NativeSearch } from "./native-search";
 import { ProfileLists } from "./ProfileLists";
 import { QuickAddPortals } from "./QuickAddPortals";
 import { installQuickRepost } from "./quick-repost";
+import { installSocialIntents } from "./social-intents";
 import {
   cachedSettings,
   loadSettings,
@@ -97,6 +98,8 @@ function App({ initial }: { initial: Settings }) {
   const update = useUpdateStatus();
   const { bind, error: settingsError } = useSettings(initial);
   const [repost, setRepost] = bind("quick-repost");
+
+  useEffect(() => installSocialIntents(), []);
 
   useEffect(() => {
     if (repost) return installQuickRepost();

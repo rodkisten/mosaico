@@ -92,6 +92,9 @@ type RelayIntent = {
   url: string;
 };
 
+const recentIntents = new Map<string, number>();
+const INTENT_WINDOW_MS = 1500;
+
 const intentListeners = new Set<(event: RelayIntent) => void>();
 
 export function subscribeRelayIntents(listener: (event: RelayIntent) => void) {
@@ -125,6 +128,21 @@ export function emitRelayIntent(action: SocialAction) {
     return;
   const account = accountId();
   if (!/^\d+$/.test(account) || !/^\d+$/.test(action.tweetId)) return;
+  const now = Date.now();
+
+  for (const [key, timestamp] of recentIntents) {
+    if (now - timestamp >= INTENT_WINDOW_MS) {
+      recentIntents.delete(key);
+    }
+  }
+
+  const key = `${account}:${action.action}:${action.tweetId}`;
+
+  if (recentIntents.has(key)) return;
+  if (intentListeners.size === 0) return;
+
+  recentIntents.set(key, now);
+
   const event: RelayIntent = {
     action: action.action,
     tweetId: action.tweetId,
