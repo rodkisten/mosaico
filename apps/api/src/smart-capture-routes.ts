@@ -5,6 +5,7 @@ import {
 import type { Hono, MiddlewareHandler } from "hono";
 import { z } from "zod";
 import { ingestCapturePage } from "./smart-capture-repository";
+import { registerUserActivity } from "./user-activity-routes";
 
 type Bindings = { DB: D1Database; LISTS_API_TOKEN?: string };
 
@@ -407,4 +408,5 @@ export function registerSmartCapture(
   registerCaptureExecutor(app, authenticate);
   registerCaptureDeliveries(app, authenticate);
   registerCaptureDiagnostics(app, authenticate);
+  registerUserActivity(app, authenticate);
 }
