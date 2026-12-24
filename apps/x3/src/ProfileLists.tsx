@@ -132,9 +132,9 @@ export function ProfileLists({
     >
       <div
         aria-label="Nas minhas listas"
-        className="flex flex-wrap gap-1 py-0.5"
+        className="flex min-w-0 flex-wrap gap-1 py-0.5"
       >
-        <div className="w-full text-xs font-semibold">
+        <div className="flex w-full flex-wrap items-center gap-x-2 text-xs font-medium">
           Nas minhas listas · {summary}{" "}
           {isFetching && hasSnapshot && (
             <span className="ml-1 font-normal opacity-60" role="status">
@@ -144,7 +144,7 @@ export function ProfileLists({
           {handle && (
             <button
               type="button"
-              className="ml-2 text-[#1d9bf0]"
+              className="text-[#1d9bf0]"
               onClick={() => open(handle)}
             >
               Gerenciar listas
@@ -172,7 +172,7 @@ export function ProfileLists({
                 ? "Último pertencimento conhecido"
                 : "Pertencimento confirmado pelo X"
             }
-            className="rounded-full border border-[#1d9bf0]/40 px-2.5 py-1 text-xs text-[#1d9bf0]"
+            className="inline-flex min-h-7 max-w-full items-center rounded-full border border-[#1d9bf0]/30 px-2 py-0.5 text-xs text-[#1d9bf0]"
             onClick={(e) => {
               if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
                 e.preventDefault();

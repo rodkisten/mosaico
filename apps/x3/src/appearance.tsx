@@ -23,7 +23,27 @@ article [id$="-author"] > span:last-child {max-width:100%;font-size:12px;overflo
 [data-x3-space-surface] {display:none!important}
 [data-x3-profile-bio] {font-size:13px!important;line-height:1.35!important;white-space:normal!important;margin-block:4px!important}
 [data-x3-profile-bio] * {font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
-[data-x3-profile-joined] {display:none!important}
+[data-x3-profile-joined],
+[data-x3-profile-location] {
+  display:none!important;
+}
+[data-x3-profile-links] {
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  scrollbar-width:none;
+  white-space:nowrap!important;
+}
+[data-x3-profile-links] a {
+  flex-shrink:0;
+  font-size:12px!important;
+}
+[data-x3-profile-links]::-webkit-scrollbar {
+  display:none;
+}
 [data-x3-profile-counts] {display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px!important}
 [data-x3-profile-counts] > [data-x3-portal="profile-lists"] {flex-basis:100%;order:99}
 button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"]),button[data-testid="grok"],button[aria-label="Grok"] {display:none!important}
@@ -79,6 +99,26 @@ function compactProfile() {
     ),
   ).find(outside);
   if (bio) bio.setAttribute("data-x3-profile-bio", "");
+
+  const primary = following.closest('[data-testid="primaryColumn"]');
+
+  if (primary) {
+    const metadata = primary.querySelector(
+      '[data-testid="UserProfileHeader_Items"]',
+    );
+
+    if (metadata && outside(metadata)) {
+      for (const element of metadata.querySelectorAll(
+        '[data-testid="UserLocation"],[data-testid="UserJoinDate"]',
+      )) {
+        element.setAttribute("data-x3-profile-location", "");
+      }
+
+      if (metadata.querySelector("a[href]")) {
+        metadata.setAttribute("data-x3-profile-links", "");
+      }
+    }
+  }
   if (followers && following.parentElement === followers.parentElement)
     following.parentElement?.setAttribute("data-x3-profile-counts", "");
   for (const e of document.querySelectorAll<HTMLElement>(
