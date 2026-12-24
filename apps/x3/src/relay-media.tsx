@@ -30,7 +30,14 @@ import { RelayLikesPanel } from "./RelayLikesPanel";
 import { isOwnLikesTimeline, type RelayLike } from "./relay-likes";
 import { storageKey } from "./channel";
 import { relayPermalink, subscribeRelayIntents } from "./social-events";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  decodeRelayChannelCache,
+  encodeRelayChannelCache,
+  normalizeRelayChannels,
+  relayChannelScope,
+  type RelayChannel,
+} from "./relay-channel-cache";
 import { FeatureToggle } from "./ListPanel";
 import { accountId } from "./list-cache";
 import { debug } from "./debug";
@@ -993,7 +1000,9 @@ export function RelayPanel() {
   const [capture, setCapture] = useState(lastCapture);
   const [stats, setStats] = useState({ likes: 0, bookmarks: 0, duplicates: 0 });
   const [connection, setConnection] = useState("Não verificada");
-  const [channels, setChannels] = useState<{ id: string; name: string }[]>([]);
+  const [channels, setChannels] = useState<RelayChannel[]>([]);
+  const channelGeneration = useRef(0);
+  const channelScopeRef = useRef("");
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [queueFilter, setQueueFilter] = useState("all");
@@ -1024,6 +1033,8 @@ export function RelayPanel() {
     setConfig(defaults);
     setMessage("");
     setDelivery("");
+    channelGeneration.current++;
+    channelScopeRef.current = "";
     setChannels([]);
     setConnection("Não verificada");
     void load(account)
@@ -1064,10 +1075,62 @@ export function RelayPanel() {
         );
     }
     if (key === "url" || key === "token") {
+      channelGeneration.current++;
+      channelScopeRef.current = "";
       setConnection("Não verificada");
       setChannels([]);
     }
   };
+  useEffect(() => {
+    const generation = ++channelGeneration.current;
+    channelScopeRef.current = "";
+
+    if (!ready || !/^\\d+$/.test(account)) return;
+
+    let active = true;
+    const current = () =>
+      active &&
+      generation === channelGeneration.current &&
+      account === accountId();
+
+    void (async () => {
+      const scope = await relayChannelScope(account, config.url, config.token);
+
+      if (!current()) return;
+      channelScopeRef.current = scope;
+
+      const key = "relay:channels:" + account;
+
+      try {
+        const raw = await channelGetValue(key, "");
+        const cached = decodeRelayChannelCache(raw, scope);
+
+        if (current() && cached !== undefined) {
+          setChannels(cached);
+        }
+      } catch {
+        // A storage failure must not block remote discovery.
+      }
+
+      try {
+        const response = await request(config, "/channels");
+        const next = normalizeRelayChannels(response);
+
+        if (!current()) return;
+
+        setChannels(next);
+
+        await channelSetValue(key, encodeRelayChannelCache(scope, next));
+      } catch {
+        // Preserve the last valid snapshot.
+      }
+    })().catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [account, ready, config.url, config.token]);
+
   const run = async (save: boolean) => {
     if (busy || !ready) return;
     setBusy(true);
@@ -1077,28 +1140,25 @@ export function RelayPanel() {
       if (!save) {
         const response = await request(config, "/channels");
         if (account !== accountId()) throw Error("Conta alterada");
-        const value = response as { channels?: unknown; data?: unknown };
-        const rows = Array.isArray(response)
-          ? response
-          : Array.isArray(value.channels)
-            ? value.channels
-            : Array.isArray(value.data)
-              ? value.data
-              : [];
-        setChannels(
-          rows.flatMap((row) => {
-            if (typeof row === "string") return [{ id: row, name: row }];
-            if (!row || typeof row !== "object") return [];
-            const id = row.id ?? row.channel ?? row.chat_id ?? row.key;
-            if (typeof id !== "string" && typeof id !== "number") return [];
-            return [
-              {
-                id: String(id),
-                name: String(row.name ?? row.title ?? row.label ?? id),
-              },
-            ];
-          }),
+        const next = normalizeRelayChannels(response);
+        const scope = await relayChannelScope(
+          account,
+          config.url,
+          config.token,
         );
+
+        if (account !== accountId() || scope !== channelScopeRef.current) {
+          throw Error("Configuração do Relay alterada");
+        }
+
+        setChannels(next);
+
+        await Promise.resolve(
+          channelSetValue(
+            "relay:channels:" + account,
+            encodeRelayChannelCache(scope, next),
+          ),
+        ).catch(() => {});
         setConnection("Conectado");
       }
       if (save) {
