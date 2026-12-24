@@ -7,6 +7,7 @@ import { ListManager } from "./list-manager";
 import { Navigation, navigation } from "./studio-navigation";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
+import { QueryEditor } from "./search-query-editor";
 
 const platforms = [
   { id: "all", label: "Todas" },
@@ -57,13 +58,23 @@ export function StudioShell({ search, onChange, children }: ShellProps) {
           </div>
           <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-zinc-900 px-3">
             <Search className="size-4 text-zinc-500" />
-            <input
-              aria-label="Pesquisa global"
-              placeholder="Buscar no Mosaico"
-              value={search.q}
-              onChange={(event) => onChange({ q: event.target.value })}
-              className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"
-            />
+            {search.section === "relay" ? (
+              <div className="min-w-0 flex-1">
+                <QueryEditor
+                  label="Pesquisa global"
+                  value={search.q}
+                  onChange={(q) => onChange({ q })}
+                />
+              </div>
+            ) : (
+              <input
+                aria-label="Pesquisa global"
+                placeholder="Buscar no Mosaico"
+                value={search.q}
+                onChange={(event) => onChange({ q: event.target.value })}
+                className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"
+              />
+            )}
             {search.q && (
               <Button
                 size="icon-sm"

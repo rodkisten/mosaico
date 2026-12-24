@@ -1,6 +1,8 @@
 "use client";
 
-import { ExternalLink, Smartphone } from "lucide-react";
+import { ExternalLink, Search, Smartphone } from "lucide-react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { appendRelayHashtag, isRelayHashtag } from "./relay-query-hashtag";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,6 +91,11 @@ export function RelaySmartLink({
   platform?: Platform;
   label?: string;
 }) {
+  const navigate = useNavigate({ from: "/" });
+  const query = useSearch({
+    from: "/",
+    select: (search) => search.q,
+  });
   const target = destination(value, platform);
   if (!target) return <span>{label ?? value}</span>;
   return (
@@ -101,6 +108,22 @@ export function RelaySmartLink({
         {label ?? value}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-44">
+        {platform === "x" && isRelayHashtag(value) && (
+          <DropdownMenuItem
+            onClick={() =>
+              void navigate({
+                search: (previous) => ({
+                  ...previous,
+                  q: appendRelayHashtag(previous.q ?? query, value),
+                }),
+                replace: true,
+              })
+            }
+          >
+            <Search className="size-4" />
+            Adicionar à pesquisa
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onClick={() =>
             window.open(target.web, "_blank", "noopener,noreferrer")
