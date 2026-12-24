@@ -17,7 +17,7 @@
     "check:relay": "pnpm typecheck:relay && pnpm test:relay && pnpm build:relay"
   },
   "devDependencies": {
-    "@rodkisten/code-standards": "0.8.1",
+    "@rodkisten/code-standards": "main",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "ts-morph": "^28.0.0",

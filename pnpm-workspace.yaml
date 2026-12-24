@@ -9,3 +9,6 @@ allowBuilds:
   workerd@1.20261208.1: true
   "@parcel/watcher": true
   "esbuild@0.25.12": true
+
+minimumReleaseAgeExclude:
+  - "@rodkisten/code-standards"
