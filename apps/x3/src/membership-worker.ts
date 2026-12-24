@@ -25,6 +25,13 @@ import {
 
 import { readXCooldown } from "./x-rate-limit";
 
+import {
+  claimMembershipLease,
+  relinquishMembershipLease,
+} from "./membership-lease-store";
+
+import { MEMBERSHIP_LEASE_MS } from "./membership-lease";
+
 import { type Confirmed } from "./profile-lists";
 
 const INTERVAL = 5_000;
@@ -127,63 +134,65 @@ const deps: MembershipExecutorDependencies = {
   },
 };
 
-async function drain(account: string, signal: AbortSignal) {
+async function drainWithMembershipLease(account: string, signal: AbortSignal) {
   if (
     !account ||
     account !== accountId() ||
+    signal.aborted ||
     !navigator.onLine ||
     readXCooldown(account) > Date.now()
   ) {
     return;
   }
 
-  const locks = navigator.locks;
+  // Each acquisition gets a unique owner. A stale
+  // invocation cannot release a successor's lease.
+  const owner = crypto.randomUUID();
+  const startedAt = Date.now();
 
-  // A durable executor must not fall back to an
-  // in-memory lock when multiple tabs can process
-  // the same persisted operation.
-  if (!locks) return;
+  if (!(await claimMembershipLease(account, owner))) {
+    return;
+  }
 
-  await locks.request(
-    "x3:membership-worker:" + account,
-    {
-      mode: "exclusive",
-      ifAvailable: true,
-    },
-    async (lock) => {
-      if (!lock || signal.aborted) return;
+  try {
+    const remaining = startedAt + MEMBERSHIP_LEASE_MS - Date.now() - 5_000;
 
-      const rows = await readMembershipOutbox(account);
+    if (remaining <= 0) return;
 
-      const due = dueMembershipOperations(rows, account, Date.now());
+    const operationSignal = AbortSignal.any([
+      signal,
+      AbortSignal.timeout(Math.min(OPERATION_TIMEOUT, remaining)),
+    ]);
 
-      for (const operation of due) {
-        if (
-          signal.aborted ||
-          account !== accountId() ||
-          !navigator.onLine ||
-          readXCooldown(account) > Date.now()
-        ) {
-          break;
-        }
+    operationSignal.throwIfAborted();
 
-        const operationSignal = AbortSignal.any([
-          signal,
-          AbortSignal.timeout(OPERATION_TIMEOUT),
-        ]);
+    if (
+      account !== accountId() ||
+      !navigator.onLine ||
+      readXCooldown(account) > Date.now()
+    ) {
+      return;
+    }
 
-        const result = await executeMembershipOperation(
-          operation,
-          deps,
-          operationSignal,
-        );
+    const rows = await readMembershipOutbox(account);
 
-        if (result !== "confirmed") {
-          break;
-        }
-      }
-    },
-  );
+    operationSignal.throwIfAborted();
+
+    const operation = dueMembershipOperations(rows, account, Date.now())[0];
+
+    if (!operation) return;
+
+    await executeMembershipOperation(operation, deps, operationSignal);
+  } finally {
+    await relinquishMembershipLease(account, owner).catch(() => {
+      // The lease expires naturally if the account
+      // changes or persistent storage is unavailable.
+    });
+  }
+}
+
+async function drain(account: string, signal: AbortSignal) {
+  await drainWithMembershipLease(account, signal);
 }
 
 export function installMembershipWorker() {
