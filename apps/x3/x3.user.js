@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.225
+// @version 0.1.226
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -23872,7 +23872,7 @@
     let e = {
       id: Xt.id,
       branch: Xt.branch,
-      version: "0.1.225",
+      version: "0.1.226",
       observedAt: Date.now()
     };
     try {
@@ -23954,7 +23954,7 @@
 
   // src/ChannelManager.tsx
   function xde({ channel: e }) {
-    let t = e.branch === Xt.branch, r = eG(e.id, e.branch), o = t ? "0.1.225" : r?.version, a = o ? Ad(e.version, o) : !1;
+    let t = e.branch === Xt.branch, r = eG(e.id, e.branch), o = t ? "0.1.226" : r?.version, a = o ? Ad(e.version, o) : !1;
     return /* @__PURE__ */ (0, kr.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, kr.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, kr.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -24025,7 +24025,7 @@
     n(s, "refresh");
     let l = {
       ...Xt,
-      version: "0.1.225",
+      version: "0.1.226",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === Xt.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, kr.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -35881,7 +35881,7 @@
 
   // src/updates.tsx
   function P$() {
-    let e = typeof GM_info > "u" ? "0.1.225" : GM_info.script.version, [t, r] = (0, Rs.useState)(), [o, a] = (0, Rs.useState)(!1), [i, s] = (0, Rs.useState)(!1), l = (0, Rs.useRef)(!1), c = (0, Rs.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.226" : GM_info.script.version, [t, r] = (0, Rs.useState)(), [o, a] = (0, Rs.useState)(!1), [i, s] = (0, Rs.useState)(!1), l = (0, Rs.useRef)(!1), c = (0, Rs.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, a(!0), s(!1);
@@ -55134,7 +55134,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       Xt.stable ? "Stable" : Xt.branch,
                       " \xB7 ",
-                      "0.1.225"
+                      "0.1.226"
                     ]
                   }
                 )
@@ -55466,7 +55466,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let r = document.createElement("div");
-      r.id = "x3-root", r.dataset.version = "0.1.225", r.dataset.x3Version = "0.1.225", r.dataset.x3Channel = Xt.branch, r.dataset.x3ChannelId = Xt.id, document.body.append(r);
+      r.id = "x3-root", r.dataset.version = "0.1.226", r.dataset.x3Version = "0.1.226", r.dataset.x3Channel = Xt.branch, r.dataset.x3ChannelId = Xt.id, document.body.append(r);
       let o = document.createElement("style");
       o.textContent = `@layer x3-base, theme, components, utilities;
 ` + UJ + `
