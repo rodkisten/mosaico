@@ -1,5 +1,6 @@
 import { debug } from "./debug";
 import { accountId } from "./list-cache";
+import { withSafeLock } from "./safe-lock";
 
 function wait(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
@@ -83,10 +84,8 @@ function createQueue(scope: "x" | "mosaico") {
       }
     };
     const coordinated = async () => {
-      if (!navigator.locks) return execute();
-      return navigator.locks.request(
+      return withSafeLock(
         "x3-mutations:" + (scope === "x" ? "" : scope + ":") + owner,
-        { signal },
         async () => {
           const key =
             "x3:mutation-next:" + (scope === "x" ? "" : scope + ":") + owner;
@@ -101,6 +100,7 @@ function createQueue(scope: "x" | "mosaico") {
             } catch {}
           }
         },
+        signal,
       );
     };
     const job = tail.then(coordinated, coordinated);
