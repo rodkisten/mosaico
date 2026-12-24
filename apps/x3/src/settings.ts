@@ -1,5 +1,10 @@
 import { storageKey } from "./channel";
 import { databaseName } from "./channel";
+import {
+  mergeSettings,
+  normalizeSettings,
+  normalizeSettingsPatch,
+} from "./settings-snapshot";
 import { useCallback, useEffect, useState } from "react";
 
 declare function GM_getValue(key: string, fallback: boolean): boolean;
@@ -28,28 +33,63 @@ export type Settings = Record<Setting, boolean>;
 
 const cacheKey = "x3:settings-cache:v1";
 
-export function cachedSettings(): Settings | null {
+const pendingKey = "x3:settings-pending:v1";
+
+function readLocal(key: string): unknown {
   try {
-    const value = JSON.parse(
-      localStorage.getItem(storageKey(cacheKey)) ?? "null",
-    );
-    if (
-      !value ||
-      !Object.keys(defaults).every((key) => typeof value[key] === "boolean")
-    )
-      return null;
-    return Object.fromEntries(
-      Object.keys(defaults).map((key) => [key, value[key]]),
-    ) as Settings;
+    return JSON.parse(localStorage.getItem(storageKey(key)) ?? "null");
   } catch {
     return null;
   }
 }
 
-function cacheSettings(settings: Settings) {
+function writeLocal(key: string, value: unknown): boolean {
   try {
-    localStorage.setItem(storageKey(cacheKey), JSON.stringify(settings));
-  } catch {}
+    localStorage.setItem(storageKey(key), JSON.stringify(value));
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function pendingSettings(): Partial<Settings> {
+  return normalizeSettingsPatch(defaults, readLocal(pendingKey));
+}
+
+export function cachedSettings(): Settings | null {
+  const value = readLocal(cacheKey);
+  const pending = pendingSettings();
+
+  if ((!value || typeof value !== "object") && !Object.keys(pending).length) {
+    return null;
+  }
+
+  return mergeSettings(defaults, value, pending);
+}
+
+function cacheSettings(settings: Settings) {
+  return writeLocal(cacheKey, settings);
+}
+
+function legacySettings(): Settings {
+  const result = normalizeSettings(defaults, null);
+
+  for (const key of Object.keys(defaults) as Setting[]) {
+    try {
+      if (typeof GM_getValue === "function") {
+        const value = channelGetValue(key, defaults[key]);
+
+        if (typeof value === "boolean") {
+          result[key] = value;
+        }
+      }
+    } catch {
+      // Defaults remain available.
+    }
+  }
+
+  return result;
 }
 
 function open(): Promise<IDBDatabase> {
@@ -66,55 +106,76 @@ function open(): Promise<IDBDatabase> {
   });
 }
 
-async function transaction<T>(
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
-  const db = await open();
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction("preferences", mode);
-      const req = run(tx.objectStore("preferences"));
-      let result: T;
-
-      req.onsuccess = () => {
-        result = req.result;
-      };
-      tx.oncomplete = () => resolve(result);
-      tx.onabort = () => reject(tx.error ?? new Error("Transação cancelada"));
-      tx.onerror = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
 export async function loadSettings(): Promise<Settings> {
-  const old = await transaction<Partial<Settings> | undefined>(
-    "readonly",
-    (s) => s.get("v1"),
-  );
-  const next = { ...defaults } as Settings;
-  let dirty = !old;
+  const legacy = legacySettings();
 
-  for (const key of Object.keys(defaults) as Setting[]) {
-    if (typeof old?.[key] === "boolean") {
-      next[key] = old[key];
-    } else {
-      dirty = true;
-      next[key] =
-        typeof GM_getValue === "function"
-          ? channelGetValue(key, defaults[key])
-          : defaults[key];
+  try {
+    const db = await open();
+
+    try {
+      return await new Promise<Settings>((resolve, reject) => {
+        const tx = db.transaction("preferences", "readwrite");
+        const store = tx.objectStore("preferences");
+        const request = store.get("v1");
+
+        let next: Settings;
+        let applied: Partial<Settings> = {};
+        let failure: unknown;
+
+        request.onsuccess = () => {
+          try {
+            applied = pendingSettings();
+
+            next = mergeSettings(
+              defaults,
+              legacy,
+              readLocal(cacheKey),
+              request.result,
+              applied,
+            );
+
+            store.put(next, "v1");
+          } catch (error) {
+            failure = error;
+            tx.abort();
+          }
+        };
+
+        tx.oncomplete = () => {
+          const remaining = pendingSettings();
+
+          for (const key of Object.keys(applied) as Setting[]) {
+            if (remaining[key] === applied[key]) {
+              delete remaining[key];
+            }
+          }
+
+          const snapshot = mergeSettings(defaults, next, remaining);
+
+          if (cacheSettings(snapshot)) {
+            writeLocal(pendingKey, remaining);
+          }
+
+          resolve(snapshot);
+        };
+
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () =>
+          reject(
+            failure ?? tx.error ?? new Error("Settings transaction aborted"),
+          );
+      });
+    } finally {
+      db.close();
     }
+  } catch {
+    return mergeSettings(
+      defaults,
+      legacy,
+      readLocal(cacheKey),
+      pendingSettings(),
+    );
   }
-
-  if (dirty) {
-    await transaction("readwrite", (s) => s.put(next, "v1"));
-  }
-
-  cacheSettings(next);
-  return next;
 }
 
 let queue = Promise.resolve();
@@ -152,35 +213,67 @@ export function useSettings(initial: Settings) {
       settings[key],
       (value) => {
         setSettings((old) => ({ ...old, [key]: value }));
+
+        const pending = {
+          ...pendingSettings(),
+          [key]: value,
+        };
+
+        const persisted = writeLocal(pendingKey, pending);
+
+        cacheSettings(
+          mergeSettings(defaults, cachedSettings() ?? settings, pending),
+        );
+
         setSaving(true);
         queue = queue
           .catch(() => {})
           .then(async () => {
             const db = await open();
+
             try {
               await new Promise<void>((resolve, reject) => {
                 const tx = db.transaction("preferences", "readwrite");
+
                 const store = tx.objectStore("preferences");
                 const req = store.get("v1");
-                req.onsuccess = () =>
-                  store.put({ ...defaults, ...req.result, [key]: value }, "v1");
+
+                req.onsuccess = () => {
+                  store.put(
+                    mergeSettings(defaults, settings, req.result, {
+                      [key]: value,
+                    }),
+                    "v1",
+                  );
+                };
+
                 tx.oncomplete = () => resolve();
                 tx.onabort = () =>
                   reject(tx.error ?? Error("Transação cancelada"));
                 tx.onerror = () => reject(tx.error);
               });
-              await loadSettings();
-              setError("");
-              if (typeof BroadcastChannel === "function") {
-                const channel = new BroadcastChannel(storageKey("x3-settings"));
-                channel.postMessage("updated");
-                channel.close();
-              }
             } finally {
               db.close();
             }
+
+            await loadSettings();
+
+            setError("");
+
+            if (typeof BroadcastChannel === "function") {
+              const channel = new BroadcastChannel(storageKey("x3-settings"));
+
+              channel.postMessage("updated");
+              channel.close();
+            }
           })
-          .catch((e) => setError(String(e)))
+          .catch((e) =>
+            setError(
+              persisted
+                ? "Preferência salva localmente; sincronização pendente."
+                : "Falha ao persistir preferência: " + String(e),
+            ),
+          )
           .finally(() => setSaving(false));
       },
     ],
