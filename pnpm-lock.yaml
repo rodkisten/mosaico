@@ -111,7 +111,7 @@ importers:
     devDependencies:
       '@rodkisten/code-standards':
         specifier: main
-        version: 0.9.2
+        version: 0.9.3
       oxfmt:
         specifier: 0.83.0
         version: 0.83.0
@@ -2665,8 +2665,8 @@ packages:
       react-dom:
         optional: true
 
-  '@rodkisten/code-standards@0.9.2':
-    resolution: {integrity: sha512-Q+alW5+bMj6xLG0XP/Ca3v0l+gJCQuJ8V5XI5G46wXMI/CrCMdzKQtQBTOkdDUoC20h4gdmOBsGo6dVl249aLA==, tarball: https://npm.pkg.github.com/download/@rodkisten/code-standards/0.9.2/dfc69378954e8665f00724a12d2dc6db874f769d}
+  '@rodkisten/code-standards@0.9.3':
+    resolution: {integrity: sha512-8aFvLjI+qQy8IRmuGOIT6uvgnmfufGSsYCZDDig5MXmc+bUuhnEFnAFEACWEpUVAiGRyc2YDUFqyP9RtjDojaA==, tarball: https://npm.pkg.github.com/download/@rodkisten/code-standards/0.9.3/096bdd9c2ef9b2c340ade91062e102a9cff9d427}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -7412,7 +7412,7 @@ snapshots:
       react: 19.2.0
       react-dom: 19.2.0(react@19.2.0)
 
-  '@rodkisten/code-standards@0.9.2':
+  '@rodkisten/code-standards@0.9.3':
     dependencies:
       jscpd: 4.0.5
       knip: 6.52.0
