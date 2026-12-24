@@ -1085,7 +1085,7 @@ export function RelayPanel() {
     const generation = ++channelGeneration.current;
     channelScopeRef.current = "";
 
-    if (!ready || !/^\\d+$/.test(account)) return;
+    if (!ready || !/^\d+$/.test(account)) return;
 
     let active = true;
     const current = () =>
@@ -1112,6 +1112,12 @@ export function RelayPanel() {
         // A storage failure must not block remote discovery.
       }
 
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 450);
+      });
+
+      if (!current()) return;
+
       try {
         const response = await request(config, "/channels");
         const next = normalizeRelayChannels(response);
@@ -1119,6 +1125,7 @@ export function RelayPanel() {
         if (!current()) return;
 
         setChannels(next);
+        setConnection("Conectado");
 
         await channelSetValue(key, encodeRelayChannelCache(scope, next));
       } catch {
@@ -1138,18 +1145,25 @@ export function RelayPanel() {
     try {
       if (account !== accountId()) throw Error("Conta alterada");
       if (!save) {
-        const response = await request(config, "/channels");
-        if (account !== accountId()) throw Error("Conta alterada");
-        const next = normalizeRelayChannels(response);
+        const generation = ++channelGeneration.current;
+        const current = () =>
+          account === accountId() && generation === channelGeneration.current;
+
         const scope = await relayChannelScope(
           account,
           config.url,
           config.token,
         );
 
-        if (account !== accountId() || scope !== channelScopeRef.current) {
-          throw Error("Configuração do Relay alterada");
-        }
+        if (!current()) return;
+
+        channelScopeRef.current = scope;
+
+        const response = await request(config, "/channels");
+
+        if (!current()) return;
+
+        const next = normalizeRelayChannels(response);
 
         setChannels(next);
 
@@ -1159,7 +1173,8 @@ export function RelayPanel() {
             encodeRelayChannelCache(scope, next),
           ),
         ).catch(() => {});
-        setConnection("Conectado");
+
+        if (current()) setConnection("Conectado");
       }
       if (save) {
         await persistConfig(account, config);
