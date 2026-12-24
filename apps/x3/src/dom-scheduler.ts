@@ -59,7 +59,13 @@ export function observeDom(run: () => void, text = false, selector?: string) {
             changed.add(record.target.parentElement);
         } else {
           const nodes = [...record.addedNodes, ...record.removedNodes];
+          const removedLists = Array.from(record.removedNodes).some(
+            (node) =>
+              node instanceof Element && node.matches("[data-x3-lists]"),
+          );
+
           if (
+            !removedLists &&
             nodes.length &&
             nodes.every(
               (node) =>
