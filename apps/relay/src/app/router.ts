@@ -17,6 +17,7 @@ import { authorizeRequest, isAuthorized } from "../http/auth";
 import { handleOptions, json } from "../http/response";
 import { handleBatch } from "../routes/batch";
 import { handleChannels } from "../routes/channels";
+import { handleDefaultDestination } from "../routes/default-destination";
 import { handleHealth } from "../routes/health";
 import { handleMediaCheck } from "../routes/media/check";
 import { handleMediaQuery } from "../routes/media/query";
@@ -161,6 +162,10 @@ export async function routeRequest(
 
   if (method === "GET" && url.pathname.startsWith("/relay/admin/")) {
     return handleRelayAdmin(request, env);
+  }
+
+  if (method === "GET" && url.pathname === "/relay/destination/default") {
+    return handleDefaultDestination(env);
   }
 
   if (method === "POST" && url.pathname === "/relay/queue") {

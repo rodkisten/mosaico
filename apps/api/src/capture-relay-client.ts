@@ -38,6 +38,8 @@ export interface RelayResult {
 }
 
 export interface CaptureRelayClient {
+  defaultDestination?(): Promise<string>;
+
   submit(input: RelayInput): Promise<RelayResult>;
 
   status(input: RelayInput, id: string): Promise<RelayResult>;
@@ -172,22 +174,38 @@ export function createCaptureRelayClient(
     throw Error("RELAY_UNAVAILABLE");
   }
 
-  async function request(path: string, body: unknown, expectedStatus: number) {
+  async function request(
+    path: string,
+    body: unknown,
+    expectedStatus: number,
+    method: "GET" | "POST" = "POST",
+  ) {
     const signal = AbortSignal.timeout(10_000);
 
-    const response = await binding.fetch(
-      new Request("https://relay.internal" + path, {
-        method: "POST",
-        redirect: "manual",
-        signal,
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(body),
-      }),
-    );
+    const url = "https://relay.internal" + path;
+    const options = {
+      redirect: "manual" as const,
+      signal,
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+    };
+
+    const request =
+      method === "GET"
+        ? new Request(url, {
+            ...options,
+            method: "GET",
+          })
+        : new Request(url, {
+            ...options,
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+
+    const response = await binding.fetch(request);
 
     if (response.status !== expectedStatus) {
       await response.body?.cancel().catch(() => {});
@@ -205,6 +223,25 @@ export function createCaptureRelayClient(
   }
 
   return {
+    async defaultDestination() {
+      const payload = await request(
+        "/relay/destination/default",
+        undefined,
+        200,
+        "GET",
+      );
+
+      return parseContract(
+        z
+          .object({
+            ok: z.literal(true),
+            destinationId: destinationSchema,
+          })
+          .strict(),
+        payload,
+      ).destinationId;
+    },
+
     async submit(value) {
       const input = parseInput(value);
 
