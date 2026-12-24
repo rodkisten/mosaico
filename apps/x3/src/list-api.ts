@@ -631,11 +631,26 @@ export async function removeMember(
 export async function profileListSlots(
   handle: string,
   signal: AbortSignal,
-): Promise<{ lists: List[]; memberships: List[] }> {
+): Promise<{
+  lists: List[];
+  memberships: List[];
+  userId: string;
+}> {
   const viewerId = accountId();
   if (!viewerId) throw Error("Sessão indisponível");
   const userId = await resolveUser(handle, signal);
-  return listSlotsById(userId, viewerId, signal);
+
+  signal.throwIfAborted();
+
+  if (viewerId !== accountId()) throw Error("Conta alterada");
+
+  const slots = await listSlotsById(userId, viewerId, signal);
+
+  signal.throwIfAborted();
+
+  if (viewerId !== accountId()) throw Error("Conta alterada");
+
+  return { ...slots, userId };
 }
 
 async function listSlotsById(

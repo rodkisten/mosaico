@@ -3,6 +3,11 @@ import { useEffect, useState, useRef } from "react";
 import { accountId, read, save, type List } from "./list-cache";
 import { frecency } from "./frecency";
 import {
+  reconcileMembership,
+  usableMembershipSession,
+  type MembershipSession,
+} from "./membership-session";
+import {
   belongsToSession,
   enqueueMembershipIntent,
   optimisticMembership,
@@ -11,12 +16,7 @@ import {
 } from "./membership-intents";
 import { rememberMembership } from "./profile-lists";
 import { confirmListUsage, readUsage, type UsageMap } from "./frecency-store";
-import {
-  resolveUser,
-  addMember,
-  removeMember,
-  profileListSlots,
-} from "./list-api";
+import { addMember, removeMember, profileListSlots } from "./list-api";
 
 // ============================================================================
 // 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `QuickAddPanel` 🚨
@@ -53,6 +53,7 @@ export function QuickAddPanel({
   const processingIntent = useRef<MembershipIntent | null>(null);
   const [pending, setPending] = useState<MembershipIntent[]>([]);
   const revision = useRef(0);
+  const session = useRef<MembershipSession<List> | null>(null);
   const owner = useRef("");
 
   // ==========================================================================
@@ -73,6 +74,7 @@ export function QuickAddPanel({
 
     const account = accountId();
     owner.current = account;
+    session.current = null;
     setPending([]);
     const membershipKey = "profile-memberships:" + handle.toLowerCase();
 
@@ -114,13 +116,24 @@ export function QuickAddPanel({
           setStatus("Dados locais · Atualizando suas listas…");
         }
 
-        const { lists: own, memberships } = await profileListSlots(
-          handle,
-          signal,
-        );
+        const {
+          lists: own,
+          memberships,
+          userId,
+        } = await profileListSlots(handle, signal);
         if (!own.length && cached.length)
           throw Error("Consulta retornou zero listas; cache preservado");
         if (!canApplyRefresh()) return;
+
+        session.current = {
+          account,
+          handle,
+          userId,
+          lists: own,
+          memberships,
+          confirmedAt: Date.now(),
+        };
+
         setExisting(memberships.map((list) => list.id));
         await Promise.allSettled([
           save("confirmed-owned-lists", own, account),
@@ -188,10 +201,26 @@ export function QuickAddPanel({
 
       setStatus("Verificando destinos…");
 
-      const { lists: own, memberships } = await profileListSlots(
-        handle,
-        signal,
-      );
+      let confirmed = session.current;
+
+      if (!usableMembershipSession(confirmed, account, handle)) {
+        const slots = await profileListSlots(handle, signal);
+
+        signal.throwIfAborted();
+
+        if (account !== accountId()) throw Error("Conta alterada");
+
+        confirmed = {
+          ...slots,
+          account,
+          handle,
+          confirmedAt: Date.now(),
+        };
+
+        session.current = confirmed;
+      }
+
+      const { lists: own, memberships, userId: user } = confirmed;
       signal.throwIfAborted();
       if (account !== accountId()) throw Error("Conta alterada");
 
@@ -203,17 +232,33 @@ export function QuickAddPanel({
       setLoadFailed(false);
       const membershipKey = "profile-memberships:" + handle.toLowerCase();
       let confirmedMemberships = [...memberships];
-      if (targets.some((id) => (removing ? !current.has(id) : current.has(id))))
-        throw Error(
-          "Pertencimento alterado. Atualize o painel antes de repetir.",
-        );
+      const required = targets.filter((id) =>
+        removing ? current.has(id) : !current.has(id),
+      );
 
       if (targets.some((id) => !own.some((l) => l.id === id)))
         throw Error("Destino não confirmado");
 
-      const user = await resolveUser(handle, signal);
+      if (!required.length) {
+        await save(membershipKey, memberships, account).catch(() => {});
 
-      for (const id of targets) {
+        document.dispatchEvent(new Event("x3:membership-changed"));
+
+        setProgress({
+          done: targets.length,
+          total: targets.length,
+        });
+
+        setStatus("Pertencimento já confirmado");
+        return;
+      }
+
+      setProgress({
+        done: 0,
+        total: required.length,
+      });
+
+      for (const id of required) {
         signal.throwIfAborted();
         if (account !== accountId()) throw Error("Conta alterada");
 
@@ -222,7 +267,7 @@ export function QuickAddPanel({
             " · aguardando fila e confirmação do X · " +
             (done + 1) +
             "/" +
-            targets.length,
+            required.length,
         );
 
         if (removing) await removeMember(id, user, signal);
@@ -233,12 +278,16 @@ export function QuickAddPanel({
 
         const destination = own.find((list) => list.id === id);
 
-        confirmedMemberships = confirmedMemberships.filter(
-          (list) => list.id !== id,
+        if (!destination) throw Error("Destino não confirmado");
+
+        confirmedMemberships = reconcileMembership(
+          confirmedMemberships,
+          destination,
+          !removing,
         );
 
-        if (!removing && destination) {
-          confirmedMemberships.push(destination);
+        if (session.current === confirmed) {
+          confirmed.memberships = confirmedMemberships;
         }
 
         await save(membershipKey, confirmedMemberships, account).catch(
@@ -262,7 +311,7 @@ export function QuickAddPanel({
             ? old.filter((value) => value !== id)
             : [...new Set([...old, id])],
         );
-        setProgress({ done, total: targets.length });
+        setProgress({ done, total: required.length });
 
         if (!removing) {
           await Promise.allSettled([
@@ -277,7 +326,9 @@ export function QuickAddPanel({
         done + (removing ? " remoções confirmadas" : " inclusões confirmadas"),
       );
     } catch (error) {
-      if (!c.signal.aborted)
+      session.current = null;
+
+      if (!c.signal.aborted && account === accountId())
         setStatus(done + " operações confirmadas. " + String(error));
     } finally {
       submitting.current = false;
@@ -289,6 +340,32 @@ export function QuickAddPanel({
   // 🚨 AGENT: EXTRAIR `filtered` (ORDENAÇÃO POR FRECENCY) PARA `./frecency.ts` 🚨
   // Motivo: Função pura que pode ser testada unitariamente e memorizada.
   // ==========================================================================
+  useEffect(() => {
+    const invalidate = () => {
+      session.current = null;
+    };
+
+    const invalidateExternal = () => {
+      if (!submitting.current) invalidate();
+    };
+
+    window.addEventListener("x3:add-to-list", invalidateExternal);
+
+    window.addEventListener("x3:remove-from-list", invalidateExternal);
+
+    window.addEventListener("storage", invalidate);
+    window.addEventListener("offline", invalidate);
+
+    return () => {
+      window.removeEventListener("x3:add-to-list", invalidateExternal);
+
+      window.removeEventListener("x3:remove-from-list", invalidateExternal);
+
+      window.removeEventListener("storage", invalidate);
+      window.removeEventListener("offline", invalidate);
+    };
+  }, []);
+
   function queueSelection(id: string, selected: boolean) {
     const account = accountId();
 

@@ -33,14 +33,13 @@ test("successful snapshots persist owned lists and memberships", () => {
 });
 
 test("confirmed mutations update membership snapshots", () => {
-  assert.match(quick, /confirmedMemberships = confirmedMemberships\.filter/);
-
-  assert.match(quick, /confirmedMemberships\.push\(destination\)/);
-
-  assert.match(
-    quick,
-    /await save\(\s*membershipKey,\s*confirmedMemberships,\s*account,?\s*\)/,
+  const source = readFileSync(
+    new URL("../src/QuickAddPanel.tsx", import.meta.url),
+    "utf8",
   );
+  assert.match(source, /reconcileMembership\(/);
+  assert.match(source, /confirmed\.memberships = confirmedMemberships/);
+  assert.match(source, /save\(membershipKey, confirmedMemberships,/);
 });
 
 test("cache is persisted before membership invalidation", () => {

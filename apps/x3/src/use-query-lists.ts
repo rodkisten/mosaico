@@ -30,6 +30,7 @@ export function normalizeQueryLists(lists: readonly List[]): List[] {
 export function queryListOptions(account: string) {
   return queryOptions({
     queryKey: queryListKey(account),
+    networkMode: "always",
     enabled: Boolean(account),
     retry: false,
     refetchOnWindowFocus: true,

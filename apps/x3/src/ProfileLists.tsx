@@ -48,6 +48,7 @@ export function ProfileLists({
   );
   const cached = useQuery({
     queryKey: cacheQueryKey,
+    networkMode: "always",
     enabled: active,
     staleTime: 0,
     refetchOnMount: "always",
