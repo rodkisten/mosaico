@@ -60,7 +60,12 @@ test("profile invalidates both membership query caches", () => {
 });
 
 test("unconfirmed cached data cannot bypass mutation guards", () => {
-  assert.match(quick, /if \(busy \|\| loadFailed \|\| submitting\.current/);
-
-  assert.match(quick, /if \(account !== accountId\(\)\) break/);
+  const source = readFileSync(
+    new URL("../src/QuickAddPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  const submit = source.slice(source.indexOf("async function submit("));
+  assert.match(submit, /!selectionReady/);
+  assert.match(submit, /await profileListSlots\(/);
+  assert.match(submit, /Destino não confirmado/);
 });

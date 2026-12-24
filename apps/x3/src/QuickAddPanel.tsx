@@ -34,7 +34,8 @@ export function QuickAddPanel({
   const [recent, setRecent] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Carregando listas…");
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(true);
   const [retry, setRetry] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [completed, setCompleted] = useState<string[]>([]);
@@ -42,6 +43,7 @@ export function QuickAddPanel({
 
   const controller = useRef<AbortController | null>(null);
   const submitting = useRef(false);
+  const revision = useRef(0);
   const owner = useRef("");
 
   // ==========================================================================
@@ -52,6 +54,13 @@ export function QuickAddPanel({
   useEffect(() => {
     const c = new AbortController();
     controller.current = c;
+    const initialRevision = revision.current;
+
+    const canApplyRefresh = () =>
+      !c.signal.aborted &&
+      account === accountId() &&
+      revision.current === initialRevision &&
+      !submitting.current;
 
     const account = accountId();
     owner.current = account;
@@ -67,8 +76,8 @@ export function QuickAddPanel({
     setRankClock(Date.now());
     setQuery("");
     setProgress({ done: 0, total: 0 });
-    setBusy(true);
-    setStatus("Confirmando suas listas…");
+    setRefreshing(true);
+    setStatus("Carregando suas listas…");
 
     void (async () => {
       try {
@@ -91,6 +100,7 @@ export function QuickAddPanel({
 
         if (Array.isArray(cachedMemberships)) {
           setExisting(cachedMemberships.map((list) => list.id));
+          setSelectionReady(cached.length > 0);
           setStatus("Dados locais · Atualizando suas listas…");
         }
 
@@ -100,14 +110,14 @@ export function QuickAddPanel({
         );
         if (!own.length && cached.length)
           throw Error("Consulta retornou zero listas; cache preservado");
-        if (c.signal.aborted || account !== accountId()) return;
+        if (!canApplyRefresh()) return;
         setExisting(memberships.map((list) => list.id));
         await Promise.allSettled([
           save("confirmed-owned-lists", own, account),
           save(membershipKey, memberships, account),
         ]);
 
-        if (c.signal.aborted || account !== accountId()) return;
+        if (!canApplyRefresh()) return;
 
         setSelectionReady(true);
         setLists(own);
@@ -115,7 +125,7 @@ export function QuickAddPanel({
         setRecent(own.some((l) => l.id === last) ? last : "");
         setStatus(own.length ? "" : "Nenhuma lista própria confirmada");
       } catch (error) {
-        if (!c.signal.aborted) {
+        if (canApplyRefresh()) {
           setLoadFailed(true);
           setStatus(
             "Atualização indisponível · Últimos dados locais preservados: " +
@@ -123,7 +133,7 @@ export function QuickAddPanel({
           );
         }
       } finally {
-        if (!c.signal.aborted) setBusy(false);
+        if (!c.signal.aborted) setRefreshing(false);
       }
     })();
 
@@ -137,7 +147,7 @@ export function QuickAddPanel({
   // frecency e progresso).
   // ==========================================================================
   async function submit(destinations: string[], removing = false) {
-    if (busy || loadFailed || submitting.current || !destinations.length)
+    if (busy || !selectionReady || submitting.current || !destinations.length)
       return;
 
     const account = accountId();
@@ -157,6 +167,7 @@ export function QuickAddPanel({
     if (!targets.length) return;
 
     submitting.current = true;
+    revision.current++;
     setBusy(true);
     setProgress({ done: 0, total: targets.length });
 
@@ -171,7 +182,15 @@ export function QuickAddPanel({
         handle,
         signal,
       );
+      signal.throwIfAborted();
+      if (account !== accountId()) throw Error("Conta alterada");
+
       const current = new Set(memberships.map((list) => list.id));
+
+      setLists(own);
+      setExisting([...current]);
+      setCompleted([]);
+      setLoadFailed(false);
       const membershipKey = "profile-memberships:" + handle.toLowerCase();
       let confirmedMemberships = [...memberships];
       if (targets.some((id) => (removing ? !current.has(id) : current.has(id))))
@@ -302,7 +321,7 @@ export function QuickAddPanel({
 
       {last && !existing.includes(last.id) && !completed.includes(last.id) && (
         <button
-          disabled={busy || loadFailed}
+          disabled={busy || !selectionReady}
           onClick={() => void submit([last.id])}
           className="flex flex-col gap-1 rounded-2xl border border-[#1d9bf0]/30 bg-[#1d9bf0]/10 p-4 text-left disabled:opacity-50"
         >
@@ -325,7 +344,13 @@ export function QuickAddPanel({
         <small>
           {filtered.length} listas · {existing.length} vinculadas
         </small>
-        <small>Salvamento automático</small>
+        <small>
+          {refreshing
+            ? "Atualizando…"
+            : busy
+              ? "Confirmando…"
+              : "Salvamento automático"}
+        </small>
       </div>
 
       {status && (
@@ -407,7 +432,7 @@ export function QuickAddPanel({
 
                 <input
                   type="checkbox"
-                  disabled={busy || loadFailed || !selectionReady}
+                  disabled={busy || !selectionReady}
                   checked={done}
                   onChange={(e) => void submit([l.id], !e.target.checked)}
                 />
@@ -417,10 +442,10 @@ export function QuickAddPanel({
         </div>
       </div>
 
-      {loadFailed && !busy && (
+      {loadFailed && !busy && !refreshing && (
         <button onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button>
       )}
-      {!busy && !loadFailed && !filtered.length && (
+      {!busy && !refreshing && !loadFailed && !filtered.length && (
         <small>Nenhuma lista encontrada.</small>
       )}
 
