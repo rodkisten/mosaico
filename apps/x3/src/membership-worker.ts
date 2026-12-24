@@ -24,6 +24,7 @@ import {
 } from "./membership-executor";
 
 import { readXCooldown } from "./x-rate-limit";
+import { confirmListUsage } from "./frecency-store";
 
 import {
   claimMembershipLease,
@@ -123,6 +124,12 @@ const deps: MembershipExecutorDependencies = {
 
   confirm: async (operation) => {
     await confirmMembershipOperation(operation.account, operation.operationId);
+
+    if (operation.selected && operation.account === accountId()) {
+      await confirmListUsage(operation.listId, operation.account).catch(
+        () => {},
+      );
+    }
   },
 
   defer: async (operation, cooldownUntil) => {

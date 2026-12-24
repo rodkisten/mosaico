@@ -2,21 +2,21 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useState, useRef } from "react";
 import { accountId, read, save, type List } from "./list-cache";
 import { frecency } from "./frecency";
+import type { MembershipSession } from "./membership-session";
 import {
-  reconcileMembership,
-  usableMembershipSession,
-  type MembershipSession,
-} from "./membership-session";
+  readMembershipOutbox,
+  persistMembershipOperation,
+} from "./membership-outbox-store";
+import type { MembershipOperation } from "./membership-outbox";
 import {
-  belongsToSession,
-  enqueueMembershipIntent,
   optimisticMembership,
-  settleMembershipIntent,
   type MembershipIntent,
 } from "./membership-intents";
 import { rememberMembership } from "./profile-lists";
-import { confirmListUsage, readUsage, type UsageMap } from "./frecency-store";
-import { addMember, removeMember, profileListSlots } from "./list-api";
+import { readUsage, type UsageMap } from "./frecency-store";
+import { profileListSlots } from "./list-api";
+
+const durableMembershipEnabled = true;
 
 // ============================================================================
 // 🚨 AGENT: REFATORAÇÃO CRÍTICA — QUEBRAR `QuickAddPanel` 🚨
@@ -41,7 +41,7 @@ export function QuickAddPanel({
   const [recent, setRecent] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Carregando listas…");
-  const [busy, setBusy] = useState(false);
+  const busy = false;
   const [refreshing, setRefreshing] = useState(true);
   const [retry, setRetry] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -50,7 +50,9 @@ export function QuickAddPanel({
 
   const controller = useRef<AbortController | null>(null);
   const submitting = useRef(false);
-  const processingIntent = useRef<MembershipIntent | null>(null);
+  const identity = useRef("");
+  const persisting = useRef(new Set<string>());
+  const hydrationRevision = useRef(0);
   const [pending, setPending] = useState<MembershipIntent[]>([]);
   const revision = useRef(0);
   const session = useRef<MembershipSession<List> | null>(null);
@@ -75,6 +77,8 @@ export function QuickAddPanel({
     const account = accountId();
     owner.current = account;
     session.current = null;
+    identity.current = "";
+    persisting.current.clear();
     setPending([]);
     const membershipKey = "profile-memberships:" + handle.toLowerCase();
 
@@ -97,14 +101,44 @@ export function QuickAddPanel({
 
         const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
 
-        const [cached, cachedMemberships, last, history] = await Promise.all([
+        const [
+          cached,
+          cachedMemberships,
+          last,
+          history,
+          cachedIdentity,
+          outbox,
+        ] = await Promise.all([
           read<List[]>("confirmed-owned-lists", [], account).catch(() => []),
           read<List[] | null>(membershipKey, null, account).catch(() => null),
           read("recent-list", "", account).catch(() => ""),
           readUsage(account).catch(() => ({})),
+          read<string>(
+            "profile-identity:" + handle.toLowerCase(),
+            "",
+            account,
+          ).catch(() => ""),
+          readMembershipOutbox(account),
         ]);
 
         if (c.signal.aborted || account !== accountId()) return;
+
+        identity.current = /^\d+$/.test(cachedIdentity) ? cachedIdentity : "";
+
+        setPending(
+          outbox
+            .filter(
+              (row) =>
+                row.userId === identity.current &&
+                row.handle.toLowerCase() === handle.toLowerCase(),
+            )
+            .map((row) => ({
+              id: row.listId,
+              account: row.account,
+              handle: row.handle,
+              selected: row.selected,
+            })),
+        );
 
         setLists(cached);
         setUsage(history);
@@ -112,7 +146,7 @@ export function QuickAddPanel({
 
         if (Array.isArray(cachedMemberships)) {
           setExisting(cachedMemberships.map((list) => list.id));
-          setSelectionReady(cached.length > 0);
+          setSelectionReady(cached.length > 0 && Boolean(identity.current));
           setStatus("Dados locais · Atualizando suas listas…");
         }
 
@@ -124,6 +158,8 @@ export function QuickAddPanel({
         if (!own.length && cached.length)
           throw Error("Consulta retornou zero listas; cache preservado");
         if (!canApplyRefresh()) return;
+
+        identity.current = userId;
 
         session.current = {
           account,
@@ -138,6 +174,7 @@ export function QuickAddPanel({
         await Promise.allSettled([
           save("confirmed-owned-lists", own, account),
           save(membershipKey, memberships, account),
+          save("profile-identity:" + handle.toLowerCase(), userId, account),
         ]);
 
         if (!canApplyRefresh()) return;
@@ -169,252 +206,152 @@ export function QuickAddPanel({
   // executa add/remove em série, dispara `x3:membership-changed`, atualiza
   // frecency e progresso).
   // ==========================================================================
-  async function submit(destinations: string[], removing = false) {
-    if (busy || !selectionReady || submitting.current || !destinations.length)
-      return;
-
-    const account = accountId();
+  useEffect(() => {
+    const account = owner.current;
     const c = controller.current;
 
-    if (!account || account !== owner.current || !c || c.signal.aborted) {
-      setStatus("Conta alterada. Reabra o painel.");
-      return;
-    }
+    if (!account || !c) return;
 
-    const targets = [...new Set(destinations)].filter((id) =>
-      removing
-        ? existing.includes(id)
-        : !existing.includes(id) && !completed.includes(id),
-    );
+    const refresh = async () => {
+      const generation = ++hydrationRevision.current;
+      const userId = identity.current;
 
-    if (!targets.length) return;
+      if (!userId || c.signal.aborted || account !== accountId()) return;
 
-    submitting.current = true;
-    revision.current++;
-    setBusy(true);
-    setProgress({ done: 0, total: targets.length });
+      try {
+        const rows = await readMembershipOutbox(account);
 
-    let done = 0;
-
-    try {
-      const signal = AbortSignal.any([c.signal, AbortSignal.timeout(60000)]);
-
-      setStatus("Verificando destinos…");
-
-      let confirmed = session.current;
-
-      if (!usableMembershipSession(confirmed, account, handle)) {
-        const slots = await profileListSlots(handle, signal);
-
-        signal.throwIfAborted();
-
-        if (account !== accountId()) throw Error("Conta alterada");
-
-        confirmed = {
-          ...slots,
+        const memberships = await read<List[] | null>(
+          "profile-memberships:" + handle.toLowerCase(),
+          null,
           account,
-          handle,
-          confirmedAt: Date.now(),
-        };
-
-        session.current = confirmed;
-      }
-
-      const { lists: own, memberships, userId: user } = confirmed;
-      signal.throwIfAborted();
-      if (account !== accountId()) throw Error("Conta alterada");
-
-      const current = new Set(memberships.map((list) => list.id));
-
-      setLists(own);
-      setExisting([...current]);
-      setCompleted([]);
-      setLoadFailed(false);
-      const membershipKey = "profile-memberships:" + handle.toLowerCase();
-      let confirmedMemberships = [...memberships];
-      const required = targets.filter((id) =>
-        removing ? current.has(id) : !current.has(id),
-      );
-
-      if (targets.some((id) => !own.some((l) => l.id === id)))
-        throw Error("Destino não confirmado");
-
-      if (!required.length) {
-        await save(membershipKey, memberships, account).catch(() => {});
-
-        document.dispatchEvent(new Event("x3:membership-changed"));
-
-        setProgress({
-          done: targets.length,
-          total: targets.length,
-        });
-
-        setStatus("Pertencimento já confirmado");
-        return;
-      }
-
-      setProgress({
-        done: 0,
-        total: required.length,
-      });
-
-      for (const id of required) {
-        signal.throwIfAborted();
-        if (account !== accountId()) throw Error("Conta alterada");
-
-        setStatus(
-          (removing ? "Removendo" : "Adicionando") +
-            " · aguardando fila e confirmação do X · " +
-            (done + 1) +
-            "/" +
-            required.length,
         );
 
-        if (removing) await removeMember(id, user, signal);
-        else await addMember(id, user, signal);
-        done++;
+        if (
+          c.signal.aborted ||
+          account !== accountId() ||
+          generation !== hydrationRevision.current ||
+          userId !== identity.current
+        )
+          return;
 
-        if (account !== accountId()) break;
-
-        const destination = own.find((list) => list.id === id);
-
-        if (!destination) throw Error("Destino não confirmado");
-
-        confirmedMemberships = reconcileMembership(
-          confirmedMemberships,
-          destination,
-          !removing,
-        );
-
-        if (session.current === confirmed) {
-          confirmed.memberships = confirmedMemberships;
+        if (memberships !== null) {
+          setExisting(memberships.map((list) => list.id));
         }
 
-        await save(membershipKey, confirmedMemberships, account).catch(
-          () => {},
-        );
+        const next = rows
+          .filter(
+            (row) =>
+              row.userId === userId &&
+              row.handle.toLowerCase() === handle.toLowerCase(),
+          )
+          .map((row) => ({
+            id: row.listId,
+            account: row.account,
+            handle: row.handle,
+            selected: row.selected,
+          }));
 
-        document.dispatchEvent(new Event("x3:membership-changed"));
+        setPending((old) => [
+          ...next,
+          ...old.filter(
+            (row) =>
+              persisting.current.has(row.id) &&
+              !next.some((item) => item.id === row.id),
+          ),
+        ]);
 
-        if (c.signal.aborted || account !== accountId()) break;
-        setExisting((old) =>
-          removing
-            ? old.filter((value) => value !== id)
-            : [...new Set([...old, id])],
-        );
-
-        if (c.signal.aborted || account !== accountId())
-          throw Error("Sessão alterada após inclusão");
-
-        setCompleted((old) =>
-          removing
-            ? old.filter((value) => value !== id)
-            : [...new Set([...old, id])],
-        );
-        setProgress({ done, total: required.length });
-
-        if (!removing) {
-          await Promise.allSettled([
-            confirmListUsage(id, account),
-            rememberMembership(account, handle, user, id),
-          ]);
-          if (!c.signal.aborted && account === accountId()) setRecent(id);
+        if (next.length) {
+          setStatus("Operações persistidas · aguardando confirmação");
+        }
+      } catch (error) {
+        if (!c.signal.aborted && account === accountId()) {
+          setStatus("Fila local indisponível: " + String(error));
         }
       }
-
-      setStatus(
-        done + (removing ? " remoções confirmadas" : " inclusões confirmadas"),
-      );
-    } catch (error) {
-      session.current = null;
-
-      if (!c.signal.aborted && account === accountId())
-        setStatus(done + " operações confirmadas. " + String(error));
-    } finally {
-      submitting.current = false;
-      if (!c.signal.aborted) setBusy(false);
-    }
-  }
-
-  // ==========================================================================
-  // 🚨 AGENT: EXTRAIR `filtered` (ORDENAÇÃO POR FRECENCY) PARA `./frecency.ts` 🚨
-  // Motivo: Função pura que pode ser testada unitariamente e memorizada.
-  // ==========================================================================
-  useEffect(() => {
-    const invalidate = () => {
-      session.current = null;
     };
 
-    const invalidateExternal = () => {
-      if (!submitting.current) invalidate();
+    const wake = () => {
+      void refresh();
     };
 
-    window.addEventListener("x3:add-to-list", invalidateExternal);
+    document.addEventListener("x3:membership-changed", wake);
+    document.addEventListener("x3:membership-outbox-changed", wake);
+    window.addEventListener("online", wake);
 
-    window.addEventListener("x3:remove-from-list", invalidateExternal);
+    const timer = window.setInterval(wake, 3000);
 
-    window.addEventListener("storage", invalidate);
-    window.addEventListener("offline", invalidate);
+    wake();
 
     return () => {
-      window.removeEventListener("x3:add-to-list", invalidateExternal);
-
-      window.removeEventListener("x3:remove-from-list", invalidateExternal);
-
-      window.removeEventListener("storage", invalidate);
-      window.removeEventListener("offline", invalidate);
+      window.clearInterval(timer);
+      document.removeEventListener("x3:membership-changed", wake);
+      document.removeEventListener("x3:membership-outbox-changed", wake);
+      window.removeEventListener("online", wake);
     };
-  }, []);
+  }, [handle, retry]);
 
   function queueSelection(id: string, selected: boolean) {
     const account = accountId();
+    const c = controller.current;
+    const userId = identity.current;
 
     if (
+      !durableMembershipEnabled ||
       !selectionReady ||
       !account ||
       account !== owner.current ||
-      !controller.current ||
-      controller.current.signal.aborted ||
-      !lists.some((list) => list.id === id)
-    ) {
+      !c ||
+      c.signal.aborted ||
+      !/^\d+$/.test(userId) ||
+      !lists.some((list) => list.id === id) ||
+      persisting.current.has(id) ||
+      pending.some((row) => row.id === id)
+    )
       return;
-    }
 
-    setPending((old) =>
-      enqueueMembershipIntent(old, {
-        id,
-        account,
-        handle,
-        selected,
-      }),
-    );
+    const intent: MembershipIntent = {
+      id,
+      account,
+      handle,
+      selected,
+    };
+
+    const operation: MembershipOperation = {
+      operationId: crypto.randomUUID(),
+      account,
+      handle,
+      userId,
+      listId: id,
+      selected,
+      createdAt: Date.now(),
+      attempts: 0,
+      nextAt: 0,
+    };
+
+    persisting.current.add(id);
+    revision.current++;
+    setPending((old) => [...old, intent]);
+
+    void (async () => {
+      try {
+        await persistMembershipOperation(operation);
+
+        if (!c.signal.aborted && account === accountId()) {
+          setStatus("Operação salva na fila");
+        }
+      } catch (error) {
+        if (!c.signal.aborted && account === accountId()) {
+          setPending((old) => old.filter((row) => row !== intent));
+          setStatus("Não foi possível salvar: " + String(error));
+        }
+      } finally {
+        persisting.current.delete(id);
+
+        document.dispatchEvent(new Event("x3:membership-outbox-changed"));
+      }
+    })();
   }
-
-  useEffect(() => {
-    if (
-      busy ||
-      !selectionReady ||
-      submitting.current ||
-      processingIntent.current ||
-      !pending.length
-    ) {
-      return;
-    }
-
-    const intent = pending[0];
-
-    if (!belongsToSession(intent, accountId(), handle)) {
-      setPending((old) => settleMembershipIntent(old, intent));
-      return;
-    }
-
-    processingIntent.current = intent;
-
-    void submit([intent.id], !intent.selected).finally(() => {
-      processingIntent.current = null;
-      setPending((old) => settleMembershipIntent(old, intent));
-    });
-  }, [pending, busy, selectionReady, handle, existing, completed]);
 
   const filtered = lists
     .filter(

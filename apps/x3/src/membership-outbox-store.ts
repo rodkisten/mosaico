@@ -34,12 +34,18 @@ async function mutate(
 ) {
   assertAccount(account);
 
-  return updateCachedValue<MembershipOperation[]>(
+  const rows = await updateCachedValue<MembershipOperation[]>(
     key,
     [],
     (value) => update(normalizeMembershipOutbox(value, account)),
     account,
   );
+
+  if (account === accountId()) {
+    document.dispatchEvent(new Event("x3:membership-outbox-changed"));
+  }
+
+  return rows;
 }
 
 export async function persistMembershipOperation(

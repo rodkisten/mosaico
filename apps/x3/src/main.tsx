@@ -29,6 +29,7 @@ import { ProfileLists } from "./ProfileLists";
 import { QuickAddPortals } from "./QuickAddPortals";
 import { installQuickRepost } from "./quick-repost";
 import { installSocialIntents } from "./social-intents";
+import { installMembershipWorker } from "./membership-worker";
 import {
   cachedSettings,
   loadSettings,
@@ -100,6 +101,7 @@ function App({ initial }: { initial: Settings }) {
   const [repost, setRepost] = bind("quick-repost");
 
   useEffect(() => installSocialIntents(), []);
+  useEffect(() => installMembershipWorker(), []);
 
   useEffect(() => {
     if (repost) return installQuickRepost();

@@ -8,7 +8,7 @@ const source = readFileSync(
 );
 
 test("refresh and mutation states are independent", () => {
-  assert.match(source, /\[busy,\s*setBusy\]\s*=\s*useState\(false\)/);
+  assert.match(source, /const busy = false/);
   assert.match(
     source,
     /\[refreshing,\s*setRefreshing\]\s*=\s*useState\(true\)/,
@@ -18,7 +18,7 @@ test("refresh and mutation states are independent", () => {
 test("cached memberships enable selection", () => {
   assert.match(
     source,
-    /if \(Array\.isArray\(cachedMemberships\)\)[\s\S]*?setSelectionReady\(cached\.length > 0\)/,
+    /if \(Array\.isArray\(cachedMemberships\)\)[\s\S]*?setSelectionReady\(\s*cached\.length > 0 && Boolean\(identity\.current\),?\s*\)/,
   );
 });
 
@@ -31,18 +31,10 @@ test("missing membership snapshots cannot enable selection", () => {
   assert.match(source, /setSelectionReady\(false\)/);
 });
 
-test("mutation still requires remote confirmation", () => {
-  const submit = source.slice(source.indexOf("async function submit("));
-
-  assert.ok(submit.indexOf("await profileListSlots(") >= 0);
-
-  assert.ok(
-    submit.indexOf("await profileListSlots(") <
-      submit.indexOf("await addMember("),
-  );
-
-  assert.match(submit, /Destino não confirmado/);
-  assert.match(submit, /await removeMember\(/);
+test("mutation is delegated to the persistent executor", () => {
+  assert.match(source, /await persistMembershipOperation\(operation\)/);
+  assert.doesNotMatch(source, /await addMember\(/);
+  assert.doesNotMatch(source, /await removeMember\(/);
 });
 
 test("mutation invalidates earlier refresh revisions", () => {
@@ -71,8 +63,8 @@ test("pending lists use independent optimistic state", () => {
   assert.match(source, /queueSelection\(l\.id,/);
 });
 
-test("interface queue delegates to existing submission flow", () => {
-  assert.match(source, /submit\(\[intent\.id\], !intent\.selected\)/);
-  assert.match(source, /belongsToSession\(intent,/);
-  assert.match(source, /processingIntent\.current/);
+test("interface delegates mutations to persistent outbox", () => {
+  assert.match(source, /readMembershipOutbox\(account\)/);
+  assert.match(source, /persistMembershipOperation\(operation\)/);
+  assert.match(source, /persisting\.current/);
 });
