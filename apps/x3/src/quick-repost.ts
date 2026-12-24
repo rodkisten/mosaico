@@ -2,6 +2,8 @@ import { X_SELECTORS } from "./x-selectors";
 import { setRepost } from "./list-api";
 import { debug } from "./debug";
 import { emitRelayIntent } from "./social-events";
+import { accountId } from "./list-cache";
+import { resolveIntentTweetId } from "./tweet-identity";
 
 export function installQuickRepost() {
   const pending = new Map<string, AbortController>();
@@ -23,26 +25,24 @@ export function installQuickRepost() {
           element.matches(X_SELECTORS.repost + ", " + X_SELECTORS.undoRepost),
       );
     if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
-    const article = button.closest(X_SELECTORS.tweet);
-    const links = Array.from(
-      article?.querySelectorAll<HTMLAnchorElement>(
-        X_SELECTORS.tweetPermalink,
-      ) ?? [],
-    );
-    const ids = new Set(
-      links
-        .filter((link) => link.closest(X_SELECTORS.tweet) === article)
-        .map((link) => link.pathname.match(/^\/[^/]+\/status\/(\d+)\/?$/)?.[1])
-        .filter(Boolean),
-    );
-    const id = ids.size === 1 ? [...ids][0] : undefined;
-    if (!id) return;
+    const id = resolveIntentTweetId(button);
+    const account = accountId();
+
+    if (!id || !/^\d+$/.test(account)) return;
+
+    const key = `${account}:${id}`;
+
+    const isCurrent = () =>
+      accountId() === account &&
+      button.isConnected &&
+      resolveIntentTweetId(button) === id;
+
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (pending.has(id)) return;
+    if (pending.has(key)) return;
     const repost = button.matches(X_SELECTORS.repost);
     const controller = new AbortController();
-    pending.set(id, controller);
+    pending.set(key, controller);
     if (repost) emitRelayIntent({ action: "retweet", tweetId: id });
     button.querySelector("[data-x3-repost-error]")?.remove();
     button.removeAttribute("title");
@@ -59,6 +59,8 @@ export function installQuickRepost() {
           id,
           repost ? "Repost confirmado" : "Repost removido",
         );
+        if (!isCurrent()) return;
+
         if (button.dataset.testid)
           button.dataset.testid = repost ? "unretweet" : "retweet";
         button.setAttribute("aria-pressed", String(repost));
@@ -79,6 +81,8 @@ export function installQuickRepost() {
       })
       .catch((error: unknown) => {
         debug("repost", "error", id, String(error));
+        if (!isCurrent()) return;
+
         const detail = error instanceof Error ? error.message : String(error);
         const message = detail + ". Atualize o tweet antes de repetir.";
         button.setAttribute("title", message);
@@ -93,8 +97,10 @@ export function installQuickRepost() {
         window.setTimeout(() => badge.remove(), 15000);
       })
       .finally(() => {
-        pending.delete(id);
-        button.removeAttribute("aria-busy");
+        pending.delete(key);
+        if (isCurrent()) {
+          button.removeAttribute("aria-busy");
+        }
       });
   }
   document.addEventListener("click", onClick, true);
