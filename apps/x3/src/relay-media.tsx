@@ -1,3 +1,4 @@
+import { relayChannelStore } from "./relay-channel-store";
 import { RelayChannelCombobox } from "./RelayChannelCombobox";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -34,7 +35,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   decodeRelayChannelCache,
   encodeRelayChannelCache,
-  normalizeRelayChannels,
   relayChannelScope,
   type RelayChannel,
 } from "./relay-channel-cache";
@@ -331,7 +331,39 @@ function request(
     }),
   );
 }
+async function preloadRelayChannels(account: string) {
+  if (!/^\d+$/.test(account) || account !== accountId()) return;
+
+  const config = await load(account);
+  if (!config.token.trim() || account !== accountId()) return;
+
+  const scope = await relayChannelScope(account, config.url, config.token);
+
+  if (account !== accountId()) return;
+
+  const channels = await relayChannelStore.discover(scope, () =>
+    request(config, "/channels"),
+  );
+
+  if (account !== accountId()) return;
+
+  const latest = await load(account);
+  const latestScope = await relayChannelScope(
+    account,
+    latest.url,
+    latest.token,
+  );
+
+  if (account !== accountId() || scope !== latestScope) return;
+
+  await channelSetValue(
+    "relay:channels:" + account,
+    encodeRelayChannelCache(scope, channels),
+  );
+}
+
 export function installRelayMedia() {
+  void preloadRelayChannels(accountId()).catch(() => {});
   const timer = window.setInterval(() => void drain(accountId()), 5000);
   let scanning = false;
   let disposed = false;
@@ -389,7 +421,10 @@ export function installRelayMedia() {
   window.addEventListener("popstate", schedule);
   const captureTimer = window.setInterval(schedule, 5000);
   schedule();
-  const online = () => void drain(accountId());
+  const online = () => {
+    void preloadRelayChannels(accountId()).catch(() => {});
+    void drain(accountId());
+  };
   window.addEventListener("online", online);
   const unsubscribe = subscribeRelayIntents((event) => {
     if (
@@ -1119,8 +1154,9 @@ export function RelayPanel() {
       if (!current()) return;
 
       try {
-        const response = await request(config, "/channels");
-        const next = normalizeRelayChannels(response);
+        const next = await relayChannelStore.discover(scope, () =>
+          request(config, "/channels"),
+        );
 
         if (!current()) return;
 
@@ -1159,11 +1195,13 @@ export function RelayPanel() {
 
         channelScopeRef.current = scope;
 
-        const response = await request(config, "/channels");
+        const next = await relayChannelStore.discover(
+          scope,
+          () => request(config, "/channels"),
+          true,
+        );
 
         if (!current()) return;
-
-        const next = normalizeRelayChannels(response);
 
         setChannels(next);
 

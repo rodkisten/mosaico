@@ -12,7 +12,6 @@ import {
   optimisticMembership,
   type MembershipIntent,
 } from "./membership-intents";
-import { rememberMembership } from "./profile-lists";
 import { readUsage, type UsageMap } from "./frecency-store";
 import { profileListSlots } from "./list-api";
 
