@@ -46,7 +46,11 @@ export async function mosaicoRequest<T>(
   lease?: string,
   candidate?: string,
 ): Promise<T> {
-  if (method !== "GET" && !path.endsWith("/heartbeat")) {
+  if (
+    method !== "GET" &&
+    !path.endsWith("/heartbeat") &&
+    !(method === "POST" && path === "/activity/" + account + "/users/batch")
+  ) {
     if (account !== accountId()) throw Error("Conta alterada");
     return enqueueMosaicoMutation(new AbortController().signal, () =>
       mosaicoRequestDirect<T>(account, method, path, body, lease, candidate),

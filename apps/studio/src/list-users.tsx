@@ -1,3 +1,5 @@
+import { useUserActivity } from "./use-user-activity";
+import { ActivityIndicators } from "../../../packages/shared-ui/src/activity/activity-indicators";
 import { ProfileDestination } from "./profile-destination";
 import type { Dispatch, SetStateAction } from "react";
 import { Users, UserRound } from "lucide-react";
@@ -19,6 +21,7 @@ type User = {
 };
 
 export function ListUsers({
+  activityAccount,
   visible,
   lists,
   active,
@@ -26,6 +29,7 @@ export function ListUsers({
   setSelected,
   onListSelect,
 }: {
+  activityAccount: string;
   visible: User[];
   lists: List[];
   active: string;
@@ -33,6 +37,11 @@ export function ListUsers({
   setSelected: Dispatch<SetStateAction<string[]>>;
   onListSelect?: (id: string) => void;
 }) {
+  const activity = useUserActivity(
+    activityAccount,
+    visible.map((user) => user.id),
+  );
+
   return (
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50">
       {visible.length === 0 ? (
@@ -69,6 +78,19 @@ export function ListUsers({
               <p className="truncate text-xs text-zinc-400">
                 @{u.profile.username}
               </p>
+              {activityAccount && (
+                <div className="mt-1">
+                  {activity.data?.[u.id] ? (
+                    <ActivityIndicators counts={activity.data[u.id].counts} />
+                  ) : (
+                    <span className="text-xs text-zinc-400">
+                      {activity.isFetching
+                        ? "Carregando atividade…"
+                        : "Atividade indisponível"}
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="mt-1 flex min-w-0 flex-wrap gap-1">
                 {u.listIds.map((id) => (
                   <button

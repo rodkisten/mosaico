@@ -300,6 +300,7 @@ export function ListManager({
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <ListUsers
+              activityAccount={ownerScope}
               visible={visible}
               lists={scopedLists}
               active={active}
