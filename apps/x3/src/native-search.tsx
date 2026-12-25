@@ -5,13 +5,8 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { NativePortal, useNativeLocation } from "./native-portal";
 import { useQuery } from "@tanstack/react-query";
 import { accountId } from "./list-cache";
-import {
-  listSelection,
-  replaceList,
-  lex,
-  diagnostics,
-  tokenColor,
-} from "./search-tokens";
+import { listSelection, replaceList, lex, diagnostics } from "./search-tokens";
+import { searchTokenVariants, tokenKind } from "./search-token-variants";
 
 function SearchControls({
   query,
@@ -88,13 +83,10 @@ function SearchControls({
             <span
               key={token.start}
               title={issue?.message}
-              style={{
-                color: tokenColor(token.text),
-                textDecoration: issue
-                  ? "underline wavy " +
-                    (issue.severity === "error" ? "#f87171" : "#fbbf24")
-                  : undefined,
-              }}
+              className={searchTokenVariants({
+                kind: tokenKind(token.text),
+                severity: issue?.severity ?? "none",
+              })}
             >
               {token.text}
             </span>

@@ -1,5 +1,22 @@
 import { useState, type ComponentType } from "react";
 
+import { cva } from "class-variance-authority";
+
+const authorAvatarVariants = cva(
+  "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-muted",
+  {
+    variants: {
+      density: {
+        compact: "size-4",
+        default: "size-6",
+      },
+    },
+    defaultVariants: {
+      density: "default",
+    },
+  },
+);
+
 type AuthorAvatarProps = {
   src?: string;
   density?: "compact" | "default";
@@ -15,13 +32,7 @@ export function AuthorAvatar({
   const visible = Boolean(src && failed !== src);
 
   return (
-    <span
-      className={
-        "relative grid shrink-0 place-items-center " +
-        "overflow-hidden rounded-full bg-muted " +
-        (density === "compact" ? "size-4" : "size-6")
-      }
-    >
+    <span className={authorAvatarVariants({ density })}>
       <Icon className="size-3 text-muted-foreground" />
       {visible && (
         <img
