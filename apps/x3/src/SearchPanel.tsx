@@ -1,3 +1,4 @@
+import { buildXSearchDestination } from "../../../packages/shared-ui/src/navigation/x-destination";
 import { navigateNative } from "./native-navigation";
 import { useState } from "react";
 import { compileQuery } from "../../../src/userscripts/rodx-studio/search/compiler-core.js";
@@ -54,13 +55,7 @@ const FIELD_GROUPS = [
 // ideia usada no `./timeline.ts`. Centralizar evita divergência de parâmetros.
 // ============================================================================
 function buildSearchDeepLink(query: string) {
-  return (
-    "twitter://search?" +
-    new URLSearchParams({
-      query,
-      f: "live",
-    })
-  );
+  return buildXSearchDestination(query, true).app;
 }
 
 function buildSearchWebUrl(query: string) {

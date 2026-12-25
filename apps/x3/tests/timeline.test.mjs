@@ -4,6 +4,7 @@ import {
   DEFAULT_TIMELINE,
   timelineQuery,
   timelineUrl,
+  timelineDeepLink,
   normalizeTimeline,
 } from "../src/timeline.ts";
 
@@ -61,4 +62,32 @@ test("normalizes malformed persisted preferences", () => {
       latest: true,
     },
   );
+});
+
+test("native timeline preserves every query filter", () => {
+  const target = new URL(timelineDeepLink("123"));
+
+  assert.equal(target.protocol, "twitter:");
+  assert.equal(target.hostname, "search");
+  assert.equal(target.searchParams.get("query"), timelineQuery("123"));
+  assert.equal(target.searchParams.get("f"), "live");
+});
+
+test("native top timeline omits live mode", () => {
+  const filters = {
+    ...DEFAULT_TIMELINE,
+    latest: false,
+    video: false,
+    reposts: true,
+    replies: true,
+  };
+
+  const target = new URL(timelineDeepLink("123", filters));
+
+  assert.equal(target.searchParams.get("query"), "list:123");
+  assert.equal(target.searchParams.has("f"), false);
+});
+
+test("native timeline rejects injected list identity", () => {
+  assert.throws(() => timelineDeepLink("123 from:someone"));
 });

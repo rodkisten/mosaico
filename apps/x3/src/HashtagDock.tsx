@@ -1,3 +1,4 @@
+import { buildXSearchDestination } from "../../../packages/shared-ui/src/navigation/x-destination";
 import { debug } from "./debug";
 import {
   Hash,
@@ -310,9 +311,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
             className={actionClass}
             disabled={!query.trim()}
             onClick={() =>
-              location.assign(
-                "twitter://search?" + new URLSearchParams({ query, f: "live" }),
-              )
+              location.assign(buildXSearchDestination(query, true).app)
             }
           >
             <ExternalLink className={iconClass} />
@@ -380,10 +379,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
               disabled={!query.trim()}
               className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-background text-foreground hover:bg-muted disabled:opacity-30"
               onClick={() =>
-                location.assign(
-                  "twitter://search?" +
-                    new URLSearchParams({ query, f: "live" }),
-                )
+                location.assign(buildXSearchDestination(query, true).app)
               }
             >
               <ExternalLink className="size-4" />

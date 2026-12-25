@@ -1,3 +1,4 @@
+import { buildXSearchDestination } from "../../../packages/shared-ui/src/navigation/x-destination";
 import { useKeyboardViewport } from "../../../packages/shared-ui/src/query/use-keyboard-viewport";
 import { useState } from "react";
 import { openXNative } from "./x-native-link";
@@ -25,10 +26,9 @@ export function SearchResultCard({
   catalog,
 }: SearchResultCardProps) {
   const [copied, setCopied] = useState(false);
-  const encoded = encodeURIComponent(result);
-  const web =
-    "https://x.com/search?q=" + encoded + (sort === "live" ? "&f=live" : "");
-  const native = "twitter://search?query=" + encoded;
+  const query = result;
+  const { web } = buildXSearchDestination(query, sort === "live");
+  const { app: native } = buildXSearchDestination(query);
 
   const keyboard = useKeyboardViewport();
 

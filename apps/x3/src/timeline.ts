@@ -1,3 +1,4 @@
+import { buildXSearchDestination } from "../../../packages/shared-ui/src/navigation/x-destination.ts";
 export type TimelineFilters = {
   video: boolean;
   reposts: boolean;
@@ -46,13 +47,8 @@ export function timelineDeepLink(
   id: string,
   filters: TimelineFilters = DEFAULT_TIMELINE,
 ) {
-  const params = new URLSearchParams({
-    query: timelineQuery(id, filters),
-  });
-
-  if (filters.latest) params.set("f", "live");
-
-  return "twitter://search?" + params.toString();
+  return buildXSearchDestination(timelineQuery(id, filters), filters.latest)
+    .app;
 }
 
 export function normalizeTimeline(value: unknown): TimelineFilters {

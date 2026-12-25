@@ -29,11 +29,7 @@ const reserved = new Set([
 ]);
 
 function searchDestination(query: string): XDestination {
-  const encoded = encodeURIComponent(query);
-  return {
-    web: `https://x.com/search?q=${encoded}`,
-    app: `twitter://search?query=${encoded}`,
-  };
+  return buildXSearchDestination(query);
 }
 
 export function resolveXDestination(value: string): XDestination | null {
@@ -84,7 +80,10 @@ export function resolveXDestination(value: string): XDestination | null {
     const query = url.searchParams.get("q");
     return {
       web,
-      app: query ? searchDestination(query).app : null,
+      app: query
+        ? buildXSearchDestination(query, url.searchParams.get("f") === "live")
+            .app
+        : null,
     };
   }
 
@@ -102,5 +101,18 @@ export function resolveXDestination(value: string): XDestination | null {
       profile && !reserved.has(profile.toLowerCase())
         ? `twitter://user?screen_name=${profile}`
         : null,
+  };
+}
+
+export function buildXSearchDestination(
+  query: string,
+  latest = false,
+): { web: string; app: string } {
+  const encoded = encodeURIComponent(query);
+  const suffix = latest ? "&f=live" : "";
+
+  return {
+    web: `https://x.com/search?q=${encoded}${suffix}`,
+    app: `twitter://search?query=${encoded}${suffix}`,
   };
 }
