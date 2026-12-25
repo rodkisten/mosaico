@@ -1,3 +1,4 @@
+import { readPrivateSnapshot } from "./private-list-repository";
 import { Hono } from "hono";
 import { requireAccount, type AccountSecurityEnv } from "./account-middleware";
 import { validAccountId } from "./account-policy";
@@ -41,6 +42,11 @@ accountListRoutes.get(
 
     if (!allowed) {
       return c.json({ error: "NOT_FOUND" }, 404);
+    }
+    const snapshot = await readPrivateSnapshot(c.env.DB, account, listId);
+
+    if (!snapshot) {
+      return c.json({ error: "SNAPSHOT_UNAVAILABLE" }, 409);
     }
 
     return c.json(

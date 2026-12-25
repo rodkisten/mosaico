@@ -44,6 +44,25 @@ db.executemany(
     ],
 )
 
+
+db.executemany(
+    """INSERT INTO security_list_snapshots
+       (account_id, list_id, observed_at)
+       VALUES (?, ?, 1)""",
+    [("100", "10"), ("200", "10"), ("200", "20")],
+)
+
+db.executemany(
+    """INSERT INTO security_list_members
+       (account_id, list_id, user_id, profile, joined_at)
+       VALUES (?, ?, ?, '{}', 1)""",
+    [
+        ("100", "10", "501"),
+        ("200", "10", "601"),
+        ("200", "20", "502"),
+    ],
+)
+
 def queries(name):
     source = (
         root / "src/security" / name
@@ -155,3 +174,91 @@ assert association("200", "10") == (1,)
 
 print("PASS: association revocation")
 print("ACCOUNT RESOURCE REGRESSION: PASS")
+
+# Restore the fixture association for subsequent checks.
+db.execute(
+    """UPDATE security_account_lists
+       SET revoked_at = NULL
+       WHERE account_id = '100' AND list_id = '10'"""
+)
+
+assert members("100", "10")[0][0] == "501"
+assert members("200", "10")[0][0] == "601"
+
+db.execute(
+    """DELETE FROM security_list_members
+       WHERE account_id = '100' AND list_id = '10'"""
+)
+
+assert members("100", "10") == []
+assert members("200", "10")[0][0] == "601"
+
+print("PASS: private snapshot mutation isolation")
+
+snapshot_sql, preferences_sql = queries(
+    "private-list-repository.ts"
+)
+
+assert db.execute(
+    snapshot_sql, ("100", "10")
+).fetchone() == (1, 1)
+
+assert db.execute(
+    snapshot_sql, ("100", "20")
+).fetchone() is None
+
+assert db.execute(
+    preferences_sql, (0, 1, "100", "10")
+).rowcount == 1
+
+assert lists("100")[0][8:10] == (0, 1)
+assert lists("200")[0][8:10] == (0, 1)
+
+assert db.execute(
+    preferences_sql, (1, 0, "100", "20")
+).rowcount == 0
+
+assert db.execute(
+    preferences_sql, (1, 0, "200", "10")
+).rowcount == 1
+
+assert lists("100")[0][8:10] == (0, 1)
+assert lists("200")[0][8:10] == (1, 0)
+
+print("PASS: preference mutations cannot cross accounts")
+
+db.execute(
+    """INSERT INTO security_account_lists
+       (account_id, list_id, created_at)
+       VALUES ('100', '30', 1)"""
+)
+
+assert db.execute(
+    snapshot_sql, ("100", "30")
+).fetchone() is None
+
+rows = {row[0]: row for row in lists("100")}
+
+assert rows["30"][-1] is None
+assert rows["10"][-1] == 0
+assert members("100", "30") == []
+
+print("PASS: unknown snapshot differs from observed zero")
+print("PASS: no fallback to global legacy members")
+
+db.execute(
+    """UPDATE security_account_lists
+       SET revoked_at = 2
+       WHERE account_id = '100' AND list_id = '10'"""
+)
+
+assert db.execute(
+    preferences_sql, (1, 1, "100", "10")
+).rowcount == 0
+
+assert db.execute(
+    snapshot_sql, ("100", "10")
+).fetchone() is None
+
+print("PASS: revoked association blocks reads and writes")
+print("PRIVATE SNAPSHOT REGRESSION: PASS")

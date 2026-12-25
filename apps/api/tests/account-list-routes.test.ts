@@ -1,3 +1,4 @@
+import { readPrivateSnapshot } from "../src/security/private-list-repository";
 import { describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { accountRoutes } from "../src/security/account-routes";
@@ -27,10 +28,19 @@ vi.mock("../src/security/resource-repository", () => ({
   hasAccountList: vi.fn(),
 }));
 
+vi.mock("../src/security/private-list-repository", () => ({
+  readPrivateSnapshot: vi.fn(),
+  updateAccountListPreferences: vi.fn(),
+}));
+
 const db = {} as D1Database;
 
 function setup() {
   vi.resetAllMocks();
+  vi.mocked(readPrivateSnapshot).mockResolvedValue({
+    observed_at: 1,
+    revision: 1,
+  });
 
   vi.mocked(authenticateCredential).mockResolvedValue({ id: "operator-a" });
 
@@ -67,6 +77,17 @@ function setup() {
 }
 
 describe("account resource HTTP isolation", () => {
+  it("never exposes legacy members without a private snapshot", async () => {
+    const request = setup();
+
+    vi.mocked(readPrivateSnapshot).mockResolvedValue(null);
+
+    const response = await request("/accounts/100/lists/10/members");
+
+    expect(response.status).toBe(409);
+    expect(readAccountListMembers).not.toHaveBeenCalled();
+  });
+
   it("requires authentication for list discovery", async () => {
     const request = setup();
 

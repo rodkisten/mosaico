@@ -26,11 +26,16 @@ export async function readAccountLists(
         l.owner_profile,
         a.following,
         a.pinned,
-        (
-          SELECT COUNT(*)
-          FROM members AS m
-          WHERE m.list_id = l.id
-        ) AS member_count
+        CASE WHEN EXISTS (
+        SELECT 1 FROM security_list_snapshots AS s
+        WHERE s.account_id = a.account_id
+          AND s.list_id = l.id
+      ) THEN (
+        SELECT COUNT(*)
+        FROM security_list_members AS m
+        WHERE m.account_id = a.account_id
+          AND m.list_id = l.id
+      ) ELSE NULL END AS member_count
       FROM security_account_lists AS a
       JOIN lists AS l ON l.id = a.list_id
       WHERE a.account_id = ?
@@ -69,8 +74,9 @@ export async function readAccountListMembers(
         m.profile,
         m.joined_at
       FROM security_account_lists AS a
-      JOIN members AS m
-        ON m.list_id = a.list_id
+      JOIN security_list_members AS m
+        ON m.account_id = a.account_id
+        AND m.list_id = a.list_id
       WHERE a.account_id = ?
         AND a.list_id = ?
         AND a.revoked_at IS NULL

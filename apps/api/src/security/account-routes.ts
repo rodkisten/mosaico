@@ -1,3 +1,4 @@
+import { accountListPreferenceRoutes } from "./account-list-preference-routes";
 import { accountListRoutes } from "./account-list-routes";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -24,6 +25,7 @@ export const accountRoutes = new Hono<AccountSecurityEnv>();
 
 accountRoutes.use("*", requirePrincipal);
 accountRoutes.route("/", accountListRoutes);
+accountRoutes.route("/", accountListPreferenceRoutes);
 
 accountRoutes.get("/session", async (c) => {
   const principal = c.get("principal");
