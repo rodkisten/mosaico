@@ -1,6 +1,7 @@
+import { ProfileDestination } from "./profile-destination";
 import type { Dispatch, SetStateAction } from "react";
-import { Users } from "lucide-react";
-import { openXNative } from "./x-native-link";
+import { Users, UserRound } from "lucide-react";
+import { AuthorAvatar } from "../../../packages/shared-ui/src/avatar/author-avatar";
 
 type List = {
   id: string;
@@ -43,61 +44,32 @@ export function ListUsers({
         visible.map((u) => (
           <div
             key={u.id}
-            className="flex items-center gap-3 border-b border-white/5 p-4 last:border-0"
+            className="flex min-w-0 items-center gap-2 border-b border-white/5 px-3 py-2 last:border-0"
           >
             {active && (
               <input
                 type="checkbox"
+                className="size-5 shrink-0 accent-primary"
                 aria-label={"Selecionar " + u.profile.username}
                 checked={selected.includes(u.id)}
                 onChange={(e) =>
                   setSelected((s) =>
                     e.target.checked
-                      ? [...s, u.id]
+                      ? s.includes(u.id)
+                        ? s
+                        : [...s, u.id]
                       : s.filter((x) => x !== u.id),
                   )
                 }
               />
             )}
-            {u.profile.avatarUrl ? (
-              <img
-                src={u.profile.avatarUrl}
-                alt=""
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="size-11 rounded-full object-cover"
-              />
-            ) : (
-              <div className="grid size-11 place-items-center rounded-full bg-zinc-800">
-                <Users className="size-5" />
-              </div>
-            )}
+            <AuthorAvatar src={u.profile.avatarUrl} Icon={UserRound} />
             <div className="min-w-0 flex-1">
-              <a
-                href={"https://x.com/" + encodeURIComponent(u.profile.username)}
-                onClick={(event) => {
-                  if (
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  event.preventDefault();
-                  openXNative(
-                    "twitter://user?screen_name=" +
-                      encodeURIComponent(u.profile.username),
-                    event.currentTarget.href,
-                  );
-                }}
-                className="font-medium"
-              >
-                {u.profile.name || u.profile.username}
-              </a>
+              <ProfileDestination profile={u.profile} />
               <p className="truncate text-xs text-zinc-400">
                 @{u.profile.username}
               </p>
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-1 flex min-w-0 flex-wrap gap-1">
                 {u.listIds.map((id) => (
                   <button
                     type="button"
@@ -105,7 +77,7 @@ export function ListUsers({
                     disabled={!onListSelect || !lists.some((l) => l.id === id)}
                     aria-pressed={active === id}
                     onClick={() => onListSelect?.(id)}
-                    className="rounded-full bg-zinc-800 px-2 py-1 text-[10px] hover:bg-zinc-700 aria-pressed:bg-orange-500/20 aria-pressed:text-orange-300 disabled:opacity-60"
+                    className="max-w-full truncate rounded-full bg-zinc-800 px-2 py-1 text-xs hover:bg-zinc-700 aria-pressed:bg-orange-500/20 aria-pressed:text-orange-300 disabled:opacity-60"
                   >
                     {lists.find((l) => l.id === id)?.name ?? id}
                   </button>
