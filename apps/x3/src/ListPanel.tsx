@@ -1,3 +1,4 @@
+import { ActivitySummaryCard } from "../../../packages/shared-ui/src/activity/activity-summary-card";
 import { matchesActivity } from "../../../packages/shared-ui/src/activity/activity-filter";
 import { useActivityFilter } from "../../../packages/shared-ui/src/activity/use-activity-filter";
 import { ActivityFilterControl } from "../../../packages/shared-ui/src/activity/activity-filter-control";
@@ -595,6 +596,13 @@ export function ListPanel({
             visible={filtered.length}
             density="compact"
             disabled={!owner}
+          />
+          <ActivitySummaryCard
+            authors={candidates.map((member) => member.userId)}
+            snapshots={activity.data}
+            loading={activity.isFetching}
+            failed={activity.isError}
+            density="compact"
           />
 
           {copyEnabled && (

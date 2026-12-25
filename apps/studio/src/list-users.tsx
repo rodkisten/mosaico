@@ -1,3 +1,4 @@
+import { ActivitySummaryCard } from "../../../packages/shared-ui/src/activity/activity-summary-card";
 import { matchesActivity } from "../../../packages/shared-ui/src/activity/activity-filter";
 import { useActivityFilter } from "../../../packages/shared-ui/src/activity/use-activity-filter";
 import { ActivityFilterControl } from "../../../packages/shared-ui/src/activity/activity-filter-control";
@@ -60,6 +61,12 @@ export function ListUsers({
             onChange={activityFilter.setFilter}
             total={visible.length}
             visible={filtered.length}
+          />
+          <ActivitySummaryCard
+            authors={visible.map((user) => user.id)}
+            snapshots={activity.data}
+            loading={activity.isFetching}
+            failed={activity.isError}
           />
         </div>
       )}
