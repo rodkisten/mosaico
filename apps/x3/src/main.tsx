@@ -1,3 +1,4 @@
+import { readDrawerOpen, writeDrawerOpen } from "./drawer-storage";
 import { NativeTweetHashtags } from "./NativeTweetHashtags";
 import { LaunchButton } from "./LaunchButton";
 import { HashtagDock } from "./HashtagDock";
@@ -182,20 +183,19 @@ function App({ initial }: { initial: Settings }) {
     const element = dialog.current;
     if (!element) return;
 
-    const key = "x3:drawer-open";
-
-    try {
-      if (sessionStorage.getItem(storageKey(key)) === "1" && !element.open) {
+    if (readDrawerOpen() && !element.open) {
+      try {
         element.showModal();
+      } catch (error) {
+        debug("navigation", "error", "drawer-restore", String(error));
       }
-    } catch {}
+    }
 
     setDrawerOpen(element.open);
+
     const observer = new MutationObserver(() => {
       setDrawerOpen(element.open);
-      try {
-        sessionStorage.setItem(storageKey(key), element.open ? "1" : "0");
-      } catch {}
+      writeDrawerOpen(element.open);
     });
 
     observer.observe(element, {
