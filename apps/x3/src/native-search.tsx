@@ -5,8 +5,9 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { NativePortal, useNativeLocation } from "./native-portal";
 import { useQuery } from "@tanstack/react-query";
 import { accountId } from "./list-cache";
-import { listSelection, replaceList, lex, diagnostics } from "./search-tokens";
-import { searchTokenVariants, tokenKind } from "./search-token-variants";
+import { listSelection, replaceList, diagnostics } from "./search-tokens";
+import { QueryHighlight } from "./QueryHighlight";
+import { searchableQueryLists, filterQueryLists } from "./query-list-selection";
 
 function SearchControls({
   query,
@@ -23,15 +24,8 @@ function SearchControls({
   const selection = listSelection(query);
   const issues = diagnostics(query);
   const { data = [] } = useQuery(queryListOptions(account));
-  const lists = data.filter(
-    (l) => l.ownership === "owned" && /^\d+$/.test(l.id),
-  );
-  const visible = lists.filter(
-    (l) =>
-      l.id === selection.id ||
-      l.name.toLowerCase().includes(filter.toLowerCase()) ||
-      l.id.includes(filter),
-  );
+  const lists = searchableQueryLists(data);
+  const visible = filterQueryLists(lists, filter, selection.id);
   const virtual = useVirtualizer({
     count: visible.length,
     getScrollElement: () => scroll.current,
@@ -71,28 +65,7 @@ function SearchControls({
   }
   return (
     <div className="grid gap-2 px-3 py-2 text-sm">
-      <div
-        aria-label="Query destacada"
-        className="whitespace-pre-wrap break-all"
-      >
-        {lex(query).map((token) => {
-          const issue = issues.find(
-            (i) => i.start < token.end && i.end > token.start,
-          );
-          return (
-            <span
-              key={token.start}
-              title={issue?.message}
-              className={searchTokenVariants({
-                kind: tokenKind(token.text),
-                severity: issue?.severity ?? "none",
-              })}
-            >
-              {token.text}
-            </span>
-          );
-        })}
-      </div>
+      <QueryHighlight query={query} />
       {issues.length > 0 && (
         <div role="status" className="text-xs">
           {[...new Set(issues.map((i) => i.message))].join(" · ")}
@@ -126,7 +99,7 @@ function SearchControls({
                   setFilter(e.target.value);
                   scroll.current?.scrollTo({ top: 0 });
                 }}
-                className="w-full rounded-full border border-current/20 bg-transparent px-3 py-2"
+                className="w-full rounded-full border border-current/20 bg-transparent px-3 py-2 text-base"
               />
               <div ref={scroll} className="h-56 overflow-auto">
                 <div

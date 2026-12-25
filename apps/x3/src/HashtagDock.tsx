@@ -1,3 +1,6 @@
+import { QueryHighlight } from "./QueryHighlight";
+import { nativeHashtag } from "./native-hashtag-identity";
+import { readQueryDockOpen, writeQueryDockOpen } from "./query-dock-storage";
 import { buildXSearchDestination } from "../../../packages/shared-ui/src/navigation/x-destination";
 import { debug } from "./debug";
 import {
@@ -26,8 +29,7 @@ import {
 
 const selector = 'a[href*="/hashtag/"], a[href*="/search?q="]';
 function hashtag(anchor: HTMLAnchorElement) {
-  const text = anchor.textContent?.trim() ?? "";
-  return /^#[\p{L}\p{N}_]+$/u.test(text) ? text : "";
+  return nativeHashtag(anchor.textContent ?? "", anchor.href) ?? "";
 }
 function tokens(value: string) {
   try {
@@ -72,13 +74,19 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    setOpen(false);
+    setOpen(readQueryDockOpen(account));
     setTag("");
     setAnchor(null);
     setQuery(readQueryDraft(account));
     setLoaded(account);
   }, [account]);
   const ready = enabled && !!account && loaded === account;
+  useEffect(() => {
+    if (ready && accountId() === account) {
+      writeQueryDockOpen(account, open);
+    }
+  }, [ready, account, open]);
+
   function change(next: string) {
     if (!ready || accountId() !== account) return;
     writeQueryDraft(account, next);
@@ -237,6 +245,16 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
           <ChevronUp className={iconClass} />
         )}
       </button>
+      {!open && query.trim() && (
+        <button
+          type="button"
+          aria-label="Expandir query"
+          className="flex min-h-9 max-w-64 items-center rounded-md px-2 text-left hover:bg-current/10"
+          onClick={() => setOpen(true)}
+        >
+          <QueryHighlight query={query} density="compact" />
+        </button>
+      )}
       {anchor && (
         <div
           ref={menu}
@@ -336,6 +354,17 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
       )}
       {open && (
         <div className="grid w-80 max-w-full max-h-[65dvh] overflow-y-auto gap-2 p-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium">Query Builder</span>
+            <button
+              type="button"
+              aria-label="Fechar Query Builder"
+              className="grid size-9 place-items-center rounded-md hover:bg-current/10"
+              onClick={() => setOpen(false)}
+            >
+              <X className="size-4" />
+            </button>
+          </div>
           <ComposerBoundary
             fallback={
               <textarea
