@@ -1,4 +1,7 @@
 import { storageKey } from "./channel";
+import { createResilientStorage } from "../../../packages/shared-ui/src/storage/resilient-storage";
+
+const drafts = createResilientStorage();
 
 export function queryDraftKey(account: string): string {
   if (!/^\d+$/.test(account)) {
@@ -14,11 +17,7 @@ export function readQueryDraft(
 ): string {
   if (!/^\d+$/.test(account)) return "";
 
-  try {
-    return (storage ?? localStorage).getItem(queryDraftKey(account)) ?? "";
-  } catch {
-    return "";
-  }
+  return drafts.read(queryDraftKey(account), storage) ?? "";
 }
 
 export function writeQueryDraft(
@@ -28,18 +27,5 @@ export function writeQueryDraft(
 ): boolean {
   if (!/^\d+$/.test(account)) return false;
 
-  try {
-    const target = storage ?? localStorage;
-    const key = queryDraftKey(account);
-
-    if (value) {
-      target.setItem(key, value);
-    } else {
-      target.removeItem(key);
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
+  return drafts.write(queryDraftKey(account), value || null, storage);
 }

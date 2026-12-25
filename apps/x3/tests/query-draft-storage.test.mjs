@@ -8,12 +8,24 @@ const original = await readFile(
   "utf8",
 );
 
+const sharedStorageUrl = new URL(
+  "../../../packages/shared-ui/src/storage/resilient-storage.ts",
+  import.meta.url,
+).href;
+
+let moduleSequence = 0;
+
 async function load(namespace = "") {
-  const source = original.replace(
-    'import { storageKey } from "./channel";',
-    `const storageKey = (key) =>
+  const source = original
+    .replace(
+      'import { storageKey } from "./channel";',
+      `const storageKey = (key) =>
       ${JSON.stringify(namespace)} + key;`,
-  );
+    )
+    .replace(
+      "../../../packages/shared-ui/src/storage/resilient-storage",
+      sharedStorageUrl,
+    );
 
   const compiled = ts.transpileModule(source, {
     compilerOptions: {
@@ -23,7 +35,10 @@ async function load(namespace = "") {
   }).outputText;
 
   return import(
-    "data:text/javascript;base64," + Buffer.from(compiled).toString("base64")
+    "data:text/javascript;base64," +
+      Buffer.from(compiled).toString("base64") +
+      "#instance-" +
+      ++moduleSequence
   );
 }
 
@@ -131,4 +146,72 @@ test("storage failures do not propagate into UI", async () => {
   assert.equal(readQueryDraft("123", storage), "");
   assert.equal(writeQueryDraft("123", "#test", storage), false);
   assert.equal(writeQueryDraft("123", "", storage), false);
+});
+
+test("fallback retains unsaved account drafts", async () => {
+  const { readQueryDraft, writeQueryDraft } = await load();
+
+  const unavailable = () => {
+    throw new Error("Storage unavailable");
+  };
+
+  const storage = {
+    getItem: unavailable,
+    setItem: unavailable,
+    removeItem: unavailable,
+  };
+
+  assert.equal(writeQueryDraft("123", "#offline", storage), false);
+
+  assert.equal(readQueryDraft("123", storage), "#offline");
+
+  assert.equal(readQueryDraft("456", storage), "");
+
+  assert.equal(writeQueryDraft("123", "", storage), false);
+
+  assert.equal(readQueryDraft("123", storage), "");
+});
+
+test("fallback wins over stale storage until successful write", async () => {
+  const { readQueryDraft, writeQueryDraft } = await load();
+  const storage = memoryStorage();
+
+  writeQueryDraft("123", "#old", storage);
+
+  const unavailable = {
+    ...storage,
+    setItem() {
+      throw new Error("Quota exceeded");
+    },
+  };
+
+  assert.equal(writeQueryDraft("123", "#new", unavailable), false);
+
+  assert.equal(readQueryDraft("123", storage), "#new");
+
+  assert.equal(writeQueryDraft("123", "#recovered", storage), true);
+
+  assert.equal(readQueryDraft("123", storage), "#recovered");
+});
+
+test("fallback preserves independent channel namespaces", async () => {
+  const stable = await load();
+  const preview = await load("x3-channel:preview:");
+
+  const unavailable = () => {
+    throw new Error("Storage unavailable");
+  };
+
+  const storage = {
+    getItem: unavailable,
+    setItem: unavailable,
+    removeItem: unavailable,
+  };
+
+  stable.writeQueryDraft("123", "#stable", storage);
+  preview.writeQueryDraft("123", "#preview", storage);
+
+  assert.equal(stable.readQueryDraft("123", storage), "#stable");
+
+  assert.equal(preview.readQueryDraft("123", storage), "#preview");
 });
