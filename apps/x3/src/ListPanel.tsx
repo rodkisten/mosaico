@@ -1,3 +1,6 @@
+import { matchesActivity } from "../../../packages/shared-ui/src/activity/activity-filter";
+import { useActivityFilter } from "../../../packages/shared-ui/src/activity/use-activity-filter";
+import { ActivityFilterControl } from "../../../packages/shared-ui/src/activity/activity-filter-control";
 import { useUserActivity } from "./use-user-activity";
 import { MemberActivity } from "./MemberActivity";
 import { Switch } from "../components/ui/switch";
@@ -514,15 +517,22 @@ export function ListPanel({
   const current =
     ownLists.find((l) => l.id === selected) ??
     lists.find((l) => l.id === selected);
-  const filtered = people.filter(
+  const candidates = people.filter(
     (m) =>
       m.listId === selected &&
       (m.name + " @" + m.handle).toLowerCase().includes(query.toLowerCase()),
   );
   const activity = useUserActivity(
     owner,
-    filtered.map((member) => member.userId),
+    candidates.map((member) => member.userId),
     Boolean(selected),
+  );
+  const activityFilter = useActivityFilter(owner, "x3");
+  const filtered = candidates.filter((member) =>
+    matchesActivity(
+      activityFilter.filter,
+      member.userId ? activity.data?.[member.userId]?.counts : undefined,
+    ),
   );
 
   const ids = filtered.flatMap((m) => (m.userId ? [m.userId] : []));
@@ -578,6 +588,15 @@ export function ListPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <ActivityFilterControl
+            value={activityFilter.filter}
+            onChange={activityFilter.setFilter}
+            total={candidates.length}
+            visible={filtered.length}
+            density="compact"
+            disabled={!owner}
+          />
+
           {copyEnabled && (
             <div className="x3-actions">
               <button

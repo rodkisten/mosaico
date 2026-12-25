@@ -10,7 +10,7 @@ test("member activity uses one list-level query", () => {
 
   assert.equal(source.match(/const activity = useUserActivity\(/g)?.length, 1);
 
-  assert.match(source, /filtered\.map\(\(member\) => member\.userId\)/);
+  assert.match(source, /candidates\.map\(\(member\) => member\.userId\)/);
 });
 
 test("member identity is not inferred from handle", () => {

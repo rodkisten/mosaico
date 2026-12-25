@@ -1,3 +1,6 @@
+import { matchesActivity } from "../../../packages/shared-ui/src/activity/activity-filter";
+import { useActivityFilter } from "../../../packages/shared-ui/src/activity/use-activity-filter";
+import { ActivityFilterControl } from "../../../packages/shared-ui/src/activity/activity-filter-control";
 import { useUserActivity } from "./use-user-activity";
 import { ActivityIndicators } from "../../../packages/shared-ui/src/activity/activity-indicators";
 import { ProfileDestination } from "./profile-destination";
@@ -42,15 +45,31 @@ export function ListUsers({
     visible.map((user) => user.id),
   );
 
+  const activityFilter = useActivityFilter(activityAccount, "studio");
+
+  const filtered = visible.filter((user) =>
+    matchesActivity(activityFilter.filter, activity.data?.[user.id]?.counts),
+  );
+
   return (
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/50">
-      {visible.length === 0 ? (
+      {activityAccount && (
+        <div className="border-b border-white/10 p-3">
+          <ActivityFilterControl
+            value={activityFilter.filter}
+            onChange={activityFilter.setFilter}
+            total={visible.length}
+            visible={filtered.length}
+          />
+        </div>
+      )}
+      {filtered.length === 0 ? (
         <div className="p-8 text-center text-zinc-400">
           <Users className="mx-auto mb-3" />
           Nenhum usuário encontrado.
         </div>
       ) : (
-        visible.map((u) => (
+        filtered.map((u) => (
           <div
             key={u.id}
             className="flex min-w-0 items-center gap-2 border-b border-white/5 px-3 py-2 last:border-0"
