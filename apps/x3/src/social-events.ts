@@ -1,3 +1,7 @@
+import {
+  createSocialConfirmation,
+  socialActionFamily,
+} from "./social-confirmation";
 import { accountId } from "./list-cache";
 
 export type SocialAction =
@@ -25,7 +29,7 @@ type ConfirmedAction = SocialAction & {
   status: "confirmed";
   timestamp: number;
 };
-const recent = new Map<string, number>();
+const confirmation = createSocialConfirmation();
 const listeners = new Set<(event: ConfirmedAction) => void>();
 
 export function listRevision(owner: string, listId: string) {
@@ -42,25 +46,30 @@ export function subscribeSocialActions(
 }
 
 export function emitSocialAction(action: SocialAction) {
-  const now = Date.now();
-  const key =
-    "tweetId" in action
-      ? action.action + ":" + action.tweetId
-      : action.action + ":" + action.listId + ":" + action.userId;
-  for (const [id, timestamp] of recent) {
-    if (now - timestamp > 1500) recent.delete(id);
-  }
+  const account = accountId();
+  if (!/^\d+$/.test(account)) return;
+
+  const target =
+    "tweetId" in action ? action.tweetId : action.listId + ":" + action.userId;
+
+  if (
+    !confirmation.accept(
+      account,
+      socialActionFamily(action.action),
+      target,
+      action.action,
+    )
+  )
+    return;
+
   if ("listId" in action) {
-    const owner = accountId();
-    if (owner) {
+    try {
       localStorage.setItem(
-        "x3:list-revision:" + owner + ":" + action.listId,
+        "x3:list-revision:" + account + ":" + action.listId,
         crypto.randomUUID(),
       );
-    }
+    } catch {}
   }
-  if (recent.has(key)) return;
-  recent.set(key, now);
   const urls =
     "tweetId" in action
       ? { url: "https://x.com/i/web/status/" + action.tweetId }
@@ -76,6 +85,8 @@ export function emitSocialAction(action: SocialAction) {
     status: "confirmed" as const,
     timestamp: Date.now(),
   };
+  emitRelayIntent(action, account);
+
   for (const listener of listeners) {
     try {
       listener(detail);
@@ -91,9 +102,6 @@ type RelayIntent = {
   account: string;
   url: string;
 };
-
-const recentIntents = new Map<string, number>();
-const INTENT_WINDOW_MS = 1500;
 
 const intentListeners = new Set<(event: RelayIntent) => void>();
 
@@ -118,7 +126,7 @@ export function relayPermalink(tweetId: string) {
   return "https://x.com/i/web/status/" + tweetId;
 }
 
-export function emitRelayIntent(action: SocialAction) {
+function emitRelayIntent(action: SocialAction, account: string) {
   if (
     !("tweetId" in action) ||
     (action.action !== "like" &&
@@ -126,22 +134,9 @@ export function emitRelayIntent(action: SocialAction) {
       action.action !== "bookmark")
   )
     return;
-  const account = accountId();
   if (!/^\d+$/.test(account) || !/^\d+$/.test(action.tweetId)) return;
-  const now = Date.now();
 
-  for (const [key, timestamp] of recentIntents) {
-    if (now - timestamp >= INTENT_WINDOW_MS) {
-      recentIntents.delete(key);
-    }
-  }
-
-  const key = `${account}:${action.action}:${action.tweetId}`;
-
-  if (recentIntents.has(key)) return;
   if (intentListeners.size === 0) return;
-
-  recentIntents.set(key, now);
 
   const event: RelayIntent = {
     action: action.action,

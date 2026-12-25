@@ -1,7 +1,6 @@
 import { X_SELECTORS } from "./x-selectors";
 import { setRepost } from "./list-api";
 import { debug } from "./debug";
-import { emitRelayIntent } from "./social-events";
 import { accountId } from "./list-cache";
 import { resolveIntentTweetId } from "./tweet-identity";
 
@@ -43,9 +42,14 @@ export function installQuickRepost() {
     const repost = button.matches(X_SELECTORS.repost);
     const controller = new AbortController();
     pending.set(key, controller);
-    if (repost) emitRelayIntent({ action: "retweet", tweetId: id });
+
     button.querySelector("[data-x3-repost-error]")?.remove();
     button.removeAttribute("title");
+    const previousBusy = button.getAttribute("aria-busy");
+
+    const busyToken = crypto.randomUUID();
+
+    button.dataset.x3RepostPending = busyToken;
     button.setAttribute("aria-busy", "true");
     void setRepost(
       id,
@@ -98,8 +102,14 @@ export function installQuickRepost() {
       })
       .finally(() => {
         pending.delete(key);
-        if (isCurrent()) {
-          button.removeAttribute("aria-busy");
+        if (button.dataset.x3RepostPending === busyToken) {
+          delete button.dataset.x3RepostPending;
+
+          if (previousBusy === null) {
+            button.removeAttribute("aria-busy");
+          } else {
+            button.setAttribute("aria-busy", previousBusy);
+          }
         }
       });
   }

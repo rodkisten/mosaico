@@ -1,4 +1,4 @@
-import { emitRelayIntent } from "./social-events";
+import { debug } from "./debug";
 import { X_SELECTORS } from "./x-selectors";
 import { resolveIntentTweetId } from "./tweet-identity";
 
@@ -67,7 +67,8 @@ export function installSocialIntents() {
 
     if (!tweetId) return;
 
-    emitRelayIntent({ action, tweetId });
+    // Relay dispatch belongs to confirmed network responses.
+    debug("social-intent", "attempt", action, tweetId);
   }
 
   window.addEventListener("click", onClick, true);

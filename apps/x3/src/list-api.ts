@@ -288,7 +288,7 @@ async function requestDirect(
     throw Error("Endpoint GraphQL inválido");
 
   const requestVariables = relay
-    ? { ...variables, ...(observed?.relayFlags ?? {}) }
+    ? { ...variables, ...observed?.relayFlags }
     : variables;
 
   signal.throwIfAborted();
@@ -592,6 +592,11 @@ export async function setRepost(
   signal: AbortSignal,
 ) {
   if (!/^\d+$/.test(tweetId)) throw Error("Tweet inválido");
+  const account = accountId();
+  if (!/^\d+$/.test(account)) {
+    throw Error("Conta indisponível");
+  }
+
   const name = repost ? "CreateRetweet" : "retweetButtonUnretweetMutation";
   const result = await request(
     name,
@@ -602,6 +607,11 @@ export async function setRepost(
   const payload = obj(result.data)[repost ? "create_retweet" : "unretweet"];
   if (!payload || typeof payload !== "object")
     throw Error("Repost não confirmado");
+  signal.throwIfAborted();
+  if (account !== accountId()) {
+    throw Error("Conta alterada");
+  }
+
   emitSocialAction({ action: repost ? "retweet" : "unretweet", tweetId });
 }
 
