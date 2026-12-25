@@ -217,6 +217,12 @@ export function useAppearance(spaces: boolean) {
       appearanceStorage.read(storageKey("x3:compact-profile:v1")),
     ),
   );
+  const [compactHashtags, setCompactHashtags] = useState(() =>
+    normalizeAppearanceFlag(
+      appearanceStorage.read(storageKey("x3:compact-hashtags:v1")),
+    ),
+  );
+
   const [leading, setLeading] = useState(() =>
     read("x3:post-leading", 1.4, 1, 2),
   );
@@ -265,6 +271,12 @@ export function useAppearance(spaces: boolean) {
       root.removeAttribute("data-x3-compact-profile");
     };
   }, [compact]);
+  useEffect(() => {
+    appearanceStorage.write(
+      storageKey("x3:compact-hashtags:v1"),
+      compactHashtags ? "1" : "0",
+    );
+  }, [compactHashtags]);
 
   return {
     size,
@@ -273,6 +285,8 @@ export function useAppearance(spaces: boolean) {
     setLeading,
     compact,
     setCompact,
+    compactHashtags,
+    setCompactHashtags,
   };
 }
 
@@ -283,9 +297,23 @@ export function AppearanceControls({
   setLeading,
   compact,
   setCompact,
+  compactHashtags,
+  setCompactHashtags,
 }: ReturnType<typeof useAppearance>) {
   return (
     <div className="x3-card">
+      <label className="x3-setting">
+        <span>
+          Hashtags compactas
+          <small>Agrupar hashtags fora do texto</small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={compactHashtags}
+          onChange={(event) => setCompactHashtags(event.target.checked)}
+        />
+      </label>
       <label className="x3-setting">
         <span>
           Perfil compacto

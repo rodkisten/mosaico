@@ -1,3 +1,4 @@
+import { NativeTweetHashtags } from "./NativeTweetHashtags";
 import { LaunchButton } from "./LaunchButton";
 import { HashtagDock } from "./HashtagDock";
 import { resolveX3Theme } from "./theme";
@@ -246,6 +247,7 @@ function App({ initial }: { initial: Settings }) {
       />
       <NativeSearch enabled={search} />
       <HashtagDock enabled={search} />
+      <NativeTweetHashtags enabled={appearance.compactHashtags} />
       <ProfileLists
         enabled={profileLists}
         native={profileNative}
