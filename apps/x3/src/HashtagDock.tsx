@@ -212,10 +212,7 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
     "xthree:!flex xthree:!w-full xthree:!items-center xthree:!justify-start xthree:!gap-2 xthree:!min-h-9 xthree:!h-auto xthree:!rounded-lg xthree:!border-0 xthree:!bg-transparent xthree:!px-2 xthree:!py-1.5 xthree:!text-sm xthree:!font-normal xthree:hover:bg-white/10 xthree:disabled:opacity-30";
   const iconClass = "xthree:size-4 xthree:shrink-0";
   return (
-    <aside
-      className="x3-surface fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] p-1"
-      style={{ background: "var(--x3-bg)", color: "var(--x3-fg)" }}
-    >
+    <aside className="x3-surface fixed bottom-20 left-3 z-[9999] max-w-[calc(100vw-1.5rem)] p-1 bg-[var(--x3-bg)] text-[color:var(--x3-fg)]">
       <style>
         {
           '[data-x3-query-tag="include"]{background:#10b98133!important;border-radius:4px}[data-x3-query-tag="exclude"]{background:#ef444433!important;border-radius:4px}'
@@ -245,12 +242,8 @@ export function HashtagDock({ enabled }: { enabled: boolean }) {
           ref={menu}
           role="dialog"
           aria-label={"Opções de " + tag}
-          className="x3-surface fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 p-1.5 max-h-[70dvh] overflow-y-auto"
-          style={{
-            ...position,
-            background: "var(--x3-bg)",
-            color: "var(--x3-fg)",
-          }}
+          className="x3-surface fixed z-[10000] grid w-56 max-w-[calc(100vw-16px)] gap-0.5 p-1.5 max-h-[70dvh] overflow-y-auto bg-[var(--x3-bg)] text-[color:var(--x3-fg)]"
+          style={position}
         >
           <div className="flex items-center justify-between gap-2 px-2 py-1">
             <strong className="truncate text-sm">{tag}</strong>

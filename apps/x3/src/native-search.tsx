@@ -1,3 +1,4 @@
+import type { CSSProperties as VirtualCSSProperties } from "react";
 import { queryListOptions } from "./use-query-lists";
 import { useState, useRef, useEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -137,10 +138,12 @@ function SearchControls({
               />
               <div ref={scroll} className="h-56 overflow-auto">
                 <div
-                  style={{
-                    height: virtual.getTotalSize(),
-                    position: "relative",
-                  }}
+                  className="relative h-[var(--x3-virtual-height)]"
+                  style={
+                    {
+                      "--x3-virtual-height": `${virtual.getTotalSize()}px`,
+                    } as VirtualCSSProperties
+                  }
                 >
                   {virtual.getVirtualItems().map((item) => {
                     const list = visible[item.index];
@@ -152,14 +155,12 @@ function SearchControls({
                         data-index={item.index}
                         aria-pressed={list.id === selection.id}
                         onClick={() => choose(list.id)}
-                        style={{
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                          width: "100%",
-                          transform: "translateY(" + item.start + "px)",
-                        }}
-                        className="flex min-h-11 items-center justify-between rounded-lg px-3 text-left hover:bg-current/10"
+                        style={
+                          {
+                            "--x3-virtual-offset": `${item.start}px`,
+                          } as VirtualCSSProperties
+                        }
+                        className="flex min-h-11 items-center justify-between rounded-lg px-3 text-left hover:bg-current/10 absolute top-0 left-0 w-full translate-y-[var(--x3-virtual-offset)]"
                       >
                         <span>{list.name}</span>
                         {list.id === selection.id && <span>✓</span>}

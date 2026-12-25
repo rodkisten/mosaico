@@ -1,3 +1,5 @@
+import type { CSSProperties as TailwindCSSProperties } from "react";
+import type { CSSProperties as VirtualCSSProperties } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useState, useRef } from "react";
 import { accountId, read, save, type List } from "./list-cache";
@@ -447,8 +449,13 @@ export function QuickAddPanel({
               <div className="h-full w-1/3 animate-pulse rounded-full bg-[#1d9bf0]" />
             ) : (
               <div
-                className="h-full rounded-full bg-[#1d9bf0]"
-                style={{ width: (100 * progress.done) / progress.total + "%" }}
+                className="h-full rounded-full bg-[#1d9bf0] w-[var(--x3-progress-width)]"
+                style={
+                  {
+                    "--x3-progress-width":
+                      (100 * progress.done) / progress.total + "%",
+                  } as TailwindCSSProperties
+                }
               />
             )}
           </div>
@@ -464,7 +471,14 @@ export function QuickAddPanel({
           frecency + checkbox) deixa o render principal limpo.
           ===================================================================== */}
       <div ref={scrollRef} className="max-h-[45vh] overflow-y-auto">
-        <div style={{ height: virtual.getTotalSize(), position: "relative" }}>
+        <div
+          className="relative h-[var(--x3-virtual-height)]"
+          style={
+            {
+              "--x3-virtual-height": `${virtual.getTotalSize()}px`,
+            } as VirtualCSSProperties
+          }
+        >
           {virtual.getVirtualItems().map((item) => {
             const l = filtered[item.index];
             const done = optimisticMembership(existing, pending, l.id);
@@ -475,14 +489,12 @@ export function QuickAddPanel({
                 key={l.id}
                 ref={virtual.measureElement}
                 data-index={item.index}
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  transform: `translateY(${item.start}px)`,
-                }}
-                className="x3-row-card"
+                style={
+                  {
+                    "--x3-virtual-offset": `${item.start}px`,
+                  } as VirtualCSSProperties
+                }
+                className="x3-row-card absolute top-0 left-0 w-full translate-y-[var(--x3-virtual-offset)]"
               >
                 <span className="flex min-w-0 items-center gap-3">
                   {l.image ? (

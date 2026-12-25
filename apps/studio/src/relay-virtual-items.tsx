@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties as TailwindCSSProperties } from "react";
+
 import { useRef } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { RelayItem } from "./relay-item";
@@ -42,16 +44,24 @@ export function VirtualRelayItems({
       className="max-h-[min(72dvh,900px)] min-h-0 overflow-y-auto overscroll-contain rounded-xl [scrollbar-gutter:stable]"
     >
       <div
-        className="relative w-full"
-        style={{ height: virtualizer.getTotalSize() }}
+        className="relative w-full h-[var(--relay-virtual-height)]"
+        style={
+          {
+            "--relay-virtual-height": `${virtualizer.getTotalSize()}px`,
+          } as TailwindCSSProperties
+        }
       >
         {virtualizer.getVirtualItems().map((row) => (
           <div
             key={row.key}
             data-index={row.index}
             ref={virtualizer.measureElement}
-            className="absolute left-0 top-0 w-full pb-2"
-            style={{ transform: `translateY(${row.start}px)` }}
+            className="absolute left-0 top-0 w-full pb-2 translate-y-[var(--relay-virtual-offset)]"
+            style={
+              {
+                "--relay-virtual-offset": `${row.start}px`,
+              } as TailwindCSSProperties
+            }
           >
             <RelayItem
               item={items[row.index]}
