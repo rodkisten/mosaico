@@ -1,3 +1,5 @@
+import { useUserActivity } from "./use-user-activity";
+import { MemberActivity } from "./MemberActivity";
 import { Switch } from "../components/ui/switch";
 import { SmartListsPanel } from "./SmartListsPanel";
 import { NativeLink } from "./NativeLink";
@@ -517,6 +519,12 @@ export function ListPanel({
       m.listId === selected &&
       (m.name + " @" + m.handle).toLowerCase().includes(query.toLowerCase()),
   );
+  const activity = useUserActivity(
+    owner,
+    filtered.map((member) => member.userId),
+    Boolean(selected),
+  );
+
   const ids = filtered.flatMap((m) => (m.userId ? [m.userId] : []));
   const copyReviewKey = JSON.stringify([scope, target, chosen]);
   const reviewingCopy = reviewCopy === copyReviewKey;
@@ -691,7 +699,7 @@ export function ListPanel({
           )}
           {filtered.map((m) => (
             <div
-              className="flex items-center gap-3 rounded-xl border border-current/10 p-3 transition-colors hover:bg-current/5"
+              className="flex min-w-0 items-start gap-2 rounded-xl border border-current/10 p-3 transition-colors hover:bg-current/5"
               key={m.handle}
             >
               {copyEnabled && m.userId && (
@@ -718,10 +726,18 @@ export function ListPanel({
                   loading="lazy"
                 />
               )}
-              <NativeLink href={"/" + m.handle}>
-                <strong>{m.name}</strong>
-                <small>@{m.handle}</small>
-              </NativeLink>
+              <div className="grid min-w-0 flex-1 gap-2">
+                <NativeLink href={"/" + m.handle}>
+                  <strong>{m.name}</strong>
+                  <small>@{m.handle}</small>
+                </NativeLink>
+                <MemberActivity
+                  author={m.userId}
+                  snapshot={m.userId ? activity.data?.[m.userId] : undefined}
+                  loading={activity.isFetching}
+                  failed={activity.isError}
+                />
+              </div>
             </div>
           ))}
         </>
