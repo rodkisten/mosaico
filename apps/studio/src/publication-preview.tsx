@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import { RelayRichText } from "./relay-rich-text";
+import { PublicationCaption } from "./publication-caption";
 import { RelaySmartLink } from "./relay-smart-link";
 import useEmblaCarousel from "embla-carousel-react";
 import "photoswipe/style.css";
@@ -133,7 +133,7 @@ export function PublicationPreview({
   }
   const [ref, api] = useEmblaCarousel({ loop: false });
   const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
+
   const { author, text } = publicationText(item);
   const original = https(item.canonical_url ?? item.url);
   const avatar = publicationAvatar(item);
@@ -168,26 +168,11 @@ export function PublicationPreview({
         </div>
       )}
       {typeof text === "string" && text && (
-        <div>
-          <p
-            className={
-              expanded
-                ? "whitespace-pre-wrap text-sm"
-                : "line-clamp-3 whitespace-pre-wrap text-sm"
-            }
-          >
-            <RelayRichText text={text} platform={platform} />
-          </p>
-          {text.length > 120 && (
-            <button
-              type="button"
-              className="text-xs text-zinc-400"
-              onClick={() => setExpanded(!expanded)}
-            >
-              {expanded ? "Ver menos" : "Ver mais"}
-            </button>
-          )}
-        </div>
+        <PublicationCaption
+          key={JSON.stringify([original, platform, text])}
+          text={text}
+          platform={platform}
+        />
       )}
       {media.length > 0 && (
         <div className="space-y-2">

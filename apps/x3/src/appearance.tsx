@@ -14,6 +14,7 @@ const css = `
 article:not(#x3-root *):not([data-x3-app] *) :is(.text-body.whitespace-pre-wrap,[data-testid="tweetText"]) {
   font-size: var(--x3-post-size,15px)!important;
   line-height: var(--x3-post-leading,1.4)!important;
+  white-space:normal!important;
 }
 article:not(#x3-root *):not([data-x3-app] *) .x-middot-group:has([id$="-author"]):has([id$="-time"]) {
   position:relative; display:flex;align-items:flex-end;gap:4px;padding-bottom:2px;
