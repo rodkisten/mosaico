@@ -1,0 +1,159 @@
+import { useRef, useState } from "react";
+import { storageKey } from "./channel";
+import { createResilientStorage } from "../../../packages/shared-ui/src/storage/resilient-storage";
+import {
+  decodeLaunchPosition,
+  isLaunchDrag,
+  moveLaunchPosition,
+  type LaunchPosition,
+} from "./launch-position";
+
+const storage = createResilientStorage();
+const positionKey = "x3:launch-position:v1";
+
+type Gesture = {
+  pointer: number;
+  x: number;
+  y: number;
+  origin: LaunchPosition;
+  dragged: boolean;
+};
+
+export function LaunchButton({
+  updateAvailable,
+  onOpen,
+}: {
+  updateAvailable: boolean;
+  onOpen: () => void;
+}) {
+  const [position, setPosition] = useState(() =>
+    decodeLaunchPosition(storage.read(storageKey(positionKey))),
+  );
+  const current = useRef(position);
+  const gesture = useRef<Gesture | null>(null);
+  const suppressClick = useRef(false);
+
+  return (
+    <div
+      data-x3-launch-region=""
+      style={{
+        position: "fixed",
+        top: "calc(env(safe-area-inset-top, 0px) + 32px)",
+        right: "calc(env(safe-area-inset-right, 0px) + 32px)",
+        bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)",
+        left: "calc(env(safe-area-inset-left, 0px) + 32px)",
+        pointerEvents: "none",
+        zIndex: 1000,
+      }}
+    >
+      <button
+        type="button"
+        className="launch"
+        data-testid="x3-launch"
+        aria-label={
+          updateAvailable
+            ? "X3 settings · atualização disponível"
+            : "X3 settings"
+        }
+        style={{
+          position: "absolute",
+          inset: "auto",
+          left: `${position.x * 100}%`,
+          top: `${position.y * 100}%`,
+          transform: "translate(-50%, -50%)",
+          width: 44,
+          height: 44,
+          minWidth: 44,
+          minHeight: 44,
+          touchAction: "none",
+          pointerEvents: "auto",
+          userSelect: "none",
+        }}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+
+          suppressClick.current = false;
+          gesture.current = {
+            pointer: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            origin: current.current,
+            dragged: false,
+          };
+
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          const active = gesture.current;
+          if (!active || active.pointer !== event.pointerId) return;
+
+          const dx = event.clientX - active.x;
+          const dy = event.clientY - active.y;
+
+          if (!active.dragged && !isLaunchDrag(dx, dy)) return;
+
+          active.dragged = true;
+          suppressClick.current = true;
+
+          const bounds =
+            event.currentTarget.parentElement?.getBoundingClientRect();
+
+          if (!bounds) return;
+
+          const next = moveLaunchPosition(
+            active.origin,
+            dx,
+            dy,
+            bounds.width,
+            bounds.height,
+          );
+
+          current.current = next;
+          setPosition(next);
+        }}
+        onPointerUp={(event) => {
+          const active = gesture.current;
+          if (!active || active.pointer !== event.pointerId) return;
+
+          gesture.current = null;
+
+          if (active.dragged) {
+            storage.write(
+              storageKey(positionKey),
+              JSON.stringify(current.current),
+            );
+          }
+        }}
+        onPointerCancel={() => {
+          const active = gesture.current;
+          if (!active) return;
+
+          gesture.current = null;
+          current.current = active.origin;
+          setPosition(active.origin);
+          suppressClick.current = true;
+        }}
+        onLostPointerCapture={() => {
+          const active = gesture.current;
+          if (!active) return;
+
+          gesture.current = null;
+          current.current = active.origin;
+          setPosition(active.origin);
+          suppressClick.current = true;
+        }}
+        onClick={(event) => {
+          if (event.detail !== 0 && suppressClick.current) {
+            suppressClick.current = false;
+            return;
+          }
+
+          onOpen();
+        }}
+      >
+        <span className="text-sm font-bold">x3</span>
+        {updateAvailable && <span className="ml-1 text-[#1d9bf0]">●</span>}
+      </button>
+    </div>
+  );
+}

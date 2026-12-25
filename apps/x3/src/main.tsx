@@ -1,3 +1,4 @@
+import { LaunchButton } from "./LaunchButton";
 import { HashtagDock } from "./HashtagDock";
 import { resolveX3Theme } from "./theme";
 import { rememberChannel } from "./channel-presence";
@@ -253,13 +254,9 @@ function App({ initial }: { initial: Settings }) {
           if (!dialog.current?.open) dialog.current?.showModal();
         }}
       />
-      <button
-        className="launch"
-        aria-label={
-          update.latest ? "X3 settings · atualização disponível" : "X3 settings"
-        }
-        data-testid="x3-launch"
-        onClick={() => {
+      <LaunchButton
+        updateAvailable={Boolean(update.latest)}
+        onOpen={() => {
           setHandle("");
           restoreShellAccount();
           if (activeTab !== tab) {
@@ -267,9 +264,7 @@ function App({ initial }: { initial: Settings }) {
           }
           if (!dialog.current?.open) dialog.current?.showModal();
         }}
-      >
-        ⚙{update.latest && <span className="ml-1 text-[#1d9bf0]">●</span>}
-      </button>
+      />
       <dialog
         data-testid="x3-dialog"
         ref={dialog}
