@@ -6,13 +6,13 @@
   "scripts": {
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\" \"src/**/*.test.mjs\""
   },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1"
+  },
   "devDependencies": {
     "@types/react": "19.2.13"
   },
   "peerDependencies": {
     "react": "^19.0.0"
-  },
-  "dependencies": {
-    "class-variance-authority": "^0.7.1"
   }
 }
