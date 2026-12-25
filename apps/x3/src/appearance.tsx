@@ -1,33 +1,41 @@
+import { createResilientStorage } from "../../../packages/shared-ui/src/storage/resilient-storage";
+import {
+  normalizeAppearanceFlag,
+  normalizeAppearanceNumber,
+} from "./appearance-preferences";
+
 import { storageKey } from "./channel";
 import { observeDom } from "./dom-scheduler";
 import { useEffect, useState } from "react";
 
+const appearanceStorage = createResilientStorage();
+
 const css = `
-article :is(.text-body.whitespace-pre-wrap,[data-testid="tweetText"]) {
+article:not(#x3-root *):not([data-x3-app] *) :is(.text-body.whitespace-pre-wrap,[data-testid="tweetText"]) {
   font-size: var(--x3-post-size,15px)!important;
   line-height: var(--x3-post-leading,1.4)!important;
 }
-article .x-middot-group:has([id$="-author"]):has([id$="-time"]) {
+article:not(#x3-root *):not([data-x3-app] *) .x-middot-group:has([id$="-author"]):has([id$="-time"]) {
   position:relative; display:flex;align-items:flex-end;gap:4px;padding-bottom:2px;
 }
-article .x-middot-group > div:has(>[id$="-author"]) {margin-bottom:0!important}
-article [id$="-author"] {flex-direction:column;align-items:flex-start!important;gap:0!important;min-width:0}
-article [id$="-author"] > span:first-child {flex-shrink:1!important}
-article .x-middot-group > span:has(>[id$="-time"]) {position:static;display:inline-flex;font-size:12px;margin-inline-start:6px}
-article [id$="-time"] {font-size:12px!important}
-article [id$="-author"] > span:last-child {max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+article:not(#x3-root *):not([data-x3-app] *) .x-middot-group > div:has(>[id$="-author"]) {margin-bottom:0!important}
+article:not(#x3-root *):not([data-x3-app] *) [id$="-author"] {flex-direction:column;align-items:flex-start!important;gap:0!important;min-width:0}
+article:not(#x3-root *):not([data-x3-app] *) [id$="-author"] > span:first-child {flex-shrink:1!important}
+article:not(#x3-root *):not([data-x3-app] *) .x-middot-group > span:has(>[id$="-time"]) {position:static;display:inline-flex;font-size:12px;margin-inline-start:6px}
+article:not(#x3-root *):not([data-x3-app] *) [id$="-time"] {font-size:12px!important}
+article:not(#x3-root *):not([data-x3-app] *) [id$="-author"] > span:last-child {max-width:100%;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 [data-x3-language] {font-size:11px!important;color:var(--x-fg-secondary);cursor:pointer}
 [data-x3-translation-row] > :not([data-x3-language]) {display:none!important}
 [data-x3-language] > * {display:none!important}
 [data-x3-language]::after {content:attr(data-x3-language)}
 [data-x3-space-surface] {display:none!important}
-[data-x3-profile-bio] {font-size:13px!important;line-height:1.35!important;white-space:normal!important;margin-block:4px!important}
-[data-x3-profile-bio] * {font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
-[data-x3-profile-joined],
-[data-x3-profile-location] {
+html[data-x3-compact-profile] [data-x3-profile-bio] {font-size:13px!important;line-height:1.35!important;white-space:normal!important;margin-block:4px!important}
+html[data-x3-compact-profile] [data-x3-profile-bio] * {font-size:inherit!important;line-height:inherit!important;white-space:normal!important}
+html[data-x3-compact-profile] [data-x3-profile-joined],
+html[data-x3-compact-profile] [data-x3-profile-location] {
   display:none!important;
 }
-[data-x3-profile-links] {
+html[data-x3-compact-profile] [data-x3-profile-links] {
   display:flex!important;
   flex-wrap:nowrap!important;
   align-items:center!important;
@@ -37,15 +45,15 @@ article [id$="-author"] > span:last-child {max-width:100%;font-size:12px;overflo
   scrollbar-width:none;
   white-space:nowrap!important;
 }
-[data-x3-profile-links] a {
+html[data-x3-compact-profile] [data-x3-profile-links] a {
   flex-shrink:0;
   font-size:12px!important;
 }
-[data-x3-profile-links]::-webkit-scrollbar {
+html[data-x3-compact-profile] [data-x3-profile-links]::-webkit-scrollbar {
   display:none;
 }
-[data-x3-profile-counts] {display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px!important}
-[data-x3-profile-counts] > [data-x3-portal="profile-lists"] {flex-basis:100%;order:99}
+html[data-x3-compact-profile] [data-x3-profile-counts] {display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px!important}
+html[data-x3-compact-profile] [data-x3-profile-counts] > [data-x3-portal="profile-lists"] {flex-basis:100%;order:99}
 button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"]),button[data-testid="grok"],button[aria-label="Grok"] {display:none!important}
 
 `;
@@ -131,10 +139,14 @@ function compactProfile() {
 }
 
 function reconcile(spaces: boolean) {
-  compactProfile();
+  if (document.documentElement.hasAttribute("data-x3-compact-profile")) {
+    compactProfile();
+  }
   for (const button of document.querySelectorAll<HTMLElement>(
     'button, [role="button"]',
   )) {
+    if (button.closest("#x3-root,[data-x3-app]")) continue;
+
     const action = (button.textContent ?? "").trim();
     const row = button.parentElement;
     const label = Array.from(row?.children ?? [])
@@ -189,19 +201,21 @@ function reconcile(spaces: boolean) {
 }
 
 function read(key: string, fallback: number, min: number, max: number) {
-  try {
-    const raw = localStorage.getItem(storageKey(key));
-    const value = raw === null ? fallback : Number(raw);
-    return Number.isFinite(value)
-      ? Math.min(max, Math.max(min, value))
-      : fallback;
-  } catch {
-    return fallback;
-  }
+  return normalizeAppearanceNumber(
+    appearanceStorage.read(storageKey(key)),
+    fallback,
+    min,
+    max,
+  );
 }
 
 export function useAppearance(spaces: boolean) {
   const [size, setSize] = useState(() => read("x3:post-size", 15, 11, 24));
+  const [compact, setCompact] = useState(() =>
+    normalizeAppearanceFlag(
+      appearanceStorage.read(storageKey("x3:compact-profile:v1")),
+    ),
+  );
   const [leading, setLeading] = useState(() =>
     read("x3:post-leading", 1.4, 1, 2),
   );
@@ -230,11 +244,35 @@ export function useAppearance(spaces: boolean) {
       String(leading),
     );
     try {
-      localStorage.setItem(storageKey("x3:post-size"), String(size));
-      localStorage.setItem(storageKey("x3:post-leading"), String(leading));
+      appearanceStorage.write(storageKey("x3:post-size"), String(size));
+      appearanceStorage.write(storageKey("x3:post-leading"), String(leading));
     } catch {}
   }, [size, leading]);
-  return { size, setSize, leading, setLeading };
+  useEffect(() => {
+    const root = document.documentElement;
+
+    root.toggleAttribute("data-x3-compact-profile", compact);
+
+    appearanceStorage.write(
+      storageKey("x3:compact-profile:v1"),
+      compact ? "1" : "0",
+    );
+
+    if (compact) compactProfile();
+
+    return () => {
+      root.removeAttribute("data-x3-compact-profile");
+    };
+  }, [compact]);
+
+  return {
+    size,
+    setSize,
+    leading,
+    setLeading,
+    compact,
+    setCompact,
+  };
 }
 
 export function AppearanceControls({
@@ -242,9 +280,23 @@ export function AppearanceControls({
   setSize,
   leading,
   setLeading,
+  compact,
+  setCompact,
 }: ReturnType<typeof useAppearance>) {
   return (
     <div className="x3-card">
+      <label className="x3-setting">
+        <span>
+          Perfil compacto
+          <small>Ocultar localização e data de entrada</small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={compact}
+          onChange={(event) => setCompact(event.target.checked)}
+        />
+      </label>
       <label>
         <span>
           Fonte dos posts <small>{size}px</small>
@@ -255,7 +307,7 @@ export function AppearanceControls({
           max={24}
           step={1}
           value={size}
-          onChange={(e) => setSize(Number(e.target.value))}
+          onChange={(event) => setSize(Number(event.target.value))}
         />
       </label>
       <label>
@@ -268,7 +320,7 @@ export function AppearanceControls({
           max={2}
           step={0.05}
           value={leading}
-          onChange={(e) => setLeading(Number(e.target.value))}
+          onChange={(event) => setLeading(Number(event.target.value))}
         />
       </label>
       <p style={{ fontSize: size, lineHeight: leading }}>
