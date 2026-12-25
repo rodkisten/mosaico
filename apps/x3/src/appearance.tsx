@@ -323,7 +323,7 @@ export function AppearanceControls({
           onChange={(event) => setLeading(Number(event.target.value))}
         />
       </label>
-      <p style={{ fontSize: size, lineHeight: leading }}>
+      <p className="text-[length:var(--x3-post-size)] leading-[var(--x3-post-leading)]">
         Prévia da tipografia da timeline. Ajuste o texto para uma leitura
         confortável.
       </p>

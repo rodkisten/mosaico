@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useRef, useState } from "react";
 import { storageKey } from "./channel";
 import { createResilientStorage } from "../../../packages/shared-ui/src/storage/resilient-storage";
@@ -36,39 +37,23 @@ export function LaunchButton({
   return (
     <div
       data-x3-launch-region=""
-      style={{
-        position: "fixed",
-        top: "calc(env(safe-area-inset-top, 0px) + 32px)",
-        right: "calc(env(safe-area-inset-right, 0px) + 32px)",
-        bottom: "calc(env(safe-area-inset-bottom, 0px) + 88px)",
-        left: "calc(env(safe-area-inset-left, 0px) + 32px)",
-        pointerEvents: "none",
-        zIndex: 1000,
-      }}
+      className="fixed pointer-events-none z-[1000] top-[calc(env(safe-area-inset-top,0px)+32px)] right-[calc(env(safe-area-inset-right,0px)+32px)] bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] left-[calc(env(safe-area-inset-left,0px)+32px)]"
     >
       <button
         type="button"
-        className="launch"
+        className="absolute pointer-events-auto left-[var(--x3-fab-x)] top-[var(--x3-fab-y)] -translate-x-1/2 -translate-y-1/2 inline-flex size-11 min-h-11 min-w-11 items-center justify-center gap-0.5 touch-none select-none rounded-full border border-[color:var(--x3-fg)]/20 bg-[var(--x3-bg)] text-[color:var(--x3-fg)] shadow-lg cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         data-testid="x3-launch"
         aria-label={
           updateAvailable
             ? "X3 settings · atualização disponível"
             : "X3 settings"
         }
-        style={{
-          position: "absolute",
-          inset: "auto",
-          left: `${position.x * 100}%`,
-          top: `${position.y * 100}%`,
-          transform: "translate(-50%, -50%)",
-          width: 44,
-          height: 44,
-          minWidth: 44,
-          minHeight: 44,
-          touchAction: "none",
-          pointerEvents: "auto",
-          userSelect: "none",
-        }}
+        style={
+          {
+            "--x3-fab-x": `${position.x * 100}%`,
+            "--x3-fab-y": `${position.y * 100}%`,
+          } as CSSProperties
+        }
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return;
 
