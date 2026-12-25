@@ -257,6 +257,18 @@ function App({ initial }: { initial: Settings }) {
         }}
       />
       <LaunchButton
+        onOpenLists={
+          manager
+            ? () => {
+                setHandle("");
+                restoreShellAccount();
+                setTab("lists");
+                if (!dialog.current?.open) {
+                  dialog.current?.showModal();
+                }
+              }
+            : undefined
+        }
         updateAvailable={Boolean(update.latest)}
         onOpen={() => {
           setHandle("");

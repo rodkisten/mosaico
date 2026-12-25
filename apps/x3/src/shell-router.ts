@@ -1,3 +1,5 @@
+import { createResilientStorage } from "../../../packages/shared-ui/src/storage/resilient-storage";
+const routeStorage = createResilientStorage();
 import { accountId } from "./list-cache";
 import { storageKey } from "./channel";
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -28,9 +30,7 @@ function routeKey(owner: string) {
 function restore(owner: string) {
   try {
     return normalize(
-      JSON.parse(
-        (owner ? localStorage.getItem(routeKey(owner)) : null) ?? "null",
-      ),
+      JSON.parse((owner ? routeStorage.read(routeKey(owner)) : null) ?? "null"),
     );
   } catch {
     return normalize(null);
@@ -51,7 +51,7 @@ shellHistory.subscribe(() => {
     listId: new URLSearchParams(loc.search).get("listId"),
   });
   try {
-    if (owner) localStorage.setItem(routeKey(owner), JSON.stringify(current));
+    if (owner) routeStorage.write(routeKey(owner), JSON.stringify(current));
   } catch {}
   for (const listener of listeners) listener();
 });

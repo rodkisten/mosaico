@@ -487,6 +487,9 @@ export async function relayLists(signal: AbortSignal, initialCursor?: string) {
       signal,
     );
 
+    signal.throwIfAborted();
+    if (account !== accountId()) throw Error("Conta alterada");
+
     const page = parseRelayLists(raw, account);
     for (const list of page.lists) found.set(list.id, list);
 

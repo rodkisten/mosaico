@@ -1,3 +1,4 @@
+import { List } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useRef, useState } from "react";
 import { storageKey } from "./channel";
@@ -23,9 +24,11 @@ type Gesture = {
 export function LaunchButton({
   updateAvailable,
   onOpen,
+  onOpenLists,
 }: {
   updateAvailable: boolean;
   onOpen: () => void;
+  onOpenLists?: () => void;
 }) {
   const [position, setPosition] = useState(() =>
     decodeLaunchPosition(storage.read(storageKey(positionKey))),
@@ -139,6 +142,23 @@ export function LaunchButton({
         <span className="text-sm font-bold">x3</span>
         {updateAvailable && <span className="ml-1 text-[#1d9bf0]">●</span>}
       </button>
+      {onOpenLists && (
+        <button
+          type="button"
+          aria-label="Abrir listas"
+          title="Abrir listas"
+          className="absolute pointer-events-auto left-[var(--x3-list-x)] top-[var(--x3-list-y)] -translate-x-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full border border-current/15 bg-[var(--x3-bg)] text-[color:var(--x3-fg)] shadow-md focus-visible:outline-2 focus-visible:outline-current"
+          style={
+            {
+              "--x3-list-x": `calc(${position.x * 100}% + ${position.x > 0.5 ? -48 : 48}px)`,
+              "--x3-list-y": `${position.y * 100}%`,
+            } as CSSProperties
+          }
+          onClick={onOpenLists}
+        >
+          <List className="size-4" />
+        </button>
+      )}
     </div>
   );
 }
