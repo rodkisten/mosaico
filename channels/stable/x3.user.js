@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name X3
 // @namespace club.migos.x3
-// @version 0.1.233
+// @version 0.1.234
 // @description X3 channel: main
 // @match https://x.com/*
 // @match https://twitter.com/*
@@ -35231,7 +35231,7 @@ Error generating stack: ` + o.message + `
     let e = {
       id: Xt.id,
       branch: Xt.branch,
-      version: "0.1.233",
+      version: "0.1.234",
       observedAt: Date.now()
     };
     try {
@@ -35313,7 +35313,7 @@ Error generating stack: ` + o.message + `
 
   // src/ChannelManager.tsx
   function che({ channel: e }) {
-    let t = e.branch === Xt.branch, r = E7(e.id, e.branch), o = t ? "0.1.233" : r?.version, a = o ? tf(e.version, o) : !1;
+    let t = e.branch === Xt.branch, r = E7(e.id, e.branch), o = t ? "0.1.234" : r?.version, a = o ? tf(e.version, o) : !1;
     return /* @__PURE__ */ (0, Ar.jsxs)("article", { className: "x3-channel-card", children: [
       /* @__PURE__ */ (0, Ar.jsxs)("div", { className: "x3-channel-card-header", children: [
         /* @__PURE__ */ (0, Ar.jsx)("span", { className: "x3-channel-symbol", "aria-hidden": "true", children: e.stable ? "\u2713" : "\u2318" }),
@@ -35384,7 +35384,7 @@ Error generating stack: ` + o.message + `
     n(s, "refresh");
     let l = {
       ...Xt,
-      version: "0.1.233",
+      version: "0.1.234",
       publishedAt: ""
     }, c = e?.channels ?? [], d = c.some((f) => f.id === Xt.id) ? c : [l, ...c];
     return /* @__PURE__ */ (0, Ar.jsxs)("section", { className: "x3-channel-manager", "aria-label": "Canais do X3", children: [
@@ -42468,7 +42468,7 @@ Error generating stack: ` + o.message + `
     return /^\d+$/.test(e) ? !!await Tee("mosaico:token:" + e, "") : !1;
   }
   async function pr(e, t, r, o, a, i) {
-    if (t !== "GET" && !r.endsWith("/heartbeat")) {
+    if (t !== "GET" && !r.endsWith("/heartbeat") && !(t === "POST" && r === "/activity/" + e + "/users/batch")) {
       if (e !== F()) throw Error("Conta alterada");
       return cee(
         new AbortController().signal,
@@ -47223,7 +47223,7 @@ Error generating stack: ` + o.message + `
 
   // src/updates.tsx
   function ure() {
-    let e = typeof GM_info > "u" ? "0.1.233" : GM_info.script.version, [t, r] = (0, _s.useState)(), [o, a] = (0, _s.useState)(!1), [i, s] = (0, _s.useState)(!1), l = (0, _s.useRef)(!1), c = (0, _s.useCallback)(() => {
+    let e = typeof GM_info > "u" ? "0.1.234" : GM_info.script.version, [t, r] = (0, _s.useState)(), [o, a] = (0, _s.useState)(!1), [i, s] = (0, _s.useState)(!1), l = (0, _s.useRef)(!1), c = (0, _s.useCallback)(() => {
       if (!e || typeof GM_xmlhttpRequest != "function" || l.current)
         return;
       l.current = !0, a(!0), s(!1);
@@ -55871,7 +55871,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
                     children: [
                       Xt.stable ? "Stable" : Xt.branch,
                       " \xB7 ",
-                      "0.1.233"
+                      "0.1.234"
                     ]
                   }
                 )
@@ -56203,7 +56203,7 @@ button:has(svg[data-icon="icon-logo-grok"]),a:has(svg[data-icon="icon-logo-grok"
       ):not(article *) { display: none !important; }
     `, document.head.append(t);
       let r = document.createElement("div");
-      r.id = "x3-root", r.dataset.version = "0.1.233", r.dataset.x3Version = "0.1.233", r.dataset.x3Channel = Xt.branch, r.dataset.x3ChannelId = Xt.id, document.body.append(r);
+      r.id = "x3-root", r.dataset.version = "0.1.234", r.dataset.x3Version = "0.1.234", r.dataset.x3Channel = Xt.branch, r.dataset.x3ChannelId = Xt.id, document.body.append(r);
       let o = document.createElement("style");
       o.textContent = `@layer x3-base, theme, components, utilities;
 ` + vne + `

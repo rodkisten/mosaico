@@ -710,14 +710,14 @@
       "name": "X3",
       "namespace": "club.migos.x3",
       "stable": true,
-      "version": "0.1.233",
-      "commit": "6ccb15e846e6a9f23852f158cbab9f4894a276b7",
+      "version": "0.1.234",
+      "commit": "89299b2fa25e23d208e4315533776bf3c11b0bc2",
       "downloadUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.user.js",
       "updateUrl": "https://raw.githubusercontent.com/rodkisten/mosaico/main/apps/x3/x3.meta.js",
-      "publishedAt": "2026-12-25T15:33:27.430Z",
-      "sha256": "00e067399417d2ce47154f8ae93fc06f2481b139a5ce04dc5eaa6fac10cdc710",
-      "metadataSha256": "c41ea484b4c90f32f8cabd3363c56dd5e271085e6991fab4b067eb7d429f5ed2",
-      "bytes": 2043730
+      "publishedAt": "2026-12-25T15:51:27.642Z",
+      "sha256": "3fbdf112316f7a1d089bc6924468f087e79174ebf958a7a0dcaaf22949d63865",
+      "metadataSha256": "ff3e17427ef089b03ddd0b7b1fa7f7386c69b733b459677c44d7402d4e40ee8c",
+      "bytes": 2043792
     },
     "feat-x3-smart-lists-ea648177443294ae": {
       "id": "feat-x3-smart-lists-ea648177443294ae",
