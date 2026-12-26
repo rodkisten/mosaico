@@ -9,7 +9,7 @@
     "build": "wrangler deploy --dry-run --outdir dist --env dev",
     "prisma:once": "node --experimental-transform-types scripts/prisma-executor.mjs --once",
     "prisma:check": "node --experimental-transform-types scripts/prisma-executor.mjs --check",
-    "test:migrations": "python3 tests/migration-regression.py && python3 tests/smart-list-lease-regression.py && python3 tests/rate-limit-regression.py && python3 tests/smart-capture-regression.py && python3 tests/capture-release-regression.py && python3 tests/capture-relay-regression.py && python3 tests/capture-relay-circuit-regression.py && python3 tests/account-security-regression.py && python3 tests/account-resources-regression.py && python3 tests/snapshot-publisher-regression.py && python3 tests/snapshot-staging-regression.py && python3 tests/staging-finalizer-regression.py && python3 tests/staging-lifecycle-regression.py",
+    "test:migrations": "python3 tests/migration-regression.py && python3 tests/smart-list-lease-regression.py && python3 tests/rate-limit-regression.py && python3 tests/smart-capture-regression.py && python3 tests/capture-release-regression.py && python3 tests/capture-relay-regression.py && python3 tests/capture-relay-circuit-regression.py && python3 tests/account-security-regression.py && python3 tests/account-resources-regression.py && python3 tests/snapshot-publisher-regression.py && python3 tests/snapshot-staging-regression.py && python3 tests/staging-finalizer-regression.py && python3 tests/staging-lifecycle-regression.py && python3 tests/staging-credential-regression.py",
     "capture:check": "bash scripts/prisma-capture.sh --check",
     "capture:inspect": "bash scripts/prisma-capture.sh --inspect",
     "capture:recover": "bash scripts/prisma-capture.sh --apply",
