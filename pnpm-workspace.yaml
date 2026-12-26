@@ -11,6 +11,8 @@ allowBuilds:
   "esbuild@0.25.12": true
 
 minimumReleaseAgeExclude:
+  - "@rodkisten/uai-tokens"
+  - "@rodkisten/uai-ui"
   - '@rodkisten/code-standards'
   - '@rodkisten/uai-tokens@0.2.0'
   - '@rodkisten/uai-ui@0.2.0'

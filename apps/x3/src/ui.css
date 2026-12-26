@@ -466,3 +466,10 @@
   ) {
   color: #146eb0;
 }
+
+/* UAI LIVE THEME BRIDGE */
+#x3-root[data-uai-version] {
+  --x3-bg: var(--background) !important;
+  --x3-fg: var(--foreground) !important;
+  font-family: var(--font-sans, inherit);
+}
