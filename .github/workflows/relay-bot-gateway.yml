@@ -83,3 +83,14 @@ jobs:
             --experimental-transform-types --test \
             tests/relay-bot-gateway.test.ts \
             tests/relay-bot-jobs.test.ts
+
+      - name: Media data plane quality
+        run: |
+          pnpm exec oxfmt --check \
+            apps/relay-bot/src/media \
+            apps/relay-bot/tests/media-plane.test.mjs
+          pnpm exec oxlint \
+            apps/relay-bot/src/media \
+            apps/relay-bot/tests/media-plane.test.mjs
+          pnpm --dir apps/relay-bot exec node \
+            --test tests/media-plane.test.mjs
