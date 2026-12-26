@@ -1,0 +1,96 @@
+name: Relay Bot Gateway
+
+on:
+  push:
+    branches:
+      - main
+      - feat/relay-bot
+      - feat/relay-bot-v2
+    paths:
+      - "apps/relay-bot/**"
+      - "apps/relay/src/services/relay-bot-gateway.ts"
+      - "apps/relay/tests/relay-bot-gateway.test.ts"
+      - "apps/relay/tests/relay-bot-jobs.test.ts"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/relay-bot-gateway.yml"
+  pull_request:
+    paths:
+      - "apps/relay-bot/**"
+      - "apps/relay/src/services/relay-bot-gateway.ts"
+      - "apps/relay/tests/relay-bot-gateway.test.ts"
+      - "apps/relay/tests/relay-bot-jobs.test.ts"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/relay-bot-gateway.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: relay-bot-gateway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gateway:
+    name: Gateway regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install workspace
+        uses: rodkisten/github/execute@27dc11875b89964b37aa5d3c5333eedd646d272d
+        with:
+          node-version: "24"
+          package-manager: pnpm
+          package-manager-version: "12.0.0"
+          install: "true"
+          script: |
+            set -Eeuo pipefail
+            node --version
+            pnpm --version
+
+      - name: Format
+        run: |
+          pnpm exec oxfmt --check \
+            apps/relay-bot/src/gateway.ts \
+            apps/relay-bot/tests/gateway.test.mjs \
+            apps/relay-bot/tests/readiness.test.mjs \
+            apps/relay-bot/package.json
+
+      - name: Lint
+        run: |
+          pnpm exec oxlint \
+            apps/relay-bot/src/gateway.ts \
+            apps/relay-bot/tests/gateway.test.mjs \
+            apps/relay-bot/tests/readiness.test.mjs
+
+      - name: Typecheck
+        run: pnpm --filter @rodkisten/relay-bot typecheck
+
+      - name: Integration regression
+        run: pnpm --filter @rodkisten/relay-bot test
+
+      - name: Relay gateway client regression
+        working-directory: apps/relay
+        run: |
+          node --import ./tests/register-loader.mjs \
+            --experimental-transform-types --test \
+            tests/relay-bot-gateway.test.ts \
+            tests/relay-bot-jobs.test.ts
+
+      - name: Media data plane quality
+        run: |
+          pnpm exec oxfmt --check \
+            apps/relay-bot/src/media \
+            apps/relay-bot/tests/media-plane.test.mjs
+          pnpm exec oxlint \
+            apps/relay-bot/src/media \
+            apps/relay-bot/tests/media-plane.test.mjs
+          pnpm --dir apps/relay-bot exec node \
+            --test tests/media-plane.test.mjs
