@@ -8,8 +8,8 @@ for migration in sorted((root / "migrations").glob("*.sql")):
     db.executescript(migration.read_text())
 
 source = (root / "src/rate-limits/repository.ts").read_text()
-insert = re.search(r"const insertObservation = `(.*?)`;", source, re.S)[1]
-upsert = re.search(r"const upsertBucket = `(.*?)`;", source, re.S)[1]
+insert = re.search(r"const insertObservation = `(.*?)`;", source, re.DOTALL)[1]
+upsert = re.search(r"const upsertBucket = `(.*?)`;", source, re.DOTALL)[1]
 
 
 def observe(id, at, remaining, reset, cooldown=None, account="1"):
@@ -46,3 +46,4 @@ assert bucket("2") == (2, 200, None)
 assert bucket() == (99, 200, 110)
 assert db.execute("SELECT COUNT(*) FROM rate_limit_observations").fetchone() == (8,)
 print("PASS: rate limit repository SQL regression")
+
