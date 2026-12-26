@@ -1,3 +1,4 @@
+import { captureClaimResponse } from "./capture-capabilities";
 import {
   readCaptureRelayMetrics,
   readCaptureRelayCircuit,
@@ -185,7 +186,7 @@ function registerCaptureClaim(
         .bind(token, now + 120_000, keys.account, keys.source, now, now)
         .first();
       if (!lease) return c.json({ error: "NOT_DUE" }, 409);
-      return c.json({ ...lease, leaseToken: token });
+      return c.json(await captureClaimResponse(c.env.DB, lease, token));
     },
   );
 }
