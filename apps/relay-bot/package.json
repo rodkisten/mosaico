@@ -1,0 +1,14 @@
+{
+  "name": "@rodkisten/relay-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/gateway.ts",
+    "test": "node --test tests/gateway.test.mjs",
+    "typecheck": "tsgo --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2"
+  }
+}

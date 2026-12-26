@@ -1,0 +1,64 @@
+name: Relay Bot Gateway
+
+on:
+  push:
+    branches:
+      - main
+      - feat/relay-bot
+      - feat/relay-bot-v2
+    paths:
+      - "apps/relay-bot/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/relay-bot-gateway.yml"
+  pull_request:
+    paths:
+      - "apps/relay-bot/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/relay-bot-gateway.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-bot-gateway-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gateway:
+    name: Gateway regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: |
+          pnpm exec oxfmt --check \
+            apps/relay-bot/src/gateway.ts \
+            apps/relay-bot/tests/gateway.test.mjs \
+            apps/relay-bot/package.json
+
+      - name: Lint
+        run: |
+          pnpm exec oxlint \
+            apps/relay-bot/src/gateway.ts \
+            apps/relay-bot/tests/gateway.test.mjs
+
+      - name: Typecheck
+        run: pnpm --filter @rodkisten/relay-bot typecheck
+
+      - name: Integration regression
+        run: pnpm --filter @rodkisten/relay-bot test
