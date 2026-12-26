@@ -1,6 +1,5 @@
-import { useEffect } from "react";
-import { startLiveTheme } from "@rodkisten/uai-tokens/live-theme";
-import { createConsumerTheme } from "@rodkisten/uai-tokens/presets";
+import { useLayoutEffect } from "react";
+import { installConsumerTheme } from "./uai-consumer-runtime";
 
 function studioMode() {
   const root = document.documentElement;
@@ -17,17 +16,13 @@ function studioMode() {
 }
 
 export function StudioLiveTheme() {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
 
-    const live = startLiveTheme({
+    const live = installConsumerTheme({
       consumer: "mosaico",
       target: root,
-      fallback: createConsumerTheme("mosaico"),
       mode: studioMode,
-      onUpdate: (theme) => {
-        root.dataset.uaiVersion = theme.version;
-      },
     });
 
     const observer = new MutationObserver(live.syncMode);

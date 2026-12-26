@@ -1,15 +1,10 @@
-import { startLiveTheme } from "@rodkisten/uai-tokens/live-theme";
-import { createConsumerTheme } from "@rodkisten/uai-tokens/presets";
+import { installConsumerTheme } from "./uai-consumer-runtime";
 
 export function installX3LiveTheme(host: HTMLElement) {
-  const live = startLiveTheme({
+  const live = installConsumerTheme({
     consumer: "x3",
     target: host,
-    fallback: createConsumerTheme("x3"),
     mode: () => (host.dataset.theme === "light" ? "light" : "dark"),
-    onUpdate: (theme) => {
-      host.dataset.uaiVersion = theme.version;
-    },
   });
 
   const observer = new MutationObserver(live.syncMode);
