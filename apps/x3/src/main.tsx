@@ -1,3 +1,4 @@
+import { installX3LiveTheme } from "./uai-live-theme";
 import { readDrawerOpen, writeDrawerOpen } from "./drawer-storage";
 import { NativeTweetHashtags } from "./NativeTweetHashtags";
 import { LaunchButton } from "./LaunchButton";
@@ -635,6 +636,7 @@ function mountApp() {
       host.style.setProperty("--x3-fg", colors.foreground);
     };
     theme();
+    installX3LiveTheme(host);
     const themeObserver = new MutationObserver(theme);
     for (const node of [document.body, document.documentElement]) {
       themeObserver.observe(node, {

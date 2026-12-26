@@ -12,3 +12,5 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - "@rodkisten/code-standards"
+  - "@rodkisten/uai-tokens"
+  - "@rodkisten/uai-ui"

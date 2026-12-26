@@ -1,3 +1,4 @@
+import { StudioLiveTheme } from "../uai-live-theme";
 import {
   createRootRoute,
   HeadContent,
@@ -25,6 +26,8 @@ function Root() {
         <HeadContent />
       </head>
       <body className="min-h-dvh bg-zinc-950 text-zinc-100">
+        <StudioLiveTheme />
+
         <Outlet />
         <Scripts />
       </body>
