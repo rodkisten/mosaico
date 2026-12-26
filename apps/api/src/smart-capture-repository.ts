@@ -1,7 +1,14 @@
+import {
+  mergeCaptureClassification,
+  validCaptureClassification,
+  type CaptureClassification,
+} from "./capture-classification";
+
 export interface CaptureTweetInput {
   tweetId: string;
   destinationId: string;
   authorId?: string;
+  classification?: CaptureClassification;
 }
 
 export interface CapturePageInput {
@@ -31,6 +38,7 @@ function validateCaptureTweet(tweet: CaptureTweetInput): void {
   if (
     !snowflake.test(tweet.tweetId) ||
     !validCaptureAuthor(tweet.authorId) ||
+    !validCaptureClassification(tweet.classification) ||
     !destinationName.test(tweet.destinationId)
   ) {
     throw new Error("INVALID_CAPTURE_TWEET");
@@ -103,8 +111,9 @@ function buildTweetStatements(
     db
       .prepare(
         `INSERT INTO captured_tweet_origins
-             (account_id, tweet_id, source_id, first_seen_at, last_seen_at)
-           SELECT ?, ?, ?, ?, ?
+             (account_id, tweet_id, source_id,
+              first_seen_at, last_seen_at, classification)
+           SELECT ?, ?, ?, ?, ?, ?
            WHERE EXISTS (
              SELECT 1 FROM capture_sources
              WHERE account_id = ?
@@ -114,7 +123,17 @@ function buildTweetStatements(
                AND lease_until > ?
            )
            ON CONFLICT(account_id, tweet_id, source_id)
-           DO UPDATE SET last_seen_at = excluded.last_seen_at`,
+           DO UPDATE SET
+             last_seen_at = MAX(
+               captured_tweet_origins.last_seen_at,
+               excluded.last_seen_at
+             ),
+             classification = CASE
+               WHEN captured_tweet_origins.classification = 'eligible'
+                 OR excluded.classification = 'eligible'
+               THEN 'eligible'
+               ELSE 'pending'
+             END`,
       )
       .bind(
         input.accountId,
@@ -122,6 +141,7 @@ function buildTweetStatements(
         input.sourceId,
         input.now,
         input.now,
+        tweet.classification ?? "eligible",
         input.accountId,
         input.sourceId,
         input.leaseToken,
@@ -133,7 +153,8 @@ function buildTweetStatements(
              (account_id, tweet_id, destination_id, state,
               attempts, next_attempt_at, updated_at)
            SELECT ?, ?, ?, 'pending', 0, ?, ?
-           WHERE EXISTS (
+           WHERE ? = 'eligible'
+           AND EXISTS (
              SELECT 1 FROM capture_sources
              WHERE account_id = ?
                AND source_id = ?
@@ -149,6 +170,7 @@ function buildTweetStatements(
         tweet.destinationId,
         input.now,
         input.now,
+        tweet.classification ?? "eligible",
         input.accountId,
         input.sourceId,
         input.leaseToken,
@@ -240,6 +262,12 @@ export async function ingestCapturePage(
     unique.set(key, {
       ...tweet,
       authorId: previous?.authorId ?? tweet.authorId,
+      classification: previous
+        ? mergeCaptureClassification(
+            previous.classification,
+            tweet.classification,
+          )
+        : (tweet.classification ?? "eligible"),
     });
   }
 

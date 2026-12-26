@@ -42,6 +42,7 @@ const pageSchema = z
           .object({
             tweetId: accountId,
             authorId: accountId.optional(),
+            classification: z.enum(["eligible", "pending"]).optional(),
           })
           .strict(),
       )

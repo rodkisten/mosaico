@@ -74,6 +74,13 @@ class CaptureFenceTests(unittest.TestCase):
             ).read_text()
         )
 
+        self.db.executescript(
+            (
+                ROOT / "migrations"
+                / "0024_capture_classification.sql"
+            ).read_text()
+        )
+
         self.add_source(SOURCE_ID)
 
     def tearDown(self):
@@ -156,6 +163,7 @@ class CaptureFenceTests(unittest.TestCase):
                             source,
                             now,
                             now,
+                            "eligible",
                             *fence,
                         ),
                     ).rowcount
@@ -170,6 +178,7 @@ class CaptureFenceTests(unittest.TestCase):
                             destination,
                             now,
                             now,
+                            "eligible",
                             *fence,
                         ),
                     ).rowcount
