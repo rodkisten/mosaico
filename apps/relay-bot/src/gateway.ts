@@ -105,6 +105,67 @@ async function telegram(method: string, params: Record<string, string>) {
   if (!body.ok || !body.result) throw new Error("telegram_rejected");
   return body.result;
 }
+async function checkStorageReady(): Promise<boolean> {
+  const probe = join(dataDir, ".health-" + randomUUID());
+
+  try {
+    await writeFile(probe, "ready", {
+      mode: 0o600,
+      flag: "wx",
+    });
+    return (await readFile(probe, "utf8")) === "ready";
+  } catch {
+    return false;
+  } finally {
+    await unlink(probe).catch(() => undefined);
+  }
+}
+
+async function checkTelegramReady(): Promise<boolean> {
+  try {
+    const response = await fetch(new URL("/bot" + token + "/getMe", apiUrl), {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(2500),
+    });
+
+    if (!response.ok) {
+      await response.body?.cancel();
+      return false;
+    }
+
+    const body = (await response.json()) as {
+      ok?: boolean;
+      result?: { id?: number; is_bot?: boolean };
+    };
+
+    return (
+      body.ok === true &&
+      body.result?.is_bot === true &&
+      Number.isSafeInteger(body.result.id) &&
+      String(body.result.id) === token.split(":")[0]
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function gatewayHealth(res: ServerResponse) {
+  const [telegramReady, storageReady] = await Promise.all([
+    checkTelegramReady(),
+    checkStorageReady(),
+  ]);
+
+  const ok = telegramReady && storageReady;
+
+  respond(res, ok ? 200 : 503, {
+    ok,
+    protocol: 1,
+    telegramReady,
+    storageReady,
+  });
+}
+
 function validInput(value: unknown): value is JobInput {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
@@ -182,6 +243,8 @@ const server = createServer(async (req, res) => {
       return respond(res, 200, { ok: true });
     if (!authenticated(req))
       return respond(res, 401, { ok: false, error: "unauthorized" });
+    if (req.url === "/v1/health" && req.method === "GET")
+      return await gatewayHealth(res);
     if (req.url === "/v1/capabilities" && req.method === "GET") {
       return respond(res, 200, {
         ok: true,
