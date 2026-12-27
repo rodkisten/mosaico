@@ -51,7 +51,17 @@ test("Query Dock uses consumer positioning props", () => {
 });
 
 test("CVA defaults preserve semantic variant names", () => {
-  const source = read("components/ui/button.tsx");
+  const adapter = read("components/ui/button.tsx");
+
+  assert.match(
+    adapter,
+    /export\s+\*\s+from\s+"@rodkisten\/uai-ui\/components\/button"/,
+  );
+
+  const source = readFileSync(
+    new URL(import.meta.resolve("@rodkisten/uai-ui/components/button")),
+    "utf8",
+  );
 
   assert.match(source, /variant:\s*"default"/);
   assert.match(source, /size:\s*"default"/);
